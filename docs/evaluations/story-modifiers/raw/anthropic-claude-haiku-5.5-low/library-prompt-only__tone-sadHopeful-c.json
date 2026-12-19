@@ -1,0 +1,453 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Make a story about friendship in winter.",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "tone": "sadHopeful",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0027023,
+ "writingMs": 13917,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 29.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   19
+  ],
+  "outline summary": [
+   149,
+   137
+  ],
+  "role name": [
+   6,
+   5,
+   6
+  ],
+  "stage wish": [
+   51,
+   54
+  ],
+  "dialogue line": [
+   67,
+   60,
+   64,
+   44,
+   42
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/library-prompt-only__tone-sadHopeful-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3444,
+ "reasoningTokens": 2155,
+ "promptId": "library-prompt-only__tone-sadHopeful",
+ "first": {
+  "title": "Friends in the Snow",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "Snow falls on the meadow. Hoppel the rabbit feels lonely because his best friend moved far away. Quaki the frog sits beside him and promises to stay."
+   },
+   {
+    "scene": 2,
+    "place": "b5",
+    "summary": "Piepsi the little bird comes to find Hoppel and asks to join them. Hoppel is happy, and the friends agree that winter is warmer together."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "normal"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "normal"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.35,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.65,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "snow",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Es schneit, und mein bester Freund ist weit weg. Ich bin so allein.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Oh Hoppel, das ist traurig. Ich bleibe bei dir, versprochen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Soft snowflakes falling over a quiet winter meadow."
+   },
+   {
+    "scene": 2,
+    "place": "b5",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.35,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.6,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "piepsi",
+      "text": "",
+      "x": 0.8,
+      "y": 0.85,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Hallo, Hoppel! Ich habe dich gesucht. Darf ich bei euch bleiben?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Ja, bitte! Ich bin so froh, dass du da bist.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Im Winter ist es mit Freunden viel wärmer!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "light",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Warm golden light as the friends stand close together."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 13917,
+   "costUsd": 0.0027023,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 9803,
+   "outputTokens": 3444,
+   "reasoningTokens": 2155,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Friends in the Snow",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "Snow falls on the meadow. Hoppel the rabbit feels lonely because his best friend moved far away. Quaki the frog sits beside him and promises to stay."
+     },
+     {
+      "scene": 2,
+      "place": "b5",
+      "summary": "Piepsi the little bird comes to find Hoppel and asks to join them. Hoppel is happy, and the friends agree that winter is warmer together."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "normal"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.35,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.65,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "snow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Es schneit, und mein bester Freund ist weit weg. Ich bin so allein.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Oh Hoppel, das ist traurig. Ich bleibe bei dir, versprochen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Soft snowflakes falling over a quiet winter meadow."
+     },
+     {
+      "scene": 2,
+      "place": "b5",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.35,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.6,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.8,
+        "y": 0.85,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Hallo, Hoppel! Ich habe dich gesucht. Darf ich bei euch bleiben?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Ja, bitte! Ich bin so froh, dass du da bist.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Im Winter ist es mit Freunden viel wärmer!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Warm golden light as the friends stand close together."
+     }
+    ]
+   }
+  }
+ ]
+}

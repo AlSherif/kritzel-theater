@@ -1,0 +1,243 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-family-on-meadow-sideways__genre-musical-c",
+  "title": "The Big Sister's Dance",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__genre-musical",
+   "genre:musical"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "mitte",
+      "name": "Tall Girl",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blau",
+      "name": "Blue Friend",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "Little Girl",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleinst",
+      "name": "Littlest Girl",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "mitte",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "right",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "kleinst",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "right",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Under the big sun and the rainbow cloud, the big sister wants to teach her little ones a dance.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Come on, friends! Let's learn a dance together.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinst"
+        },
+        "text": "Yes! Show us how!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The big sister starts to sing a dance song.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Clap your hands and stamp your feet,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Turn around and dance with me!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "mitte",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Hop, hop, hop, we can do it too,",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Sing with us, the sun is shining through!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kleinst",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The little ones dance and sing until the sun smiles down on them all.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Bright sunshine on the meadow."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,446 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "genre": "adventure",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0018973,
+ "writingMs": 14646,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 44.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   182
+  ],
+  "role name": [
+   8,
+   7,
+   14
+  ],
+  "narration line": [
+   76,
+   93
+  ],
+  "dialogue line": [
+   55,
+   52,
+   58,
+   52,
+   58
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/painted-owl-on-branch__genre-adventure-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2961,
+ "reasoningTokens": 1736,
+ "promptId": "painted-owl-on-branch__genre-adventure",
+ "first": {
+  "title": "The Grumpy Branch and the Owl",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "A sleepy owl wants to climb to the top of the tree. The grumpy branch blocks the way until the owl says sorry. The little red leaf shows the way, and they all reach the top together."
+   }
+  ],
+  "cast": [
+   {
+    "role": "owl",
+    "name": "Die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "branch",
+    "name": "Der Ast",
+    "figure": "painted-owl-on-branch/5",
+    "voice": "deep"
+   },
+   {
+    "role": "leaf",
+    "name": "Das rote Blatt",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "branch",
+      "figure": "painted-owl-on-branch/5",
+      "x": 0.49,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "leaf",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Once upon a time, a sleepy owl wanted to climb to the sunny top of the tree.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Hmph! Who dares to climb on me so early in the morning?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Good morning, Branch. May we please pass to the top?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "No! Not until you say sorry for stepping on my bumpy bark!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "I am sorry, Branch. I did not see you under my feet.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "branch",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "branch",
+      "text": "Hmph... well, thank you. Hold on tight and walk carefully!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "leaf",
+      "text": "",
+      "x": 0.5,
+      "y": 0.2,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "owl",
+      "text": "",
+      "x": 0.5,
+      "y": 0.55,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "owl",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The owl reached the top with the help of the red leaf, and the grumpy branch smiled a little.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 14646,
+   "costUsd": 0.0018973,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4168,
+   "outputTokens": 2961,
+   "reasoningTokens": 1736,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Grumpy Branch and the Owl",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "A sleepy owl wants to climb to the top of the tree. The grumpy branch blocks the way until the owl says sorry. The little red leaf shows the way, and they all reach the top together."
+     }
+    ],
+    "cast": [
+     {
+      "role": "owl",
+      "name": "Die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "branch",
+      "name": "Der Ast",
+      "figure": "painted-owl-on-branch/5",
+      "voice": "deep"
+     },
+     {
+      "role": "leaf",
+      "name": "Das rote Blatt",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "branch",
+        "figure": "painted-owl-on-branch/5",
+        "x": 0.49,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "leaf",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Once upon a time, a sleepy owl wanted to climb to the sunny top of the tree.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Hmph! Who dares to climb on me so early in the morning?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Good morning, Branch. May we please pass to the top?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "No! Not until you say sorry for stepping on my bumpy bark!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "I am sorry, Branch. I did not see you under my feet.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "branch",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "branch",
+        "text": "Hmph... well, thank you. Hold on tight and walk carefully!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "leaf",
+        "text": "",
+        "x": 0.5,
+        "y": 0.2,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "owl",
+        "text": "",
+        "x": 0.5,
+        "y": 0.55,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "owl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The owl reached the top with the help of the red leaf, and the grumpy branch smiled a little.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

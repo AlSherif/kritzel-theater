@@ -1,0 +1,171 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-library-prompt-only__genre-musical-c",
+  "title": "Warm Hearts in Winter",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:library-prompt-only__genre-musical",
+   "genre:musical"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.6,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is winter, and soft snow falls on the meadow.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Brr, my ears are so cold, Quaki!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Come closer, friend. Let us sing to warm up.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki starts to sing:",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Snow is white and the wind is cold,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "But a friend keeps us warm, I am told.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Thank you, Quaki! Now let us sing together.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hop, hop, hop, I am warm as can be!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

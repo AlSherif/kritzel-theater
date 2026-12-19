@@ -1,0 +1,301 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0014559,
+ "writingMs": 10122,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 18.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   23
+  ],
+  "outline summary": [
+   79
+  ],
+  "role name": [
+   11,
+   14
+  ],
+  "dialogue line": [
+   38,
+   42,
+   73,
+   29
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__base-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1957,
+ "reasoningTokens": 1171,
+ "promptId": "girl-in-her-room__base",
+ "first": {
+  "title": "Der Witz vom Bildschirm",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Im Zimmer wacht der Bildschirm auf und erzählt dem Mädchen einen lustigen Witz."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "Das Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "normal"
+   },
+   {
+    "role": "bildschirm",
+    "name": "Der Bildschirm",
+    "figure": "girl-in-her-room/6",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "bildschirm",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Hast du gerade geblinzelt, Bildschirm?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Ja! Hör zu, ich kenne einen lustigen Witz.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "bildschirm",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Warum schläft der Bildschirm nie ein? Weil er immer ein Bild im Kopf hat!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Haha, das ist ein guter Witz!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10122,
+   "costUsd": 0.0014559,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4774,
+   "outputTokens": 1957,
+   "reasoningTokens": 1171,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der Witz vom Bildschirm",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Im Zimmer wacht der Bildschirm auf und erzählt dem Mädchen einen lustigen Witz."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "bildschirm",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Hast du gerade geblinzelt, Bildschirm?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Ja! Hör zu, ich kenne einen lustigen Witz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "bildschirm",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Warum schläft der Bildschirm nie ein? Weil er immer ein Bild im Kopf hat!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Haha, das ist ein guter Witz!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

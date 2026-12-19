@@ -1,0 +1,198 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-painted-owl-on-branch__seed-newFriend-c",
+  "title": "The Owl and the Shy Leaf",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__seed-newFriend",
+   "seed:newFriend"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "The Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "shyleaf",
+      "name": "Shy Leaf",
+      "figure": "painted-owl-on-branch/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartleaf",
+      "name": "Heart Leaf",
+      "figure": "painted-owl-on-branch/3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "shyleaf",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 0.42857142857142866,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a branch full of autumn leaves, an owl was taking a nap. A new leaf had just arrived.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Good morning, little leaf. Who are you?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "shyleaf"
+        },
+        "text": "I am new here. I do not know anyone, so I am a little shy.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "heartleaf",
+        "to": {
+         "x": 0.45,
+         "y": 0.89
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "heartleaf"
+        },
+        "text": "Hello! I am the Heart Leaf. Would you like to be my friend?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "shyleaf"
+        },
+        "text": "Yes, please. I would like that very much.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "move",
+        "role": "shyleaf",
+        "to": {
+         "x": 0.55,
+         "y": 0.94
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Let's all sit close together on this branch. Friends keep each other warm.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "owl",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now the owl, the Heart Leaf and the Shy Leaf are friends, and they rustle happily together.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Soft golden autumn light on the branch."
+     }
+    ]
+   }
+  }
+ }
+}

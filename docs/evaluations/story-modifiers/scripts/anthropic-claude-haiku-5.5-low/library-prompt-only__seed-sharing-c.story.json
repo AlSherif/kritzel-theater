@@ -1,0 +1,228 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-library-prompt-only__seed-sharing-c",
+  "title": "Taking Turns with the Pink Box",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:library-prompt-only__seed-sharing",
+   "seed:sharing"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die rosa Kiste",
+      "figure": "animals-in-enclosures/3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.7,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2571428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Look, a pink box! I want to sit on it.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "No, it is mine. I saw it first!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Both friends wanted the box. What could they do?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.7,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2571428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Let's take turns. You sit first, then me.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Yes, that is fair. Thank you, Hoppel!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now they both had a turn, and they were happy to share.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

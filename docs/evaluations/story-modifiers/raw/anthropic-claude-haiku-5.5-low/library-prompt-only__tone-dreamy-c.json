@@ -1,0 +1,404 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Make a story about friendship in winter.",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "tone": "dreamy",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0021616,
+ "writingMs": 10961,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 36.7,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   23
+  ],
+  "outline summary": [
+   139
+  ],
+  "role name": [
+   16,
+   6
+  ],
+  "stage wish": [
+   100
+  ],
+  "narration line": [
+   64,
+   111
+  ],
+  "dialogue line": [
+   61,
+   48,
+   41
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/library-prompt-only__tone-dreamy-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2365,
+ "reasoningTokens": 1310,
+ "promptId": "library-prompt-only__tone-dreamy",
+ "first": {
+  "title": "The Warm Winter Friends",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "summary": "On a cold, snowy night a little cat sits alone. A small white rabbit named Hoppel comes by, and they share a warm, glowing moment together."
+   }
+  ],
+  "cast": [
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b2",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.3,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "snow",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "One snowy night, a little cat sat alone on the soft grey ground.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "It is so cold. I wish someone would come and keep me company.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.72,
+      "y": 0.9,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Hello! My paws are cold too. May I sit with you?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Yes, come close. Let us be warm together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.4,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "katze",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "A little red heart floated down between them and glowed. Friends make even a winter night feel soft and bright.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "soft snowflakes falling and a small glowing heart drifting in the air between the cat and the rabbit"
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10961,
+   "costUsd": 0.0021616,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 9791,
+   "outputTokens": 2365,
+   "reasoningTokens": 1310,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Warm Winter Friends",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "summary": "On a cold, snowy night a little cat sits alone. A small white rabbit named Hoppel comes by, and they share a warm, glowing moment together."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b2",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.3,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "snow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "One snowy night, a little cat sat alone on the soft grey ground.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "It is so cold. I wish someone would come and keep me company.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.72,
+        "y": 0.9,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Hello! My paws are cold too. May I sit with you?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Yes, come close. Let us be warm together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.4,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "A little red heart floated down between them and glowed. Friends make even a winter night feel soft and bright.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "soft snowflakes falling and a small glowing heart drifting in the air between the cat and the rabbit"
+     }
+    ]
+   }
+  }
+ ]
+}

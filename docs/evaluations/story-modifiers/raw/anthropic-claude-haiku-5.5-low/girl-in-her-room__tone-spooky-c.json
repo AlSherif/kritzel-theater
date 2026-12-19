@@ -1,0 +1,395 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "tone": "spooky",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0015966,
+ "writingMs": 9550,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 22.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   26
+  ],
+  "outline summary": [
+   120
+  ],
+  "role name": [
+   11,
+   14
+  ],
+  "stage wish": [
+   79
+  ],
+  "dialogue line": [
+   36,
+   50,
+   24,
+   45,
+   30,
+   42
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__tone-spooky-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2223,
+ "reasoningTokens": 1117,
+ "promptId": "girl-in-her-room__tone-spooky",
+ "first": {
+  "title": "Der Witz im dunklen Zimmer",
+  "mood": "spookyButKind",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Es wird Nacht im Zimmer. Das Mädchen hört ein leises Flüstern. Der Bildschirm wacht auf und erzählt einen lustigen Witz."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "Das Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "normal"
+   },
+   {
+    "role": "bildschirm",
+    "name": "Der Bildschirm",
+    "figure": "girl-in-her-room/6",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Hm? Wer flüstert denn da im Dunkeln?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "bildschirm",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Psst! Ich bin wach. Ich kenne einen Witz für dich!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Oh ja, bitte erzähl ihn!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Warum lacht der Stuhl? Weil er so gern sitzt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "maedchen",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Haha, der ist gut! Noch einen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Gute Nacht, kleines Mädchen. Schlaf schön!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "light",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Das Licht im Zimmer wird am Ende warm und gelb, wie eine gemütliche Nachtlampe."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9550,
+   "costUsd": 0.0015966,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4851,
+   "outputTokens": 2223,
+   "reasoningTokens": 1117,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der Witz im dunklen Zimmer",
+    "mood": "spookyButKind",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Es wird Nacht im Zimmer. Das Mädchen hört ein leises Flüstern. Der Bildschirm wacht auf und erzählt einen lustigen Witz."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Hm? Wer flüstert denn da im Dunkeln?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "bildschirm",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Psst! Ich bin wach. Ich kenne einen Witz für dich!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Oh ja, bitte erzähl ihn!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Warum lacht der Stuhl? Weil er so gern sitzt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Haha, der ist gut! Noch einen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Gute Nacht, kleines Mädchen. Schlaf schön!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Das Licht im Zimmer wird am Ende warm und gelb, wie eine gemütliche Nachtlampe."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,367 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-pencil-princesses-sideways__genre-rhyme-c",
+  "title": "Das große Herz wird gesucht",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:pencil-princesses-sideways__genre-rhyme",
+   "genre:rhyme"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "prinzessin",
+      "name": "die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "das Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "mini",
+      "name": "die ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bild",
+      "name": "das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.56,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.42,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "mini",
+        "at": {
+         "x": 0.5,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "bild",
+        "at": {
+         "x": 0.18,
+         "y": 0.42
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       },
+       {
+        "role": "herz",
+        "at": {
+         "x": 0.34,
+         "y": 0.35
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Prinzessinnen suchen fein,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "wo mag das große Herz wohl sein?",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "prinzessin",
+          "to": {
+           "x": 0.62,
+           "y": 0.95
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "zopf",
+          "to": {
+           "x": 0.3,
+           "y": 0.95
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Ich schau nach links, ich schau nach rechts,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mini"
+        },
+        "text": "doch sehe ich das Herz noch nicht.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "mini",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bild"
+        },
+        "text": "Schaut nach oben an die Wand,",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "bild",
+        "kind": "tilt",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 600
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bild"
+        },
+        "text": "dort beim Rahmen, gleich zur Hand!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Oben beim Rahmen, klein und fein,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "ach, da muss das Herz wohl sein!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "prinzessin",
+          "to": {
+           "x": 0.4,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "mini",
+          "to": {
+           "x": 0.28,
+           "y": 0.92
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "herz",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mini"
+        },
+        "text": "Hurra, dort oben! Rot und rund,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "gefunden haben wir es in dieser Stund!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herz",
+        "to": {
+         "x": 0.34,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "herz",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herz"
+        },
+        "text": "Danke für den lieben Tipp von hier,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "nun tanzen wir alle vier!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "spin",
+          "role": "herz",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "mini",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Herz ist da, die Suche war lang,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "nun singen wir fröhlich einen Dank!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

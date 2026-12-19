@@ -1,0 +1,874 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "tone": "exciting",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001309102,
+ "writingMs": 6594,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 71.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   32
+  ],
+  "outline summary": [
+   106,
+   110,
+   100
+  ],
+  "role name": [
+   19,
+   13,
+   23,
+   14
+  ],
+  "narration line": [
+   82,
+   78
+  ],
+  "dialogue line": [
+   79,
+   42,
+   88,
+   73,
+   49,
+   84,
+   52,
+   90,
+   72,
+   52
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/photos-without-stage-set__tone-exciting-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3704,
+ "reasoningTokens": 955,
+ "promptId": "photos-without-stage-set__tone-exciting",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "die große Schwester",
+    "role": "schwester",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Figur in Blau",
+    "role": "blau",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "kleines Mädchen in Rosa",
+    "role": "klein",
+    "voice": "high"
+   },
+   {
+    "figure": "girl-in-her-room/6",
+    "name": "der Bildschirm",
+    "role": "bildschirm",
+    "voice": "normal"
+   }
+  ],
+  "mood": "exciting",
+  "outline": [
+   {
+    "place": "b1",
+    "scene": 1,
+    "summary": "Auf der Wiese zieht ein Wind auf. Die große Schwester und ihre Freunde laufen schnell zur Regenbogenwolke."
+   },
+   {
+    "place": "b2",
+    "scene": 2,
+    "summary": "Zu Hause erzählt die große Schwester dem Bildschirm von dem aufregenden Wind und dem Wettrennen auf der Wiese."
+   },
+   {
+    "place": "b1",
+    "scene": 3,
+    "summary": "Zurück auf der Wiese warten die Freunde schon. Alle tanzen fröhlich unter Sonne und Regenbogenwolke."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.85
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "blau",
+      "size": 1,
+      "x": 0.45,
+      "y": 0.88
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "klein",
+      "size": 1,
+      "x": 0.6,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Auf der Wiese scheint die große Sonne. Da zieht plötzlich ein kleiner Wind vorbei!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wind",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! Der Wind schiebt die Regenbogenwolke weg. Wir müssen schnell zu ihr laufen!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.18,
+      "y": 0.85
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "blau",
+      "withPrevious": true,
+      "x": 0.08,
+      "y": 0.88
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "klein",
+      "withPrevious": true,
+      "x": 0.24,
+      "y": 0.92
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich halte die Wolke fest! Ihr schafft das!",
+      "who": "klein",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Geschafft! Die Wolke bleibt bei der Sonne. Jetzt muss ich nach Hause und alles erzählen!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.52,
+      "y": 0.88
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.38,
+      "y": 0.8
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Da bin ich zu Hause! Ihr glaubt es nicht, was auf der Wiese passiert ist!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! Erzähl doch schnell! War der Wind ganz stark?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ja! Er schob die Regenbogenwolke weg. Wir sind ganz schnell gelaufen, alle zusammen!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und dann? Ist die Wolke wieder da, wo sie hingehört?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ja! Das kleine Mädchen hat sie festgehalten. Jetzt scheint die Sonne wieder ganz fröhlich!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Das war ein richtig aufregendes Abenteuer. Gut, dass wir zusammen waren!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "right",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.85
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "right",
+      "role": "blau",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.88
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "klein",
+      "size": 1,
+      "x": 0.65,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und jetzt tanzen alle fröhlich auf der Wiese, unter Sonne und Regenbogenwolke.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "blau",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "klein",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hurra! Zusammen schaffen wir jedes kleine Abenteuer!",
+      "who": "klein",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "Die große Schwester und der Wind"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6594,
+   "costUsd": 0.001309102,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2781,
+   "outputTokens": 3704,
+   "reasoningTokens": 955,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "die große Schwester",
+      "role": "schwester",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Figur in Blau",
+      "role": "blau",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "kleines Mädchen in Rosa",
+      "role": "klein",
+      "voice": "high"
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     }
+    ],
+    "mood": "exciting",
+    "outline": [
+     {
+      "place": "b1",
+      "scene": 1,
+      "summary": "Auf der Wiese zieht ein Wind auf. Die große Schwester und ihre Freunde laufen schnell zur Regenbogenwolke."
+     },
+     {
+      "place": "b2",
+      "scene": 2,
+      "summary": "Zu Hause erzählt die große Schwester dem Bildschirm von dem aufregenden Wind und dem Wettrennen auf der Wiese."
+     },
+     {
+      "place": "b1",
+      "scene": 3,
+      "summary": "Zurück auf der Wiese warten die Freunde schon. Alle tanzen fröhlich unter Sonne und Regenbogenwolke."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.85
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "blau",
+        "size": 1,
+        "x": 0.45,
+        "y": 0.88
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "klein",
+        "size": 1,
+        "x": 0.6,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf der Wiese scheint die große Sonne. Da zieht plötzlich ein kleiner Wind vorbei!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Der Wind schiebt die Regenbogenwolke weg. Wir müssen schnell zu ihr laufen!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.18,
+        "y": 0.85
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "blau",
+        "withPrevious": true,
+        "x": 0.08,
+        "y": 0.88
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "klein",
+        "withPrevious": true,
+        "x": 0.24,
+        "y": 0.92
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich halte die Wolke fest! Ihr schafft das!",
+        "who": "klein",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Geschafft! Die Wolke bleibt bei der Sonne. Jetzt muss ich nach Hause und alles erzählen!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.52,
+        "y": 0.88
+       },
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.38,
+        "y": 0.8
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Da bin ich zu Hause! Ihr glaubt es nicht, was auf der Wiese passiert ist!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Erzähl doch schnell! War der Wind ganz stark?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja! Er schob die Regenbogenwolke weg. Wir sind ganz schnell gelaufen, alle zusammen!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und dann? Ist die Wolke wieder da, wo sie hingehört?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja! Das kleine Mädchen hat sie festgehalten. Jetzt scheint die Sonne wieder ganz fröhlich!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Das war ein richtig aufregendes Abenteuer. Gut, dass wir zusammen waren!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "right",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "right",
+        "role": "blau",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.88
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "klein",
+        "size": 1,
+        "x": 0.65,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und jetzt tanzen alle fröhlich auf der Wiese, unter Sonne und Regenbogenwolke.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "blau",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "klein",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hurra! Zusammen schaffen wir jedes kleine Abenteuer!",
+        "who": "klein",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Die große Schwester und der Wind"
+   }
+  }
+ ]
+}

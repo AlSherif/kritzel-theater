@@ -1,0 +1,194 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-library-prompt-only__base-c",
+  "title": "Friends in the Snow",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:library-prompt-only__base"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.55,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.8,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.64,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It was winter, and the snow was falling softly on the meadow.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Brrr, it is so cold. I wish my friends were here with me.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.4,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "I am here, Hoppel! Let us keep warm together.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "brauni",
+        "to": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Come under my warm coat, both of you. There is room for everybody.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Thank you, friends! Now I am warm and happy.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "quaki",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Friends are the warmest thing in winter.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Soft white snow falls over the meadow and the ground looks white."
+     }
+    ]
+   }
+  }
+ }
+}

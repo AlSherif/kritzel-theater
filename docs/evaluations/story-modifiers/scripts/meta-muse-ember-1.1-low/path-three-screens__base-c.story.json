@@ -1,0 +1,364 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-path-three-screens__base-c",
+  "title": "Quaki Finds the Way Home",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:path-three-screens__base"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "Little Cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "Wise Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.66
+        },
+        "facing": "right",
+        "scale": 0.5428571428571429,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On the meadow, Quaki is lost.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Oh no, I am lost!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Ask the little cat on the path.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Yes, please!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.72,
+         "y": 0.66
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "exit",
+        "role": "quaki",
+        "toward": "right",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.75
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:cat-by-tree-sideways"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "katze"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki hops to the little cat.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.42,
+         "y": 0.75
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Hello, Cat. I am lost. Which way is home?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Go right. The wise Owl knows.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Thank you!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "quaki",
+        "toward": "right",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:painted-owl-on-branch"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "eule"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki meets the wise Owl.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.28,
+         "y": 0.9
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Hello, Owl. I am lost. Which way is home?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Go back to the meadow. Home is there.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Thank you! I can find home!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki hops happily home.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

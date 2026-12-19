@@ -1,0 +1,397 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "genre": "detective",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0017071,
+ "writingMs": 11969,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 36.9,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   26
+  ],
+  "outline summary": [
+   125
+  ],
+  "role name": [
+   11,
+   14
+  ],
+  "stage wish": [
+   57
+  ],
+  "dialogue line": [
+   65,
+   72,
+   89,
+   53,
+   79
+  ],
+  "narration line": [
+   76
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__genre-detective-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2448,
+ "reasoningTokens": 1254,
+ "promptId": "girl-in-her-room__genre-detective",
+ "first": {
+  "title": "Der Fall der Ratlosen Lupe",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Das Mädchen sucht Spuren in seinem Zimmer. Der Bildschirm wacht auf, erzählt einen Witz über Detektive und hilft beim Rätsel."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "das Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "normal"
+   },
+   {
+    "role": "bildschirm",
+    "name": "der Bildschirm",
+    "figure": "girl-in-her-room/6",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Hmm, hier fehlt etwas! Ich bin Detektivin und suche jetzt Spuren.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "light",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Die kleine Kiste steht offen da. Wer war hier? Ich frage den Bildschirm.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "bildschirm",
+      "text": "wobble",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Piep! Ich bin wach! Ich habe keine Spur gesehen, aber ich kenne einen Witz für Detektive.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Was sagt ein Detektiv ohne Lupe? Ich sehe gar nichts!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "maedchen",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Haha! Dann suche ich eben mit den Augen. Die Lupe liegt bestimmt auf dem Tisch!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Das Mädchen schaut zum Tisch. Der Fall ist gelöst, und alle lachen zusammen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Ein warmes Licht im Zimmer, als wäre die Lösung gefunden."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 11969,
+   "costUsd": 0.0017071,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4831,
+   "outputTokens": 2448,
+   "reasoningTokens": 1254,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der Fall der Ratlosen Lupe",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Das Mädchen sucht Spuren in seinem Zimmer. Der Bildschirm wacht auf, erzählt einen Witz über Detektive und hilft beim Rätsel."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Hmm, hier fehlt etwas! Ich bin Detektivin und suche jetzt Spuren.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Die kleine Kiste steht offen da. Wer war hier? Ich frage den Bildschirm.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "bildschirm",
+        "text": "wobble",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Piep! Ich bin wach! Ich habe keine Spur gesehen, aber ich kenne einen Witz für Detektive.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Was sagt ein Detektiv ohne Lupe? Ich sehe gar nichts!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Haha! Dann suche ich eben mit den Augen. Die Lupe liegt bestimmt auf dem Tisch!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Das Mädchen schaut zum Tisch. Der Fall ist gelöst, und alle lachen zusammen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Ein warmes Licht im Zimmer, als wäre die Lösung gefunden."
+     }
+    ]
+   }
+  }
+ ]
+}

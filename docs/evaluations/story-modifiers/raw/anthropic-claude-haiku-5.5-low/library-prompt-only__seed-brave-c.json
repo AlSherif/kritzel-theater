@@ -1,0 +1,332 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "brave",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0018371,
+ "writingMs": 6837,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 18.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   18
+  ],
+  "outline summary": [
+   142
+  ],
+  "role name": [
+   6,
+   5,
+   6
+  ],
+  "dialogue line": [
+   55,
+   50,
+   28,
+   24
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/library-prompt-only__seed-brave-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 1718,
+ "reasoningTokens": 880,
+ "promptId": "library-prompt-only__seed-brave",
+ "first": {
+  "title": "Hoppel's First Hop",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "Hoppel is a little scared to hop over the fence for the first time. Quaki counts with him, Hoppel hops three times, and Piepsi cheers for him."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "high"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "normal"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.3,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.5,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "piepsi",
+      "figure": "animals-in-enclosures/5",
+      "x": 0.8,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "I want to hop over the fence, but I am a little scared.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Take one small hop, Hoppel. I will count with you!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "One, two, three... I did it!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Hooray for brave Hoppel!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6837,
+   "costUsd": 0.0018371,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 9781,
+   "outputTokens": 1718,
+   "reasoningTokens": 880,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Hoppel's First Hop",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "Hoppel is a little scared to hop over the fence for the first time. Quaki counts with him, Hoppel hops three times, and Piepsi cheers for him."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "normal"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.3,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.5,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "piepsi",
+        "figure": "animals-in-enclosures/5",
+        "x": 0.8,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "I want to hop over the fence, but I am a little scared.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Take one small hop, Hoppel. I will count with you!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "One, two, three... I did it!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Hooray for brave Hoppel!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,256 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-family-on-meadow-sideways__tone-spooky-c",
+  "title": "The Sunny Dance Under the Rainbow",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__tone-spooky",
+   "tone:spooky"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "the big sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tall",
+      "name": "the tall girl",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "friend",
+      "name": "the friend in blue",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "middle",
+      "name": "the little sister",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "littlest",
+      "name": "the littlest one",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "tall",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "friend",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "middle",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "littlest",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Come on, friends! Today we learn a dance under the big sun.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "middle"
+        },
+        "text": "Wait... what was that rustle in the grass?",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "littlest"
+        },
+        "text": "Is that a shadow over there?",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "littlest",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Don't worry! It is only a friendly glow, and it is here to help us dance.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Now follow me: step left, step right, and then spin!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "spin",
+          "role": "tall",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "littlest",
+          "turns": 1,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "friend"
+        },
+        "text": "Our dance is the best dance of all!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "schwester",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": "The big sun shines brighter and the rainbow cloud glows softly at the end."
+     }
+    ]
+   }
+  }
+ }
+}

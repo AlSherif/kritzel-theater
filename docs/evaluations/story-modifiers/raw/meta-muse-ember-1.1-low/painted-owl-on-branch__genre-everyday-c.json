@@ -1,0 +1,536 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "genre": "everyday",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.00093036,
+ "writingMs": 4776,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 65.15,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   17
+  ],
+  "outline summary": [
+   164
+  ],
+  "role name": [
+   7,
+   10,
+   12
+  ],
+  "narration line": [
+   84,
+   81
+  ],
+  "dialogue line": [
+   71,
+   77,
+   86,
+   52,
+   78,
+   89,
+   84
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__genre-everyday-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2630,
+ "reasoningTokens": 1008,
+ "promptId": "painted-owl-on-branch__genre-everyday",
+ "first": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the Owl",
+    "role": "owl",
+    "voice": "normal"
+   },
+   {
+    "figure": "painted-owl-on-branch/5",
+    "name": "the Branch",
+    "role": "branch",
+    "voice": "deep"
+   },
+   {
+    "figure": "painted-owl-on-branch/1",
+    "name": "the Red Leaf",
+    "role": "leaf",
+    "voice": "high"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "The Owl sits still on the branch waiting and watching the autumn leaves. The grumpy Branch asks her to shift her feet, so she moves a little and they wait together."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/5",
+      "looks": "right",
+      "role": "branch",
+      "size": 1,
+      "x": 0.49,
+      "y": 0.99
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "right",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "right",
+      "role": "leaf",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.31
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "One quiet morning, the Owl is sitting on the branch, watching the red autumn leaves.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hmmph. You have been sitting in exactly the same place for a long time.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Sorry, Branch. I was just waiting and watching the leaves. Are my feet heavy?",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "A little. Please lift one foot, then the other. Like when we get ready in the morning.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "hop",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0.56,
+      "y": 0.86
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "There. One foot, then the other. Is that better now?",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes, thank you. Now I can hold you and the leaves without feeling so squashed.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wind",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 4,
+      "side": "none",
+      "text": "",
+      "who": "leaf",
+      "withPrevious": false,
+      "x": 0.6,
+      "y": 0.62
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Look, the red leaf is drifting down slowly. Shall we just sit here and watch it together?",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes. That sounds nice. I am still a bit grumpy, but sitting together is much better.",
+      "who": "branch",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And so the Owl and the Branch waited together, calmly watching the autumn leaves.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   }
+  ],
+  "title": "The Grumpy Branch"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4776,
+   "costUsd": 0.00093036,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1870,
+   "outputTokens": 2630,
+   "reasoningTokens": 1008,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "normal"
+     },
+     {
+      "figure": "painted-owl-on-branch/5",
+      "name": "the Branch",
+      "role": "branch",
+      "voice": "deep"
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "name": "the Red Leaf",
+      "role": "leaf",
+      "voice": "high"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "The Owl sits still on the branch waiting and watching the autumn leaves. The grumpy Branch asks her to shift her feet, so she moves a little and they wait together."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/5",
+        "looks": "right",
+        "role": "branch",
+        "size": 1,
+        "x": 0.49,
+        "y": 0.99
+       },
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "right",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "right",
+        "role": "leaf",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "One quiet morning, the Owl is sitting on the branch, watching the red autumn leaves.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hmmph. You have been sitting in exactly the same place for a long time.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Sorry, Branch. I was just waiting and watching the leaves. Are my feet heavy?",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "A little. Please lift one foot, then the other. Like when we get ready in the morning.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "hop",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0.56,
+        "y": 0.86
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "There. One foot, then the other. Is that better now?",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes, thank you. Now I can hold you and the leaves without feeling so squashed.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 4,
+        "side": "none",
+        "text": "",
+        "who": "leaf",
+        "withPrevious": false,
+        "x": 0.6,
+        "y": 0.62
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Look, the red leaf is drifting down slowly. Shall we just sit here and watch it together?",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes. That sounds nice. I am still a bit grumpy, but sitting together is much better.",
+        "who": "branch",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And so the Owl and the Branch waited together, calmly watching the autumn leaves.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     }
+    ],
+    "title": "The Grumpy Branch"
+   }
+  }
+ ]
+}

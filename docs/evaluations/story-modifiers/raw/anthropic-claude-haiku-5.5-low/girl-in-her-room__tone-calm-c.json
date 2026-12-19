@@ -1,0 +1,396 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "tone": "calm",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0016082,
+ "writingMs": 10163,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 27.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   23
+  ],
+  "outline summary": [
+   117
+  ],
+  "role name": [
+   11,
+   14
+  ],
+  "stage wish": [
+   67
+  ],
+  "dialogue line": [
+   76,
+   33,
+   71,
+   40
+  ],
+  "narration line": [
+   89
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__tone-calm-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2248,
+ "reasoningTokens": 1118,
+ "promptId": "girl-in-her-room__tone-calm",
+ "first": {
+  "title": "Der Witz vom Bildschirm",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Der Bildschirm wacht auf und erzählt dem Mädchen einen kleinen Witz. Dann gähnt das Mädchen, und alle ruhen sich aus."
+   }
+  ],
+  "cast": [
+   {
+    "role": "maedchen",
+    "name": "Das Mädchen",
+    "figure": "girl-in-her-room/0",
+    "voice": "normal"
+   },
+   {
+    "role": "bildschirm",
+    "name": "Der Bildschirm",
+    "figure": "girl-in-her-room/6",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "maedchen",
+      "figure": "girl-in-her-room/0",
+      "x": 0.52,
+      "y": 0.65,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "bildschirm",
+      "figure": "girl-in-her-room/6",
+      "x": 0.45,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "night",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "bildschirm",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Psst, ich bin ganz sanft wach geworden. Hast du Lust auf einen kleinen Witz?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Ja, bitte, erzähl mir einen Witz.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "bildschirm",
+      "text": "Warum wurde der Stuhl nie müde? Er hatte immer eine Lehne zum Anlehnen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "maedchen",
+      "text": "Hihi, das ist ein schöner, ruhiger Witz.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "stage",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "maedchen",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "bildschirm",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Das Mädchen gähnt leise, der Bildschirm wird ganz dunkel und alle schlafen friedlich ein.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Ein weiches, dunkles Abendlicht im Zimmer, damit alles ruhig wirkt."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10163,
+   "costUsd": 0.0016082,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4842,
+   "outputTokens": 2248,
+   "reasoningTokens": 1118,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der Witz vom Bildschirm",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Der Bildschirm wacht auf und erzählt dem Mädchen einen kleinen Witz. Dann gähnt das Mädchen, und alle ruhen sich aus."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "girl-in-her-room/0",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "girl-in-her-room/6",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "bildschirm",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Psst, ich bin ganz sanft wach geworden. Hast du Lust auf einen kleinen Witz?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ja, bitte, erzähl mir einen Witz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Warum wurde der Stuhl nie müde? Er hatte immer eine Lehne zum Anlehnen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Hihi, das ist ein schöner, ruhiger Witz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "stage",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "maedchen",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "bildschirm",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Das Mädchen gähnt leise, der Bildschirm wird ganz dunkel und alle schlafen friedlich ein.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Ein weiches, dunkles Abendlicht im Zimmer, damit alles ruhig wirkt."
+     }
+    ]
+   }
+  }
+ ]
+}

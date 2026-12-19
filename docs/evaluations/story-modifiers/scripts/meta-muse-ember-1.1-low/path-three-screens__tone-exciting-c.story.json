@@ -1,0 +1,413 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-path-three-screens__tone-exciting-c",
+  "title": "Quaki Finds the Way Home",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:path-three-screens__tone-exciting",
+   "tone:exciting"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "cat",
+      "name": "Little Cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "owl",
+      "name": "Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "redbird",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "left",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.5428571428571429,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "One morning, Quaki hops out for an adventure.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Oh no! I am lost. Which way is home?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Ask your friends along the path!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "quaki",
+        "toward": "right",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:cat-by-tree-sideways"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "cat"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.45,
+         "y": 0.68
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Little Cat, please help! I am lost.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "cat",
+        "kind": "bow",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Keep going to the wise Owl. She knows the way!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "quaki",
+        "toward": "right",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:painted-owl-on-branch"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "owl"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.28,
+         "y": 0.88
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Dear Owl, please show me the way home.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Follow the red leaves back. You will see your house!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "quaki",
+        "toward": "left",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_4",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "redbird",
+        "at": {
+         "x": 0.71,
+         "y": 0.58
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki follows the leaves. Look, home is near!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "I am home! Thank you, Cat and Owl!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Welcome home, Quaki!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,1712 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "c",
+ "seed": "brave",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.002443948,
+ "writingMs": 6569,
+ "repairMs": 5558,
+ "scenes": 3,
+ "estimatedSeconds": 71.6,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "the story is longer than 90 seconds: fewer or shorter lines, fewer steps"
+ ],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 4
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   90,
+   82,
+   76
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   10,
+   3
+  ],
+  "narration line": [
+   47,
+   39,
+   31
+  ],
+  "dialogue line": [
+   37,
+   31,
+   28,
+   32,
+   28,
+   26,
+   24,
+   32,
+   27,
+   28,
+   36
+  ],
+  "stage wish": [
+   50
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/path-three-screens__seed-brave-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 6562,
+ "reasoningTokens": 2130,
+ "promptId": "path-three-screens__seed-brave",
+ "first": {
+  "title": "Piepsi Tries a Brave Hop",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Friends in the meadow enclosure invite shy Piepsi to hop over the path for the first time."
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "summary": "Piepsi bravely goes to meet the little cat, with Hoppel and Quaki cheering nearby."
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "summary": "The wise owl gives gentle encouragement, and Piepsi makes a happy first hop."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "high"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "normal"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   },
+   {
+    "role": "cat",
+    "name": "Little Cat",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "owl",
+    "name": "Owl",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.31,
+      "y": 0.72,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.42,
+      "y": 0.76,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "piepsi",
+      "figure": "animals-in-enclosures/5",
+      "x": 0.8,
+      "y": 0.78,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "In the little house enclosure, a small red bird named Piepsi wants to try a hop all by himself.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Come on, Piepsi! I will hop beside you.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "I feel wobbly. What if my first hop goes wrong?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Tiny hops count too. We are right here with you!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Okay... I will try one tiny hop with you.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "piepsi",
+      "text": "",
+      "x": 0.68,
+      "y": 0.78,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "transition": "pan",
+    "journey": true,
+    "start": [
+     {
+      "role": "cat",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.75,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Now they follow the path to say hello to the little cat, and Piepsi takes small, brave steps.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "piepsi",
+      "text": "",
+      "x": 0.35,
+      "y": 0.78,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.2,
+      "y": 0.8,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "cat",
+      "text": "Hello, little friends. Who wants to come closer first?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Me... me, please. My heart is thumping a little.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "piepsi",
+      "text": "hop",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "piepsi",
+      "text": "",
+      "x": 0.52,
+      "y": 0.78,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "I did it! Look, Hoppel, I hopped closer by myself!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "cat",
+      "text": "You were brave, and you did it kindly and slowly. Hello, Piepsi!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "transition": "pan",
+    "journey": true,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.88,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The wise owl is resting on a branch with colourful leaves. Piepsi has one more brave hop to try.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "piepsi",
+      "text": "",
+      "x": 0.28,
+      "y": 0.88,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.14,
+      "y": 0.9,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Being brave does not mean not feeling wobbly. You can try gently.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "I am here. We can hop together, one, two, three!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "piepsi",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "piepsi",
+      "text": "",
+      "x": 0.38,
+      "y": 0.88,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Hooray! I did my brave hop, and it went just fine!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Well done, little bird. First tries can feel big, but friends help.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "A few autumn leaves gently fall around the branch."
+   }
+  ]
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/5",
+    "name": "Piepsi",
+    "role": "piepsi",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "Little Cat",
+    "role": "cat",
+    "voice": "normal"
+   },
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "Owl",
+    "role": "owl",
+    "voice": "deep"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Friends in the meadow enclosure invite shy Piepsi to hop over the path for the first time."
+   },
+   {
+    "place": "s2",
+    "scene": 2,
+    "summary": "Piepsi bravely goes to meet the little cat, with Hoppel and Quaki cheering nearby."
+   },
+   {
+    "place": "s3",
+    "scene": 3,
+    "summary": "The wise owl gives gentle encouragement, and Piepsi makes a happy first hop."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.72
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "right",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.76
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "looks": "left",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.8,
+      "y": 0.78
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "In the meadow, Piepsi wants to try a first hop.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Come on, Piepsi! I'll hop beside you.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I'm wobbly. What if I go wrong?",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Tiny hops count. We're here!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0.68,
+      "y": 0.78
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": true,
+    "place": "s2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "cat",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.75
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "They follow the path to the little cat.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0.35,
+      "y": 0.78
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0.2,
+      "y": 0.8
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello! Who wants to come closer?",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Me, please. My heart thumps.",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0.52,
+      "y": 0.78
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I did it! I hopped closer!",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Well done, brave Piepsi!",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   },
+   {
+    "journey": true,
+    "place": "s3",
+    "scene": 3,
+    "stageWish": "A few autumn leaves gently fall around the branch.",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.88
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The wise owl rests on a branch.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0.28,
+      "y": 0.88
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0.14,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Brave means trying while wobbly.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Together — one, two, three!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0.38,
+      "y": 0.88
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hooray! My brave hop worked!",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Well done. Friends help first tries.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   }
+  ],
+  "title": "Piepsi Tries a Brave Hop"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6569,
+   "costUsd": 0.001059104,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 3680,
+   "outputTokens": 2984,
+   "reasoningTokens": 640,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Piepsi Tries a Brave Hop",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Friends in the meadow enclosure invite shy Piepsi to hop over the path for the first time."
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "summary": "Piepsi bravely goes to meet the little cat, with Hoppel and Quaki cheering nearby."
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "summary": "The wise owl gives gentle encouragement, and Piepsi makes a happy first hop."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "normal"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     },
+     {
+      "role": "cat",
+      "name": "Little Cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "owl",
+      "name": "Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.31,
+        "y": 0.72,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.42,
+        "y": 0.76,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "piepsi",
+        "figure": "animals-in-enclosures/5",
+        "x": 0.8,
+        "y": 0.78,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "In the little house enclosure, a small red bird named Piepsi wants to try a hop all by himself.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Come on, Piepsi! I will hop beside you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "I feel wobbly. What if my first hop goes wrong?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Tiny hops count too. We are right here with you!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Okay... I will try one tiny hop with you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.68,
+        "y": 0.78,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "cat",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.75,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Now they follow the path to say hello to the little cat, and Piepsi takes small, brave steps.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.35,
+        "y": 0.78,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.2,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "Hello, little friends. Who wants to come closer first?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Me... me, please. My heart is thumping a little.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "piepsi",
+        "text": "hop",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.52,
+        "y": 0.78,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "I did it! Look, Hoppel, I hopped closer by myself!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "You were brave, and you did it kindly and slowly. Hello, Piepsi!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.88,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The wise owl is resting on a branch with colourful leaves. Piepsi has one more brave hop to try.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.28,
+        "y": 0.88,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.14,
+        "y": 0.9,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Being brave does not mean not feeling wobbly. You can try gently.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "I am here. We can hop together, one, two, three!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "piepsi",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.38,
+        "y": 0.88,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Hooray! I did my brave hop, and it went just fine!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Well done, little bird. First tries can feel big, but friends help.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "A few autumn leaves gently fall around the branch."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 5558,
+   "costUsd": 0.001384844,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4120,
+   "outputTokens": 3578,
+   "reasoningTokens": 1490,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "Little Cat",
+      "role": "cat",
+      "voice": "normal"
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "Owl",
+      "role": "owl",
+      "voice": "deep"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Friends in the meadow enclosure invite shy Piepsi to hop over the path for the first time."
+     },
+     {
+      "place": "s2",
+      "scene": 2,
+      "summary": "Piepsi bravely goes to meet the little cat, with Hoppel and Quaki cheering nearby."
+     },
+     {
+      "place": "s3",
+      "scene": 3,
+      "summary": "The wise owl gives gentle encouragement, and Piepsi makes a happy first hop."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.72
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "right",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.76
+       },
+       {
+        "figure": "animals-in-enclosures/5",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.8,
+        "y": 0.78
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "In the meadow, Piepsi wants to try a first hop.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Come on, Piepsi! I'll hop beside you.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I'm wobbly. What if I go wrong?",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Tiny hops count. We're here!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0.68,
+        "y": 0.78
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": true,
+      "place": "s2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "cat",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.75
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "They follow the path to the little cat.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0.35,
+        "y": 0.78
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0.2,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello! Who wants to come closer?",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Me, please. My heart thumps.",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0.52,
+        "y": 0.78
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I did it! I hopped closer!",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Well done, brave Piepsi!",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "journey": true,
+      "place": "s3",
+      "scene": 3,
+      "stageWish": "A few autumn leaves gently fall around the branch.",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.88
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The wise owl rests on a branch.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0.28,
+        "y": 0.88
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0.14,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Brave means trying while wobbly.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Together — one, two, three!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0.38,
+        "y": 0.88
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hooray! My brave hop worked!",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Well done. Friends help first tries.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     }
+    ],
+    "title": "Piepsi Tries a Brave Hop"
+   }
+  }
+ ]
+}

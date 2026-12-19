@@ -1,0 +1,454 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "The big sister teaches the little ones a dance.",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0015067,
+ "writingMs": 9469,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 24.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   15
+  ],
+  "outline summary": [
+   134
+  ],
+  "role name": [
+   10,
+   13,
+   8,
+   11,
+   13
+  ],
+  "dialogue line": [
+   57,
+   57,
+   33,
+   49
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/family-on-meadow-sideways__again-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2156,
+ "reasoningTokens": 948,
+ "promptId": "family-on-meadow-sideways__again",
+ "first": {
+  "title": "The Sunny Dance",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Under the big yellow sun and the rainbow cloud, the big sister teaches the little ones a dance. They bounce, spin and wiggle together."
+   }
+  ],
+  "cast": [
+   {
+    "role": "sister",
+    "name": "Big Sister",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "middle",
+    "name": "Ponytail Girl",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "blue",
+    "name": "Blue Top",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "tiny",
+    "name": "Little Girl",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "smallest",
+    "name": "Smallest Girl",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "sister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.61,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "middle",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.5,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "blue",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.54,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "tiny",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "smallest",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.48,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Come on, everyone! Let's learn a dance under the big sun!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "middle",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "First, jump up high. Then wiggle your arms like rainbows!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "blue",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "tiny",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 1,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "smallest",
+      "text": "I can do it too! Look at me spin!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "smallest",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Great dancing, friends! The sun is smiling at us!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9469,
+   "costUsd": 0.0015067,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 4287,
+   "outputTokens": 2156,
+   "reasoningTokens": 948,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Sunny Dance",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Under the big yellow sun and the rainbow cloud, the big sister teaches the little ones a dance. They bounce, spin and wiggle together."
+     }
+    ],
+    "cast": [
+     {
+      "role": "sister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "middle",
+      "name": "Ponytail Girl",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "blue",
+      "name": "Blue Top",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "tiny",
+      "name": "Little Girl",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "smallest",
+      "name": "Smallest Girl",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "sister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.61,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "middle",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.5,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "blue",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.54,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "tiny",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "smallest",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.48,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Come on, everyone! Let's learn a dance under the big sun!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "middle",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "First, jump up high. Then wiggle your arms like rainbows!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "blue",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "tiny",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "smallest",
+        "text": "I can do it too! Look at me spin!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "smallest",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Great dancing, friends! The sun is smiling at us!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

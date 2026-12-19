@@ -1,0 +1,344 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-animals-in-enclosures__genre-everyday-c",
+  "title": "Das kleine Fest im Gehege",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:animals-in-enclosures__genre-everyday",
+   "genre:everyday"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rotkaeppchen",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.2,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.45,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.65,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.38285714285714284,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf der Wiese feiern die Tiere heute ein kleines Fest am Zaun.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Ich stelle die rosa Kiste hierher. Da legen wir unser Essen drauf.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.32,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Wie schön! Jetzt ist alles bereit für unser Fest.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "piepsi",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Ich kann schon tanzen! Aber wo bleibt Quaki denn?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Quaki ist noch nicht da. Wir warten noch ein bisschen auf ihn.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Freunde warten. Quaki kommt heute etwas zu spät zum Fest.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.32,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.45,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.64,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.65,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.38285714285714284,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.18,
+         "y": 0.85
+        },
+        "from": "left",
+        "durationMs": 3000
+       },
+       {
+        "type": "scale",
+        "role": "quaki",
+        "factor": 0.5428571428571429,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Da bin ich! Es tut mir leid, ich komme zu spät zum Fest.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.48,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Schön, dass du da bist, Quaki! Wir haben auf dich gewartet.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Jetzt sind wir alle zusammen. Das Fest kann weitergehen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Kommt, wir essen und tanzen zusammen auf der Wiese!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Ja, zusammen feiern ist am schönsten. Guten Appetit, Freunde!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Alle Tiere feiern fröhlich miteinander und freuen sich, dass Quaki da ist.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

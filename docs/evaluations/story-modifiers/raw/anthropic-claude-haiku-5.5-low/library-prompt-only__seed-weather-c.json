@@ -1,0 +1,447 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "weather",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001983,
+ "writingMs": 8248,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 31.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   33
+  ],
+  "outline summary": [
+   141
+  ],
+  "role name": [
+   6,
+   5,
+   6
+  ],
+  "stage wish": [
+   55
+  ],
+  "dialogue line": [
+   46,
+   47,
+   38,
+   41,
+   45,
+   46
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/library-prompt-only__seed-weather-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2009,
+ "reasoningTokens": 814,
+ "promptId": "library-prompt-only__seed-weather",
+ "first": {
+  "title": "The Picnic and the Rainy Surprise",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "Hoppel, Quaki and Piepsi plan a sunny picnic in the meadow. Then rain starts to fall, they splash and laugh, and a rainbow appears over them."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "normal"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "high"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.3,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.5,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "piepsi",
+      "figure": "animals-in-enclosures/5",
+      "x": 0.66,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Let's have a picnic in the sunny meadow today!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Yes! I will bring the cake and the little cups.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "hoppel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Oh no, drops are falling from the sky!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "rain",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Rain is fun! Let's splash in the puddles!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Splish, splash! Now we are all wet and happy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Look, a rainbow is coming out over the meadow!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "piepsi",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "A bright rainbow arches over the meadow after the rain."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8248,
+   "costUsd": 0.001983,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 9785,
+   "outputTokens": 2009,
+   "reasoningTokens": 814,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Picnic and the Rainy Surprise",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "Hoppel, Quaki and Piepsi plan a sunny picnic in the meadow. Then rain starts to fall, they splash and laugh, and a rainbow appears over them."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "high"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.3,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.5,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "piepsi",
+        "figure": "animals-in-enclosures/5",
+        "x": 0.66,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Let's have a picnic in the sunny meadow today!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Yes! I will bring the cake and the little cups.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Oh no, drops are falling from the sky!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "rain",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Rain is fun! Let's splash in the puddles!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Splish, splash! Now we are all wet and happy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Look, a rainbow is coming out over the meadow!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "piepsi",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "A bright rainbow arches over the meadow after the rain."
+     }
+    ]
+   }
+  }
+ ]
+}

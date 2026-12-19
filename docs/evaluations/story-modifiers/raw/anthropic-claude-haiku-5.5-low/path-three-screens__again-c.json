@@ -1,0 +1,488 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Quaki gets lost and asks the cat and the owl for the way home.",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "c",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0021186,
+ "writingMs": 12569,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 46.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 2
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   95,
+   72,
+   98
+  ],
+  "role name": [
+   5,
+   16,
+   8
+  ],
+  "dialogue line": [
+   65,
+   47,
+   60,
+   41,
+   83,
+   31
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/path-three-screens__again-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2991,
+ "reasoningTokens": 1706,
+ "promptId": "path-three-screens__again",
+ "first": {
+  "title": "Quaki Finds the Way Home",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Quaki the little frog is lost near the pink house and the red birds, and asks for the way home."
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "summary": "Quaki hops over to the little cat, who points the way up toward the owl."
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "summary": "The sleepy owl wakes up, tells Quaki to follow the fence past the red house, and Quaki heads home."
+   }
+  ],
+  "cast": [
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "normal"
+   },
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "high"
+   },
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.42,
+      "y": 0.44,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Oh no, I am lost! I cannot find the way home past the pink house.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "transition": "pan",
+    "journey": true,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.3,
+      "y": 0.7,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Dear cat, can you show me the way home, please?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Meow! Go up to the tree branch. The owl there knows the way.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "transition": "pan",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.25,
+      "y": 0.8,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Owl, are you awake? Which way is my home?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Hoo, hoo, I am awake now. Follow the fence past the red house and you will be home.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Thank you! I am going home now.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12569,
+   "costUsd": 0.0021186,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 6231,
+   "outputTokens": 2991,
+   "reasoningTokens": 1706,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki Finds the Way Home",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Quaki the little frog is lost near the pink house and the red birds, and asks for the way home."
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "summary": "Quaki hops over to the little cat, who points the way up toward the owl."
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "summary": "The sleepy owl wakes up, tells Quaki to follow the fence past the red house, and Quaki heads home."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "normal"
+     },
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Oh no, I am lost! I cannot find the way home past the pink house.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.3,
+        "y": 0.7,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Dear cat, can you show me the way home, please?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Meow! Go up to the tree branch. The owl there knows the way.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.25,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Owl, are you awake? Which way is my home?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Hoo, hoo, I am awake now. Follow the fence past the red house and you will be home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Thank you! I am going home now.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,560 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "The branch is grumpy and talks to the owl.",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "genre": "slapstick",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0019419,
+ "writingMs": 12701,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 39.3,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   158
+  ],
+  "role name": [
+   8,
+   7,
+   14
+  ],
+  "stage wish": [
+   38
+  ],
+  "narration line": [
+   65
+  ],
+  "dialogue line": [
+   60,
+   50,
+   54,
+   29,
+   37,
+   28,
+   59
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/painted-owl-on-branch__genre-slapstick-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3045,
+ "reasoningTokens": 1524,
+ "promptId": "painted-owl-on-branch__genre-slapstick",
+ "first": {
+  "title": "The Grumpy Branch and the Owl",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "A sleepy owl naps on a branch among red autumn leaves. The grumpy branch complains, the owl tumbles and spins, and a red leaf floats down to make a funny hat."
+   }
+  ],
+  "cast": [
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "normal"
+   },
+   {
+    "role": "ast",
+    "name": "der Ast",
+    "figure": "painted-owl-on-branch/5",
+    "voice": "deep"
+   },
+   {
+    "role": "blatt",
+    "name": "das rote Blatt",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "ast",
+      "figure": "painted-owl-on-branch/5",
+      "x": 0.49,
+      "y": 0.99,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "blatt",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Shh! The owl is napping on a branch covered in red autumn leaves.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "ast",
+      "text": "Grumble! Who keeps sitting on me? I am a very grumpy branch!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Oh! Sorry, Branch. I was only dreaming about nuts.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "ast",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "eule",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "ast",
+      "text": "Grumble, grumble. Nobody ever asks how a branch feels!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "ast",
+      "text": "tilt",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Then how do you feel, Branch?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "ast",
+      "text": "Itchy! Very, very itchy! Ha-ha-achoo!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "eule",
+      "text": "shake",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "spin",
+      "who": "eule",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "eule",
+      "text": "fall over",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Ooh, I am upside down! Help!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "blatt",
+      "text": "",
+      "x": 0.5,
+      "y": 0.5,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "eule",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "ast",
+      "text": "Ha! Now that is a leafy hat. Maybe I am a little bit happy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Red leaves swirl down through the air."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12701,
+   "costUsd": 0.0019419,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4194,
+   "outputTokens": 3045,
+   "reasoningTokens": 1524,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Grumpy Branch and the Owl",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "A sleepy owl naps on a branch among red autumn leaves. The grumpy branch complains, the owl tumbles and spins, and a red leaf floats down to make a funny hat."
+     }
+    ],
+    "cast": [
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "normal"
+     },
+     {
+      "role": "ast",
+      "name": "der Ast",
+      "figure": "painted-owl-on-branch/5",
+      "voice": "deep"
+     },
+     {
+      "role": "blatt",
+      "name": "das rote Blatt",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "ast",
+        "figure": "painted-owl-on-branch/5",
+        "x": 0.49,
+        "y": 0.99,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "blatt",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Shh! The owl is napping on a branch covered in red autumn leaves.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "ast",
+        "text": "Grumble! Who keeps sitting on me? I am a very grumpy branch!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Oh! Sorry, Branch. I was only dreaming about nuts.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "ast",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "eule",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "ast",
+        "text": "Grumble, grumble. Nobody ever asks how a branch feels!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "ast",
+        "text": "tilt",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Then how do you feel, Branch?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "ast",
+        "text": "Itchy! Very, very itchy! Ha-ha-achoo!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "shake",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "spin",
+        "who": "eule",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "fall over",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Ooh, I am upside down! Help!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "blatt",
+        "text": "",
+        "x": 0.5,
+        "y": 0.5,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "ast",
+        "text": "Ha! Now that is a leafy hat. Maybe I am a little bit happy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Red leaves swirl down through the air."
+     }
+    ]
+   }
+  }
+ ]
+}

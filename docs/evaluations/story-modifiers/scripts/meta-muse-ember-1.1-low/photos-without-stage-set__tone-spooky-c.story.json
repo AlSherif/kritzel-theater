@@ -1,0 +1,323 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-photos-without-stage-set__tone-spooky-c",
+  "title": "Das Rascheln im Zimmer",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:photos-without-stage-set__tone-spooky",
+   "tone:spooky"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "Die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "Das kleine Mädchen",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.38,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.64,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "An einem sonnigen Tag stehen zwei Schwestern auf der Wiese unter Sonne und Regenbogenwolke.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Sieh nur, klein, über uns glitzert die Regenbogenwolke so hell!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Und dahinter raschelte etwas ganz leise … husch, husch!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Was war das? Komm, wir schauen mutig zusammen nach.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "klein",
+        "to": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "klein",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.5,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": "girl-in-her-room/0"
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Zu Hause im Zimmer erzählt die große Schwester weiter. Draußen wird es dunkel.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Im Zimmer hörte ich wieder dieses leise Rascheln am Schrank.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "klein",
+        "to": {
+         "x": 0.72,
+         "y": 0.9
+        },
+        "from": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "klein",
+        "factor": 0.7999999999999999,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Oh je, wer raschelt denn da im Dunklen am Schrank?",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "klein",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       }
+      ],
+      "stageWish": "Es wird Abend im Zimmer, das Licht ist gedimmt."
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.5,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": "girl-in-her-room/0"
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.72,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.7999999999999999,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "light",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die große Schwester macht die kleine Lampe an. Da sehen beide: Am Fenster tanzt nur der Vorhang im Wind!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Siehst du? Kein Monster wartet dort, nur Wind und Vorhänge tanzen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Das Rascheln war ganz freundlich. Jetzt ist es warm und gemütlich hier!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "schwester",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Gute Nacht, kleine Schwester. Morgen gehen wir wieder auf die Wiese.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Warm gemütliches Lampenlicht im Zimmer."
+     }
+    ]
+   }
+  }
+ }
+}

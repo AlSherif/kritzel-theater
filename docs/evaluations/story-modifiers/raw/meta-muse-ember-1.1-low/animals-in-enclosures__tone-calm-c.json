@@ -1,0 +1,740 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Tiere feiern ein Fest, aber Quaki kommt zu spät. Alle Tiere sollen etwas sagen.",
+ "input": "animals-in-enclosures",
+ "language": "de",
+ "flow": "c",
+ "tone": "calm",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001118822,
+ "writingMs": 5624,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 60.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   118
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   11,
+   6
+  ],
+  "stage wish": [
+   73
+  ],
+  "narration line": [
+   64,
+   70
+  ],
+  "dialogue line": [
+   44,
+   53,
+   55,
+   53,
+   58,
+   55,
+   51,
+   52,
+   66,
+   56
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/animals-in-enclosures__tone-calm-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3175,
+ "reasoningTokens": 895,
+ "promptId": "animals-in-enclosures__tone-calm",
+ "first": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/2",
+    "name": "Brauni",
+    "role": "brauni",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/4",
+    "name": "Rotkäppchen",
+    "role": "rotkaeppchen",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/5",
+    "name": "Piepsi",
+    "role": "piepsi",
+    "voice": "high"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Die Freunde feiern im Gehege ein kleines Fest. Quaki kommt spät dazu, alle freuen sich und ruhen am Ende zusammen aus."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "Ein sanftes, warmes Abendlicht über dem Gehege, ganz ruhig und gemütlich.",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "right",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "left",
+      "role": "rotkaeppchen",
+      "size": 1,
+      "x": 0.71,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "looks": "left",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.84,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Am Abend feiern die Freunde im Gehege ein kleines, ruhiges Fest.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wie schön, dass wir alle hier zusammen sind!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich habe ein sanftes Lied für unser Fest mitgebracht.",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "rotkaeppchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und ich freue mich auf Kakao und ganz viel Ruhe danach.",
+      "who": "rotkaeppchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Pst, hört ihr das? Da kommt jemand leise angetippelt.",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 3,
+      "side": "left",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0.44,
+      "y": 0.86
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, verzeiht bitte. Ich bin ein bisschen zu spät gekommen.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Kein Problem, Quaki. Beim Fest geht es ganz langsam zu.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Komm zu uns und ruh dich erst einmal gemütlich aus.",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Gut, dass du da bist. Jetzt sind wir alle beisammen.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Leise singen wir noch zusammen und dann wird es Zeit zum Schlafen.",
+      "who": "rotkaeppchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Gute Nacht, ihr Lieben. Schlafet schön und träumt sanft.",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "night",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "quaki",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "brauni",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "rotkaeppchen",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "piepsi",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Alle Tiere ruhen nun beisammen und schlafen friedlich ein. Gute Nacht.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   }
+  ],
+  "title": "Das kleine Fest am Abend"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5624,
+   "costUsd": 0.001118822,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2086,
+   "outputTokens": 3175,
+   "reasoningTokens": 895,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "name": "Rotkäppchen",
+      "role": "rotkaeppchen",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Die Freunde feiern im Gehege ein kleines Fest. Quaki kommt spät dazu, alle freuen sich und ruhen am Ende zusammen aus."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "Ein sanftes, warmes Abendlicht über dem Gehege, ganz ruhig und gemütlich.",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "right",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "left",
+        "role": "rotkaeppchen",
+        "size": 1,
+        "x": 0.71,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/5",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.84,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Am Abend feiern die Freunde im Gehege ein kleines, ruhiges Fest.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wie schön, dass wir alle hier zusammen sind!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich habe ein sanftes Lied für unser Fest mitgebracht.",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "rotkaeppchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und ich freue mich auf Kakao und ganz viel Ruhe danach.",
+        "who": "rotkaeppchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Pst, hört ihr das? Da kommt jemand leise angetippelt.",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 3,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0.44,
+        "y": 0.86
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, verzeiht bitte. Ich bin ein bisschen zu spät gekommen.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Kein Problem, Quaki. Beim Fest geht es ganz langsam zu.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Komm zu uns und ruh dich erst einmal gemütlich aus.",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Gut, dass du da bist. Jetzt sind wir alle beisammen.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Leise singen wir noch zusammen und dann wird es Zeit zum Schlafen.",
+        "who": "rotkaeppchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Gute Nacht, ihr Lieben. Schlafet schön und träumt sanft.",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "quaki",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "brauni",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "rotkaeppchen",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "piepsi",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Alle Tiere ruhen nun beisammen und schlafen friedlich ein. Gute Nacht.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     }
+    ],
+    "title": "Das kleine Fest am Abend"
+   }
+  }
+ ]
+}

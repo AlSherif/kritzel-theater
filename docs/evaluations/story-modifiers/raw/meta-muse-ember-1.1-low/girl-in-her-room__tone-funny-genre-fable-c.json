@@ -1,0 +1,487 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "tone": "funny",
+ "genre": "fable",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000909568,
+ "writingMs": 5638,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 51.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   33
+  ],
+  "outline summary": [
+   150
+  ],
+  "role name": [
+   11,
+   14
+  ],
+  "narration line": [
+   71,
+   59
+  ],
+  "dialogue line": [
+   71,
+   59,
+   71,
+   62,
+   76,
+   41,
+   56,
+   57
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/girl-in-her-room__tone-funny-genre-fable-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2559,
+ "reasoningTokens": 1102,
+ "promptId": "girl-in-her-room__tone-funny-genre-fable",
+ "first": {
+  "cast": [
+   {
+    "figure": "girl-in-her-room/0",
+    "name": "das Mädchen",
+    "role": "maedchen",
+    "voice": "high"
+   },
+   {
+    "figure": "girl-in-her-room/6",
+    "name": "der Bildschirm",
+    "role": "bildschirm",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz. Erst verrät er die Pointe, doch dann versucht er es noch einmal ganz langsam und gelingt."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "left",
+      "role": "maedchen",
+      "size": 1,
+      "x": 0.52,
+      "y": 0.65
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.45,
+      "y": 0.63
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Im Zimmer ist es ganz still. Da – plötzlich – wacht der Bildschirm auf!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Piep, piep! Guten Morgen! Ich bin wach und ich kenne einen tollen Witz!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! Du kannst sprechen? Erzähl mir den Witz, bitte schnell!",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Warum war ich heute hungrig? Weil ich viele kleine Bissen essen wollte!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hups! Ich habe die Pointe schon verraten. Das war mein Fehler!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hahaha! Erst die Antwort und dann die Frage? Versuch es noch einmal langsam!",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Gut! Warum war der Bildschirm so hungrig?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Weil er ganz viele Bytes – kleine Bissen – essen wollte!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 3,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hahaha! Das war lustig! Jetzt hast du es richtig gemacht!",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wer langsam spricht und gut zuhört, bringt alle zum Lachen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   }
+  ],
+  "title": "Der Bildschirm erzählt einen Witz"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5638,
+   "costUsd": 0.000909568,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2301,
+   "outputTokens": 2559,
+   "reasoningTokens": 1102,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "girl-in-her-room/0",
+      "name": "das Mädchen",
+      "role": "maedchen",
+      "voice": "high"
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz. Erst verrät er die Pointe, doch dann versucht er es noch einmal ganz langsam und gelingt."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "left",
+        "role": "maedchen",
+        "size": 1,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Im Zimmer ist es ganz still. Da – plötzlich – wacht der Bildschirm auf!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Piep, piep! Guten Morgen! Ich bin wach und ich kenne einen tollen Witz!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Du kannst sprechen? Erzähl mir den Witz, bitte schnell!",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Warum war ich heute hungrig? Weil ich viele kleine Bissen essen wollte!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hups! Ich habe die Pointe schon verraten. Das war mein Fehler!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hahaha! Erst die Antwort und dann die Frage? Versuch es noch einmal langsam!",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Gut! Warum war der Bildschirm so hungrig?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Weil er ganz viele Bytes – kleine Bissen – essen wollte!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hahaha! Das war lustig! Jetzt hast du es richtig gemacht!",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wer langsam spricht und gut zuhört, bringt alle zum Lachen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     }
+    ],
+    "title": "Der Bildschirm erzählt einen Witz"
+   }
+  }
+ ]
+}

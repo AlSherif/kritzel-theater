@@ -1,0 +1,492 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "c",
+ "seed": "newFriend",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0017053,
+ "writingMs": 12046,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 35.1,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   32
+  ],
+  "outline summary": [
+   114
+  ],
+  "role name": [
+   16,
+   15,
+   15
+  ],
+  "stage wish": [
+   51
+  ],
+  "narration line": [
+   61,
+   78
+  ],
+  "dialogue line": [
+   58,
+   42,
+   54
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__seed-newFriend-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2653,
+ "reasoningTokens": 1276,
+ "promptId": "cat-by-tree-sideways__seed-newFriend",
+ "first": {
+  "title": "Die kleine Katze und ihre Herzen",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die kleine Katze sitzt allein und ist traurig. Zwei kleine Herzen kommen näher, und die Katze findet neue Freunde."
+   }
+  ],
+  "cast": [
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "high"
+   },
+   {
+    "role": "herzlinks",
+    "name": "das kleine Herz",
+    "figure": "cat-by-tree-sideways/2",
+    "voice": "normal"
+   },
+   {
+    "role": "herzrechts",
+    "name": "das kleine Herz",
+    "figure": "cat-by-tree-sideways/3",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "herzlinks",
+      "figure": "cat-by-tree-sideways/2",
+      "x": 0.53,
+      "y": 0.31,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "herzrechts",
+      "figure": "cat-by-tree-sideways/3",
+      "x": 0.74,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Hier sitzt die kleine Katze ganz allein auf dem grauen Boden.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Ich bin so müde. Ob mich heute noch jemand besuchen kommt?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "herzlinks",
+      "text": "",
+      "x": 0.5,
+      "y": 0.3,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "herzrechts",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Oh, zwei kleine Herzen! Seid ihr neu hier?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "herzrechts",
+      "text": "",
+      "x": 0.6,
+      "y": 0.25,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Ihr seid ja wunderschön! Wollt ihr meine Freunde sein?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "herzlinks",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "herzrechts",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Seit diesem Tag sind die kleine Katze und ihre zwei Herzen die besten Freunde.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Warmes, helles Licht, als würde die Sonne aufgehen."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12046,
+   "costUsd": 0.0017053,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 3788,
+   "outputTokens": 2653,
+   "reasoningTokens": 1276,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Katze und ihre Herzen",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die kleine Katze sitzt allein und ist traurig. Zwei kleine Herzen kommen näher, und die Katze findet neue Freunde."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": "normal"
+     },
+     {
+      "role": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "herzlinks",
+        "figure": "cat-by-tree-sideways/2",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "herzrechts",
+        "figure": "cat-by-tree-sideways/3",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Hier sitzt die kleine Katze ganz allein auf dem grauen Boden.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich bin so müde. Ob mich heute noch jemand besuchen kommt?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "herzlinks",
+        "text": "",
+        "x": 0.5,
+        "y": 0.3,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "herzrechts",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Oh, zwei kleine Herzen! Seid ihr neu hier?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "herzrechts",
+        "text": "",
+        "x": 0.6,
+        "y": 0.25,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ihr seid ja wunderschön! Wollt ihr meine Freunde sein?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "herzlinks",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "herzrechts",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Seit diesem Tag sind die kleine Katze und ihre zwei Herzen die besten Freunde.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Warmes, helles Licht, als würde die Sonne aufgehen."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,396 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-library-prompt-only__tone-spooky-c",
+  "title": "The Kind Shadow in the Snow",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:library-prompt-only__tone-spooky",
+   "tone:spooky"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rotkaeppchen",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is a dark winter night, and everything is very quiet.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Who is rustling there? Please show yourself, little one.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1500
+       },
+       {
+        "type": "figureEffect",
+        "role": "eule",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Oh! The branches are trembling. Is someone cold and lost?",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": "Soft snow falling, like a quiet winter night."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.35,
+         "y": 0.88
+        },
+        "facing": "left",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.62,
+         "y": 0.88
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "That rustling came this way! Stay close to me, Rotkaeppchen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "I hear it too. But friends are brave when they stay together!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "katze",
+        "to": {
+         "x": 0.28,
+         "y": 0.88
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "katze",
+        "factor": 1.2057142857142857,
+        "durationMs": 400
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Miau... I am only the little cat. I was searching for a warm friend.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "You are not spooky at all! Come and be warm with us.",
+        "recording": null
+       }
+      ],
+      "stageWish": "A little moonlight shadow that looks big, then turns small and friendly."
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.2,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.42,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.62,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.82,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Look, the mystery shadow was a new friend all along.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Now we are four friends, and winter feels warm and cosy.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "bow",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Thank you for finding me. Friends make the dark less dark!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "hoppel",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Let us hop, sing and stay close all winter long!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And so friendship turned a spooky night into a happy, cosy day.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Gentle snow and a cosy glow, like a warm winter morning."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,605 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "sharing",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000973462,
+ "writingMs": 5061,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 62.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   22
+  ],
+  "outline summary": [
+   73,
+   89
+  ],
+  "role name": [
+   7,
+   14,
+   13
+  ],
+  "narration line": [
+   77,
+   80
+  ],
+  "dialogue line": [
+   60,
+   55,
+   50,
+   46,
+   59,
+   36,
+   73,
+   40
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/library-prompt-only__seed-sharing-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2740,
+ "reasoningTokens": 937,
+ "promptId": "library-prompt-only__seed-sharing",
+ "first": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the Owl",
+    "role": "owl",
+    "voice": "normal"
+   },
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "the Little Cat",
+    "role": "cat",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/4",
+    "name": "the Pink Leaf",
+    "role": "leaf",
+    "voice": "normal"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "b3",
+    "scene": 1,
+    "summary": "On an autumn branch, the Cat and the Owl both want a pink leaf to sit on."
+   },
+   {
+    "place": "b3",
+    "scene": 2,
+    "summary": "They stop arguing and place the leaf between them, so they can share it and sit together."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b3",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.92
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "left",
+      "role": "leaf",
+      "size": 1,
+      "x": 0.72,
+      "y": 0.92
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "One autumn day, the Owl is sitting quietly on a branch with colourful leaves.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0.32,
+      "y": 0.92
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, a soft pink leaf! I want to sit on it. It looks so cosy.",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I was just going to sit on that leaf. I found it first.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "But I really want it! Please let me have the leaf.",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "No, I want it too. We both want the same leaf.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b3",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.92
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "cat",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.92
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "left",
+      "role": "leaf",
+      "size": 1,
+      "x": 0.7,
+      "y": 0.92
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wait. Maybe we do not have to argue. Can we share the leaf?",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Share it? How can we share one leaf?",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "leaf",
+      "withPrevious": false,
+      "x": 0.54,
+      "y": 0.92
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "We can put it in the middle. You sit on one side, and I sit on the other.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes! Then we can both be cosy, together.",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "cat",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Now the Owl and the Cat are sitting happily side by side, sharing the pink leaf.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "The Cozy Leaf to Share"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5061,
+   "costUsd": 0.000973462,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5293,
+   "outputTokens": 2740,
+   "reasoningTokens": 937,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "normal"
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "the Little Cat",
+      "role": "cat",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "name": "the Pink Leaf",
+      "role": "leaf",
+      "voice": "normal"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "b3",
+      "scene": 1,
+      "summary": "On an autumn branch, the Cat and the Owl both want a pink leaf to sit on."
+     },
+     {
+      "place": "b3",
+      "scene": 2,
+      "summary": "They stop arguing and place the leaf between them, so they can share it and sit together."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b3",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.92
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "left",
+        "role": "leaf",
+        "size": 1,
+        "x": 0.72,
+        "y": 0.92
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "One autumn day, the Owl is sitting quietly on a branch with colourful leaves.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0.32,
+        "y": 0.92
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, a soft pink leaf! I want to sit on it. It looks so cosy.",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I was just going to sit on that leaf. I found it first.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "But I really want it! Please let me have the leaf.",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "No, I want it too. We both want the same leaf.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b3",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.92
+       },
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "cat",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.92
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "left",
+        "role": "leaf",
+        "size": 1,
+        "x": 0.7,
+        "y": 0.92
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wait. Maybe we do not have to argue. Can we share the leaf?",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Share it? How can we share one leaf?",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "leaf",
+        "withPrevious": false,
+        "x": 0.54,
+        "y": 0.92
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "We can put it in the middle. You sit on one side, and I sit on the other.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! Then we can both be cosy, together.",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "cat",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Now the Owl and the Cat are sitting happily side by side, sharing the pink leaf.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "The Cozy Leaf to Share"
+   }
+  }
+ ]
+}

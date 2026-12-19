@@ -1,0 +1,396 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Make a story about friendship in winter.",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "tone": "calm",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0020433,
+ "writingMs": 9747,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 29.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   23
+  ],
+  "outline summary": [
+   134
+  ],
+  "role name": [
+   6,
+   6
+  ],
+  "stage wish": [
+   67
+  ],
+  "dialogue line": [
+   37,
+   53,
+   54,
+   62
+  ],
+  "narration line": [
+   71
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/library-prompt-only__tone-calm-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2127,
+ "reasoningTokens": 1106,
+ "promptId": "library-prompt-only__tone-calm",
+ "first": {
+  "title": "Two Friends in the Snow",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "Quiet snow falls on the meadow. Hoppel and Brauni, two winter friends, share warm words and sit close together until they fall asleep."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "normal"
+   },
+   {
+    "role": "brauni",
+    "name": "Brauni",
+    "figure": "animals-in-enclosures/2",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.3,
+      "y": 0.85,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "brauni",
+      "figure": "animals-in-enclosures/2",
+      "x": 0.7,
+      "y": 0.85,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "snow",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "It is cold and snowy tonight, Brauni.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "brauni",
+      "text": "Come closer, my friend. We will keep each other warm.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.42,
+      "y": 0.85,
+      "side": "none",
+      "seconds": 4,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Thank you for being my friend all through this winter.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "brauni",
+      "text": "Every snowflake that falls is quiet, just like our friendship.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "stage",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "hoppel",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "brauni",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Two friends rest side by side in the soft snow. Good night, sleep well.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Soft snow falls slowly over the meadow and the sun is gone to rest."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9747,
+   "costUsd": 0.0020433,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 9798,
+   "outputTokens": 2127,
+   "reasoningTokens": 1106,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Two Friends in the Snow",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "Quiet snow falls on the meadow. Hoppel and Brauni, two winter friends, share warm words and sit close together until they fall asleep."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "normal"
+     },
+     {
+      "role": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.3,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "brauni",
+        "figure": "animals-in-enclosures/2",
+        "x": 0.7,
+        "y": 0.85,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "snow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "It is cold and snowy tonight, Brauni.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Come closer, my friend. We will keep each other warm.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.42,
+        "y": 0.85,
+        "side": "none",
+        "seconds": 4,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Thank you for being my friend all through this winter.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Every snowflake that falls is quiet, just like our friendship.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "stage",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "hoppel",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "brauni",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Two friends rest side by side in the soft snow. Good night, sleep well.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Soft snow falls slowly over the meadow and the sun is gone to rest."
+     }
+    ]
+   }
+  }
+ ]
+}

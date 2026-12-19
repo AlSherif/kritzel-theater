@@ -1,0 +1,1745 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "c",
+ "seed": "weather",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.0024228799999999997,
+ "writingMs": 7465,
+ "repairMs": 4348,
+ "scenes": 3,
+ "estimatedSeconds": 67.0,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "the story is longer than 90 seconds: fewer or shorter lines, fewer steps"
+ ],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 4
+ },
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   127,
+   122,
+   120
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   6,
+   14,
+   7
+  ],
+  "narration line": [
+   62,
+   43,
+   53,
+   43,
+   52
+  ],
+  "dialogue line": [
+   34,
+   36,
+   41,
+   32,
+   32,
+   46,
+   31,
+   43,
+   39,
+   37
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/path-three-screens__seed-weather-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 6403,
+ "reasoningTokens": 1828,
+ "promptId": "path-three-screens__seed-weather",
+ "first": {
+  "title": "The Friends and the Changing Weather",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "In the sunny enclosure, Hoppel, Quaki, Brauni and Piepsi plan a picnic by the little house, but sudden rain changes their plan."
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "summary": "The friends hurry along the path to the little cat. A chilly wind arrives, so they huddle close and keep walking together."
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "summary": "On the autumn branch, the sleepy owl welcomes everyone. With gentle snow falling, the friends make a cosy resting place."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "high"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "high"
+   },
+   {
+    "role": "brauni",
+    "name": "Brauni",
+    "figure": "animals-in-enclosures/2",
+    "voice": "normal"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   },
+   {
+    "role": "katze",
+    "name": "the little cat",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "eule",
+    "name": "the owl",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.31,
+      "y": 0.72,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.42,
+      "y": 0.75,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "brauni",
+      "figure": "animals-in-enclosures/2",
+      "x": 0.57,
+      "y": 0.76,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "piepsi",
+      "figure": "animals-in-enclosures/5",
+      "x": 0.8,
+      "y": 0.78,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "A lovely sunny day in the enclosure was perfect for a picnic.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Let us have our picnic by the little house!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "What a happy plan! I will hop there with you.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "rain",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Pitter-pat! The rain came much sooner than anyone expected.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Oh no, rain! But we can picnic safely beside the house.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "brauni",
+      "text": "Yes! We will make the best of it and stay cosy together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "brauni",
+      "text": "",
+      "x": 0.66,
+      "y": 0.78,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "transition": "pan",
+    "journey": true,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.72,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "After the rain, the friends walked along the path to visit the little cat.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Hello! How nice to see you on this grey path.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.28,
+      "y": 0.78,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.44,
+      "y": 0.8,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "wind",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Brrr, the wind is chilly! Let us walk close together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Good idea. The owl on the branch will know a calm place.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "katze",
+      "text": "",
+      "x": 0.58,
+      "y": 0.76,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "transition": "pan",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.88,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "At last they reached the branch with its red autumn leaves.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "katze",
+      "text": "",
+      "x": 0.25,
+      "y": 0.9,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.36,
+      "y": 0.92,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Welcome, little friends. Rest here under the leaves with me.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "snow",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Snow! How pretty. We can watch it together, warm and calm.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Our plan changed, but this resting time is just as lovely.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "eule",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "And so the friends rested together, happy in every kind of weather.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/2",
+    "name": "Brauni",
+    "role": "brauni",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/5",
+    "name": "Piepsi",
+    "role": "piepsi",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "the little cat",
+    "role": "katze",
+    "voice": "normal"
+   },
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "the owl",
+    "role": "eule",
+    "voice": "deep"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "In the sunny enclosure, Hoppel, Quaki, Brauni and Piepsi plan a picnic by the little house, but sudden rain changes their plan."
+   },
+   {
+    "place": "s2",
+    "scene": 2,
+    "summary": "The friends hurry along the path to the little cat. A chilly wind arrives, so they huddle close and keep walking together."
+   },
+   {
+    "place": "s3",
+    "scene": 3,
+    "summary": "On the autumn branch, the sleepy owl welcomes everyone. With gentle snow falling, the friends make a cosy resting place."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.72
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "right",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.75
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "left",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.76
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "looks": "left",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.8,
+      "y": 0.78
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "A sunny day in the enclosure! Picnic time by the little house.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Let us picnic by the little house!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "What a happy plan! I will hop there!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rain",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Pitter-pat! Rain came sooner than expected.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, rain! We can picnic beside the house.",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes! We will stay cosy together.",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": true,
+    "place": "s2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.72
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "After the rain, the friends walked to the little cat.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello! How nice to see you here.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.28,
+      "y": 0.78
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1,
+      "side": "left",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0.44,
+      "y": 0.8
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wind",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Brrr, very chilly! Let us walk close together.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The owl will know a calm place.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   },
+   {
+    "journey": false,
+    "place": "s3",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.88
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "They reached the branch with autumn leaves.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1,
+      "side": "left",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.25,
+      "y": 0.9
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1,
+      "side": "left",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.36,
+      "y": 0.92
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Welcome, little friends. Rest here with me.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "snow",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Snow! How pretty. We are warm together.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Our plan changed, but this is lovely.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The friends rested together, happy in every weather.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "pan"
+   }
+  ],
+  "title": "The Friends and the Changing Weather"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7465,
+   "costUsd": 0.001180624,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 3681,
+   "outputTokens": 3331,
+   "reasoningTokens": 911,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Friends and the Changing Weather",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "In the sunny enclosure, Hoppel, Quaki, Brauni and Piepsi plan a picnic by the little house, but sudden rain changes their plan."
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "summary": "The friends hurry along the path to the little cat. A chilly wind arrives, so they huddle close and keep walking together."
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "summary": "On the autumn branch, the sleepy owl welcomes everyone. With gentle snow falling, the friends make a cosy resting place."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "high"
+     },
+     {
+      "role": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": "normal"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     },
+     {
+      "role": "katze",
+      "name": "the little cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "eule",
+      "name": "the owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.31,
+        "y": 0.72,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.42,
+        "y": 0.75,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "brauni",
+        "figure": "animals-in-enclosures/2",
+        "x": 0.57,
+        "y": 0.76,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "piepsi",
+        "figure": "animals-in-enclosures/5",
+        "x": 0.8,
+        "y": 0.78,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "A lovely sunny day in the enclosure was perfect for a picnic.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Let us have our picnic by the little house!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "What a happy plan! I will hop there with you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "rain",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Pitter-pat! The rain came much sooner than anyone expected.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Oh no, rain! But we can picnic safely beside the house.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Yes! We will make the best of it and stay cosy together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "brauni",
+        "text": "",
+        "x": 0.66,
+        "y": 0.78,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.72,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "After the rain, the friends walked along the path to visit the little cat.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Hello! How nice to see you on this grey path.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.28,
+        "y": 0.78,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.44,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Brrr, the wind is chilly! Let us walk close together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Good idea. The owl on the branch will know a calm place.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.58,
+        "y": 0.76,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.88,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "At last they reached the branch with its red autumn leaves.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "katze",
+        "text": "",
+        "x": 0.25,
+        "y": 0.9,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.36,
+        "y": 0.92,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Welcome, little friends. Rest here under the leaves with me.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "snow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Snow! How pretty. We can watch it together, warm and calm.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Our plan changed, but this resting time is just as lovely.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "And so the friends rested together, happy in every kind of weather.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 4348,
+   "costUsd": 0.001242256,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4240,
+   "outputTokens": 3072,
+   "reasoningTokens": 917,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "the little cat",
+      "role": "katze",
+      "voice": "normal"
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "the owl",
+      "role": "eule",
+      "voice": "deep"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "In the sunny enclosure, Hoppel, Quaki, Brauni and Piepsi plan a picnic by the little house, but sudden rain changes their plan."
+     },
+     {
+      "place": "s2",
+      "scene": 2,
+      "summary": "The friends hurry along the path to the little cat. A chilly wind arrives, so they huddle close and keep walking together."
+     },
+     {
+      "place": "s3",
+      "scene": 3,
+      "summary": "On the autumn branch, the sleepy owl welcomes everyone. With gentle snow falling, the friends make a cosy resting place."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.72
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "right",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.75
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "left",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.76
+       },
+       {
+        "figure": "animals-in-enclosures/5",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.8,
+        "y": 0.78
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "A sunny day in the enclosure! Picnic time by the little house.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Let us picnic by the little house!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "What a happy plan! I will hop there!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rain",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Pitter-pat! Rain came sooner than expected.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, rain! We can picnic beside the house.",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! We will stay cosy together.",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": true,
+      "place": "s2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.72
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "After the rain, the friends walked to the little cat.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello! How nice to see you here.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.28,
+        "y": 0.78
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0.44,
+        "y": 0.8
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Brrr, very chilly! Let us walk close together.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The owl will know a calm place.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "journey": false,
+      "place": "s3",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.88
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "They reached the branch with autumn leaves.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.25,
+        "y": 0.9
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.36,
+        "y": 0.92
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Welcome, little friends. Rest here with me.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "snow",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Snow! How pretty. We are warm together.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Our plan changed, but this is lovely.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The friends rested together, happy in every weather.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     }
+    ],
+    "title": "The Friends and the Changing Weather"
+   }
+  }
+ ]
+}

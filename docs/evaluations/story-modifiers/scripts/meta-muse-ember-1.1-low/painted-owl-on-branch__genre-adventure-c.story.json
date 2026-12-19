@@ -1,0 +1,435 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-painted-owl-on-branch__genre-adventure-c",
+  "title": "The Grumpy Branch Adventure",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__genre-adventure",
+   "genre:adventure"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "ast",
+      "name": "the Branch",
+      "figure": "painted-owl-on-branch/5",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blatt",
+      "name": "the Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rosa",
+      "name": "the Pink Leaf",
+      "figure": "painted-owl-on-branch/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch:5"
+      },
+      "onStage": [
+       {
+        "role": "ast",
+        "at": {
+         "x": 0.49,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 0.7142857142857143,
+        "figure": null
+       },
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "blatt",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "rosa",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a branch with colorful autumn leaves, a brown owl was sleeping soundly.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ast"
+        },
+        "text": "Hmm! I am a grumpy old branch. Too much creaking today!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Oh! Good morning, Branch. Why are you so grumpy?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ast"
+        },
+        "text": "My leaves tickle me. I cannot reach the shiny new leaf.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "blatt",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The owl wanted to help. Together, they would find that leaf!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch:5"
+      },
+      "onStage": [
+       {
+        "role": "ast",
+        "at": {
+         "x": 0.49,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 0.7142857142857143,
+        "figure": null
+       },
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.3,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "blatt",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "rosa",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:painted-owl-on-branch:5"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "ast",
+        "eule",
+        "blatt",
+        "rosa"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They set out along the branch, past the red leaves, looking for the shiny one.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "eule",
+        "to": {
+         "x": 0.68,
+         "y": 0.86
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ast"
+        },
+        "text": "Careful! My middle is tickly and bendy.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "ast",
+        "kind": "tilt",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 600
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Hold on, little leaf! I will hop over gently.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "eule",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "move",
+          "role": "blatt",
+          "to": {
+           "x": 0.55,
+           "y": 0.55
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "rosa",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Look! A pink leaf was hiding under the red one!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch:5"
+      },
+      "onStage": [
+       {
+        "role": "ast",
+        "at": {
+         "x": 0.49,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 0.7142857142857143,
+        "figure": null
+       },
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.68,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "blatt",
+        "at": {
+         "x": 0.55,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "rosa",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They brought the pink leaf home, and everyone rested together.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "eule",
+        "to": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ast"
+        },
+        "text": "Thank you, Owl. I feel less grumpy now.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "And I feel wide awake after our adventure!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The owl, the branch, and the leaves sat happily together.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

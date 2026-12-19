@@ -1,0 +1,826 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001304626,
+ "writingMs": 6643,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 60.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   26
+  ],
+  "outline summary": [
+   87,
+   100
+  ],
+  "role name": [
+   10,
+   11,
+   15,
+   18,
+   14,
+   13
+  ],
+  "narration line": [
+   98,
+   82
+  ],
+  "dialogue line": [
+   47,
+   49,
+   42,
+   50,
+   46,
+   52,
+   48,
+   63,
+   55
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__blank-again-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3714,
+ "reasoningTokens": 1117,
+ "promptId": "family-on-meadow-sideways__blank-again",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "Big Sister",
+    "role": "bigsister",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/1",
+    "name": "Tall Friend",
+    "role": "tallfriend",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/2",
+    "name": "Blue Top Friend",
+    "role": "bluefriend",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "Little Pink Friend",
+    "role": "littlepink",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/4",
+    "name": "Tiniest Friend",
+    "role": "tiniest",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/6",
+    "name": "Rainbow Cloud",
+    "role": "rainbowcloud",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Five friends stand on the meadow under the big sun and joyfully count to five together."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "The friends look up, spot colors in the rainbow cloud, bounce, spin, and wave goodbye under the sun."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "bigsister",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "tallfriend",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "bluefriend",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "littlepink",
+      "size": 1,
+      "x": 0.59,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "tiniest",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "One sunny day, five friends stand together on the green meadow. The big sun is shining above them.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hello, friends! Isn’t it warm and bright today?",
+      "who": "bigsister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes! Let’s count us: one, two, three, four, five!",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Five friends, all here. Nobody is missing!",
+      "who": "tallfriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "littlepink",
+      "withPrevious": false,
+      "x": 0.55,
+      "y": 0.55
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I am right here, in the middle of all the friends.",
+      "who": "littlepink",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "tiniest",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And I am here too. I may be tiny, but I count!",
+      "who": "tiniest",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "bigsister",
+      "size": 1,
+      "x": 0.18,
+      "y": 0.61
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "looks": "left",
+      "role": "tallfriend",
+      "size": 1,
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "looks": "left",
+      "role": "bluefriend",
+      "size": 1,
+      "x": 0.33,
+      "y": 0.54
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "left",
+      "role": "littlepink",
+      "size": 1,
+      "x": 0.55,
+      "y": 0.55
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "looks": "left",
+      "role": "tiniest",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.48
+     },
+     {
+      "figure": "family-on-meadow-sideways/6",
+      "looks": "left",
+      "role": "rainbowcloud",
+      "size": 1,
+      "x": 0.39,
+      "y": 0.2
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Then the friends look up. Above them floats a white cloud with a colorful rainbow.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "rainbowcloud",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Look! I can see red, green, and blue in the rainbow!",
+      "who": "bigsister",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The colors are dancing in the sky, just like us!",
+      "who": "bluefriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "day",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The sun shines, the cloud glows, and we are five happy friends.",
+      "who": "tallfriend",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "littlepink",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "tiniest",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Goodbye, big sun! Goodbye, rainbow cloud! See you soon!",
+      "who": "tiniest",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Five Friends Under the Sun"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6643,
+   "costUsd": 0.001304626,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1921,
+   "outputTokens": 3714,
+   "reasoningTokens": 1117,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "Big Sister",
+      "role": "bigsister",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/1",
+      "name": "Tall Friend",
+      "role": "tallfriend",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/2",
+      "name": "Blue Top Friend",
+      "role": "bluefriend",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "Little Pink Friend",
+      "role": "littlepink",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/4",
+      "name": "Tiniest Friend",
+      "role": "tiniest",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/6",
+      "name": "Rainbow Cloud",
+      "role": "rainbowcloud",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Five friends stand on the meadow under the big sun and joyfully count to five together."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "The friends look up, spot colors in the rainbow cloud, bounce, spin, and wave goodbye under the sun."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "bigsister",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "tallfriend",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "bluefriend",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "littlepink",
+        "size": 1,
+        "x": 0.59,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "tiniest",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "One sunny day, five friends stand together on the green meadow. The big sun is shining above them.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, friends! Isn’t it warm and bright today?",
+        "who": "bigsister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! Let’s count us: one, two, three, four, five!",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Five friends, all here. Nobody is missing!",
+        "who": "tallfriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "littlepink",
+        "withPrevious": false,
+        "x": 0.55,
+        "y": 0.55
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I am right here, in the middle of all the friends.",
+        "who": "littlepink",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "tiniest",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And I am here too. I may be tiny, but I count!",
+        "who": "tiniest",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "bigsister",
+        "size": 1,
+        "x": 0.18,
+        "y": 0.61
+       },
+       {
+        "figure": "family-on-meadow-sideways/1",
+        "looks": "left",
+        "role": "tallfriend",
+        "size": 1,
+        "x": 0.47,
+        "y": 0.5
+       },
+       {
+        "figure": "family-on-meadow-sideways/2",
+        "looks": "left",
+        "role": "bluefriend",
+        "size": 1,
+        "x": 0.33,
+        "y": 0.54
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "left",
+        "role": "littlepink",
+        "size": 1,
+        "x": 0.55,
+        "y": 0.55
+       },
+       {
+        "figure": "family-on-meadow-sideways/4",
+        "looks": "left",
+        "role": "tiniest",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.48
+       },
+       {
+        "figure": "family-on-meadow-sideways/6",
+        "looks": "left",
+        "role": "rainbowcloud",
+        "size": 1,
+        "x": 0.39,
+        "y": 0.2
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Then the friends look up. Above them floats a white cloud with a colorful rainbow.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "rainbowcloud",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Look! I can see red, green, and blue in the rainbow!",
+        "who": "bigsister",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The colors are dancing in the sky, just like us!",
+        "who": "bluefriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The sun shines, the cloud glows, and we are five happy friends.",
+        "who": "tallfriend",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "littlepink",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "tiniest",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Goodbye, big sun! Goodbye, rainbow cloud! See you soon!",
+        "who": "tiniest",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Five Friends Under the Sun"
+   }
+  }
+ ]
+}

@@ -1,0 +1,582 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Quaki gets lost and asks the cat and the owl for the way home.",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "c",
+ "genre": "rhyme",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0030599,
+ "writingMs": 21403,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 70.1,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 2
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   78,
+   86,
+   84
+  ],
+  "role name": [
+   5,
+   16,
+   8
+  ],
+  "narration line": [
+   58,
+   75
+  ],
+  "dialogue line": [
+   62,
+   66,
+   56,
+   62,
+   68,
+   73,
+   64
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/path-three-screens__genre-rhyme-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4861,
+ "reasoningTokens": 3235,
+ "promptId": "path-three-screens__genre-rhyme",
+ "first": {
+  "title": "Quaki Finds the Way Home",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Quaki hops off to play, gets lost, and feels alone near the little pink house."
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "summary": "Quaki asks the sleepy little cat for the way home, and the cat sends Quaki to the owl."
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "summary": "Quaki asks the wise owl on the branch, who points the way, and Quaki hops home safe."
+   }
+  ],
+  "cast": [
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "high"
+   },
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.42,
+      "y": 0.44,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Quaki hopped off to play, then lost the way home that day.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Oh no, I'm lost! Where is my home? Who can help me? I'm alone!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s2",
+    "transition": "pan",
+    "journey": true,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.25,
+      "y": 0.8,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Hello, cat, so soft and neat, please show me the way to my street!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Oh, I'm sleepy, I can't see. Ask the owl up in the tree.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "katze",
+      "text": "wobble",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s3",
+    "transition": "pan",
+    "journey": false,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.25,
+      "y": 0.85,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Wise owl, wake up, please, I pray! I'm lost, I've lost my way!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Hoo, hoo, Quaki, don't you fret! Past the fence and back you'll get.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Thank you, owl! Now I can see the way. Hop, hop, hop, I'll be home today!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Good luck, Quaki, hop along, sleep sound when the night is long.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Quaki hopped home, safe and sound, while the stars shone bright all around.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 21403,
+   "costUsd": 0.0030599,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 6294,
+   "outputTokens": 4861,
+   "reasoningTokens": 3235,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki Finds the Way Home",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Quaki hops off to play, gets lost, and feels alone near the little pink house."
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "summary": "Quaki asks the sleepy little cat for the way home, and the cat sends Quaki to the owl."
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "summary": "Quaki asks the wise owl on the branch, who points the way, and Quaki hops home safe."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "high"
+     },
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki hopped off to play, then lost the way home that day.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Oh no, I'm lost! Where is my home? Who can help me? I'm alone!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.25,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Hello, cat, so soft and neat, please show me the way to my street!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Oh, I'm sleepy, I can't see. Ask the owl up in the tree.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "wobble",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s3",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.25,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Wise owl, wake up, please, I pray! I'm lost, I've lost my way!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Hoo, hoo, Quaki, don't you fret! Past the fence and back you'll get.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Thank you, owl! Now I can see the way. Hop, hop, hop, I'll be home today!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Good luck, Quaki, hop along, sleep sound when the night is long.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki hopped home, safe and sound, while the stars shone bright all around.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

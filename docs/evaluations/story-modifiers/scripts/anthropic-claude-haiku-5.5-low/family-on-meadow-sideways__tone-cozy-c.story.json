@@ -1,0 +1,254 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-family-on-meadow-sideways__tone-cozy-c",
+  "title": "Dancing Under the Sun",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__tone-cozy",
+   "tone:cozy"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "sister",
+      "name": "Big sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tall",
+      "name": "Pony-tail girl",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blue",
+      "name": "Blue top",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "small",
+      "name": "Little girl",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tiniest",
+      "name": "Littlest girl",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "sister",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "tall",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "blue",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "small",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "tiniest",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Five friends sit together under the big sun and the rainbow cloud.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Come, little ones! Let's learn a happy dance together.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "small"
+        },
+        "text": "Yes please! Show us how!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "First, hands up high, like the rainbow!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tall",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tall"
+        },
+        "text": "Hands up high! Like this!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Now turn around and clap two times.",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "small",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tiniest"
+        },
+        "text": "I did it! Again, again!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tiniest",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blue"
+        },
+        "text": "Let's all dance together, hand in hand!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "sister",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The sun smiled, and the friends danced on under the rainbow.",
+        "recording": null
+       }
+      ],
+      "stageWish": "A warm, sunny light over the meadow."
+     }
+    ]
+   }
+  }
+ }
+}

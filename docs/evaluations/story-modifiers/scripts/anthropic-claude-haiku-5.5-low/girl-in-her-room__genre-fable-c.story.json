@@ -1,0 +1,189 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-girl-in-her-room__genre-fable-c",
+  "title": "Der Witz vom Bildschirm",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:girl-in-her-room__genre-fable",
+   "genre:fable"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:6"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.5285714285714285,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es war einmal ein Mädchen, das alles sofort wissen wollte.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "bildschirm",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Guten Morgen! Ich bin aufgewacht und habe einen Witz für dich.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Schnell, erzähl ihn! Was ist gelb und klingelt?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Warte doch, ich erzähle ihn ganz in Ruhe von vorne.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich rate einfach! Eine Banane mit Glocke?",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "maedchen",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Fast! Den Rest hättest du gehört, wenn du still geblieben wärst.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh. Dann bin ich still. Bitte erzähl weiter!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Also gut: Was ist gelb und klingelt? Eine Banane, die zum Telefon wird!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "maedchen",
+        "kind": "hop",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 750
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Wer geduldig zuhört, erfährt die besten Sachen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

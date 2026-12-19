@@ -1,0 +1,1847 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Make a story about friendship in winter.",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "genre": "adventure",
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.00246226,
+ "writingMs": 8295,
+ "repairMs": 4560,
+ "scenes": 3,
+ "estimatedSeconds": 61.2,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "the story is longer than 90 seconds: fewer or shorter lines, fewer steps"
+ ],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 4,
+  "a way in or out up or down": 1
+ },
+ "lengths": {
+  "title": [
+   31
+  ],
+  "outline summary": [
+   111,
+   117,
+   106
+  ],
+  "role name": [
+   16,
+   8,
+   6,
+   5,
+   11,
+   13
+  ],
+  "narration line": [
+   53,
+   48,
+   50,
+   45,
+   45
+  ],
+  "dialogue line": [
+   40,
+   29,
+   29,
+   44,
+   35,
+   40,
+   36,
+   47
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/library-prompt-only__genre-adventure-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 6321,
+ "reasoningTokens": 1936,
+ "promptId": "library-prompt-only__genre-adventure",
+ "first": {
+  "title": "Friends Find a Warm Winter Home",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "summary": "On a cold meadow, Hoppel, Quaki, Rotkaeppchen and the little cat set out to find a warm, cosy place for winter."
+   },
+   {
+    "scene": 2,
+    "place": "b3",
+    "summary": "On the snowy branch they meet the sleepy owl, whose warm red leaf blanket has blown away, and they fetch it together."
+   },
+   {
+    "scene": 3,
+    "place": "b5",
+    "summary": "Back on the meadow, the friends share the warm leaf at the little house and the owl finally sleeps cosily."
+   }
+  ],
+  "cast": [
+   {
+    "role": "katze",
+    "name": "die kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "high"
+   },
+   {
+    "role": "eule",
+    "name": "die Eule",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   },
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "normal"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "high"
+   },
+   {
+    "role": "vogel",
+    "name": "Rotkäppchen",
+    "figure": "animals-in-enclosures/4",
+    "voice": "high"
+   },
+   {
+    "role": "blatt",
+    "name": "das Herzblatt",
+    "figure": "painted-owl-on-branch/3",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b5",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.3,
+      "y": 0.85,
+      "size": 1.0,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.48,
+      "y": 0.87,
+      "size": 1.0,
+      "looks": "right"
+     },
+     {
+      "role": "vogel",
+      "figure": "animals-in-enclosures/4",
+      "x": 0.64,
+      "y": 0.86,
+      "size": 1.0,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "It is winter, and snow is falling softly. The friends want to find a warm place to sleep.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Let us go together and find a cosy winter home!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Yes! Adventure, here we come!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "katze",
+      "text": "",
+      "x": 0.18,
+      "y": 0.86,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Wait for me! I will come too.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "vogel",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Together they hop and walk away across the meadow, looking for the owl on the old branch.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b3",
+    "transition": "fade",
+    "journey": true,
+    "start": [
+     {
+      "role": "eule",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.52,
+      "y": 0.85,
+      "size": 1.1,
+      "looks": "left"
+     },
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.28,
+      "y": 0.88,
+      "size": 1.0,
+      "looks": "right"
+     },
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.38,
+      "y": 0.88,
+      "size": 1.0,
+      "looks": "right"
+     },
+     {
+      "role": "blatt",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.18,
+      "y": 0.9,
+      "size": 1.2,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "snow",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "On the branch sits the owl. Snow is falling, and the owl is shivering a little.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Oh, my warm red leaf blanket has blown away in the wind.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.68,
+      "y": 0.88,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "vogel",
+      "text": "",
+      "x": 0.8,
+      "y": 0.88,
+      "side": "right",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Look! There is your red heart leaf, over there!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "hoppel",
+      "text": "",
+      "x": 0.22,
+      "y": 0.88,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "blatt",
+      "text": "",
+      "x": 0.45,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "We did it together! Now you can be warm, dear owl.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "eule",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The friends carry the leaf, and the owl flies after them. They all go back to the little house on the meadow.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "b5",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.28,
+      "y": 0.85,
+      "size": 1.0,
+      "looks": "right"
+     },
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.42,
+      "y": 0.87,
+      "size": 1.0,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.56,
+      "y": 0.87,
+      "size": 1.0,
+      "looks": "left"
+     },
+     {
+      "role": "vogel",
+      "figure": "animals-in-enclosures/4",
+      "x": 0.68,
+      "y": 0.86,
+      "size": 1.0,
+      "looks": "left"
+     },
+     {
+      "role": "blatt",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.5,
+      "y": 0.9,
+      "size": 1.3,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "eule",
+      "text": "",
+      "x": 0.82,
+      "y": 0.85,
+      "side": "top",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "vogel",
+      "text": "Here by the little house we can all sleep warm together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "blatt",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "eule",
+      "text": "Thank you, dear friends. Now I feel warm and happy.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "eule",
+      "text": "rest",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "All the friends snuggle close under the red leaf. Good night, and sleep well in winter.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "die kleine Katze",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "die Eule",
+    "role": "eule",
+    "voice": "deep"
+   },
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/4",
+    "name": "Rotkäppchen",
+    "role": "vogel",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/3",
+    "name": "das Herzblatt",
+    "role": "blatt",
+    "voice": "normal"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "b5",
+    "scene": 1,
+    "summary": "On a cold meadow, Hoppel, Quaki, Rotkaeppchen and the little cat set out to find a warm, cosy place for winter."
+   },
+   {
+    "place": "b3",
+    "scene": 2,
+    "summary": "On the snowy branch they meet the sleepy owl, whose warm red leaf blanket has blown away, and they fetch it together."
+   },
+   {
+    "place": "b5",
+    "scene": 3,
+    "summary": "Back on the meadow, the friends share the warm leaf at the little house and the owl finally sleeps cosily."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b5",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "right",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.48,
+      "y": 0.87
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "left",
+      "role": "vogel",
+      "size": 1,
+      "x": 0.64,
+      "y": 0.86
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "It is winter. The friends want a warm place to sleep.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Let us find a cosy winter home together!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Yes! Adventure, here we come!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1,
+      "side": "left",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.18,
+      "y": 0.86
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wait for me! I will come too.",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Together they walk to the owl on the old branch.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": true,
+    "place": "b3",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "eule",
+      "size": 1.1,
+      "x": 0.52,
+      "y": 0.85
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "right",
+      "role": "katze",
+      "size": 1,
+      "x": 0.28,
+      "y": 0.88
+     },
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.38,
+      "y": 0.88
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "right",
+      "role": "blatt",
+      "size": 1.2,
+      "x": 0.18,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "snow",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On the branch sits the owl, shivering in the snow.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh, my warm red leaf blanket has blown away.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1,
+      "side": "right",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0.68,
+      "y": 0.88
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 1,
+      "side": "right",
+      "text": "",
+      "who": "vogel",
+      "withPrevious": true,
+      "x": 0.8,
+      "y": 0.88
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Look! There is your red heart leaf!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.22,
+      "y": 0.88
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "blatt",
+      "withPrevious": true,
+      "x": 0.45,
+      "y": 0.8
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "We did it together! Now you can be warm.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "They carry the leaf back to the little house.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": false,
+    "place": "b5",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.28,
+      "y": 0.85
+     },
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "right",
+      "role": "katze",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.87
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.56,
+      "y": 0.87
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "left",
+      "role": "vogel",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "right",
+      "role": "blatt",
+      "size": 1.3,
+      "x": 0.5,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "top",
+      "text": "",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0.82,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Here we can all sleep warm together.",
+      "who": "vogel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Thank you, dear friends. I feel warm and happy.",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "eule",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "All snuggle close under the leaf. Good night!",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "Friends Find a Warm Winter Home"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8295,
+   "costUsd": 0.001271146,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 5788,
+   "outputTokens": 3591,
+   "reasoningTokens": 949,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Friends Find a Warm Winter Home",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "summary": "On a cold meadow, Hoppel, Quaki, Rotkaeppchen and the little cat set out to find a warm, cosy place for winter."
+     },
+     {
+      "scene": 2,
+      "place": "b3",
+      "summary": "On the snowy branch they meet the sleepy owl, whose warm red leaf blanket has blown away, and they fetch it together."
+     },
+     {
+      "scene": 3,
+      "place": "b5",
+      "summary": "Back on the meadow, the friends share the warm leaf at the little house and the owl finally sleeps cosily."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     },
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "high"
+     },
+     {
+      "role": "vogel",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": "high"
+     },
+     {
+      "role": "blatt",
+      "name": "das Herzblatt",
+      "figure": "painted-owl-on-branch/3",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b5",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.3,
+        "y": 0.85,
+        "size": 1.0,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.48,
+        "y": 0.87,
+        "size": 1.0,
+        "looks": "right"
+       },
+       {
+        "role": "vogel",
+        "figure": "animals-in-enclosures/4",
+        "x": 0.64,
+        "y": 0.86,
+        "size": 1.0,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "It is winter, and snow is falling softly. The friends want to find a warm place to sleep.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Let us go together and find a cosy winter home!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Yes! Adventure, here we come!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "katze",
+        "text": "",
+        "x": 0.18,
+        "y": 0.86,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Wait for me! I will come too.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "vogel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Together they hop and walk away across the meadow, looking for the owl on the old branch.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b3",
+      "transition": "fade",
+      "journey": true,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.52,
+        "y": 0.85,
+        "size": 1.1,
+        "looks": "left"
+       },
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.28,
+        "y": 0.88,
+        "size": 1.0,
+        "looks": "right"
+       },
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.38,
+        "y": 0.88,
+        "size": 1.0,
+        "looks": "right"
+       },
+       {
+        "role": "blatt",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.18,
+        "y": 0.9,
+        "size": 1.2,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "snow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "On the branch sits the owl. Snow is falling, and the owl is shivering a little.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Oh, my warm red leaf blanket has blown away in the wind.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.68,
+        "y": 0.88,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "vogel",
+        "text": "",
+        "x": 0.8,
+        "y": 0.88,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Look! There is your red heart leaf, over there!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.22,
+        "y": 0.88,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "blatt",
+        "text": "",
+        "x": 0.45,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "We did it together! Now you can be warm, dear owl.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The friends carry the leaf, and the owl flies after them. They all go back to the little house on the meadow.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "b5",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.28,
+        "y": 0.85,
+        "size": 1.0,
+        "looks": "right"
+       },
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.42,
+        "y": 0.87,
+        "size": 1.0,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.56,
+        "y": 0.87,
+        "size": 1.0,
+        "looks": "left"
+       },
+       {
+        "role": "vogel",
+        "figure": "animals-in-enclosures/4",
+        "x": 0.68,
+        "y": 0.86,
+        "size": 1.0,
+        "looks": "left"
+       },
+       {
+        "role": "blatt",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.5,
+        "y": 0.9,
+        "size": 1.3,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "eule",
+        "text": "",
+        "x": 0.82,
+        "y": 0.85,
+        "side": "top",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "vogel",
+        "text": "Here by the little house we can all sleep warm together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "blatt",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Thank you, dear friends. Now I feel warm and happy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "All the friends snuggle close under the red leaf. Good night, and sleep well in winter.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 4560,
+   "costUsd": 0.001191114,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4349,
+   "outputTokens": 2730,
+   "reasoningTokens": 987,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "die Eule",
+      "role": "eule",
+      "voice": "deep"
+     },
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "name": "Rotkäppchen",
+      "role": "vogel",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "name": "das Herzblatt",
+      "role": "blatt",
+      "voice": "normal"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "b5",
+      "scene": 1,
+      "summary": "On a cold meadow, Hoppel, Quaki, Rotkaeppchen and the little cat set out to find a warm, cosy place for winter."
+     },
+     {
+      "place": "b3",
+      "scene": 2,
+      "summary": "On the snowy branch they meet the sleepy owl, whose warm red leaf blanket has blown away, and they fetch it together."
+     },
+     {
+      "place": "b5",
+      "scene": 3,
+      "summary": "Back on the meadow, the friends share the warm leaf at the little house and the owl finally sleeps cosily."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b5",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "right",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.48,
+        "y": 0.87
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "left",
+        "role": "vogel",
+        "size": 1,
+        "x": 0.64,
+        "y": 0.86
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "It is winter. The friends want a warm place to sleep.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Let us find a cosy winter home together!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! Adventure, here we come!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.18,
+        "y": 0.86
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wait for me! I will come too.",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Together they walk to the owl on the old branch.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": true,
+      "place": "b3",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "eule",
+        "size": 1.1,
+        "x": 0.52,
+        "y": 0.85
+       },
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "right",
+        "role": "katze",
+        "size": 1,
+        "x": 0.28,
+        "y": 0.88
+       },
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.38,
+        "y": 0.88
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "right",
+        "role": "blatt",
+        "size": 1.2,
+        "x": 0.18,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "snow",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On the branch sits the owl, shivering in the snow.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, my warm red leaf blanket has blown away.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1,
+        "side": "right",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0.68,
+        "y": 0.88
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 1,
+        "side": "right",
+        "text": "",
+        "who": "vogel",
+        "withPrevious": true,
+        "x": 0.8,
+        "y": 0.88
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Look! There is your red heart leaf!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.22,
+        "y": 0.88
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "blatt",
+        "withPrevious": true,
+        "x": 0.45,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "We did it together! Now you can be warm.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "They carry the leaf back to the little house.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": false,
+      "place": "b5",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.28,
+        "y": 0.85
+       },
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "right",
+        "role": "katze",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.87
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.56,
+        "y": 0.87
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "left",
+        "role": "vogel",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "right",
+        "role": "blatt",
+        "size": 1.3,
+        "x": 0.5,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0.82,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Here we can all sleep warm together.",
+        "who": "vogel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Thank you, dear friends. I feel warm and happy.",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "eule",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "All snuggle close under the leaf. Good night!",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Friends Find a Warm Winter Home"
+   }
+  }
+ ]
+}

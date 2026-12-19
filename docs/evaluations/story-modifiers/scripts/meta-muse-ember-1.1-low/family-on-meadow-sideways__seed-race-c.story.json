@@ -1,0 +1,434 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-family-on-meadow-sideways__seed-race-c",
+  "title": "The Sunny Meadow Race",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__seed-race",
+   "seed:race"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "rosa",
+      "name": "Rosa",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ben",
+      "name": "Ben",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "paula",
+      "name": "Paula",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "lina",
+      "name": "Lina",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "mimi",
+      "name": "Mimi",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "rosa",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "ben",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "paula",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "right",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "lina",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "mimi",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "right",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Five friends are on the sunny meadow. They want to have a race to the big sun!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rosa"
+        },
+        "text": "Ready, everyone? One, two, three, go!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "paula",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "rosa",
+          "to": {
+           "x": 0.3,
+           "y": 0.75
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ben",
+          "to": {
+           "x": 0.42,
+           "y": 0.75
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "paula",
+          "to": {
+           "x": 0.54,
+           "y": 0.75
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "lina",
+          "to": {
+           "x": 0.62,
+           "y": 0.75
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "mimi",
+          "to": {
+           "x": 0.72,
+           "y": 0.75
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ben"
+        },
+        "text": "Look at the rainbow cloud! It is shining so brightly today.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": "Warm sunlight gently sparkles over the meadow."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "rosa",
+        "at": {
+         "x": 0.28,
+         "y": 0.75
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "ben",
+        "at": {
+         "x": 0.4,
+         "y": 0.75
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "paula",
+        "at": {
+         "x": 0.5,
+         "y": 0.75
+        },
+        "facing": "right",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "lina",
+        "at": {
+         "x": 0.6,
+         "y": 0.75
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "mimi",
+        "at": {
+         "x": 0.7,
+         "y": 0.75
+        },
+        "facing": "right",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:family-on-meadow-sideways"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "rosa",
+        "ben",
+        "paula",
+        "lina",
+        "mimi"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "mimi"
+        },
+        "text": "Oh! I wobbled a little. The grass is tickly under my feet!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "mimi",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "lina"
+        },
+        "text": "We can slow down. Would you like to walk with me, Mimi?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rosa"
+        },
+        "text": "Yes! Winning is nice, but being together is even nicer.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "mimi",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "mimi",
+          "to": {
+           "x": 0.58,
+           "y": 0.78
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "lina",
+          "to": {
+           "x": 0.47,
+           "y": 0.78
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "paula",
+          "to": {
+           "x": 0.36,
+           "y": 0.78
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ben",
+          "to": {
+           "x": 0.25,
+           "y": 0.78
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "rosa",
+          "to": {
+           "x": 0.14,
+           "y": 0.78
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Arm in arm, the five friends finish together under the sun and the rainbow.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "light",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "bounce",
+        "role": "rosa",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": "A soft rainbow glow rests over the five friends at the end."
+     }
+    ]
+   }
+  }
+ }
+}

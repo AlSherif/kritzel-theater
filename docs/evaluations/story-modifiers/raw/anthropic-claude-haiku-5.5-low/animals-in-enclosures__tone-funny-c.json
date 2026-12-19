@@ -1,0 +1,716 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die Tiere feiern ein Fest, aber Quaki kommt zu spät. Alle Tiere sollen etwas sagen.",
+ "input": "animals-in-enclosures",
+ "language": "de",
+ "flow": "c",
+ "tone": "funny",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0026692,
+ "writingMs": 18909,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 55.4,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   19
+  ],
+  "outline summary": [
+   105,
+   98
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   11,
+   6
+  ],
+  "narration line": [
+   70,
+   75
+  ],
+  "dialogue line": [
+   58,
+   55,
+   55,
+   70,
+   69,
+   62,
+   82,
+   67
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/animals-in-enclosures__tone-funny-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4432,
+ "reasoningTokens": 2225,
+ "promptId": "animals-in-enclosures__tone-funny",
+ "first": {
+  "title": "Quaki kommt zu spät",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die Tiere feiern ein Fest im Gehege. Quaki fehlt, und Rotkäppchen verwechselt einen Ton mit einem Frosch."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Quaki kommt endlich angehüpft, entschuldigt sich, und alle Tiere feiern gemeinsam mit einer Torte."
+   }
+  ],
+  "cast": [
+   {
+    "role": "hoppel",
+    "name": "Hoppel",
+    "figure": "animals-in-enclosures/0",
+    "voice": "high"
+   },
+   {
+    "role": "quaki",
+    "name": "Quaki",
+    "figure": "animals-in-enclosures/1",
+    "voice": "deep"
+   },
+   {
+    "role": "brauni",
+    "name": "Brauni",
+    "figure": "animals-in-enclosures/2",
+    "voice": "normal"
+   },
+   {
+    "role": "rotkaeppchen",
+    "name": "Rotkäppchen",
+    "figure": "animals-in-enclosures/4",
+    "voice": "high"
+   },
+   {
+    "role": "piepsi",
+    "name": "Piepsi",
+    "figure": "animals-in-enclosures/5",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.31,
+      "y": 0.36,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "quaki",
+      "figure": "animals-in-enclosures/1",
+      "x": 0.42,
+      "y": 0.44,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "brauni",
+      "figure": "animals-in-enclosures/2",
+      "x": 0.57,
+      "y": 0.45,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "rotkaeppchen",
+      "figure": "animals-in-enclosures/4",
+      "x": 0.71,
+      "y": 0.58,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "piepsi",
+      "figure": "animals-in-enclosures/5",
+      "x": 0.8,
+      "y": 0.6,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Heute ist Festtag im Gehege! Alle Tiere warten auf ihren Freund Quaki.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Ich habe einen Kuchen gebacken, der fast so hüpft wie ich!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Piep piep! Ich habe zehn bunte Luftballons aufgeblasen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "brauni",
+      "text": "Wo bleibt Quaki nur? Er ist bestimmt noch nicht fertig.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "rotkaeppchen",
+      "text": "Hm, das hat gerade gequakt! Das klang wie ein Frosch, aber es war ich!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "piepsi",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wait",
+      "who": "narrator",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "hoppel",
+      "figure": "animals-in-enclosures/0",
+      "x": 0.31,
+      "y": 0.36,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "brauni",
+      "figure": "animals-in-enclosures/2",
+      "x": 0.57,
+      "y": 0.45,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "rotkaeppchen",
+      "figure": "animals-in-enclosures/4",
+      "x": 0.71,
+      "y": 0.58,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "piepsi",
+      "figure": "animals-in-enclosures/5",
+      "x": 0.8,
+      "y": 0.6,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "who": "quaki",
+      "text": "",
+      "x": 0.42,
+      "y": 0.44,
+      "side": "left",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "quaki",
+      "text": "Quak quak! Entschuldigung, ich bin zu spät. Ich habe Fliegen gezählt!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "brauni",
+      "text": "Macht nichts, Quaki. Du bist gerade noch rechtzeitig gekommen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "hoppel",
+      "text": "Jetzt darfst du als Erster vom Kuchen probieren. Er hüpft nicht mehr, versprochen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "quaki",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "piepsi",
+      "text": "Piep! Dann feiern wir jetzt alle zusammen, bis die Sonne untergeht!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Und alle Tiere feierten fröhlich zusammen, bis zum allerletzten Luftballon.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 18909,
+   "costUsd": 0.0026692,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 4532,
+   "outputTokens": 4432,
+   "reasoningTokens": 2225,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki kommt zu spät",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die Tiere feiern ein Fest im Gehege. Quaki fehlt, und Rotkäppchen verwechselt einen Ton mit einem Frosch."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Quaki kommt endlich angehüpft, entschuldigt sich, und alle Tiere feiern gemeinsam mit einer Torte."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": "high"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": "deep"
+     },
+     {
+      "role": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": "normal"
+     },
+     {
+      "role": "rotkaeppchen",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": "high"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "animals-in-enclosures/1",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "brauni",
+        "figure": "animals-in-enclosures/2",
+        "x": 0.57,
+        "y": 0.45,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "rotkaeppchen",
+        "figure": "animals-in-enclosures/4",
+        "x": 0.71,
+        "y": 0.58,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "piepsi",
+        "figure": "animals-in-enclosures/5",
+        "x": 0.8,
+        "y": 0.6,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Heute ist Festtag im Gehege! Alle Tiere warten auf ihren Freund Quaki.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Ich habe einen Kuchen gebacken, der fast so hüpft wie ich!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Piep piep! Ich habe zehn bunte Luftballons aufgeblasen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Wo bleibt Quaki nur? Er ist bestimmt noch nicht fertig.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "rotkaeppchen",
+        "text": "Hm, das hat gerade gequakt! Das klang wie ein Frosch, aber es war ich!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "piepsi",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wait",
+        "who": "narrator",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "animals-in-enclosures/0",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "brauni",
+        "figure": "animals-in-enclosures/2",
+        "x": 0.57,
+        "y": 0.45,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "rotkaeppchen",
+        "figure": "animals-in-enclosures/4",
+        "x": 0.71,
+        "y": 0.58,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "piepsi",
+        "figure": "animals-in-enclosures/5",
+        "x": 0.8,
+        "y": 0.6,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.42,
+        "y": 0.44,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Quak quak! Entschuldigung, ich bin zu spät. Ich habe Fliegen gezählt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Macht nichts, Quaki. Du bist gerade noch rechtzeitig gekommen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Jetzt darfst du als Erster vom Kuchen probieren. Er hüpft nicht mehr, versprochen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Piep! Dann feiern wir jetzt alle zusammen, bis die Sonne untergeht!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Und alle Tiere feierten fröhlich zusammen, bis zum allerletzten Luftballon.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

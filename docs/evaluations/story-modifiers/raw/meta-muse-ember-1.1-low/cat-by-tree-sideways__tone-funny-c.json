@@ -1,0 +1,1108 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "c",
+ "tone": "funny",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001309176,
+ "writingMs": 8502,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 56.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a way in or out up or down": 2,
+  "a size when entering": 3
+ },
+ "lengths": {
+  "title": [
+   32
+  ],
+  "outline summary": [
+   96,
+   99,
+   76
+  ],
+  "role name": [
+   12,
+   15,
+   16,
+   17
+  ],
+  "narration line": [
+   69,
+   54,
+   64,
+   63,
+   52
+  ],
+  "dialogue line": [
+   34,
+   29,
+   33,
+   38,
+   26,
+   32
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-funny-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3693,
+ "reasoningTokens": 877,
+ "promptId": "cat-by-tree-sideways__tone-funny",
+ "first": {
+  "title": "Die kleine Katze und ihre Herzen",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "Die kleine Katze sitzt mit ihren drei Herzen. Pling! Die Herzen hüpfen in alle Richtungen davon."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "Die Katze sucht überall: links, rechts und sogar unter der Nase. Aber die Herzen sind verschwunden."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "Plötzlich kommen die Herzen zurückgehüpft. Alle tanzen fröhlich miteinander."
+   }
+  ],
+  "cast": [
+   {
+    "role": "katze",
+    "name": "kleine Katze",
+    "figure": "cat-by-tree-sideways/0",
+    "voice": "high"
+   },
+   {
+    "role": "herz1",
+    "name": "rotes Herz oben",
+    "figure": "cat-by-tree-sideways/1",
+    "voice": "high"
+   },
+   {
+    "role": "herz2",
+    "name": "rotes Herz links",
+    "figure": "cat-by-tree-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "herz3",
+    "name": "rotes Herz rechts",
+    "figure": "cat-by-tree-sideways/3",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "herz1",
+      "figure": "cat-by-tree-sideways/1",
+      "x": 0.62,
+      "y": 0.2,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "herz2",
+      "figure": "cat-by-tree-sideways/2",
+      "x": 0.53,
+      "y": 0.31,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "herz3",
+      "figure": "cat-by-tree-sideways/3",
+      "x": 0.74,
+      "y": 0.31,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die kleine Katze sitzt da und ihre drei Herzen schweben um sie herum.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Guten Morgen, meine lieben Herzen!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "herz1",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "herz2",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "herz3",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "move",
+      "who": "herz1",
+      "text": "",
+      "x": 0.2,
+      "y": 0.25,
+      "side": "none",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "herz2",
+      "text": "",
+      "x": 0.35,
+      "y": 0.55,
+      "side": "none",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "move",
+      "who": "herz3",
+      "text": "",
+      "x": 0.85,
+      "y": 0.2,
+      "side": "none",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Hoppla! Wohin hüpft ihr denn?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "herz1",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "top",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "exit",
+      "who": "herz2",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "left",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "exit",
+      "who": "herz3",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "right",
+      "seconds": 1,
+      "amount": 0,
+      "withPrevious": true
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.66,
+      "y": 0.63,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Oh nein, die Herzen sind weg! Die Katze sucht überall.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "katze",
+      "text": "",
+      "x": 0.25,
+      "y": 0.82,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Herzen? Seid ihr hinter dem Baum?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "katze",
+      "text": "",
+      "x": 0.8,
+      "y": 0.82,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Nicht hier! Nicht da! Wo seid ihr nur?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "turn",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die Katze guckt links, guckt rechts und schnuppert mit der Nase.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "katze",
+      "text": "tilt",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "katze",
+      "figure": "cat-by-tree-sideways/0",
+      "x": 0.5,
+      "y": 0.82,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Ich vermisse euch so sehr!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "herz1",
+      "text": "",
+      "x": 0.45,
+      "y": 0.35,
+      "side": "top",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "herz2",
+      "text": "",
+      "x": 0.3,
+      "y": 0.45,
+      "side": "left",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "enter",
+      "who": "herz3",
+      "text": "",
+      "x": 0.7,
+      "y": 0.4,
+      "side": "right",
+      "seconds": 1.5,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Hört ihr das? Pling, pling, pling! Da kommen die Herzen zurück!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "katze",
+      "text": "Da seid ihr! Ihr kleinen Hüpfer!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "katze",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "katze",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "herz2",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "herz1",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "herz3",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Jetzt sind alle wieder zusammen und tanzen fröhlich.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8502,
+   "costUsd": 0.001309176,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2091,
+   "outputTokens": 3693,
+   "reasoningTokens": 877,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Katze und ihre Herzen",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "Die kleine Katze sitzt mit ihren drei Herzen. Pling! Die Herzen hüpfen in alle Richtungen davon."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "Die Katze sucht überall: links, rechts und sogar unter der Nase. Aber die Herzen sind verschwunden."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Plötzlich kommen die Herzen zurückgehüpft. Alle tanzen fröhlich miteinander."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": "high"
+     },
+     {
+      "role": "herz1",
+      "name": "rotes Herz oben",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": "high"
+     },
+     {
+      "role": "herz2",
+      "name": "rotes Herz links",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "herz3",
+      "name": "rotes Herz rechts",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "herz1",
+        "figure": "cat-by-tree-sideways/1",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "herz2",
+        "figure": "cat-by-tree-sideways/2",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "herz3",
+        "figure": "cat-by-tree-sideways/3",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die kleine Katze sitzt da und ihre drei Herzen schweben um sie herum.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Guten Morgen, meine lieben Herzen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "herz1",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "herz2",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "herz3",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "move",
+        "who": "herz1",
+        "text": "",
+        "x": 0.2,
+        "y": 0.25,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "herz2",
+        "text": "",
+        "x": 0.35,
+        "y": 0.55,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "move",
+        "who": "herz3",
+        "text": "",
+        "x": 0.85,
+        "y": 0.2,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Hoppla! Wohin hüpft ihr denn?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "herz1",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "top",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "exit",
+        "who": "herz2",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "left",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "exit",
+        "who": "herz3",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 1,
+        "amount": 0,
+        "withPrevious": true
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Oh nein, die Herzen sind weg! Die Katze sucht überall.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.25,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Herzen? Seid ihr hinter dem Baum?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.8,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Nicht hier! Nicht da! Wo seid ihr nur?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "turn",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Katze guckt links, guckt rechts und schnuppert mit der Nase.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "tilt",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "cat-by-tree-sideways/0",
+        "x": 0.5,
+        "y": 0.82,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich vermisse euch so sehr!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "herz1",
+        "text": "",
+        "x": 0.45,
+        "y": 0.35,
+        "side": "top",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "herz2",
+        "text": "",
+        "x": 0.3,
+        "y": 0.45,
+        "side": "left",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "enter",
+        "who": "herz3",
+        "text": "",
+        "x": 0.7,
+        "y": 0.4,
+        "side": "right",
+        "seconds": 1.5,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Hört ihr das? Pling, pling, pling! Da kommen die Herzen zurück!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Da seid ihr! Ihr kleinen Hüpfer!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "herz2",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "herz1",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "herz3",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Jetzt sind alle wieder zusammen und tanzen fröhlich.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

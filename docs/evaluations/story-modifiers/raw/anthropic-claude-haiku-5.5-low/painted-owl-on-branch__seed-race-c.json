@@ -1,0 +1,453 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "seed": "race",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0017241,
+ "writingMs": 11074,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 29.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   37
+  ],
+  "outline summary": [
+   167
+  ],
+  "role name": [
+   7,
+   8,
+   11,
+   10
+  ],
+  "stage wish": [
+   51
+  ],
+  "dialogue line": [
+   75,
+   37,
+   37,
+   31,
+   76
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/painted-owl-on-branch__seed-race-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2616,
+ "reasoningTokens": 1378,
+ "promptId": "painted-owl-on-branch__seed-race",
+ "first": {
+  "title": "The Owl and the Race of Autumn Leaves",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "The sleepy owl wakes the autumn leaves for a race along the branch. A windy gust mixes things up, and the leaves learn that staying together matters more than winning."
+   }
+  ],
+  "cast": [
+   {
+    "role": "owl",
+    "name": "The Owl",
+    "figure": "painted-owl-on-branch/0",
+    "voice": "deep"
+   },
+   {
+    "role": "redleaf",
+    "name": "Red Leaf",
+    "figure": "painted-owl-on-branch/1",
+    "voice": "high"
+   },
+   {
+    "role": "littleleaf",
+    "name": "Little Leaf",
+    "figure": "painted-owl-on-branch/2",
+    "voice": "high"
+   },
+   {
+    "role": "heartleaf",
+    "name": "Heart Leaf",
+    "figure": "painted-owl-on-branch/3",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "owl",
+      "figure": "painted-owl-on-branch/0",
+      "x": 0.5,
+      "y": 0.86,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "redleaf",
+      "figure": "painted-owl-on-branch/1",
+      "x": 0.68,
+      "y": 0.31,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "littleleaf",
+      "figure": "painted-owl-on-branch/2",
+      "x": 0.34,
+      "y": 0.28,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "heartleaf",
+      "figure": "painted-owl-on-branch/3",
+      "x": 0.35,
+      "y": 0.89,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Good morning, little leaves! Shall we have a race to the end of the branch?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "redleaf",
+      "text": "Yes! I am the biggest, so I will win!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "littleleaf",
+      "text": "No, I am the fastest, I just know it!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "wind",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "redleaf",
+      "text": "",
+      "x": 0.9,
+      "y": 0.25,
+      "side": "none",
+      "seconds": 3,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "heartleaf",
+      "text": "tilt",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "heartleaf",
+      "text": "Wait for me! My stalk is stuck!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "littleleaf",
+      "text": "",
+      "x": 0.8,
+      "y": 0.3,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "owl",
+      "text": "Let's go together, everybody. Look, we all reached the end at the same time!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "redleaf",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Autumn-coloured light on the branch and the leaves."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 11074,
+   "costUsd": 0.0017241,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4161,
+   "outputTokens": 2616,
+   "reasoningTokens": 1378,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Owl and the Race of Autumn Leaves",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "The sleepy owl wakes the autumn leaves for a race along the branch. A windy gust mixes things up, and the leaves learn that staying together matters more than winning."
+     }
+    ],
+    "cast": [
+     {
+      "role": "owl",
+      "name": "The Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": "deep"
+     },
+     {
+      "role": "redleaf",
+      "name": "Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": "high"
+     },
+     {
+      "role": "littleleaf",
+      "name": "Little Leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": "high"
+     },
+     {
+      "role": "heartleaf",
+      "name": "Heart Leaf",
+      "figure": "painted-owl-on-branch/3",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "painted-owl-on-branch/0",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "redleaf",
+        "figure": "painted-owl-on-branch/1",
+        "x": 0.68,
+        "y": 0.31,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "littleleaf",
+        "figure": "painted-owl-on-branch/2",
+        "x": 0.34,
+        "y": 0.28,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "heartleaf",
+        "figure": "painted-owl-on-branch/3",
+        "x": 0.35,
+        "y": 0.89,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Good morning, little leaves! Shall we have a race to the end of the branch?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "redleaf",
+        "text": "Yes! I am the biggest, so I will win!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "littleleaf",
+        "text": "No, I am the fastest, I just know it!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "redleaf",
+        "text": "",
+        "x": 0.9,
+        "y": 0.25,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "heartleaf",
+        "text": "tilt",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "heartleaf",
+        "text": "Wait for me! My stalk is stuck!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "littleleaf",
+        "text": "",
+        "x": 0.8,
+        "y": 0.3,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Let's go together, everybody. Look, we all reached the end at the same time!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "redleaf",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Autumn-coloured light on the branch and the leaves."
+     }
+    ]
+   }
+  }
+ ]
+}

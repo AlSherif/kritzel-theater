@@ -1,0 +1,637 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "tone": "dreamy",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001060252,
+ "writingMs": 5797,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 55.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   36
+  ],
+  "outline summary": [
+   95,
+   97,
+   80
+  ],
+  "role name": [
+   19,
+   26
+  ],
+  "narration line": [
+   92,
+   55
+  ],
+  "dialogue line": [
+   44,
+   44,
+   49,
+   60,
+   47,
+   53,
+   50,
+   55
+  ],
+  "stage wish": [
+   64
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/photos-without-stage-set__tone-dreamy-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2994,
+ "reasoningTokens": 1427,
+ "promptId": "photos-without-stage-set__tone-dreamy",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "die große Schwester",
+    "role": "schwester",
+    "voice": "normal"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "das kleine Mädchen in Rosa",
+    "role": "freundin",
+    "voice": "high"
+   }
+  ],
+  "mood": "calm",
+  "outline": [
+   {
+    "place": "b1",
+    "scene": 1,
+    "summary": "Die große Schwester und ihre Freundin genießen die Sonne und die Regenbogenwolke auf der Wiese."
+   },
+   {
+    "place": "b2",
+    "scene": 2,
+    "summary": "Die große Schwester kommt in ihr Zimmer und verwandelt sich dort mit einer kleinen Glitzerstunde."
+   },
+   {
+    "place": "b2",
+    "scene": 3,
+    "summary": "Im Zimmer erzählt sie von Sonne, Wolke und dem magischen Glitzern auf der Wiese."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.86
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "freundin",
+      "size": 1,
+      "x": 0.58,
+      "y": 0.86
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Auf der Wiese scheint die große Sonne. Die große Schwester und ihre Freundin schauen hinauf.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Schau, wie die Sonne über der Wiese strahlt!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und die Wolke trägt einen bunten Regenbogen!",
+      "who": "freundin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Es ist, als würde die Luft ein bisschen glitzern.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "freundin",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Dann geht die große Schwester nach Hause in ihr Zimmer.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "transform",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "girl-in-her-room/0",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! Jetzt bin ich wieder ich, nur mit Glitzer in den Haaren.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 3,
+    "stageWish": "Ein sanfter goldener Schein erinnert an die Sonne auf der Wiese.",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "right",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Jetzt habe ich Zeit, von der Wiese zu erzählen.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wir sahen die Sonne und die Wolke mit dem Regenbogen.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "light",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ein zartes Glitzern kam mit mir nach Hause herein.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich schließe die Augen, und die Wiese ist noch bei mir.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "Die große Schwester und das Glitzern"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5797,
+   "costUsd": 0.001060252,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2776,
+   "outputTokens": 2994,
+   "reasoningTokens": 1427,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "die große Schwester",
+      "role": "schwester",
+      "voice": "normal"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "das kleine Mädchen in Rosa",
+      "role": "freundin",
+      "voice": "high"
+     }
+    ],
+    "mood": "calm",
+    "outline": [
+     {
+      "place": "b1",
+      "scene": 1,
+      "summary": "Die große Schwester und ihre Freundin genießen die Sonne und die Regenbogenwolke auf der Wiese."
+     },
+     {
+      "place": "b2",
+      "scene": 2,
+      "summary": "Die große Schwester kommt in ihr Zimmer und verwandelt sich dort mit einer kleinen Glitzerstunde."
+     },
+     {
+      "place": "b2",
+      "scene": 3,
+      "summary": "Im Zimmer erzählt sie von Sonne, Wolke und dem magischen Glitzern auf der Wiese."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.86
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "freundin",
+        "size": 1,
+        "x": 0.58,
+        "y": 0.86
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf der Wiese scheint die große Sonne. Die große Schwester und ihre Freundin schauen hinauf.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Schau, wie die Sonne über der Wiese strahlt!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und die Wolke trägt einen bunten Regenbogen!",
+        "who": "freundin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Es ist, als würde die Luft ein bisschen glitzern.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "freundin",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Dann geht die große Schwester nach Hause in ihr Zimmer.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "transform",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "girl-in-her-room/0",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Jetzt bin ich wieder ich, nur mit Glitzer in den Haaren.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 3,
+      "stageWish": "Ein sanfter goldener Schein erinnert an die Sonne auf der Wiese.",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "right",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt habe ich Zeit, von der Wiese zu erzählen.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir sahen die Sonne und die Wolke mit dem Regenbogen.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "light",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ein zartes Glitzern kam mit mir nach Hause herein.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich schließe die Augen, und die Wiese ist noch bei mir.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Die große Schwester und das Glitzern"
+   }
+  }
+ ]
+}

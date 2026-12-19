@@ -1,0 +1,397 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-pencil-princesses-sideways__base-c",
+  "title": "Die Prinzessinnen suchen das Herz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:pencil-princesses-sideways__base"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "tasche",
+      "name": "die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "das Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pferd",
+      "name": "das Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "die ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gesicht",
+      "name": "das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.42,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.3,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.66,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf einem Blatt Papier suchen vier kleine Prinzessinnen das große Herz.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Oh, wo ist denn nur das große Herz?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "zopf",
+        "to": {
+         "x": 0.48,
+         "y": 0.94
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Ich schaue hier unten. Hier ist es nicht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Tipp, tipp! Schaut doch mal nach oben!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pferd"
+        },
+        "text": "Nach oben? Dort oben ist nur die kleine Pflanze im Topf.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Ein bisschen links von der Pflanze, da glänzt etwas Großes.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "klein",
+        "to": {
+         "x": 0.38,
+         "y": 0.94
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich sehe es! Da oben, ganz groß und rot!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tasche",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tasche"
+        },
+        "text": "Kommt, wir holen es zusammen herunter!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "tasche",
+        "at": {
+         "x": 0.56,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.46,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.3,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.38,
+         "y": 0.94
+        },
+        "facing": "right",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Prinzessinnen stellen sich unter das große Herz und strecken die Arme hoch.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.42,
+         "y": 0.72
+        },
+        "from": "left",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "herz",
+        "factor": 0.41428571428571426,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herz"
+        },
+        "text": "Da bin ich! Hallo, liebe Prinzessinnen!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "herz",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "bounce",
+        "role": "herz",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Hurra! Wir haben dich gefunden!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pferd"
+        },
+        "text": "Danke für deinen Tipp, liebes gerahmtes Gesicht!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Gern geschehen! Nun seid ihr alle zusammen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herz"
+        },
+        "text": "Und das große Herz freut sich mit euch. Hurra!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

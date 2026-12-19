@@ -1,0 +1,879 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die Tiere feiern ein Fest, aber Quaki kommt zu spät. Alle Tiere sollen etwas sagen.",
+ "input": "animals-in-enclosures",
+ "language": "de",
+ "flow": "c",
+ "genre": "adventure",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001462382,
+ "writingMs": 7215,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 56.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   28
+  ],
+  "outline summary": [
+   103,
+   84
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   11,
+   6
+  ],
+  "narration line": [
+   50,
+   53
+  ],
+  "dialogue line": [
+   47,
+   46,
+   42,
+   37,
+   47,
+   49,
+   43,
+   48,
+   49,
+   47,
+   53
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/animals-in-enclosures__genre-adventure-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4158,
+ "reasoningTokens": 1467,
+ "promptId": "animals-in-enclosures__genre-adventure",
+ "first": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/2",
+    "name": "Brauni",
+    "role": "brauni",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/4",
+    "name": "Rotkäppchen",
+    "role": "rotkaeppchen",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/5",
+    "name": "Piepsi",
+    "role": "piepsi",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Die Tiere wollen am Häuschen feiern, aber Quaki fehlt. Zusammen machen sie sich auf die Suche nach ihm."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Quaki kommt zu spät, wird aber gefunden. Alle Freunde feiern nun glücklich zusammen."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.36
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "left",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.45
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "right",
+      "role": "rotkaeppchen",
+      "size": 1,
+      "x": 0.71,
+      "y": 0.58
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "looks": "left",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.8,
+      "y": 0.6
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Heute feiern die Tiere ein kleines Fest im Gehege.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich habe die rosa Kiste schon hierher gebracht!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich singe gleich ein fröhliches Lied für alle.",
+      "who": "rotkaeppchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und ich freue mich schon auf unseren Tanz!",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Aber Quaki fehlt. Wo ist er denn nur?",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Kommt, wir suchen ihn zusammen am Zaun entlang!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.2,
+      "y": 0.36
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "brauni",
+      "withPrevious": true,
+      "x": 0.28,
+      "y": 0.45
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "rotkaeppchen",
+      "withPrevious": true,
+      "x": 0.35,
+      "y": 0.58
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 3,
+      "side": "none",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": true,
+      "x": 0.45,
+      "y": 0.6
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Da vorne links ist jemand! Das könnte Quaki sein!",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.31,
+      "y": 0.36
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "right",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.57,
+      "y": 0.45
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "left",
+      "role": "rotkaeppchen",
+      "size": 1,
+      "x": 0.71,
+      "y": 0.58
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "looks": "left",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.8,
+      "y": 0.6
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 3,
+      "side": "left",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0.42,
+      "y": 0.44
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Entschuldigung, ich komme zu spät zum Fest!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Wir haben dich gefunden! Schön, dass du da bist.",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Der Weg war lang, aber jetzt feiere ich mit euch!",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Dann lasst uns alle zusammen hüpfen und lachen!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "brauni",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "rotkaeppchen",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Das ist unser allerschönstes Fest mit allen Freunden!",
+      "who": "rotkaeppchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und so feierten alle Tiere glücklich weiter zusammen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Quaki kommt zu spät zum Fest"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7215,
+   "costUsd": 0.001462382,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2079,
+   "outputTokens": 4158,
+   "reasoningTokens": 1467,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "name": "Rotkäppchen",
+      "role": "rotkaeppchen",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/5",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Die Tiere wollen am Häuschen feiern, aber Quaki fehlt. Zusammen machen sie sich auf die Suche nach ihm."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Quaki kommt zu spät, wird aber gefunden. Alle Freunde feiern nun glücklich zusammen."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "left",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.45
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "right",
+        "role": "rotkaeppchen",
+        "size": 1,
+        "x": 0.71,
+        "y": 0.58
+       },
+       {
+        "figure": "animals-in-enclosures/5",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.8,
+        "y": 0.6
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Heute feiern die Tiere ein kleines Fest im Gehege.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich habe die rosa Kiste schon hierher gebracht!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich singe gleich ein fröhliches Lied für alle.",
+        "who": "rotkaeppchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und ich freue mich schon auf unseren Tanz!",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Aber Quaki fehlt. Wo ist er denn nur?",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Kommt, wir suchen ihn zusammen am Zaun entlang!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.2,
+        "y": 0.36
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "brauni",
+        "withPrevious": true,
+        "x": 0.28,
+        "y": 0.45
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "rotkaeppchen",
+        "withPrevious": true,
+        "x": 0.35,
+        "y": 0.58
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": true,
+        "x": 0.45,
+        "y": 0.6
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Da vorne links ist jemand! Das könnte Quaki sein!",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "right",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.57,
+        "y": 0.45
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "left",
+        "role": "rotkaeppchen",
+        "size": 1,
+        "x": 0.71,
+        "y": 0.58
+       },
+       {
+        "figure": "animals-in-enclosures/5",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.8,
+        "y": 0.6
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 3,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Entschuldigung, ich komme zu spät zum Fest!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir haben dich gefunden! Schön, dass du da bist.",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Der Weg war lang, aber jetzt feiere ich mit euch!",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Dann lasst uns alle zusammen hüpfen und lachen!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "brauni",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "rotkaeppchen",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Das ist unser allerschönstes Fest mit allen Freunden!",
+        "who": "rotkaeppchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und so feierten alle Tiere glücklich weiter zusammen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Quaki kommt zu spät zum Fest"
+   }
+  }
+ ]
+}

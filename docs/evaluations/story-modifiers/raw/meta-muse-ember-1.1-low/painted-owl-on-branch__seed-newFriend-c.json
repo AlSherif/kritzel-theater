@@ -1,0 +1,826 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "painted-owl-on-branch",
+ "language": "en",
+ "flow": "c",
+ "seed": "newFriend",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.00140251,
+ "writingMs": 6655,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 62.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a way in or out up or down": 1,
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   24
+  ],
+  "outline summary": [
+   67,
+   78
+  ],
+  "role name": [
+   13,
+   8,
+   9,
+   10,
+   9
+  ],
+  "narration line": [
+   80,
+   91,
+   85,
+   81,
+   73
+  ],
+  "dialogue line": [
+   48,
+   65,
+   71
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__seed-newFriend-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3982,
+ "reasoningTokens": 1461,
+ "promptId": "painted-owl-on-branch__seed-newFriend",
+ "first": {
+  "cast": [
+   {
+    "figure": "painted-owl-on-branch/0",
+    "name": "Olive the Owl",
+    "role": "owl",
+    "voice": "deep"
+   },
+   {
+    "figure": "painted-owl-on-branch/1",
+    "name": "Red Leaf",
+    "role": "redleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/2",
+    "name": "Tiny Leaf",
+    "role": "tiny",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/3",
+    "name": "Heart Leaf",
+    "role": "heartleaf",
+    "voice": "high"
+   },
+   {
+    "figure": "painted-owl-on-branch/4",
+    "name": "Pink Leaf",
+    "role": "rosaleaf",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Olive the owl is sleeping quietly when a shy tiny new leaf arrives."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Olive and the leaves discover they all love dancing in the soft autumn breeze."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.68,
+      "y": 0.31
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "left",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "left",
+      "role": "rosaleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "On a branch with colorful autumn leaves, Olive the owl was having a quiet sleep.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "top",
+      "text": "",
+      "who": "tiny",
+      "withPrevious": false,
+      "x": 0.34,
+      "y": 0.28
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "tiny",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "A tiny new leaf drifted in from above. It landed very quietly and hid behind a bigger leaf.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "tiny",
+      "withPrevious": false,
+      "x": 0.42,
+      "y": 0.4
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Who is there? You may come out. I will not fuss.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0.6,
+      "y": 0.35
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "The other leaves were unsure. They rustled softly and looked at the shy little guest.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "tiny",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "looks": "left",
+      "role": "owl",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.86
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "looks": "left",
+      "role": "redleaf",
+      "size": 1,
+      "x": 0.6,
+      "y": 0.35
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "looks": "left",
+      "role": "tiny",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.4
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "looks": "left",
+      "role": "heartleaf",
+      "size": 1,
+      "x": 0.35,
+      "y": 0.89
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "looks": "left",
+      "role": "rosaleaf",
+      "size": 1,
+      "x": 0.63,
+      "y": 0.94
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "You look shy. Would you like to dance in the gentle wind with us?",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "tiny",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "wind",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Tiny Leaf loved to wiggle in the wind. Soon all the leaves were swaying together.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "heartleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "spin",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "rosaleaf",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "redleaf",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "See? We all love this soft autumn breeze. Stay and be our friend, Tiny.",
+      "who": "owl",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "And Tiny Leaf stayed, dancing happily with its new friends on the branch.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Owl and the Shy New Leaf"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6655,
+   "costUsd": 0.00140251,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1855,
+   "outputTokens": 3982,
+   "reasoningTokens": 1461,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "painted-owl-on-branch/0",
+      "name": "Olive the Owl",
+      "role": "owl",
+      "voice": "deep"
+     },
+     {
+      "figure": "painted-owl-on-branch/1",
+      "name": "Red Leaf",
+      "role": "redleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/2",
+      "name": "Tiny Leaf",
+      "role": "tiny",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/3",
+      "name": "Heart Leaf",
+      "role": "heartleaf",
+      "voice": "high"
+     },
+     {
+      "figure": "painted-owl-on-branch/4",
+      "name": "Pink Leaf",
+      "role": "rosaleaf",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Olive the owl is sleeping quietly when a shy tiny new leaf arrives."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Olive and the leaves discover they all love dancing in the soft autumn breeze."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.68,
+        "y": 0.31
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "left",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "left",
+        "role": "rosaleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "On a branch with colorful autumn leaves, Olive the owl was having a quiet sleep.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "tiny",
+        "withPrevious": false,
+        "x": 0.34,
+        "y": 0.28
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "tiny",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "A tiny new leaf drifted in from above. It landed very quietly and hid behind a bigger leaf.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "tiny",
+        "withPrevious": false,
+        "x": 0.42,
+        "y": 0.4
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Who is there? You may come out. I will not fuss.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0.6,
+        "y": 0.35
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "The other leaves were unsure. They rustled softly and looked at the shy little guest.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "tiny",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "painted-owl-on-branch/0",
+        "looks": "left",
+        "role": "owl",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "painted-owl-on-branch/1",
+        "looks": "left",
+        "role": "redleaf",
+        "size": 1,
+        "x": 0.6,
+        "y": 0.35
+       },
+       {
+        "figure": "painted-owl-on-branch/2",
+        "looks": "left",
+        "role": "tiny",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.4
+       },
+       {
+        "figure": "painted-owl-on-branch/3",
+        "looks": "left",
+        "role": "heartleaf",
+        "size": 1,
+        "x": 0.35,
+        "y": 0.89
+       },
+       {
+        "figure": "painted-owl-on-branch/4",
+        "looks": "left",
+        "role": "rosaleaf",
+        "size": 1,
+        "x": 0.63,
+        "y": 0.94
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "You look shy. Would you like to dance in the gentle wind with us?",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "tiny",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Tiny Leaf loved to wiggle in the wind. Soon all the leaves were swaying together.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "heartleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "rosaleaf",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "redleaf",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "See? We all love this soft autumn breeze. Stay and be our friend, Tiny.",
+        "who": "owl",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "And Tiny Leaf stayed, dancing happily with its new friends on the branch.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Owl and the Shy New Leaf"
+   }
+  }
+ ]
+}

@@ -1,0 +1,216 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-pencil-princesses-sideways__tone-sadHopeful-c",
+  "title": "Das große Herz",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:pencil-princesses-sideways__tone-sadHopeful",
+   "tone:sadHopeful"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "prinzessin",
+      "name": "Die Prinzessin mit Tasche",
+      "figure": "pencil-princesses-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "Das Mädchen mit Zopf",
+      "figure": "pencil-princesses-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pferdeschwanz",
+      "name": "Das Mädchen mit Pferdeschwanz",
+      "figure": "pencil-princesses-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "Die ganz kleine Figur",
+      "figure": "pencil-princesses-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gesicht",
+      "name": "Das gerahmte Gesicht",
+      "figure": "pencil-princesses-sideways/5",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "Das große Herz",
+      "figure": "pencil-princesses-sideways/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:pencil-princesses-sideways:5"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.56,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 2.1285714285714286,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 1.5714285714285716,
+        "figure": null
+       },
+       {
+        "role": "pferdeschwanz",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 1.342857142857143,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 0.8571428571428573,
+        "figure": null
+       },
+       {
+        "role": "gesicht",
+        "at": {
+         "x": 0.25,
+         "y": 0.29
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       },
+       {
+        "role": "herz",
+        "at": {
+         "x": 0.34,
+         "y": 0.23
+        },
+        "facing": "right",
+        "scale": 0.41428571428571426,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Wo ist nur das große Herz? Ich kann es nicht finden.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Oh nein, es war doch eben noch hier. Mach dir keine Sorgen, wir suchen zusammen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gesicht"
+        },
+        "text": "Schaut mal nach oben, dort hängt manchmal etwas Schönes.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "herz",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Da ist es ja! Danke, du lieber Rahmen. Jetzt geht es mir gleich viel besser.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pferdeschwanz"
+        },
+        "text": "Wir haben es zusammen gefunden. Schön, dass wir alle zusammen sind!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

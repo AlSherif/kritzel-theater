@@ -1,0 +1,793 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "c",
+ "seed": "race",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001401998,
+ "writingMs": 7011,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 50.8,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   21
+  ],
+  "outline summary": [
+   92,
+   85
+  ],
+  "role name": [
+   16,
+   15,
+   15,
+   15
+  ],
+  "narration line": [
+   97,
+   88,
+   85,
+   77
+  ],
+  "dialogue line": [
+   43,
+   62,
+   35
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__seed-race-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3983,
+ "reasoningTokens": 1993,
+ "promptId": "cat-by-tree-sideways__seed-race",
+ "first": {
+  "cast": [
+   {
+    "figure": "cat-by-tree-sideways/0",
+    "name": "die kleine Katze",
+    "role": "katze",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/1",
+    "name": "das kleine Herz",
+    "role": "herzoben",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/2",
+    "name": "das kleine Herz",
+    "role": "herzlinks",
+    "voice": "high"
+   },
+   {
+    "figure": "cat-by-tree-sideways/3",
+    "name": "das kleine Herz",
+    "role": "herzrechts",
+    "voice": "high"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Die drei Herzen und die kleine Katze machen ein Rennen. Plötzlich wird ein Herz schwindelig."
+   },
+   {
+    "place": "s1",
+    "scene": 2,
+    "summary": "Die kleine Katze hilft dem schwindeligen Herz. Alle kommen langsam zusammen ans Ziel."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.66,
+      "y": 0.63
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "looks": "left",
+      "role": "herzoben",
+      "size": 1,
+      "x": 0.62,
+      "y": 0.2
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "looks": "left",
+      "role": "herzlinks",
+      "size": 1,
+      "x": 0.53,
+      "y": 0.31
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "looks": "left",
+      "role": "herzrechts",
+      "size": 1,
+      "x": 0.74,
+      "y": 0.31
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die kleinen Herzen wollen ein Rennen machen. Wer fliegt am schnellsten um die kleine Katze herum?",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzoben",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzlinks",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzrechts",
+      "withPrevious": true,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich laufe auch mit! Eins, zwei, drei – los!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "herzoben",
+      "withPrevious": false,
+      "x": 0.2,
+      "y": 0.35
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "herzrechts",
+      "withPrevious": true,
+      "x": 0.85,
+      "y": 0.35
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.35,
+      "y": 0.78
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "tilt",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hoppla! Das kleine Herz in der Mitte wird ganz schwindelig. Es kann nicht weiterfliegen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.75
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "looks": "left",
+      "role": "katze",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.75
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "looks": "left",
+      "role": "herzoben",
+      "size": 1,
+      "x": 0.2,
+      "y": 0.35
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "looks": "left",
+      "role": "herzlinks",
+      "size": 1,
+      "x": 0.53,
+      "y": 0.31
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "looks": "left",
+      "role": "herzrechts",
+      "size": 1,
+      "x": 0.85,
+      "y": 0.35
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Da bleibt die kleine Katze sofort stehen. Zusammenbleiben ist wichtiger als Gewinnen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "rest",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "herzlinks",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Alles gut, kleines Herz. Wir machen langsam weiter – zusammen!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "herzoben",
+      "withPrevious": false,
+      "x": 0.62,
+      "y": 0.2
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "herzrechts",
+      "withPrevious": true,
+      "x": 0.74,
+      "y": 0.31
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0.66,
+      "y": 0.63
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Und so kommen alle gemeinsam ans Ziel. Das war das schönste Rennen von allen.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Miau! Zusammen sind wir die Besten!",
+      "who": "katze",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   }
+  ],
+  "title": "Das große Herz-Rennen"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7011,
+   "costUsd": 0.001401998,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 1594,
+   "outputTokens": 3983,
+   "reasoningTokens": 1993,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "cat-by-tree-sideways/0",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/1",
+      "name": "das kleine Herz",
+      "role": "herzoben",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/2",
+      "name": "das kleine Herz",
+      "role": "herzlinks",
+      "voice": "high"
+     },
+     {
+      "figure": "cat-by-tree-sideways/3",
+      "name": "das kleine Herz",
+      "role": "herzrechts",
+      "voice": "high"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Die drei Herzen und die kleine Katze machen ein Rennen. Plötzlich wird ein Herz schwindelig."
+     },
+     {
+      "place": "s1",
+      "scene": 2,
+      "summary": "Die kleine Katze hilft dem schwindeligen Herz. Alle kommen langsam zusammen ans Ziel."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "cat-by-tree-sideways/1",
+        "looks": "left",
+        "role": "herzoben",
+        "size": 1,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "cat-by-tree-sideways/2",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "cat-by-tree-sideways/3",
+        "looks": "left",
+        "role": "herzrechts",
+        "size": 1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die kleinen Herzen wollen ein Rennen machen. Wer fliegt am schnellsten um die kleine Katze herum?",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzoben",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "withPrevious": true,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich laufe auch mit! Eins, zwei, drei – los!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzoben",
+        "withPrevious": false,
+        "x": 0.2,
+        "y": 0.35
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "withPrevious": true,
+        "x": 0.85,
+        "y": 0.35
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.35,
+        "y": 0.78
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hoppla! Das kleine Herz in der Mitte wird ganz schwindelig. Es kann nicht weiterfliegen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.75
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "cat-by-tree-sideways/0",
+        "looks": "left",
+        "role": "katze",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.75
+       },
+       {
+        "figure": "cat-by-tree-sideways/1",
+        "looks": "left",
+        "role": "herzoben",
+        "size": 1,
+        "x": 0.2,
+        "y": 0.35
+       },
+       {
+        "figure": "cat-by-tree-sideways/2",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "cat-by-tree-sideways/3",
+        "looks": "left",
+        "role": "herzrechts",
+        "size": 1,
+        "x": 0.85,
+        "y": 0.35
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Da bleibt die kleine Katze sofort stehen. Zusammenbleiben ist wichtiger als Gewinnen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Alles gut, kleines Herz. Wir machen langsam weiter – zusammen!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzoben",
+        "withPrevious": false,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "withPrevious": true,
+        "x": 0.74,
+        "y": 0.31
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Und so kommen alle gemeinsam ans Ziel. Das war das schönste Rennen von allen.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Miau! Zusammen sind wir die Besten!",
+        "who": "katze",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Das große Herz-Rennen"
+   }
+  }
+ ]
+}

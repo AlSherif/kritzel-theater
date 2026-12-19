@@ -1,0 +1,533 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "c",
+ "genre": "musical",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.000930078,
+ "writingMs": 5318,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 48.6,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   31
+  ],
+  "outline summary": [
+   81
+  ],
+  "role name": [
+   11,
+   14
+  ],
+  "dialogue line": [
+   41,
+   48,
+   69,
+   40,
+   36,
+   33,
+   44,
+   69,
+   17,
+   39,
+   54,
+   55
+  ],
+  "narration line": [
+   31
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/girl-in-her-room__genre-musical-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2625,
+ "reasoningTokens": 1053,
+ "promptId": "girl-in-her-room__genre-musical",
+ "first": {
+  "cast": [
+   {
+    "figure": "girl-in-her-room/0",
+    "name": "das Mädchen",
+    "role": "maedchen",
+    "voice": "high"
+   },
+   {
+    "figure": "girl-in-her-room/6",
+    "name": "der Bildschirm",
+    "role": "bildschirm",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "s1",
+    "scene": 1,
+    "summary": "Der Bildschirm wacht im Zimmer auf, singt mit dem Mädchen und erzählt einen Witz."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "s1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/0",
+      "looks": "left",
+      "role": "maedchen",
+      "size": 1,
+      "x": 0.52,
+      "y": 0.65
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.45,
+      "y": 0.63
+     }
+    ],
+    "steps": [
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Klick, flack, hallo! Hast du mich gehört?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Oh! Der Bildschirm spricht ja! Wer bist du denn?",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ich bin heute Morgen aufgewacht und möchte dir etwas Lustiges zeigen.",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.65
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Die beiden fangen an zu singen:",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "🎵 Klick und klack, der Bildschirm wacht,",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "er singt und lacht die ganze Nacht —",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "im Zimmer hell und froh und klar,",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "das wird ein Witz, das ist doch wunderbar! 🎵",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Jetzt kommt mein Witz: Warum trägt ein Bildschirm keine Sonnenbrille?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Warum denn nicht?",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Weil er schon alles klar vor Augen hat!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Ha, ha! Das ist sehr lustig! Danke, lieber Bildschirm!",
+      "who": "maedchen",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Gern geschehen! Bis zu unserem nächsten Lied im Zimmer!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   }
+  ],
+  "title": "Der Bildschirm singt einen Witz"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5318,
+   "costUsd": 0.000930078,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2264,
+   "outputTokens": 2625,
+   "reasoningTokens": 1053,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "girl-in-her-room/0",
+      "name": "das Mädchen",
+      "role": "maedchen",
+      "voice": "high"
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "s1",
+      "scene": 1,
+      "summary": "Der Bildschirm wacht im Zimmer auf, singt mit dem Mädchen und erzählt einen Witz."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "s1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/0",
+        "looks": "left",
+        "role": "maedchen",
+        "size": 1,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Klick, flack, hallo! Hast du mich gehört?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Der Bildschirm spricht ja! Wer bist du denn?",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich bin heute Morgen aufgewacht und möchte dir etwas Lustiges zeigen.",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.65
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Die beiden fangen an zu singen:",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "🎵 Klick und klack, der Bildschirm wacht,",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "er singt und lacht die ganze Nacht —",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "im Zimmer hell und froh und klar,",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "das wird ein Witz, das ist doch wunderbar! 🎵",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt kommt mein Witz: Warum trägt ein Bildschirm keine Sonnenbrille?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Warum denn nicht?",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Weil er schon alles klar vor Augen hat!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Ha, ha! Das ist sehr lustig! Danke, lieber Bildschirm!",
+        "who": "maedchen",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Gern geschehen! Bis zu unserem nächsten Lied im Zimmer!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     }
+    ],
+    "title": "Der Bildschirm singt einen Witz"
+   }
+  }
+ ]
+}

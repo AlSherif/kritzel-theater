@@ -1,0 +1,267 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-library-prompt-only__genre-slapstick-c",
+  "title": "The Big Snowman Tumble",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:library-prompt-only__genre-slapstick",
+   "genre:slapstick"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.6,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.85,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.64,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Snow falls on the meadow. Hoppel and Quaki want to build a snowman together.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Let's build the biggest snowman ever, Quaki!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Yes! Hop, hop, hop, come on!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "figureEffect",
+        "role": "hoppel",
+        "kind": "fallOver",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 900
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Whoops! My feet slipped on the ice!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Don't worry, friend. I'll help you up!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "hoppel",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.45,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Who is making all this noise in my snow?",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "brauni",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "figureEffect",
+        "role": "brauni",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Oh no, I'm wobbling everywhere!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "brauni",
+        "kind": "fallOver",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 900
+       },
+       {
+        "type": "spin",
+        "role": "hoppel",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "spin",
+        "role": "quaki",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "All three tumble into one big soft heap of snow. Hooray for friends!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": "A soft snowy meadow with a big heap of white snow in the middle."
+     }
+    ]
+   }
+  }
+ }
+}

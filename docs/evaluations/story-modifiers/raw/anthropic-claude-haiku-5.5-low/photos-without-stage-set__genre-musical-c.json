@@ -1,0 +1,464 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "genre": "musical",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.0025899,
+ "writingMs": 17236,
+ "repairMs": 0,
+ "scenes": 2,
+ "estimatedSeconds": 41.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   25
+  ],
+  "outline summary": [
+   129,
+   95
+  ],
+  "role name": [
+   19
+  ],
+  "narration line": [
+   51,
+   28,
+   38,
+   54
+  ],
+  "dialogue line": [
+   44,
+   33,
+   32,
+   29,
+   35
+  ],
+  "stage wish": [
+   29
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/photos-without-stage-set__genre-musical-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 4032,
+ "reasoningTokens": 2767,
+ "promptId": "photos-without-stage-set__genre-musical",
+ "first": {
+  "title": "Die große Schwester singt",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "summary": "Die große Schwester kommt von der Wiese nach Hause. Unter der großen Sonne und der Regenbogenwolke singt sie ein fröhliches Lied."
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "summary": "Zu Hause in ihrem Zimmer erzählt die große Schwester von ihrem Tag und singt noch einmal leise."
+   }
+  ],
+  "cast": [
+   {
+    "role": "schwester",
+    "name": "die große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "transition": "cut",
+    "journey": true,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.25,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die große Schwester kommt von der Wiese nach Hause.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "schwester",
+      "text": "",
+      "x": 0.7,
+      "y": 0.9,
+      "side": "none",
+      "seconds": 4,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Ich war auf der Wiese, so schön war der Tag!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Dann fängt sie an zu singen.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Die Sonne lacht so warm und hell,",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "der Regenbogen leuchtet schnell.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "b2",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "schwester",
+      "figure": "girl-in-her-room/0",
+      "x": 0.5,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Zu Hause im Zimmer erzählt sie weiter.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "Zu Hause ist es warm und gut,",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "schwester",
+      "text": "der Tag war schön, mir geht es gut.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "light",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Die große Schwester lächelt und erzählt von ihrem Tag.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": "Warmes Lampenlicht im Zimmer."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 17236,
+   "costUsd": 0.0025899,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 5739,
+   "outputTokens": 4032,
+   "reasoningTokens": 2767,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die große Schwester singt",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "summary": "Die große Schwester kommt von der Wiese nach Hause. Unter der großen Sonne und der Regenbogenwolke singt sie ein fröhliches Lied."
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "summary": "Zu Hause in ihrem Zimmer erzählt die große Schwester von ihrem Tag und singt noch einmal leise."
+     }
+    ],
+    "cast": [
+     {
+      "role": "schwester",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "transition": "cut",
+      "journey": true,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.25,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die große Schwester kommt von der Wiese nach Hause.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "schwester",
+        "text": "",
+        "x": 0.7,
+        "y": 0.9,
+        "side": "none",
+        "seconds": 4,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Ich war auf der Wiese, so schön war der Tag!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Dann fängt sie an zu singen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Die Sonne lacht so warm und hell,",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "der Regenbogen leuchtet schnell.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "b2",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "schwester",
+        "figure": "girl-in-her-room/0",
+        "x": 0.5,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Zu Hause im Zimmer erzählt sie weiter.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "Zu Hause ist es warm und gut,",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "schwester",
+        "text": "der Tag war schön, mir geht es gut.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die große Schwester lächelt und erzählt von ihrem Tag.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": "Warmes Lampenlicht im Zimmer."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,412 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__seed-sharing-c",
+  "title": "Die Katze und die drei Herzen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:cat-by-tree-sideways__seed-sharing",
+   "seed:sharing"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzoben",
+      "name": "das kleine Herz oben",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzlinks",
+      "name": "das kleine Herz links",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzrechts",
+      "name": "das kleine Herz rechts",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze sitzt auf dem grauen Bodenstrich. Über ihr schweben drei kleine Herzen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herzlinks"
+        },
+        "text": "Ich möchte in der Mitte über der Katze schweben!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herzrechts"
+        },
+        "text": "Aber ich möchte auch in der Mitte schweben!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herzlinks"
+        },
+        "text": "Nein, ich zuerst! Der Platz ist genau für mich!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herzrechts"
+        },
+        "text": "Nein, der Platz ist für mich!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "herzrechts",
+          "to": {
+           "x": 0.62,
+           "y": 0.2
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "wiggle",
+          "role": "katze",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh nein, ihr streitet. Ich warte hier ganz still.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ob die Herzen eine gute Idee finden?",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Vielleicht könnt ihr euch abwechseln. Einer nach dem anderen!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herzrechts"
+        },
+        "text": "Ja! Zuerst darfst du in der Mitte schweben!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "herzoben",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herzoben"
+        },
+        "text": "Wie schön! Jetzt ist mein Platz in der Mitte!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzoben",
+        "to": {
+         "x": 0.62,
+         "y": 0.31
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "herzlinks",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "herzrechts",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herzrechts"
+        },
+        "text": "Jetzt habe ich auch einen schönen Platz. Teilen macht Spaß!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzoben",
+        "to": {
+         "x": 0.62,
+         "y": 0.31
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Hoch lebe die Katze und unsere drei Herzen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Alle schweben glücklich um die kleine Katze. Geteilt ist alles schöner!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

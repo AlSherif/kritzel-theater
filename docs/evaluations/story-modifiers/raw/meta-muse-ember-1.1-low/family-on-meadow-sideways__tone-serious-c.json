@@ -1,0 +1,1022 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "The big sister teaches the little ones a dance.",
+ "input": "family-on-meadow-sideways",
+ "language": "en",
+ "flow": "c",
+ "tone": "serious",
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001252404,
+ "writingMs": 7333,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 59.9,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {},
+ "lengths": {
+  "title": [
+   29
+  ],
+  "outline summary": [
+   99,
+   82,
+   93
+  ],
+  "role name": [
+   10,
+   11,
+   14,
+   13,
+   15
+  ],
+  "narration line": [
+   71,
+   67
+  ],
+  "dialogue line": [
+   50,
+   41,
+   61,
+   78,
+   76,
+   43,
+   44,
+   54
+  ],
+  "stage wish": [
+   74
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__tone-serious-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3534,
+ "reasoningTokens": 883,
+ "promptId": "family-on-meadow-sideways__tone-serious",
+ "first": {
+  "title": "The Big Sister's Dance Lesson",
+  "mood": "calm",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "summary": "On the sunny meadow, the little ones feel worried because their feet tangle when they try to dance."
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "summary": "The big sister listens carefully and teaches them the steps slowly, one at a time."
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "summary": "Together, step by step, the friends dance slowly and happily under the sun and rainbow cloud."
+   }
+  ],
+  "cast": [
+   {
+    "role": "sister",
+    "name": "Big Sister",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "middle",
+    "name": "Tall Friend",
+    "figure": "family-on-meadow-sideways/1",
+    "voice": "normal"
+   },
+   {
+    "role": "blue",
+    "name": "Friend in Blue",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "high"
+   },
+   {
+    "role": "little",
+    "name": "Little Friend",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "tiny",
+    "name": "Smallest Friend",
+    "figure": "family-on-meadow-sideways/4",
+    "voice": "high"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "s1",
+    "transition": "curtain",
+    "journey": false,
+    "start": [
+     {
+      "role": "sister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.18,
+      "y": 0.82,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "middle",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.47,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "blue",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.33,
+      "y": 0.81,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "little",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.59,
+      "y": 0.8,
+      "size": 1,
+      "looks": "left"
+     },
+     {
+      "role": "tiny",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.68,
+      "y": 0.8,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "Five friends are on the meadow under the big sun and the rainbow cloud.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tiny",
+      "text": "I want to dance, but my feet keep getting tangled.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "little",
+      "text": "Mine too. I am afraid I will do it wrong.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "I hear you. It is alright to feel worried. We will go slowly.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 2,
+    "place": "s1",
+    "transition": "fade",
+    "journey": false,
+    "start": [
+     {
+      "role": "sister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.25,
+      "y": 0.82,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "blue",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.4,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "middle",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.52,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "little",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.64,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "tiny",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.75,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "First, stand tall and look at your feet. Then take one small step to the side.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "sister",
+      "text": "",
+      "x": 0.3,
+      "y": 0.82,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "blue",
+      "text": "",
+      "x": 0.45,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "move",
+      "who": "middle",
+      "text": "",
+      "x": 0.57,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "move",
+      "who": "little",
+      "text": "",
+      "x": 0.69,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "move",
+      "who": "tiny",
+      "text": "",
+      "x": 0.8,
+      "y": 0.8,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Good. Now bring the other foot next to it. One, two. That is the first step.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "blue",
+      "text": "I did it! One, two. I can try again slowly.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   },
+   {
+    "scene": 3,
+    "place": "s1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "sister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.3,
+      "y": 0.82,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "blue",
+      "figure": "family-on-meadow-sideways/2",
+      "x": 0.45,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "middle",
+      "figure": "family-on-meadow-sideways/1",
+      "x": 0.57,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "little",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.69,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "tiny",
+      "figure": "family-on-meadow-sideways/4",
+      "x": 0.8,
+      "y": 0.8,
+      "size": 1,
+      "looks": "right"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "They practice the small steps again and again, calmly and together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "sister",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "wiggle",
+      "who": "blue",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "wiggle",
+      "who": "middle",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "wiggle",
+      "who": "little",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "wiggle",
+      "who": "tiny",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     },
+     {
+      "action": "bounce",
+      "who": "tiny",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 2,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "tiny",
+      "text": "I was worried, but now I can dance with you.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "You did it by trying slowly. I am proud of all of you.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "sister",
+      "text": "bow",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "tiny",
+      "text": "bow",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": true
+     }
+    ],
+    "stageWish": "The sun shines warmly and the rainbow cloud stays bright above the meadow."
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 7333,
+   "costUsd": 0.001252404,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2448,
+   "outputTokens": 3534,
+   "reasoningTokens": 883,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Big Sister's Dance Lesson",
+    "mood": "calm",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "summary": "On the sunny meadow, the little ones feel worried because their feet tangle when they try to dance."
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "summary": "The big sister listens carefully and teaches them the steps slowly, one at a time."
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "summary": "Together, step by step, the friends dance slowly and happily under the sun and rainbow cloud."
+     }
+    ],
+    "cast": [
+     {
+      "role": "sister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "middle",
+      "name": "Tall Friend",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": "normal"
+     },
+     {
+      "role": "blue",
+      "name": "Friend in Blue",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "high"
+     },
+     {
+      "role": "little",
+      "name": "Little Friend",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "tiny",
+      "name": "Smallest Friend",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "s1",
+      "transition": "curtain",
+      "journey": false,
+      "start": [
+       {
+        "role": "sister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.18,
+        "y": 0.82,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "middle",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.47,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "blue",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.33,
+        "y": 0.81,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "little",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.59,
+        "y": 0.8,
+        "size": 1,
+        "looks": "left"
+       },
+       {
+        "role": "tiny",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.68,
+        "y": 0.8,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Five friends are on the meadow under the big sun and the rainbow cloud.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tiny",
+        "text": "I want to dance, but my feet keep getting tangled.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "little",
+        "text": "Mine too. I am afraid I will do it wrong.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "I hear you. It is alright to feel worried. We will go slowly.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "place": "s1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "sister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.25,
+        "y": 0.82,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "blue",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.4,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "middle",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.52,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "little",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.64,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "tiny",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.75,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "First, stand tall and look at your feet. Then take one small step to the side.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "sister",
+        "text": "",
+        "x": 0.3,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "blue",
+        "text": "",
+        "x": 0.45,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "move",
+        "who": "middle",
+        "text": "",
+        "x": 0.57,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "move",
+        "who": "little",
+        "text": "",
+        "x": 0.69,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "move",
+        "who": "tiny",
+        "text": "",
+        "x": 0.8,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Good. Now bring the other foot next to it. One, two. That is the first step.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "blue",
+        "text": "I did it! One, two. I can try again slowly.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "place": "s1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "sister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.3,
+        "y": 0.82,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "blue",
+        "figure": "family-on-meadow-sideways/2",
+        "x": 0.45,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "middle",
+        "figure": "family-on-meadow-sideways/1",
+        "x": 0.57,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "little",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.69,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "tiny",
+        "figure": "family-on-meadow-sideways/4",
+        "x": 0.8,
+        "y": 0.8,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "They practice the small steps again and again, calmly and together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "sister",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "wiggle",
+        "who": "blue",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "wiggle",
+        "who": "middle",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "wiggle",
+        "who": "little",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "wiggle",
+        "who": "tiny",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       },
+       {
+        "action": "bounce",
+        "who": "tiny",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "tiny",
+        "text": "I was worried, but now I can dance with you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "You did it by trying slowly. I am proud of all of you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "sister",
+        "text": "bow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "tiny",
+        "text": "bow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": true
+       }
+      ],
+      "stageWish": "The sun shines warmly and the rainbow cloud stays bright above the meadow."
+     }
+    ]
+   }
+  }
+ ]
+}

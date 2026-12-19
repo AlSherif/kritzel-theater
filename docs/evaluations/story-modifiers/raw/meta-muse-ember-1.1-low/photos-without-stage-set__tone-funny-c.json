@@ -1,0 +1,1214 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.",
+ "input": "photos-without-stage-set",
+ "language": "de",
+ "flow": "c",
+ "tone": "funny",
+ "failure": null,
+ "calls": 2,
+ "costUsd": 0.002005204,
+ "writingMs": 5868,
+ "repairMs": 3119,
+ "scenes": 2,
+ "estimatedSeconds": 46.6,
+ "validFirst": false,
+ "validRepaired": true,
+ "problemsFirst": [
+  "scene 1, step 6, role \"mini\": one role does two things together (withPrevious)"
+ ],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 2
+ },
+ "lengths": {
+  "title": [
+   30
+  ],
+  "outline summary": [
+   94,
+   90
+  ],
+  "role name": [
+   19,
+   18,
+   14
+  ],
+  "dialogue line": [
+   44,
+   44,
+   53,
+   53,
+   31,
+   49,
+   35,
+   51,
+   57
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/photos-without-stage-set__tone-funny-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 5054,
+ "reasoningTokens": 1767,
+ "promptId": "photos-without-stage-set__tone-funny",
+ "first": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "die große Schwester",
+    "role": "schwester",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "das kleine Mädchen",
+    "role": "mini",
+    "voice": "high"
+   },
+   {
+    "figure": "girl-in-her-room/6",
+    "name": "der Bildschirm",
+    "role": "bildschirm",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b1",
+    "scene": 1,
+    "summary": "Auf der Wiese hüpfen die große Schwester und das kleine Mädchen. Die Sonne kitzelt ihre Nasen."
+   },
+   {
+    "place": "b2",
+    "scene": 2,
+    "summary": "Zu Hause erzählt die große Schwester dem Bildschirm und dem kleinen Mädchen von der Wiese."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.38,
+      "y": 0.85
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "mini",
+      "size": 1,
+      "x": 0.61,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Siehst du die Sonne? Sie kitzelt meine Nase!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "bounce",
+      "amount": 3.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Hihi! Meine Nase kitzelt auch! Zisch, zisch!",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "spin",
+      "amount": 1.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Und die Regenbogenwolke sah aus wie eine bunte Mütze!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Jetzt gehen wir nach Hause. Wer zuerst hüpft, ist da!",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "move",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "none",
+      "text": "",
+      "who": "mini",
+      "withPrevious": true,
+      "x": 0.95,
+      "y": 0.85
+     },
+     {
+      "action": "move",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.95,
+      "y": 0.85
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.82
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Piep! Wer hüpft denn da herein?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "enter",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "left",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "action": "transform",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "girl-in-her-room/0",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Ich bin es! Die Sonne hat mir die Nase gekitzelt!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "enter",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "right",
+      "text": "",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.7,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Ich auch! Zisch, zisch! Piep, piep!",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "effect",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Und die Wolke? Die trug eine Regenbogenmütze. Hihi!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "bounce",
+      "amount": 2.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Genau! Jetzt erzählen wir alles noch einmal ganz langsam.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "Die große Schwester kommt heim"
+ },
+ "repaired": {
+  "cast": [
+   {
+    "figure": "family-on-meadow-sideways/0",
+    "name": "die große Schwester",
+    "role": "schwester",
+    "voice": "high"
+   },
+   {
+    "figure": "family-on-meadow-sideways/3",
+    "name": "das kleine Mädchen",
+    "role": "mini",
+    "voice": "high"
+   },
+   {
+    "figure": "girl-in-her-room/6",
+    "name": "der Bildschirm",
+    "role": "bildschirm",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b1",
+    "scene": 1,
+    "summary": "Auf der Wiese hüpfen die große Schwester und das kleine Mädchen. Die Sonne kitzelt ihre Nasen."
+   },
+   {
+    "place": "b2",
+    "scene": 2,
+    "summary": "Zu Hause erzählt die große Schwester dem Bildschirm und dem kleinen Mädchen von der Wiese."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "looks": "left",
+      "role": "schwester",
+      "size": 1,
+      "x": 0.38,
+      "y": 0.85
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "looks": "right",
+      "role": "mini",
+      "size": 1,
+      "x": 0.61,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Siehst du die Sonne? Sie kitzelt meine Nase!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "bounce",
+      "amount": 3.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Hihi! Meine Nase kitzelt auch! Zisch, zisch!",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "spin",
+      "amount": 1.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Und die Regenbogenwolke sah aus wie eine bunte Mütze!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Jetzt gehen wir nach Hause. Wer zuerst hüpft, ist da!",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "move",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "none",
+      "text": "",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.95,
+      "y": 0.85
+     },
+     {
+      "action": "move",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.95,
+      "y": 0.85
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b2",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "girl-in-her-room/6",
+      "looks": "right",
+      "role": "bildschirm",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.82
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Piep! Wer hüpft denn da herein?",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "enter",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "left",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.5,
+      "y": 0.85
+     },
+     {
+      "action": "transform",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "girl-in-her-room/0",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Ich bin es! Die Sonne hat mir die Nase gekitzelt!",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "enter",
+      "amount": 0.0,
+      "seconds": 2.0,
+      "side": "right",
+      "text": "",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.7,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Ich auch! Zisch, zisch! Piep, piep!",
+      "who": "mini",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "effect",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Und die Wolke? Die trug eine Regenbogenmütze. Hihi!",
+      "who": "bildschirm",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "bounce",
+      "amount": 2.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "action": "say",
+      "amount": 0.0,
+      "seconds": 0.0,
+      "side": "none",
+      "text": "Genau! Jetzt erzählen wir alles noch einmal ganz langsam.",
+      "who": "schwester",
+      "withPrevious": false,
+      "x": 0.0,
+      "y": 0.0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "Die große Schwester kommt heim"
+ },
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5868,
+   "costUsd": 0.001130882,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2780,
+   "outputTokens": 3195,
+   "reasoningTokens": 1180,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "die große Schwester",
+      "role": "schwester",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "das kleine Mädchen",
+      "role": "mini",
+      "voice": "high"
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b1",
+      "scene": 1,
+      "summary": "Auf der Wiese hüpfen die große Schwester und das kleine Mädchen. Die Sonne kitzelt ihre Nasen."
+     },
+     {
+      "place": "b2",
+      "scene": 2,
+      "summary": "Zu Hause erzählt die große Schwester dem Bildschirm und dem kleinen Mädchen von der Wiese."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.38,
+        "y": 0.85
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "mini",
+        "size": 1,
+        "x": 0.61,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Siehst du die Sonne? Sie kitzelt meine Nase!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "bounce",
+        "amount": 3.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Hihi! Meine Nase kitzelt auch! Zisch, zisch!",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "spin",
+        "amount": 1.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Und die Regenbogenwolke sah aus wie eine bunte Mütze!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Jetzt gehen wir nach Hause. Wer zuerst hüpft, ist da!",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "move",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "none",
+        "text": "",
+        "who": "mini",
+        "withPrevious": true,
+        "x": 0.95,
+        "y": 0.85
+       },
+       {
+        "action": "move",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.95,
+        "y": 0.85
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.82
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Piep! Wer hüpft denn da herein?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "enter",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "left",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "action": "transform",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "girl-in-her-room/0",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Ich bin es! Die Sonne hat mir die Nase gekitzelt!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "enter",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "right",
+        "text": "",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.7,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Ich auch! Zisch, zisch! Piep, piep!",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "effect",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Und die Wolke? Die trug eine Regenbogenmütze. Hihi!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "bounce",
+        "amount": 2.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Genau! Jetzt erzählen wir alles noch einmal ganz langsam.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Die große Schwester kommt heim"
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 3119,
+   "costUsd": 0.000874322,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3308,
+   "outputTokens": 1859,
+   "reasoningTokens": 587,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "family-on-meadow-sideways/0",
+      "name": "die große Schwester",
+      "role": "schwester",
+      "voice": "high"
+     },
+     {
+      "figure": "family-on-meadow-sideways/3",
+      "name": "das kleine Mädchen",
+      "role": "mini",
+      "voice": "high"
+     },
+     {
+      "figure": "girl-in-her-room/6",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b1",
+      "scene": 1,
+      "summary": "Auf der Wiese hüpfen die große Schwester und das kleine Mädchen. Die Sonne kitzelt ihre Nasen."
+     },
+     {
+      "place": "b2",
+      "scene": 2,
+      "summary": "Zu Hause erzählt die große Schwester dem Bildschirm und dem kleinen Mädchen von der Wiese."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "family-on-meadow-sideways/0",
+        "looks": "left",
+        "role": "schwester",
+        "size": 1,
+        "x": 0.38,
+        "y": 0.85
+       },
+       {
+        "figure": "family-on-meadow-sideways/3",
+        "looks": "right",
+        "role": "mini",
+        "size": 1,
+        "x": 0.61,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Siehst du die Sonne? Sie kitzelt meine Nase!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "bounce",
+        "amount": 3.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Hihi! Meine Nase kitzelt auch! Zisch, zisch!",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "spin",
+        "amount": 1.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Und die Regenbogenwolke sah aus wie eine bunte Mütze!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Jetzt gehen wir nach Hause. Wer zuerst hüpft, ist da!",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "move",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "none",
+        "text": "",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.95,
+        "y": 0.85
+       },
+       {
+        "action": "move",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.95,
+        "y": 0.85
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "girl-in-her-room/6",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.82
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Piep! Wer hüpft denn da herein?",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "enter",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "left",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.5,
+        "y": 0.85
+       },
+       {
+        "action": "transform",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "girl-in-her-room/0",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Ich bin es! Die Sonne hat mir die Nase gekitzelt!",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "enter",
+        "amount": 0.0,
+        "seconds": 2.0,
+        "side": "right",
+        "text": "",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.7,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Ich auch! Zisch, zisch! Piep, piep!",
+        "who": "mini",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "effect",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Und die Wolke? Die trug eine Regenbogenmütze. Hihi!",
+        "who": "bildschirm",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "bounce",
+        "amount": 2.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "action": "say",
+        "amount": 0.0,
+        "seconds": 0.0,
+        "side": "none",
+        "text": "Genau! Jetzt erzählen wir alles noch einmal ganz langsam.",
+        "who": "schwester",
+        "withPrevious": false,
+        "x": 0.0,
+        "y": 0.0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Die große Schwester kommt heim"
+   }
+  }
+ ]
+}

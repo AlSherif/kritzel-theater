@@ -1,0 +1,292 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-library-prompt-only__tone-calm-c",
+  "title": "The Owl and the Little Cat",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:library-prompt-only__tone-calm",
+   "tone:calm"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "cat",
+      "name": "the little Cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is a quiet winter evening, and snow is falling very softly.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Brrr... The snow is cold, and I am feeling a little lonely.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "owl",
+        "kind": "tilt",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 600
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "I wish I had a friend to sit with, even just for a while.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Soft snow is falling gently around the branch."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Nearby, the little Cat hears the Owl and pats the snow with her soft paws.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "I can hear you, Owl. I am coming, very slowly and very quietly.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "cat",
+        "to": {
+         "x": 0.62,
+         "y": 0.8
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Friends do not have to hurry. We can walk gently together.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.45,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.64,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now the little Cat is sitting close, and the Owl feels warm in his heart.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "owl",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Thank you, little Cat. With a friend near, the winter feels kind.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "cat",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Good night, Owl. Good night, snow. We will rest here together.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And so the Owl and the little Cat rest together, safe and warm, all through the quiet night.",
+        "recording": null
+       }
+      ],
+      "stageWish": "The falling snow becomes very gentle and slow."
+     }
+    ]
+   }
+  }
+ }
+}

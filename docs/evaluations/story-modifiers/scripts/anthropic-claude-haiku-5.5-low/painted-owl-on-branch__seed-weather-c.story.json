@@ -1,0 +1,206 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-painted-owl-on-branch__seed-weather-c",
+  "title": "The Owl and the Windy Leaves",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__seed-weather",
+   "seed:weather"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "the owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "leaf",
+      "name": "the red leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heart",
+      "name": "the heart leaf",
+      "figure": "painted-owl-on-branch/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "leaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "heart",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 0.42857142857142866,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The owl sleeps on the branch. Her red leaf friends want to dance for her.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "leaf"
+        },
+        "text": "Shh! We will dance very softly, so the owl can sleep.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "heart",
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "heart"
+        },
+        "text": "Oh no, the wind is blowing! Hold on tight!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "leaf",
+        "to": {
+         "x": 0.6,
+         "y": 0.45
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "figureEffect",
+        "role": "owl",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Who-whoo? Is it windy? I am awake now.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "leaf"
+        },
+        "text": "Now the night is here. Let us dance together in the wind!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "heart",
+        "to": {
+         "x": 0.45,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The owl and her leaves dance in the windy night, and they have a happy time together.",
+        "recording": null
+       }
+      ],
+      "stageWish": "The wind should rustle the leaves and the night should look dark but calm."
+     }
+    ]
+   }
+  }
+ }
+}

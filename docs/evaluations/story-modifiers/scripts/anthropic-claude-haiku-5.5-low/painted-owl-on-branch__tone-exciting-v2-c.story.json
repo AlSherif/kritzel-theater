@@ -1,0 +1,239 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-painted-owl-on-branch__tone-exciting-v2-c",
+  "title": "The Owl and the Red Leaf",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__tone-exciting-v2",
+   "tone:exciting"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "The Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "branch",
+      "name": "The Branch",
+      "figure": "painted-owl-on-branch/5",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "leaf",
+      "name": "The Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch:5"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "branch",
+        "at": {
+         "x": 0.49,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 0.7142857142857143,
+        "figure": null
+       },
+       {
+        "role": "leaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Whoosh! The red leaf is slipping off the branch!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "leaf",
+        "to": {
+         "x": 0.95,
+         "y": 0.12
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "branch"
+        },
+        "text": "Owl! Wake up! My leaves are flying away!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Hoo? I was only resting my eyes.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "branch"
+        },
+        "text": "Resting! Grumble, grumble. Leaves never stay on me!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "owl",
+        "to": {
+         "x": 0.85,
+         "y": 0.55
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Hold on, little leaf! Almost there...",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oops! The leaf blows away again!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "leaf",
+        "to": {
+         "x": 0.5,
+         "y": 0.05
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "branch"
+        },
+        "text": "Hmph! Spread your big wings, owl, like this!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "owl",
+        "kind": "stretch",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1100
+       },
+       {
+        "type": "move",
+        "role": "owl",
+        "to": {
+         "x": 0.62,
+         "y": 0.3
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Got you! Phew!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "leaf",
+        "to": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "branch"
+        },
+        "text": "Hmph. Good work, owl. Just don't fall asleep again.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

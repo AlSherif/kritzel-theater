@@ -1,0 +1,223 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-family-on-meadow-sideways__tone-calm-c",
+  "title": "Five Friends Under the Sun",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__tone-calm",
+   "tone:calm"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "sister",
+      "name": "Big Sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ponytail",
+      "name": "Ponytail",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "buddy",
+      "name": "Blue Top",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "little",
+      "name": "Little One",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tiny",
+      "name": "Littlest One",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "sister",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "ponytail",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "right",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "buddy",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "little",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "tiny",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "right",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Come, friends. Let's dance slowly under the warm sun.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "tiny"
+        },
+        "text": "Can we dance, too?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "sister"
+        },
+        "text": "Yes. Step, sway, and turn, nice and slow.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "ponytail",
+        "to": {
+         "x": 0.42,
+         "y": 0.52
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "buddy"
+        },
+        "text": "Our rainbow cloud is watching us dance.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "little",
+        "kind": "tilt",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 600
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "little"
+        },
+        "text": "The dance feels soft and warm.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "tiny",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The dance ends, and everyone rests in the soft sunshine. Goodnight, little dancers.",
+        "recording": null
+       }
+      ],
+      "stageWish": "The sun glows softly and the rainbow cloud stays calm and bright as the evening light settles."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,501 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__genre-slapstick-c",
+  "title": "Die kleine Katze sucht ihre Herzen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:cat-by-tree-sideways__genre-slapstick",
+   "genre:slapstick"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzeins",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzzwei",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzdrei",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzeins",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzzwei",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzdrei",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze sitzt ruhig da. Über ihr schweben drei kleine Herzen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich liebe meine Herzen sooo sehr!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "katze",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "move",
+          "role": "herzeins",
+          "to": {
+           "x": 0.22,
+           "y": 0.45
+          },
+          "durationMs": 1500
+         },
+         {
+          "type": "move",
+          "role": "herzzwei",
+          "to": {
+           "x": 0.85,
+           "y": 0.5
+          },
+          "durationMs": 1500
+         },
+         {
+          "type": "move",
+          "role": "herzdrei",
+          "to": {
+           "x": 0.12,
+           "y": 0.72
+          },
+          "durationMs": 1500
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Huch! Meine Herzen! Wo seid ihr denn?",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "katze",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.28,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich suche euch jetzt überall!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.28,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.82,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Hier links? Nein. Hier rechts? Auch nein!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "katze",
+        "durationMs": 1000
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "fallOver",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 900
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Plumps! Aber mir geht es gut!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "enter",
+        "role": "herzeins",
+        "to": {
+         "x": 0.18,
+         "y": 0.42
+        },
+        "from": "left",
+        "durationMs": 1500
+       },
+       {
+        "type": "scale",
+        "role": "herzeins",
+        "factor": 0.1085714285714286,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Da bist du ja! Warte, komm zurück!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzeins",
+        "to": {
+         "x": 0.92,
+         "y": 0.35
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.75,
+         "y": 0.85
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Das ist ja ein lustiges Versteckspiel!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.5,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzeins",
+        "at": {
+         "x": 0.92,
+         "y": 0.35
+        },
+        "facing": "left",
+        "scale": 0.1085714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Kommt alle zu mir zurück, bitte!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzzwei",
+        "to": {
+         "x": 0.36,
+         "y": 0.32
+        },
+        "from": "left",
+        "durationMs": 1500
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "herzzwei",
+          "factor": 0.1,
+          "durationMs": 400
+         },
+         {
+          "type": "enter",
+          "role": "herzdrei",
+          "to": {
+           "x": 0.68,
+           "y": 0.32
+          },
+          "from": "right",
+          "durationMs": 1500
+         }
+        ]
+       },
+       {
+        "type": "scale",
+        "role": "herzdrei",
+        "factor": 0.10285714285714277,
+        "durationMs": 400
+       },
+       {
+        "type": "move",
+        "role": "herzeins",
+        "to": {
+         "x": 0.52,
+         "y": 0.2
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ihr seid wieder da! Hurra, hurra!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "katze",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herzeins",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herzzwei",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herzdrei",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "spin",
+        "role": "katze",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Was für ein fröhlicher, kitzliger Tanz!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und wenn sie nicht noch einmal purzeln, tanzen sie noch heute.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

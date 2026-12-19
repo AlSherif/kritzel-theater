@@ -1,0 +1,922 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "helpingHand",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.001325142,
+ "writingMs": 6898,
+ "repairMs": 0,
+ "scenes": 3,
+ "estimatedSeconds": 71.2,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 3,
+  "a way in or out up or down": 1
+ },
+ "lengths": {
+  "title": [
+   18
+  ],
+  "outline summary": [
+   85,
+   92,
+   80
+  ],
+  "role name": [
+   6,
+   5,
+   6,
+   19,
+   12
+  ],
+  "narration line": [
+   73,
+   75
+  ],
+  "dialogue line": [
+   43,
+   58,
+   55,
+   49,
+   51,
+   43,
+   29,
+   60,
+   44
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/library-prompt-only__seed-helpingHand-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 3745,
+ "reasoningTokens": 917,
+ "promptId": "library-prompt-only__seed-helpingHand",
+ "first": {
+  "cast": [
+   {
+    "figure": "animals-in-enclosures/0",
+    "name": "Hoppel",
+    "role": "hoppel",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/1",
+    "name": "Quaki",
+    "role": "quaki",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/2",
+    "name": "Brauni",
+    "role": "brauni",
+    "voice": "normal"
+   },
+   {
+    "figure": "animals-in-enclosures/4",
+    "name": "the little red bird",
+    "role": "piepsi",
+    "voice": "high"
+   },
+   {
+    "figure": "animals-in-enclosures/3",
+    "name": "the pink box",
+    "role": "kiste",
+    "voice": "normal"
+   }
+  ],
+  "mood": "cheerful",
+  "outline": [
+   {
+    "place": "b5",
+    "scene": 1,
+    "summary": "Hoppel is stuck behind the pink box. Quaki comes to help and tries to wiggle it free."
+   },
+   {
+    "place": "b5",
+    "scene": 2,
+    "summary": "Brauni and the little bird arrive. They try a gentle lift, but hoppeling high is still hard."
+   },
+   {
+    "place": "b1",
+    "scene": 3,
+    "summary": "On the sunny meadow Hoppel takes a brave hop over the box and joins the friends."
+   }
+  ],
+  "scenes": [
+   {
+    "journey": false,
+    "place": "b5",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "left",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.82
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "looks": "left",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "One sunny morning, Hoppel could not hop out. The pink box was in the way.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Help, please! I can only peek over the top.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "left",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0.3,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Do not worry, Hoppel. I will give the box a gentle wiggle.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "shake",
+      "who": "kiste",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 1,
+      "side": "none",
+      "text": "",
+      "who": "kiste",
+      "withPrevious": false,
+      "x": 0.56,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "It moved a little, but not enough. I need more friends.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "curtain"
+   },
+   {
+    "journey": false,
+    "place": "b5",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.5,
+      "y": 0.82
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "looks": "right",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.56,
+      "y": 0.9
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.3,
+      "y": 0.85
+     }
+    ],
+    "steps": [
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "right",
+      "text": "",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0.74,
+      "y": 0.85
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "We can all nudge together. Slowly and gently now.",
+      "who": "brauni",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "enter",
+      "amount": 0,
+      "seconds": 2,
+      "side": "top",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0.66,
+      "y": 0.35
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I can look from above and show you the clear place!",
+      "who": "piepsi",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "kiste",
+      "withPrevious": true,
+      "x": 0.63,
+      "y": 0.9
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "quaki",
+      "withPrevious": true,
+      "x": 0.38,
+      "y": 0.85
+     },
+     {
+      "action": "bounce",
+      "amount": 1,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "That was almost! I am still behind the box.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade"
+   },
+   {
+    "journey": true,
+    "place": "b1",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "animals-in-enclosures/3",
+      "looks": "left",
+      "role": "kiste",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.9
+     },
+     {
+      "figure": "animals-in-enclosures/0",
+      "looks": "right",
+      "role": "hoppel",
+      "size": 1,
+      "x": 0.42,
+      "y": 0.84
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "looks": "left",
+      "role": "quaki",
+      "size": 1,
+      "x": 0.26,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "looks": "left",
+      "role": "brauni",
+      "size": 1,
+      "x": 0.72,
+      "y": 0.85
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "looks": "left",
+      "role": "piepsi",
+      "size": 1,
+      "x": 0.62,
+      "y": 0.45
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Then the friends stood in a safe circle, so Hoppel could try one brave hop.",
+      "who": "narrator",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I can do it. One, two... hop!",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "bounce",
+      "amount": 2,
+      "seconds": 0,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0.68,
+      "y": 0.86
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "seconds": 2,
+      "side": "none",
+      "text": "",
+      "who": "piepsi",
+      "withPrevious": true,
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "sparkle",
+      "who": "stage",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "I am out! Thank you, dear friends. Now let us play together.",
+      "who": "hoppel",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "seconds": 0,
+      "side": "none",
+      "text": "Hooray! Helping together made it just right.",
+      "who": "quaki",
+      "withPrevious": false,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "cut"
+   }
+  ],
+  "title": "Hoppel Needs a Hop"
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6898,
+   "costUsd": 0.001325142,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5292,
+   "outputTokens": 3745,
+   "reasoningTokens": 917,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "animals-in-enclosures/0",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/1",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/2",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "animals-in-enclosures/4",
+      "name": "the little red bird",
+      "role": "piepsi",
+      "voice": "high"
+     },
+     {
+      "figure": "animals-in-enclosures/3",
+      "name": "the pink box",
+      "role": "kiste",
+      "voice": "normal"
+     }
+    ],
+    "mood": "cheerful",
+    "outline": [
+     {
+      "place": "b5",
+      "scene": 1,
+      "summary": "Hoppel is stuck behind the pink box. Quaki comes to help and tries to wiggle it free."
+     },
+     {
+      "place": "b5",
+      "scene": 2,
+      "summary": "Brauni and the little bird arrive. They try a gentle lift, but hoppeling high is still hard."
+     },
+     {
+      "place": "b1",
+      "scene": 3,
+      "summary": "On the sunny meadow Hoppel takes a brave hop over the box and joins the friends."
+     }
+    ],
+    "scenes": [
+     {
+      "journey": false,
+      "place": "b5",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "left",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.82
+       },
+       {
+        "figure": "animals-in-enclosures/3",
+        "looks": "left",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "One sunny morning, Hoppel could not hop out. The pink box was in the way.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Help, please! I can only peek over the top.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0.3,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Do not worry, Hoppel. I will give the box a gentle wiggle.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "shake",
+        "who": "kiste",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "withPrevious": false,
+        "x": 0.56,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "It moved a little, but not enough. I need more friends.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "curtain"
+     },
+     {
+      "journey": false,
+      "place": "b5",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.5,
+        "y": 0.82
+       },
+       {
+        "figure": "animals-in-enclosures/3",
+        "looks": "right",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.56,
+        "y": 0.9
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.3,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0.74,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "We can all nudge together. Slowly and gently now.",
+        "who": "brauni",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0.66,
+        "y": 0.35
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I can look from above and show you the clear place!",
+        "who": "piepsi",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "withPrevious": true,
+        "x": 0.63,
+        "y": 0.9
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "withPrevious": true,
+        "x": 0.38,
+        "y": 0.85
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "That was almost! I am still behind the box.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "journey": true,
+      "place": "b1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "animals-in-enclosures/3",
+        "looks": "left",
+        "role": "kiste",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.9
+       },
+       {
+        "figure": "animals-in-enclosures/0",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 1,
+        "x": 0.42,
+        "y": 0.84
+       },
+       {
+        "figure": "animals-in-enclosures/1",
+        "looks": "left",
+        "role": "quaki",
+        "size": 1,
+        "x": 0.26,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/2",
+        "looks": "left",
+        "role": "brauni",
+        "size": 1,
+        "x": 0.72,
+        "y": 0.85
+       },
+       {
+        "figure": "animals-in-enclosures/4",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 1,
+        "x": 0.62,
+        "y": 0.45
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Then the friends stood in a safe circle, so Hoppel could try one brave hop.",
+        "who": "narrator",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I can do it. One, two... hop!",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0.68,
+        "y": 0.86
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "withPrevious": true,
+        "x": 0.8,
+        "y": 0.5
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "I am out! Thank you, dear friends. Now let us play together.",
+        "who": "hoppel",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "seconds": 0,
+        "side": "none",
+        "text": "Hooray! Helping together made it just right.",
+        "who": "quaki",
+        "withPrevious": false,
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Hoppel Needs a Hop"
+   }
+  }
+ ]
+}

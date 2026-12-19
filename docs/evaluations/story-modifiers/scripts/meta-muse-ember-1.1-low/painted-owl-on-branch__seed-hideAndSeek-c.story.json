@@ -1,0 +1,498 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-painted-owl-on-branch__seed-hideAndSeek-c",
+  "title": "Owl and the Hide-and-Seek Leaves",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:painted-owl-on-branch__seed-hideAndSeek",
+   "seed:hideAndSeek"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "eule",
+      "name": "Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "redleaf",
+      "name": "Red Leaf",
+      "figure": "painted-owl-on-branch/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "smallleaf",
+      "name": "Small Leaf",
+      "figure": "painted-owl-on-branch/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heartleaf",
+      "name": "Heart Leaf",
+      "figure": "painted-owl-on-branch/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pinkleaf",
+      "name": "Pink Leaf",
+      "figure": "painted-owl-on-branch/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "left",
+        "scale": 0.47714285714285726,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.42857142857142866,
+        "figure": null
+       },
+       {
+        "role": "pinkleaf",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a branch with colorful autumn leaves, Owl is having a sleepy morning.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "eule",
+        "kind": "stretch",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1100
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Good morning, little leaves! Shall we play hide and seek?",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "redleaf",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "smallleaf",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "heartleaf",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "pinkleaf",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The leaves wiggle yes! They love to play.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.34,
+         "y": 0.28
+        },
+        "facing": "left",
+        "scale": 0.47714285714285726,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.42857142857142866,
+        "figure": null
+       },
+       {
+        "role": "pinkleaf",
+        "at": {
+         "x": 0.63,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Owl closes her eyes and counts slowly. One, two, three.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "I am counting! You find a super hiding place!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "redleaf",
+          "to": {
+           "x": 0.47,
+           "y": 0.55
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "smallleaf",
+          "to": {
+           "x": 0.54,
+           "y": 0.62
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "heartleaf",
+          "to": {
+           "x": 0.46,
+           "y": 0.78
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "pinkleaf",
+          "to": {
+           "x": 0.56,
+           "y": 0.82
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Flutter, flutter goes the leaves, right behind Owl. Very quiet.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 2.3514285714285714,
+        "figure": null
+       },
+       {
+        "role": "redleaf",
+        "at": {
+         "x": 0.47,
+         "y": 0.55
+        },
+        "facing": "left",
+        "scale": 0.8714285714285714,
+        "figure": null
+       },
+       {
+        "role": "smallleaf",
+        "at": {
+         "x": 0.54,
+         "y": 0.62
+        },
+        "facing": "left",
+        "scale": 0.47714285714285726,
+        "figure": null
+       },
+       {
+        "role": "heartleaf",
+        "at": {
+         "x": 0.46,
+         "y": 0.78
+        },
+        "facing": "left",
+        "scale": 0.42857142857142866,
+        "figure": null
+       },
+       {
+        "role": "pinkleaf",
+        "at": {
+         "x": 0.56,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 0.6714285714285717,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Ready or not, here I come! Oh, where is everyone?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "eule",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Everyone is hidden so well. Owl looks left and right. Hmm.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "redleaf",
+          "to": {
+           "x": 0.68,
+           "y": 0.31
+          },
+          "durationMs": 1000
+         },
+         {
+          "type": "move",
+          "role": "smallleaf",
+          "to": {
+           "x": 0.34,
+           "y": 0.28
+          },
+          "durationMs": 1000
+         },
+         {
+          "type": "move",
+          "role": "heartleaf",
+          "to": {
+           "x": 0.35,
+           "y": 0.89
+          },
+          "durationMs": 1000
+         },
+         {
+          "type": "move",
+          "role": "pinkleaf",
+          "to": {
+           "x": 0.63,
+           "y": 0.94
+          },
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Found you! You were hiding right behind me. What a happy surprise!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "eule",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ho ho! All the leaves bounce happy around Owl on the branch.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

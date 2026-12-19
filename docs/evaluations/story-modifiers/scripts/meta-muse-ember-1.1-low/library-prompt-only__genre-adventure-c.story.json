@@ -1,0 +1,491 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-library-prompt-only__genre-adventure-c",
+  "title": "Friends Find a Warm Winter Home",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:library-prompt-only__genre-adventure",
+   "genre:adventure"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "vogel",
+      "name": "Rotkäppchen",
+      "figure": "animals-in-enclosures/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blatt",
+      "name": "das Herzblatt",
+      "figure": "painted-owl-on-branch/3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.48,
+         "y": 0.87
+        },
+        "facing": "right",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "vogel",
+        "at": {
+         "x": 0.64,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is winter. The friends want a warm place to sleep.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Let us find a cosy winter home together!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Yes! Adventure, here we come!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "katze",
+        "to": {
+         "x": 0.18,
+         "y": 0.86
+        },
+        "from": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "katze",
+        "factor": 1.2057142857142857,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Wait for me! I will come too.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Together they walk to the owl on the old branch.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:painted-owl-on-branch"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.52,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 2.5865714285714287,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.28,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.38,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "blatt",
+        "at": {
+         "x": 0.18,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5142857142857143,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "image",
+        "drawing": "plate:painted-owl-on-branch"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "eule",
+        "katze",
+        "hoppel",
+        "blatt"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On the branch sits the owl, shivering in the snow.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Oh, my warm red leaf blanket has blown away.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.68,
+         "y": 0.88
+        },
+        "from": "right",
+        "durationMs": 1000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "scale",
+          "role": "quaki",
+          "factor": 0.5428571428571429,
+          "durationMs": 400
+         },
+         {
+          "type": "enter",
+          "role": "vogel",
+          "to": {
+           "x": 0.8,
+           "y": 0.88
+          },
+          "from": "right",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "scale",
+        "role": "vogel",
+        "factor": 0.3628571428571428,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Look! There is your red heart leaf!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "hoppel",
+          "to": {
+           "x": 0.22,
+           "y": 0.88
+          },
+          "durationMs": 1000
+         },
+         {
+          "type": "move",
+          "role": "blatt",
+          "to": {
+           "x": 0.45,
+           "y": 0.8
+          },
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "We did it together! Now you can be warm.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They carry the leaf back to the little house.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:animals-in-enclosures"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.28,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.34571428571428575,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.42,
+         "y": 0.87
+        },
+        "facing": "right",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.56,
+         "y": 0.87
+        },
+        "facing": "left",
+        "scale": 0.5428571428571429,
+        "figure": null
+       },
+       {
+        "role": "vogel",
+        "at": {
+         "x": 0.68,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 0.3628571428571428,
+        "figure": null
+       },
+       {
+        "role": "blatt",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5571428571428573,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "eule",
+        "to": {
+         "x": 0.82,
+         "y": 0.85
+        },
+        "from": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "scale",
+        "role": "eule",
+        "factor": 2.3514285714285714,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "vogel"
+        },
+        "text": "Here we can all sleep warm together.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Thank you, dear friends. I feel warm and happy.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "eule",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "All snuggle close under the leaf. Good night!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

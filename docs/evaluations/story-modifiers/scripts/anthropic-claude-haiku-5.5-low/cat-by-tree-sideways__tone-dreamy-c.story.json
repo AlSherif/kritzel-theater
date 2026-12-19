@@ -1,0 +1,312 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-cat-by-tree-sideways__tone-dreamy-c",
+  "title": "Die Herzen der kleinen Katze",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:cat-by-tree-sideways__tone-dreamy",
+   "tone:dreamy"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzeins",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzzwei",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzdrei",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzeins",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzzwei",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzdrei",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es war einmal eine kleine Katze, die ihre Herzen verlor.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Wo sind meine Herzen?",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "move",
+        "role": "herzeins",
+        "to": {
+         "x": 0.2,
+         "y": 0.3
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "move",
+        "role": "herzzwei",
+        "to": {
+         "x": 0.9,
+         "y": 0.25
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich suche euch überall!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzdrei",
+        "to": {
+         "x": 0.45,
+         "y": 0.12
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "katze",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": "Ein weiches, nächtliches Glitzern am Himmel, als ob Sterne über der Katze leuchten."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:cat-by-tree-sideways"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.2057142857142857,
+        "figure": null
+       },
+       {
+        "role": "herzeins",
+        "at": {
+         "x": 0.2,
+         "y": 0.3
+        },
+        "facing": "right",
+        "scale": 0.1085714285714286,
+        "figure": null
+       },
+       {
+        "role": "herzzwei",
+        "at": {
+         "x": 0.9,
+         "y": 0.25
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzdrei",
+        "at": {
+         "x": 0.45,
+         "y": 0.12
+        },
+        "facing": "right",
+        "scale": 0.10285714285714277,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "herzeins",
+        "to": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "move",
+        "role": "herzzwei",
+        "to": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "move",
+        "role": "herzdrei",
+        "to": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "katze",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Da seid ihr ja! Jetzt bleibt ihr bei mir.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Herzen schweben wieder über dem Kopf der Katze, und alles glitzert sanft.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Ein sanftes Glitzern im Licht, als wären die Herzen mit Zauber zurückgekehrt."
+     }
+    ]
+   }
+  }
+ }
+}

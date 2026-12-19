@@ -1,0 +1,433 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "",
+ "input": "library-prompt-only",
+ "language": "en",
+ "flow": "c",
+ "seed": "helpingHand",
+ "noPrompt": true,
+ "failure": null,
+ "calls": 1,
+ "costUsd": 0.002258,
+ "writingMs": 10536,
+ "repairMs": 0,
+ "scenes": 1,
+ "estimatedSeconds": 35.0,
+ "validFirst": true,
+ "validRepaired": null,
+ "problemsFirst": [],
+ "problemsRepaired": [],
+ "needs": {
+  "a size when entering": 1
+ },
+ "lengths": {
+  "title": [
+   18
+  ],
+  "outline summary": [
+   137
+  ],
+  "role name": [
+   19,
+   18,
+   24
+  ],
+  "narration line": [
+   68
+  ],
+  "dialogue line": [
+   48,
+   41,
+   26,
+   50,
+   43,
+   45
+  ]
+ },
+ "script": "docs/evaluations/story-modifiers/scripts/anthropic-claude-haiku-5.5-low/library-prompt-only__seed-helpingHand-c.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "outputTokens": 2561,
+ "reasoningTokens": 1428,
+ "promptId": "library-prompt-only__seed-helpingHand",
+ "first": {
+  "title": "The Rainbow Helper",
+  "mood": "cheerful",
+  "outline": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "summary": "A little girl wants to touch the rainbow cloud but is too small. Her sister and a friend try ways to help until they find one that works."
+   }
+  ],
+  "cast": [
+   {
+    "role": "sister",
+    "name": "die große Schwester",
+    "figure": "family-on-meadow-sideways/0",
+    "voice": "normal"
+   },
+   {
+    "role": "littlegirl",
+    "name": "das kleine Mädchen",
+    "figure": "family-on-meadow-sideways/3",
+    "voice": "high"
+   },
+   {
+    "role": "boy",
+    "name": "Figur in blauem Oberteil",
+    "figure": "family-on-meadow-sideways/2",
+    "voice": "normal"
+   }
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "place": "b1",
+    "transition": "cut",
+    "journey": false,
+    "start": [
+     {
+      "role": "sister",
+      "figure": "family-on-meadow-sideways/0",
+      "x": 0.35,
+      "y": 0.9,
+      "size": 1,
+      "looks": "right"
+     },
+     {
+      "role": "littlegirl",
+      "figure": "family-on-meadow-sideways/3",
+      "x": 0.6,
+      "y": 0.9,
+      "size": 1,
+      "looks": "left"
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "who": "narrator",
+      "text": "The little girl wants to touch the rainbow cloud high up in the sky.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "littlegirl",
+      "text": "I want to touch the rainbow, but I am too small!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Do not worry. Let us find a way together.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "enter",
+      "who": "boy",
+      "text": "",
+      "x": 0.2,
+      "y": 0.9,
+      "side": "left",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "boy",
+      "text": "I can jump high! Watch me.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "bounce",
+      "who": "boy",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 3,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "sister",
+      "text": "Jumping is fun, but the rainbow is still too high.",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "littlegirl",
+      "text": "Maybe I can stand on something to reach it?",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "move",
+      "who": "littlegirl",
+      "text": "",
+      "x": 0.6,
+      "y": 0.5,
+      "side": "none",
+      "seconds": 2,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "say",
+      "who": "littlegirl",
+      "text": "Oh! I can almost touch the rainbow cloud now!",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     },
+     {
+      "action": "effect",
+      "who": "stage",
+      "text": "sparkle",
+      "x": 0,
+      "y": 0,
+      "side": "none",
+      "seconds": 0,
+      "amount": 0,
+      "withPrevious": false
+     }
+    ],
+    "stageWish": ""
+   }
+  ]
+ },
+ "repaired": null,
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10536,
+   "costUsd": 0.002258,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 9775,
+   "outputTokens": 2561,
+   "reasoningTokens": 1428,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Rainbow Helper",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "summary": "A little girl wants to touch the rainbow cloud but is too small. Her sister and a friend try ways to help until they find one that works."
+     }
+    ],
+    "cast": [
+     {
+      "role": "sister",
+      "name": "die große Schwester",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": "normal"
+     },
+     {
+      "role": "littlegirl",
+      "name": "das kleine Mädchen",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": "high"
+     },
+     {
+      "role": "boy",
+      "name": "Figur in blauem Oberteil",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "place": "b1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "sister",
+        "figure": "family-on-meadow-sideways/0",
+        "x": 0.35,
+        "y": 0.9,
+        "size": 1,
+        "looks": "right"
+       },
+       {
+        "role": "littlegirl",
+        "figure": "family-on-meadow-sideways/3",
+        "x": 0.6,
+        "y": 0.9,
+        "size": 1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "The little girl wants to touch the rainbow cloud high up in the sky.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "littlegirl",
+        "text": "I want to touch the rainbow, but I am too small!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Do not worry. Let us find a way together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "enter",
+        "who": "boy",
+        "text": "",
+        "x": 0.2,
+        "y": 0.9,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "boy",
+        "text": "I can jump high! Watch me.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "bounce",
+        "who": "boy",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "sister",
+        "text": "Jumping is fun, but the rainbow is still too high.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "littlegirl",
+        "text": "Maybe I can stand on something to reach it?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "move",
+        "who": "littlegirl",
+        "text": "",
+        "x": 0.6,
+        "y": 0.5,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "say",
+        "who": "littlegirl",
+        "text": "Oh! I can almost touch the rainbow cloud now!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "withPrevious": false
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

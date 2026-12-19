@@ -1,0 +1,405 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-family-on-meadow-sideways__genre-musical-c",
+  "title": "The Big Sister's Dance",
+  "language": "en",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:c",
+   "prompt:family-on-meadow-sideways__genre-musical",
+   "genre:musical"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "bigsister",
+      "name": "the big sister",
+      "figure": "family-on-meadow-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "darkfriend",
+      "name": "friend in dark clothes",
+      "figure": "family-on-meadow-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bluefriend",
+      "name": "friend in blue",
+      "figure": "family-on-meadow-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "littlesister",
+      "name": "little sister",
+      "figure": "family-on-meadow-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "smallest",
+      "name": "smallest sister",
+      "figure": "family-on-meadow-sideways/4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "bigsister",
+        "at": {
+         "x": 0.18,
+         "y": 0.61
+        },
+        "facing": "left",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "darkfriend",
+        "at": {
+         "x": 0.47,
+         "y": 0.5
+        },
+        "facing": "left",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "bluefriend",
+        "at": {
+         "x": 0.33,
+         "y": 0.54
+        },
+        "facing": "left",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "littlesister",
+        "at": {
+         "x": 0.59,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "smallest",
+        "at": {
+         "x": 0.68,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Five friends stand on a sunny meadow. The big sister has a happy idea.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bigsister"
+        },
+        "text": "Come here, little ones! I will teach you a dance.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "She starts to sing, and everyone listens well.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bigsister"
+        },
+        "text": "Step to the left, step to the right,",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "bigsister",
+        "to": {
+         "x": 0.24,
+         "y": 0.61
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "darkfriend"
+        },
+        "text": "Hop up high in the morning light.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "darkfriend",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bluefriend"
+        },
+        "text": "Turn around in a happy spin,",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "bluefriend",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "littlesister"
+        },
+        "text": "Then wiggle and let the song begin!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "littlesister",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "smallest"
+        },
+        "text": "I can do it! One, two, three!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "smallest",
+        "times": 3,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:family-on-meadow-sideways"
+      },
+      "onStage": [
+       {
+        "role": "bigsister",
+        "at": {
+         "x": 0.2,
+         "y": 0.61
+        },
+        "facing": "right",
+        "scale": 1.3142857142857143,
+        "figure": null
+       },
+       {
+        "role": "darkfriend",
+        "at": {
+         "x": 0.44,
+         "y": 0.52
+        },
+        "facing": "right",
+        "scale": 1.0571428571428572,
+        "figure": null
+       },
+       {
+        "role": "bluefriend",
+        "at": {
+         "x": 0.32,
+         "y": 0.56
+        },
+        "facing": "right",
+        "scale": 1.1714285714285715,
+        "figure": null
+       },
+       {
+        "role": "littlesister",
+        "at": {
+         "x": 0.57,
+         "y": 0.5
+        },
+        "facing": "right",
+        "scale": 0.7999999999999999,
+        "figure": null
+       },
+       {
+        "role": "smallest",
+        "at": {
+         "x": 0.68,
+         "y": 0.5
+        },
+        "facing": "right",
+        "scale": 0.6285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now the big sister starts to sing again, and all friends join in.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bigsister"
+        },
+        "text": "Dance, dance, under the sun,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "darkfriend"
+        },
+        "text": "Dance together, everyone!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "darkfriend",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bluefriend"
+        },
+        "text": "Hop and spin and wiggle too,",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "bluefriend",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "littlesister"
+        },
+        "text": "We love to dance, me and you!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "littlesister",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "smallest"
+        },
+        "text": "Again! Again! Hip, hip, hooray!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "smallest",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "What a happy dance on the sunny meadow!",
+        "recording": null
+       }
+      ],
+      "stageWish": "Soft sparkles shine over the meadow as the friends dance."
+     }
+    ]
+   }
+  }
+ }
+}

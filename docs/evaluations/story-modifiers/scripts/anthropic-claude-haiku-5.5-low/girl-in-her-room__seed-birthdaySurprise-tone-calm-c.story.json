@@ -1,0 +1,245 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 2,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-girl-in-her-room__seed-birthdaySurprise-tone-calm-c",
+  "title": "Ein Geheimnis für morgen",
+  "language": "de",
+  "createdAt": "2026-12-17T00:00:00.000Z",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:c",
+   "prompt:girl-in-her-room__seed-birthdaySurprise-tone-calm",
+   "tone:calm",
+   "seed:birthdaySurprise"
+  ],
+  "sources": [],
+  "origin": "madeHere",
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "Die kleine Kiste",
+      "figure": "girl-in-her-room/8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "lampe",
+      "name": "Die Lampe",
+      "figure": "girl-in-her-room/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "curtain",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:1"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.6,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.18571428571428553,
+        "figure": null
+       },
+       {
+        "role": "lampe",
+        "at": {
+         "x": 0.49,
+         "y": 0.15
+        },
+        "facing": "left",
+        "scale": 0.4285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es ist Abend im Zimmer. Morgen hat das Mädchen Geburtstag, und heimlich wird schon etwas vorbereitet.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Hier ist es heute so still. Ich glaube, ich höre etwas.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "lampe"
+        },
+        "text": "Psst! Kein Wort! Das ist ein Geheimnis.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Was raschelt da bei der kleinen Kiste?",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "image",
+       "drawing": "plate:girl-in-her-room:1"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.8285714285714287,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.6,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.18571428571428553,
+        "figure": null
+       },
+       {
+        "role": "lampe",
+        "at": {
+         "x": 0.49,
+         "y": 0.15
+        },
+        "facing": "left",
+        "scale": 0.4285714285714286,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.42,
+         "y": 0.7
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "lampe"
+        },
+        "text": "Das ist nur ein Geschenk für morgen. Schlaf jetzt ruhig weiter!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Dann warte ich bis morgen. Gute Nacht, kleine Kiste.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "maedchen",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Alle schlafen ruhig ein. Das Geheimnis bleibt bis zum Morgen in der Kiste.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Das Zimmer wird langsam dunkel, nur die kleine Lampe leuchtet sanft."
+     }
+    ]
+   }
+  }
+ }
+}
