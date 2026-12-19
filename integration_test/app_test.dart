@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
@@ -27,7 +28,7 @@ void main() {
       tester.platformDispatcher.localesTestValue = [locale];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-      await tester.pumpWidget(const KritzelTheaterApp());
+      await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
       await tester.pumpAndSettle();
 
       final l10n = lookupAppLocalizations(locale);

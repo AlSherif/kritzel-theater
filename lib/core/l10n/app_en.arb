@@ -1168,5 +1168,21 @@
   "findPartsFound": "{count, plural, =0{No parts found} =1{1 part: {labels}} other{{count} parts: {labels}}}",
   "@findPartsFound": {"description": "Parts progress: done; how many parts and their labels.", "placeholders": {"count": {"type": "int"}, "labels": {"type": "String"}}},
   "findPartsErrorImage": "This figure couldn't be prepared for sending. Nothing was sent.",
-  "@findPartsErrorImage": {"description": "Parts failure: the figure's sprite couldn't be prepared."}
+  "@findPartsErrorImage": {"description": "Parts failure: the figure's sprite couldn't be prepared."},
+  "settingsLanguage": "Language",
+  "@settingsLanguage": { "description": "Settings hub: title of the app language choice." },
+  "settingsLanguageHint": "The app's language. \"Device\" follows this phone or tablet.",
+  "@settingsLanguageHint": { "description": "Settings hub: hint under the language title." },
+  "settingsLanguageDevice": "Device",
+  "@settingsLanguageDevice": { "description": "Language choice: follow the device language." },
+  "settingsLanguageGerman": "Deutsch",
+  "@settingsLanguageGerman": { "description": "Language choice: German, written in German (language names are shown in their own language)." },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": { "description": "Language choice: English, written in English." },
+  "settingsLicences": "Licences",
+  "@settingsLicences": { "description": "Settings hub entry: opens the licences page." },
+  "settingsLicencesHint": "Open-source parts and voice credits",
+  "@settingsLicencesHint": { "description": "Settings hub: hint under the licences entry." },
+  "voiceAppLabel": "App voice, offline",
+  "@voiceAppLabel": { "description": "Voice list: label of the app's own bundled voice (before its credit line)." }
 }

@@ -8,7 +8,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/flutter_tts_voice.dart';
+import '../data/routing_voice.dart';
 import '../data/stage_preferences.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
@@ -46,7 +46,8 @@ class TheaterScreen extends StatefulWidget {
 
   final TheaterImages images;
 
-  /// Speaks the lines; null = the device's text-to-speech.
+  /// Speaks the lines; null = the theater's voice (the app's own voice or the device's
+  /// text-to-speech, as the family chose).
   final VoiceSource? voice;
 
   /// The speaker cue style; null = the stage settings' (tests).
@@ -82,7 +83,7 @@ class _TheaterScreenState extends State<TheaterScreen> {
     scenes: widget.script.script.scenes,
     images: widget.images,
   );
-  late final VoiceSource _voice = widget.voice ?? FlutterTtsVoice();
+  late final VoiceSource _voice = widget.voice ?? RoutingVoice.device();
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
   var _finished = false;

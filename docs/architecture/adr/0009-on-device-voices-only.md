@@ -44,3 +44,6 @@ accordingly. Without a local voice for the language the adapter only sets the la
 - Note 2026-12-18 (plan [personal-voice](../../plans/m4-story-spike-5-personal-voice.md)): the parent's Apple Personal
   Voice (iOS 17+) is a local system voice: iOS keeps it on the device and synthesizes it there, and the app uses it only
   after the system's permission, through the same `flutter_tts` path. The rule holds; the app ships and sends no voice.
+- Note 2026-12-19 ([ADR-0021](0021-spoken-lines-clips-voice-packs.md)): the app's own Piper voices run on the device
+  from data bundled in the build (no download at run time, no network); they count as local voices and are chosen
+  automatically. The rule holds.

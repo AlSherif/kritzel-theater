@@ -35,7 +35,7 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null));
-    await tester.pumpWidget(const KritzelTheaterApp());
+    await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
     await tester.pumpAndSettle();
   }
 

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../domain/spoken_line.dart';
 import '../domain/voice_choice.dart';
 import '../domain/voice_source.dart';
 import 'voice_catalog.dart';
@@ -17,7 +18,9 @@ import 'voice_preferences.dart';
 /// Voice allowed meanwhile) and the family's preferred voice ([chooseLineVoice]: the narrator's
 /// own voice for the narrator's lines while it is there), then pitch and rate (the role's speed
 /// times the family's tempo, [applyTempo]); then it speaks and completes when the line has been
-/// spoken. Without a suitable local voice the platform's default voice for the language speaks;
+/// spoken. Every synthesized voice gets the line's role voice (pitch and speed, owner
+/// 2026-12-18), the Personal Voice included (whether iOS applies pitch to a Personal Voice is
+/// unverified). Without a suitable local voice the platform's default voice for the language speaks;
 /// a network voice is never set. It throws [VoiceUnavailable] when the language isn't available, the engine
 /// doesn't answer within [setupTimeout], the engine reports an error or speaking fails.
 ///
@@ -60,17 +63,15 @@ class FlutterTtsVoice implements VoiceSource {
   var _stopSignal = Completer<void>();
 
   @override
-  Future<void> speak(
-    String text, {
-    required String language,
-    required double pitch,
-    required double speed,
-    bool narrator = false,
-  }) async {
+  Future<void> prepare(Iterable<SpokenLine> lines) async {}
+
+  @override
+  Future<void> speak(SpokenLine line) async {
     final stops = _stops;
     try {
       await Future.any([
-        _prepare(language, pitch, speed, narrator: narrator)
+        _prepare(line.language, line.voice.pitch, line.voice.speed,
+                narrator: line.narrator)
             .timeout(setupTimeout),
         _stopSignal.future,
       ]);
@@ -90,16 +91,16 @@ class FlutterTtsVoice implements VoiceSource {
 
     // At most one line at a time: a new line ends the previous one.
     _finish(_line);
-    final line = _line = Completer<void>();
-    _tts.speak(text).then(
+    final spoken = _line = Completer<void>();
+    _tts.speak(line.text).then(
           (result) => result == 1
-              ? _finish(line)
-              : _finish(line,
+              ? _finish(spoken)
+              : _finish(spoken,
                   error: VoiceUnavailable('speaking failed (result $result)')),
-          onError: (Object error) =>
-              _finish(line, error: VoiceUnavailable('speaking failed: $error')),
+          onError: (Object error) => _finish(spoken,
+              error: VoiceUnavailable('speaking failed: $error')),
         );
-    return line.future;
+    return spoken.future;
   }
 
   @override

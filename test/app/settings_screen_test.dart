@@ -2,7 +2,9 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/app/app_language.dart';
 import 'package:kritzel_theater/app/settings_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
@@ -56,6 +58,15 @@ void main() {
               greaterThanOrEqualTo(72));
         }
 
+        // The language row comes first, the licences last.
+        expect(
+            tester
+                .getTopLeft(find.byKey(const ValueKey('settingsLanguage')))
+                .dy,
+            lessThan(tester
+                .getTopLeft(find.byKey(const ValueKey('settingsTheater')))
+                .dy));
+        await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
         await tester.tap(find.byKey(const ValueKey('settingsAi')));
         await tester.pumpAndSettle();
         expect(find.byType(AiSettingsScreen), findsOneWidget);
@@ -64,6 +75,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(AiSettingsScreen), findsNothing);
 
+        await tester
+            .ensureVisible(find.byKey(const ValueKey('settingsTheater')));
         await tester.tap(find.byKey(const ValueKey('settingsTheater')));
         // The stage preview runs continuously: pump frames instead of settling.
         for (var i = 0; i < 20; i++) {
@@ -74,4 +87,79 @@ void main() {
       });
     }
   }
+
+  group('app language', () {
+    Widget app(List<Override> overrides) => ProviderScope(
+          overrides: [
+            aiConnectionProvider.overrideWith(_Disconnected.new),
+            ...overrides,
+          ],
+          child: Consumer(
+            builder: (context, ref, _) => MaterialApp(
+              locale: ref.watch(appLanguageProvider).locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const SettingsScreen(),
+            ),
+          ),
+        );
+
+    for (final (size, label) in const [
+      (Size(390, 844), 'phone portrait'),
+      (Size(844, 390), 'phone landscape'),
+      (Size(820, 1180), 'tablet portrait'),
+      (Size(1366, 1024), 'tablet landscape'),
+    ]) {
+      testWidgets('switches the app at once and keeps it ($label)',
+          (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.localesTestValue = const [Locale('en')];
+        addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+        SharedPreferences.setMockInitialValues({});
+
+        await tester.pumpWidget(app(const []));
+        await tester.pumpAndSettle();
+        final en = lookupAppLocalizations(const Locale('en'));
+        final de = lookupAppLocalizations(const Locale('de'));
+        expect(find.text(en.settings), findsOneWidget);
+        final german = find.byKey(const ValueKey('appLanguage-de'));
+        expect(tester.getSize(find.byKey(const ValueKey('appLanguage'))).height,
+            greaterThanOrEqualTo(48));
+
+        await tester.tap(german);
+        await tester.pumpAndSettle();
+        expect(find.text(de.settings), findsOneWidget);
+        expect(find.text(de.settingsLanguage), findsOneWidget);
+
+        // A restart reads the saved choice before the first frame.
+        final saved = await AppLanguageStore().read();
+        expect(saved, AppLanguage.de);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+            app([initialAppLanguageProvider.overrideWithValue(saved)]));
+        await tester.pumpAndSettle();
+        expect(find.text(de.settings), findsOneWidget);
+
+        // "Device" follows the device again.
+        await tester.tap(find.byKey(const ValueKey('appLanguage-device')));
+        await tester.pumpAndSettle();
+        expect(find.text(en.settings), findsOneWidget);
+        expect(await AppLanguageStore().read(), AppLanguage.device);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the licences entry opens the licence page', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(app(const []));
+      await tester.pumpAndSettle();
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('settingsLicences')));
+      await tester.tap(find.byKey(const ValueKey('settingsLicences')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LicensePage), findsOneWidget);
+    });
+  });
 }

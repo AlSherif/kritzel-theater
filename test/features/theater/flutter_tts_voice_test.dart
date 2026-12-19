@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/features/theater/data/flutter_tts_voice.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
+import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,7 +86,7 @@ void main() {
 
   Future<void> speak(FlutterTtsVoice voice,
           {String text = 'Hello', double pitch = 1.0, double speed = 1.0}) =>
-      voice.speak(text, language: 'en-US', pitch: pitch, speed: speed);
+      voice.speak(line(text, pitch: pitch, speed: speed));
 
   test('sets language, pitch and rate before speaking, and awaits completion',
       () async {
@@ -162,8 +164,7 @@ void main() {
           .setNarratorVoiceFor('en-US', 'com.apple.voice.compact.en-US.Anna');
       final voice = FlutterTtsVoice();
 
-      await voice.speak('Once',
-          language: 'en-US', pitch: 1, speed: 1, narrator: true);
+      await voice.speak(line('Once', narrator: true));
       expect((tts.argumentOf('setVoice') as Map)['name'], 'Anna');
 
       await speak(voice);
@@ -175,8 +176,7 @@ void main() {
       tts.voices = [anna, zoe];
       await VoicePreferences()
           .setVoiceFor('en-US', 'com.apple.voice.compact.en-US.Anna');
-      await FlutterTtsVoice()
-          .speak('Once', language: 'en-US', pitch: 1, speed: 1, narrator: true);
+      await FlutterTtsVoice().speak(line('Once', narrator: true));
       expect((tts.argumentOf('setVoice') as Map)['name'], 'Anna');
     });
 
@@ -397,3 +397,15 @@ class _CategoryRecordingTts extends FlutterTts {
     categories.add(category);
   }
 }
+
+/// A line in en-US: the narrator's, or a role's with [pitch] and [speed].
+SpokenLine line(String text,
+        {double pitch = 1.0, double speed = 1.0, bool narrator = false}) =>
+    SpokenLine(
+      text: text,
+      language: 'en-US',
+      speaker: narrator
+          ? const NarratorSpeaker()
+          : RoleLineSpeaker(
+              const RoleId('fox'), Voice(pitch: pitch, speed: speed)),
+    );

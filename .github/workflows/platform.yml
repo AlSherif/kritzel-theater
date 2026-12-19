@@ -98,6 +98,25 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # The app's own voices (ADR-0021) are not in git: fetched at build time at pinned revisions and checked by
+      # SHA-256 (scripts/fetch_voices.py). The cache, keyed by the lock file, bridges a Hugging Face outage; a cache
+      # miss during one fails the build visibly.
+      - name: Restore the voice files
+        id: voices-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: voices-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json') }}
+      - name: Fetch and check the voice files
+        run: |
+          python3 scripts/fetch_voices.py
+          python3 scripts/fetch_voices.py --check
+      - name: Save the voice files
+        if: steps.voices-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: ${{ steps.voices-cache.outputs.cache-primary-key }}
       # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
       # is cached per platform and dependency set, so only the first run after a dependency change builds it.
       - name: Restore the native build cache
@@ -221,6 +240,25 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # The app's own voices (ADR-0021) are not in git: fetched at build time at pinned revisions and checked by
+      # SHA-256 (scripts/fetch_voices.py). The cache, keyed by the lock file, bridges a Hugging Face outage; a cache
+      # miss during one fails the build visibly.
+      - name: Restore the voice files
+        id: voices-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: voices-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json') }}
+      - name: Fetch and check the voice files
+        run: |
+          python3 scripts/fetch_voices.py
+          python3 scripts/fetch_voices.py --check
+      - name: Save the voice files
+        if: steps.voices-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: ${{ steps.voices-cache.outputs.cache-primary-key }}
       # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
       # is cached per platform and dependency set, so only the first run after a dependency change builds it.
       - name: Restore the native build cache
@@ -336,6 +374,25 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # The app's own voices (ADR-0021) are not in git: fetched at build time at pinned revisions and checked by
+      # SHA-256 (scripts/fetch_voices.py). The cache, keyed by the lock file, bridges a Hugging Face outage; a cache
+      # miss during one fails the build visibly.
+      - name: Restore the voice files
+        id: voices-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: voices-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json') }}
+      - name: Fetch and check the voice files
+        run: |
+          python3 scripts/fetch_voices.py
+          python3 scripts/fetch_voices.py --check
+      - name: Save the voice files
+        if: steps.voices-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: ${{ steps.voices-cache.outputs.cache-primary-key }}
       # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
       # is cached per platform and dependency set, so only the first run after a dependency change builds it.
       - name: Restore the native build cache
@@ -391,6 +448,25 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
+      # The app's own voices (ADR-0021) are not in git: fetched at build time at pinned revisions and checked by
+      # SHA-256 (scripts/fetch_voices.py). The cache, keyed by the lock file, bridges a Hugging Face outage; a cache
+      # miss during one fails the build visibly.
+      - name: Restore the voice files
+        id: voices-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: voices-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json') }}
+      - name: Fetch and check the voice files
+        run: |
+          python3 scripts/fetch_voices.py
+          python3 scripts/fetch_voices.py --check
+      - name: Save the voice files
+        if: steps.voices-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: assets/voices
+          key: ${{ steps.voices-cache.outputs.cache-primary-key }}
       # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
       # is cached per platform and dependency set, so only the first run after a dependency change builds it.
       - name: Restore the native build cache
