@@ -156,3 +156,11 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   (4) recommend that the request also states the table's mood (the models picked it 18 of 18 unprompted). No
   FIRST_DRAFT.md entry: the list is the batch's working default (Decision 6), the owner's choice stays open. Checks:
   OKF validator conformant (2 known warnings), boundaries 0, SPDX clean.
+- Gates: format (0 changed), analyze clean, boundaries 0, SPDX clean, licences (exit 0, no dependency change), OKF
+  conformant; `flutter test` 2232 passed / 5 skipped, 2 failed in `drawing_figure_chooser_test` (phone portrait and
+  landscape: 0 outlines instead of 3) while the code review ran beside it; the file passes alone (with the dry run, 13
+  passed), so counted as load flakes, not this plan's (no `lib/` change). The developer player's bundle builds (698
+  stories, 522 of them this spike's). `/code-review` medium on the branch: 1 finding, confirmed and fixed: an id
+  filter (`KRITZEL_STORY_TONES` …) also started its own run when runs were named, so rerunning `revised` with
+  `KRITZEL_STORY_TONES=exciting` would have re-sent and overwritten slice 1's `tone-exciting`; now
+  `modifierRunsFrom` adds a filter's run only when no run is named, with a dry-run case (dry run 9 passed).
