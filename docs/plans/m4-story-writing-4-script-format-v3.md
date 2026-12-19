@@ -172,3 +172,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Pushed `feat/script-format-v3` at 0b56362; PR #122 (https://github.com/AlSherif/kritzel-theater/pull/122); runs on
   the head: CI 50542634876, Platform 50542634877, CLA 50542635029. This notes commit stays local (no notes-only push);
   next: CI green, merge, `feat/script-author` with the `Done` line.
+- Merge intent: PR #122 with a merge commit at head 0b56362 (orchestrator's go, all checks green).
