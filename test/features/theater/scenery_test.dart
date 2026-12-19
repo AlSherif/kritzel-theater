@@ -363,6 +363,7 @@ void main() {
               tile: dusk,
               screens: 2,
               toward: toward,
+              travellers: const [fox],
               duration: const Duration(seconds: 2)));
       await game.beginScene(0, scene);
       game.update(0);

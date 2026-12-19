@@ -21,6 +21,9 @@ class NoImages implements TheaterImages {
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => null;
 }
 
 const fox = RoleId('fox');

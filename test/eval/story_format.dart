@@ -818,8 +818,10 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     final transition = switch (draft.transition) {
       'fade' => const Fade(),
       'cut' => const Cut(),
-      'pan' =>
-        Pan(toward: place?.way == 'left' ? StageDirection.left : StageDirection.right),
+      'pan' => Pan(
+          toward: place?.way == 'left'
+              ? StageDirection.left
+              : StageDirection.right),
       _ => const Curtain(),
     };
     Travel? travel;
