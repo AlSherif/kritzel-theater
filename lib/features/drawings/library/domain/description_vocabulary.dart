@@ -312,6 +312,21 @@ final class TagSet {
     return List.unmodifiable(kept);
   }
 
+  /// The same tags in the same order (by [prefixed]).
+  @override
+  bool operator ==(Object other) {
+    if (other is! TagSet) return false;
+    final (a, b) = (prefixed, other.prefixed);
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(prefixed);
+
   @override
   String toString() => 'TagSet($prefixed)';
 }
