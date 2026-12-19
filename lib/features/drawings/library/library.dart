@@ -71,6 +71,7 @@ export 'presentation/library_widgets.dart'
         figuresFocusProvider,
         figuresViewProvider,
         libraryActionTile,
+        drawingDateLabels,
         libraryDrawingHeader,
         libraryEmpty,
         libraryFocusNothing,
