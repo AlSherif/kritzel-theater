@@ -1,0 +1,285 @@
+---
+type: Evaluation
+title: "Stage and figure effects in the paper and crayon style"
+description: The effects spike of M4 (plan effects-spike). An inventory of every effect request and stage wish in the story spike's 184 answers (171 effect steps, 141 wishes), clustered by kind, target, strength and timing; Flame prototypes for eight stage kinds (sparkle, night, day, lamp light, rain, wind, clouds, snow) and eleven figure effects, built from procedurally drawn paper cut-outs, crayon strokes, tints and one fragment shader, coloured from the drawing's main colours and paced by a mood; an effects lab and a story overlay in the debug-only developer player; frame times on the Android emulator and the iPhone simulator; the recommended looks and the parameter list the M4 script format change must hold. No AI spend, no format change.
+tags: [evaluation, theater, effects, flame, particles, shader, style, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T09:00:00Z }
+---
+
+# Stage and figure effects in the paper and crayon style
+Status: built and measured 2026-12-19 with plan [effects-spike](../plans/m4-story-foundations-3-effects-spike.md)
+(batch "Story foundations", 3/5). **Merged with the recommended looks and parameters** (owner, 2026-12-18, question 6:
+watching is non-blocking); the owner's later choices of look change only presentation code, never the parameters.
+Next: plan 4 ([script-format-change](../plans/m4-story-foundations-4-script-format-change.md)) puts the effect steps
+into the format and wires these components into the stage.
+
+## Summary
+- **What the stories asked for** (all 184 answers of the story spike): 171 `effect` steps (121 on the stage, 50 on a
+  figure) and 141 stage wishes. Sparkle leads by far (62 stage, 34 on a figure), then night (21 steps, 26 wishes), day
+  and warm light (40 and 33 wishes), rain (17 + 17), clouds, wind and snow; the figure effects asked for were bow (11),
+  stretch (3), shake and fall over (1 each). Strength words are mostly soft ("soft", "gentle", "sanft": 53; "warm": 41;
+  "little": 33; "bright", "extra": 29). Effects come at a scene's start (58) or end (71) more than in its middle (42).
+- **Looks:** every kind has a working prototype in two styles: **paper** (cut-outs with a crayon edge and a soft
+  shadow, moving in steps of 1/12 s like a stop-motion puppet show; lights as flat tints with paper cut-outs) and
+  **crayon** (crayon strokes moving smoothly with a wobble; night and lamp light hatched by a fragment shader).
+  Recommended default: **paper** for every kind, crayon kept as a style a story may choose later (story modifiers).
+- **Colours** come from the scene drawing's main colours (`drawings`' own measurement) by one rule per kind, with a
+  crayon fallback palette for paper scenes; **mood** (calm, cheerful, exciting, spooky-but-kind) sets speed, easing,
+  overshoot and darkness.
+- **Cost:** no effect, and not the worst combination at the 300-particle cap, moved the frame times measurably above
+  the idle stage on either the Android emulator or the iPhone simulator (see [Cost](#cost)). Caps: 150 particles per
+  effect, 300 in total.
+- **For the format change:** a `StageEffectStep` and a `StageEffectEnd`, a `FigureEffectStep` (with a `rest` kind to
+  get up again), their fields and rules below ([Parameters for the format change](#parameters-for-the-format-change)).
+
+## Inventory
+`test/eval/story_effects_inventory.dart` reads every committed answer (`docs/evaluations/story-generation/raw/`, the
+repaired answer where there is one), every `effect` step (who, text, scene, place in the scene, rough start from the
+scene start, what it plays together with) and every non-empty `stageWish`, and maps them to kinds: every effect text
+by a hand-checked table (all 30 distinct texts), the wishes by German and English keyword rules with hand-checked
+overrides for the 17 the keywords got wrong (a drawn rainbow cloud, evening light that is warm light and not night,
+hearts that float away: a step, not an effect). It writes [effects/inventory.json](effects/inventory.json) (text only,
+from committed answers); `flutter test test/eval/story_effects_inventory_test.dart` checks that file is current and
+reproduces the story evaluation's counts.
+
+**The evaluation's counts reproduce** (flow c, 120 stories: sparkle 44, light 16, weather 16, other 2, figure 19,
+wishes 65). Counted by target as written, two sparkles move from the stage to a figure (42 and 21): their role was over
+the spike mapping's 4-role cap, so the mapping counted them as stage effects.
+
+| Stage effect steps (121) | Count | Figure effect steps (50) | Count | Stage wishes (141, several kinds each) | Count |
+| --- | --- | --- | --- | --- | --- |
+| sparkle | 62 | sparkle (around the figure) | 34 | day, sun | 40 |
+| night ("night falls", "lamp goes dark") | 21 | bow | 11 | light (warm, soft, golden, lamp) | 33 |
+| rain | 17 | stretch (and "wacht auf") | 3 | sparkle, glow | 29 |
+| wind | 10 | shake | 1 | night, dim, stars | 26 |
+| day ("sun comes back", "rain stops") | 5 | fall over | 1 | clouds, grey sky | 17 |
+| snow | 3 | | | rain | 17 |
+| clouds | 3 | | | rainbow | 12 |
+| thunder | 2 | | | props (pennants, a picnic blanket) | 10 |
+| a shaking stage | 1 | | | snow | 9 |
+| | | | | wind | 7 |
+| | | | | motion (hearts float away) | 6 |
+| | | | | thunder | 2 |
+| | | | | other | 2 |
+
+- **By language:** German stories asked for weather (rain 17, wind 9, clouds) and day light; English ones for night
+  (12 steps, 18 wishes) and snow; sparkle in both.
+- **By model:** Muse Ember 1.1 `low` (27 stage, 21 figure, 58 wishes) and Haiku 5.5 `low` (29, 3, 51) asked most;
+  Gemini 3.8 Flash put most effects on figures (12).
+- **Together:** 23 effect steps play together with another step: with another effect (13, e.g. rain with wind), a
+  bounce (4), a line (3), a spin, a wiggle or a move.
+- **Strength:** soft 53, warm 41, little 33, strong 29 (stage wishes and texts together): the stories want gentle
+  effects; intensity should default low and go up only when asked.
+- **Timing:** starts 39, again (comes back) 19, then 19, stops 17, slowly 10, at the end 5, keeps 4: lights and weather
+  are changes that last ("night falls", "rain starts" … "rain stops"), sparkles are moments.
+- **Unmapped:** thunder (2 steps, 2 wishes), rainbow (12 wishes), props the drawing should show (10), figures that
+  should move (6: steps), a shaking stage (1: every figure shakes together).
+
+## Looks
+All looks are drawn in code (no images, no third-party art), in `lib/features/theater/presentation/effects/`. The
+screenshots are from the effects lab on the iPhone simulator (iPhone 18 Pro, debug build) with the demo meadow and the
+demo fox (no family drawing), intensity 0.8, cheerful, colours from the drawing, each caught mid-effect.
+
+### Stage kinds
+| Kind | Paper (recommended) | Crayon | Layer |
+| --- | --- | --- | --- |
+| sparkle | a burst of star and dot cut-outs that twinkle, turn and drift up, 2.4 s ![](effects/sparkle-paper.jpg) | outlined stars and asterisks ![](effects/sparkle-crayon.jpg) | over everything; around a figure when aimed at one ![](effects/sparkle-on-figure.jpg) |
+| night | the stage multiplied toward the drawing's darkest blue, a paper moon rising into the sky and a few slowly twinkling paper stars ![](effects/night-paper.jpg) | the darkness hatched in crayon by the `paper_light.frag` shader ![](effects/night-crayon.jpg) | tint over everything; moon and stars behind the figures |
+| light (lamp, spot) | the night's darkness with a soft pool of warm light around a point (default upper middle) and a warm glow in it ![](effects/light-paper.jpg) | the hatched darkness with the same pool ![](effects/light-crayon.jpg) | over everything |
+| day | a soft warm wash (screen) and a paper sun with rays turning slowly; it lifts a night that fades out under it ![](effects/day-paper.jpg) | a crayon sun ![](effects/day-crayon.jpg) | wash over everything; sun behind the figures |
+| rain | paper drops falling slanted, a third smaller and paler behind the figures, and a grey sky wash ![](effects/rain-paper.jpg) | crayon dashes ![](effects/rain-crayon.jpg) | 1/3 behind, 2/3 in front |
+| wind | leaves and paper scraps tumbling across in the wind's direction ![](effects/wind-paper.jpg) | crayon swooshes and leaves ![](effects/wind-crayon.jpg) | over everything |
+| clouds | big paper clouds drifting slowly across the top, a light grey wash ![](effects/clouds-paper.jpg) | scribbled clouds ![](effects/clouds-crayon.jpg) | behind the figures |
+| snow | paper flakes swaying down, a cool wash ![](effects/snow-paper.jpg) | crayon asterisks ![](effects/snow-crayon.jpg) | 1/3 behind, 2/3 in front |
+
+### Figure effects
+Every figure effect moves a `FigureEffectLayer` between the figure's foot point and its art, so it turns and scales
+about the feet (a spin about the middle); amplitude from the intensity, easing and overshoot from the mood. One look
+each (transforms only; bending waits for the M6 mesh).
+
+| Effect | Motion | Ends |
+| --- | --- | --- |
+| bow | leans forward up to 26° about the feet, holds, comes back ![](effects/figure-bow.jpg) | at rest |
+| stretch | taller and thinner (volume kept), springs back ![](effects/figure-stretch.jpg) | at rest |
+| squash | pressed flat fast, held, pops back with a spring ![](effects/figure-squash.jpg) | at rest |
+| tilt | leans to a side up to 16° ![](effects/figure-tilt.jpg) | keeps the pose |
+| shake | quick sideways jitter that dies down ![](effects/figure-shake.jpg) | at rest |
+| wobble | jelly-like rocking and squishing ![](effects/figure-wobble.jpg) | at rest |
+| hop | crouch, jump (12 % of the stage height), land with a squash ![](effects/figure-hop.jpg) | at rest |
+| fall over | a tall figure tips about the foot edge onto its side; a wide one (an animal from the side) rolls onto its back; a small bounce ![](effects/figure-fallOver.jpg) | keeps the pose |
+| grow, shrink | to 1.5× or 0.6× with an overshoot ![](effects/figure-grow.jpg) ![](effects/figure-shrink.jpg) | keeps the size |
+| spin | one turn about the middle (exists as `SpinStep`) ![](effects/figure-spin.jpg) | at rest |
+
+### Colours and mood
+- **Colours** (`effect_palette.dart`, pure Dart): from the drawing's main colours as `drawings` measures them
+  (`MeasuredDrawing.colours`; the bundle builder and the lab call the same `measureDrawingSync` /
+  `measureDrawingInBackground`):
+  sparkle in the lightest strong colour of the drawing plus gold and cream; night toward the drawing's darkest blue
+  (else a crayon night blue) with a cream moon; day in its warmest yellow or orange (else sun yellow); lamp light with
+  the night's colour around a warm glow; rain in its blue (else crayon blue) and crayon grey; wind leaves in its strong
+  colours (else autumn leaves); clouds white and grey toward its blue; snow white and ice blue. A paper scene gets the
+  fallback colours. Only the colours' order matters (the shares are not used), so the port plan 4 adds can return
+  ARGB values.
+- **Mood** (`EffectMood`): calm (speed 0.7, smooth), cheerful (1.0, light overshoot), exciting (1.4, overshoot 0.2),
+  spooky-but-kind (0.8, 25 % darker colours and night, no fast flicker: stars twinkle at 0.3 Hz at most). The moods
+  are open for the story modifiers spike. The night in each mood:
+
+  | calm | cheerful | exciting | spooky but kind |
+  | --- | --- | --- | --- |
+  | ![](effects/night-mood-calm.jpg) | ![](effects/night-mood-cheerful.jpg) | ![](effects/night-mood-exciting.jpg) | ![](effects/night-mood-spookyButKind.jpg) |
+
+- **Reduced motion:** falling and flying particles become at most 8 still cut-outs that only fade
+  ![](effects/snow-reduced-motion.jpg); lights fade without the moon rising; figure one-shots (bow, stretch, squash,
+  shake, wobble, hop, spin) don't move; lasting poses (tilt, fall over, grow, shrink) are taken in 0.2 s without
+  overshoot.
+
+## Cost
+Measured with the lab's own benchmark (`--dart-define=EFFECTS_LAB_AUTO=bench`): each effect alone at intensity 1, and
+the worst combinations, 4 s after 1 s to settle, one-shots replayed while measured; frame build and raster times from
+Flutter's `FrameTiming` (p50 / p90 / max, ms). Debug builds (emulators and simulators run no profile builds), so build
+times include debug overhead; on both hosts the raster time follows the host's display sync, so the useful reading is
+the difference to the idle stage, not the absolute value.
+
+| Case | Particles (peak) | Android emulator build | Android raster | iPhone sim build | iPhone raster |
+| --- | --- | --- | --- | --- | --- |
+| idle | 0 | 0.8 / 1.6 / 2.7 | 16.4 / 17.4 / 23.1 | 1.1 / 1.3 / 2.0 | 0.7 / 0.9 / 1.1 |
+| sparkle paper | 133 | 0.9 / 1.8 / 4.0 | 16.4 / 17.5 / 27.6 | 0.9 / 1.2 / 4.3 | 0.7 / 0.9 / 1.4 |
+| sparkle crayon | 135 | 1.0 / 1.8 / 4.3 | 16.5 / 17.8 / 20.1 | 1.1 / 1.2 / 2.7 | 0.7 / 1.0 / 1.6 |
+| rain paper | 227 | 0.9 / 1.6 / 2.7 | 16.4 / 17.8 / 20.6 | 1.1 / 1.3 / 1.6 | 1.3 / 1.7 / 2.2 |
+| rain crayon | 228 | 0.9 / 1.7 / 2.5 | 16.6 / 17.7 / 18.8 | 0.9 / 1.3 / 2.5 | 1.3 / 1.8 / 2.4 |
+| snow paper | 172 | 0.9 / 1.5 / 2.3 | 16.6 / 17.8 / 110.6 | 1.0 / 1.2 / 2.0 | 1.4 / 1.8 / 2.7 |
+| snow crayon | 177 | 0.8 / 1.3 / 2.7 | 16.5 / 17.8 / 21.4 | 1.0 / 1.2 / 1.9 | 1.5 / 1.8 / 2.4 |
+| wind paper | 36 | 0.8 / 1.4 / 3.0 | 16.5 / 18.2 / 21.5 | 0.7 / 0.9 / 1.6 | 0.7 / 0.9 / 1.3 |
+| wind crayon | 36 | 0.8 / 1.4 / 2.7 | 16.6 / 18.0 / 20.9 | 0.8 / 0.9 / 1.2 | 0.7 / 1.0 / 1.4 |
+| clouds paper | 4 | 0.7 / 1.2 / 4.0 | 16.6 / 17.9 / 22.8 | 0.8 / 0.9 / 1.4 | 1.4 / 1.6 / 2.1 |
+| clouds crayon | 4 | 0.7 / 1.1 / 2.1 | 16.5 / 18.0 / 20.8 | 0.6 / 0.9 / 1.7 | 1.4 / 1.6 / 1.9 |
+| night paper | 0 | 0.7 / 1.2 / 2.6 | 16.5 / 18.4 / 21.3 | 0.8 / 0.9 / 1.5 | 1.4 / 1.7 / 2.3 |
+| night crayon | 0 | 0.7 / 1.3 / 3.0 | 16.5 / 17.6 / 20.6 | 0.8 / 0.9 / 3.5 | 1.5 / 1.7 / 2.0 |
+| light paper | 0 | 0.7 / 1.1 / 2.8 | 16.6 / 17.6 / 19.8 | 0.7 / 0.9 / 1.2 | 1.7 / 2.0 / 2.7 |
+| light crayon | 0 | 0.7 / 1.1 / 2.2 | 16.6 / 17.7 / 22.5 | 0.8 / 0.9 / 2.1 | 1.8 / 2.1 / 2.3 |
+| day paper | 0 | 0.7 / 1.2 / 2.5 | 1.8 / 2.3 / 4.1 | 0.6 / 0.9 / 5.5 | 1.4 / 1.7 / 3.8 |
+| day crayon | 0 | 0.7 / 1.1 / 2.2 | 16.4 / 17.7 / 20.2 | 0.6 / 0.8 / 1.3 | 1.4 / 1.6 / 2.1 |
+| worst: rain + night + hop | 227 | 0.7 / 1.1 / 2.6 | 16.5 / 17.6 / 20.5 | 0.8 / 1.0 / 3.3 | 1.9 / 2.1 / 2.7 |
+| worst shader: rain + night (shader) + hop | 226 | 0.7 / 1.2 / 2.6 | 16.6 / 17.9 / 20.5 | 0.9 / 1.0 / 2.0 | 1.9 / 2.2 / 2.6 |
+| cap: rain + snow + wind + clouds + sparkle + lamp (shader) + hop | 300 | 0.7 / 1.2 / 2.2 | 16.6 / 17.8 / 24.4 | 0.4 / 0.6 / 3.8 | 2.1 / 2.6 / 8.3 |
+
+- **iPhone simulator** (iPhone 18 Pro, Xcode 27.3, on an Apple-silicon Mac): the raster time is the useful number;
+  idle 0.7 ms (p50), the heaviest single effect (lamp light) 1.7 ms, the cap case with every kind at once, 300
+  particles and the shader 2.1 ms p50, 2.6 ms p90, 8.3 ms worst frame: far inside a 16.7 ms frame. The shader adds
+  about 0.1 ms over the flat tint.
+- **Android emulator** (Pixel 7 image, arm64, host GPU): raster times sit at the emulator's frame sync (16.4–16.6 ms
+  p50 in every case, the idle stage included; one run of "day paper" ran unsynced at 1.8 ms), so they show no
+  difference between effects; build times are the same for every case (0.7–1.0 ms p50). One 110 ms frame in
+  "snow paper" is a one-off (the atlas build and a garbage collection; it did not repeat in "snow crayon" or the cap
+  case).
+
+- **Particles:** a stream keeps its count steady (at intensity 1: rain about 140 in front and 90 smaller drops behind
+  the figures, snow about 110 and 65, wind 36, clouds 4–5; a sparkle burst 70 plus twinkling stars); each field stays
+  under 150, and the cap case held exactly 300.
+- **Why it is cheap:** each particle field draws in one `drawRawAtlas` call from one atlas image of cut-outs built once
+  (`Picture.toImageSync`), the paper style rebuilds its transforms only 12 times a second, and the lights are a single
+  rectangle each (the lamp adds one layer).
+- **Budget kept:** 150 particles per effect, 300 in total ([ParticleBudget]); plan 4 keeps them. A real older tablet is
+  still unmeasured (no device was connected); the owner's phone run is the check.
+
+## How to watch the effects
+The developer player (`tool/story_player_main.dart`, debug-only, outside `lib/`) has two new parts:
+- **Effects lab** (the flask in the app bar; works without a bundle): pick the backdrop (demo meadow, paper, or a
+  bundle plate), a figure (demo fox, owl, hedgehog, or a bundle cut-out), an effect, paper or crayon, intensity, mood,
+  colours from the drawing or the fallback, sparkle around the figure, reduced motion, repeat one-shots; "Play",
+  "Stop all", "Measure" (the benchmark, results in the log). Frame times and particles show under the stage.
+- **Story overlay:** every story plays with its answer's requested stage effects layered over the stage, at their
+  rough time from the scene start (line lengths estimated), and (switchable) the scenes' stage wishes at the scene
+  start; a label bottom right names what just started. The sparkle menu in the app bar picks the style and the mood.
+  "With effects" filters the list. Figure effects only show as a label: the overlay can't reach the show's figures
+  before the format change.
+
+Run it:
+1. Build the bundle (local only): `KRITZEL_STORY_BUNDLE=1 flutter test test/eval/story_player_bundle_test.dart`
+   (now also writes each plate's colours and each story's effects into `index.json`).
+2. iPhone or iPad simulator: `flutter run -t tool/story_player_main.dart -d <simulator>
+   --dart-define=STORY_PLAYER_DIR=$PWD/build/eval/story-player`; `--dart-define=STORY_PLAYER_LAB=1` opens the lab at
+   once.
+3. Phone (Android or iPhone): install as in [story-generation, "How to watch the stories"](story-generation.md#how-to-watch-the-stories)
+   and copy the bundle the same way; the lab needs no bundle.
+
+**Good stories with effects:** `z-ai-glm-5.3-free-low/library-winter-c` (snow at once), `anthropic-claude-haiku-5.5-low/room-screen-c`
+(sparkle at once), `anthropic-claude-haiku-5.5-low/owl-night-c` (wind), `anthropic-claude-sonnet-5.5-low/room-goodnight-c`
+(night falls), `meadow-storm` by any model (clouds, rain, sun again).
+
+## Findings
+- **E1 A drawn sun or moon and the cut-out one can overlap.** The demo meadow has a drawn sun where the paper moon
+  rises (top right). The sky cut-outs stand at a fixed place now; a later step could place them in the emptiest part
+  of the sky (from the drawing's ink map) or leave them out when the drawing has one (the AI scan names a drawn sun).
+  Recommendation: keep the fixed places for plan 4; a follow-up line in `TASKS.md`.
+- **E2 The crayon night is busy.** The hatching reads as drawn darkness on the phone screenshots, but over a busy
+  drawing it competes with the child's own strokes; the flat paper tint keeps the drawing readable. Recommendation:
+  paper by default, the shader kept for the crayon style.
+- **E3 Sparkles on a figure are frequent** (34 steps, a third of all effect steps): they should be a first-class
+  target of the sparkle (a role), not a figure effect.
+- **E4 Lights are changes that last.** "night falls" … "sun comes back", "rain starts" … "rain stops": the format needs
+  lasting stage effects with an end step, not only timed ones.
+- **E5 The overlay's timing is rough** (estimated line lengths, no figure access); plan 4's runner times effects on the
+  stage clock exactly.
+- **E6 Fall over needs two shapes:** tipping onto the side looks right for a standing person, wrong for a fox; a wide
+  figure rolls onto its back instead (decided in the prototype; the step needs no extra field).
+
+## Recommendations
+1. Paper look for every kind by default; crayon (with the shader for night and lamp) as a per-story style later, with
+   the story modifiers.
+2. The kinds below, the colour rules and the mood table as built; intensity default 0.6, "soft" ≈ 0.3, "strong" ≈
+   0.9.
+3. Plan 4 mounts `StageEffects.back` between the scenery and the roles and `StageEffects.front` above the roles (below
+   the curtain), and inserts `FigureEffectLayer` into `FigureComponent`'s chain (`this → effect → hop → cue → …`).
+4. `effect_look.dart` and `effect_palette.dart` are pure Dart: they move to `theater/domain` when the format change
+   makes their rules part of a script's meaning.
+
+## Parameters for the format change
+**Stage effect** `StageEffectStep`:
+
+| Field | Values | Default / rule |
+| --- | --- | --- |
+| `kind` | `sparkle`, `night`, `day`, `light`, `rain`, `wind`, `clouds`, `snow` | required |
+| `target` | the stage, or a role (only `sparkle`: around that figure) | the stage |
+| `intensity` | 0..1 | 0.6 |
+| `colour` | ARGB, or none = from the scene's drawing by the kind's rule | none |
+| `at` | a stage point 0..1 (`light`: the pool's centre; `sparkle`: the burst's centre) | the kind's default |
+| `direction` | degrees, clockwise from "to the right" (`wind`, `rain`) | wind 0°, rain about 82° |
+| `duration` | seconds; none = a sparkle's own 2.4 s, a lasting kind until ended | none |
+| start | its place in the timeline; `together` with the step it groups with | — |
+
+- **Lasting:** night, day, light, rain, wind, clouds, snow last until a `StageEffectEnd(kind?)` (none = all), until
+  replaced, or until the scene ends (a new scene starts clear; a story that wants the night to go on asks again).
+  Sparkle is a burst.
+- **Combining:** one light at a time (a new night, day or lamp fades the old out while it fades in; "sun comes back" =
+  `day`); one of each weather kind (a new rain replaces the rain); weather kinds stack with each other and with a
+  light; sparkles stack; all particles share the 300 cap, each effect at most 150.
+- **Layering:** clouds and the sky cut-outs behind the figures; tints, wind and sparkles in front; rain and snow 1/3
+  behind, 2/3 in front; all below the curtain and the captions.
+- **Per story, not per step:** the mood (`calm`, `cheerful`, `exciting`, `spookyButKind`; open for the modifiers spike)
+  and the style (`paper`, `crayon`); until then cheerful and paper.
+
+**Figure effect** `FigureEffectStep`:
+
+| Field | Values | Default / rule |
+| --- | --- | --- |
+| `role` | a cast role on stage | required |
+| `kind` | `bow`, `stretch`, `squash`, `tilt`, `shake`, `wobble`, `hop`, `fallOver`, `grow`, `shrink`, `rest` | required (`spin` stays `SpinStep`) |
+| `strength` | 0..1 | 0.6 |
+| `direction` | `left`, `right` (bow, tilt, fall over) | the figure's facing |
+| `duration` | seconds | the kind's own (bow 1.3, stretch 1.1, squash 1.5, tilt 0.6, shake 0.8, wobble 1.3, hop 0.75, fall over 0.9, grow and shrink 0.8) |
+
+- tilt, fall over, grow and shrink keep their pose until `rest` (gets up), another figure effect (which blends from
+  the kept pose: a shake after a fall gets the figure up first), or the scene end;
+  the others return to rest by themselves. The existing `BounceStep`, `WiggleStep`, `SpinStep`, `ScaleStep` stay.
+- **LLM format:** offer the eight stage kinds with `target` (stage or role) and an `end` for lasting ones; the figure
+  kinds above with `strength` as words (`soft`, `normal`, `strong` → 0.3, 0.6, 0.9) and `left`/`right`.
+- **Stays free text** (`stageWish`): thunder, rainbow, props the drawing should show, a shaking stage (the writer can
+  shake every figure together instead).
+
+## Owner's choices
+Non-blocking (the spike merged with the recommendations):
+1. Paper or crayon as the default look (recommended: paper), per kind if wanted.
+2. Keep the crayon shader (recommended: keep, for the crayon style) or drop it.
+3. The sky cut-outs (moon, sun, stars): keep at fixed places, place them smartly later (E1), or leave them out.
+4. Whether thunder (a flash and a rumble, with sounds later) and a rainbow become kinds.
