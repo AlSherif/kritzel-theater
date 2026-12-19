@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// resources: the vocabulary the modules share about the things the family keeps (ADR-0020):
-/// [ResourceRef], [ResourceKind], [ResourceOrigin] and the family's tag rules ([normalizeTags],
-/// [TagLimits], [countTags]). A shared vocabulary, not a store: each module keeps its own
-/// entities, tables and rules.
+/// [ResourceRef], [ResourceKind], [ResourceOrigin], the family's tag rules ([normalizeTags],
+/// [TagLimits], [countTags]) and the [ResourceUsage] port ("where is this used"). A shared
+/// vocabulary, not a store: each module keeps its own entities, tables and rules.
 ///
 /// Public entry point of the module: other modules import only this file. **Admission rule:**
 /// only what is identical for at least two kinds of resources comes here; no kind-specific
-/// field, no storage, no Flutter, no dependencies on other modules or packages. `ResourceInfo`,
-/// `ResourceUsage` and `ResourceSearch` arrive with their first users. See
-/// docs/modules/resources.md.
+/// field, no storage, no Flutter, no dependencies on other modules or packages. `ResourceInfo`
+/// and `ResourceSearch` arrive with their first users. See docs/modules/resources.md.
 library;
 
 export 'domain/resource_ref.dart'
     show ResourceKind, ResourceOrigin, ResourceRef;
+export 'domain/resource_usage.dart'
+    show NoResourceUsage, ResourceUsage, ResourceUse;
 export 'domain/tags.dart'
     show
         TagCount,

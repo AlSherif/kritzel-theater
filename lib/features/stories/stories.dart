@@ -29,4 +29,6 @@ export 'stage_sets/presentation/stage_set_from_images.dart'
 export 'stage_sets/presentation/stage_sets_tab.dart'
     show StageSetsTab, TryStageSet, showStageSetsOf, stageSetsFocusProvider;
 export 'library/presentation/stories_tab.dart' show StoriesTab;
+export 'library/presentation/story_providers.dart'
+    show storiesResourceUsageProvider, storiesUsageOverrides;
 export 'stage_sets/presentation/try_on_stage_screen.dart' show TryOnStageScreen;
