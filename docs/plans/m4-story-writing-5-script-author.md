@@ -233,3 +233,11 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   labels are data next to their instructions (as the plan's check asks); plan 7 shows them; (7) `PlacedFigureId` added
   to the `stage_sets` entry's exports (the domain names it). Module page level-2 diagram: `writing` solid. Checks:
   writing tests 23 passed, analyze clean, boundaries 0 (4 parts in `stories`), SPDX.
+- T2 done: `AiModelSlot.story` (text in, structured answer out: `fits` needs structured outputs only), default
+  `meta/muse-ember-1.1`, recommended `:free`, Muse Ember 1.1, Haiku 5.5, reasoning `low` for all three
+  (`models.json`); the AI settings show the slot ("Stories" / "Geschichten") with a price per story from
+  `typicalStoryRequest` (12,000 characters in, 3,500 tokens out: the spike's medians), `typicalRequestOf(slot)` for
+  the picker's order. Tests: the slot's defaults, fits, typical request; the settings' finders scoped per slot card
+  (two cards show the same default now), plus the story card's model and price; `ai_settings_test` (integration)
+  scoped the same way and checks the story card. Checks: `flutter test test/features/ai_access` 210 passed, analyze
+  clean.
