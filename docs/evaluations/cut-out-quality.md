@@ -289,7 +289,7 @@ are the app's own `assistCut` (`test/features/drawings/review/cut_out_quality_ev
   | Path | Actors whole | Items (height and clean) | Figures without a finding (family, cat, owl, princesses, animals, girl) |
   | --- | --- | --- | --- |
   | Before the fix (the cut assist alone) | 11/18 | 16/36 | – |
-  | Fallback: the steps before, then the repair | **17/18** | 16/36 | 4, 1, 0, 2, 6, 0 |
+  | Fallback: the steps before, then the repair | **17/18** | 15/36 | 4, 1, 0, 2, 6, 0 |
   | Model path (EfficientSAM-S, recorded masks) | **18/18** | 21/36 | 5, 1, 2, 3, 6, 0 |
 
   The fallback's one miss is the smallest's toe tips (outside the AI's box). With the free variant's answers the
@@ -309,4 +309,10 @@ are the app's own `assistCut` (`test/features/drawings/review/cut_out_quality_ev
   The fallback's painted owl holds the top-left heart's leftover piece, the spider and the pink leaf: its box is the
   whole sheet, a known limit of the fallback.
 - **The [strips](cut-out-quality/cut-outs/)** now show before the fix, the fallback and EfficientSAM-S.
+- **On the simulators** (`integration_test/cut_out_model_test.dart`: the 1000 px photos, the recorded answers, the real
+  model through the review's own loading): iPhone 18 Pro (iOS 27.2) **18/18**, all 43 findings cut by the model,
+  2.9–4.4 s per review load, peak memory 1,669 MB; iPad Pro 13" (M5) 18/18, 2.8–4.8 s, 1,660 MB. Simulators run on the
+  Mac's CPU: a real phone, an older one included, is the owner's check.
+- **App size** (release builds with and without the model's files): APK (arm64) 262.2 → 360.6 MB (+98.4 MB), iOS app
+  227.1 → 333.3 MB (+106.2 MB); on Android the model is copied once more into app storage (106 MB).
 
