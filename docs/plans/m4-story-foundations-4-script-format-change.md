@@ -234,3 +234,15 @@ folded in; submitted for approval with the batch.
   per-field limits annotated; a new line for the two format needs left: an entering role's size and enter/exit up
   or down); the effects evaluation's "How to watch" note; `docs/log.md`. OKF validator: conformant (the 2 known
   warnings).
+- T8 checks (2026-12-19): format clean, `flutter analyze` clean, `flutter test` 2,118 passed (3 skipped: the opt-in
+  evals), boundary check 0, SPDX 0, licences OK, `build_runner` output current, OKF conformant. Android emulators
+  (Pixel 7 phone and Pixel Tablet, API 37): `wide_stage_sets_test` (way down, placement scale), `stage_preview_test`,
+  `stage_set_drafts_test`, `stage_sets_from_image_test`, `sample_show_test`, `speaker_cues_test` all passed on both
+  (on the phone `sample_show` and `wide_stage_sets` again after the review fixes). No local iOS run: no native file
+  changed (Dart only). `/code-review` medium on the branch: 4 findings, all confirmed and fixed with tests: the
+  sample show's fox didn't travel along (no `travellers`), a play-through's extras didn't travel into screen 2, a
+  role carried across a pan kept its old figure (a placement's figure or the cast figure after a transformation),
+  and a transformation dropped a kept pose and a walk in place; with the pan fix a kept pose now also ends at a pan
+  (it lasts until the scene end).
+- Push intent: `git push -u origin feat/script-format-change`, then the PR "feat: story script format v2" with the
+  body from pr-summary.
