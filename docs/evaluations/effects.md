@@ -283,7 +283,11 @@ Run it:
   shake every figure together instead).
 
 ## Owner's choices
-Non-blocking (the spike merged with the recommendations):
+**Answered by the owner on 2026-12-19** (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): both looks, the writer
+picks one per story and a setting overrides it; the shader stays (at night lighter colours darken more); a small
+glowing moon and sun at the very corners, none added when the drawing has its own; thunder and a rainbow become
+kinds. The [lighting spike](../plans/m4-single-lighting-spike.md) finds the looks and parameters. The questions were
+(non-blocking; the spike merged with the recommendations):
 1. Paper or crayon as the default look (recommended: paper), per kind if wanted.
 2. Keep the crayon shader (recommended: keep, for the crayon style) or drop it.
 3. The sky cut-outs (moon, sun, stars): keep at fixed places, place them smartly later (E1), or leave them out.
