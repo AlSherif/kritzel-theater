@@ -60,6 +60,16 @@ class StageGrade extends PositionComponent {
   double _shadeDarkness = 0;
   double shadeSoftness = 0.5;
 
+  /// The scene's weather and light (revision 3): saturation and contrast (1 = unchanged) and a
+  /// tint (ARGB) with its amount; eased like the darkness.
+  double saturationTarget = 1;
+  double _saturation = 1;
+  double contrastTarget = 1;
+  double _contrast = 1;
+  int tint = 0xFFFFFFFF;
+  double tintTarget = 0;
+  double _tint = 0;
+
   /// Up to three pools of light (stage units).
   List<LightPool> pools = const [];
 
@@ -86,7 +96,16 @@ class StageGrade extends PositionComponent {
 
   /// Whether the grade changes anything now.
   bool get active =>
-      _darkness > 0.001 || _shadeDarkness > 0.001 || _stageLevel < 0.999;
+      _darkness > 0.001 ||
+      _shadeDarkness > 0.001 ||
+      (_stageLevel - 1).abs() > 0.001 ||
+      (_saturation - 1).abs() > 0.001 ||
+      (_contrast - 1).abs() > 0.001 ||
+      _tint > 0.001;
+
+  /// The scene's saturation, contrast and tint amount now (eased).
+  ({double saturation, double contrast, double tint}) get air =>
+      (saturation: _saturation, contrast: _contrast, tint: _tint);
 
   static double _toward(double value, double target, double step) =>
       value < target
@@ -98,6 +117,9 @@ class StageGrade extends PositionComponent {
     final step = fadeSeconds <= 0 ? 1.0 : dt / fadeSeconds;
     _darkness = _toward(_darkness, darknessTarget, step);
     _stageLevel = _toward(_stageLevel, stageLevelTarget, step);
+    _saturation = _toward(_saturation, saturationTarget, step);
+    _contrast = _toward(_contrast, contrastTarget, step);
+    _tint = _toward(_tint, tintTarget, step);
     final shadeStep = shadeSeconds <= 0 ? 1.0 : dt / shadeSeconds;
     final target = shadeTarget;
     _shadeDarkness = _toward(
@@ -134,7 +156,15 @@ class StageGrade extends PositionComponent {
       canvas.restore();
       return;
     }
+    final graded = (_saturation - 1).abs() > 0.001 ||
+        (_contrast - 1).abs() > 0.001 ||
+        _tint > 0.001;
+    if (graded) {
+      canvas.saveLayer(
+          rect, ui.Paint()..colorFilter = ui.ColorFilter.matrix(_airMatrix()));
+    }
     super.renderTree(canvas);
+    if (graded) canvas.restore();
     _fallback(canvas, rect);
   }
 
@@ -174,6 +204,45 @@ class StageGrade extends PositionComponent {
         set(0);
       }
     }
+    final t = ui.Color(tint);
+    set(_saturation);
+    set(_contrast);
+    set(0);
+    set(0);
+    set(t.r);
+    set(t.g);
+    set(t.b);
+    set(_tint);
+  }
+
+  /// The scene's air as a colour matrix (saturation, contrast, tint), for the fallback.
+  List<double> _airMatrix() {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    const lum = [lr, lg, lb];
+    final s = _saturation, c = _contrast;
+    // Saturation about the luminance (row by row), then contrast about mid-grey.
+    final sat = [
+      for (var row = 0; row < 3; row++)
+        for (var col = 0; col < 3; col++)
+          (col == row ? s : 0) + (1 - s) * lum[col],
+    ];
+    final t = ui.Color(tint);
+    final tl = math.max(0.01, lr * t.r + lg * t.g + lb * t.b);
+    final k = _tint;
+    final m = <double>[];
+    for (var row = 0; row < 3; row++) {
+      final tc = [t.r, t.g, t.b][row] / tl;
+      for (var col = 0; col < 3; col++) {
+        final v = sat[row * 3 + col] * c;
+        // The tint: toward the tint colour at the same brightness.
+        m.add(v * (1 - k) + k * tc * lum[col] * c);
+      }
+      m
+        ..add(0)
+        ..add(0.5 * (1 - c) * 255);
+    }
+    m.addAll(const [0, 0, 0, 1, 0]);
+    return m;
   }
 
   /// The flat multiply of the effects spike, with the shade as a radial gradient and the pools
