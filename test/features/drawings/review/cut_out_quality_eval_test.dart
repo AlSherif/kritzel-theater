@@ -64,6 +64,13 @@ void main() {
           ..createSync(recursive: true)
           ..writeAsBytesSync(run.image.bytes);
         regionOverlay(run, '$cutOutBuildDir/regions/${truth.name}.jpg');
+        for (final a in truth.actors) {
+          // The owls' lower points, enlarged (owner, 2026-12-19: "I can't see the bottom one").
+          if (a.name == 'owl') {
+            regionZoom(
+                run, a, '$cutOutBuildDir/regions/${truth.name}__owl-lower.jpg');
+          }
+        }
       }
       final others = truth.actors;
       final everyone = [...truth.actors, ...truth.items];
