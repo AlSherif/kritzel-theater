@@ -198,7 +198,7 @@ labelled with the role name; backdrop items unlabelled). Its `StagePort` behavio
   runs the mirror through 0 (for every view); scale changes the size factor and keeps it until the next scale step of the role in the scene. A
   figure effect plays on the figure's `FigureEffectLayer` (about the feet; a kept pose until `rest`, the next figure
   effect or the scene end); a transformation swaps the role's figure for this scene with its look (a sparkle around
-  it, a spin, or at once), keeping position, facing and size. Each Future completes when its effect ends (Flame
+  it, a spin, or at once), keeping position, facing, size, a kept pose and a walk in place. Each Future completes when its effect ends (Flame
   effects; the exact end state is set on completion).
 - `effect`: a stage effect on `StageEffects` (back layer behind the figures: clouds, moon, sun, stars; front layer
   over them: light tints, rain, snow, wind, sparkles), with its colours from the scene drawing's palette (asked once per drawing while loading), the story's
@@ -323,7 +323,8 @@ the `story_script` documentation of `Backdrop`, `SceneTransition` and `Travel` (
 - **Pan (toward s, d):** the old view slides out opposite s while the new view slides in from s (left, right, up or
   down: along x or y), both over d (ease in-out). Roles on stage at the end of the old scene that are also in the new
   `onStage` stay visible and glide from their old screen position to their new placement (facing switched at the start
-  by the display rule, size factor gliding to the new placement's scale); other
+  by the display rule, size factor gliding to the new placement's scale, a kept pose back to rest; a role played by
+  another figure in the new scene glides across as that figure); other
   old roles leave with the old view, other new roles arrive with the new view.
 - **Travel (screens n, toward s, d):** `scroll` moves a strip of n tile repeats followed by the scene's backdrop at
   constant speed (along x or y), so the travellers appear to move toward s (the scenery moves the other way), and

@@ -279,6 +279,82 @@ void main() {
     });
   });
 
+  group('figures carried on', () {
+    final first = Scene(id: 'a', transition: const Cut(), onStage: const [
+      Placement(role: fox, at: StagePoint(0.5, 0.8))
+    ], timeline: const [
+      FigureEffectStep(fox, FigureEffectKind.fallOver,
+          duration: Duration(milliseconds: 900)),
+      TransformStep(fox, frog,
+          look: TransformLook.none, duration: Duration(milliseconds: 100)),
+    ]);
+    final second = Scene(
+        id: 'b',
+        transition: const Pan(duration: Duration(seconds: 1)),
+        onStage: const [Placement(role: fox, at: StagePoint(0.3, 0.8))],
+        timeline: const [WaitStep(Duration(seconds: 1))]);
+
+    testWithGame<TheaterGame>(
+        'a transformed figure keeps the kept pose; a pan brings back the '
+        'cast figure and ends the pose',
+        () => _game(images: MapImages({frog: green}), scenes: [first, second]),
+        (game) async {
+      await game.beginScene(0, first);
+      game.update(0);
+      final fall = Tracked(game.animate(first.timeline[0]));
+      await advance(game, const Duration(milliseconds: 950));
+      expect(fall.done, isTrue);
+      final change = Tracked(game.animate(first.timeline[1]));
+      await advance(game, const Duration(milliseconds: 150));
+      expect(change.done, isTrue);
+      final frogFigure = game.figures[fox]!;
+      expect(frogFigure.artSize.x, closeTo(StageGeometry.figureHeight / 2, 1));
+      expect(frogFigure.keptEffect?.kind, EffectKind.fallOver);
+      expect(frogFigure.effectAtRest, isFalse);
+
+      final pan = Tracked(game.beginScene(1, second));
+      await advance(game, const Duration(milliseconds: 1050));
+      expect(pan.done, isTrue);
+      final carried = game.figures[fox]!;
+      // The cast figure (a placeholder here) glided across instead of the frog, at rest.
+      expect(identical(carried, frogFigure), isFalse);
+      expect(frogFigure.isMounted, isFalse);
+      expect(
+          carried.artSize.x, isNot(closeTo(StageGeometry.figureHeight / 2, 1)));
+      expect(carried.position, closeToVector(at(0.3, 0.8)));
+      expect(carried.effectAtRest, isTrue);
+    });
+  });
+
+  group('a pan ends a kept pose', () {
+    final first = Scene(id: 'a', transition: const Cut(), onStage: const [
+      Placement(role: fox, at: StagePoint(0.5, 0.8))
+    ], timeline: const [
+      FigureEffectStep(fox, FigureEffectKind.tilt,
+          duration: Duration(milliseconds: 600)),
+    ]);
+    final second = Scene(
+        id: 'b',
+        transition: const Pan(duration: Duration(seconds: 1)),
+        onStage: const [Placement(role: fox, at: StagePoint(0.3, 0.8))],
+        timeline: const [WaitStep(Duration(seconds: 1))]);
+    testWithGame<TheaterGame>('the same figure glides on and stands up',
+        () => _game(scenes: [first, second]), (game) async {
+      await game.beginScene(0, first);
+      game.update(0);
+      final figure = game.figures[fox]!;
+      final tilt = Tracked(game.animate(first.timeline.single));
+      await advance(game, const Duration(milliseconds: 650));
+      expect(tilt.done, isTrue);
+      expect(figure.effectAtRest, isFalse);
+      final pan = Tracked(game.beginScene(1, second));
+      await advance(game, const Duration(milliseconds: 1050));
+      expect(pan.done, isTrue);
+      expect(identical(game.figures[fox], figure), isTrue);
+      expect(figure.effectAtRest, isTrue);
+    });
+  });
+
   group('figure effects', () {
     testWithGame<TheaterGame>(
         'a bow returns to rest; a fall keeps its pose until rest', _game,
