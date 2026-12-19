@@ -285,3 +285,14 @@ folded in; submitted for approval with the batch.
   "UHerr"; now only at a word start); (8) no limit on the first clip's wait (15 s, then `VoiceUnavailable` and the
   system voice); (9) a late completion event of the previous clip could end the next one (events before the clip's
   length minus 0.3 s are ignored). New unit tests for 1–3, 5–8; 4 and 9 sit in the plugin adapter (on-device tests).
+- T8 local runs (2026-12-19, head 8187d15 code): full integration suite (18 files, `run_integration_tests.sh`) passed
+  without a retry on the Android phone emulator (Pixel 7, API 34, arm64), the Android tablet emulator (Pixel Tablet,
+  API 34) and the iPhone 18 Pro simulator (iOS 27.2); the iPad Pro 13-inch (M5) simulator run follows. On every device
+  the sample show spoke all 11 lines with the app voice, names PER de 0.0 % / en 0.7 %, lines 0.0 %, RTF 0.053–0.082.
+  Stage frames during the show with the own voice: Android phone median 3.2 ms, 0.6 % over 16.7 ms; tablet 3.3 ms,
+  0.5 %; the iPhone simulator's 19.9 ms median is the simulator's software renderer while the emulator ran beside it
+  (not representative). Gates: format, analyze, boundaries, SPDX, licences, `build_runner` (no diff), `flutter test`
+  (before the review fixes: 1948 passed, 3 skipped; theater/app/architecture after them: 449 passed), OKF validator.
+- App size (release, this machine): APK arm64-v8a 34.3 → 206.3 MB (+172.0), armeabi-v7a 29.4 → 193.2 MB (+163.8),
+  x86_64 40.2 → 218.1 MB (+177.9); of that about 152 MB voice files and ONNX Runtime (`libonnxruntime.so` 28.6 MB
+  uncompressed on arm64). iOS follows.
