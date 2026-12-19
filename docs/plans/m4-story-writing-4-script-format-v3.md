@@ -159,3 +159,13 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   notes its done part); `docs/log.md`. The eval mapping was done with T1–T3. No glossary.md change: the UI glossary
   lists UI words, and marks and versions get theirs with plan 7. Checks: OKF validator conformant (2 tolerated
   warnings), boundaries 0, SPDX clean.
+- Gates: format (0 changed), analyze clean, `flutter test` 2341 passed / 5 skipped (a first full run had 3 failures in
+  `scan_screen_test` and `stage_set_from_image_test` that pass alone and in the second full run: load flakes, files
+  this plan doesn't touch), boundaries 0, SPDX clean, licences (no dependency change), OKF conformant. build_runner:
+  no drift change. No local iOS or Android integration run: no native change and no flow changes (the integration
+  tests only compile against the new step types); CI runs the Android suite, the nightly iOS.
+- `/code-review` medium on the branch: 1 finding, confirmed and fixed (6549469): a top view turns upright along a
+  vertical move, so hiding it by its height left a wide one (a car seen from above) partly visible when it entered
+  or exited up or down; `_offstage` now hides a top view by its half-diagonal vertically; two tests fail on the old
+  code and pass now. Theater tests 41 passed, analyze clean.
+- Push intent: `git push -u origin feat/script-format-v3` (no rebase needed: `origin/main` is still c7a8b3c) and a PR to `main`.
