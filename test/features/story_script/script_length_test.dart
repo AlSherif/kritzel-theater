@@ -44,7 +44,7 @@ void main() {
   test('a recording does not change the estimate', () {
     expect(
       lengthOf([
-        SayStep(const Narrator(), words(10), recording: const MediaRef('m1'))
+        SayStep(const Narrator(), words(10), recording: const ClipRef('m1'))
       ]),
       ms(4000),
     );
@@ -123,5 +123,25 @@ void main() {
       );
       expect(estimateLength(script), ms(4000), reason: 'speed $speed');
     }
+  });
+
+  test(
+      'effects: a sparkle its burst, a lasting effect its fade-in, an end none',
+      () {
+    expect(
+      lengthOf(const [
+        StageEffectStep(StageEffectKind.sparkle),
+        StageEffectStep(StageEffectKind.sparkle,
+            duration: Duration(milliseconds: 500)),
+        StageEffectStep(StageEffectKind.night, duration: Duration(seconds: 30)),
+        StageEffectEnd(),
+        FigureEffectStep(fox, FigureEffectKind.bow),
+        FigureEffectStep(fox, FigureEffectKind.rest,
+            duration: Duration(milliseconds: 100)),
+        TransformStep(fox, FigureRef('f-frog')),
+      ]),
+      // 2.4 + 0.5 + 1 + 0 + 1.3 + 0.1 + 1.2
+      ms(6500),
+    );
   });
 }

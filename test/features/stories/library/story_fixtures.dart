@@ -93,7 +93,7 @@ Story everyTypeStory() => Story(
               timeline: [
                 const SayStep(Narrator(), 'Once.'),
                 const SayStep(RoleSpeaker(RoleId('cat')), 'Meow.',
-                    recording: MediaRef('m-1')),
+                    recording: ClipRef('m-1')),
                 const EnterStep(RoleId('dog'), StagePoint(0.5, 1),
                     from: StageSide.right,
                     duration: Duration(milliseconds: 1200)),
@@ -140,7 +140,7 @@ Story everyTypeStory() => Story(
               travel: Travel(
                 tile: const ImageBackdrop(DrawingRef('d-tile')),
                 screens: 3,
-                toward: StageSide.left,
+                toward: StageDirection.left,
                 duration: const Duration(milliseconds: 7000),
                 during: const [WaitStep(Duration(milliseconds: 500))],
               ),
@@ -148,7 +148,7 @@ Story everyTypeStory() => Story(
             Scene(
               id: 'four',
               transition: const Pan(
-                  toward: StageSide.left,
+                  toward: StageDirection.left,
                   duration: Duration(milliseconds: 1800)),
               travel: Travel(
                 tile: CanvasBackdrop(

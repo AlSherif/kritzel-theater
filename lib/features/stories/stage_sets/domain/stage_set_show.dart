@@ -93,14 +93,13 @@ ShowFigure stageSetShowFigure(PlacedFigure figure) => ShowFigure(
       facing: figure.facing,
     );
 
-/// The script's side of a way's direction (only left and right occur until the M4 script
-/// format change, [StageSetLimits.wayDirections]).
-StageSide stageSide(ScreenDirection direction) => switch (direction) {
-      ScreenDirection.left => StageSide.left,
-      ScreenDirection.right => StageSide.right,
-      ScreenDirection.up ||
-      ScreenDirection.down =>
-        throw ArgumentError('A way goes left or right until M4: $direction'),
+/// The script's direction of a way's direction (all four, ADR-0022).
+StageDirection stageDirection(ScreenDirection direction) =>
+    switch (direction) {
+      ScreenDirection.left => StageDirection.left,
+      ScreenDirection.right => StageDirection.right,
+      ScreenDirection.up => StageDirection.up,
+      ScreenDirection.down => StageDirection.down,
     };
 
 /// The play-through of [set] ("try on stage", "Play through"): one scene per screen in path
@@ -272,7 +271,7 @@ final class _ShowBuilder {
       scenes.add(Scene(
         id: 'screen-${k + 1}',
         transition:
-            way == null ? const Curtain() : Pan(toward: stageSide(way.toward)),
+            way == null ? const Curtain() : Pan(toward: stageDirection(way.toward)),
         backdrop: switch (flats[screen.id]) {
           final flat? => ImageBackdrop(flat),
           null => Backdrop.paper,
@@ -302,7 +301,7 @@ final class _ShowBuilder {
                   },
               },
               screens: loopScreens,
-              toward: stageSide(toward),
+              toward: stageDirection(toward),
               duration: _travelTime(loopScreens),
             ),
           _ => null,

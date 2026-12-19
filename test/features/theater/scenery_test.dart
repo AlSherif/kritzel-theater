@@ -266,7 +266,7 @@ void main() {
         1,
         sceneWith('b',
             transition: const Pan(
-                toward: StageSide.right, duration: Duration(seconds: 2)),
+                toward: StageDirection.right, duration: Duration(seconds: 2)),
             backdrop: woods,
             onStage: const [
               Placement(
@@ -309,7 +309,7 @@ void main() {
           1,
           sceneWith('b',
               transition: const Pan(
-                  toward: StageSide.left, duration: Duration(seconds: 2)),
+                  toward: StageDirection.left, duration: Duration(seconds: 2)),
               backdrop: woods));
       await advance(game, const Duration(seconds: 1));
       final [oldView, newView] = game.views;
@@ -355,7 +355,7 @@ void main() {
   });
 
   group('travel', () {
-    Future<Scene> travelScene(TheaterGame game, StageSide toward) async {
+    Future<Scene> travelScene(TheaterGame game, StageDirection toward) async {
       final scene = sceneWith('t',
           backdrop: woods,
           onStage: const [Placement(role: fox, at: StagePoint(0.4, 0.8))],
@@ -372,7 +372,7 @@ void main() {
     testWithGame<TheaterGame>(
         'scrolls n tiles and stops with the backdrop exactly in view',
         sceneryGame, (game) async {
-      final scene = await travelScene(game, StageSide.right);
+      final scene = await travelScene(game, StageDirection.right);
       expect(single(game).backdrop, dusk);
       final scroll = Tracked(game.scroll(scene.travel!));
       game.update(0);
@@ -405,7 +405,7 @@ void main() {
 
     testWithGame<TheaterGame>(
         'toward the left the scenery moves right', sceneryGame, (game) async {
-      final scene = await travelScene(game, StageSide.left);
+      final scene = await travelScene(game, StageDirection.left);
       game.scroll(scene.travel!);
       game.update(0);
       expect([for (final v in game.views) left(v)], [0, -width]);

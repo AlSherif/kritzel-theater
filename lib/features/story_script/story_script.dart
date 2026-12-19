@@ -2,7 +2,9 @@
 
 /// story_script: the story script model and its validation, shared by story writing, editing and
 /// the theater. A script has a cast and scenes; a scene has a transition, a backdrop, roles on
-/// stage, an optional scrolling travel and a timeline of sealed steps. `validateScript` is the only
+/// stage (with size and figure), an optional scrolling travel with its travellers, a timeline of
+/// sealed steps (lines, moves, gestures, figure and stage effects, transformations) and a free
+/// stage wish; the script has a mood and a style for its effects. `validateScript` is the only
 /// way to a `ValidScript`, the type the theater plays. Pure Dart, no Flutter, no wire format. See
 /// docs/modules/story_script.md and ADR-0003.
 library;
@@ -19,6 +21,7 @@ export 'domain/backdrop.dart'
         GradientFill,
         ImageBackdrop,
         Pan,
+        ScreenBackdrop,
         SceneTransition,
         SolidFill,
         Travel;
@@ -36,22 +39,28 @@ export 'domain/script_validation.dart'
 export 'domain/story_script.dart'
     show
         CastMember,
+        ClipRef,
         DrawingRef,
         Facing,
         FigureRef,
-        MediaRef,
         Placement,
         RoleId,
         Scene,
+        ScreenRef,
+        StageDirection,
         StagePoint,
         StageSide,
+        StoryMood,
         StoryScript,
+        StoryStyle,
         Voice;
 export 'domain/timeline_step.dart'
     show
         BounceStep,
         EnterStep,
         ExitStep,
+        FigureEffectKind,
+        FigureEffectStep,
         FlipStep,
         GestureStep,
         MoveStep,
@@ -61,7 +70,12 @@ export 'domain/timeline_step.dart'
         ScaleStep,
         Speaker,
         SpinStep,
+        StageEffectEnd,
+        StageEffectKind,
+        StageEffectStep,
         TimelineStep,
         TogetherStep,
+        TransformLook,
+        TransformStep,
         WaitStep,
         WiggleStep;
