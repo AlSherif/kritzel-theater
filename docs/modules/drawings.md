@@ -470,7 +470,10 @@ each mask grows with the ink pieces it touches (`FigureCutter.growWithInk`), a p
 whose box alone holds it, else to the smaller box (`arbitrateFindings`, `cut_repair.dart`; a heart inside the owl's box
 is the heart's), an empty mask is cut in its box as above, a mask that is a saved figure is left out; the local
 figures lose the taken pixels, and a rest (opened by 2 px) of at least `minKeptPartShare` stays a figure without a
-finding. Without the model, on a failure or after the timeout, the steps above run, then a repair (`_repaired`):
+finding; the open findings the model didn't take (a background finding over a background element) match the local
+figures as below. The model's check (`available()`, on Android the first copy) counts against the same time limit, and
+a run past it is told to stop (`cancelled`) and frees its sessions; runs never overlap. Without the model, on a
+failure or after the timeout, the steps above run, then a repair (`_repaired`):
 the leftovers are joined to a finding's figure (whole when at least 60 % lies in its grown box, else their part in the
 box touching it; a background piece only to a background finding; a leftover in several findings' boxes only to the
 smallest; never one holding another finding's centre; `withLeftovers`), holes filled, cut to the ink within 4 px
