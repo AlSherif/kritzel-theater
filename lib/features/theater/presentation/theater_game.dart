@@ -551,21 +551,35 @@ class TheaterGame extends FlameGame implements StagePort {
     final leaving = <FigureComponent, Vector2>{};
     final carried = <FigureComponent,
         ({Vector2 from, Vector2 to, double size, double toSize})>{};
-    for (final MapEntry(key: role, value: figure) in _onStage.entries) {
+    final swapped = <RoleId, FigureComponent>{};
+    for (final MapEntry(key: role, value: old) in _onStage.entries) {
       final placement = placements[role];
       if (placement == null) {
-        leaving[figure] = figure.position.clone();
+        leaving[old] = old.position.clone();
+        continue;
+      }
+      var figure = old;
+      if (_shows[old] != _figureRefOf(role).id) {
+        // Another figure plays the role in the new scene (its placement's figure, or the cast
+        // figure again after a transformation): it glides across in place of the old one.
+        figure = _figure(role, old.position.clone(), placement.facing)
+          ..scale.setFrom(old.scale);
+        old.removeFromParent();
+        swapped[role] = figure;
       } else {
         figure.face(placement.facing);
-        carried[figure] = (
-          from: figure.position.clone(),
-          to: StageGeometry.position(placement.at),
-          size: figure.sizeFactor,
-          toSize: placement.scale,
-        );
+        // A kept pose ends with its scene.
+        if (!figure.effectAtRest) figure.rest(duration).ignore();
       }
+      carried[figure] = (
+        from: figure.position.clone(),
+        to: StageGeometry.position(placement.at),
+        size: figure.sizeFactor,
+        toSize: placement.scale,
+      );
     }
     _onStage.removeWhere((role, _) => !placements.containsKey(role));
+    swapped.forEach(_addOnStage);
     // Figures leaving with the old view drop their part of the cue; a leaving speaker ends it.
     for (final figure in leaving.keys) {
       figure
@@ -849,10 +863,14 @@ class TheaterGame extends FlameGame implements StagePort {
         break;
     }
     if (!identical(_onStage[role], figure)) return;
+    // The new figure keeps what the old one did: its size, a kept pose and a walk in place.
     final changed = _figure(role, figure.position.clone(), figure.facing)
       ..scale.setFrom(figure.scale);
+    if (figure.keptEffect case final kept?) changed.holdEffect(kept);
+    final march = figure.marchLeft;
     figure.removeFromParent();
     _addOnStage(role, changed);
+    if (march != null) changed.walkInPlace(march).ignore();
     switch (step.look) {
       case TransformLook.sparkle:
         await wait(step.duration - half);
@@ -1046,7 +1064,7 @@ class TheaterGame extends FlameGame implements StagePort {
           figure: figureRef, label: member?.name ?? role.value, size: size);
     }
     final scale = _sceneScale[role] ?? 1.0;
-    return FigureComponent(
+    final figure = FigureComponent(
       role: role,
       facing: facing,
       orientation: _orientationOf(figureRef, sprite),
@@ -1056,7 +1074,12 @@ class TheaterGame extends FlameGame implements StagePort {
     )
       ..scale.setValues(scale, scale)
       ..reduceMotion = _reduceMotion;
+    _shows[figure] = figureRef.id;
+    return figure;
   }
+
+  /// The id of the figure each figure component shows.
+  final Expando<String> _shows = Expando('shows');
 
   /// The x of a foot point just outside the stage on [side], so the whole figure is hidden.
   double _offstageX(FigureComponent figure, StageSide side) {

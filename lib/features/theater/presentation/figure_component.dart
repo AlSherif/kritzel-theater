@@ -427,6 +427,23 @@ class FigureComponent extends PositionComponent {
   /// Plays the figure effect [look] (completes when it has ended; a kept pose stays).
   Future<void> effect(EffectLook look) => _effect.play(look);
 
+  /// The figure effect whose end pose the figure keeps (null: none).
+  EffectLook? get keptEffect => _effect.kept;
+
+  /// Takes the kept pose of [look] at once (see [FigureEffectLayer.hold]).
+  void holdEffect(EffectLook look) => _effect.hold(look);
+
+  /// How long the walk in place still lasts (null: not walking in place).
+  Duration? get marchLeft {
+    final march = _marchClock;
+    if (march == null) return null;
+    final left = _marchSeconds - march;
+    return left <= 0
+        ? null
+        : Duration(
+            microseconds: (left * Duration.microsecondsPerSecond).round());
+  }
+
   /// Brings the figure back to rest from a kept pose in [duration].
   Future<void> rest(Duration duration) =>
       _effect.reset(seconds: _seconds(duration));
