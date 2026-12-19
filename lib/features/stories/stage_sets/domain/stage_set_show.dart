@@ -311,7 +311,13 @@ final class _ShowBuilder {
         },
         timeline: timeline,
       ));
-      before = here.toSet();
+      // On stage at the end of this screen: its placements and, after the first, the extras
+      // that entered there.
+      before = {
+        ...here,
+        if (k == 0)
+          for (var j = 0; j < extras.length; j++) _role(castCount + j),
+      };
     }
     return StoryScript(cast: [
       for (var i = 0; i < members.length; i++)
