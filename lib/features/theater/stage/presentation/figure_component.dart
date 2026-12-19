@@ -139,6 +139,9 @@ class FigureComponent extends PositionComponent {
   /// Width of the figure at its current size (stage units).
   double get currentWidth => artSize.x * sizeFactor;
 
+  /// Height of the figure at its current size (stage units).
+  double get currentHeight => artSize.y * sizeFactor;
+
   /// The speaker cue running on this figure (also while it fades out); null = none.
   SpeakerCueStyle? get cueStyle => _cueStyle;
 

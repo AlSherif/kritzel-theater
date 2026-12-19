@@ -94,6 +94,58 @@ void main() {
     expect(await library.story(const StoryId('nope')), isNull);
   });
 
+  test('save and load keep the brief, the marks and the story it is based on',
+      () async {
+    final base = story('s1');
+    final saved = await library.save(Story(
+      id: base.id,
+      title: base.title,
+      language: base.language,
+      createdAt: base.createdAt,
+      updatedAt: base.updatedAt,
+      marks: const [SystemMark.draft],
+      basedOn: const StoryId('s0'),
+      brief: StoryBrief(
+        prompt: 'A fox goes on a trip.',
+        ownLines: const ['Fox: Hello.'],
+        tone: 'calm',
+        seed: 'aJourney',
+        stageSets: const [StageSetId('set-1')],
+        figures: const [FigureRef('f-fox')],
+      ),
+      content: base.content,
+    ));
+    final loaded = (await library.story(const StoryId('s1')))!;
+    expect(jsonEncode(encodeStory(loaded)), jsonEncode(encodeStory(saved)));
+    expect(loaded.marks, [SystemMark.draft]);
+    expect(loaded.basedOn, const StoryId('s0'));
+    expect(loaded.brief!.ownLines, ['Fox: Hello.']);
+    expect(loaded.brief!.genre, isNull);
+    expect(loaded.brief!.stageSets, const [StageSetId('set-1')]);
+  });
+
+  test('a story stored in format v2 loads migrated and is saved as v3',
+      () async {
+    await insertRaw('s-full', good('full.json', version: 2));
+    final loaded = (await library.story(const StoryId('s-full')))!;
+    expect(loaded.brief, isNull);
+    await library.save(loaded);
+    final row = await (db.select(db.stories)
+          ..where((t) => t.id.equals('s-full')))
+        .getSingle();
+    expect(row.formatVersion, 3);
+    final document = jsonDecode(row.documentJson) as Map<String, Object?>;
+    expect(document['version'], 3);
+    // Only the times (the row's creation, the save) differ from the migrated fixture.
+    Map<String, Object?> timeless(Object? story) => {
+          ...story as Map<String, Object?>,
+          'createdAt': null,
+          'updatedAt': null,
+        };
+    expect(timeless(document['story']),
+        timeless((good('full.json') as Map<String, Object?>)['story']));
+  });
+
   test('a second save keeps the creation time and updates the rest', () async {
     final first = await library.save(story('s1', title: 'One'));
     final second = await library.save(story('s1', title: 'Two'));

@@ -169,7 +169,7 @@ void main() {
 
     // A figure entering under the spotlight is dimmed too.
     final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
-        from: StageSide.left, duration: Duration(milliseconds: 100)));
+        from: StageDirection.left, duration: Duration(milliseconds: 100)));
     await advance(game, ms * 400);
     await entering;
     expect(game.figures[owl]!.brightness, closeTo(0.7, 1e-9));
@@ -227,8 +227,8 @@ void main() {
     await advance(game, ms * 400);
     expect(speaker.cueScale, greaterThan(1));
 
-    await game.animate(
-        const ExitStep(fox, toward: StageSide.left, duration: Duration.zero));
+    await game.animate(const ExitStep(fox,
+        toward: StageDirection.left, duration: Duration.zero));
     await advance(game, ms * 50);
     expect(speaker.isMounted, isFalse);
     expect(speaker.cueAtRest, isTrue);
@@ -243,7 +243,7 @@ void main() {
     await twoOnStage(game);
     game.showCaption(const Caption(speakerName: 'Owl', text: 'Hoo', role: owl));
     final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
-        from: StageSide.left, duration: Duration(milliseconds: 300)));
+        from: StageDirection.left, duration: Duration(milliseconds: 300)));
     await advance(game, ms * 400);
     await entering;
     expect(game.figures[owl]!.glowOpacity, greaterThan(0.6),
@@ -319,7 +319,7 @@ void main() {
     await advance(game, ms * 300);
     expect(game.figures[fox]!.brightness, 1);
     final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
-        from: StageSide.left, duration: Duration(milliseconds: 300)));
+        from: StageDirection.left, duration: Duration(milliseconds: 300)));
     await advance(game, ms * 400);
     await entering;
     expect(game.figures[fox]!.brightness, closeTo(0.7, 1e-9));
@@ -336,7 +336,7 @@ void main() {
     final other = game.figures[hedgehog]!;
     expect(other.brightness, closeTo(0.7, 1e-9));
     final exit = game.animate(const ExitStep(fox,
-        toward: StageSide.left, duration: Duration(milliseconds: 200)));
+        toward: StageDirection.left, duration: Duration(milliseconds: 200)));
     await advance(game, ms * 600);
     await exit;
     expect(other.brightness, 1);
@@ -372,7 +372,7 @@ void main() {
     await twoOnStage(game);
     game.showCaption(const Caption(speakerName: 'Owl', text: 'Hoo', role: owl));
     final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
-        from: StageSide.left, duration: Duration(milliseconds: 600)));
+        from: StageDirection.left, duration: Duration(milliseconds: 600)));
     var liftWhileWalking = 0.0;
     var walked = false;
     entering.then((_) => walked = true);

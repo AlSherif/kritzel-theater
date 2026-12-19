@@ -9,22 +9,33 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 
 const _fixtures = 'test/fixtures/stories';
 
-/// Good fixtures of the current version (2): valid storage documents in the encoder's canonical
-/// form. `minimal`, `full` and `invalid_script` are the version 1 fixtures as the migration
-/// writes them; `every_feature` is [everyTypeStory].
+/// Good fixtures of the current version (3): valid storage documents in the encoder's canonical
+/// form. The first four are the version 2 fixtures as the migration writes them;
+/// `every_feature_v3` is [everyTypeStory].
 const goodFixtures = [
+  'minimal.json',
+  'full.json',
+  'invalid_script.json',
+  'every_feature.json',
+  'every_feature_v3.json',
+];
+
+/// Good fixtures of version 2: each migrates to the version 3 fixture of the same name. Its
+/// `every_feature` is [everyTypeStory] as it was in version 2.
+const v2GoodFixtures = [
   'minimal.json',
   'full.json',
   'invalid_script.json',
   'every_feature.json',
 ];
 
-/// Good fixtures of version 1: each migrates to the version 2 fixture of the same name.
+/// Good fixtures of version 1: each migrates (through version 2) to the version 3 fixture of the
+/// same name; its version 2 fixture is the first step.
 const v1GoodFixtures = ['minimal.json', 'full.json', 'invalid_script.json'];
 
 const _scene0 = r'$.story.content.script.scenes[0]';
 
-/// The bad fixtures both versions share, one defect each, with the problem and path
+/// The bad fixtures every version shares, one defect each, with the problem and path
 /// [decodeStory] must report.
 const _sharedBad = <String, (StoryFormatProblem, String)>{
   'not_an_object.json': (StoryFormatProblem.notAStory, r'$'),
@@ -60,10 +71,8 @@ const _sharedBad = <String, (StoryFormatProblem, String)>{
   'null_list.json': (StoryFormatProblem.invalid, '$_scene0.timeline'),
 };
 
-/// Bad fixtures of the current version (2).
-const badFixtures = <String, (StoryFormatProblem, String)>{
-  ..._sharedBad,
-  'newer_version.json': (StoryFormatProblem.newerVersion, r'$.version'),
+/// The bad fixtures versions 2 and 3 share.
+const _sinceV2Bad = <String, (StoryFormatProblem, String)>{
   'unknown_direction.json': (
     StoryFormatProblem.invalid,
     '$_scene0.transition.toward'
@@ -81,6 +90,43 @@ const badFixtures = <String, (StoryFormatProblem, String)>{
     StoryFormatProblem.invalid,
     '$_scene0.onStage[0].scale'
   ),
+};
+
+/// Bad fixtures of the current version (3).
+const badFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  ..._sinceV2Bad,
+  'newer_version.json': (StoryFormatProblem.newerVersion, r'$.version'),
+  'unknown_mark.json': (StoryFormatProblem.invalid, r'$.story.marks[0]'),
+  'duplicate_mark.json': (StoryFormatProblem.invalid, r'$.story.marks[1]'),
+  'bad_based_on.json': (StoryFormatProblem.invalid, r'$.story.basedOn'),
+  'bad_brief.json': (StoryFormatProblem.invalid, r'$.story.brief.ownLines'),
+  'unknown_enter_direction.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].from'
+  ),
+  'missing_enter_scale.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].scale'
+  ),
+};
+
+/// Bad fixtures of version 2, read through the migration. Its `newer_version.json` (a version 2
+/// story claiming version 3) is now a broken version 3 document; the `v3_*` ones hold what only
+/// version 3 knows.
+const v2BadFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  ..._sinceV2Bad,
+  'newer_version.json': (StoryFormatProblem.invalid, r'$.story.marks'),
+  'v3_key_in_v2.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].scale'
+  ),
+  'v3_direction_in_v2.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].from'
+  ),
+  'v3_story_key_in_v2.json': (StoryFormatProblem.invalid, r'$.story.brief'),
 };
 
 /// Bad fixtures of version 1, read through the migration. Its `newer_version.json` (a version 1
@@ -108,11 +154,11 @@ const v1BadFixtures = <String, (StoryFormatProblem, String)>{
 };
 
 /// The parsed JSON of a good fixture of [version].
-Object? good(String name, {int version = 2}) =>
+Object? good(String name, {int version = 3}) =>
     _read('$_fixtures/v$version/good/$name');
 
 /// The parsed JSON of a bad fixture of [version].
-Object? bad(String name, {int version = 2}) =>
+Object? bad(String name, {int version = 3}) =>
     _read('$_fixtures/v$version/bad/$name');
 
 Object? _read(String path) => jsonDecode(File(path).readAsStringSync());
@@ -126,8 +172,20 @@ Story everyTypeStory() => Story(
       createdAt: DateTime.utc(2026, 12, 8, 9, 30, 15, 123, 456),
       updatedAt: DateTime.utc(2026, 12, 8, 10),
       tags: const ['a', 'b'],
+      // Given unsorted: the story keeps them by name.
+      marks: const [SystemMark.sample, SystemMark.draft],
       sources: const [DrawingRef('d-1'), DrawingRef('d-2')],
       origin: ResourceOrigin.imported,
+      basedOn: const StoryId('s-first'),
+      brief: StoryBrief(
+        prompt: 'A cat and a dog find a rainbow.',
+        ownLines: const ['Cat: Meow.', 'Narrator: The end.'],
+        tone: 'funny',
+        genre: 'fairyTale',
+        seed: 'aNewFriend',
+        stageSets: const [StageSetId('set-1')],
+        figures: const [FigureRef('f-cat'), FigureRef('f-dog')],
+      ),
       content: ScriptedStory(
         StoryScript(
           mood: StoryMood.spookyButKind,
@@ -161,10 +219,11 @@ Story everyTypeStory() => Story(
                 const SayStep(RoleSpeaker(RoleId('cat')), 'Meow.',
                     recording: ClipRef('m-1')),
                 const EnterStep(RoleId('dog'), StagePoint(0.5, 1),
-                    from: StageSide.right,
+                    from: StageDirection.up,
+                    scale: 0.5,
                     duration: Duration(milliseconds: 1200)),
                 const ExitStep(RoleId('dog'),
-                    toward: StageSide.left,
+                    toward: StageDirection.down,
                     duration: Duration(milliseconds: 900)),
                 const MoveStep(RoleId('cat'), StagePoint(0, 0.5),
                     duration: Duration(milliseconds: 700)),

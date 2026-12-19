@@ -777,17 +777,25 @@ class TheaterGame extends FlameGame implements StagePort {
   @override
   Future<void> animate(TimelineStep step) {
     switch (step) {
-      case EnterStep(:final role, :final to, :final from, :final duration):
+      case EnterStep(
+          :final role,
+          :final to,
+          :final from,
+          :final scale,
+          :final duration
+        ):
         final target = StageGeometry.position(to);
         _onStage.remove(role)?.removeFromParent();
+        // The role enters at its size and keeps it until a scale step (format v3).
+        _sceneScale[role] = scale;
         final figure =
             _place(role, target, enterFacing(_orientationFor(role), from));
-        figure.position.x = _offstageX(figure, from);
+        figure.position.setFrom(_offstage(figure, target, from));
         return figure.walkTo(target, duration);
       case ExitStep(:final role, :final toward, :final duration):
         final figure = _onStage[role];
         if (figure == null) return wait(duration);
-        final target = Vector2(_offstageX(figure, toward), figure.position.y);
+        final target = _offstage(figure, figure.position, toward);
         return figure.walkTo(target, duration).then((_) {
           if (identical(_onStage[role], figure)) _onStage.remove(role);
           figure.removeFromParent();
@@ -1078,9 +1086,28 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The id of the figure each figure component shows.
   final Expando<String> _shows = Expando('shows');
 
-  /// The x of a foot point just outside the stage on [side], so the whole figure is hidden.
-  double _offstageX(FigureComponent figure, StageSide side) {
-    final half = figure.currentWidth / 2 + 8;
-    return side == StageSide.left ? -half : StageGeometry.width + half;
+  /// A foot point just outside the stage toward [direction] from [foot], so the whole figure is
+  /// hidden: beyond the left or right edge at the foot's height, or above the top or below the
+  /// bottom edge at the foot's x.
+  Vector2 _offstage(
+      FigureComponent figure, Vector2 foot, StageDirection direction) {
+    const margin = 8.0;
+    final half = figure.currentWidth / 2 + margin;
+    final height = figure.currentHeight;
+    // Vertically: the art's centre sits half its height above the foot. A top view turns to
+    // point along the move, so any of its extents may stand upright: its half-diagonal hides it
+    // at every angle; other views stand as drawn.
+    final vertical = figure.orientation.view == SpriteView.top
+        ? math.sqrt(
+                figure.currentWidth * figure.currentWidth + height * height) /
+            2
+        : height / 2;
+    return switch (direction) {
+      StageDirection.left => Vector2(-half, foot.y),
+      StageDirection.right => Vector2(StageGeometry.width + half, foot.y),
+      StageDirection.up => Vector2(foot.x, -margin - vertical + height / 2),
+      StageDirection.down =>
+        Vector2(foot.x, StageGeometry.height + margin + vertical + height / 2),
+    };
   }
 }

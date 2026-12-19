@@ -61,6 +61,14 @@ migration step, v1 → v2, which fills every new key with the value that plays a
 every key written and required, structural decoding only, rules at save and play. A v1 document that holds something
 only v2 knows is rejected at its path.
 
+## Note: format v3 (2026-12-19, plan [script-format-v3](../../plans/m4-story-writing-4-script-format-v3.md))
+Format v3 ([ADR-0022](0022-story-script-format-v2.md), amendment "v3") adds the entering size and ways in and out up
+and down, the story's brief, its system marks and "based on". The rules above hold unchanged: a second migration step
+v2 → v3 runs after v1 → v2 on a copy, every key is written and required (`brief` and `basedOn` as `null`), a v2
+document with something only v3 knows is rejected at its path; schema `story.v3.schema.json` and fixtures
+`test/fixtures/stories/v3/`. The owner's standing rule (2026-12-19): any new kind of effect, mark or tag value is its
+own format bump with schema, fixtures and migration.
+
 ## Amendment: the story store (2026-12-19, plan story-store)
 The store is built ([story-store](../../plans/m4-story-foundations-5-story-store.md)): `stories.sqlite` schema v3 keeps
 each story as one document in the storage format (`stories.document_json` with its `format_version`) plus copies of

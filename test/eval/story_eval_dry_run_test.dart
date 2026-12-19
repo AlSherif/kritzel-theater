@@ -310,11 +310,11 @@ void main() {
     expect(mapped.problems, isEmpty);
     expect(validateScript(mapped.script), isA<ValidScript>());
     expect(mapped.script.cast, hasLength(ScriptLimits.maxCharacters));
-    // What format v2 holds is no longer a need; what it can't hold still is.
+    // What format v3 holds is no longer a need (a way up or down, a size when entering); what
+    // it can't hold still is.
     expect(mapped.needs.keys, {
       'more than 6 roles',
       'a stage effect (weather)',
-      'a way in or out up or down',
     });
     final [first, second] = mapped.script.scenes;
     final steps = [
@@ -328,6 +328,8 @@ void main() {
     ]);
     expect(
         steps.whereType<FigureEffectStep>().single.kind, FigureEffectKind.bow);
+    // Format v3: a way out up or down is kept.
+    expect(steps.whereType<ExitStep>().single.toward, StageDirection.up);
     // A journey: the roles that start the scene travel; the stage wish keeps the free text.
     expect(first.travel!.travellers, [for (final p in first.onStage) p.role]);
     expect(first.stageWish, 'Es wird Nacht. thunder rolls');

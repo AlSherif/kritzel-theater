@@ -150,8 +150,9 @@ enum ScriptIssueKind {
   /// duration ≤ 0 or above [ScriptLimits.maxEffectDuration].
   durationOutOfRange,
 
-  /// A scale factor or placement scale, bounce count, spin turns, item scale, travel screens, an
-  /// effect's intensity, strength, colour or direction out of range, or the end of a sparkle.
+  /// A scale factor, placement or entering scale, bounce count, spin turns, item scale, travel
+  /// screens, an effect's intensity, strength, colour or direction out of range, or the end of a
+  /// sparkle.
   parameterOutOfRange,
 
   /// A [TogetherStep] with fewer than two children.
@@ -423,7 +424,7 @@ class _Validator {
         if (_tooLong(text, ScriptLimits.maxLineLength)) {
           report(ScriptIssueKind.textTooLong);
         }
-      case EnterStep(:final role, :final to, :final duration):
+      case EnterStep(:final role, :final to, :final scale, :final duration):
         if (!roles.contains(role)) {
           report(ScriptIssueKind.unknownRole, role: role);
         } else if (stage.contains(role)) {
@@ -431,6 +432,9 @@ class _Validator {
         }
         _checkPosition(to, report);
         _checkDuration(duration, report);
+        if (!_within(scale, ScriptLimits.minScale, ScriptLimits.maxScale)) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
       case ExitStep(:final role, :final duration):
         _checkOnStage(role, stage, report);
         _checkDuration(duration, report);

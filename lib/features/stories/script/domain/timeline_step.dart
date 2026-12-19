@@ -37,28 +37,37 @@ final class SayStep extends TimelineStep {
   final ClipRef? recording;
 }
 
-/// A role comes on stage [from] a side and walks to [to].
+/// A role comes on stage [from] a direction (from beyond the left or right edge, from above the
+/// top or below the bottom edge) and walks to [to], at its size [scale].
 final class EnterStep extends TimelineStep {
   const EnterStep(
     this.role,
     this.to, {
-    this.from = StageSide.left,
+    this.from = StageDirection.left,
+    this.scale = 1.0,
     this.duration = TimingDefaults.enter,
   });
 
   final RoleId role;
   final StagePoint to;
-  final StageSide from;
+  final StageDirection from;
+
+  /// The role's size while it enters and after, relative to its figure's base size
+  /// ([ScriptLimits.minScale]..[ScriptLimits.maxScale], as `Placement.scale`); it stays until a
+  /// `ScaleStep` changes it (format v3).
+  final double scale;
   final Duration duration;
 }
 
-/// A role leaves the stage [toward] a side.
+/// A role leaves the stage [toward] a direction (beyond the left or right edge, above the top or
+/// below the bottom edge).
 final class ExitStep extends TimelineStep {
   const ExitStep(this.role,
-      {this.toward = StageSide.right, this.duration = TimingDefaults.exit});
+      {this.toward = StageDirection.right,
+      this.duration = TimingDefaults.exit});
 
   final RoleId role;
-  final StageSide toward;
+  final StageDirection toward;
   final Duration duration;
 }
 

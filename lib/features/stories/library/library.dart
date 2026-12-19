@@ -8,5 +8,13 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "Structure (level 2)".
 library;
 
-export 'domain/story.dart' show ScriptedStory, Story, StoryContent, StoryId;
+export 'domain/story.dart'
+    show
+        ScriptedStory,
+        Story,
+        StoryBrief,
+        StoryBriefLimits,
+        StoryContent,
+        StoryId;
+export 'domain/story_versions.dart' show rebaseAfterDelete, versionOf;
 export 'presentation/stories_tab.dart' show StoriesTab;

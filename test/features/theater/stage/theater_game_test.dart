@@ -160,8 +160,9 @@ void main() {
         'enter from the left starts outside the stage and ends at its point',
         newGame, (game) async {
       await game.beginScene(0, Scene(id: 's', transition: const Cut()));
-      final enter = Tracked(game.animate(
-          const EnterStep(fox, StagePoint(0.4, 0.85), from: StageSide.left)));
+      final enter = Tracked(game.animate(const EnterStep(
+          fox, StagePoint(0.4, 0.85),
+          from: StageDirection.left)));
       game.update(0);
       final figure = game.figures[fox]!;
       expect(figure.position.x + figure.currentWidth / 2, lessThan(0));
@@ -179,8 +180,8 @@ void main() {
         'enter from the right starts right of the stage', newGame,
         (game) async {
       await game.beginScene(0, Scene(id: 's', transition: const Cut()));
-      game.animate(
-          const EnterStep(fox, StagePoint(0.6, 0.85), from: StageSide.right));
+      game.animate(const EnterStep(fox, StagePoint(0.6, 0.85),
+          from: StageDirection.right));
       game.update(0);
       final figure = game.figures[fox]!;
       expect(figure.position.x - figure.currentWidth / 2,
@@ -200,7 +201,7 @@ void main() {
         (game) async {
       final figure = await foxOnStage(game);
       final exit = Tracked(game.animate(const ExitStep(fox,
-          toward: StageSide.left, duration: Duration(seconds: 1))));
+          toward: StageDirection.left, duration: Duration(seconds: 1))));
       await advance(game, const Duration(milliseconds: 900));
       expect(exit.done, isFalse);
       expect(figure.facing, Facing.left);

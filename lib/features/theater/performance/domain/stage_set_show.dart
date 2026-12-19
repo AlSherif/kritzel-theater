@@ -31,7 +31,6 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         StageRole,
         StageSet,
         StageSetCasting,
-        StageSide,
         StoryScript,
         TimelineStep,
         TimingDefaults,
@@ -167,7 +166,8 @@ final class _ShowBuilder {
       for (var j = 0; j < extras.length; j++)
         StagePoint(0.15 + 0.7 * (j + 0.5) / extras.length, previewGround),
     ];
-    StageSide extraFrom(int j) => j.isEven ? StageSide.left : StageSide.right;
+    StageDirection extraFrom(int j) =>
+        j.isEven ? StageDirection.left : StageDirection.right;
     final greeted = <int>{};
     final last = set.screens.length - 1;
 
@@ -218,7 +218,8 @@ final class _ShowBuilder {
             together([
               for (final i in moving)
                 ExitStep(_role(i),
-                    toward: i.isEven ? StageSide.left : StageSide.right),
+                    toward:
+                        i.isEven ? StageDirection.left : StageDirection.right),
             ]),
         ],
       ];
@@ -236,7 +237,7 @@ final class _ShowBuilder {
                 role: _role(castCount + j),
                 at: extraAt[j],
                 // An extra keeps looking the way it entered.
-                facing: extraFrom(j) == StageSide.left
+                facing: extraFrom(j) == StageDirection.left
                     ? Facing.right
                     : Facing.left),
       ];

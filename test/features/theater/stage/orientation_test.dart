@@ -169,7 +169,7 @@ void main() {
     await game.beginScene(0, Scene(id: 's', transition: const Cut()));
     final enter = Tracked(game.animate(const EnterStep(
         fox, StagePoint(0.5, 0.8),
-        from: StageSide.right, duration: Duration(milliseconds: 500))));
+        from: StageDirection.right, duration: Duration(milliseconds: 500))));
     game.update(0);
     final figure = game.figures[fox]!;
     expect((figure.facing, figure.mirror), (Facing.right, 1));
