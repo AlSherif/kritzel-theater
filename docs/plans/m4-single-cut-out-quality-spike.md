@@ -183,3 +183,29 @@ Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.
   `docs/evaluations/cut-out-quality/raw/`): spend 0.0006 USD probe (default, cat) + 0.0040 USD default (6 photos) +
   0.0112 USD Haiku (6 photos) = 0.0164 USD; key usage 0 before; 0 privacy violations. The hint points themselves
   don't help (kept as must-keep: 11/18); the hints answer's own boxes give 16/18 (default) and 17/18 (Haiku).
+- T4 done: EfficientSAM Ti and S, the authors' ONNX exports (Hugging Face Space `yunyangx/EfficientSAM`,
+  Apache-2.0) in the gitignored `build/eval/models/`, SHA-256: Ti encoder
+  `84ed466ffcc5c1f8d08409bc34a23bb364ab2c15e402cb12d4335a42be0e0951` (24,799,761 B), Ti decoder
+  `a62f8fa5ea080447c0689418d69e58f1e83e0b7adf9c142e2bd9bcc8045c0b11` (16,565,728 B), S encoder
+  `3eea4544db4647570ca5bea8ab6bbe057f2fc767ad089c14b8f67f482a2493ed` (89,558,337 B), S decoder
+  `d40a537f617c8ced3b2034b6971bc16cc291c49d3d80f740a394cdb78f0e1d06` (16,565,728 B). Host (`scripts/cut_out_sam.py`,
+  ONNX Runtime 1.32, M2 Pro CPU): encoder 656 ms (Ti) and 1,386 ms (S) per photo, decoder 17 ms per figure, peak RSS
+  1.85 GB. Check: S with the AI box 17/18 (18/18 grown with ink pieces), Ti 14/18 (15), seed only 5 and 3. Device bench
+  `tool/cut_out_bench_main.dart`: iPhone 17 simulator Ti 732 ms, S 1,541 ms per photo, 23–25 ms per figure; Android
+  emulator (Medium Phone API 37, my own AVD; Pixel_7 was another session's) Ti 3,341 ms, S 7,191 ms, 73 ms per figure;
+  masks identical to the host's (IoU 1.00). Not measured: MobileSAM (no published ONNX encoder; export needs PyTorch,
+  outside the approved downloads) and int8 (the quantizer needs the `onnx` package, likewise). Adjustment: the model
+  masks are grown with the ink pieces they touch (Decision 5's growth), which brings back the owl's feet on the
+  branch. The recommended repair adds "boxes arbitrate" between actors (fixed and movable things excluded: the
+  branch's box covers the owl's feet), found after the stricter "clean" rule; the eval's default run covers only the
+  default model and that repair (about 14 s), the rest with `KRITZEL_EVAL_DETAILS=1`.
+- T5 done: `docs/evaluations/cut-out-quality.md` (results, where the pixels go, repairs, hints, the model with host and
+  device numbers, licences with the SA-1B terms quoted from a mirror of the licence text, research: EdgeSAM is
+  non-commercial, U²-Net Apache-2.0, BiRefNet MIT, Apple Vision iOS 17+), images under
+  `docs/evaluations/cut-out-quality/` (6 region overlays, 19 before and after strips; 1.2 MB with the raw answers),
+  `docs/evaluations/index.md`, the fix's scope in the `TASKS.md` placeholder line, the spike line ticked, the offline
+  numbers on the tap-to-segment line, `docs/log.md`. Recommendation per the owner's rule: the model-free repair (17/18),
+  no model now. The half-cut house of F5 doesn't reproduce (whole with today's code and the default answers).
+- Review: `/code-review` at medium on the branch: 3 findings, all in the paid hints runner, all fixed (privacy
+  violations counted per model, the record reset before each request, a missing `figures` list no longer crashes
+  after a paid answer).
