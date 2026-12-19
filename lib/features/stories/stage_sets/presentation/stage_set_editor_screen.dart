@@ -116,7 +116,11 @@ Future<double> startScaleOf(FigureCatalog library, Figure figure,
 /// save, each time only if no stored stage set shows it. An automatic plate
 /// ([AllCutOutsRemoved]) is never deleted here.
 class StageSetEditorScreen extends ConsumerStatefulWidget {
-  const StageSetEditorScreen({super.key, this.stageSet, this.copy = false})
+  const StageSetEditorScreen(
+      {super.key,
+      this.stageSet,
+      this.copy = false,
+      this.showDescription = false})
       : fromImage = false,
         madePlates = const {};
 
@@ -126,10 +130,15 @@ class StageSetEditorScreen extends ConsumerStatefulWidget {
       {super.key, required StageSet draft, this.madePlates = const {}})
       : stageSet = draft,
         copy = false,
+        showDescription = false,
         fromImage = true;
 
   final StageSet? stageSet;
   final bool copy;
+
+  /// Opens scrolled to the described fields (title, setting, description, tags): "Check the
+  /// results" after the AI described the stage set (exploration U22).
+  final bool showDescription;
 
   /// The stage set is a new draft from an image, not stored yet.
   final bool fromImage;
@@ -146,6 +155,9 @@ typedef _Data = ({
   List<Drawing> drawings,
   List<Figure> figures,
   List<TagCount> tags,
+
+  /// The titles of the drawings figures can be added from (the AI's or the family's).
+  Map<DrawingId, String> titles,
 });
 
 class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
@@ -265,18 +277,61 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   }
 
   Future<void> _load() async {
+    final drawings = await _library.drawings();
+    final figures = await _library.figures(withPlates: true);
     final data = (
-      drawings: await _library.drawings(),
-      figures: await _library.figures(withPlates: true),
+      drawings: drawings,
+      figures: figures,
       tags: await _library.allTags(),
+      titles: await _titles(_figureDrawings(drawings, figures)),
     );
     final stored = _editing ? await _readDescription() : null;
     if (!mounted) return;
     _summary.show(stored?.description.summary);
+    final first = _data == null;
     setState(() {
       _data = data;
       _stored = stored;
     });
+    if (first && widget.showDescription) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final fields = _describedFields.currentContext;
+        if (mounted && fields != null && fields.mounted) {
+          Scrollable.ensureVisible(fields,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut);
+        }
+      });
+    }
+  }
+
+  /// The scanned drawings that have figures to add (not only plates), newest first
+  /// (exploration U27: a drawing without figures has no chip).
+  static List<Drawing> _figureDrawings(
+      List<Drawing> drawings, List<Figure> figures) {
+    final withFigures = {
+      for (final f in figures)
+        if (f.plate == null) f.drawing
+    };
+    return [
+      for (final d in scannedDrawings(drawings))
+        if (withFigures.contains(d.id)) d
+    ];
+  }
+
+  /// The titles of [drawings] that have one; a failed read shows none.
+  Future<Map<DrawingId, String>> _titles(List<Drawing> drawings) async {
+    final titles = <DrawingId, String>{};
+    for (final d in drawings) {
+      try {
+        final title =
+            (await _library.drawingMetadata(d.id))?.description?.title?.trim();
+        if (title != null && title.isNotEmpty) titles[d.id] = title;
+      } on Object {
+        // Shown by its date.
+      }
+    }
+    return titles;
   }
 
   /// The stored description; a failed read shows none.
@@ -303,6 +358,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   /// The side panel's scroll; a new figure's settings sit at its top (usability review U11).
   final _panelScroll = ScrollController();
+
+  /// The first described field (the title), scrolled to with [StageSetEditorScreen.showDescription].
+  final _describedFields = GlobalKey();
 
   Map<FigureId, Figure> get _figures =>
       {for (final f in _data?.figures ?? const <Figure>[]) f.id: f};
@@ -905,6 +963,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             const SizedBox(height: 12),
           ],
           FieldRow(
+            key: _describedFields,
             id: 'stageSetTitle',
             label: l10n.stageSetTitle,
             onUndo: _undoFor(StageSetField.title, _title.text),
@@ -1147,7 +1206,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   Widget _figurePicker(BuildContext context, _Data data) {
     final l10n = AppLocalizations.of(context);
-    final scanned = scannedDrawings(data.drawings);
+    final scanned = _figureDrawings(data.drawings, data.figures);
     final tags = data.tags;
     final offered = [
       for (final f in data.figures)
@@ -1171,12 +1230,22 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
               _tagFilter = null;
             }),
           ),
+          // A drawing by its title (else its date) and a thumbnail big enough to recognise it
+          // (exploration U27).
           for (final drawing in scanned)
             ChoiceChip(
               key: ValueKey('stageSetFilter-${drawing.id.value}'),
-              avatar: SizedBox.square(
-                  dimension: 32, child: DrawingThumbnail(drawing: drawing)),
-              label: Text(drawingLabels[drawing.id]!),
+              label: Row(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox.square(
+                    dimension: 48, child: DrawingThumbnail(drawing: drawing)),
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 200),
+                  child: Text(
+                      data.titles[drawing.id] ?? drawingLabels[drawing.id]!,
+                      overflow: TextOverflow.ellipsis),
+                ),
+              ]),
               selected: _drawingFilter == drawing.id,
               onSelected: (_) => setState(() {
                 _drawingFilter = drawing.id;

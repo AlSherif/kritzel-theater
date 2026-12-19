@@ -124,6 +124,13 @@ void main() {
 
         // The editor shows the AI's title, setting, description and tags, each with an undo.
         expect(find.byType(StageSetEditorScreen), findsOneWidget);
+        // It opens scrolled to them (exploration U22): the title is in the panel's view.
+        final panel =
+            tester.getRect(find.byKey(const ValueKey('stageSetPanel')));
+        final title =
+            tester.getRect(find.byKey(const ValueKey('stageSetTitle')));
+        expect(panel.top <= title.top && title.bottom <= panel.bottom, isTrue,
+            reason: 'title $title in panel $panel');
         TextField field(String key) =>
             tester.widget<TextField>(find.byKey(ValueKey(key)));
         expect(field('stageSetTitle').controller!.text, 'On the meadow');

@@ -2,6 +2,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart'
+    show DescriptionSource, DrawingDescription;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
@@ -136,17 +138,35 @@ void main() {
         'background and the title; named drawing chips ($label)',
         (tester) async {
       await h.fill(tester);
+      final empty = (await tester.runAsync(() async {
+        await h.library.setDrawingDescription(
+            h.room.id,
+            DrawingDescription(
+                title: "Mia's room", source: DescriptionSource.ai),
+            byFamily: false);
+        return h.library.addDrawing(libraryTestJpeg);
+      }))!;
       await open(tester, size, const StageSetEditorScreen());
       await h.settle(tester);
       double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
       // An empty scene starts with adding figures (U11).
       expect(top('stageSetFilter-all'), lessThan(top('stageSetPaper-paper')));
       expect(top('stageSetPaper-paper'), lessThan(top('stageSetTitle')));
+      // A drawing chip names it by its title, else its date, with a readable thumbnail; a
+      // drawing without figures has none (exploration U27).
+      Finder chip(Drawing d) =>
+          find.byKey(ValueKey('stageSetFilter-${d.id.value}'));
+      expect(
+          find.descendant(of: chip(h.room), matching: find.text("Mia's room")),
+          findsOneWidget);
       expect(
           find.descendant(
-              of: find.byKey(ValueKey('stageSetFilter-${h.sheet.id.value}')),
-              matching: find.textContaining('Drawing from')),
+              of: chip(h.sheet), matching: find.textContaining('Drawing from')),
           findsOneWidget);
+      expect(chip(empty), findsNothing);
+      final thumbnail = tester.getSize(find.descendant(
+          of: chip(h.sheet), matching: find.byType(DrawingThumbnail)));
+      expect(thumbnail.shortestSide, greaterThanOrEqualTo(48));
 
       final figurePanel = find.byWidgetPredicate((w) =>
           w.key is ValueKey<String> &&
@@ -236,7 +256,7 @@ void main() {
     });
   }
 
-  testWidgets('a plate base starts fixed and silent; going live clamps',
+  testWidgets('a plate base starts fixed and silent; going live keeps the size',
       (tester) async {
     await h.fill(tester);
     await open(tester, const Size(1366, 1024), const StageSetEditorScreen());
@@ -250,7 +270,7 @@ void main() {
     expect((base.fill as GradientFill).topArgb, 0xFF0E1A3A);
     expect(screen.figures.single.role, StageRole.fixed);
 
-    // Grow the sun to 3, then make it an actor: it shrinks into the script range.
+    // Grow the sun to 3, then make it an actor: it keeps its size (one range, ADR-0022).
     final big = screen.figures.single.withChanges(scale: 3.0);
     await tester.runAsync(() => h.stageSets.save(set.withChanges(screens: [
           screen.withChanges(figures: [big])
@@ -262,13 +282,13 @@ void main() {
     await h.settle(tester);
     await h.tapKey(tester, 'stageRole-actor');
     await h.save(tester);
-    expect((await onlySet(tester)).screens.single.figures.single.scale, 2.0);
+    expect((await onlySet(tester)).screens.single.figures.single.scale, 3.0);
   });
 
-  testWidgets('more than four live figures show the cast hint', (tester) async {
+  testWidgets('more than six live figures show the cast hint', (tester) async {
     await h.fill(tester);
     await open(tester, const Size(390, 844), const StageSetEditorScreen());
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 6; i++) {
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Mia']!.id.value}');
     }
     expect(find.byKey(const ValueKey('stageSetCastHint')), findsNothing);

@@ -5,9 +5,6 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 /// Foot line of the figures that enter in the stage preview (share of the stage height).
 const previewGround = 0.8;
 
-/// How long a figure in place (a stage set's live figure) takes to grow or shrink to its size.
-const previewScaleDuration = Duration(milliseconds: 400);
-
 /// A figure in the "try on stage" show.
 final class ShowFigure {
   const ShowFigure({
@@ -39,8 +36,8 @@ final class ShowFigure {
   /// In place from the start (a stage set's live figure); null = it enters.
   final StagePoint? at;
 
-  /// Size of a figure in place, relative to the base figure height (clamped to the script's
-  /// scale range when played).
+  /// Size of a figure in place, relative to the base figure height: its placement's scale
+  /// (clamped to the script's scale range).
   final double scale;
 
   /// The side it looks to on the stage (the script's `Facing`); the theater turns the sprite by
@@ -58,7 +55,7 @@ typedef ShowTexts = ({
 });
 
 /// The short automatic show of "try on stage": the curtain opens on [backdrop]; figures in
-/// place ([ShowFigure.at]) start there (grown or shrunk to their size), the others enter from
+/// place ([ShowFigure.at]) stand there at their size from the start, the others enter from
 /// alternating sides; each acting figure says hello with its name (speaking) or wiggles
 /// (silent); the narrator ends and all that move exit (a figure in place that doesn't move
 /// ([ShowFigure.moves]) stays where it is). Nobody bounces in between (owner, 2026-12-14).
@@ -110,19 +107,7 @@ StoryScript buildPreviewScript({
               : WiggleStep(role(i)),
       ];
 
-  final resize = [
-    for (final i in placed)
-      if ((figures[i].scale - 1).abs() > 0.05)
-        ScaleStep(
-            role(i),
-            figures[i]
-                .scale
-                .clamp(ScriptLimits.minScale, ScriptLimits.maxScale),
-            duration: previewScaleDuration),
-  ];
-
   final timeline = <TimelineStep>[
-    if (resize.isNotEmpty) together(resize),
     SayStep(const Narrator(), texts.opening),
     for (final i in placed) ...greet(i),
     for (var j = 0; j < entering.length; j++) ...[
@@ -150,9 +135,16 @@ StoryScript buildPreviewScript({
       onStage: [
         for (final i in placed)
           Placement(
-              role: role(i), at: figures[i].at!, facing: figures[i].facing),
+              role: role(i),
+              at: figures[i].at!,
+              facing: figures[i].facing,
+              scale: placementScale(figures[i].scale)),
       ],
       timeline: timeline,
     ),
   ]);
 }
+
+/// A stage set figure's [scale] as a placement's scale: in the script's range.
+double placementScale(double scale) =>
+    scale.clamp(ScriptLimits.minScale, ScriptLimits.maxScale).toDouble();

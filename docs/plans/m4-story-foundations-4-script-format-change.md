@@ -189,3 +189,16 @@ folded in; submitted for approval with the batch.
   exact (the mood's pace is undone). The theater barrel exports `TheaterClips` but not `Clip`/`ClipFormat` (they
   clash with Flutter's `Clip`; exported when something provides clips). Tests: `runner_effects_clips_test.dart`,
   `format_v2_stage_test.dart`, `sprite_turn_test.dart` (as drawn), travel tests with travellers.
+- T4 done: `ScreenResolver` + `resolveScreens` (`library/domain/screen_resolution.dart`; a play-time copy, each
+  screen asked once, unresolvable or failing → paper, palettes by flat image) and `StageSetScreenResolver`
+  (`library/data`, over `StageSetLibrary` + `StageSetFlats` + `FigureCatalog`: the stored flat image, painted when
+  its recipe changed; a plate's drawing's measured colours, a paper fill's own); screen references
+  `<stageSetId>/<screenId>` (`screenRefOf`/`screenOfRef` in `stage_sets/domain/screen_refs.dart`, exported with
+  `StageSetFlats` and `FlatId` from the stage_sets barrel). No caller plays stored stories yet: the store (plan 5)
+  wires the resolver. "Try on stage" and "Play through" place figures at their scale (`placementScale`, no start
+  `ScaleStep`, same start sizes); a travel's travellers are the roles that stood on the screen before. Ways go all
+  four directions (`StageSetLimits.wayDirections`; the way sheet and the "Add scene" dialog already listed them);
+  live figures share the painted range 0.1–3 (they no longer clamp to 0.5–2 when going live); the cast hint and
+  cap say six. U22: `StageSetEditorScreen(showDescription:)` scrolls to the described fields after "Check the
+  results". U27: the editor's drawing chips name a drawing by its title (else its date) with a 48 px thumbnail
+  and leave out drawings without figures.

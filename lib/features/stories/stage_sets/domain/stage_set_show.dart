@@ -46,7 +46,7 @@ final class StageSetCasting {
 
 /// The roles of [set] (see [StageSetCasting]) from its live placements whose library figure is
 /// [available], split at the cast limit: at most [ScriptLimits.maxCharacters] - [extras] are cast
-/// (until M4 raises the limit), the rest overflow.
+/// (six since ADR-0022), the rest overflow.
 StageSetCasting stageSetCasting(StageSet set,
     {int extras = 0, bool Function(FigureRef figure)? available}) {
   // Roles by key (figure, occurrence on a screen), in order of first appearance.
@@ -80,8 +80,8 @@ StageSetCasting stageSetCasting(StageSet set,
   );
 }
 
-/// [figure] of a stage set as a figure of the show: in place from the start (grown or shrunk
-/// to its size), looking where it looks; it says hello with its stage set name if it makes
+/// [figure] of a stage set as a figure of the show: in place from the start at its size,
+/// looking where it looks; it says hello with its stage set name if it makes
 /// sounds, else it wiggles; a fixed one never moves.
 ShowFigure stageSetShowFigure(PlacedFigure figure) => ShowFigure(
       figure: figure.figure,
@@ -94,8 +94,7 @@ ShowFigure stageSetShowFigure(PlacedFigure figure) => ShowFigure(
     );
 
 /// The script's direction of a way's direction (all four, ADR-0022).
-StageDirection stageDirection(ScreenDirection direction) =>
-    switch (direction) {
+StageDirection stageDirection(ScreenDirection direction) => switch (direction) {
       ScreenDirection.left => StageDirection.left,
       ScreenDirection.right => StageDirection.right,
       ScreenDirection.up => StageDirection.up,
@@ -104,13 +103,15 @@ StageDirection stageDirection(ScreenDirection direction) =>
 
 /// The play-through of [set] ("try on stage", "Play through"): one scene per screen in path
 /// order. Scene 1 opens with the curtain, each later scene pans along its way
-/// ([ScreenWay.toward]); a way with a repeating tile opens its scene with a travel over it for
-/// [ScreenWay.loopScreens] screens. Each scene stands on its screen's flat image ([flats] by
+/// ([ScreenWay.toward], any of the four directions); a way with a repeating tile opens its
+/// scene with a travel over it for [ScreenWay.loopScreens] screens: the roles that stood on the
+/// previous screen too travel along (they stay and walk while the tiles go by), the ones new on
+/// this screen arrive with it. Each scene stands on its screen's flat image ([flats] by
 /// screen id; paper if it has none), a way's tile on [tiles] (by the id of the screen the way
 /// leads into; a paper tile is its fill, a plate tile without an image is paper).
 ///
-/// The [casting]'s cast stands in place on the screens it is placed on (a figure on two
-/// screens glides across the pan); the [extras] from the library enter on the first screen as
+/// The [casting]'s cast stands in place on the screens it is placed on, at its placed size (a
+/// figure on two screens glides across the pan); the [extras] from the library enter on the first screen as
 /// in [buildPreviewScript] and go along to the end. The narrator opens; each role's first
 /// appearance says hello (makes sounds) or wiggles, with the name and "makes sounds" of that
 /// first placement; nobody bounces in between (owner, 2026-12-14: only a script step or a
@@ -121,8 +122,8 @@ StageDirection stageDirection(ScreenDirection direction) =>
 /// greeting becomes a wiggle.
 ///
 /// Throws an [ArgumentError] for more than [ScriptLimits.maxCharacters] figures in all, or a
-/// stage set beyond the script's limits (more than [ScriptLimits.maxScenes] screens, a way up or
-/// down, a loop of several tiles; [StageSetLimits] rules them out).
+/// stage set beyond the script's limits (more than [ScriptLimits.maxScenes] screens or a loop of
+/// several tiles; [StageSetLimits] rules them out).
 StoryScript buildStageSetShow(
   StageSet set, {
   required StageSetCasting casting,
@@ -142,7 +143,7 @@ StoryScript buildStageSetShow(
         'got ${set.screens.length}');
   }
   if (set.screens.any((s) => (s.way?.loop.length ?? 0) > 1)) {
-    throw ArgumentError('A way has one repeating tile until M4');
+    throw ArgumentError('A way has one repeating tile');
   }
   final builder =
       _ShowBuilder(set, casting, flats, tiles, extras, texts, onwards: onwards);
@@ -227,6 +228,7 @@ final class _ShowBuilder {
     }
 
     final scenes = <Scene>[];
+    var before = <RoleId>{};
     for (final (k, screen) in set.screens.indexed) {
       // The cast placed on this screen, in cast order.
       final placed = [
@@ -234,14 +236,6 @@ final class _ShowBuilder {
           if (casting.castIndex(screen, f) case final i?) (i, f),
       ]..sort((a, b) => a.$1.compareTo(b.$1));
       final hello = k == 0 ? greetFirst : greetLater && greetFirst;
-      final resize = [
-        // The theater starts a placed figure at its base size (and a pan brings it back).
-        for (final (i, f) in placed)
-          if ((f.scale - 1).abs() > 0.05)
-            ScaleStep(_role(i),
-                f.scale.clamp(ScriptLimits.minScale, ScriptLimits.maxScale),
-                duration: previewScaleDuration),
-      ];
       final moving = [
         // By this screen's placement: a figure fixed here stays put even if it moves elsewhere.
         for (final (i, f) in placed)
@@ -249,7 +243,6 @@ final class _ShowBuilder {
         for (var j = 0; j < extras.length; j++) castCount + j,
       ];
       final timeline = <TimelineStep>[
-        if (resize.isNotEmpty) together(resize),
         SayStep(const Narrator(), k == 0 ? texts.opening : onwards),
         for (final (i, _) in placed) ...greet(i, hello),
         if (k == 0)
@@ -268,28 +261,34 @@ final class _ShowBuilder {
         ],
       ];
       final way = screen.way;
+      final onStage = [
+        for (final (i, f) in placed)
+          Placement(
+              role: _role(i),
+              at: StagePoint(f.x, f.y),
+              facing: f.facing,
+              scale: placementScale(f.scale)),
+        if (k > 0)
+          for (var j = 0; j < extras.length; j++)
+            Placement(
+                role: _role(castCount + j),
+                at: extraAt[j],
+                // An extra keeps looking the way it entered.
+                facing: extraFrom(j) == StageSide.left
+                    ? Facing.right
+                    : Facing.left),
+      ];
+      final here = [for (final p in onStage) p.role];
       scenes.add(Scene(
         id: 'screen-${k + 1}',
-        transition:
-            way == null ? const Curtain() : Pan(toward: stageDirection(way.toward)),
+        transition: way == null
+            ? const Curtain()
+            : Pan(toward: stageDirection(way.toward)),
         backdrop: switch (flats[screen.id]) {
           final flat? => ImageBackdrop(flat),
           null => Backdrop.paper,
         },
-        onStage: [
-          for (final (i, f) in placed)
-            Placement(
-                role: _role(i), at: StagePoint(f.x, f.y), facing: f.facing),
-          if (k > 0)
-            for (var j = 0; j < extras.length; j++)
-              Placement(
-                  role: _role(castCount + j),
-                  at: extraAt[j],
-                  // An extra keeps looking the way it entered.
-                  facing: extraFrom(j) == StageSide.left
-                      ? Facing.right
-                      : Facing.left),
-        ],
+        onStage: onStage,
         travel: switch (way) {
           ScreenWay(loop: [final tile], :final loopScreens, :final toward) =>
             Travel(
@@ -303,11 +302,16 @@ final class _ShowBuilder {
               screens: loopScreens,
               toward: stageDirection(toward),
               duration: _travelTime(loopScreens),
+              travellers: [
+                for (final role in here)
+                  if (before.contains(role)) role
+              ],
             ),
           _ => null,
         },
         timeline: timeline,
       ));
+      before = here.toSet();
     }
     return StoryScript(cast: [
       for (var i = 0; i < members.length; i++)
