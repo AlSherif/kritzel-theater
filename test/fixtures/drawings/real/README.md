@@ -97,6 +97,9 @@ figure (hair, head, fingers, toes, skirts, tails, a held object) with a margin o
   `[x, y]` inside the figure, both normalized (0..1) to the straightened, upright sheet, so small crop differences
   don't matter;
 - `background`: one seed per background element that the pipeline merges with an actor (the B taps below).
+- `regions` (version 2, per actor; plan cut-out-quality-spike, drafted 2026-12-19, **to be confirmed by the
+  owner** on the overlays): one point `[x, y]` each on the figure's own strokes in its head or face (`head`), the
+  middle of its body (`middle`) and its lowest part, feet, paws or a skirt's hem (`lower`), normalized like the seeds.
 
 - `items`: per inanimate item or background element a `name`, a `kind` (`prop` or `scenery`), a `box` and a `seed`
   on its own strokes, normalized like the actors (confirmed by the owner on 2026-12-11; see "Items" below).
@@ -104,6 +107,22 @@ figure (hair, head, fingers, toes, skirts, tails, a held object) with a margin o
 The actors' criteria are asserted; the items are measured and reported only.
 
 `test/support/real_photos.dart` loads it and computes the criteria below.
+
+## Whole-figure check
+The owner, 2026-12-19: "no figure can have it face or middle or lower half cut off". Box IoU let bad cut-outs pass
+(a figure without its head can still overlap its box by 0.6), so the cut-out quality spike
+(`docs/evaluations/cut-out-quality.md`) measures each actor's figure as the family gets it with
+`checkWholeFigure` (`test/support/real_photos.dart`):
+1. **regions:** the mask holds the actor's `head`, `middle` and `lower` region points; a point counts as held when a
+   mask pixel lies within a finger's radius of it (1.5 % of the sheet's long side);
+2. **height:** the mask's box reaches the expected box's top and bottom within 5 % of the box's height plus the boxes'
+   margin of 1 % of the sheet (no cut-off head, hair, feet or skirt; without the margin a small figure cut whole
+   failed, its margin alone being about 8 % of its height);
+3. **clean:** it holds no other actor's seed or region point.
+
+Pass = all three; box IoU ≥ 0.6 stays a secondary number. Items have no region points: only (2) and (3) apply to
+them. The spike's eval test (`test/features/drawings/review/cut_out_quality_eval_test.dart`) reports the check per
+actor for every cut path; the fix plan asserts it once the owner has confirmed the region points.
 
 ## Measured criteria
 The actors above are measured against `expected.json` (box IoU between a candidate's box and the ground-truth box,

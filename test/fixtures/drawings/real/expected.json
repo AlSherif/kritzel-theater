@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "description": "Ground truth for the real photos, see README.md (section 'Ground truth: expected.json'). Corners: normalized photo coordinates (top left, top right, bottom right, bottom left of the photo as stored). Boxes [x0, y0, x1, y1] and seeds [x, y]: normalized to the straightened sheet after quarterTurns counter-clockwise turns. Background: per photo, one seed on each background element that the automatic pipeline merges with an actor (the tap a family makes on the scribble a figure is stuck to), normalized like the actor seeds. Items: per photo, the inanimate things and background elements a family would want as their own figures (name, kind prop or scenery, box around the whole item, seed on its own strokes), normalized like the actors; drafted 2026-12-11, to be confirmed by the owner.",
+  "version": 2,
+  "description": "Ground truth for the real photos, see README.md (section 'Ground truth: expected.json'). Corners: normalized photo coordinates (top left, top right, bottom right, bottom left of the photo as stored). Boxes [x0, y0, x1, y1] and seeds [x, y]: normalized to the straightened sheet after quarterTurns counter-clockwise turns. Background: per photo, one seed on each background element that the automatic pipeline merges with an actor (the tap a family makes on the scribble a figure is stuck to), normalized like the actor seeds. Items: per photo, the inanimate things and background elements a family would want as their own figures (name, kind prop or scenery, box around the whole item, seed on its own strokes), normalized like the actors; drafted 2026-12-11, to be confirmed by the owner. Regions (version 2, plan cut-out-quality-spike, drafted 2026-12-19, to be confirmed by the owner): per actor one point each [x, y] on the figure's own strokes in its head or face (head), the middle of its body (middle) and its lowest part, feet, paws or a skirt's hem (lower), normalized like the seeds; the whole-figure check (README.md) needs a figure's mask to hold all three.",
   "photos": {
     "family-on-meadow-sideways": {
       "quarterTurns": 1,
@@ -35,7 +35,21 @@
           "seed": [
             0.12,
             0.38
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.093,
+              0.202
+            ],
+            "middle": [
+              0.091,
+              0.423
+            ],
+            "lower": [
+              0.095,
+              0.599
+            ]
+          }
         },
         {
           "name": "person in blue",
@@ -48,7 +62,21 @@
           "seed": [
             0.28,
             0.35
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.252,
+              0.218
+            ],
+            "middle": [
+              0.274,
+              0.312
+            ],
+            "lower": [
+              0.274,
+              0.543
+            ]
+          }
         },
         {
           "name": "middle person",
@@ -61,7 +89,21 @@
           "seed": [
             0.47,
             0.37
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.474,
+              0.214
+            ],
+            "middle": [
+              0.474,
+              0.312
+            ],
+            "lower": [
+              0.448,
+              0.493
+            ]
+          }
         },
         {
           "name": "second smallest",
@@ -74,7 +116,21 @@
           "seed": [
             0.61,
             0.4
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.619,
+              0.266
+            ],
+            "middle": [
+              0.622,
+              0.334
+            ],
+            "lower": [
+              0.603,
+              0.48
+            ]
+          }
         },
         {
           "name": "smallest",
@@ -87,7 +143,21 @@
           "seed": [
             0.7,
             0.42
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.716,
+              0.309
+            ],
+            "middle": [
+              0.71,
+              0.361
+            ],
+            "lower": [
+              0.716,
+              0.499
+            ]
+          }
         }
       ],
       "background": [
@@ -191,7 +261,21 @@
           "seed": [
             0.68,
             0.38
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.659,
+              0.312
+            ],
+            "middle": [
+              0.697,
+              0.53
+            ],
+            "lower": [
+              0.682,
+              0.625
+            ]
+          }
         }
       ],
       "background": [
@@ -281,7 +365,21 @@
           "seed": [
             0.45,
             0.6
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.531,
+              0.36
+            ],
+            "middle": [
+              0.505,
+              0.64
+            ],
+            "lower": [
+              0.407,
+              0.816
+            ]
+          }
         }
       ],
       "background": [],
@@ -405,7 +503,21 @@
           "seed": [
             0.08,
             0.62
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.066,
+              0.657
+            ],
+            "middle": [
+              0.034,
+              0.777
+            ],
+            "lower": [
+              0.049,
+              0.975
+            ]
+          }
         },
         {
           "name": "princess with star",
@@ -418,7 +530,21 @@
           "seed": [
             0.28,
             0.66
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.289,
+              0.517
+            ],
+            "middle": [
+              0.288,
+              0.65
+            ],
+            "lower": [
+              0.308,
+              0.979
+            ]
+          }
         },
         {
           "name": "child",
@@ -431,7 +557,21 @@
           "seed": [
             0.43,
             0.77
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.444,
+              0.777
+            ],
+            "middle": [
+              0.442,
+              0.876
+            ],
+            "lower": [
+              0.433,
+              0.984
+            ]
+          }
         },
         {
           "name": "large princess",
@@ -444,7 +584,21 @@
           "seed": [
             0.6,
             0.42
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.574,
+              0.389
+            ],
+            "middle": [
+              0.561,
+              0.577
+            ],
+            "lower": [
+              0.539,
+              0.967
+            ]
+          }
         },
         {
           "name": "princess with glasses",
@@ -457,7 +611,21 @@
           "seed": [
             0.8,
             0.33
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.832,
+              0.34
+            ],
+            "middle": [
+              0.823,
+              0.515
+            ],
+            "lower": [
+              0.922,
+              0.958
+            ]
+          }
         }
       ],
       "background": [],
@@ -595,7 +763,21 @@
           "seed": [
             0.25,
             0.31
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.24,
+              0.296
+            ],
+            "middle": [
+              0.215,
+              0.32
+            ],
+            "lower": [
+              0.236,
+              0.353
+            ]
+          }
         },
         {
           "name": "frog",
@@ -608,7 +790,21 @@
           "seed": [
             0.385,
             0.31
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.371,
+              0.289
+            ],
+            "middle": [
+              0.394,
+              0.393
+            ],
+            "lower": [
+              0.389,
+              0.431
+            ]
+          }
         },
         {
           "name": "owl",
@@ -621,7 +817,21 @@
           "seed": [
             0.535,
             0.3
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.554,
+              0.303
+            ],
+            "middle": [
+              0.568,
+              0.403
+            ],
+            "lower": [
+              0.545,
+              0.445
+            ]
+          }
         },
         {
           "name": "red bird left",
@@ -634,7 +844,21 @@
           "seed": [
             0.77,
             0.52
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.766,
+              0.506
+            ],
+            "middle": [
+              0.782,
+              0.54
+            ],
+            "lower": [
+              0.78,
+              0.578
+            ]
+          }
         },
         {
           "name": "red bird right",
@@ -647,7 +871,21 @@
           "seed": [
             0.887,
             0.53
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.884,
+              0.513
+            ],
+            "middle": [
+              0.897,
+              0.553
+            ],
+            "lower": [
+              0.887,
+              0.596
+            ]
+          }
         }
       ],
       "background": [
@@ -793,7 +1031,21 @@
           "seed": [
             0.52,
             0.55
-          ]
+          ],
+          "regions": {
+            "head": [
+              0.531,
+              0.44
+            ],
+            "middle": [
+              0.522,
+              0.497
+            ],
+            "lower": [
+              0.489,
+              0.629
+            ]
+          }
         }
       ],
       "background": [

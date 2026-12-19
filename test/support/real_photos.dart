@@ -16,14 +16,25 @@ const realDir = 'test/fixtures/drawings/real';
 /// A normalized box (0..1) as x0, y0, x1, y1.
 typedef NormBox = ({double x0, double y0, double x1, double y1});
 
+/// A normalized point (0..1) on the straightened, upright sheet.
+typedef NormPoint = ({double x, double y});
+
+/// The three region points of an actor (expected.json version 2, plan cut-out-quality-spike):
+/// one point each on the figure's own strokes in its head or face, the middle of its body and
+/// its lowest part (feet, paws, a skirt's hem).
+typedef Regions = ({NormPoint head, NormPoint middle, NormPoint lower});
+
 final class TruthActor {
-  TruthActor(this.name, this.box, this.seed);
+  TruthActor(this.name, this.box, this.seed, {this.regions});
 
   final String name;
 
   /// Box and seed normalized to the straightened, upright sheet.
   final NormBox box;
-  final ({double x, double y}) seed;
+  final NormPoint seed;
+
+  /// The region points (version 2), or null where expected.json has none (items, version 1).
+  final Regions? regions;
 }
 
 /// An inanimate item or background element a family would want as its own figure (props and
@@ -79,11 +90,30 @@ final class TruthPhoto {
 }
 
 /// All photos of expected.json, in file order.
-List<TruthPhoto> loadTruth() {
-  final json = jsonDecode(File('$realDir/expected.json').readAsStringSync())
-      as Map<String, dynamic>;
+List<TruthPhoto> loadTruth() =>
+    parseTruth(File('$realDir/expected.json').readAsStringSync());
+
+/// [source] (expected.json, version 1 or 2) as photos, in file order. Version 2 adds an optional
+/// `regions` object per actor (`head`, `middle`, `lower`, each `[x, y]`).
+List<TruthPhoto> parseTruth(String source) {
+  final json = jsonDecode(source) as Map<String, dynamic>;
+  final version = json['version'];
+  if (version != 1 && version != 2) {
+    throw FormatException('expected.json version $version is unknown');
+  }
   List<double> nums(Object? list) =>
       [for (final v in list! as List) (v as num).toDouble()];
+  NormPoint point(Object? list) => (x: nums(list)[0], y: nums(list)[1]);
+  Regions? regions(Object? json) => switch (json) {
+        {'head': final h, 'middle': final m, 'lower': final l} => (
+            head: point(h),
+            middle: point(m),
+            lower: point(l)
+          ),
+        null => null,
+        _ =>
+          throw FormatException('regions need head, middle and lower: $json'),
+      };
   return [
     for (final MapEntry(key: name, value: photo as Map<String, dynamic>)
         in (json['photos'] as Map<String, dynamic>).entries)
@@ -104,6 +134,7 @@ List<TruthPhoto> loadTruth() {
                 return (x0: b[0], y0: b[1], x1: b[2], y1: b[3]);
               })(),
               (x: nums(a['seed'])[0], y: nums(a['seed'])[1]),
+              regions: version == 2 ? regions(a['regions']) : null,
             ),
         ],
         [
@@ -201,4 +232,181 @@ Map<String, double> acceptableScores(TruthPhoto truth, List<Mask> masks,
               boxIou(normalized(m.bounds!, m.width, m.height), target.box))
           .fold(0.0, math.max),
   };
+}
+
+/// The whole-figure check (plan cut-out-quality-spike, Decision 2; README.md, "Whole-figure
+/// check"): "no figure can have its face or middle or lower half cut off" (owner, 2026-12-19),
+/// measured on a figure's mask as the family would get it.
+abstract final class WholeFigureRules {
+  /// A region point counts as held when the mask has a pixel within this share of the sheet's
+  /// long side (a finger, as the seed taps).
+  static const regionRadius = 0.015;
+
+  /// The mask's box reaches the expected box's top and bottom within this share of the
+  /// expected box's height...
+  static const heightSlack = 0.05;
+
+  /// ...plus the margin the expected boxes keep around the figure (about 1 % of the sheet,
+  /// README.md; without it a small figure cut whole failed: its margin alone is 8 % of its
+  /// height).
+  static const boxMargin = 0.01;
+
+  /// A mask is not clean either when more than this share of its pixels lies in another
+  /// figure's expected box and outside its own (a neighbour's hair or arm, not only its region
+  /// points: the large princess holding the child's crown passed the points alone).
+  static const maxForeignShare = 0.01;
+}
+
+/// The whole-figure check's result for one actor (or item) and one mask.
+final class WholeFigure {
+  WholeFigure({
+    required this.found,
+    this.head,
+    this.middle,
+    this.lower,
+    this.top = false,
+    this.bottom = false,
+    this.foreign = const [],
+    this.foreignShare = 0,
+    this.iou = 0,
+  });
+
+  /// No figure at all for this actor (nothing found or matched).
+  WholeFigure.missing()
+      : found = false,
+        head = null,
+        middle = null,
+        lower = null,
+        top = false,
+        bottom = false,
+        foreign = const [],
+        foreignShare = 0,
+        iou = 0;
+
+  final bool found;
+
+  /// Whether the mask holds the region points (null without region points: an item).
+  final bool? head, middle, lower;
+
+  /// Whether the mask's box reaches the expected box's top and bottom.
+  final bool top, bottom;
+
+  /// The other actors (and items) whose seed or region point the mask holds.
+  final List<String> foreign;
+
+  /// The share of the mask's pixels in another figure's expected box and outside its own.
+  final double foreignShare;
+
+  /// Box IoU with the expected box (secondary).
+  final double iou;
+
+  bool get regions => head != false && middle != false && lower != false;
+  bool get height => top && bottom;
+  bool get clean =>
+      foreign.isEmpty && foreignShare <= WholeFigureRules.maxForeignShare;
+
+  /// Regions, height and clean.
+  bool get pass => found && regions && height && clean;
+
+  /// What fails, in short ("pass" if nothing).
+  String get reason {
+    if (!found) return 'no figure';
+    final r = [
+      if (head == false) 'head',
+      if (middle == false) 'middle',
+      if (lower == false) 'lower',
+      if (!top) 'top',
+      if (!bottom) 'bottom',
+      if (foreign.isNotEmpty) '+${foreign.join('+')}',
+      if (foreign.isEmpty && !clean)
+        '${(100 * foreignShare).toStringAsFixed(1)} % foreign',
+    ];
+    return r.isEmpty ? 'pass' : r.join(', ');
+  }
+}
+
+/// The points of [actor] the check looks at: its region points if it has them, else its seed.
+List<NormPoint> ownPoints(TruthActor actor) => switch (actor.regions) {
+      final r? => [r.head, r.middle, r.lower],
+      null => [actor.seed],
+    };
+
+/// Whether [mask] (a whole-sheet mask, any size) holds [p] within [radius] of the sheet's long
+/// side.
+bool holdsNear(Mask mask, NormPoint p, {double radius = 0}) {
+  final w = mask.width, h = mask.height;
+  final cx = (p.x * w).floor(), cy = (p.y * h).floor();
+  final r = (radius * math.max(w, h)).round();
+  for (var y = math.max(0, cy - r); y <= math.min(h - 1, cy + r); y++) {
+    for (var x = math.max(0, cx - r); x <= math.min(w - 1, cx + r); x++) {
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
+      if (mask.pixels[y * w + x] != 0) return true;
+    }
+  }
+  return false;
+}
+
+/// The whole-figure check of [mask] (a whole-sheet mask, any size; null: no figure) for
+/// [target] among [others] (every other actor, and items when checking items): (1) regions:
+/// the mask holds the target's head, middle and lower points within
+/// [WholeFigureRules.regionRadius] (an item has none); (2) height: the mask's box reaches the
+/// expected box's top and bottom within [WholeFigureRules.heightSlack] of its height plus
+/// [WholeFigureRules.boxMargin]; (3) clean: it holds no other's seed or region point (exactly),
+/// and at most [WholeFigureRules.maxForeignShare] of it lies in another's box outside its own.
+WholeFigure checkWholeFigure(
+    TruthActor target, Iterable<TruthActor> others, Mask? mask) {
+  final bounds = mask?.bounds;
+  if (mask == null || bounds == null) return WholeFigure.missing();
+  final w = mask.width, h = mask.height;
+  bool held(NormPoint p) =>
+      holdsNear(mask, p, radius: WholeFigureRules.regionRadius);
+  final r = target.regions;
+  final box = normalized(bounds, w, h);
+  final slack = (target.box.y1 - target.box.y0) * WholeFigureRules.heightSlack +
+      WholeFigureRules.boxMargin;
+  return WholeFigure(
+    found: true,
+    head: r == null ? null : held(r.head),
+    middle: r == null ? null : held(r.middle),
+    lower: r == null ? null : held(r.lower),
+    top: box.y0 <= target.box.y0 + slack,
+    bottom: box.y1 >= target.box.y1 - slack,
+    foreign: [
+      for (final other in others)
+        if (other != target &&
+            [other.seed, ...ownPoints(other)].any((p) => holdsNear(mask, p)))
+          other.name,
+    ],
+    foreignShare: _foreignShare(mask, target, others),
+    iou: boxIou(box, target.box),
+  );
+}
+
+/// The share of [mask]'s pixels inside one of [others]' expected boxes and outside [target]'s.
+double _foreignShare(
+    Mask mask, TruthActor target, Iterable<TruthActor> others) {
+  final bounds = mask.bounds!;
+  final w = mask.width, h = mask.height;
+  ({int x0, int y0, int x1, int y1}) px(NormBox b) => (
+        x0: (b.x0 * w).floor(),
+        y0: (b.y0 * h).floor(),
+        x1: (b.x1 * w).ceil(),
+        y1: (b.y1 * h).ceil()
+      );
+  final own = px(target.box);
+  final boxes = [
+    for (final o in others)
+      if (o != target) px(o.box)
+  ];
+  bool inside(({int x0, int y0, int x1, int y1}) b, int x, int y) =>
+      x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1;
+  var all = 0, foreign = 0;
+  for (var y = bounds.y; y < bounds.y + bounds.height; y++) {
+    for (var x = bounds.x; x < bounds.x + bounds.width; x++) {
+      if (mask.pixels[y * w + x] == 0) continue;
+      all++;
+      if (!inside(own, x, y) && boxes.any((b) => inside(b, x, y))) foreign++;
+    }
+  }
+  return all == 0 ? 0 : foreign / all;
 }

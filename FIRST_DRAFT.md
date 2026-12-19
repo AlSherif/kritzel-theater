@@ -1140,6 +1140,24 @@ The coordinator proposed where each point goes; the owner accepted the placement
   screen hints → story types b and c → grouping versions and "Translate this story" → mouths → "Edit a figure and ask
   the AI again" → the effects follow-ups the lighting work doesn't cover.
 
+The owner's answers on curtains, images and a segmentation model (2026-12-19), verbatim:
+
+> "Curtains: gone everywhere, feel free to add an option later, choosing between different fading in and out and
+> between scene options. Ideally, this too should be decided by the stroywriter. We just offer a couple of different
+> choices with some adjustments - this could be part of the lighting spike maybe.
+> Images: yes use those six at will.
+> A segmentation model in the app: sure if it works and makes sense. better of course if we can do without, but if it
+> solves our problem that's good."
+
+- **Curtains:** gone everywhere, at the show's start and between scenes. The lighting spike (revision 2) prototypes a
+  small set of transitions (fading in and out from dark, a few between-scene options, each with a few adjustments);
+  the writer chooses them per story and scene (format v4: transition choices chosen by the writer); a family setting
+  that overrides them may come later.
+- **Images:** images derived from the six real photos in `test/fixtures/drawings/real/` (overlays, cut-outs, masks,
+  plates) may be committed where they help an evaluation, kept small.
+- **A segmentation model in the app:** only if it clearly solves the cut-out check where the model-free repairs
+  don't; the model-free option is preferred when it passes (cut-out quality spike).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

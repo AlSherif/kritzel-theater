@@ -1,0 +1,429 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "animals-in-enclosures",
+  "request": "scan with head and lowest points (hintsRequest)",
+  "latencyMs": 5051,
+  "costUsd": 0.00086541,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Meta",
+  "finishReason": "stop",
+  "inputTokens": 3548,
+  "outputTokens": 1763,
+  "reasoningTokens": 138,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Sonne oben links",
+        "box": [
+          0.025,
+          0.0,
+          0.105,
+          0.09
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein kleiner gelber runder Kreis in der linken oberen Ecke des Bildes.",
+        "tags": {
+          "kind": [
+            "planet",
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "calm",
+            "bright"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.065,
+          0.04
+        ],
+        "lowest": [
+          0.065,
+          0.085
+        ]
+      },
+      {
+        "what": "weißes Kaninchen hinter Kiste",
+        "box": [
+          0.2,
+          0.235,
+          0.305,
+          0.435
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "pink"
+        ],
+        "summary": "Ein weißes Kaninchen mit langen Ohren schaut über eine rosa Kiste. Seine Pfoten liegen auf der Kiste.",
+        "tags": {
+          "kind": [
+            "animal",
+            "rabbit"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "cute",
+            "gentle",
+            "curious"
+          ],
+          "character": [
+            "gentle",
+            "curious",
+            "cuddly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.248,
+          0.295
+        ],
+        "lowest": [
+          0.245,
+          0.355
+        ]
+      },
+      {
+        "what": "rosafarbene Kiste",
+        "box": [
+          0.205,
+          0.34,
+          0.305,
+          0.435
+        ],
+        "name": "die Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Eine rosa karierte Kiste, hinter der das Kaninchen steht.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "crate"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.255,
+          0.36
+        ],
+        "lowest": [
+          0.255,
+          0.43
+        ]
+      },
+      {
+        "what": "grüner Frosch",
+        "box": [
+          0.34,
+          0.255,
+          0.44,
+          0.445
+        ],
+        "name": "Quaki",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein hellgrüner Frosch mit großen Augen sitzt in der Mitte. Er schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "animal",
+            "frog"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "cheerful",
+            "calm"
+          ],
+          "character": [
+            "cheerful",
+            "gentle"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "head": [
+          0.39,
+          0.3
+        ],
+        "lowest": [
+          0.395,
+          0.44
+        ]
+      },
+      {
+        "what": "Tier in brauner Kapuze",
+        "box": [
+          0.495,
+          0.225,
+          0.63,
+          0.45
+        ],
+        "name": "Eulchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Tier mit weißem Gesicht in einer braunen Kapuze mit spitzen Ohren. Es steht mit kleinen Füßen da.",
+        "tags": {
+          "kind": [
+            "animal",
+            "owl"
+          ],
+          "form": [
+            "oval",
+            "pointed"
+          ],
+          "mood": [
+            "cute",
+            "curious",
+            "gentle"
+          ],
+          "character": [
+            "curious",
+            "gentle",
+            "cuddly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.562,
+          0.315
+        ],
+        "lowest": [
+          0.57,
+          0.445
+        ]
+      },
+      {
+        "what": "kleines rosa Haus",
+        "box": [
+          0.815,
+          0.435,
+          0.875,
+          0.59
+        ],
+        "name": "das Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "white"
+        ],
+        "summary": "Ein kleines rosa Haus mit spitzem Dach steht rechts zwischen zwei roten Vögeln.",
+        "tags": {
+          "kind": [
+            "building",
+            "house"
+          ],
+          "form": [
+            "rectangular",
+            "pointed"
+          ],
+          "mood": [
+            "cosy",
+            "cute"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.845,
+          0.455
+        ],
+        "lowest": [
+          0.845,
+          0.585
+        ]
+      },
+      {
+        "what": "roter Vogel links vom Haus",
+        "box": [
+          0.752,
+          0.455,
+          0.812,
+          0.585
+        ],
+        "name": "Pipi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "orange"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen und kleinem Schnabel steht links vom Häuschen.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "cute",
+            "curious",
+            "bright"
+          ],
+          "character": [
+            "curious",
+            "cheerful",
+            "lively"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.782,
+          0.495
+        ],
+        "lowest": [
+          0.782,
+          0.58
+        ]
+      },
+      {
+        "what": "roter Vogel rechts vom Haus",
+        "box": [
+          0.87,
+          0.465,
+          0.927,
+          0.595
+        ],
+        "name": "Mini",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "orange"
+        ],
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht rechts vom Häuschen.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "cute",
+            "curious",
+            "bright"
+          ],
+          "character": [
+            "curious",
+            "cheerful",
+            "lively"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.898,
+          0.505
+        ],
+        "lowest": [
+          0.898,
+          0.59
+        ]
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Ein Kaninchen, ein Frosch und ein Tier in einer Kapuze stehen in einem eingezäunten Bereich. Rechts stehen zwei rote Vögel neben einem kleinen Haus, und oben links scheint die Sonne.",
+      "tags": {
+        "theme": [
+          "animals",
+          "friendship",
+          "nature"
+        ],
+        "setting": [
+          "meadow",
+          "outside"
+        ],
+        "style": [
+          "cute",
+          "simple",
+          "colourful"
+        ],
+        "mood": [
+          "cheerful",
+          "calm",
+          "cute",
+          "bright"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Die Tiere auf der Wiese",
+      "setting": "eine Wiese bei Sonnenschein mit kleinen Häuschen und Zäunen"
+    }
+  }
+}

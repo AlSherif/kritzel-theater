@@ -1,0 +1,402 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "pencil-princesses-sideways",
+  "request": "scan with head and lowest points (hintsRequest)",
+  "latencyMs": 15058,
+  "costUsd": 0.0022884,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Anthropic",
+  "finishReason": "stop",
+  "inputTokens": 6099,
+  "outputTokens": 3357,
+  "reasoningTokens": 1324,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Krone ganz links",
+        "box": [
+          0.01,
+          0.51,
+          0.19,
+          0.97
+        ],
+        "name": "Prinzessin Links",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein lächelndes Mädchen mit Krone und einem Rock mit Mustern. Es hat einen Pferdeschwanz und steht gerade.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "friendly",
+            "kind"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.08,
+          0.6
+        ],
+        "lowest": [
+          0.08,
+          0.96
+        ]
+      },
+      {
+        "what": "Mädchen mit langem Zopf und Stern",
+        "box": [
+          0.16,
+          0.44,
+          0.39,
+          0.99
+        ],
+        "name": "Zopf-Mädchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein lächelndes Mädchen mit einem langen Zopf und einem Kleid. Auf seinem Oberteil ist ein Stern zu sehen.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "long"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.31,
+          0.52
+        ],
+        "lowest": [
+          0.3,
+          0.98
+        ]
+      },
+      {
+        "what": "kleines Mädchen mit Krone",
+        "box": [
+          0.38,
+          0.7,
+          0.49,
+          0.96
+        ],
+        "name": "Kleine Prinzessin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleines lächelndes Mädchen mit Krone und Haaren, das ein Kleid trägt.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "friendly"
+          ],
+          "character": [
+            "cuddly",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.45,
+          0.78
+        ],
+        "lowest": [
+          0.43,
+          0.96
+        ]
+      },
+      {
+        "what": "Frau mit Krone, Kleid und Stern",
+        "box": [
+          0.47,
+          0.26,
+          0.73,
+          0.98
+        ],
+        "name": "Die große Königin",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine große Frau mit lockigem Haar und einer Krone. Sie trägt ein langes Kleid mit einem Stern und eine Tasche.",
+        "tags": {
+          "kind": [
+            "person",
+            "woman"
+          ],
+          "form": [
+            "long"
+          ],
+          "mood": [
+            "proud",
+            "calm"
+          ],
+          "character": [
+            "elegant",
+            "proud"
+          ],
+          "pose": [
+            "standing",
+            "walking"
+          ]
+        },
+        "head": [
+          0.6,
+          0.38
+        ],
+        "lowest": [
+          0.64,
+          0.97
+        ]
+      },
+      {
+        "what": "Person mit Brille und Kappe",
+        "box": [
+          0.71,
+          0.18,
+          0.97,
+          0.97
+        ],
+        "name": "Der Große mit Brille",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Eine Person mit Brille, lockigem Haar und einem lächelnden Gesicht. Ein Oberteil hat ein rotes Feld und ein Dreieck.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.82,
+          0.32
+        ],
+        "lowest": [
+          0.88,
+          0.96
+        ]
+      },
+      {
+        "what": "Bild mit lächelndem Gesicht",
+        "box": [
+          0.02,
+          0.15,
+          0.19,
+          0.29
+        ],
+        "name": "Das Bild an der Wand",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein eckiger Rahmen mit einem lächelnden Gesicht in der Mitte.",
+        "tags": {
+          "kind": [
+            "picture"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.09,
+          0.2
+        ],
+        "lowest": [
+          0.1,
+          0.28
+        ]
+      },
+      {
+        "what": "herzförmiges Ding",
+        "box": [
+          0.19,
+          0.11,
+          0.29,
+          0.23
+        ],
+        "name": "Das Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein gezeichnetes Herz mit mehreren Linien im Inneren.",
+        "tags": {
+          "kind": [
+            "shape"
+          ],
+          "form": [
+            "heart_shaped"
+          ],
+          "mood": [
+            "loving"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.24,
+          0.17
+        ],
+        "lowest": [
+          0.24,
+          0.22
+        ]
+      },
+      {
+        "what": "Blumentopf mit Blüten",
+        "box": [
+          0.34,
+          0.08,
+          0.4,
+          0.16
+        ],
+        "name": "Die Blume",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleiner Topf mit einer Pflanze, die oben kleine Blüten hat.",
+        "tags": {
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.36,
+          0.12
+        ],
+        "lowest": [
+          0.36,
+          0.16
+        ]
+      }
+    ],
+    "drawing": {
+      "title": "Die Familie mit Krone und Zopf",
+      "summary": "Mehrere Figuren stehen nebeneinander, einige mit Kronen. Ein Bild an der Wand, ein Herz und eine Blume sind oben zu sehen.",
+      "tags": {
+        "theme": [
+          "family",
+          "friendship"
+        ],
+        "setting": [
+          "home"
+        ],
+        "style": [
+          "simple",
+          "line_drawing"
+        ],
+        "mood": [
+          "cheerful",
+          "friendly"
+        ],
+        "technique": [
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Im Zuhause der Familie",
+      "setting": "ein gemütliches Zuhause mit Bildern und Blumen"
+    }
+  }
+}

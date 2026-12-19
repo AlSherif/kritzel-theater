@@ -1,0 +1,217 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "cat-by-tree-sideways",
+  "request": "scan with head and lowest points (hintsRequest)",
+  "latencyMs": 2180,
+  "costUsd": 0.000400058,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 2899,
+  "outputTokens": 1108,
+  "reasoningTokens": 166,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "drawing": {
+      "setting": "auf einem gemalten Boden",
+      "stageSetTitle": "Die kleine Katze mit den Herzen",
+      "summary": "Das Bild zeigt eine kleine Katze mit großen Augen und roten Wangen. Um ihren Kopf sind drei kleine rote Herzen gezeichnet, und unter ihr ist ein grauer Boden schraffiert.",
+      "tags": {
+        "mood": [
+          "sleepy"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [],
+        "technique": [
+          "pencil",
+          "crayon"
+        ],
+        "theme": [
+          "animal",
+          "love"
+        ]
+      },
+      "title": "Eine Katze mit Herzen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.577,
+          0.214,
+          0.839,
+          0.633
+        ],
+        "colours": [
+          "brown",
+          "white",
+          "black"
+        ],
+        "head": [
+          0.697,
+          0.346
+        ],
+        "heading": 0,
+        "lowest": [
+          0.698,
+          0.62
+        ],
+        "makesSounds": true,
+        "name": "die kleine Katze",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Die Katze hat einen großen Kopf, große dunkle Augen und rosa Wangen. Ihr Fell hat braune Streifen, und ihr Schwanz steht an der Seite hoch.",
+        "tags": {
+          "character": [
+            "sleepy",
+            "gentle"
+          ],
+          "form": [
+            "round"
+          ],
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "mood": [
+            "cute",
+            "sleepy"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "Katze mit großen Augen"
+      },
+      {
+        "box": [
+          0.661,
+          0.167,
+          0.697,
+          0.205
+        ],
+        "colours": [
+          "red"
+        ],
+        "head": [
+          0.679,
+          0.176
+        ],
+        "heading": 0,
+        "lowest": [
+          0.679,
+          0.2
+        ],
+        "makesSounds": false,
+        "name": "das Herz",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz schwebt über der Katze.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "kind": [
+            "symbol",
+            "heart"
+          ],
+          "mood": [
+            "sleepy",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "kleines rotes Herz"
+      },
+      {
+        "box": [
+          0.541,
+          0.278,
+          0.569,
+          0.316
+        ],
+        "colours": [
+          "red"
+        ],
+        "head": [
+          0.555,
+          0.285
+        ],
+        "heading": 0,
+        "lowest": [
+          0.555,
+          0.31
+        ],
+        "makesSounds": false,
+        "name": "",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz schwebt links neben dem Kopf der Katze.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "kind": [
+            "symbol",
+            "heart"
+          ],
+          "mood": [
+            "sleepy",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "kleines rotes Herz"
+      },
+      {
+        "box": [
+          0.813,
+          0.273,
+          0.839,
+          0.31
+        ],
+        "colours": [
+          "red"
+        ],
+        "head": [
+          0.826,
+          0.28
+        ],
+        "heading": 0,
+        "lowest": [
+          0.826,
+          0.305
+        ],
+        "makesSounds": false,
+        "name": "",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz schwebt rechts neben dem Kopf der Katze.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "kind": [
+            "symbol",
+            "heart"
+          ],
+          "mood": [
+            "sleepy",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "kleines rotes Herz"
+      }
+    ]
+  }
+}
