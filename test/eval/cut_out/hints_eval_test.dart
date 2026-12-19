@@ -16,7 +16,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/imaging/opencv_ai
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 
 import '../../support/real_photos.dart';
-import '../ai_scan_eval.dart' show RecordingClient;
+import '../ai_scan_eval.dart' show CallRecord, RecordingClient;
 import 'hints.dart';
 
 /// The scan hints' paid run (plan cut-out-quality-spike, Decision 5): the scan request with a
@@ -66,6 +66,8 @@ void main() {
         final watch = Stopwatch()..start();
         Map<String, Object?>? raw;
         String? failure;
+        // A request the gateway refuses before sending must not keep the last photo's record.
+        client.last = CallRecord();
         try {
           final answer = await gateway.complete(hintsRequest(jpeg, 'de'));
           raw = answer.json;
@@ -78,9 +80,11 @@ void main() {
         watch.stop();
         final record = client.last;
         spent += record.costUsd ?? 0;
-        violations = client.privacyViolations;
         final hints = raw == null ? const <int, ScanHints>{} : parseHints(raw);
-        final figures = raw == null ? 0 : (raw['figures'] as List).length;
+        final figures = switch (raw?['figures']) {
+          final List<Object?> list => list.length,
+          _ => 0,
+        };
         stdout.writeln('${model.dir} ${truth.name}: ${failure ?? 'ok'}, '
             '$figures figures, ${hints.length} with hints, '
             '${watch.elapsedMilliseconds} ms, '
@@ -105,6 +109,8 @@ void main() {
                 'raw': raw,
               })}\n');
       }
+      // Counted per model: each model has its own client.
+      violations += client.privacyViolations;
       client.close();
     }
     stdout.writeln('Spent: \$${spent.toStringAsFixed(4)} (budget \$$budget)');
