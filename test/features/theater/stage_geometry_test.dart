@@ -3,7 +3,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/presentation/stage_geometry.dart';
 
 /// Phone and tablet sizes (logical pixels), portrait and landscape.

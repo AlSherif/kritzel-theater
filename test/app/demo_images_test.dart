@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/app/demo/sample_show.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 
 /// The decoded [png] and its raw RGBA pixels.

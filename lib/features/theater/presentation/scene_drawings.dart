@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 /// A decodable image of the scenery: a backdrop drawing, or the sprite of a canvas item figure.
 /// (Figure and drawing refs are both strings at runtime, so the kind is part of the key.)

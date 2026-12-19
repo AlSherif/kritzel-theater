@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/presentation/effects/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:path_provider/path_provider.dart';

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/domain/role_voices.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/domain/timeline_runner.dart';
 
-import '../story_script/sample_script.dart';
+import '../stories/script/sample_script.dart';
 import 'theater_fakes.dart';
 
 ValidScript valid(StoryScript script) => switch (validateScript(script)) {

@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_preview
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/preview_backdrops.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 
 final ShowTexts texts = (

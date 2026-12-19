@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import '../domain/stage_set.dart';
 

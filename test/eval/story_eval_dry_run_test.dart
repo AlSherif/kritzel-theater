@@ -9,8 +9,7 @@ import 'package:http/testing.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart' show AiText;
 import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
-import 'package:kritzel_theater/features/stories/library/domain/story.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'story_eval.dart';

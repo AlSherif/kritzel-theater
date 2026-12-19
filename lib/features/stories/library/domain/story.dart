@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/resources/resources.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 
 /// Id of a story in the story library.
 extension type const StoryId(String value) {}

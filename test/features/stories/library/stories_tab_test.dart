@@ -6,12 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
-import 'package:kritzel_theater/features/stories/library/domain/story.dart';
-import 'package:kritzel_theater/features/stories/library/presentation/stories_tab.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
     show SpokenLine, VoiceSource;
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
 
 import '../audio/voices/voice_fakes.dart';

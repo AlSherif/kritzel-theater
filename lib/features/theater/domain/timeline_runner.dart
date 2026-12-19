@@ -3,7 +3,7 @@
 import 'dart:async';
 
 import 'package:kritzel_theater/features/audio/audio.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'role_voices.dart';
 import 'stage_port.dart';
@@ -231,7 +231,7 @@ VoiceShape voiceShapeOf(Voice? voice) => voice == null
 
 /// Estimated speaking time of [text] at the voice [speed]: its word count at
 /// [ScriptLimits.wordsPerMinute] × [speed]. The same formula as `estimateLength` in
-/// `story_script` (repeated here so that module's public interface stays unchanged).
+/// `stories/script` (repeated here so that part's public interface stays unchanged).
 Duration lineLength(String text, double speed) {
   final trimmed = text.trim();
   final words = trimmed.isEmpty ? 0 : trimmed.split(RegExp(r'\s+')).length;

@@ -46,7 +46,7 @@ final class GradientLayoutFill extends LayoutFill {
   int get hashCode => Object.hash(topArgb, bottomArgb);
 }
 
-/// A figure placed in a saved backdrop, with the conventions of story_script's `BackdropItem`
+/// A figure placed in a saved backdrop, with the conventions of the script's `BackdropItem`
 /// and `StagePoint`: [x] is the figure's centre and [y] its foot line, both 0..1 of the stage.
 final class LayoutItem {
   /// A new item gets a random [id]. Throws an [ArgumentError] when [x] or [y] is outside 0..1 or

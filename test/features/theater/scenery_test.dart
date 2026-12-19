@@ -6,7 +6,7 @@ import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/presentation/backdrop_component.dart';
 import 'package:kritzel_theater/features/theater/presentation/placeholder_sprite.dart';

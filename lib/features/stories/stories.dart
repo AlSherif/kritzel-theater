@@ -20,6 +20,7 @@
 /// docs/modules/stories.md, "Structure (level 2)".
 library;
 
+export 'script/script.dart';
 export 'library/domain/story.dart'
     show ScriptedStory, Story, StoryContent, StoryId;
 export 'stage_sets/domain/stage_set.dart' show StageSetId, StageSetLimits;

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import 'stage_set.dart';
 
 /// A story's reference to [screen] of the stage set [set] (ADR-0022): `<stageSetId>/<screenId>`.
-/// `story_script` never reads it; only `stories` does ([screenOfRef]).
+/// The script part and the theater never read it; only `stories/library` does ([screenOfRef]).
 ScreenRef screenRefOf(StageSetId set, ScreenId screen) =>
     ScreenRef('${set.value}/${screen.value}');
 

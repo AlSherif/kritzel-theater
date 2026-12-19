@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 
 /// A stage set screen as a story plays it now: its flat image (base and fixed figures painted
 /// in) and the main colours of the drawing it stands on, for the stage effects.
