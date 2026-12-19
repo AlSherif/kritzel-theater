@@ -394,7 +394,11 @@ void main() {
       ('cat', StageRole.actor, false),
       ('rock', StageRole.movable, true),
     ]);
-    expect(parts.every((p) => p.scale >= 0.5 && p.scale <= 2.0), isTrue);
+    expect(
+        parts.every((p) =>
+            p.scale >= StageSetLimits.minLiveScale &&
+            p.scale <= StageSetLimits.maxLiveScale),
+        isTrue);
     expect(parts.first.facing, Facing.right);
   });
 }
