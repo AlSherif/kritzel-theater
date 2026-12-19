@@ -113,7 +113,8 @@ void main() {
       bool connectsAtOnce = false,
       Map<String, Object> prefs = const {},
       List<AiModelInfo> models = _models,
-      String defaults = '{"vision": "google/gemini-3.1-flash-lite"}'}) async {
+      String defaults = '{"vision": "google/gemini-3.1-flash-lite", '
+          '"story": "google/gemini-3.1-flash-lite"}'}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -187,11 +188,28 @@ void main() {
         expect(find.text(l10n.aiLimit(formatUsd(5, language))), findsOneWidget);
         expect(
             find.text(l10n.aiUsed(formatUsd(0.75, language))), findsOneWidget);
+        Finder inSlot(String slot, Finder finder) => find.descendant(
+            of: find.byKey(ValueKey('aiSlot-$slot')), matching: finder);
         await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
-        expect(find.text('Google: Gemini 3.1 Flash Lite'), findsOneWidget);
-        expect(find.text(l10n.aiModelDefault), findsOneWidget);
+        expect(inSlot('vision', find.text('Google: Gemini 3.1 Flash Lite')),
+            findsOneWidget);
+        expect(
+            inSlot('vision', find.text(l10n.aiModelDefault)), findsOneWidget);
         final price = estimateCost(typicalVisionRequest, _models.first).maxUsd;
-        expect(find.text(l10n.aiPricePerPicture(formatUsd(price, language))),
+        expect(
+            inSlot('vision',
+                find.text(l10n.aiPricePerPicture(formatUsd(price, language)))),
+            findsOneWidget);
+        // The story slot (plan script-author): its model and the price per story.
+        await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-story')));
+        expect(inSlot('story', find.text(l10n.aiSlotStory)), findsOneWidget);
+        expect(inSlot('story', find.text('Google: Gemini 3.1 Flash Lite')),
+            findsOneWidget);
+        final perStory =
+            estimateCost(typicalStoryRequest, _models.first).maxUsd;
+        expect(
+            inSlot('story',
+                find.text(l10n.aiPricePerStory(formatUsd(perStory, language)))),
             findsOneWidget);
         expect(tester.takeException(), isNull);
       });
@@ -217,11 +235,13 @@ void main() {
     expect(
         find.text('The key couldn\'t be checked right now.'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
+    Finder inVision(Finder finder) => find.descendant(
+        of: find.byKey(const ValueKey('aiSlot-vision')), matching: finder);
     // The stored choice stays, shown by its id, with the offline note.
-    expect(find.text('google/gemini-3.1-flash-lite'), findsOneWidget);
+    expect(inVision(find.text('google/gemini-3.1-flash-lite')), findsOneWidget);
     expect(
-        find.text(
-            'The model list can\'t be loaded right now. The current choice stays.'),
+        inVision(find.text(
+            'The model list can\'t be loaded right now. The current choice stays.')),
         findsOneWidget);
   });
 
@@ -395,6 +415,7 @@ void main() {
     ),
   ];
   const recommendedDefaults = '{"vision": "meta/muse-ember-1.1", '
+      '"story": "meta/muse-ember-1.1", '
       '"recommended": {"vision": ["meta/muse-ember-1.1:free", '
       '"meta/muse-ember-1.1", "anthropic/claude-haiku-5.5"]}}';
   for (final (size, label) in const [
@@ -420,8 +441,11 @@ void main() {
                 recommendedModels.firstWhere((m) => m.id == id)).maxUsd,
             language));
         await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
-        expect(find.text('Meta: Muse Ember 1.1'), findsOneWidget);
-        expect(find.text(priceOf('meta/muse-ember-1.1')), findsOneWidget);
+        Finder inVision(Finder finder) => find.descendant(
+            of: find.byKey(const ValueKey('aiSlot-vision')), matching: finder);
+        expect(inVision(find.text('Meta: Muse Ember 1.1')), findsOneWidget);
+        expect(inVision(find.text(priceOf('meta/muse-ember-1.1'))),
+            findsOneWidget);
 
         final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
         await tester.ensureVisible(choose);

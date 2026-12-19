@@ -77,6 +77,18 @@ void main() {
         completionUsdPerToken: 0);
     expect(textOnly.fits(AiModelSlot.vision), isFalse);
     expect(freeform.fits(AiModelSlot.vision), isFalse);
+    // The story slot needs structured output only (text in).
+    expect(textOnly.fits(AiModelSlot.story), isTrue);
+    expect(model().fits(AiModelSlot.story), isTrue);
+    expect(freeform.fits(AiModelSlot.story), isFalse);
+  });
+
+  test('every slot has a typical request for its price', () {
+    expect(typicalRequestOf(AiModelSlot.vision), same(typicalVisionRequest));
+    final story = typicalRequestOf(AiModelSlot.story);
+    expect(story.slot, AiModelSlot.story);
+    expect(story.parts.whereType<AiImage>(), isEmpty);
+    expect(story.maxOutputTokens, 3500);
   });
 
   test('a request needs a positive output cap', () {

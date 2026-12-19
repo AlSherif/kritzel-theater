@@ -1,7 +1,13 @@
 {
   "vision": "meta/muse-ember-1.1",
+  "story": "meta/muse-ember-1.1",
   "recommended": {
     "vision": [
+      "meta/muse-ember-1.1:free",
+      "meta/muse-ember-1.1",
+      "anthropic/claude-haiku-5.5"
+    ],
+    "story": [
       "meta/muse-ember-1.1:free",
       "meta/muse-ember-1.1",
       "anthropic/claude-haiku-5.5"
@@ -12,6 +18,11 @@
       "meta/muse-ember-1.1:free": "minimal",
       "meta/muse-ember-1.1": "minimal",
       "anthropic/claude-haiku-5.5": "medium"
+    },
+    "story": {
+      "meta/muse-ember-1.1:free": "low",
+      "meta/muse-ember-1.1": "low",
+      "anthropic/claude-haiku-5.5": "low"
     }
   }
 }

@@ -7,6 +7,9 @@ import 'dart:typed_data';
 enum AiModelSlot {
   /// Image and text in, structured JSON out.
   vision,
+
+  /// Text in, structured JSON out: a long answer (a whole story; plan script-author).
+  story,
 }
 
 /// A part of the request's user message: text or an image.
