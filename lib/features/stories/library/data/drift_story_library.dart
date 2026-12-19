@@ -60,7 +60,7 @@ class DriftStoryLibrary implements StoryLibrary {
       for (final row in rows)
         switch (_read(row)) {
           (story: final story?, problem: _) => StorySummary(
-              id: story.id,
+              id: StoryId(row.id),
               title: story.title,
               language: story.language,
               createdAt: story.createdAt,

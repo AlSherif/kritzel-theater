@@ -86,8 +86,7 @@ void main() {
       expect(find.byKey(const ValueKey('soundsPlaceholder')), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-stories');
       expect(find.byType(StoriesTab), findsOneWidget);
-      expect(find.text('Stories you make are kept here. Coming soon.'),
-          findsOneWidget);
+      expect(find.byKey(const ValueKey('storiesEmpty')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
