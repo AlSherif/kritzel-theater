@@ -168,3 +168,8 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- Started 2026-12-19 on `feat/story-store` (from `origin/main` 5f47704 with plan 4's two close-out notes commits,
+  kept for this PR); the worktree was clean (no foreign changes). Adapted to plans 1–4: the store's tables go into
+  plan 2's shared `stage_sets/data/stories_database.dart`; the play path uses plan 4's `resolveScreens` +
+  `StageSetScreenResolver` (its first caller) and `StageTheaterImages(palettes:)`; `Story.sources`/`language` as
+  plan 4 left them.
