@@ -72,9 +72,9 @@ gives the voice all of a show's lines in order at the start (`prepare`). **Role 
 `roleVoices` (`domain/role_voices.dart`) gives each role whose script voice is the standard (1.0/1.0) a distinct
 default from a fixed table in cast order (pitch 1.0, 1.2, 0.85, 1.3, 0.78, 1.1; speeds 0.9–1.1); a script voice of its
 own wins; the narrator stays standard. Every synthesized voice gets these values: the system voices and the Personal
-Voice through `setPitch`/`setSpeechRate`, the own voice by its length scale and resampling. Whether iOS applies pitch to
-a Personal Voice is unverified (it renders no buffer for Personal Voices, so there is no other way): an owner device
-check. A clip (a rendered line, later a recording) plays unchanged.
+Voice through `setPitch`/`setSpeechRate`, the own voice by its length scale and resampling. iOS applies the pitch to
+a Personal Voice, lightly (the owner's iPhone, 2026-12-19; it renders no buffer for Personal Voices, so there is no
+other way). A clip (a rendered line, later a recording) plays unchanged.
 
 **Routing.** `RoutingVoice` (`data/`) sends each line to the own voice (`NeuralVoice`) or to `FlutterTtsVoice`, as
 `chooseLineVoice` decides over the app voices (`VoiceOption.app`, id `app:<pack id>`) and, only when the family picked a

@@ -902,7 +902,8 @@ and the agent's UI/UX exploration ([report](docs/evaluations/ui-exploration-stor
 From the [resources and audio spike](docs/evaluations/architecture-spike-resources-audio.md), "all as recommended":
 recordings are the family's own library items like drawings and figures (name, description, tags, where they are
 used, searchable), in a new module `audio` (later also imported sounds, effects and music); downloaded voices and
-spoken-line clips belong to the theater. Drawings, figures, stage sets and recordings share one vocabulary
+spoken-line clips belong to the theater (changed 2026-12-19: the voice engine moves to `audio`, see "Review of "Story
+foundations", the module structure and speech recognition"). Drawings, figures, stage sets and recordings share one vocabulary
 ("resources": name, description, tags, origin, where used) while each keeps its own data. Editing a stage set that
 stories use asks "Overwrite" or "Save as a new copy" (later the same for recordings); deleting a used resource names
 its users, behind the parent gate. The default voices ship inside the app for now; downloads from the app stores
@@ -924,6 +925,86 @@ feature." Only the origin (made here, from a shared story, demo) is recorded now
   Voice) gives each role its own pitch and speed; recordings play as recorded.
 - **Own voices bundled:** both default neural voices ship in every build (about 160 MB plus the runtime), fetched at
   build time with pinned hashes, not committed; store downloads later; the F-Droid build is a follow-up.
+
+### Review of "Story foundations", the module structure and speech recognition (owner, 2026-12-19): **DECIDED, M4 batch "Story writing"**
+After the [architecture review of the batch "Story foundations"](docs/evaluations/architecture-review-story-foundations.md)
+(findings C1–C11) and a discussion of the module structure:
+- **The review's findings, "mostly as recommended"** ("Okay mostly as recommended except: the voice engine should go
+  into audio no? Theater can use story audio snd drawings."): C10 (one wall-clock `settle` helper for the widget
+  tests) runs now as a separate test-only pull request; C11 (docs drift) goes into the restructuring's docs task; C6
+  ("mood" and "style") into the story modifiers spike with glossary entries; C7 (domain purity of the import closure)
+  and C3's single wiring point of the voice packs into the restructuring; C8 (table ownership test), B7 (the cost of
+  every send a tap causes) and B8 (the LLM format out of `test/`) into the writer; C4 (the overwrite-or-copy rule out
+  of the stage set editor widget) and C9's shared helper into the story editor plan; B12 (image answers) into the
+  AI background clean-up spike; C3's store delivery before the first store release (its M5 line stays); C9's
+  index once a real library is measured slow. C1 and C5 are settled below; C2 (parts for `theater`) is replaced by the
+  restructuring.
+- **The theater is where everything comes together** ("if theater is the player then it should know the audio, the
+  drawings and the story and then play everything."; "\"Play\", \"Try on stage\", \"Play through\" are all obviously
+  theater to me. A theater is where things come together, where any play is performed, the theater needs a stage,
+  actors, lines, effects and props which are all mostly resources and of course the script. Story defines top level
+  formats for everything and stores stories, including references to all they use. stage sets and scripts belong to
+  stories"; "Review and story editor go into story, except that the story editor may also be composed from part of
+  drawings and parts of audio, so that they own their own editing."; then "1: yes 2: maybe let'S just create an editor
+  module? maybe we can even offer different editors later or people contribute new ones etc. 3:agreed"; and "yes,
+  editor module as described, start planning Story writing."). The agreed target (this reverses "the theater depends
+  on `story_script` only" of ADR-0003 and the spike's "voice models and synthesized clips stay in `theater`"):
+  - **Seven top-level modules:** `ai_access`, `drawings`, `stories`, `theater`, `audio`, `resources`, `editor`.
+    Dependencies (uses): the app shell uses all; `editor` → `theater`, `stories`, `drawings`, `audio`, `resources`;
+    `theater` → `stories`, `drawings`, `audio`, `resources`; `stories` → `drawings`, `audio`, `ai_access`,
+    `resources`; `drawings` → `ai_access`, `resources`; `audio` → `resources`; nothing uses the app shell; no cycles.
+  - **`story_script` stops being a module:** it becomes the part `stories/script` (the pure formats, validation,
+    limits and the basic edit operations every editor uses). It was separate only to break the cycle stories →
+    theater → script, which the new direction removes.
+  - **`theater` is the performance:** parts `stage` (the Flame stage, figures, lines played through `audio`),
+    `effects` and `performance` (loads a story or a draft: script and stage set from `stories`, figures and pictures
+    from `drawings`, voices and recordings from `audio`; owns the screens Play, Try on stage and Play through). Only
+    the app shell and `editor` use it; the screens of `stories` reach it through navigation the app shell wires.
+  - **`stories` keeps formats and stories:** parts `script`, `stage_sets` (stage sets stay here; the theater only
+    reads them), `library` (the store, the Stories tab, what a story uses), `writing` (the writer, the prompt screen,
+    the AI review and change round; its review plays a draft through the theater's Play screen) and `sharing`.
+  - **`audio` owns sound and voice:** parts for the voices (own Piper voices, system voices, Personal Voice with its
+    channel renamed `kritzel/audio/personal_voice`, role voice shapes, voice packs behind one wiring point), playback,
+    recordings (record and trim; its own editing, reused by the editor) and the voice settings screen; the stage
+    settings stay in the theater, the settings hub shows both. The voice preferences move from the theater to `audio`
+    with the same stored keys (an approved move of data ownership).
+  - **`editor`, a new top-level module** (approved 2026-12-19): one story editor now, composed of the theater's stage,
+    the editing parts of `drawings` and the recorder of `audio`. It owns no stories: it loads and saves through
+    `stories`, and every rule of a valid story and the basic edit operations are pure functions in `stories/script`,
+    so a second editor later can't break a story; the editor holds only the session (selection, undo and redo, view).
+    No editor registry or plug-ins until a second editor really exists; contributed editors would be modules in this
+    repository under the CLA, never downloaded code. The stage set editor stays in `stories` for now (revisited once
+    the story editor exists).
+  - **Interfaces stay with their owners** (`FigureCatalog` in `drawings`, the story library in `stories`, voices and
+    recordings in `audio`); `resources` keeps only shared terms and the ports where a call must go upward
+    (`ResourceUsage`) and must not grow into a common-interfaces module. No other data changes owner
+    (`stories.sqlite` keeps stories, stage sets and `story_uses`).
+- **Speech recognition (review C1; a change of the kids' privacy rule, "2. yes")** ("For speech recognition we should
+  add a setting to allow standard platform speech recognition even when sending data, if set to no then we only allow
+  the on fone varisnts. Default no, but when microfone is clicked u can opt in, opt-in -> yes is behind the parental
+  check. Summarized: offer existing platform solution for now, but as conscious choice. If low effort add option for
+  local speech recognition by our engine soon, if possible but higher effort plan as low prio later improvement"):
+  - a parent setting "Allow the device's speech recognition (it may send the voice to Apple or Google)", **off by
+    default**; while off, only strictly on-device recognition is used (iOS `requiresOnDeviceRecognition`; Android only
+    a guaranteed on-device recognizer, e.g. `createOnDeviceSpeechRecognizer` on Android 12+; "prefer offline" is no
+    guarantee and counts as off-device);
+  - where no on-device recognizer exists, tapping the microphone explains why and offers to switch the setting on;
+    switching it on is behind the parent gate; typing always works;
+  - the rules "only `ai_access` sends data off the device" and the kids' privacy rule get one exception: the
+    platform speech recognition, only when a parent switched it on; the plan that builds it writes the ADR (like
+    ADR-0009 for voices);
+  - **an own on-device speech engine is not low effort** (recording, preprocessing and a decoder; ready-made engines
+    bring their own ONNX Runtime; about 40–75 MB more on an app of about 200 MB): a low-priority later task.
+- **Voices on the owner's iPhone** (device check of PR #107): "the personal voice works well and it seems like it is
+  modulated lightly per role. our new default voices work perfectly including modulation per role." iOS applies the
+  role pitch to a Personal Voice (lightly); the own voices (German "Thorsten", English "Cori") with their role
+  voices are confirmed on a real iPhone. Still open: Android phone and tablet, the first-run time on a low-end Android
+  phone, the frame rate on real iOS hardware.
+- **Key for the batch's spikes:** the owner put a new OpenRouter key in place (2026-12-19) for the paid requests of the
+  batch "Story writing"; each plan states its own budget.
+- **Story creation entry points** (owner, 2026-12-18, unchanged): a "Make a story" button on the Stories tab; a story
+  from pictures, stage sets or figures, with or without a prompt; the same screen opens from the Pictures, Stage sets
+  and Figures tabs (one screen, reuse rule).
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
