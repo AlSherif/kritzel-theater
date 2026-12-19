@@ -9,17 +9,17 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/theater/data/bundled_voice_packs.dart';
-import 'package:kritzel_theater/features/theater/data/personal_voice_channel.dart';
-import 'package:kritzel_theater/features/theater/data/routing_voice.dart';
-import 'package:kritzel_theater/features/theater/data/voice_catalog.dart';
-import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
-import 'package:kritzel_theater/features/theater/domain/personal_voice.dart';
-import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
+import 'package:kritzel_theater/features/audio/voices/data/bundled_voice_packs.dart';
+import 'package:kritzel_theater/features/audio/voices/data/personal_voice_channel.dart';
+import 'package:kritzel_theater/features/audio/voices/data/routing_voice.dart';
+import 'package:kritzel_theater/features/audio/voices/data/voice_catalog.dart';
+import 'package:kritzel_theater/features/audio/voices/data/voice_preferences.dart';
+import 'package:kritzel_theater/features/audio/voices/domain/personal_voice.dart';
+import 'package:kritzel_theater/features/audio/voices/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The voice part of the theater settings on a real device (iOS simulator, Android emulator), in
+/// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
 /// German and back in the hub, see the voice lists with the app's own voices first, pick the slower
 /// tempo, go back and play the sample show to its end (spoken with that tempo by the app's own
@@ -97,9 +97,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await hold.up();
-    // The settings hub, then the theater settings.
+    // The settings hub, then the voice settings.
     await waitFor('settings hub',
-        () => shows(find.byKey(const ValueKey('settingsTheater'))),
+        () => shows(find.byKey(const ValueKey('settingsVoices'))),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
     // The app language switches the app at once and back.
@@ -111,13 +111,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.settingsLanguage), findsOneWidget);
     report('app language: German and back to the device language');
-    await tester.tap(find.byKey(const ValueKey('settingsTheater')));
-    await waitFor('theater settings',
+    expect(find.byKey(const ValueKey('settingsStage')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('settingsVoices')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settingsVoices')));
+    await waitFor('voice settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
-    // The stage preview on top runs continuously: pump frames instead of settling.
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text(l10n.theaterSettings), findsOneWidget);
+    expect(find.text(l10n.settingsVoices), findsOneWidget);
     expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
 
     final access = await devicePersonalVoice().access();
@@ -125,7 +127,7 @@ void main() {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       // The runner's channel answers (a missing channel would throw).
       expect(
-          await const MethodChannel('kritzel/theater/personal_voice')
+          await const MethodChannel('kritzel/audio/personal_voice')
               .invokeMethod<String>('status'),
           access.name);
     } else {
@@ -161,7 +163,7 @@ void main() {
     await binding.takeScreenshot('voice-settings-${locale.languageCode}');
     report('tempo set to slower');
 
-    // Theater settings → settings hub → start screen.
+    // Voice settings → settings hub → start screen.
     await tester.pageBack();
     await waitFor('settings hub',
         () => !shows(find.byKey(const ValueKey('voiceSettingsList'))),

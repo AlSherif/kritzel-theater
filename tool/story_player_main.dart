@@ -32,6 +32,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/library/domain/story_library.dart';
@@ -59,11 +60,14 @@ void main() {
   if (!kDebugMode) {
     throw StateError('tool/story_player_main.dart is for debug runs only.');
   }
-  runApp(MaterialApp(
-    title: 'Story player (developer)',
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: const _StoryList(),
+  // The theater reads its voice from `audio`'s providers.
+  runApp(const ProviderScope(
+    child: MaterialApp(
+      title: 'Story player (developer)',
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: _StoryList(),
+    ),
   ));
 }
 

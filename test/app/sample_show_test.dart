@@ -3,10 +3,13 @@
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/app/demo/sample_show.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/audio/audio.dart'
+    show SpokenLine, VoiceSource;
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,7 +129,8 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, null));
     final voice = InstantVoice();
     final script = validateScript(sampleShow('en')) as ValidScript;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: TheaterScreen(
@@ -135,7 +139,7 @@ void main() {
         images: const DemoImages(),
         voice: voice,
       ),
-    ));
+    )));
     final game = tester
         .widgetList(find.byWidgetPredicate(
             (w) => w.runtimeType.toString().startsWith('GameWidget')))

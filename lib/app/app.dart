@@ -19,7 +19,7 @@ import 'settings_screen.dart';
 /// (home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
 ///
 /// A start screen that plays the sample show, scans drawings, opens the library (tabs for
-/// stories, figures, stage sets, images and sounds) and the settings hub (language, theater, AI,
+/// stories, figures, stage sets, images and sounds) and the settings hub (language, stage, voices, AI,
 /// licences; behind the parent gate). The app's language follows [appLanguageProvider]. Planned:
 /// a router (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
