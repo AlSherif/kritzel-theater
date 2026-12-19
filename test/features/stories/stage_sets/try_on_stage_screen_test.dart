@@ -25,6 +25,8 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/real_io.dart';
+
 /// A 1×1 transparent PNG.
 final _png = Uint8List.fromList(const [
   0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, //
@@ -125,21 +127,9 @@ void main() {
   }
 
   /// Lets real I/O (database, files) finish while a spinner shows, then settles the UI.
-  /// Loading the library takes many real-I/O rounds here; a fixed budget of 60
-  /// ran out on a busy CI runner (other test files segmenting photos in parallel), leaving the
-  /// spinner animating for `pumpAndSettle`. So the wait is bounded by real time instead.
-  Future<void> settle(WidgetTester tester) async {
-    final waited = Stopwatch()..start();
-    for (var i = 0; waited.elapsed < const Duration(seconds: 20); i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 50));
-      if (i >= 5 && find.byType(CircularProgressIndicator).evaluate().isEmpty) {
-        break;
-      }
-    }
-    await tester.pumpAndSettle();
-  }
+  /// Loading the library takes many real-I/O rounds here.
+  Future<void> settle(WidgetTester tester) =>
+      settleRealIo(tester, quietRounds: 6);
 
   Future<void> pump(WidgetTester tester, Size size,
       {ShowChoice? choice}) async {
