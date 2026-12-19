@@ -270,3 +270,9 @@ folded in; submitted for approval with the batch.
   renamed `kritzel/theater/personal_voice` on both sides; `AppDelegate` only registers it. Guard test
   `test/architecture/channel_home_guard_test.dart` (every `kritzel/<module>/` channel under `lib/` in that module's
   `data/`; a planted temp tree with three wrong channels fails it).
+- T9 done: ADR-0021 (accepted, with the runtime change and the iOS 16 minimum), ADR-0010 amendment, ADR-0009 note, ADR
+  index (ADR-0019/0020 reserved); architecture §2 (minimum versions), §5 (theater and shell rows, level-1 label), §8
+  (Language, native code home), §9, §11 (own voices: size, Android copy, download dependence, F-Droid), §12 (four
+  terms); `docs/modules/theater.md` "Voices"; FIRST_DRAFT.md (built; iOS 16 decision with the dropped devices);
+  TASKS.md (ticked; F-Droid and store download lines); `docs/log.md`. OKF validator conformant (2 old warnings),
+  boundary check 0.
