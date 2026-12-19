@@ -199,3 +199,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   (the own voice only when no preview is injected), and a preview no longer starts once the screen is gone; a widget
   test fails on the old code and passes now. Checks after the fix: audio, app, theater, architecture tests 528 passed;
   analyze, format clean.
+- Push intent: `git push -u origin feat/audio-voices` and a PR to `main` (local iOS and Android integration runs still going; their results go into the PR body).
