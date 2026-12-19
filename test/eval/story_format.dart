@@ -318,8 +318,29 @@ String describeInput(StoryInput input, StoryPrompt prompt,
     }
   }
   out.writeln();
-  out.writeln('The family asks for (${_languageName(prompt.language)}): '
-      '${prompt.text}');
+  out.write(describeWish(prompt));
+  return out.toString();
+}
+
+/// The family's wish as the request's last lines: the prompt (or that there is none), then the
+/// writer inputs picked (story modifiers spike): a story idea, a tone, a genre.
+String describeWish(StoryPrompt prompt) {
+  final out = StringBuffer();
+  if (prompt.text.trim().isEmpty) {
+    out.writeln('The family gave no prompt. Make up a story in '
+        '${_languageName(prompt.language)} that fits these figures and places.');
+  } else {
+    out.writeln('The family asks for (${_languageName(prompt.language)}): '
+        '${prompt.text}');
+  }
+  for (final (label, modifier) in [
+    ('Story idea', prompt.seed),
+    ('Tone (how the story feels)', prompt.tone),
+    ('Genre (what kind of story)', prompt.genre),
+  ]) {
+    if (modifier == null) continue;
+    out.writeln('$label: ${modifier.en}. ${modifier.instruction}');
+  }
   return out.toString();
 }
 

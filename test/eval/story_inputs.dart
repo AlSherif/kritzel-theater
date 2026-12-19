@@ -274,17 +274,58 @@ List<StoryInput> buildInputs(List<InputPhoto> photos) {
   return [...single, path, library, scan];
 }
 
-/// A family-like prompt (Decision 2) and the change requests for its change round.
+/// What a writer input of the story modifiers spike is (plan story-modifiers-spike, Decision 1).
+enum ModifierKind {
+  /// How the story feels (funny, calm …); maps to the script's `StoryMood`.
+  tone,
+
+  /// What kind of story it is (fairy tale, adventure …); no script field.
+  genre,
+
+  /// A prepared story idea for a family without a prompt ("a lost thing is found").
+  seed,
+}
+
+/// One writer input the family can pick: its id, its labels and the instruction text the
+/// writer sends (English, like every model instruction).
+final class StoryModifier {
+  const StoryModifier(this.kind, this.id,
+      {required this.en, required this.de, required this.instruction});
+
+  final ModifierKind kind;
+
+  /// Stable id (stored with a story's brief, plan script-format-v3).
+  final String id;
+
+  /// The label the family sees, in English and German.
+  final String en, de;
+
+  /// What the request says about it.
+  final String instruction;
+}
+
+/// A family-like prompt (Decision 2) and the change requests for its change round. The story
+/// modifiers spike adds a [tone], a [genre] and a [seed], and an empty [text] for a family
+/// that gave no prompt.
 final class StoryPrompt {
   const StoryPrompt(this.id, this.input, this.language, this.text,
-      {this.tests = const [], this.changes = const []});
+      {this.tests = const [],
+      this.changes = const [],
+      this.tone,
+      this.genre,
+      this.seed});
 
   final String id;
   final String input;
 
   /// `de` or `en`: the story's language.
   final String language;
+
+  /// The family's prompt; empty when the family gave none.
   final String text;
+
+  /// The writer inputs the family picked (story modifiers spike), each optional.
+  final StoryModifier? tone, genre, seed;
 
   /// What the prompt tests (questions 2, 3, 7, 8), for the report.
   final List<String> tests;
