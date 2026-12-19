@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flame/components.dart';
+
+import '../domain/light_rules.dart';
+import 'stage_geometry.dart';
+
+/// Loads the grade shader (`shaders/stage_grade.frag`); null where it can't load.
+Future<ui.FragmentProgram?> loadGradeShader() async {
+  try {
+    return await ui.FragmentProgram.fromAsset('shaders/stage_grade.frag');
+  } on Object {
+    return null;
+  }
+}
+
+/// A light pool the night keeps bright (stage units): around a lamp, the moon, a fire.
+typedef LightPool = ({ui.Offset at, double radius, double strength});
+
+/// The stage's light grade (plan lighting-spike, Decisions 5–7; a prototype, not mounted by the
+/// stage): its children (the scenery, the effects' back layer and the figures) are drawn through
+/// one image filter (`stage_grade.frag`) that darkens the night by brightness, hatches it for the
+/// crayon look, keeps up to three [pools] lit, darkens the stage around a speaker or a focus
+/// ([shade]) and dims it for bad weather ([stageLevel]). The glows go over it, outside it.
+///
+/// Every value eases toward its target ([fadeSeconds]), so a night falls and a speaker's light
+/// moves softly. Without shader filters (Skia, the widget tests) it falls back to the effects
+/// spike's flat multiply and a radial shade: [usesShader] is false.
+class StageGrade extends PositionComponent {
+  StageGrade({this.program, this.devicePixelRatio = 1, super.children})
+      : super(size: Vector2(StageGeometry.width, StageGeometry.height));
+
+  ui.FragmentProgram? program;
+  double devicePixelRatio;
+  ui.FragmentShader? _shader;
+
+  /// The night colour (ARGB) and its darkness 0..1 (0 = day or no light).
+  int nightColour = 0xFF1E2A5A;
+  double darknessTarget = 0;
+  double _darkness = 0;
+
+  /// 0 = flat multiply (the effects spike), 1 = fully by brightness (Decision 6).
+  double curve = 0.7;
+
+  /// 0..1: the crayon hatching of the darkness.
+  double hatch = 0;
+
+  /// The weather's brightness factor (1 = clear, [StageWeather.stage]).
+  double stageLevelTarget = 1;
+  double _stageLevel = 1;
+
+  /// The lit ellipse around a speaker or a focus (stage units), or null for none; a zero-size
+  /// rect darkens the whole stage evenly (the narrator).
+  ui.Rect? shadeTarget;
+  ui.Rect _shadeRect = ui.Rect.zero;
+  double shadeDarknessTarget = 0;
+  double _shadeDarkness = 0;
+  double shadeSoftness = 0.5;
+
+  /// The scene's weather and light (revision 3): saturation and contrast (1 = unchanged) and a
+  /// tint (ARGB) with its amount; eased like the darkness.
+  double saturationTarget = 1;
+  double _saturation = 1;
+  double contrastTarget = 1;
+  double _contrast = 1;
+  int tint = 0xFFFFFFFF;
+  double tintTarget = 0;
+  double _tint = 0;
+
+  /// Up to three pools of light (stage units).
+  List<LightPool> pools = const [];
+
+  /// Seconds to ease the darkness, the shade and the weather.
+  double fadeSeconds = 1.2;
+
+  /// Seconds for the speaker's light to move and to come and go.
+  double shadeSeconds = 0.35;
+
+  /// Whether the grade is drawn by the shader.
+  bool get usesShader =>
+      _program != null && ui.ImageFilter.isShaderFilterSupported;
+
+  ui.FragmentProgram? get _program => program;
+
+  /// The darkness now (eased).
+  double get darkness => _darkness;
+
+  /// The shade's darkness now (eased).
+  double get shadeDarkness => _shadeDarkness;
+
+  /// The weather's brightness factor now (eased).
+  double get stageLevel => _stageLevel;
+
+  /// Whether the grade changes anything now.
+  bool get active =>
+      _darkness > 0.001 ||
+      _shadeDarkness > 0.001 ||
+      (_stageLevel - 1).abs() > 0.001 ||
+      (_saturation - 1).abs() > 0.001 ||
+      (_contrast - 1).abs() > 0.001 ||
+      _tint > 0.001;
+
+  /// The scene's saturation, contrast and tint amount now (eased).
+  ({double saturation, double contrast, double tint}) get air =>
+      (saturation: _saturation, contrast: _contrast, tint: _tint);
+
+  static double _toward(double value, double target, double step) =>
+      value < target
+          ? math.min(target, value + step)
+          : math.max(target, value - step);
+
+  @override
+  void update(double dt) {
+    final step = fadeSeconds <= 0 ? 1.0 : dt / fadeSeconds;
+    _darkness = _toward(_darkness, darknessTarget, step);
+    _stageLevel = _toward(_stageLevel, stageLevelTarget, step);
+    _saturation = _toward(_saturation, saturationTarget, step);
+    _contrast = _toward(_contrast, contrastTarget, step);
+    _tint = _toward(_tint, tintTarget, step);
+    final shadeStep = shadeSeconds <= 0 ? 1.0 : dt / shadeSeconds;
+    final target = shadeTarget;
+    _shadeDarkness = _toward(
+        _shadeDarkness, target == null ? 0 : shadeDarknessTarget, shadeStep);
+    if (target != null) {
+      // Between the whole stage (the narrator, an empty rect) and an ellipse the light jumps
+      // and only the darkness eases: easing the rect would slide the ellipse to the corner.
+      final jump = _shadeRect.isEmpty != target.isEmpty ||
+          (_shadeRect.isEmpty && _shadeDarkness <= shadeStep);
+      _shadeRect = jump
+          ? target
+          : ui.Rect.lerp(
+              _shadeRect, target, math.min(1, dt / shadeSeconds * 2))!;
+    }
+  }
+
+  @override
+  void onRemove() {
+    _shader?.dispose();
+    _shader = null;
+    super.onRemove();
+  }
+
+  @override
+  void renderTree(ui.Canvas canvas) {
+    if (!active) {
+      super.renderTree(canvas);
+      return;
+    }
+    final rect = ui.Offset.zero & size.toSize();
+    if (usesShader) {
+      final shader = _shader ??= _program!.fragmentShader();
+      final scale = canvas.getTransform()[0].abs() * devicePixelRatio;
+      _setUniforms(shader, scale);
+      canvas.saveLayer(
+          rect, ui.Paint()..imageFilter = ui.ImageFilter.shader(shader));
+      super.renderTree(canvas);
+      canvas.restore();
+      return;
+    }
+    final graded = (_saturation - 1).abs() > 0.001 ||
+        (_contrast - 1).abs() > 0.001 ||
+        _tint > 0.001;
+    if (graded) {
+      canvas.saveLayer(
+          rect, ui.Paint()..colorFilter = ui.ColorFilter.matrix(_airMatrix()));
+    }
+    super.renderTree(canvas);
+    if (graded) canvas.restore();
+    _fallback(canvas, rect);
+  }
+
+  void _setUniforms(ui.FragmentShader shader, double scale) {
+    final night = ui.Color(nightColour);
+    final shade = _shadeRect;
+    final whole = shade.width <= 0 || shade.height <= 0;
+    var i = 0;
+    void set(double v) => shader.setFloat(i++, v);
+    set(StageGeometry.width * scale);
+    set(StageGeometry.height * scale);
+    set(night.r);
+    set(night.g);
+    set(night.b);
+    set(_darkness);
+    set(curve);
+    set(hatch);
+    set(scale);
+    set(_stageLevel);
+    set(whole ? 0 : shade.center.dx / StageGeometry.width);
+    set(whole ? 0 : shade.center.dy / StageGeometry.height);
+    set(whole ? 0 : shade.width / 2 / StageGeometry.width);
+    set(whole ? 0 : shade.height / 2 / StageGeometry.height);
+    set(_shadeDarkness);
+    set(shadeSoftness);
+    for (var p = 0; p < 3; p++) {
+      if (p < pools.length) {
+        final pool = pools[p];
+        set(pool.at.dx / StageGeometry.width);
+        set(pool.at.dy / StageGeometry.height);
+        set(pool.radius / StageGeometry.height);
+        set(pool.strength * math.min(1, _darkness * 3));
+      } else {
+        set(0);
+        set(0);
+        set(0);
+        set(0);
+      }
+    }
+    final t = ui.Color(tint);
+    set(_saturation);
+    set(_contrast);
+    set(0);
+    set(0);
+    set(t.r);
+    set(t.g);
+    set(t.b);
+    set(_tint);
+  }
+
+  /// The scene's air as a colour matrix (saturation, contrast, tint), for the fallback.
+  List<double> _airMatrix() {
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    const lum = [lr, lg, lb];
+    final s = _saturation, c = _contrast;
+    // Saturation about the luminance (row by row), then contrast about mid-grey.
+    final sat = [
+      for (var row = 0; row < 3; row++)
+        for (var col = 0; col < 3; col++)
+          (col == row ? s : 0) + (1 - s) * lum[col],
+    ];
+    final t = ui.Color(tint);
+    final tl = math.max(0.01, lr * t.r + lg * t.g + lb * t.b);
+    final k = _tint;
+    final m = <double>[];
+    for (var row = 0; row < 3; row++) {
+      final tc = [t.r, t.g, t.b][row] / tl;
+      for (var col = 0; col < 3; col++) {
+        final v = sat[row * 3 + col] * c;
+        // The tint: toward the tint colour at the same brightness.
+        m.add(v * (1 - k) + k * tc * lum[col] * c);
+      }
+      m
+        ..add(0)
+        ..add(0.5 * (1 - c) * 255);
+    }
+    m.addAll(const [0, 0, 0, 1, 0]);
+    return m;
+  }
+
+  /// The flat multiply of the effects spike, with the shade as a radial gradient and the pools
+  /// cut out: what the stage shows where shader filters are missing.
+  void _fallback(ui.Canvas canvas, ui.Rect rect) {
+    // Inside a multiply layer: white leaves the stage as it is.
+    canvas.saveLayer(rect, ui.Paint()..blendMode = ui.BlendMode.multiply);
+    final night = ui.Color(nightColour);
+    final k = _darkness * ((1 - curve) + curve * 0.6);
+    final level = _stageLevel;
+    ui.Color grey(double keep) =>
+        ui.Color.from(alpha: 1, red: keep, green: keep, blue: keep);
+    canvas.drawRect(
+        rect,
+        ui.Paint()
+          ..color = ui.Color.from(
+              alpha: 1,
+              red: (1 - k + k * night.r) * level,
+              green: (1 - k + k * night.g) * level,
+              blue: (1 - k + k * night.b) * level));
+    for (final pool in pools) {
+      final strength =
+          (pool.strength * math.min(1, _darkness * 3)).clamp(0.0, 1.0);
+      canvas.drawCircle(
+          pool.at,
+          pool.radius,
+          ui.Paint()
+            ..shader = ui.Gradient.radial(pool.at, pool.radius, [
+              ui.Color.fromRGBO(255, 255, 255, strength),
+              ui.Color.fromRGBO(255, 255, 255, strength),
+              const ui.Color(0x00FFFFFF),
+            ], const [
+              0,
+              0.35,
+              1
+            ]));
+    }
+    if (_shadeDarkness > 0) {
+      final keep = 1 - _shadeDarkness.clamp(0.0, 1.0);
+      final shade = _shadeRect;
+      final paint = ui.Paint()..blendMode = ui.BlendMode.multiply;
+      if (shade.width <= 0 || shade.height <= 0) {
+        canvas.drawRect(rect, paint..color = grey(keep));
+      } else {
+        final r = shade.longestSide / 2;
+        canvas.drawRect(
+            rect,
+            paint
+              ..shader =
+                  ui.Gradient.radial(shade.center, r * (1 + shadeSoftness), [
+                grey(1),
+                grey(1),
+                grey(keep),
+              ], [
+                0,
+                1 / (1 + shadeSoftness),
+                1
+              ]));
+      }
+    }
+    canvas.restore();
+  }
+}

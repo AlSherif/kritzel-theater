@@ -1,0 +1,90 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "cat-by-tree-sideways",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 7359,
+  "costUsd": 0.0012693,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Azure",
+  "finishReason": "stop",
+  "inputTokens": 5963,
+  "outputTokens": 1346,
+  "reasoningTokens": 879,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "süße Katze mit großen Augen",
+        "box": [
+          0.59,
+          0.212,
+          0.834,
+          0.628
+        ],
+        "name": "Mieze",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "white",
+          "brown"
+        ],
+        "summary": "Eine gestreifte Katze mit großen Augen, rosa Bäckchen und spitzen Ohren. Sie sitzt da und schaut freundlich nach vorn.",
+        "tags": {
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "friendly"
+          ],
+          "character": [
+            "cuddly",
+            "gentle"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Eine süße Katze mit Herzen",
+      "summary": "Eine kleine, gestreifte Katze sitzt auf einem grauen Boden. Über ihr schweben drei rote Herzen. Die Katze wirkt lieb und fröhlich.",
+      "tags": {
+        "theme": [
+          "cat",
+          "love"
+        ],
+        "setting": [
+          "open space"
+        ],
+        "style": [
+          "cute",
+          "simple",
+          "colourful"
+        ],
+        "mood": [
+          "cute",
+          "loving"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ]
+      },
+      "stageSetTitle": "Die Katze mit den Herzen",
+      "setting": "ein ruhiger, grauer Platz, über dem kleine rote Herzen schweben"
+    }
+  }
+}

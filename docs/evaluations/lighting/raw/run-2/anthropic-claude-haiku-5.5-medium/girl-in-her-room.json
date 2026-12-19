@@ -1,0 +1,390 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "girl-in-her-room",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 8453,
+  "costUsd": 0.0016233,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Anthropic",
+  "finishReason": "stop",
+  "inputTokens": 5963,
+  "outputTokens": 2054,
+  "reasoningTokens": 0,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit zwei Zöpfen",
+        "box": [
+          0.45,
+          0.37,
+          0.63,
+          0.65
+        ],
+        "name": "Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit dunklen Haaren und roten Haarspangen steht im Zimmer. Es hat einen roten Pullover und eine lange Hose und hält etwas in der Hand.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "surprised"
+          ],
+          "character": [
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Hängelampe",
+        "box": [
+          0.42,
+          0.0,
+          0.54,
+          0.14
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey",
+          "yellow"
+        ],
+        "summary": "Eine graue Deckenlampe hängt an einem langen Kabel von oben herab. Unten ist ein kleiner gelber Punkt.",
+        "tags": {
+          "kind": [
+            "lamp"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": [
+            "hanging"
+          ]
+        },
+        "light": "lamp",
+        "shining": false
+      },
+      {
+        "what": "Nachttischlampe",
+        "box": [
+          0.04,
+          0.53,
+          0.1,
+          0.64
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "grey"
+        ],
+        "summary": "Eine kleine Lampe mit gelbem Schein steht auf einem Tischchen am linken Rand.",
+        "tags": {
+          "kind": [
+            "lamp"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cosy"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "lamp",
+        "shining": true
+      },
+      {
+        "what": "Bett",
+        "box": [
+          0.13,
+          0.51,
+          0.32,
+          0.63
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein Bett mit roter Decke steht an der linken Wand.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "bed"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Schrank mit Knöpfen",
+        "box": [
+          0.75,
+          0.28,
+          1.0,
+          0.6
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "grey",
+          "white"
+        ],
+        "summary": "Ein großer heller Schrank mit vielen runden Knöpfen steht rechts im Zimmer.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "cupboard"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Fenster mit Vorhängen links",
+        "box": [
+          0.2,
+          0.22,
+          0.3,
+          0.3
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein Fenster mit roten Vorhängen und einer kleinen Wolke.",
+        "tags": {
+          "kind": [
+            "building",
+            "window"
+          ],
+          "form": [
+            "square"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "window",
+        "shining": false
+      },
+      {
+        "what": "Fenster mit Vorhängen rechts",
+        "box": [
+          0.51,
+          0.21,
+          0.6,
+          0.27
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "grey"
+        ],
+        "summary": "Ein kleines Fenster mit roten Vorhängen und einer Wolke.",
+        "tags": {
+          "kind": [
+            "building",
+            "window"
+          ],
+          "form": [
+            "square"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "window",
+        "shining": false
+      },
+      {
+        "what": "Stuhl",
+        "box": [
+          0.66,
+          0.47,
+          0.72,
+          0.58
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schwarzer Stuhl steht neben dem Mädchen.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "chair"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Schwarze Kiste",
+        "box": [
+          0.59,
+          0.56,
+          0.65,
+          0.62
+        ],
+        "name": "",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine kleine schwarze Kiste steht auf dem Boden.",
+        "tags": {
+          "kind": [
+            "toy",
+            "box"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Bild auf Staffelei",
+        "box": [
+          0.31,
+          0.44,
+          0.44,
+          0.6
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "green"
+        ],
+        "summary": "Ein Bild mit grünen Streifen steht auf einer Staffelei.",
+        "tags": {
+          "kind": [
+            "object",
+            "picture"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Mia in ihrem Zimmer",
+      "summary": "Ein Mädchen steht in seinem Zimmer. Oben hängt eine Lampe, und an den Wänden sind zwei Fenster mit roten Vorhängen. Es gibt ein Bett, einen Schrank und einen Stuhl.",
+      "tags": {
+        "theme": [
+          "home",
+          "daily life"
+        ],
+        "setting": [
+          "bedroom"
+        ],
+        "style": [
+          "simple"
+        ],
+        "mood": [
+          "cosy"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Mias Zimmer am Abend",
+      "setting": "ein gemütliches Kinderzimmer"
+    }
+  }
+}

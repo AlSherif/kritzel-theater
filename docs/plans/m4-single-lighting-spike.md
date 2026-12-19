@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Single plan · Lighting spike"
-description: "A spike alongside the batch 'Story writing', after its plan 2 (theater-performance): finds the looks and parameters of the owner's lighting ideas of 2026-12-19 the way the effects spike did (Flame and shader prototypes in the theater's effects part and the developer player's lab, paper and crayon, the drawing's colours, mood): glows per light-source kind (star, moon, sun, lamp and other) and the tags the AI scan must add for them (checked on the six real photos within 0.20 USD), the focus on what a line talks about with a hint for its kind, the whole stage darkening around the speaker, directed coloured light, directed particles (magic, impacts, smoke), bad weather dimming the glows and the stage, the night darkening lighter colours more, the small corner moon and sun, thunder and rainbow, and the curtains gone everywhere: a small set of transitions (fading in and out from dark, a few between-scene options, each with a few adjustments) for the writer to choose per story and scene (revision 2, owner 2026-12-19). Result docs/evaluations/lighting.md with the parameters format v4 must hold and the next batch's lines. No format change, nothing wired into the show."
+description: "A spike alongside the batch 'Story writing', after its plan 2 (theater-performance): finds the looks and parameters of the owner's lighting ideas of 2026-12-19 the way the effects spike did (Flame and shader prototypes in the theater's effects part and the developer player's lab, paper and crayon, the drawing's colours, mood): glows per light-source kind (star, moon, sun, lamp and other) and the tags the AI scan must add for them (checked on the six real photos within 0.20 USD), the focus on what a line talks about with a hint for its kind, the whole stage darkening around the speaker, directed coloured light, directed particles (magic, impacts, smoke), bad weather dimming the glows and the stage, the night darkening lighter colours more, the small corner moon and sun, thunder and rainbow, and the curtains gone everywhere: a small set of transitions (fading in and out from dark, a few between-scene options, each with a few adjustments) for the writer to choose per story and scene (revision 2, owner 2026-12-19); a scene weather and light look per mood (sunny, cloudy, foggy and how rain, snow, storm and night combine; revision 3, owner 2026-12-19). Result docs/evaluations/lighting.md with the parameters format v4 must hold and the next batch's lines. No format change, nothing wired into the show."
 tags: [plan, spike, theater, effects, lighting, glow, shader, ai-scan, evaluation, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:55:00Z }
 contract_version: 3
 plan_id: lighting-spike
 milestone: M4
 batch: "Single plan"
-revision: 2
+revision: 3
 mode: detailed
 baseline: e259f3c
 ---
@@ -57,7 +57,13 @@ spike is still open, the two chain their PRs (both touch `TASKS.md`, `docs/log.m
   choices for the show's start and end (fading in and out from dark: a dark screen lightening softly into the first
   scene, "softly but not too slowly", and darkening at the end) and for scene changes (a few between-scene options,
   e.g. a fade through dark, a cross-fade, a soft shader reveal), each with a few adjustments (duration, colour or
-  softness); the writer chooses one per story and scene; a family setting that overrides them is a later option.
+  softness); the writer chooses one per story and scene; a family setting that overrides them is a later option;
+  (11) a scene weather and light look (revision 3) that tints the whole stage and its effects: sunny (more light and
+  brightness, a golden shimmer, more colour depth), cloudy (everything a bit grey), foggy (a soft grey fog layer,
+  drifting if cheap; a new effect), and how rain, snow, storm and night combine with it; a mood → look preset table
+  (default weather and light, glow strength and particle tweaks per `StoryMood`, for the tones of the story
+  modifiers spike, "unbearably boring" included) and the per-scene weather field format v4 needs ("every scene has a
+  weather", the writer chooses it, the default comes from the mood); no extra AI spend.
 - **Acceptance:** every item has a working prototype in the lab in paper and crayon (or the report says why one look
   doesn't apply), with screenshots; the light-source tags measured on the six photos within 0.20 USD; frame times of
   the worst combination measured on the Android emulator and the iPhone simulator; the parameter list for v4 complete.
@@ -161,9 +167,29 @@ the stroywriter. We just offer a couple of different choices with some adjustmen
 lighting spike maybe." Item 10, Decision 8 and T5 now prototype a small set of transitions (start, end, between
 scenes) with a few adjustments each for the writer to choose; format v4 holds the choices; a family setting later.
 
+Revision 3 — the owner's addition of 2026-12-19 (owner, 2026-12-19, through the coordinator): "For the moods it would be
+good to define a set of effects or tweaks to all effects. simplest would be weather. Every scene should probably have
+a weather: cloude turns everything a bit gray, foggy create some gray fog effect if possible, sunny add light,
+brightness, golden shimmer and mor color depth etc. if we can'T do it now add it as another effect spike, but I think
+we still have one? add it there maybe." Item 11 adds the scene weather and light look (prototypes in
+`theater/effects` and the lab, paper and crayon, with frame times and screenshots), the mood → look preset table and
+the per-scene weather field for v4; no extra AI spend; everything else unchanged. Two follow-ups of the owner the same
+day: a weather that changes nothing ("there can be a weather type which does not change anything, this is good to have
+as an option … i think by default the ai should not set it unless it has a good reason"): the value `neutral` ("No
+weather"), and a family setting "Weather looks: automatic / off"; on what off removes: "only the tints, rain and snow
+stay." (owner, 2026-12-19): off removes the weather's tints (sunny gold and brightness, cloudy grey, the fog layer and
+the like); rain, snow and the other falling weather the lines name still play.
+
 Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 Approved by the owner 2026-12-19 (revision 2: "Curtains: gone everywhere, feel free to add an option later, choosing
 between different fading in and out and between scene options. Ideally, this too should be decided by the
 stroywriter.").
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19: worktree `../kritzel-theater-lighting`, branch `feat/lighting-spike` from `origin/main` ea565c8 (PR #120 merged; no uncommitted changes before the first edit). Adjustments to what main has: the effects part is `lib/features/theater/effects/` with `domain/` (effect_look, effect_palette, effect_rules) and `presentation/` (reason: plan 2 split theater into parts); the new pure rules go to `effects/domain/light_rules.dart`, the prototypes to `effects/presentation/`, not exported by `effects.dart` (only the lab uses them); the lab is a new page `tool/story_player/lighting_lab.dart` beside the effects lab (reason: keeps the effects lab as it is). Voices copied from the owner's checkout (verified by `fetch_voices.py --check`, nothing fetched).
+- T1 done: `test/fixtures/drawings/real/lights.json` (4 expected light sources: 2 suns, 2 lamps; 7 optional judgement calls), the variant `test/eval/lighting/light_tags.dart` (light kind + shining per figure, after the box line; the app's request untouched), the paid run `light_tags_eval_test.dart` and the offline scoring `light_tags_test.dart`; two runs × 2 models × 6 photos, all 24 answers valid; both models 4/4 hits in both runs, Muse Ember one false alarm (a house as window) in run 1; spend 0.0160 + 0.0143 = **0.0303 USD** (per-call costs; the key's usage went 0.0503 → 0.4526 USD meanwhile, mostly the parallel spikes); truth overlays `docs/evaluations/lighting/truth-*.jpg` for the owner.
+- T2–T5 done: `effects/domain/light_rules.dart` and the prototypes `StageGrade` (`shaders/stage_grade.frag`), `LightGlow`, `CornerSky`, `DirectedLight`, `DirectedParticles`, `ThunderFlash`, `PaperRainbow`, `FocusMarker`, `StageTransition` (`shaders/stage_transition.frag`) in `effects/presentation/` (not exported), the lighting lab `tool/story_player/lighting_lab.dart` (tour writes its own pictures through a `RepaintBoundary`, `LIGHTING_SHOTS`), 62 tests in `test/features/theater/effects/lighting_test.dart`. Tuned after the first look on the iPhone simulator (L1–L7 in the evaluation): smaller sun and moon reach, crayon glow with a soft halo under fewer strokes, `shadedGlow` (light sources outside the speaker's light darken; reason: the bright sun stole the speaker's place), speaker and focus glow behind the figure, star as the impact flash, frayed wipe, paper under a letterboxed sheet; the rainbow drawn once into an image (reason: 93 ms raster replaying the picture).
+- Revision 3 done (the owner's scene weather, `neutral` and "Weather looks", relayed by the coordinator 2026-12-19): `effects/domain/scene_weather.dart` (`SceneWeather`, `airFor`, `moodLook`), the grade's saturation, contrast and tint (shader and colour-matrix fallback), `PaperFog` and `GoldenShimmer`; the lab's weather control, the switch and "from the mood"; no AI spend.
+- T6 done: frame times on the iPhone simulator (worst 3.0 ms raster p50) and the Android emulator (worst 222/240 frames), screenshots as montages under `docs/evaluations/lighting/` (3.0 MB with the overlays), `docs/evaluations/lighting.md`, index, theater page, TASKS.md (spike ticked, the next batch's lighting line split in three, effects follow-ups trimmed), log. A screen recording of the motion mode (iPhone simulator, 97 MB) stays outside the repo.
+- Checks 2026-12-19: format, `flutter analyze`, `flutter test` (2297 passed, 6 skipped; after the rebase on `origin/main` c7a8b3c the theater and lighting tests again, 360 passed), boundary check, SPDX, licences, OKF validator (conformant, 2 old warnings). `/code-review` medium on the branch: 7 findings, all fixed in `fix(theater): settle the review findings …` (the day sun's corner, the show's end calling done once, the speaker's light between the narrator and a figure, the glow disposing its mask; in the lab the cross-fade's old backdrop, a stale lights rebuild, thunder shaking the whole stage); checked again on the iPhone simulator (transitions, thunder, mask glow, narrator). My simulator clone deleted and my emulator stopped. Rebased on `origin/main` (PR #121 merged; `docs/log.md` kept both entries). Intent: push `feat/lighting-spike`, open the PR (no merge; the coordinator watches CI).
+- Pushed `feat/lighting-spike` at e5244c7, opened PR #124 (https://github.com/AlSherif/kritzel-theater/pull/124); CI run 50543188243, Platform run 50543187999, CLA 50543188138 (completed). Not merged: the coordinator watches CI and resumes.
