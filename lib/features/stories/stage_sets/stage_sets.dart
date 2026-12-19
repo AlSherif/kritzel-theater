@@ -14,6 +14,7 @@ export 'domain/stage_set.dart'
     show
         PaperScreenBase,
         PlacedFigure,
+        PlacedFigureId,
         PlateScreenBase,
         ScreenBase,
         ScreenDirection,

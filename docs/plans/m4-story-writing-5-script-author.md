@@ -212,3 +212,10 @@ Approved by the owner 2026-12-19 (revision 3; coordinator's proposal, owner: "2.
 Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under "Owner's answers (revision 4)" (via the coordinator).
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/script-author` from `origin/main` 681cfd1 (plans 1–4 merged as PRs
+  #116, #120, #121, #122), with plan 4's notes and `Done` commits on top; worktree clean before the first edit.
+  Adjustments to what plans 1–4 delivered: the script is the part `stories/script`; `TagSet` lives in `resources`;
+  domain files are checked by their import closure (plan 2), so `writing/domain` imports no other module (failures
+  as its own `AuthorAiProblem`, mapped to `AiProblem` outside the domain, as `stage_sets` does); the brief is plan 4's
+  `StoryBrief` (stage sets, figures, own lines, modifier ids). The lighting spike (PR #124) brings weather looks with
+  format v4; until then the writer's rule is Decision 17 as written.
