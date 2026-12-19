@@ -209,3 +209,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   62 px side insets that fails before the fix; tonight's nightly would have failed on it otherwise. Stage set tests
   259 passed.
 - Push intent: the chip fix (CI run 50502843566 had two Android shards fail on a Maven Central download, infrastructure).
+- Pushed cedab45; runs CI 50506126853, Platform 50506126893, CLA 50506124870.
