@@ -207,3 +207,10 @@ folded in; submitted for approval with the batch.
   already current from plan 1), §9, §11 (8,440 lines, 88 %), §12 (resource, resource reference, part of a module,
   cost gate, portable schema, narrator voice, Personal Voice; tag); `CLAUDE.md` "Project specifics"; `TASKS.md` line
   ticked; `docs/log.md`. OKF validator conformant (2 known warnings), boundary check 0, SPDX 0, licences ok.
+- Checks on the final state: full `flutter test` 1965 passed, 3 skipped (baseline 1955 + 1 `deletePlate` + 7 draft
+  rule + 2 start size tests); format, analyze, boundary check (0, `--self-test` passed), SPDX, licences, `build_runner`
+  (no diff), OKF validator (conformant, 2 known warnings) clean. Integration tests of the affected flows
+  (`stage_sets_from_image`, `stage_set_drafts`, `stage_preview`, `wide_stage_sets`, `library_views`, `plates`, `app`)
+  passed locally on an Android phone emulator (Pixel 7, API 34) and a tablet emulator (Pixel Tablet, API 34,
+  2560×1600), no retries; no iOS run (no native change). `/code-review` medium on the branch: no findings.
+- Intent: push `feat/stories-parts` with `-u` and open the PR (T6).
