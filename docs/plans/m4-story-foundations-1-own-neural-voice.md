@@ -301,3 +301,5 @@ folded in; submitted for approval with the batch.
   on a real iPhone/iPad is an owner device check. iOS app size (release, `Runner.app`, no codesign): 32.6 → 226.7 MB
   (+194.1): voice files in `App.framework` (~152 MB) and ONNX Runtime linked statically into the `Runner` binary
   (0.9 → 35.8 MB). Before the store, App Store thinning and compression make the download smaller.
+- Final gates on the head: `flutter test` 1955 passed, 3 skipped; analyze, boundaries, SPDX clean. Intent: push
+  `feat/own-neural-voice` and open the PR (T10).
