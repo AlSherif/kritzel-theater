@@ -231,3 +231,8 @@ folded in; submitted for approval with the batch.
     domain ports (`spoken_line`, `role_voices`, `audio_playback`, `voice_packs`); `data/neural/` (normalizers,
     German/English G2P, Piper ids, PCM/WAV, `onnx_voice.dart` on onnxruntime_plus); `bundled_voice_packs`,
     `clip_cache`; fixture `test/fixtures/voices/reference_phonemes.json`; probe files. Stopped here for the owner.
+- 2026-12-19, owner decision (relayed by the coordinator, verbatim "Option 1 of course"): raise the iOS minimum to 16.0
+  and use `flutter_onnxruntime` (MIT) on both platforms; `onnxruntime_plus` and its Android workarounds are dropped.
+  Devices dropped: iPhone 6s/7/SE (1st gen), iPad Air 2 / mini 4. Accepted cost: on Android the bundled models are
+  copied once into app storage (~150 MB; copy once per pack version, verify size and hash, delete old versions).
+  Personal Voice pitch: unverified, listed as a pending owner device check. Resuming at T1's choice.
