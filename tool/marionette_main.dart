@@ -34,8 +34,8 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart';
-import 'package:kritzel_theater/features/stories/domain/stage_set_analysis.dart';
-import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:marionette_material/marionette_material.dart';
 
