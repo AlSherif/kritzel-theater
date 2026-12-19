@@ -349,3 +349,8 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   docs/log.md: origin/main merged in (no force push on a pushed branch), both sides kept (main's
   `drawings` row, this branch's `stories` row; both log entries). Merged state: format, analyze,
   boundaries, SPDX, OKF clean; flutter test 2,422 passed, 5 skipped. Intent: push the merge.
+- Runs on 7b33317 (the merge with the cut-out fix): CI 50551885900 success, Platform
+  50551885897 failure (one Android shard: Maven Central 429, infrastructure), CLA 50551883906
+  success. Main then took the lighting spike (PR #124, de8cf59): merged origin/main in (conflict
+  only in docs/log.md, both entries kept) and applied the lighting spike's Done line on top.
+  Quick gates rerun before the push; intent: push for a fresh run.
