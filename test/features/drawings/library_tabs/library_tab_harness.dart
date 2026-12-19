@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dar
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
 import 'package:kritzel_theater/features/drawings/rendering/presentation/rendering_providers.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/presentation/story_providers.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
@@ -118,6 +120,9 @@ class LibraryTabHarness {
   late DriftDrawingLibrary library;
   late DriftStageSetLibrary stageSets;
 
+  /// The stories, on [storiesDb] too.
+  late DriftStoryLibrary stories;
+
   /// [stageSets]' database, for rows only another version writes.
   late StoriesDatabase storiesDb;
   late FakeRenderer renderer;
@@ -153,8 +158,13 @@ class LibraryTabHarness {
         clock: () =>
             DateTime.utc(2026, 12, 10).add(Duration(minutes: harness._tick++)),
       );
+      harness.stories = DriftStoryLibrary(harness.storiesDb,
+          closeDatabase: false,
+          clock: () => DateTime.utc(2026, 12, 10)
+              .add(Duration(minutes: harness._tick++)));
     });
     tearDown(() async {
+      await harness.stories.close();
       await harness.stageSets.close();
       await harness.library.close();
       harness._root.deleteSync(recursive: true);
@@ -217,6 +227,7 @@ class LibraryTabHarness {
   List<Override> get overrides => [
         drawingLibraryProvider.overrideWithValue(library),
         stageSetLibraryProvider.overrideWithValue(stageSets),
+        storyLibraryProvider.overrideWithValue(stories),
         backdropRendererProvider.overrideWithValue(renderer),
         actorRemoverProvider.overrideWithValue(remover),
         figureCutterProvider.overrideWithValue(cutter),

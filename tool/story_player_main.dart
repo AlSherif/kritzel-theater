@@ -21,6 +21,11 @@
 // Android emulator or phone, iPhone or iPad: without STORY_PLAYER_DIR it reads
 // `story-player/` in the app's documents folder; copy the bundle there (see the evaluation).
 // The lab works without a bundle (demo drawings and paper).
+//
+// "Copy into my stories" (the copy icon of a story, plan story-store, Decision 8) saves the story
+// into the app's own story store (`stories.sqlite` in the app's documents folder), so the
+// library's Stories tab can be checked before the story writer exists; figures and pictures the
+// app's library doesn't have play as placeholders and paper there.
 
 import 'dart:async';
 import 'dart:convert';
@@ -28,8 +33,11 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story_library.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/library/domain/story.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/presentation/effects/effect_look.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -82,6 +90,33 @@ class _StoryListState extends State<_StoryList> {
   String _filter = '';
   bool _withEffects = false;
   OverlayOptions _options = const OverlayOptions();
+
+  /// The app's own story store, opened on the first copy.
+  DriftStoryLibrary? _myStories;
+
+  @override
+  void dispose() {
+    _myStories?.close();
+    super.dispose();
+  }
+
+  /// Saves [entry]'s story into the app's story store (the Stories tab lists it).
+  Future<void> _copy(_Entry entry) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final story = decodeStory(jsonDecode(
+        File('${_bundle!.dir.path}/${entry.file}').readAsStringSync()));
+    final library =
+        _myStories ??= DriftStoryLibrary(StoriesDatabase.onDevice());
+    try {
+      await library.save(story);
+      messenger.showSnackBar(
+          SnackBar(content: Text('Copied into my stories: ${story.title}')));
+    } on StoryNotSaved catch (e) {
+      messenger.showSnackBar(SnackBar(
+          content: Text('Not copied (invalid script): '
+              '${e.issues.map((i) => i.kind.name).toSet().join(', ')}')));
+    }
+  }
 
   @override
   void initState() {
@@ -232,7 +267,15 @@ class _StoryListState extends State<_StoryList> {
                         '${entries[i].effects} effects',
                       if (entries[i].wishes > 0) '${entries[i].wishes} wishes',
                     ].join(' · ')),
-                    trailing: const Icon(Icons.play_arrow),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        key: ValueKey('copyStory-${entries[i].file}'),
+                        tooltip: 'Copy into my stories',
+                        icon: const Icon(Icons.library_add),
+                        onPressed: () => _copy(entries[i]),
+                      ),
+                      const Icon(Icons.play_arrow),
+                    ]),
                     onTap: () => _play(entries[i]),
                   ),
                 ),

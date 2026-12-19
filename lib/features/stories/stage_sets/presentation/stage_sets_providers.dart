@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../data/ai/openrouter_stage_set_analyzer.dart';
 import '../data/ai/stage_set_input.dart';
@@ -12,11 +13,21 @@ import '../data/backdrop_import.dart';
 import '../data/drift_stage_set_library.dart';
 import '../data/library_flat_painter.dart';
 import '../data/library_plate_store.dart';
+import '../data/stories_database.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
+
+/// `stories.sqlite` on this device, opened once and shared by the parts that keep tables in it
+/// (ADR-0018 amendment: the stage set library and the story library); closed with the scope.
+/// Only other parts' `data/` name its type; their providers pass it on.
+final storiesDatabaseProvider = Provider<StoriesDatabase>((ref) {
+  final db = StoriesDatabase.onDevice();
+  ref.onDispose(db.close);
+  return db;
+});
 
 /// The family's stage sets on this device (`stories.sqlite` and `<documents>/stories/`). Tests
 /// override it (e.g. with a library on an in-memory database and a temporary folder).
@@ -24,7 +35,8 @@ import '../domain/stage_set_plates.dart';
 /// When it is first used, the M2.5 saved backdrops are imported as stage sets in the background
 /// (ADR-0015).
 final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
-  final library = DriftStageSetLibrary.onDevice();
+  final library =
+      DriftStageSetLibrary.onDevice(ref.watch(storiesDatabaseProvider));
   final plates = ref.read(backgroundPlatesProvider);
   final import = BackdropImport(library, ref.read(backdropHandoverProvider),
       (drawing) async => (await plates.refresh(drawing))?.id);
@@ -61,3 +73,9 @@ final stageSetAnalysisInputProvider = Provider<
         painter: LibraryFlatPainter(ref.read(flatImagesProvider)),
         library: ref.read(figureCatalogProvider),
         language: language));
+
+/// Who uses a stage set or a screen (plan story-store, Decision 4): "no users" until the app
+/// wires the stories' usage in (`storiesUsageOverrides`, applied by the composition root), so
+/// the stage set part never reaches the story library itself.
+final stageSetUsageProvider =
+    Provider<ResourceUsage>((ref) => const NoResourceUsage());

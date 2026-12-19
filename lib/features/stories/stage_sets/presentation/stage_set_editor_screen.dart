@@ -16,6 +16,7 @@ import '../data/stage_set_codec.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
+import '../domain/screen_refs.dart';
 import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
 import '../domain/start_size.dart';
@@ -26,6 +27,7 @@ import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_set_path.dart';
 import 'stage_set_play.dart';
+import 'stage_set_users.dart';
 import 'stage_sets_providers.dart';
 
 /// The paper fills offered for a stage set's base.
@@ -104,7 +106,9 @@ Future<double> startScaleOf(FigureCatalog library, Figure figure,
 /// placed figures (drag, pinch, tap to flip, to front or back, remove). The selected figure
 /// gets a role (fixed, movable, actor), "speaks / makes sounds", a name, a description and
 /// tags; the stage set a title and a setting. "Play through" plays the draft in the theater
-/// ([playStageSet]). Saving stores it and paints its flat images.
+/// ([playStageSet]). Saving stores it and paints its flat images; when stories play a scene the
+/// save changes, it first asks "Overwrite" or "Save as a new copy" (ADR-0022, Decision 10: the
+/// copy is the edited version under a new name, the stories keep the original).
 ///
 /// [stageSet]: edit it (or, with [copy], start a new stage set from it). Otherwise a new one on
 /// paper. A plate base made from an image offers "Change what stays" (ADR-0015), which reopens
@@ -164,6 +168,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   late final FigureCatalog _library = ref.read(figureCatalogProvider);
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
   late final PlateTidier _tidier = ref.read(plateTidierProvider);
+  late final ResourceUsage _usage = ref.read(stageSetUsageProvider);
   late final StageSet? _source = widget.stageSet == null
       ? null
       : widget.copy
@@ -186,6 +191,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   String? _tagFilter;
   double _gestureStartScale = 1;
   bool _saving = false;
+
+  /// A save waits for the family's answer to "Stories play this stage set" (no spinner).
+  bool _asking = false;
   bool _saved = false;
   bool _changingPlate = false;
   bool _playing = false;
@@ -246,6 +254,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     _library;
     _stageSets;
     _tidier;
+    _usage;
     _initialScreens;
     _initialTitle;
     _initialSetting;
@@ -486,20 +495,18 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final figures = _figures;
     final now = DateTime.now().toUtc();
     // Placed figures whose library figure is gone are dropped (the note told how many).
-    final screens = [
-      for (final screen in _screens)
-        screen.withChanges(figures: [
+    StageScreen living(StageScreen screen) => screen.withChanges(figures: [
           for (final f in screen.figures)
             if (figures.containsKey(FigureId(f.figure.id))) f
-        ]),
-    ];
+        ]);
+    final screens = [for (final screen in _screens) living(screen)];
     final StageSet saved;
     try {
       final id = _source?.id ?? StageSetId(newStageSetId());
       // Tags are edited outside the editor (the tab's sheet) and saved at once: keep the stored
       // ones.
       final stored = await _stageSets.stageSet(id);
-      saved = await _stageSets.save(StageSet(
+      var edited = StageSet(
         id: id,
         title: _title.text,
         setting: _setting.text,
@@ -507,7 +514,27 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         tags: stored?.tags ?? _source?.tags ?? const [],
         createdAt: _source?.createdAt ?? now,
         updatedAt: now,
-      ));
+      );
+      if (_editing && stored != null) {
+        switch (await _askUsed(stored, edited, living)) {
+          case null:
+            if (!mounted) {
+              // Left while asking: as if left unsaved.
+              await _tidier.deleteUnused(_ids(_made));
+              return;
+            }
+            setState(() => _saving = false);
+            return;
+          case _UsedChoice(copyTitle: final title?):
+            // The edited version as a new stage set; the stories keep the original.
+            edited = edited
+                .copied(StageSetId(newStageSetId()), now: now)
+                .withChanges(title: title);
+          case _UsedChoice():
+            break;
+        }
+      }
+      saved = await _stageSets.save(edited);
     } catch (_) {
       if (!mounted) {
         // Left while saving, and the save failed: as if left unsaved.
@@ -539,6 +566,85 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
     }
     if (mounted) Navigator.of(context).pop(saved);
+  }
+
+  /// When stories play a screen of [stored] that [edited] changes or drops: "Overwrite (N stories
+  /// play the change)" or "Save as a new copy" with a new name (null: cancelled). Without such
+  /// stories (or for a change of only the title or setting) it doesn't ask: overwrite. The stored
+  /// screens are compared after [living] (the figures still in the library), as the edited ones
+  /// were saved: a figure deleted in the library is no change the family made here.
+  Future<_UsedChoice?> _askUsed(StageSet stored, StageSet edited,
+      StageScreen Function(StageScreen) living) async {
+    final now = {
+      for (final s in edited.screens) s.id: encodeScreens([s])
+    };
+    final changed = [
+      for (final s in stored.screens)
+        if (now[s.id] != encodeScreens([living(s)]))
+          ResourceRef(ResourceKind.screen, screenRefOf(stored.id, s.id).id),
+    ];
+    if (changed.isEmpty) return const _UsedChoice();
+    final uses = await storiesUsing(_usage, changed);
+    if (uses.isEmpty) return const _UsedChoice();
+    if (!mounted) return null;
+    setState(() => _asking = true);
+    try {
+      return await _askOverwriteOrCopy(edited, uses);
+    } finally {
+      if (mounted) setState(() => _asking = false);
+    }
+  }
+
+  Future<_UsedChoice?> _askOverwriteOrCopy(
+      StageSet edited, List<ResourceUse> uses) async {
+    final l10n = AppLocalizations.of(context);
+    final copy = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('stageSetUsedDialog'),
+        title: Text(l10n.stageSetUsedTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.stageSetUsedMessage(uses.length)),
+              const SizedBox(height: 8),
+              Text(usedInDetail(l10n, uses)!,
+                  key: const ValueKey('stageSetUsedBy')),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('stageSetUsedCancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          OutlinedButton(
+            key: const ValueKey('stageSetSaveAsCopy'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.stageSetSaveAsCopy),
+          ),
+          FilledButton(
+            key: const ValueKey('stageSetOverwrite'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.stageSetOverwrite(uses.length)),
+          ),
+        ],
+      ),
+    );
+    if (copy == null) return null;
+    if (!copy) return const _UsedChoice();
+    if (!mounted) return null;
+    final title = await askLibraryName(context, edited.title ?? '',
+        label: l10n.stageSetTitle,
+        maxLength: typedStageTextLimit(
+            StageSetLimits.maxTypedNameLength, edited.title));
+    return title == null ? null : _UsedChoice(copyTitle: title);
   }
 
   /// The plate base's figure if "Change what stays" applies to it: a plate with a recipe whose
@@ -687,10 +793,30 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Future<void> _deleteScreen() async {
     if (_screens.length <= 1) return;
     final l10n = AppLocalizations.of(context);
+    // The stories that play it play paper there once the change is saved (ADR-0022).
+    final source = _source;
+    final uses = _editing && source != null
+        ? await storiesUsing(_usage, [
+            ResourceRef(
+                ResourceKind.screen, screenRefOf(source.id, _screen.id).id)
+          ])
+        : const <ResourceUse>[];
+    if (!mounted) return;
+    final detail = usedInDetail(l10n, uses);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        content: Text(l10n.stageSetDeleteScreenQuestion),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.stageSetDeleteScreenQuestion),
+            if (detail != null) ...[
+              const SizedBox(height: 8),
+              Text(detail, key: const ValueKey('stageSetDeleteScreenUsedBy')),
+            ],
+          ],
+        ),
         actions: [
           TextButton(
             key: const ValueKey('stageSetDeleteScreenCancel'),
@@ -784,7 +910,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                 key: const ValueKey('stageSetSave'),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
                 onPressed: data == null || _saving ? null : _save,
-                icon: _saving
+                icon: _saving && !_asking
                     ? const SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2))
@@ -1392,4 +1518,12 @@ class _FigurePanelState extends State<_FigurePanel> {
       ),
     );
   }
+}
+
+/// The answer to "Stories play this stage set": overwrite (no [copyTitle]) or save the edited
+/// version as a new stage set named [copyTitle].
+final class _UsedChoice {
+  const _UsedChoice({this.copyTitle});
+
+  final String? copyTitle;
 }

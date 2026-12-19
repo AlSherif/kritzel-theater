@@ -91,3 +91,12 @@ and a module for `.story` sharing. The architecture review of the batch "AI scan
 - **Draft rules** (Decision 4): `stage_sets/domain/stage_set_drafts.dart` (which cut-outs start taken out, the
   six-scene rule with its one-per-photo exception, the first hinted title and setting) and
   `stage_sets/domain/start_size.dart` (size class → start size → start scale).
+
+## Note (2026-12-19, plan story-store)
+- The first tables of `library` (`stories`, `story_uses`) are declared in `stories_database.dart` as decided and
+  queried only through `library`'s drift accessor `StoryStoreAccess` (`library/data/story_store_access.dart`);
+  `stage_sets_data.dart` exports them (and their generated table types) to other parts' `data/`.
+- One `StoriesDatabase` per app run: `storiesDatabaseProvider` in `stage_sets` opens it, and both the stage set library
+  and the story store use it without closing it (two drift instances on one file would race the migration).
+- The usage across parts is wired as decided: `stage_sets` reads `stageSetUsageProvider` (no users by default),
+  `library`'s `storiesUsageOverrides()` points it at `StoriesResourceUsage`, and the composition root applies it.

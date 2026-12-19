@@ -61,3 +61,10 @@ migration step, v1 → v2, which fills every new key with the value that plays a
 every key written and required, structural decoding only, rules at save and play. A v1 document that holds something
 only v2 knows is rejected at its path.
 
+## Amendment: the story store (2026-12-19, plan story-store)
+The store is built ([story-store](../../plans/m4-story-foundations-5-story-store.md)): `stories.sqlite` schema v3 keeps
+each story as one document in the storage format (`stories.document_json` with its `format_version`) plus copies of
+title, language and dates for the list, and an index of what it uses (`story_uses`, for "where used"). `save` runs
+`validateScript` on the stored script and writes nothing when it fails, so the rule "checked at save" holds; a row of
+a newer format is listed, never decoded into a lesser model and never overwritten. Loading still checks the format
+only.

@@ -6,4 +6,16 @@
 /// docs/modules/stories.md, "Structure (level 2)").
 library;
 
-export 'data/stories_database.dart' show StoriesDatabase;
+export 'data/stories_database.dart'
+    show
+        // The library part's tables and what its drift accessor's generated code names.
+        $$StoriesTableTableManager,
+        $$StoryUsesTableTableManager,
+        $StoriesTable,
+        $StoryUsesTable,
+        Stories,
+        StoriesCompanion,
+        StoriesDatabase,
+        StoryRow,
+        StoryUses,
+        StoryUsesCompanion;

@@ -24,8 +24,8 @@ final libraryTabProvider =
     NotifierProvider<LibraryTabNotifier, LibraryTab>(LibraryTabNotifier.new);
 
 /// The family's library, opened from the home: one tab per kind of thing (stories, figures,
-/// stage sets, images, sounds). The modules provide the tab bodies; Stories and Sounds are
-/// placeholders until the story store and audio items arrive (M4).
+/// stage sets, images, sounds). The modules provide the tab bodies; Sounds is a placeholder
+/// until audio items arrive (M4).
 class LibraryHomeScreen extends ConsumerStatefulWidget {
   const LibraryHomeScreen(
       {super.key,
