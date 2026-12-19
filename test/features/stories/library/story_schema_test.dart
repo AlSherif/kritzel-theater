@@ -16,9 +16,9 @@ void main() {
           'lib/features/stories/library/data/schema/story.v$version.schema.json')
       .readAsStringSync()) as Object);
 
-  group('version 2', () {
+  group('version 3', () {
     late JsonSchema schema;
-    setUpAll(() => schema = load(2));
+    setUpAll(() => schema = load(3));
 
     test('the schema loads as draft 2020-12', () {
       expect(schema.schemaVersion, SchemaVersion.draft2020_12);
@@ -42,6 +42,32 @@ void main() {
       final result = schema.validate(json);
       expect(result.isValid, isTrue, reason: result.errors.join('\n'));
     });
+
+    test('a version 2 fixture is not a version 3 document', () {
+      expect(schema.validate(good('full.json', version: 2)).isValid, isFalse);
+    });
+  });
+
+  group('version 2', () {
+    late JsonSchema schema;
+    setUpAll(() => schema = load(2));
+
+    test('the schema loads as draft 2020-12', () {
+      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
+    });
+
+    for (final name in v2GoodFixtures) {
+      test('good fixture $name is valid', () {
+        final result = schema.validate(good(name, version: 2));
+        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
+      });
+    }
+
+    for (final name in v2BadFixtures.keys) {
+      test('bad fixture $name is invalid', () {
+        expect(schema.validate(bad(name, version: 2)).isValid, isFalse);
+      });
+    }
 
     test('a version 1 fixture is not a version 2 document', () {
       expect(schema.validate(good('full.json', version: 1)).isValid, isFalse);

@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show Facing, StageSide;
+    show Facing, StageDirection;
 
 import 'theater_images.dart';
 
@@ -53,12 +53,16 @@ Facing _drawnLook(SpriteOrientation orientation) {
 }
 
 /// The look a figure enters with from [from]: side and top views look where they walk (away
-/// from that side); front and undirected figures enter as drawn (they never turn).
-Facing enterFacing(SpriteOrientation orientation, StageSide from) =>
+/// from a side they enter from); from above or below, a straight vertical walk doesn't turn a
+/// side view, so side and top views keep their drawn look (a top view's walk then points it
+/// along the move); front and undirected figures enter as drawn (they never turn).
+Facing enterFacing(SpriteOrientation orientation, StageDirection from) =>
     switch (orientation.view) {
-      SpriteView.side ||
-      SpriteView.top =>
-        from == StageSide.left ? Facing.right : Facing.left,
+      SpriteView.side || SpriteView.top => switch (from) {
+          StageDirection.left => Facing.right,
+          StageDirection.right => Facing.left,
+          StageDirection.up || StageDirection.down => drawnFacing(orientation),
+        },
       SpriteView.front || SpriteView.none => Facing.right,
     };
 

@@ -64,17 +64,32 @@ void main() {
 
   test('entering: side and top look where they walk, front and none as drawn',
       () {
+    expect(enterFacing(SpriteOrientation.sideLeft, StageDirection.right),
+        Facing.left);
     expect(
-        enterFacing(SpriteOrientation.sideLeft, StageSide.right), Facing.left);
-    expect(
-        enterFacing(const SpriteOrientation(SpriteView.top, 0), StageSide.left),
+        enterFacing(
+            const SpriteOrientation(SpriteView.top, 0), StageDirection.left),
         Facing.right);
     expect(
-        enterFacing(const SpriteOrientation(SpriteView.front), StageSide.right),
+        enterFacing(
+            const SpriteOrientation(SpriteView.front), StageDirection.right),
         Facing.right);
     expect(
-        enterFacing(const SpriteOrientation(SpriteView.none), StageSide.right),
+        enterFacing(
+            const SpriteOrientation(SpriteView.none), StageDirection.right),
         Facing.right);
+  });
+
+  test('entering from above or below: side and top views keep their drawn look',
+      () {
+    for (final from in [StageDirection.up, StageDirection.down]) {
+      expect(enterFacing(SpriteOrientation.sideLeft, from), Facing.left);
+      expect(enterFacing(SpriteOrientation.sideRight, from), Facing.right);
+      expect(enterFacing(const SpriteOrientation(SpriteView.top, 180), from),
+          Facing.left);
+      expect(enterFacing(const SpriteOrientation(SpriteView.front), from),
+          Facing.right);
+    }
   });
 
   test('only top views glide without the walk bob', () {

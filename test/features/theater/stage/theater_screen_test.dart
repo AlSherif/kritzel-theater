@@ -42,7 +42,8 @@ ValidScript shortShow() {
         onStage: const [Placement(role: hedgehog, at: StagePoint(0.3, 0.85))],
         timeline: [
           const SayStep(Narrator(), 'Once upon a time.'),
-          const EnterStep(fox, StagePoint(0.7, 0.85), from: StageSide.right),
+          const EnterStep(fox, StagePoint(0.7, 0.85),
+              from: StageDirection.right),
           const SayStep(RoleSpeaker(fox), 'Hello!'),
           TogetherStep(const [BounceStep(hedgehog), SpinStep(fox)]),
         ],

@@ -56,8 +56,8 @@ void main() {
 
   group('placement scale', () {
     testWithGame<TheaterGame>(
-        'a placed figure starts at its scale; it keeps '
-        'it when it exits and enters again',
+        'a placed figure starts at its scale; once it exits it enters again '
+        'at its entering scale (format v3)',
         _game, (game) async {
       await game.beginScene(
           0,
@@ -70,9 +70,13 @@ void main() {
       expect(game.figures[hedgehog]!.sizeFactor, closeTo(0.1, 1e-6));
       await game.animate(const ScaleStep(fox, 3, duration: Duration.zero));
       await game.animate(const ExitStep(fox, duration: Duration.zero));
+      await game.animate(const EnterStep(fox, StagePoint(0.5, 0.8),
+          scale: 3, duration: Duration.zero));
+      expect(game.figures[fox]!.sizeFactor, 3);
+      await game.animate(const ExitStep(fox, duration: Duration.zero));
       await game.animate(
           const EnterStep(fox, StagePoint(0.5, 0.8), duration: Duration.zero));
-      expect(game.figures[fox]!.sizeFactor, 3);
+      expect(game.figures[fox]!.sizeFactor, 1);
     });
 
     testWithGame<TheaterGame>(

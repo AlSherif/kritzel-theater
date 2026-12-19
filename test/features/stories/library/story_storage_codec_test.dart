@@ -49,6 +49,9 @@ void main() {
       expect(story.updatedAt, DateTime.utc(2026, 12, 8, 10, 5, 30, 250));
       expect(story.sources, isEmpty);
       expect(story.origin, ResourceOrigin.madeHere);
+      expect(story.marks, isEmpty);
+      expect(story.basedOn, isNull);
+      expect(story.brief, isNull);
       expect(story.figures.toList(), const [
         FigureRef('f-fox'),
         FigureRef('f-hedgehog'),
@@ -72,7 +75,8 @@ void main() {
       expect((fox.speaker as RoleSpeaker).role, const RoleId('fox'));
       expect(fox.recording, const ClipRef('m-hello'));
       final enter = meadow.timeline[1] as EnterStep;
-      expect(enter.from, StageSide.right);
+      expect(enter.from, StageDirection.right);
+      expect(enter.scale, 1.0);
       expect(enter.duration, const Duration(milliseconds: 1500));
       expect((meadow.timeline[3] as TogetherStep).steps, hasLength(2));
 
@@ -94,6 +98,49 @@ void main() {
           ((travel.tile as CanvasBackdrop).fill as SolidFill).argb, 0xFF228B22);
     });
 
+    test('every_feature_v3.json decodes to the version 3 values', () {
+      final story = decodeStory(good('every_feature_v3.json'));
+      expect(story.marks, [SystemMark.draft, SystemMark.sample]);
+      expect(story.basedOn, const StoryId('s-first'));
+      final brief = story.brief!;
+      expect(brief.prompt, 'A cat and a dog find a rainbow.');
+      expect(brief.ownLines, ['Cat: Meow.', 'Narrator: The end.']);
+      expect((brief.tone, brief.genre, brief.seed),
+          ('funny', 'fairyTale', 'aNewFriend'));
+      expect(brief.stageSets, const [StageSetId('set-1')]);
+      expect(brief.figures, const [FigureRef('f-cat'), FigureRef('f-dog')]);
+      final timeline = _script(story).scenes[0].timeline;
+      final enter = timeline.whereType<EnterStep>().single;
+      expect((enter.from, enter.scale), (StageDirection.up, 0.5));
+      expect(timeline.whereType<ExitStep>().single.toward, StageDirection.down);
+    });
+
+    test('a brief with nothing chosen round-trips with its nulls', () {
+      final json = good('minimal.json') as Map<String, Object?>;
+      final empty = {
+        'prompt': null,
+        'ownLines': <Object?>[],
+        'tone': null,
+        'genre': null,
+        'seed': null,
+        'stageSets': <Object?>[],
+        'figures': <Object?>[],
+      };
+      (json['story'] as Map<String, Object?>)['brief'] = empty;
+      final story = decodeStory(json);
+      expect(story.brief!.prompt, isNull);
+      expect(encodeStory(story), json);
+    });
+
+    test('an unknown tone, genre or seed id is kept as it is', () {
+      final json = good('every_feature_v3.json') as Map<String, Object?>;
+      final brief = (json['story'] as Map<String, Object?>)['brief']
+          as Map<String, Object?>;
+      brief['tone'] = 'retiredTone';
+      expect(decodeStory(json).brief!.tone, 'retiredTone');
+      expect(encodeStory(decodeStory(json)), json);
+    });
+
     test('invalid_script.json loads; validateScript rejects it', () {
       final story = decodeStory(good('invalid_script.json'));
       final result = validateScript(_script(story));
@@ -108,10 +155,106 @@ void main() {
     });
   });
 
-  group('version 1 (migration to version 2)', () {
+  group('version 2 (migration to version 3)', () {
+    for (final name in v2GoodFixtures) {
+      test('$name migrates to the version 3 fixture of the same name', () {
+        expect(encodeStory(decodeStory(good(name, version: 2))), good(name));
+      });
+    }
+
+    test('no marks, no based on, no brief; every role enters at its size', () {
+      final story = decodeStory(good('every_feature.json', version: 2));
+      expect(story.marks, isEmpty);
+      expect(story.basedOn, isNull);
+      expect(story.brief, isNull);
+      final enter =
+          _script(story).scenes[0].timeline.whereType<EnterStep>().single;
+      expect((enter.from, enter.scale), (StageDirection.right, 1.0));
+      expect(
+          validateScript(_script(decodeStory(good('full.json', version: 2)))),
+          isA<ValidScript>());
+    });
+
+    test('a role enters at the size the version 2 stage gave it', () {
+      // In version 2 a role re-entered at its scene size: its placement's scale or its last
+      // scale step in the scene before.
+      final json = good('minimal.json', version: 2) as Map<String, Object?>;
+      final scene = _objects(json).firstWhere((o) => o['id'] == 'only');
+      Map<String, Object?> enter(String role) => {
+            'type': 'enter',
+            'role': role,
+            'to': {'x': 0.5, 'y': 0.8},
+            'from': 'left',
+            'durationMs': 1000,
+          };
+      Map<String, Object?> exit(String role) => {
+            'type': 'exit',
+            'role': role,
+            'toward': 'right',
+            'durationMs': 1000,
+          };
+      scene['onStage'] = [
+        {
+          'role': 'fox',
+          'at': {'x': 0.3, 'y': 0.8},
+          'facing': 'right',
+          'scale': 0.5,
+          'figure': null,
+        },
+      ];
+      scene['travel'] = {
+        'tile': {'type': 'image', 'drawing': 'd-tile'},
+        'screens': 1,
+        'toward': 'right',
+        'durationMs': 3000,
+        'travellers': ['fox'],
+        'during': [
+          {'type': 'scale', 'role': 'fox', 'factor': 2, 'durationMs': 500},
+        ],
+      };
+      scene['timeline'] = [
+        exit('fox'),
+        enter('fox'), // 2: the travel's scale step
+        enter('owl'), // never sized: 1.0
+        {
+          'type': 'together',
+          'steps': [
+            {'type': 'scale', 'role': 'owl', 'factor': 0.25, 'durationMs': 1},
+            exit('fox'),
+          ],
+        },
+        exit('owl'),
+        enter('owl'), // 0.25
+      ];
+      final timeline = _script(decodeStory(json)).scenes[0].timeline;
+      expect([for (final s in timeline.whereType<EnterStep>()) s.scale],
+          [2.0, 1.0, 0.25]);
+    });
+
+    test('the migration leaves the given document as it is', () {
+      final json = good('every_feature.json', version: 2);
+      final before = jsonEncode(json);
+      decodeStory(json);
+      expect(jsonEncode(json), before);
+    });
+
+    for (final MapEntry(key: name, value: (problem, path))
+        in v2BadFixtures.entries) {
+      test('$name is rejected: ${problem.name} at $path', () {
+        expect(() => decodeStory(bad(name, version: 2)),
+            throwsA(_formatError(problem, path)));
+      });
+    }
+  });
+
+  group('version 1 (migration through version 2 to version 3)', () {
     for (final name in v1GoodFixtures) {
-      test('$name migrates to the version 2 fixture of the same name', () {
-        expect(encodeStory(decodeStory(good(name, version: 1))), good(name));
+      test('$name migrates to the version 2 and 3 fixtures of the same name',
+          () {
+        final story = decodeStory(good(name, version: 1));
+        expect(encodeStory(story), good(name));
+        expect(encodeStory(story),
+            encodeStory(decodeStory(good(name, version: 2))));
       });
     }
 
@@ -270,6 +413,21 @@ void main() {
       expect(story['sources'], ['d-1', 'd-2']);
       expect(story['origin'], 'imported');
       expect(says.every((s) => s.containsKey('recording')), isTrue);
+      // Marks sorted by name, apart from the tags.
+      expect(story['marks'], ['draft', 'sample']);
+      expect(story['tags'], ['a', 'b']);
+      expect(story['basedOn'], 's-first');
+      expect((story['brief'] as Map).keys, [
+        'prompt',
+        'ownLines',
+        'tone',
+        'genre',
+        'seed',
+        'stageSets',
+        'figures',
+      ]);
+      final enter = _objects(json).firstWhere((o) => o['type'] == 'enter');
+      expect((enter['from'], enter['scale']), ('up', 0.5));
     });
 
     test('writes ints for durations and counts, uppercase colors, Z dates', () {
@@ -292,6 +450,22 @@ void main() {
       final story = json['story'] as Map<String, Object?>;
       expect(story['createdAt'], '2026-12-08T09:30:15.123456Z');
       expect(story['updatedAt'], '2026-12-08T10:00:00.000Z');
+    });
+
+    test('a story without brief, marks or based on writes them empty and null',
+        () {
+      final story = Story(
+        id: const StoryId('s'),
+        title: 't',
+        language: 'en',
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        content: ScriptedStory(StoryScript(cast: const [], scenes: const [])),
+      );
+      final json = encodeStory(story)['story'] as Map<String, Object?>;
+      expect(json['marks'], isEmpty);
+      expect((json['basedOn'], json['brief']), (null, null));
+      expect(json.containsKey('brief'), isTrue);
     });
 
     test('stores dates as UTC', () {
