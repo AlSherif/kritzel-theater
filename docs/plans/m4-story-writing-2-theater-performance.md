@@ -234,3 +234,16 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   by `show`, which is pure (YAGNI). Checks: self-test passed; boundary check 0; planted `stories → theater` import,
   `stage → performance` import and a review domain file back on `library.dart` reported (module cycle, part rule,
   diagrams, closure chains: 12), then reverted, 0 again; analyze clean; `flutter test` 2218 passed / 3 skipped.
+- T5 done: ADR-0023 (accepted) with the split port, the catalog and playable story, the closure rule and `TagSet`'s
+  move; amendments to ADR-0003 and ADR-0018, notes on ADR-0002, ADR-0021, ADR-0022, the ADR index; architecture §4
+  (the theater performs; subdomain table with `resources` and `editor`), §5 (level 1 without `story_script`, with
+  `theater → stories, drawings, audio` and a dashed `editor`; rows; the shell's `stage_wiring.dart`; parts and the
+  closure rule), §8, §9 (0020 put in order, 0023), §11 (sizes of `stories` and `theater`), §12 (script, story, stage,
+  performance, editor); `stories.md` (the former `story_script.md` as "Script (part)", level 2 with `script`,
+  "Playing through the theater"), `theater.md` (performance with Try on stage moved in, effects part, depends on,
+  interface), `drawings.md` (model entry, `TagSet` from `resources`), `resources.md` (`TagSet`), module index,
+  glossary; `story_script.md` removed and the log's links pointed at "Script (part)"; `CLAUDE.md` "Project specifics"
+  and the story-model hard rule; `TASKS.md` (task ticked, the per-field limits and the timeline-steps lines);
+  `docs/log.md`. Checks: OKF validator conformant (2 tolerated warnings, as before), boundary check 0 with every
+  diagram compared. The validator ran from the owner checkout's skill folder (read only) with a scratch venv: this
+  worktree has no `.claude/skills`.
