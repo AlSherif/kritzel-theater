@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Uncomment this line to define a global platform for your project
-# platform :ios, '15.0'
+# iOS 16.0 minimum (owner, 2026-12-19): flutter_onnxruntime, the own voices' runtime, needs it.
+platform :ios, '16.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
