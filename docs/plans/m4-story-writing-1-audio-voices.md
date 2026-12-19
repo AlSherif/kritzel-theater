@@ -201,3 +201,10 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   analyze, format clean.
 - Push intent: `git push -u origin feat/audio-voices` and a PR to `main` (local iOS and Android integration runs still going; their results go into the PR body).
 - Pushed 6f4e97c (upstream set); PR https://github.com/AlSherif/kritzel-theater/pull/116; runs CI 50502843565, Platform 50502843566, CLA 50502843625 (passed).
+- Local iOS run on the iPhone 18 Pro simulator found a bug on `main`, not from this plan: in phone landscape beside
+  the notch's insets the stage set editor's drawing chips (U27, merged after the last nightly) overflow (RenderFlex
+  in `stage_set_editor_screen.dart`), which fails `stage_preview_test`, `stage_set_drafts_test` and
+  `stage_sets_from_image_test` on that simulator (Android CI and the nightly's iPhone passed them). Decision: fixed
+  here in its own commit (one `Flexible` so the title shrinks with its ellipsis) with a widget test at 874 × 402 with
+  62 px side insets that fails before the fix; tonight's nightly would have failed on it otherwise. Stage set tests
+  259 passed.
