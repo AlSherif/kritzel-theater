@@ -101,9 +101,9 @@ GlowLook glowFor(
   bool shining = false,
 }) {
   final (colour, reach, core, base) = switch (kind) {
-    LightSourceKind.sun => (0xFFFFC23A, 2.6, 0.35, 0.8),
-    LightSourceKind.moon => (0xFFFFF4D6, 1.5, 0.45, 0.85),
-    LightSourceKind.star => (0xFFFFF1B0, 0.7, 0.6, 0.9),
+    LightSourceKind.sun => (0xFFFFC23A, 1.7, 0.35, 0.8),
+    LightSourceKind.moon => (0xFFFFF4D6, 1.2, 0.45, 0.85),
+    LightSourceKind.star => (0xFFFFF1B0, 0.6, 0.6, 0.9),
     LightSourceKind.lamp => (0xFFFFD27A, 1.6, 0.4, 0.75),
     LightSourceKind.candle => (0xFFFFB347, 1.2, 0.45, 0.7),
     LightSourceKind.fire => (0xFFFF8A2A, 1.6, 0.4, 0.8),
@@ -151,6 +151,20 @@ GlowLook glowFor(
     rays: kind == LightSourceKind.sun,
   );
 }
+
+/// [look] under a stage darkened by [shadeDarkness] (0..1) around the speaker or a focus: a
+/// light source outside that light darkens with the stage, so the speaker stays the brightest
+/// place (the owner: "the whole screen should darken").
+GlowLook shadedGlow(GlowLook look, double shadeDarkness) => GlowLook(
+      kind: look.kind,
+      colour: look.colour,
+      reach: look.reach,
+      core: look.core,
+      strength: look.strength * (1 - shadeDarkness.clamp(0.0, 1.0)),
+      twinkleHz: look.twinkleHz,
+      flickerHz: look.flickerHz,
+      rays: look.rays,
+    );
 
 /// What the stage adds to the sky (Decision 5, the owner's rule of 2026-12-19): a small paper
 /// sun in a top corner by day and a small moon by night, each only when the drawing has none of

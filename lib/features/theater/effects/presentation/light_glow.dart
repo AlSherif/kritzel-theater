@@ -113,6 +113,7 @@ class LightGlow extends PositionComponent with Fading {
     if (mask != null) {
       _maskGlow(canvas, colour, s);
     } else if (style == EffectStyle.crayon) {
+      _softGlow(canvas, colour, s * 0.6);
       _crayonGlow(canvas, s);
     } else {
       _softGlow(canvas, colour, s);
@@ -132,20 +133,22 @@ class LightGlow extends PositionComponent with Fading {
         r,
         ui.Paint()
           ..shader = ui.Gradient.radial(c, r, [
-            colour.withValues(alpha: 0.55 * s),
-            colour.withValues(alpha: 0.35 * s),
+            colour.withValues(alpha: 0.45 * s),
+            colour.withValues(alpha: 0.22 * s),
+            colour.withValues(alpha: 0.06 * s),
             colour.withValues(alpha: 0),
           ], [
             0,
             math.max(inner, r0 / r),
+            0.7,
             1
           ]));
     canvas.drawCircle(
         c,
-        r * 0.7,
+        r * 0.6,
         ui.Paint()
-          ..shader = ui.Gradient.radial(c, r * 0.7, [
-            colour.withValues(alpha: 0.5 * s),
+          ..shader = ui.Gradient.radial(c, r * 0.6, [
+            colour.withValues(alpha: 0.32 * s),
             colour.withValues(alpha: 0),
           ])
           ..blendMode = ui.BlendMode.plus);
@@ -153,46 +156,42 @@ class LightGlow extends PositionComponent with Fading {
 
   void _crayonGlow(ui.Canvas canvas, double s) {
     final image = _crayon ??= _paintCrayonGlow();
-    final r = outerRadius;
+    // The strokes stay near the source; the soft glow under them carries the reach.
+    final r = sourceRadius + (outerRadius - sourceRadius) * 0.55;
     canvas.drawImageRect(
         image,
         ui.Offset.zero &
             ui.Size(image.width.toDouble(), image.height.toDouble()),
         ui.Rect.fromCircle(center: box.center, radius: r),
         ui.Paint()
-          ..color = ui.Color.fromRGBO(0, 0, 0, s.clamp(0.0, 1.0))
+          ..color = ui.Color.fromRGBO(0, 0, 0, (0.8 * s).clamp(0.0, 1.0))
           ..filterQuality = ui.FilterQuality.low);
   }
 
-  /// Short radial crayon strokes around the source, denser and stronger near it.
+  /// The glow coloured in with crayon: short diagonal strokes, dense near the source and
+  /// fading outward, like a child colouring a halo.
   ui.Image _paintCrayonGlow() {
-    const size = 256.0;
+    const size = 512.0;
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
     final crayon = Crayon(canvas, seed: _seed);
     final random = math.Random(_seed);
-    final c = const ui.Offset(size / 2, size / 2);
+    const c = ui.Offset(size / 2, size / 2);
     final r0 = size / 2 / (1 + _look.reach);
     final colour = ui.Color(_look.colour);
-    for (var i = 0; i < 140; i++) {
+    const dir = ui.Offset(0.8, -0.6);
+    for (var i = 0; i < 180; i++) {
       final a = random.nextDouble() * 2 * math.pi;
-      final t = math.pow(random.nextDouble(), 1.6).toDouble();
-      final from = r0 * 0.9 + t * (size / 2 - r0) * 0.8;
-      final length = 8 + random.nextDouble() * 18 * (1 - t);
-      final dir = ui.Offset(math.cos(a), math.sin(a));
+      final t = math.sqrt(random.nextDouble());
+      final r = r0 * 0.7 + t * (size / 2 - r0 * 0.7) * 0.92;
+      final at = c + ui.Offset(math.cos(a), math.sin(a)) * r;
+      final length = 14 + random.nextDouble() * 22;
+      final fade = math.pow(1 - t, 1.4).toDouble();
       crayon.line([
-        c + dir * from,
-        c + dir * (from + length)
-      ], colour.withValues(alpha: 0.9 * (1 - t)), width: 3.2 - 1.6 * t);
+        at - dir * (length / 2),
+        at + dir * (length / 2)
+      ], colour.withValues(alpha: 0.1 + 0.55 * fade), width: 4.5);
     }
-    canvas.drawCircle(
-        c,
-        r0 * 1.2,
-        ui.Paint()
-          ..shader = ui.Gradient.radial(c, r0 * 1.2, [
-            colour.withValues(alpha: 0.5),
-            colour.withValues(alpha: 0),
-          ]));
     final picture = recorder.endRecording();
     try {
       return picture.toImageSync(size.toInt(), size.toInt());
@@ -217,7 +216,7 @@ class LightGlow extends PositionComponent with Fading {
               ui.BlendMode.srcIn)
           ..blendMode = mode,
       );
-      final grown = box.inflate(radius * 0.6);
+      final grown = box.inflate(radius * 0.3);
       canvas.drawImageRect(
           image,
           ui.Offset.zero &
@@ -227,8 +226,10 @@ class LightGlow extends PositionComponent with Fading {
       canvas.restore();
     }
 
-    layer(reach, 0.75 * s, ui.BlendMode.srcOver);
-    layer(reach * 0.3, 0.6 * s, ui.BlendMode.plus);
+    // Line art has little ink to grow from: the halo is drawn three times over.
+    layer(reach, 0.9 * s, ui.BlendMode.srcOver);
+    layer(reach * 0.6, 0.8 * s, ui.BlendMode.srcOver);
+    layer(reach * 0.25, 0.8 * s, ui.BlendMode.plus);
   }
 
   /// The sun's rays: soft wedges turning slowly (paper), or crayon strokes (crayon).
