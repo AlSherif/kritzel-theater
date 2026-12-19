@@ -8,9 +8,11 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/audio_player_playback.dart';
 import '../data/routing_voice.dart';
 import '../data/stage_preferences.dart';
 import '../domain/stage_style.dart';
+import '../domain/theater_clips.dart';
 import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
 import '../domain/voice_source.dart';
@@ -34,6 +36,7 @@ class TheaterScreen extends StatefulWidget {
     required this.language,
     required this.images,
     this.voice,
+    this.clips,
     this.cueStyle,
     this.captionStyle,
     this.onProbe,
@@ -49,6 +52,9 @@ class TheaterScreen extends StatefulWidget {
   /// Speaks the lines; null = the theater's voice (the app's own voice or the device's
   /// text-to-speech, as the family chose).
   final VoiceSource? voice;
+
+  /// The recorded lines' clips; null = none (every line is spoken by the voice).
+  final TheaterClips? clips;
 
   /// The speaker cue style; null = the stage settings' (tests).
   final SpeakerCueStyle? cueStyle;
@@ -82,8 +88,14 @@ class _TheaterScreenState extends State<TheaterScreen> {
     cast: widget.script.script.cast,
     scenes: widget.script.script.scenes,
     images: widget.images,
+    mood: widget.script.script.mood,
+    style: widget.script.script.style,
   );
   late final VoiceSource _voice = widget.voice ?? RoutingVoice.device();
+
+  /// Plays recorded lines; only made when the show has clips.
+  late final AudioPlayerPlayback? _playback =
+      widget.clips == null ? null : AudioPlayerPlayback();
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
   var _finished = false;
@@ -128,6 +140,8 @@ class _TheaterScreenState extends State<TheaterScreen> {
       stage: _game,
       voice: _voice,
       language: widget.language,
+      clips: widget.clips,
+      playback: _playback,
     );
     _runner = runner;
     setState(() => _finished = false);
@@ -159,6 +173,7 @@ class _TheaterScreenState extends State<TheaterScreen> {
   void dispose() {
     _closed = true;
     _runner?.cancel();
+    unawaited(_playback?.dispose());
     _game.caption.dispose();
     _game.speakerHead.dispose();
     // Flutter can't read the previous preferences; the app sets none, so restore Flutter's

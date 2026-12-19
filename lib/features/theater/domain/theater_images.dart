@@ -68,4 +68,8 @@ abstract interface class TheaterImages {
 
   /// The whole cropped drawing [drawing] (for image backdrops).
   Future<Uint8List?> drawing(DrawingRef drawing);
+
+  /// The main colours of [drawing] as ARGB, most important first (the stage effects take theirs
+  /// from it, ADR-0022); null or empty = unknown (the effects' fallback colours).
+  Future<List<int>?> palette(DrawingRef drawing);
 }

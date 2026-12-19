@@ -43,6 +43,9 @@ class BackdropComponent extends PositionComponent {
             size: Vector2(rect.width, rect.height),
           ));
         }
+      case ScreenBackdrop():
+        // Unresolved (`stories` resolves screens before playing): plain paper.
+        break;
       case CanvasBackdrop(:final items):
         for (final (index, item) in items.indexed) {
           final sprite = figureSprite(item.figure);
@@ -83,7 +86,10 @@ class BackdropComponent extends PositionComponent {
   void render(Canvas canvas) => canvas.drawRect(size.toRect(), _fill);
 
   static (Color, Color) _fillColors(Backdrop backdrop) => switch (backdrop) {
-        ImageBackdrop() => (Color(Fill.paper.argb), Color(Fill.paper.argb)),
+        ImageBackdrop() || ScreenBackdrop() => (
+            Color(Fill.paper.argb),
+            Color(Fill.paper.argb)
+          ),
         CanvasBackdrop(fill: SolidFill(:final argb)) => (
             Color(argb),
             Color(argb)

@@ -177,3 +177,15 @@ folded in; submitted for approval with the batch.
   `newer_version.json` (a v1 story claiming version 2) now reads as a broken v2 document (`$.story.sources`). Tests:
   schema per version, round trip, migration of every v1 fixture to its v2 counterpart. `Story.sources` and
   `Story.origin` added. The stories.md section follows in T7.
+- T3 done: `StagePort.effect(step)` (one new method for `StageEffectStep`/`StageEffectEnd`; a lasting kind's
+  step takes its 1 s fade-in, a sparkle its burst, an end none), figure effects and transformations through
+  `animate` (they are `GestureStep`s); `TheaterImages.palette`; `TheaterClips` + the runner's clip branch (resolve
+  → `AudioPlayback.play` raced against the stage clock's `wait(duration + 1 s)`, stopped on timeout; no clip,
+  an error or no playback → the voice); `TheaterScreen(clips:)` builds an `AudioPlayerPlayback` only with clips.
+  `TheaterGame(mood:, style:)`; effects layers: `StageEffects.back` behind the figures, `front` above, ended at each
+  scene change. Placement scale and figure kept per scene (an exit and a new entrance keep them); pans and travels
+  along x or y; travellers walk in place during a travel, the other placements arrive with the target backdrop;
+  `asDrawn` unturned until the first move (`drawnFacing` for flips and sides). Explicit figure-effect durations are
+  exact (the mood's pace is undone). The theater barrel exports `TheaterClips` but not `Clip`/`ClipFormat` (they
+  clash with Flutter's `Clip`; exported when something provides clips). Tests: `runner_effects_clips_test.dart`,
+  `format_v2_stage_test.dart`, `sprite_turn_test.dart` (as drawn), travel tests with travellers.
