@@ -8,6 +8,7 @@ library;
 
 export 'domain/spoken_line.dart'
     show LineSpeaker, NarratorSpeaker, RoleLineSpeaker, SpokenLine;
+export 'domain/theater_clips.dart' show TheaterClips;
 export 'domain/theater_images.dart'
     show FigureImage, SpriteOrientation, SpriteView, TheaterImages;
 export 'domain/voice_source.dart' show VoiceSource, VoiceUnavailable;

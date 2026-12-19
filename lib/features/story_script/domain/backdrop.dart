@@ -19,6 +19,15 @@ final class ImageBackdrop extends Backdrop {
   final DrawingRef drawing;
 }
 
+/// A screen of a stage set, by reference (ADR-0022). `stories` resolves it before validating and
+/// playing (into an [ImageBackdrop] of the screen's current flat image, or paper when the screen
+/// is gone); a screen that reaches the theater unresolved plays paper.
+final class ScreenBackdrop extends Backdrop {
+  const ScreenBackdrop(this.screen);
+
+  final ScreenRef screen;
+}
+
 /// A canvas: a fill, optionally composed of placed figures. No items = empty canvas.
 final class CanvasBackdrop extends Backdrop {
   CanvasBackdrop({this.fill = Fill.paper, List<BackdropItem> items = const []})
@@ -101,7 +110,8 @@ final class Curtain extends SceneTransition {
   final Duration duration;
 }
 
-/// The camera moves [toward] the given side: the old view slides out, the new view slides in.
+/// The camera moves [toward] the given direction: the old view slides out, the new view slides
+/// in (along x for left and right, along y for up and down).
 ///
 /// Roles on stage at the end of the previous scene that are also in the new scene's `onStage`
 /// stay visible and glide to their new placement; other old roles leave with the old view, other
@@ -109,9 +119,9 @@ final class Curtain extends SceneTransition {
 /// travel pans to the travel's tile.
 final class Pan extends SceneTransition {
   const Pan(
-      {this.toward = StageSide.right, this.duration = TimingDefaults.pan});
+      {this.toward = StageDirection.right, this.duration = TimingDefaults.pan});
 
-  final StageSide toward;
+  final StageDirection toward;
 
   @override
   final Duration duration;
@@ -120,25 +130,33 @@ final class Pan extends SceneTransition {
 /// A scrolling travel that opens a scene.
 ///
 /// The scene opens on [tile]; the backdrop scrolls (figures appear to move [toward] the given
-/// side) through [screens] repeats of the tile and stops on the scene's own backdrop. Roles on
-/// stage keep their screen positions. The [during] steps start with the scroll; the travel ends
-/// when both the scroll and the [during] steps have ended.
+/// direction) through [screens] repeats of the tile and stops on the scene's own backdrop. The
+/// [travellers] (roles of the scene's `onStage`) journey: they stay at their placements, walking
+/// in place, while the backgrounds move; the scene's other placements arrive with its backdrop.
+/// The [during] steps start with the scroll; the travel ends when both the scroll and the
+/// [during] steps have ended.
 class Travel {
   Travel({
     required this.tile,
     required this.screens,
-    this.toward = StageSide.right,
+    this.toward = StageDirection.right,
     Duration? duration,
     List<TimelineStep> during = const [],
+    List<RoleId> travellers = const [],
   })  : duration = duration ?? TimingDefaults.travelPerScreen * screens,
-        during = List.unmodifiable(during);
+        during = List.unmodifiable(during),
+        travellers = List.unmodifiable(travellers);
 
   final Backdrop tile;
 
   /// Number of tile repeats that scroll by.
   final int screens;
 
-  final StageSide toward;
+  final StageDirection toward;
+
+  /// The roles that journey (each placed in the scene's `onStage`); during the travel only they
+  /// are on stage.
+  final List<RoleId> travellers;
 
   /// Duration of the scroll (default: [screens] × [TimingDefaults.travelPerScreen]).
   final Duration duration;

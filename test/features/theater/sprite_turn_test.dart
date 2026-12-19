@@ -20,6 +20,28 @@ void main() {
     }
   });
 
+  test('as drawn: any view is shown unturned; its look is the drawn one', () {
+    for (final orientation in const [
+      SpriteOrientation.sideLeft,
+      SpriteOrientation.sideRight,
+      SpriteOrientation(SpriteView.top, 135),
+      SpriteOrientation(SpriteView.front),
+      SpriteOrientation(SpriteView.none),
+    ]) {
+      final pose = spritePose(orientation, Facing.asDrawn);
+      expect((pose.mirrored, pose.rotationDeg), (false, 0));
+    }
+    expect(drawnFacing(SpriteOrientation.sideLeft), Facing.left);
+    expect(drawnFacing(SpriteOrientation.sideRight), Facing.right);
+    expect(
+        drawnFacing(const SpriteOrientation(SpriteView.top, 135)), Facing.left);
+    expect(
+        drawnFacing(const SpriteOrientation(SpriteView.top, 45)), Facing.right);
+    expect(
+        drawnFacing(const SpriteOrientation(SpriteView.front)), Facing.right);
+    expect(drawnFacing(const SpriteOrientation(SpriteView.none)), Facing.right);
+  });
+
   test('a move points a top view along it (stage y down, angles y up)', () {
     const boat = SpriteOrientation(SpriteView.top, 90);
     // Right and up on the stage: 45°; the boat is drawn pointing up (90°).

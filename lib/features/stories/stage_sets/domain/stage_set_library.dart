@@ -2,6 +2,7 @@
 
 import 'dart:typed_data';
 
+import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import 'stage_set.dart';
@@ -95,7 +96,7 @@ abstract interface class StageSetLibrary {
   /// whose value changes is marked as the family's. Throws an [ArgumentError] for an unknown id,
   /// and a [StateError] for a stored description of a newer app version (left as it is).
   Future<StoredStageSetDescription> editDescription(StageSetId id,
-      {String? Function()? summary, List<String>? tags});
+      {String? Function()? summary, TagSet? tags});
 
   /// Undoes [field] back to its value before the AI, as the family's ([undoStageSetField]);
   /// nothing changes when it offers no undo. Returns the stage set and its description as they

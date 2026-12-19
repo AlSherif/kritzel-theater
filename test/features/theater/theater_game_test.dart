@@ -37,6 +37,9 @@ class MapImages implements TheaterImages {
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => drawings[drawing];
+
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => null;
 }
 
 const fox = RoleId('fox');

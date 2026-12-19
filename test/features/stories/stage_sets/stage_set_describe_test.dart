@@ -7,6 +7,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
@@ -50,7 +51,7 @@ StageSetAnalysis _answer(String language,
         String summary = 'Mia plays in her room.'}) =>
     StageSetAnalysis(
       summary: summary,
-      tags: const ['mood:cheerful', 'theme:friendship'],
+      tags: TagSet.fromPrefixed(const ['mood:cheerful', 'theme:friendship']),
       title: title,
       setting: 'a sunny room',
       model: 'test/model',
@@ -124,6 +125,13 @@ void main() {
 
         // The editor shows the AI's title, setting, description and tags, each with an undo.
         expect(find.byType(StageSetEditorScreen), findsOneWidget);
+        // It opens scrolled to them (exploration U22): the title is in the panel's view.
+        final panel =
+            tester.getRect(find.byKey(const ValueKey('stageSetPanel')));
+        final title =
+            tester.getRect(find.byKey(const ValueKey('stageSetTitle')));
+        expect(panel.top <= title.top && title.bottom <= panel.bottom, isTrue,
+            reason: 'title $title in panel $panel');
         TextField field(String key) =>
             tester.widget<TextField>(find.byKey(ValueKey(key)));
         expect(field('stageSetTitle').controller!.text, 'On the meadow');

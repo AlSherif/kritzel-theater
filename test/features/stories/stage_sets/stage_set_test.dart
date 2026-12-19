@@ -52,16 +52,17 @@ void main() {
       expect(placed(role: StageRole.actor).isLive, isTrue);
     });
 
-    test('scale limits depend on being live', () {
+    test('live and painted figures share the scale range 0.1..3', () {
       expect(placed(scale: 0.1).scale, 0.1);
       expect(placed(scale: 3.0).scale, 3.0);
       expect(() => placed(scale: 0.09), throwsArgumentError);
       expect(() => placed(scale: 3.1), throwsArgumentError);
+      expect(placed(role: StageRole.actor, scale: 0.1).scale, 0.1);
+      expect(placed(role: StageRole.actor, scale: 3.0).scale, 3.0);
+      expect(() => placed(role: StageRole.actor, scale: 0.09),
+          throwsArgumentError);
       expect(
-          () => placed(role: StageRole.actor, scale: 0.4), throwsArgumentError);
-      expect(
-          () => placed(role: StageRole.actor, scale: 2.1), throwsArgumentError);
-      expect(placed(role: StageRole.actor, scale: 2.0).scale, 2.0);
+          () => placed(role: StageRole.actor, scale: 3.1), throwsArgumentError);
     });
 
     test('lies on the stage', () {
@@ -69,13 +70,12 @@ void main() {
       expect(() => placed(y: 1.1), throwsArgumentError);
     });
 
-    test('going live clamps the scale into the script range', () {
+    test('going live keeps the scale (the script range is the same)', () {
       final small = placed(scale: 0.2);
-      expect(small.withRole(StageRole.actor).scale, 0.5);
-      expect(placed(scale: 2.8).withChanges(makesSounds: true).scale, 2.0);
-      // Back to fixed keeps the clamped size.
+      expect(small.withRole(StageRole.actor).scale, 0.2);
+      expect(placed(scale: 2.8).withChanges(makesSounds: true).scale, 2.8);
       expect(
-          small.withRole(StageRole.actor).withRole(StageRole.fixed).scale, 0.5);
+          small.withRole(StageRole.actor).withRole(StageRole.fixed).scale, 0.2);
     });
 
     test('the role switches makes sounds: on for actors, off otherwise', () {
@@ -97,13 +97,13 @@ void main() {
           figure: const FigureRef('f'),
           x: 0.5,
           y: 0.5,
-          scale: 0.2,
+          scale: 0.05,
           role: StageRole.movable,
           makesSounds: false,
           name: '  Ball ');
       expect(f.role, StageRole.movable);
       expect(f.makesSounds, isFalse);
-      expect(f.scale, 0.5);
+      expect(f.scale, 0.1);
       expect(f.name, 'Ball');
       expect(f.description, isNull);
       expect(f.tags, isEmpty);
@@ -169,10 +169,10 @@ void main() {
           throwsArgumentError);
     });
 
-    test('a way allows left and right and one loop tile until M4', () {
-      expect(() => ScreenWay(toward: ScreenDirection.up), throwsArgumentError);
-      expect(
-          () => ScreenWay(toward: ScreenDirection.down), throwsArgumentError);
+    test('a way goes in all four directions, with one loop tile', () {
+      for (final direction in ScreenDirection.values) {
+        expect(ScreenWay(toward: direction).toward, direction);
+      }
       expect(
           () => ScreenWay(
               toward: ScreenDirection.left,

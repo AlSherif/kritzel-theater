@@ -193,6 +193,11 @@ The developer player (`tool/story_player_main.dart`, debug-only, outside `lib/`)
   start; a label bottom right names what just started. The sparkle menu in the app bar picks the style and the mood.
   "With effects" filters the list. Figure effects only show as a label: the overlay can't reach the show's figures
   before the format change.
+- **Since format v2** (plan [script-format-change](../plans/m4-story-foundations-4-script-format-change.md),
+  2026-12-19): the bundle maps the spike's recorded answers to format v2 (no requests), so the stage itself plays the
+  effect steps, transformations, sizes and journeys; the overlay plays only the stage wishes (switchable). Stories
+  with effects to watch: `anthropic-claude-haiku-5.5-low/library-frog-c` (a transformation), `room-goodnight-change`
+  (haiku; stretch, then night falls), `z-ai-glm-5.3-free-low/meadow-dance-c` (fall over, a sparkle).
 
 Run it:
 1. Build the bundle (local only): `KRITZEL_STORY_BUNDLE=1 flutter test test/eval/story_player_bundle_test.dart`

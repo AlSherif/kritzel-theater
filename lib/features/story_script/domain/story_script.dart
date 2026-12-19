@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'backdrop.dart';
+import 'script_limits.dart';
 import 'timeline_step.dart';
 
 /// A story script: cast plus scenes, played in order.
@@ -9,8 +10,12 @@ import 'timeline_step.dart';
 /// JSON formats and their versions are serializers in `stories` (ADR-0003). The theater plays a
 /// script only after `validateScript` has turned it into a `ValidScript`.
 class StoryScript {
-  StoryScript({required List<CastMember> cast, required List<Scene> scenes})
-      : cast = List.unmodifiable(cast),
+  StoryScript({
+    required List<CastMember> cast,
+    required List<Scene> scenes,
+    this.mood = StoryMood.cheerful,
+    this.style = StoryStyle.paper,
+  })  : cast = List.unmodifiable(cast),
         scenes = List.unmodifiable(scenes);
 
   /// Characters that appear in the story. The narrator is not a cast member.
@@ -18,7 +23,22 @@ class StoryScript {
 
   /// Scenes, played in order.
   final List<Scene> scenes;
+
+  /// How the story feels: the pace, easing and darkness of its effects (ADR-0022).
+  final StoryMood mood;
+
+  /// How its effects are drawn (ADR-0022).
+  final StoryStyle style;
 }
+
+/// How a story feels; sets the speed, easing and darkness of its stage and figure effects
+/// (effects spike: calm slower and smooth, exciting faster with overshoot, spooky-but-kind darker
+/// without fast flicker). Open for the story modifiers spike.
+enum StoryMood { calm, cheerful, exciting, spookyButKind }
+
+/// How a story's effects are drawn: paper cut-outs moving in steps ([paper], the default) or
+/// crayon strokes ([crayon]).
+enum StoryStyle { paper, crayon }
 
 /// A role in the story, played by a figure from the drawings library.
 class CastMember {
@@ -67,6 +87,7 @@ class Scene {
     List<Placement> onStage = const [],
     this.travel,
     List<TimelineStep> timeline = const [],
+    this.stageWish,
   })  : backdrop = backdrop ?? Backdrop.paper,
         onStage = List.unmodifiable(onStage),
         timeline = List.unmodifiable(timeline);
@@ -87,16 +108,32 @@ class Scene {
 
   /// The scene's steps, played in order after the travel.
   final List<TimelineStep> timeline;
+
+  /// What the writer wished the stage showed that the format can't express (thunder, a rainbow,
+  /// props the drawing should show): free text, kept with the story, never played.
+  final String? stageWish;
 }
 
-/// Where a role stands when a scene starts.
+/// Where a role stands when a scene starts, at which size and with which figure.
 class Placement {
-  const Placement(
-      {required this.role, required this.at, this.facing = Facing.right});
+  const Placement({
+    required this.role,
+    required this.at,
+    this.facing = Facing.right,
+    this.scale = 1.0,
+    this.figure,
+  });
 
   final RoleId role;
   final StagePoint at;
   final Facing facing;
+
+  /// Size relative to the figure's base size ([ScriptLimits.minScale]..[ScriptLimits.maxScale]).
+  /// The figure keeps it while it enters, pans and travels, until a `ScaleStep` changes it.
+  final double scale;
+
+  /// The role's figure in this scene (a transformed character); null = its cast figure.
+  final FigureRef? figure;
 }
 
 /// A point on the fixed-aspect stage, normalized: both coordinates 0..1 inclusive.
@@ -114,10 +151,17 @@ class StagePoint {
 /// turns the sprite by the orientation it gets with it (ADR-0012). Until 2026-12-10 it meant
 /// "sprite as is / mirrored"; both meanings agree for sprites drawn looking right, and no stored
 /// story existed then, so the storage format kept its version.
-enum Facing { left, right }
+///
+/// [asDrawn] shows the sprite as it is drawn, not turned (a figure drawn from above or from the
+/// front that hasn't moved yet); once the figure walks, the display rule applies as for left and
+/// right (ADR-0022).
+enum Facing { left, right, asDrawn }
 
-/// A side of the stage (where a role enters from or exits to, a direction of motion).
+/// A side of the stage (where a role enters from or exits to).
 enum StageSide { left, right }
+
+/// A direction the camera pans or a travel goes: the figures appear to move toward it.
+enum StageDirection { left, right, up, down }
 
 /// Id of a role inside one script.
 extension type const RoleId(String value) {}
@@ -128,5 +172,10 @@ extension type const FigureRef(String id) {}
 /// Reference to a whole cropped drawing in the drawings library, by id.
 extension type const DrawingRef(String id) {}
 
-/// Reference to an attachment (e.g. a recorded line); the files are owned by `stories`.
-extension type const MediaRef(String id) {}
+/// Reference to a sound clip (a recorded line); the files are owned by `stories`, the theater
+/// gets them through its `TheaterClips` port (ADR-0021, ADR-0022).
+extension type const ClipRef(String id) {}
+
+/// Reference to a screen of a stage set. Opaque to the script and the theater: `stories` writes
+/// and resolves it before validating and playing (ADR-0022).
+extension type const ScreenRef(String id) {}

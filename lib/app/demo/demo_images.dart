@@ -59,6 +59,13 @@ class DemoImages implements TheaterImages {
         'drawing:${drawing.id}', () => renderPng(paint, drawingSize));
   }
 
+  /// The meadow's main colours as painted (grass, sky, sun); none for the other drawings.
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async =>
+      drawing.id == 'demo-meadow'
+          ? const [0xFF6DBE45, 0xFF5DA9DD, 0xFFFFD23F, 0xFF3E8E2A, 0xFFF29D1A]
+          : null;
+
   static Future<Uint8List> _cached(
       String key, Future<Uint8List> Function() render) async {
     final cached = _cache[key];

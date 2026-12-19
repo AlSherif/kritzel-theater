@@ -14,8 +14,14 @@ abstract interface class StagePort {
   /// Scrolls the [travel] (the scroll only; the runner plays its `during` steps).
   Future<void> scroll(Travel travel);
 
-  /// Animates [step]: an [EnterStep], [ExitStep], [MoveStep] or [GestureStep], never another step.
+  /// Animates [step]: an [EnterStep], [ExitStep], [MoveStep] or [GestureStep] (figure effects
+  /// and transformations included), never another step.
   Future<void> animate(TimelineStep step);
+
+  /// Starts or ends a stage effect: a [StageEffectStep] (completes after its
+  /// [StageEffectStep.stepDuration]; a lasting effect plays on) or a [StageEffectEnd] (completes
+  /// at once; the effect fades out). A stage effect ends with its scene.
+  Future<void> effect(TimelineStep step);
 
   /// Waits [duration] on the stage clock (a [WaitStep], or a line's length when there is no voice).
   Future<void> wait(Duration duration);

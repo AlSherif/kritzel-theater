@@ -38,8 +38,13 @@ void main() {
 
   Future<void> addScreen(WidgetTester tester, ScreenDirection toward) async {
     await h.tapKey(tester, 'stageSetAddScreen');
-    await h.tapKey(tester,
-        toward == ScreenDirection.left ? 'addSceneLeft' : 'addSceneRight');
+    await h.tapKey(
+        tester,
+        switch (toward) {
+          ScreenDirection.left => 'addSceneLeft',
+          ScreenDirection.right => 'addSceneRight',
+          _ => 'addScene-${toward.name}',
+        });
     await h.tapKey(tester, 'addSceneSame');
   }
 
@@ -105,7 +110,7 @@ void main() {
 
   for (final (size, label) in librarySizes) {
     testWidgets(
-        'adds screens left and right, sets a way with a repeating tile, '
+        'adds screens right and down, sets a way up with a repeating tile, '
         'moves a screen and saves ($label)', (tester) async {
       await h.fill(tester);
       await open(tester, size, const StageSetEditorScreen());
@@ -120,11 +125,13 @@ void main() {
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Mia']!.id.value}');
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Tree']!.id.value}');
 
-      // The way into screen 2: a repeating house for three screens.
+      // The way into screen 2: up, past a repeating house for three screens.
       await h.tapKey(tester, 'stageSetWay-1');
-      expect(find.byKey(const ValueKey('wayToward-right')), findsOneWidget);
-      expect(find.byKey(const ValueKey('wayToward-up')), findsNothing,
-          reason: 'up and down wait for M4');
+      for (final direction in ScreenDirection.values) {
+        expect(find.byKey(ValueKey('wayToward-${direction.name}')),
+            findsOneWidget);
+      }
+      await h.tapKey(tester, 'wayToward-up');
       await h.tapKey(tester, 'wayTile');
       await h.tapKey(tester, 'wayTileFigure-$house');
       await h.tapKey(tester, 'wayScreensMore');
@@ -132,7 +139,7 @@ void main() {
       expect(find.text('For 3 scenes'), findsOneWidget);
       await h.tapKey(tester, 'wayDone');
 
-      await addScreen(tester, ScreenDirection.left);
+      await addScreen(tester, ScreenDirection.down);
       expect(screensShown(), 3);
       // The new screen (third) moves one place earlier; the ways stay in place.
       await h.tapKey(tester, 'stageSetMoveEarlier');
@@ -144,10 +151,10 @@ void main() {
       expect(first.way, isNull);
       expect([for (final f in first.figures) f.name], ['Mia']);
       expect(second.figures, isEmpty, reason: 'the moved new screen');
-      expect(second.way!.toward, ScreenDirection.right);
+      expect(second.way!.toward, ScreenDirection.up);
       expect((second.way!.loop.single as PlateScreenBase).plate.id, house);
       expect(second.way!.loopScreens, 3);
-      expect(third.way!.toward, ScreenDirection.left);
+      expect(third.way!.toward, ScreenDirection.down);
       expect([for (final f in third.figures) f.name], ['Mia', 'Tree']);
       // Three screens' flats and the plate tile's.
       expect(h.renderer.calls, 4);
@@ -256,7 +263,7 @@ void main() {
     final script = await theaterScript(tester);
     expect(script.scenes, hasLength(2));
     expect(script.cast, hasLength(1), reason: 'Mia on both screens is one');
-    expect((script.scenes[1].transition as Pan).toward, StageSide.right);
+    expect((script.scenes[1].transition as Pan).toward, StageDirection.right);
     expect(script.scenes[1].onStage.single.role, script.cast.single.id);
     expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty,
         reason: 'nothing is saved');
@@ -284,7 +291,7 @@ void main() {
       expect(script.scenes, hasLength(3));
       expect(
           [for (final s in script.scenes.skip(1)) (s.transition as Pan).toward],
-          [StageSide.right, StageSide.left]);
+          [StageDirection.right, StageDirection.left]);
       expect(tester.takeException(), isNull);
     });
   }

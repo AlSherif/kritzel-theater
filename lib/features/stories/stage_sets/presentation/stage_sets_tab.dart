@@ -308,7 +308,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         final described = await describeStageSetWithAi(context, ref, current);
         if (described == null || !described.check || !context.mounted) return;
         await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => StageSetEditorScreen(stageSet: described.set)));
+            builder: (_) => StageSetEditorScreen(
+                stageSet: described.set, showDescription: true)));
       case 'stageSetEdit' || 'stageSetDuplicate':
         // Re-read: the sheet may have changed its tags.
         final current = await _stageSets.stageSet(set.id) ?? set;

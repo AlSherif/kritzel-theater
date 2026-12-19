@@ -69,7 +69,7 @@ StoryScript sampleShow(String languageCode) {
       Scene(
         id: 'forest',
         // The fox stays in view and glides along; the hedgehog catches up during the travel.
-        transition: const Pan(toward: StageSide.right),
+        transition: const Pan(toward: StageDirection.right),
         backdrop: forest,
         onStage: const [
           Placement(
@@ -78,7 +78,8 @@ StoryScript sampleShow(String languageCode) {
         travel: Travel(
           tile: forest,
           screens: 2,
-          toward: StageSide.right,
+          toward: StageDirection.right,
+          travellers: const [fox],
           during: const [EnterStep(hedgehog, StagePoint(0.35, ground))],
         ),
         timeline: [

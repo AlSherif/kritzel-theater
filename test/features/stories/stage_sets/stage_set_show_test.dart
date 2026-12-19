@@ -219,22 +219,22 @@ void main() {
       expect(overflow, isEmpty);
     });
 
-    test('caps the cast at four with the extras; the rest overflow', () {
+    test('caps the cast at six with the extras; the rest overflow', () {
       final screen = screenOf([
-        for (var i = 0; i < 6; i++) fig('a$i', StageRole.actor),
+        for (var i = 0; i < 8; i++) fig('a$i', StageRole.actor),
       ]);
       final set = setOf(screen);
       final full = stageSetCasting(set);
-      expect(full.cast, hasLength(4));
-      expect([for (final f in full.overflow) f.id.value], ['a4', 'a5']);
-      expect([for (final f in full.stillOn(screen)) f.id.value], ['a4', 'a5']);
+      expect(full.cast, hasLength(6));
+      expect([for (final f in full.overflow) f.id.value], ['a6', 'a7']);
+      expect([for (final f in full.stillOn(screen)) f.id.value], ['a6', 'a7']);
       final withExtras = stageSetCasting(set, extras: 1);
-      expect(withExtras.cast, hasLength(3));
+      expect(withExtras.cast, hasLength(5));
       expect(withExtras.overflow, hasLength(3));
       final missing = stageSetCasting(set,
           available: (f) => f.id != 'lib-a0' && f.id != 'lib-a1');
-      expect(
-          [for (final f in missing.cast) f.id.value], ['a2', 'a3', 'a4', 'a5']);
+      expect([for (final f in missing.cast) f.id.value],
+          ['a2', 'a3', 'a4', 'a5', 'a6', 'a7']);
     });
 
     test(
@@ -271,9 +271,10 @@ void main() {
         for (final s in steps)
           if (_roleOf(s) == castleRole) s,
       ];
-      // A size change at the start and its line; no wiggle, bounce or exit.
-      expect(
-          castleSteps.map((s) => s.runtimeType).toList(), [ScaleStep, SayStep]);
+      // In place at its size (ADR-0022: the placement's scale), then its line; no wiggle,
+      // bounce or exit.
+      expect(scene.onStage[1].scale, 2.0);
+      expect(castleSteps.map((s) => s.runtimeType).toList(), [SayStep]);
       expect((castleSteps.last as SayStep).text, 'Hello, I am Castle');
       final ballRole = script.cast[2].id;
       expect(
@@ -357,12 +358,12 @@ void main() {
       expect(script.scenes[0].travel, isNull);
       final woods = script.scenes[1].travel!;
       expect((woods.tile as ImageBackdrop).drawing.id, 'tile-s1');
-      expect((woods.screens, woods.toward), (3, StageSide.right));
+      expect((woods.screens, woods.toward), (3, StageDirection.right));
       expect(woods.duration, const Duration(seconds: 9));
       final paper = script.scenes[2].travel!;
       expect(paper.tile, isA<CanvasBackdrop>(),
           reason: 'a paper tile is a fill');
-      expect((paper.screens, paper.toward), (1, StageSide.left));
+      expect((paper.screens, paper.toward), (1, StageDirection.left));
       expect(script.scenes[3].travel, isNull);
       // A plate tile without an image plays on paper.
       final noTiles = buildStageSetShow(set,
@@ -472,6 +473,7 @@ void main() {
         wideScreen('s0', [
           fig('a', StageRole.actor),
           fig('b', StageRole.actor),
+          fig('e', StageRole.actor),
           fig('m', StageRole.movable),
         ]),
         wideScreen(
@@ -479,14 +481,16 @@ void main() {
             [
               fig('a', StageRole.actor),
               fig('c', StageRole.actor),
+              fig('f', StageRole.actor),
               fig('d', StageRole.actor),
             ],
             toward: ScreenDirection.right),
       ]);
       final casting = stageSetCasting(set);
-      expect(casting.roles, 5);
+      expect(casting.roles, 7);
       // Actors first (by first appearance), then the movable one.
-      expect([for (final f in casting.cast) f.id.value], ['a', 'b', 'c', 'd']);
+      expect([for (final f in casting.cast) f.id.value],
+          ['a', 'b', 'e', 'c', 'f', 'd']);
       expect([for (final f in casting.overflow) f.id.value], ['m']);
       expect(
           [for (final f in casting.stillOn(set.screens[0])) f.id.value], ['m']);
@@ -517,6 +521,21 @@ void main() {
               .whereType<ExitStep>()
               .map((s) => s.role),
           [cat]);
+    });
+
+    test('extras that entered on the first screen travel into the second', () {
+      final set = wideSet([
+        wideScreen('s0', [fig('a', StageRole.actor)]),
+        wideScreen('s1', [fig('a', StageRole.actor)],
+            toward: ScreenDirection.right,
+            tile: const PaperScreenBase(),
+            loopScreens: 2),
+      ]);
+      final script = playThrough(set,
+          extras: const [ShowFigure(figure: FigureRef('cat'), name: 'Cat')]);
+      expect(validateScript(script), isA<ValidScript>());
+      expect(script.scenes[1].travel!.travellers,
+          [script.cast.first.id, script.cast.last.id]);
     });
 
     test('a long show: later greetings wiggle, then the travels shorten', () {
@@ -618,10 +637,25 @@ void main() {
       }
     });
 
-    test('ways up and down wait for M4', () {
-      expect(() => stageSide(ScreenDirection.up), throwsArgumentError);
-      expect(() => stageSide(ScreenDirection.down), throwsArgumentError);
-      expect(() => ScreenWay(toward: ScreenDirection.up), throwsArgumentError);
+    test('ways go up and down too; a loop has one tile', () {
+      expect(stageDirection(ScreenDirection.up), StageDirection.up);
+      expect(stageDirection(ScreenDirection.down), StageDirection.down);
+      final set = wideSet([
+        wideScreen('s0', [fig('a', StageRole.actor)]),
+        wideScreen('s1', [fig('a', StageRole.actor), fig('b', StageRole.actor)],
+            toward: ScreenDirection.up,
+            tile: const PaperScreenBase(),
+            loopScreens: 2),
+        wideScreen('s2', const [], toward: ScreenDirection.down),
+      ]);
+      final script = playThrough(set);
+      expect(validateScript(script), isA<ValidScript>());
+      final up = script.scenes[1];
+      expect((up.transition as Pan).toward, StageDirection.up);
+      expect(up.travel!.toward, StageDirection.up);
+      // The figure from the screen before travels along; the new one arrives with the screen.
+      expect(up.travel!.travellers, [script.cast[0].id]);
+      expect((script.scenes[2].transition as Pan).toward, StageDirection.down);
       expect(
           () => ScreenWay(
               toward: ScreenDirection.right,
