@@ -12,20 +12,23 @@ const parentGateHold = Duration(seconds: 2);
 /// ring. Returns true once it was held long enough, false if the dialog was closed. Letting go
 /// early resets the ring and does nothing. The full gate design is an M5 task.
 ///
-/// [action] says what the grown-up is about to allow (e.g. "Delete this drawing?").
+/// [action] says what the grown-up is about to allow (e.g. "Delete this drawing?"); [detail],
+/// if given, what else they should know (e.g. who uses what is about to be deleted, key
+/// `parentGateDetail`).
 Future<bool> confirmByParent(BuildContext context,
-    {required String action}) async {
+    {required String action, String? detail}) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (_) => _ParentGateDialog(action: action),
+    builder: (_) => _ParentGateDialog(action: action, detail: detail),
   );
   return confirmed ?? false;
 }
 
 class _ParentGateDialog extends StatelessWidget {
-  const _ParentGateDialog({required this.action});
+  const _ParentGateDialog({required this.action, this.detail});
 
   final String action;
+  final String? detail;
 
   /// A screen less high than this (a phone in landscape) puts the circle beside the texts.
   static const _shortScreen = 560.0;
@@ -54,6 +57,12 @@ class _ParentGateDialog extends StatelessWidget {
     );
     final texts = [
       Text(action, style: Theme.of(context).textTheme.titleMedium),
+      if (detail case final detail?) ...[
+        const SizedBox(height: 8),
+        Text(detail,
+            key: const ValueKey('parentGateDetail'),
+            style: Theme.of(context).textTheme.bodyLarge),
+      ],
       const SizedBox(height: 12),
       Text(l10n.parentGateHint, textAlign: TextAlign.center),
     ];
