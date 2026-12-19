@@ -198,8 +198,11 @@ void main() {
     expect(instructions, contains('write an "end" step'));
     expect(instructions, contains('every scene starts with one effect step'));
     expect(instructions, isNot(contains('curtain')));
-    expect(instructions.length + maxStoryInputCharacters,
-        lessThanOrEqualTo(20000));
+    for (final task in [writeTask, changeTask, repairTask, repairChangeTask]) {
+      expect(storyInstructions(task: task).length + maxStoryInputCharacters,
+          lessThanOrEqualTo(20000),
+          reason: task);
+    }
   });
 
   test('a free-text effect that ends the rain becomes an end step', () {
