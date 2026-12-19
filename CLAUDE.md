@@ -63,10 +63,17 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   approve as proposed"; plans at revision 2, `docs/plans/m4-story-writing-*`, 11 plans): audio-voices →
   theater-performance → story-modifiers-spike → script-format-v3 → script-author → speech-recognition → prompt-screen
   → record-in-place → manual-adjustment → sample-stories (with the batch close-out), with background-clean-up-spike
-  (plan 10) and the single plan library-polish (`docs/plans/m4-single-library-polish.md`, revision 1, approved the
-  same day) alongside in their own worktrees after plan 2; budget on the owner's new key 4.00 USD (1.20 + 0.40 + 2.00
-  + 0.40). Next: the architecture review of that batch, then the next batch (first: the one-tap story from a
-  picture); the offline batch moves to before the beta. The M4 batch "Story foundations" (approved by the owner
+  (plan 10) and the single plan library-polish (`docs/plans/m4-single-library-polish.md`, revision 2 since
+  2026-12-19: an "X" clears every search) alongside in their own worktrees after plan 2; plan 5 (script-author) is at
+  revision 3 (the look per story with an override setting, end steps). Two single-plan spikes alongside, approved by
+  the owner 2026-12-19 (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): the cut-out quality spike
+  (`docs/plans/m4-single-cut-out-quality-spike.md`) now, in its own worktree, drawings code, eval tests and docs only;
+  its recommended fix lands before plan 11; the lighting spike (`docs/plans/m4-single-lighting-spike.md`) after plan
+  2. Budget on the owner's key (about 5.96 USD): 4.00 USD for the batch (1.20 + 0.40 + 2.00 + 0.40) plus 1.20 USD for
+  the spikes (cut-out quality 1.00, lighting 0.20) = 5.20 USD. Next: the architecture review of that batch, then the
+  next batch in this order: lighting and light sources → the one-tap story from a picture (after the cut-out fix) →
+  spoken screen hints → story types b and c → grouping versions and "Translate this story" → mouths → "Edit a figure
+  and ask the AI again" → the remaining effects follow-ups; the offline batch moves to before the beta. The M4 batch "Story foundations" (approved by the owner
   2026-12-18 with the recommended answers; plan 1 at revision 2 (role voices for every synthesized voice), plans 2–5 at
   revision 1: own-neural-voice → stories-parts → effects-spike → script-format-change → story-store,
   `docs/plans/m4-story-foundations-*`) is done, merged as PRs #107, #108, #109, #110 and #111 (with its close-out PR;
