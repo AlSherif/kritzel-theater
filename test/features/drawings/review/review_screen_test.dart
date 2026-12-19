@@ -31,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/whole_title.dart';
 import '../../../support/masks.dart';
+import '../../../support/real_io.dart';
 
 /// A 1×1 transparent PNG (thumbnails).
 final _png = Uint8List.fromList(const [
@@ -244,20 +245,9 @@ void main() {
 
   tearDown(() => root.deleteSync(recursive: true));
 
-  /// Lets real I/O (database, files) finish, then settles the UI.
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 100; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 50));
-      final busy = find
-          .byType(CircularProgressIndicator, skipOffstage: false)
-          .evaluate()
-          .isNotEmpty;
-      if (!busy && i >= 2) break;
-    }
-    await tester.pumpAndSettle();
-  }
+  /// Lets real I/O (database, files) finish, then settles the UI (spinners offstage count too).
+  Future<void> settle(WidgetTester tester) => settleRealIo(tester,
+      busy: find.byType(CircularProgressIndicator, skipOffstage: false));
 
   Future<void> pump(WidgetTester tester, Widget screen,
       {Size size = const Size(390, 844),

@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_from_images.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/real_io.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
@@ -234,11 +235,8 @@ void main() {
 
       // Saving and painting the flat images is real I/O.
       final note = find.byKey(const ValueKey('stageSetDraftsSaved'));
-      for (var i = 0; i < 200 && note.evaluate().isEmpty; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 50));
-      }
+      await pumpUntilRealIo(tester, () => note.evaluate().isNotEmpty,
+          what: 'the note that the drafts are saved');
       expect(find.byType(StageSetEditorScreen), findsNothing);
       expect(find.text(l10n.stageSetDraftsSaved(2)), findsOneWidget);
       final sets = (await tester.runAsync(() => h.stageSets.stageSets()))!;

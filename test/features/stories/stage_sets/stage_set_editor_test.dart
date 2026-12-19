@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/whole_title.dart';
+import '../../../support/real_io.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
@@ -111,12 +112,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('stageSetLeaveSave')));
       // Real I/O (saving, painting the flat image) until the editor is gone.
       final editor = find.byKey(const ValueKey('stageSetSave'));
-      for (var i = 0; i < 200 && editor.evaluate().isNotEmpty; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.pumpAndSettle();
+      await pumpUntilRealIo(tester, () => editor.evaluate().isEmpty,
+          what: 'the stage set editor to close after saving');
+      await h.settle(tester);
       expect(find.byKey(const ValueKey('openEditor')), findsOneWidget);
       expect((await onlySet(tester)).screens.single.figures, hasLength(1));
       expect(tester.takeException(), isNull);
