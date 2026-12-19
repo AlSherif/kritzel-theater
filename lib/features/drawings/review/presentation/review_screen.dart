@@ -69,6 +69,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
         library: ref.read(drawingLibraryProvider),
         segmenter: ref.read(segmenterProvider),
         cutter: ref.read(figureCutterProvider),
+        model: ref.read(figureModelProvider),
         mode: widget.mode,
         aiFoundOnly: widget.aiFoundOnly,
         plates: ref.read(backgroundPlatesProvider),

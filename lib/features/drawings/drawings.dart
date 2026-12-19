@@ -68,6 +68,8 @@ export 'scanning/domain/paper_corners.dart'
 export 'scanning/domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
+export 'review/presentation/cut_out_model_licence.dart'
+    show registerCutOutModelLicence;
 export 'library/domain/tags.dart'
     show LibrarySection, groupByDrawing, groupByTag;
 export 'library/presentation/library_providers.dart'
