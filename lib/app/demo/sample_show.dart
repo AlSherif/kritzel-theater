@@ -79,6 +79,7 @@ StoryScript sampleShow(String languageCode) {
           tile: forest,
           screens: 2,
           toward: StageDirection.right,
+          travellers: const [fox],
           during: const [EnterStep(hedgehog, StagePoint(0.35, ground))],
         ),
         timeline: [
