@@ -164,3 +164,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   filter (`KRITZEL_STORY_TONES` …) also started its own run when runs were named, so rerunning `revised` with
   `KRITZEL_STORY_TONES=exciting` would have re-sent and overwritten slice 1's `tone-exciting`; now
   `modifierRunsFrom` adds a filter's run only when no run is named, with a dry-run case (dry run 9 passed).
+- Push intent: `git push -u origin feat/story-modifiers-spike` (no rebase needed: `origin/main` is still ea565c8) and a PR to `main`.
