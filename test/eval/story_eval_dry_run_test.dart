@@ -10,23 +10,27 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart' show AiText;
 import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'story_eval.dart';
-import 'story_format.dart';
-import 'story_inputs.dart';
+import 'story_inputs.dart' hide ModifierKind, StoryModifier;
 import 'story_modifiers.dart';
 import 'story_modifiers_signals.dart';
+import 'story_spike_records.dart' show DraftStory, readStory;
 
-/// The story spike's dry run (plan story-generation-spike, T1/T2): builds every input and request
-/// of the evaluation, checks them against the gateway's limits, and runs the runner end to end on
-/// a fake OpenRouter (all flows, a repair and a change round). Runs in every `flutter test`;
-/// nothing leaves the machine.
+/// The writer's dry run (plan script-author, review B8; the story spike's before it): builds
+/// every input and the app's request of every prompt, checks them against the gateway's limits
+/// and the privacy of the input text, and runs the runner end to end on a fake OpenRouter (a
+/// story, its repair and a change round through `OpenRouterScriptAuthor`). Runs in every
+/// `flutter test`; nothing leaves the machine.
 const _fakeKey = 'sk-or-v1-dry-run-key-0123456789';
 
 http.Response _json(Object body) => http.Response(jsonEncode(body), 200,
     headers: {'content-type': 'application/json; charset=utf-8'});
 
+/// A step of the spike's answer shape (the signals read the spike's records).
 Map<String, Object?> _step(String action,
         {String who = 'narrator',
         String text = '',
@@ -47,64 +51,96 @@ Map<String, Object?> _step(String action,
       'withPrevious': withPrevious,
     };
 
+/// A step of the writer's format.
+Map<String, Object?> _writerStep(String action,
+        {String who = 'narrator',
+        String text = '',
+        double x = 0,
+        double y = 0,
+        String side = 'none',
+        double amount = 0}) =>
+    {
+      'action': action,
+      'who': who,
+      'text': text,
+      'x': x,
+      'y': y,
+      'side': side,
+      'seconds': 0,
+      'amount': amount,
+      'parts': const [],
+    };
+
 const _girl = 'girl-in-her-room/0';
 const _box = 'girl-in-her-room/8';
 
-Map<String, Object?> _scene(int n, {bool broken = false}) => {
-      'scene': n,
-      'place': 's1',
-      'transition': n == 1 ? 'curtain' : 'fade',
-      'journey': false,
-      'start': [
+/// A story of the writer's format over the room: the girl (alias [girl]) and the box ([box])
+/// on the place [place]; [broken]: the box moves before it entered.
+Map<String, Object?> _story(
+    {required String girl,
+    required String box,
+    required String place,
+    bool broken = false,
+    String? changedLast}) {
+  Map<String, Object?> scene(int n, {String id = ''}) => {
+        'scene': n,
+        'id': id,
+        'place': place,
+        'transition': n == 1 ? 'fade' : 'cut',
+        'journey': false,
+        'start': [
+          {
+            'role': 'lina',
+            'figure': girl,
+            'x': 0.5,
+            'y': 0.85,
+            'size': 1,
+            'looks': 'right'
+          },
+        ],
+        'steps': [
+          _writerStep('effect', who: 'stage', text: n == 3 ? 'night' : 'day'),
+          _writerStep('say',
+              text: n == 3 && changedLast != null
+                  ? changedLast
+                  : 'Lina hat eine Kiste.'),
+          _writerStep('say', who: 'lina', text: 'Oh, eine Kiste!'),
+          if (broken && n == 1)
+            _writerStep('move', who: 'kiste', x: 0.6, y: 0.8),
+          _writerStep('enter', who: 'kiste', x: 0.7, y: 0.85, side: 'right'),
+          _writerStep('bounce', who: 'lina', amount: 2),
+          _writerStep('effect', who: 'stage', text: 'sparkle'),
+        ],
+        'stageWish': n == 2 ? 'Die Kiste soll leuchten.' : '',
+      };
+  return {
+    'title': 'Die Kiste',
+    'mood': 'cheerful',
+    'look': 'crayon',
+    'outline': [
+      for (var n = 1; n <= 3; n++)
         {
-          'role': 'lina',
-          'figure': _girl,
-          'x': 0.5,
-          'y': 0.85,
-          'size': 1,
-          'looks': 'right'
+          'scene': n,
+          'id': changedLast == null ? '' : 'scene_$n',
+          'place': place,
+          'summary': 'Szene $n.'
         },
-      ],
-      'steps': [
-        _step('say', text: n == 1 ? 'Lina hat eine Kiste.' : 'Was ist drin?'),
-        _step('say', who: 'lina', text: 'Oh, eine Kiste!'),
-        if (broken) _step('move', who: 'kiste', x: 0.6, y: 0.8),
-        _step('enter', who: 'kiste', x: 0.7, y: 0.85, side: 'right'),
-        _step('bounce', who: 'lina', amount: 2),
-        _step('wiggle', who: 'kiste', withPrevious: true),
-        _step('effect', who: 'stage', text: 'sparkle'),
-      ],
-      'stageWish': n == 2 ? 'Die Kiste soll leuchten.' : '',
-    };
+    ],
+    'cast': [
+      {'role': 'lina', 'name': 'Lina', 'figure': girl, 'voice': 'high'},
+      {'role': 'kiste', 'name': 'Kiste', 'figure': box, 'voice': 'deep'},
+    ],
+    'scenes': changedLast == null
+        ? [scene(1), scene(2), scene(3)]
+        : [scene(3, id: 'scene_3')],
+  };
+}
 
-Map<String, Object?> _cast() => {
-      'cast': [
-        {'role': 'lina', 'name': 'Lina', 'figure': _girl, 'voice': 'high'},
-        {'role': 'kiste', 'name': 'Kiste', 'figure': _box, 'voice': 'deep'},
-      ],
-    };
-
-Map<String, Object?> _story({bool broken = false, String? changed}) => {
-      'title': 'Die Kiste',
-      'outline': [
-        {'scene': 1, 'place': 's1', 'summary': 'Lina findet eine Kiste.'},
-        {'scene': 2, 'place': 's1', 'summary': 'Die Kiste springt.'},
-        {'scene': 3, 'place': 's1', 'summary': 'Ein Lied.'},
-      ],
-      ..._cast(),
-      'scenes': [
-        _scene(1, broken: broken),
-        _scene(2),
-        if (changed == null)
-          _scene(3)
-        else
-          {..._scene(3), 'stageWish': changed},
-      ],
-    };
-
-/// A fake OpenRouter: the model list and, per schema, the answers in order.
-MockClient _fakeOpenRouter() {
-  var stories = 0, scenes = 0;
+/// A fake OpenRouter: the model list and, for the writer, the answers in order: a story that
+/// breaks a rule, its repair, the change round's answer (only the last scene).
+MockClient _fakeOpenRouter(
+    {required String girl, required String box, required String place}) {
+  var stories = 0;
   return MockClient((request) async {
     if (request.url.path.endsWith('/models')) {
       return _json({
@@ -126,29 +162,12 @@ MockClient _fakeOpenRouter() {
     expect((body['provider']! as Map)['data_collection'], 'deny');
     final schema =
         ((body['response_format']! as Map)['json_schema']! as Map)['name'];
-    final content = switch (schema) {
-      // Flow c (invalid: a role moves before it entered), its repair, the change round.
-      'story' => switch (stories++) {
-          0 => _story(broken: true),
-          1 => _story(),
-          _ => _story(changed: 'Alle tanzen.'),
-        },
-      'story_plan' => {
-          'title': 'Die Kiste',
-          'outline': _story()['outline'],
-          ..._cast(),
-        },
-      'story_scenes' => {
-          'scenes': [_scene(1), _scene(2)]
-        },
-      'story_scene' => {
-          'title': 'Die Kiste',
-          ..._cast(),
-          'scene': _scene(++scenes),
-          'isLast': scenes == 2,
-        },
-      _ => throw StateError('unexpected schema $schema'),
-    };
+    expect(schema, 'story');
+    final text = jsonEncode(body['messages']);
+    final content = text.contains('Change requests')
+        ? _story(
+            girl: girl, box: box, place: place, changedLast: 'Alle tanzen.')
+        : _story(girl: girl, box: box, place: place, broken: stories++ == 0);
     return _json({
       'model': body['model'],
       'provider': 'Fake',
@@ -169,6 +188,13 @@ void main() {
   setUpAll(() {
     inputs = buildInputs(loadInputPhotos());
   });
+
+  StoryRequest ready(WriterPrompt prompt) =>
+      switch (requestOf(inputsById(inputs)[prompt.input]!, prompt)) {
+        StoryRequestReady(:final request) => request,
+        StoryRequestTooMuch(:final characters) =>
+          throw StateError('${prompt.id}: $characters characters'),
+      };
 
   test('the nine inputs: one stage set per photo, a path, the library, photos',
       () {
@@ -194,288 +220,144 @@ void main() {
         {for (final p in storyPrompts) p.id}, hasLength(storyPrompts.length));
   });
 
-  test('every request of every prompt keeps to the gateway limits', () {
-    final story = _story();
+  test('every prompt\'s request keeps to the gateway limits and sends no ids',
+      () {
+    final prompts = [
+      for (final p in storyPrompts) WriterPrompt.of(p),
+      for (final p in modifierPrompts(ModifierRun.values.toSet()))
+        WriterPrompt.of(p),
+      ...modifierCheckPrompts(WriterPrompt.of(storyPrompts.first), [
+        for (final m in storyTones) 'tone:${m.id}',
+        for (final m in storyGenres) 'genre:${m.id}',
+        for (final m in storySeeds) 'seed:${m.id}',
+      ]),
+    ];
     var longest = 0;
-    final over = <String>[];
-    for (final prompt in storyPrompts) {
+    final tooMuch = <String>[];
+    for (final prompt in prompts) {
       final input = inputsById(inputs)[prompt.input]!;
-      final text = describeInput(input, prompt);
+      final StoryRequest request;
+      switch (requestOf(input, prompt)) {
+        case StoryRequestReady(request: final r):
+          request = r;
+        case StoryRequestTooMuch():
+          tooMuch.add(prompt.id);
+          continue;
+      }
+      final text = request.inputText;
+      if (prompt.text.isNotEmpty) expect(text, contains(prompt.text));
+      // Opaque ids only: no library or photo id leaves the device.
+      expect(text, isNot(contains('plate:')), reason: prompt.id);
       for (final f in input.figures) {
-        expect(text, contains(f.id), reason: '${prompt.id}: ${f.id}');
+        expect(text, isNot(contains(f.id)), reason: '${prompt.id}: ${f.id}');
+        expect(request.aliasOf(FigureRef(f.id)), isNotNull,
+            reason: '${prompt.id}: ${f.id}');
       }
-      expect(text, contains(prompt.text));
-      // A narrowed request (repair, change, follow-ups) still names every place and figure id.
-      final narrowed =
-          repairRequest(input, prompt, story, ['scene 1: a problem']);
-      final narrowedText = (narrowed.parts.single as AiText).text;
-      for (final f in input.figures) {
-        expect(narrowedText, contains(f.id), reason: '${prompt.id}: ${f.id}');
-      }
-      for (final place in input.places) {
-        expect(narrowedText, contains(place.id),
-            reason: '${prompt.id}: ${place.id}');
-      }
-      for (final (kind, request) in [
-        ('story', oneCallRequest(input, prompt)),
-        ('plan', planRequest(input, prompt)),
-        ('scenes', scenesRequest(input, prompt, story)),
-        ('first scene', nextSceneRequest(input, prompt, null)),
-        ('next scene', nextSceneRequest(input, prompt, story)),
-        ('change', changeRequest(input, prompt, story, {1: 'x', 3: 'y'})),
-        ('repair', repairRequest(input, prompt, story, ['scene 1: a problem'])),
+      // The app's list (Decision 16) is sent; a spike candidate it dropped is left out.
+      for (final (kind, id, got) in [
+        (ModifierKind.tone, prompt.tone, request.tone),
+        (ModifierKind.genre, prompt.genre, request.genre),
+        (ModifierKind.seed, prompt.seed, request.seed),
       ]) {
-        final size = request.instructions.length +
-            request.parts.fold<int>(0, (n, p) => n + (p as AiText).text.length);
-        if (size > longest) longest = size;
-        try {
-          checkRequestLimits(request); // portable schema, text size
-        } on ArgumentError {
-          over.add('${prompt.id}: $kind');
+        expect(got, modifierOf(kind, id), reason: '${prompt.id}: $id');
+        if (got != null) {
+          expect(text, contains(got.instruction), reason: prompt.id);
         }
       }
+      final write = writeRequestOf(request);
+      final size = write.instructions.length +
+          write.parts.fold<int>(0, (n, p) => n + (p as AiText).text.length);
+      if (size > longest) longest = size;
+      expect(() => checkRequestLimits(write), returnsNormally,
+          reason: prompt.id);
     }
-    // Flow a sends the whole input with every scene (it may add roles): the library's text
-    // (about 15,000 characters) and a story pass the gateway's 20,000 (a finding of the spike).
-    expect(over, ['library-frog: next scene', 'library-winter: next scene']);
+    // The whole library is more than one request may hold: the family picks fewer (Decision 3).
+    expect(tooMuch.every((id) => id.startsWith('library-')), isTrue,
+        reason: '$tooMuch');
     // ignore: avoid_print
     print(
-        'Longest request text: $longest characters (limit $maxTextCharacters)');
+        'Longest request text: $longest characters (limit $maxTextCharacters); '
+        'too much material: ${tooMuch.length} of ${prompts.length}');
   });
 
-  test(
-      'the mapping plays format v2 (ADR-0022) and the rest the nearest valid '
-      'way', () {
-    // The library: figures from every photo, enough for a cast over the cap.
-    final input = inputsById(inputs)['library-prompt-only']!;
-    final ids = [for (final f in input.figures) f.id];
-    expect(ids.length, greaterThanOrEqualTo(7));
-    final draft = readStory({
-      'title': 'Fest',
-      'outline': [],
-      'cast': [
-        for (final (i, id) in ids.take(7).indexed)
-          {'role': 'r$i', 'name': 'R$i', 'figure': id, 'voice': 'normal'},
-      ],
-      'scenes': [
-        {
-          'scene': 1,
-          'place': 'b1',
-          'transition': 'curtain',
-          'journey': true,
-          'start': [
-            for (final (i, id) in ids.take(7).indexed)
-              {
-                'role': 'r$i',
-                'figure': id,
-                'x': 0.1 + i * 0.12,
-                'y': 0.8,
-                'size': 1,
-                'looks': 'left'
-              },
-          ],
-          'steps': [
-            for (var i = 0; i < 7; i++)
-              _step('say', who: 'r$i', text: 'Hallo $i'),
-            _step('transform', who: 'r0', text: ids[1]),
-            _step('effect', who: 'stage', text: 'night falls'),
-            _step('effect', who: 'stage', text: 'thunder rolls'),
-            _step('effect', who: 'r1', text: 'bows deeply'),
-            _step('effect', who: 'r2', text: 'sparkles with magic'),
-            _step('exit', who: 'r1', side: 'top', x: 0.3),
-          ],
-          'stageWish': 'Es wird Nacht.',
-        },
-        {
-          'scene': 2,
-          'place': 'b1',
-          'transition': 'fade',
-          'journey': false,
-          'start': [
-            {
-              'role': 'r0',
-              'figure': ids[2],
-              'x': 0.5,
-              'y': 0.8,
-              'size': 2,
-              'looks': 'right'
-            },
-          ],
-          'steps': [_step('say', who: 'r0', text: 'Ich bin anders.')],
-          'stageWish': '',
-        },
-      ],
-    });
-    final mapped = mapStory(draft, input);
-    expect(mapped.problems, isEmpty);
-    expect(validateScript(mapped.script), isA<ValidScript>());
-    expect(mapped.script.cast, hasLength(ScriptLimits.maxCharacters));
-    // What format v3 holds is no longer a need (a way up or down, a size when entering); what
-    // it can't hold still is.
-    expect(mapped.needs.keys, {
-      'more than 6 roles',
-      'a stage effect (weather)',
-    });
-    final [first, second] = mapped.script.scenes;
-    final steps = [
-      for (final step in first.timeline)
-        if (step is TogetherStep) ...step.steps else step,
-    ];
-    expect(steps.whereType<TransformStep>().single.to.id, ids[1]);
-    expect(steps.whereType<StageEffectStep>().map((e) => (e.kind, e.target)), [
-      (StageEffectKind.night, null),
-      (StageEffectKind.sparkle, const RoleId('r2'))
-    ]);
-    expect(
-        steps.whereType<FigureEffectStep>().single.kind, FigureEffectKind.bow);
-    // Format v3: a way out up or down is kept.
-    expect(steps.whereType<ExitStep>().single.toward, StageDirection.up);
-    // A journey: the roles that start the scene travel; the stage wish keeps the free text.
-    expect(first.travel!.travellers, [for (final p in first.onStage) p.role]);
-    expect(first.stageWish, 'Es wird Nacht. thunder rolls');
-    // Another figure in a later scene: the placement's figure, at its size.
-    expect(second.onStage.single.figure, FigureRef(ids[2]));
-    expect(second.onStage.single.scale,
-        closeTo(2 * (input.figure(ids[2])!.scale), 1e-9));
-    // A dropped role's line is kept, as the narrator's.
-    final lines = [
-      for (final step in steps)
-        if (step case SayStep(:final text)) text,
-    ];
-    expect(lines, hasLength(7));
-    expect(lines.where((l) => l.contains(':')), hasLength(1));
-    final unknown = mapStory(
-        readStory({
-          ..._story(),
-          'scenes': [
-            {..._scene(1), 'place': 'x9'}
-          ]
-        }),
-        inputsById(inputs)['girl-in-her-room']!);
-    expect(unknown.problems, contains('scene 1: unknown place "x9"'));
-  });
-
-  test('a stage effect that ends the weather maps to its end step', () {
-    // The recorded storm answers ask "rain stops" and "rain stops, sun shines bright, sparkle";
-    // a new rain or only the sun would leave it raining to the end of the scene.
-    final mapped = mapStory(
-        readStory({
-          ..._story(),
-          'scenes': [
-            {
-              ..._scene(1),
-              'steps': [
-                _step('effect', who: 'stage', text: 'rain starts'),
-                _step('say', who: 'lina', text: 'Es regnet!'),
-                _step('effect', who: 'stage', text: 'rain stops'),
-                _step('effect', who: 'stage', text: 'rain starts'),
-                _step('effect',
-                    who: 'stage', text: 'rain stops, sun shines bright'),
-                _step('effect', who: 'stage', text: 'Der Regen hört auf'),
-                _step('effect', who: 'stage', text: 'rainbow over the clouds'),
-              ],
-            },
-          ],
-        }),
-        inputsById(inputs)['girl-in-her-room']!);
-    expect(mapped.problems, isEmpty);
-    expect(validateScript(mapped.script), isA<ValidScript>());
-    expect(
-        [
-          for (final step in mapped.script.scenes.single.timeline)
-            switch (step) {
-              StageEffectStep(:final kind) => 'play ${kind.name}',
-              StageEffectEnd(:final kind) => 'end ${kind?.name}',
-              _ => null,
-            },
-        ].nonNulls,
-        [
-          'play rain',
-          'end rain',
-          'play rain',
-          'end rain',
-          'play day',
-          'end rain',
-        ]);
-    // What format v2 can't hold stays a wish; no word of ending, no end.
-    expect(mapped.script.scenes.single.stageWish, 'rainbow over the clouds');
-    List<String> ends(String effect) => [
-          for (final end in stageEffectEndsOf(effect).ends) end.kind!.name,
-        ];
-    expect(ends('the rain is over'), ['rain']);
-    expect(
-        ends('Der Schnee ist vorbei und der Wind hört auf'), ['snow', 'wind']);
-    // An end ends only the weather of its own clause, and only a word that names an end does.
-    expect(ends('the clouds go away and rain starts'), ['clouds']);
-    expect(stageEffectEndsOf('the clouds go away and rain starts').rest,
-        'rain starts');
-    expect(ends('the rain stops and snow starts'), ['rain']);
-    expect(ends('the rain stops at the window'), ['rain']);
-    for (final starts in [
-      'the sun comes back',
-      'Es regnet auf den Weg',
-      'Man hört den Wind, es regnet auf das Dach',
-      'In the end, rain falls',
-    ]) {
-      expect(ends(starts), isEmpty, reason: starts);
-      expect(stageEffectEndsOf(starts).rest, starts);
-    }
-  });
-
-  test('the runner on a fake OpenRouter: all flows, a repair, a change round',
+  test('the runner on a fake OpenRouter: a repair and a change round',
       () async {
-    final out = Directory.systemTemp.createTempSync('story-eval-dry');
+    final out = Directory.systemTemp.createTempSync('writer-eval-dry');
     addTearDown(() => out.deleteSync(recursive: true));
-    final prompt = storyPrompts.firstWhere((p) => p.id == 'room-box');
+    final prompt =
+        WriterPrompt.of(storyPrompts.firstWhere((p) => p.id == 'room-box'));
+    final request = ready(prompt);
+    final girl = request.aliasOf(const FigureRef(_girl))!;
+    final box = request.aliasOf(const FigureRef(_box))!;
+    final place = request.places.single.alias;
     final jobs = await runStoryEvaluation(
       StoryEvalConfig(
         apiKey: _fakeKey,
         models: ['test/paid@low'],
         prompts: [prompt],
-        flows: [Flow.a, Flow.b, Flow.c, Flow.change],
+        flows: [Flow.write, Flow.change],
         out: out.path,
       ),
       inputs: inputs,
-      http: () => RecordingClient(_fakeOpenRouter(), _fakeKey),
+      http: () => RecordingClient(
+          _fakeOpenRouter(girl: girl, box: box, place: place), _fakeKey),
     );
     final byFlow = {for (final j in jobs) j.flow: j};
-    expect(byFlow[Flow.a]!.scenes, 2);
-    expect(byFlow[Flow.a]!.calls, hasLength(2));
-    expect(byFlow[Flow.b]!.calls.map((c) => c.kind), ['plan', 'scenes']);
-    expect(byFlow[Flow.c]!.validFirst, isFalse);
-    expect(byFlow[Flow.c]!.validRepaired, isTrue);
-    expect(byFlow[Flow.c]!.problemsFirst.single, contains('not on stage'));
+    final written = byFlow[Flow.write]!;
+    expect(written.calls.map((c) => c.kind), ['story', 'repair']);
+    expect(written.valid, isTrue);
+    expect(written.story!.script.style, StoryStyle.crayon);
     final change = byFlow[Flow.change]!;
-    expect(change.requested, 2);
+    expect(change.calls.map((c) => c.kind), ['change']);
+    expect(change.requested, 2, reason: 'the first and the last scene');
     expect(change.unchangedKept, 1, reason: 'scene 2 was not asked to change');
+    expect(
+        change.story!.script.scenes.last.timeline
+            .whereType<SayStep>()
+            .first
+            .text,
+        'Alle tanzen.');
     for (final job in jobs) {
-      expect(job.valid, isTrue, reason: job.key);
       expect(job.costUsd, greaterThan(0));
       final story =
           decodeStory(jsonDecode(File(job.scriptPath!).readAsStringSync()));
       final script = (story.content as ScriptedStory).script;
       expect(validateScript(script), isA<ValidScript>());
-      expect(script.scenes.first.backdrop, isA<ImageBackdrop>());
+      expect(script.scenes.first.backdrop, isA<ScreenBackdrop>());
+      expect(sceneChecks(script).noWeather, isEmpty);
     }
-    // A sparkle on the stage is a stage effect step since format v2 (no longer a need).
-    expect(byFlow[Flow.c]!.needs,
-        isNot(contains('a stage effect (sparkle, magic)')));
-    final storyC = decodeStory(
-        jsonDecode(File(byFlow[Flow.c]!.scriptPath!).readAsStringSync()));
-    expect([
-      for (final scene in (storyC.content as ScriptedStory).script.scenes)
-        for (final step in scene.timeline)
-          if (step case StageEffectStep(:final kind)) kind,
-    ], List.filled(3, StageEffectKind.sparkle));
-    expect(byFlow[Flow.c]!.lengths['dialogue line'], everyElement(15));
     final results =
         jsonDecode(File('${out.path}/results.json').readAsStringSync())
             as Map<String, Object?>;
-    expect(results, hasLength(4));
+    expect(results, hasLength(2));
     for (final file in out.listSync(recursive: true).whereType<File>()) {
       expect(file.readAsStringSync(), isNot(contains(_fakeKey)),
           reason: file.path);
     }
+  });
+
+  test('the live check counts missing end steps and scenes without weather',
+      () {
+    Scene scene(String id, List<TimelineStep> steps) =>
+        Scene(id: id, timeline: steps);
+    const lina = RoleSpeaker(RoleId('lina'));
+    final script = StoryScript(cast: const [], scenes: [
+      scene('a', [
+        const StageEffectStep(StageEffectKind.rain),
+        const SayStep(lina, 'Der Regen hört auf!'),
+        const StageEffectEnd(StageEffectKind.rain),
+      ]),
+      scene('b', [
+        const StageEffectStep(StageEffectKind.rain),
+        const SayStep(Narrator(), 'The rain stops.'),
+      ]),
+      scene('c', [
+        const SayStep(Narrator(), 'Nothing happens.'),
+      ]),
+    ]);
+    final checks = sceneChecks(script);
+    expect(checks.endsMissing, [2]);
+    expect(checks.noWeather, [3]);
   });
 
   test('the modifier runs: candidates and the prompts each run derives', () {
@@ -520,86 +402,6 @@ void main() {
     expect(languages.where((l) => l == 'de'), hasLength(5));
     for (final p in modifierPrompts({ModifierRun.seeds, ModifierRun.blank})) {
       expect(p.text, isEmpty, reason: p.id);
-    }
-  });
-
-  test(
-      'a modifier request says the tone, genre and idea and keeps to the limits',
-      () {
-    final story = _story();
-    for (final prompt in modifierPrompts(ModifierRun.values.toSet())) {
-      final input = inputsById(inputs)[prompt.input]!;
-      final text = describeInput(input, prompt);
-      for (final m in [prompt.tone, prompt.genre, prompt.seed]) {
-        if (m != null) expect(text, contains(m.instruction), reason: prompt.id);
-      }
-      if (prompt.text.isEmpty) {
-        expect(text, contains('The family gave no prompt'), reason: prompt.id);
-        expect(text, isNot(contains('The family asks for')));
-      } else {
-        expect(text, contains(prompt.text));
-      }
-      for (final request in [
-        oneCallRequest(input, prompt),
-        repairRequest(input, prompt, story, ['scene 1: a problem']),
-      ]) {
-        // The modifiers travel with the repair too.
-        if (prompt.tone case final tone?) {
-          expect((request.parts.single as AiText).text,
-              contains(tone.instruction));
-        }
-        expect(() => checkRequestLimits(request), returnsNormally,
-            reason: prompt.id);
-      }
-    }
-    // Without a modifier the request is the story spike's, word for word.
-    final plain = storyPrompts.first;
-    expect(
-        describeWish(plain), 'The family asks for (German): ${plain.text}\n');
-  });
-
-  test('the runner writes modifier runs to their own folder, in shards',
-      () async {
-    final out = Directory.systemTemp.createTempSync('story-modifiers-dry');
-    addTearDown(() => out.deleteSync(recursive: true));
-    final prompts = modifierPrompts(
-        {ModifierRun.base, ModifierRun.again, ModifierRun.tones},
-        toneIds: {'funny', 'calm'}, inputIds: {'girl-in-her-room'});
-    final jobs = await runStoryEvaluation(
-      StoryEvalConfig(
-        apiKey: _fakeKey,
-        models: ['test/paid@low'],
-        prompts: prompts,
-        flows: [Flow.c],
-        promptShards: 2,
-        out: out.path,
-      ),
-      inputs: inputs,
-      http: () => RecordingClient(_fakeOpenRouter(), _fakeKey),
-    );
-    expect(
-        jobs.map((j) => j.prompt.id).toSet(), {for (final p in prompts) p.id});
-    expect(jobs.every((j) => j.valid), isTrue);
-    final raw = jsonDecode(
-        File('${out.path}/raw/test-paid-low/girl-in-her-room__tone-calm-c.json')
-            .readAsStringSync()) as Map<String, Object?>;
-    expect(raw['tone'], 'calm');
-    final calm = jobs.firstWhere((j) => j.prompt.tone?.id == 'calm');
-    final stored =
-        decodeStory(jsonDecode(File(calm.scriptPath!).readAsStringSync()));
-    expect(stored.tags, contains('tone:calm'));
-
-    final answers = readModifierAnswers('${out.path}/raw');
-    expect(answers.map((a) => a.what).toSet(),
-        {'base', 'again', 'tone-funny', 'tone-calm'});
-    final signals = modifierSignals(answers);
-    final funny = signals['tone-funny']! as Map<String, Object?>;
-    expect(funny['marker'], 'funny');
-    expect(funny['pairs'], 1);
-    expect((signals['base']! as Map)['pairs'], 1, reason: 'base vs again');
-    for (final file in out.listSync(recursive: true).whereType<File>()) {
-      expect(file.readAsStringSync(), isNot(contains(_fakeKey)),
-          reason: file.path);
     }
   });
 

@@ -6,8 +6,7 @@ import 'dart:io';
 import 'package:kritzel_theater/features/stories/stories.dart'
     show ScriptLimits;
 
-import 'story_eval.dart' show storyOut;
-import 'story_format.dart';
+import 'story_spike_records.dart';
 
 // The effects spike's inventory (plan effects-spike, T1): every `effect` step and every non-empty
 // `stageWish` in the story spike's committed answers (`docs/evaluations/story-generation/raw/`),
@@ -381,7 +380,7 @@ Map<String, int> evaluationCounts(List<Answer> answers) {
 /// cap as the stage.
 Map<String, int> countsByTarget(List<Answer> answers) {
   String coarse(String text) {
-    // The evaluation's coarse rule (story_format.dart, `_effectKind`).
+    // The evaluation's coarse rule (story_spike_records.dart, `_effectKind`).
     if (RegExp(r'night|dark|nacht|dunkel|day|morning|tag|sun|sonne|light|licht')
         .hasMatch(text)) {
       return 'light';
