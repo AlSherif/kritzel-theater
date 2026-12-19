@@ -18,7 +18,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../effects/stage_geometry_test.dart' show screens;
 import 'orientation_test.dart' show orientedGame;
 import 'theater_fakes.dart';
-import 'theater_game_test.dart' show Tracked, advance, at, fox, newGame;
+import 'theater_game_test.dart'
+    show MapImages, Tracked, advance, at, cast, fox, newGame, pngBytes;
 import 'theater_screen_test.dart' show NoImages;
 
 const _second = Duration(seconds: 1);
@@ -133,6 +134,56 @@ void main() {
       expect(figure.headingRotationDeg, closeTo(-90, 1e-6));
       await advance(game, const Duration(milliseconds: 250));
       expect(exit.done, isTrue);
+    });
+  });
+
+  group('a wide top view stays hidden while it turns upright', () {
+    // A car drawn from above, heading right, twice as wide as tall: moving up or down it turns
+    // 90°, so its width stands upright.
+    Future<TheaterGame> carGame() async {
+      final bytes = await pngBytes(120, 60);
+      return initializeGame(() => TheaterGame(
+            cast: cast,
+            scenes: const [],
+            images: MapImages({
+              const FigureRef('fig-fox'): bytes
+            }, const {}, {
+              const FigureRef('fig-fox'):
+                  const SpriteOrientation(SpriteView.top, 0),
+            }),
+          ));
+    }
+
+    test('it exits up fully above the top edge', () async {
+      final game = await carGame();
+      await game.beginScene(
+          0,
+          Scene(id: 's', transition: const Cut(), onStage: const [
+            Placement(role: fox, at: StagePoint(0.5, 0.5)),
+          ]));
+      game.update(0);
+      final figure = game.figures[fox]!;
+      final exit = Tracked(game.animate(const ExitStep(fox,
+          toward: StageDirection.up, duration: Duration(milliseconds: 500))));
+      await advance(game, const Duration(milliseconds: 499));
+      expect(exit.done, isFalse);
+      expect(figure.headingRotationDeg, closeTo(90, 1e-6));
+      expect(figure.stageBounds.bottom, lessThanOrEqualTo(1));
+    });
+
+    test('it enters from below fully below the bottom edge', () async {
+      final game = await carGame();
+      await _emptyScene(game);
+      // A slow entrance: it hardly moves while it turns (the first 250 ms).
+      game.animate(const EnterStep(fox, StagePoint(0.5, 0.5),
+          from: StageDirection.down, duration: Duration(seconds: 10)));
+      game.update(0);
+      final figure = game.figures[fox]!;
+      for (var i = 0; i < 6; i++) {
+        expect(figure.stageBounds.top,
+            greaterThanOrEqualTo(StageGeometry.height - 1));
+        await advance(game, const Duration(milliseconds: 50));
+      }
     });
   });
 

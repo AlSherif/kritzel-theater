@@ -1093,13 +1093,21 @@ class TheaterGame extends FlameGame implements StagePort {
       FigureComponent figure, Vector2 foot, StageDirection direction) {
     const margin = 8.0;
     final half = figure.currentWidth / 2 + margin;
+    final height = figure.currentHeight;
+    // Vertically: the art's centre sits half its height above the foot. A top view turns to
+    // point along the move, so any of its extents may stand upright: its half-diagonal hides it
+    // at every angle; other views stand as drawn.
+    final vertical = figure.orientation.view == SpriteView.top
+        ? math.sqrt(
+                figure.currentWidth * figure.currentWidth + height * height) /
+            2
+        : height / 2;
     return switch (direction) {
       StageDirection.left => Vector2(-half, foot.y),
       StageDirection.right => Vector2(StageGeometry.width + half, foot.y),
-      // The figure stands on its foot line: above the top edge its foot is just above it.
-      StageDirection.up => Vector2(foot.x, -margin),
+      StageDirection.up => Vector2(foot.x, -margin - vertical + height / 2),
       StageDirection.down =>
-        Vector2(foot.x, StageGeometry.height + figure.currentHeight + margin),
+        Vector2(foot.x, StageGeometry.height + margin + vertical + height / 2),
     };
   }
 }
