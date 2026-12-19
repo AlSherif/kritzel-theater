@@ -193,3 +193,28 @@ folded in; submitted for approval with the batch.
   the provider `storiesResourceUsageProvider` instead of the class (the composition root needs "the same
   instance", which a provider gives; nobody constructs the class outside). Tests: 7 usage tests, 2 wiring tests;
   boundary check 0.
+- T3 done: `confirmByParent(detail:)` and `usedInText` (`lib/core`: "Used in “A”, “B” and 2 more.", up to three
+  named); the figure sheet's "Used in" (stage sets and stories as chips, or "Not in a stage set or story yet");
+  `LibraryView.byStory` + `groupByStory` (`drawings/library/domain/usage_groups.dart`; stories by title, then "Not
+  in a story"); `LibraryLoader(alsoOn:)` reloads on usage changes; figure and drawing deletes name their users
+  (a drawing: its own users and those of its figures and plates, which go with it); the stage set delete and the
+  editor's screen delete name the stories. Decisions: "By story" shows once a story uses a figure (not merely when
+  stories exist: with none of the library's figures in a story the view would hold only "Not in a story"); a
+  chosen "By story" shows as "All" when it disappears; the Stage sets tab treats it as "All". The editor's screen
+  delete keeps its own confirmation (no parent gate: it changes a draft, saved only with the editor) and names the
+  stories there. The users line names stage sets and stories by title (untitled: "My stage set"/"My story").
+- T4 done: the editor's save of a stored stage set compares each stored screen with the edited one (its encoded
+  form, so ways, bases and figures count; title, setting and tags don't) and asks only when stories play a changed
+  or dropped screen: "Overwrite (N stories play the change)", "Save as a new copy" (`askLibraryName`, then
+  `StageSet.copied` with the new title; the original with its description stays) or Cancel (back in the editor).
+  While asking, the save button shows no spinner (`_asking`). Tests: 16 in `used_stage_sets_test.dart`.
+- T5 done: Stories tab (cards: the first source picture via `FigureCatalog.drawing` + the library's
+  `DrawingThumbnail`, else paper; title, language chip, date; play; delete behind the gate; empty state; a newer
+  or damaged story shows its problem and doesn't play); `playStoredStory` (`resolveScreens` with
+  `StageSetScreenResolver`, `validateScript`, `TheaterScreen(language: storyVoiceLanguage(story.language))`,
+  `StageTheaterImages(palettes:)`); the developer player's "Copy into my stories" (`tool/story_player_main.dart`,
+  debug only, on `StoriesDatabase.onDevice()`). Decisions: the thumbnail uses `DrawingThumbnail` (the stored JPEG
+  thumbnail) instead of `drawingBytes` (smaller, the same look as the Images tab); a list card's id is the row's
+  id; no "Delete all data" exists in the app yet, so only `StoryLibrary.deleteAll()` is built (tested).
+  `storiesPlaceholder` removed from both ARB files. Tests: 15 in `stories_tab_test.dart` (empty, list at four
+  sizes, a German story in an English app speaks `de-DE`, delete behind the gate, newer and invalid stories).
