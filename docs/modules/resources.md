@@ -1,0 +1,38 @@
+---
+type: Module
+title: resources
+description: The vocabulary the modules share about the things the family keeps - ResourceRef, ResourceKind and the family's tag rules - as pure Dart without data, Flutter or dependencies (ADR-0020).
+tags: [module, shared-kernel, tags, resources]
+status: draft
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
+---
+
+# resources
+**Responsibility:** the vocabulary every module uses about the things the family keeps (drawings, figures, plates,
+stage sets, screens, stories, later recordings): a reference across modules and the family's tag rules. A shared
+vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-vocabulary.md)).
+**Owns data:** none. Each kind's entity, data and rules stay with its owner (`drawings`, `stories`, later `audio`).
+**Public interface:** `lib/features/resources/resources.dart`:
+- `ResourceKind` (`drawing`, `figure`, `plate`, `stageSet`, `screen`, `story`, `recording`) and `ResourceRef(kind,
+  id)`, a value type; the id is the owner's id as a string (`FigureId('f1')` ↔ `ResourceRef(ResourceKind.figure,
+  'f1')`).
+- The family's tags (words for organising, kept on the device, never sent anywhere): `TagLimits` (30 code points, 20
+  per item), `normalizeTag` (trimmed, inner whitespace collapsed, cut to 30 code points, null if empty),
+  `normalizeTags` (each normalized, empty ones and case-insensitive duplicates dropped with the first spelling kept, at
+  most 20, sorted), `tagKey` (case-insensitive identity), `compareTags` (alphabetical, case-insensitive, a letter with
+  a diacritic next to its base letter, ß as ss, ties by exact spelling), `countTags` with `TagCount` (tags in use and
+  how many items carry them, under the spelling that sorts first).
+- Later, with their first users: `ResourceOrigin`, `ResourceInfo`, the ports `ResourceUsage` ("where used", answered
+  by the using module) and `ResourceSearch` (per owner).
+
+**Depends on:** nothing (no module, no package).
+**Used by:** `drawings` (figure and saved backdrop tags, the tag editor, the library's tag counts), `stories` (stage set
+tags, the editor's tag suggestions); later `audio`.
+**Invariants:** the admission rule: only what is identical for at least two kinds; no kind-specific field, no storage,
+no Flutter, no dependencies. Shared widgets for these rules go to `lib/core`, parameterised, never here. Stored tags
+are text normalized by these rules; changing a rule that changes stored tags needs a migration in every owner.
+**Internal layout:** `domain/resource_ref.dart` (`ResourceKind`, `ResourceRef`), `domain/tags.dart` (the tag rules;
+moved from `drawings/library/domain/tags.dart`, which keeps the library views' grouping, and replacing the copy
+`stories` had). Tests: `test/features/resources/`.
+
+Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).

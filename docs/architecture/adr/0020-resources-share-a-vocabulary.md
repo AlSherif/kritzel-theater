@@ -1,0 +1,55 @@
+---
+type: Decision
+title: "ADR-0020: Resources share a vocabulary, not a store"
+description: Accepted - a small pure-Dart module resources (domain only, no data, no Flutter, no dependencies) holds what is identical for every kind of thing the family keeps (ResourceRef, ResourceKind, the family's tag rules; later ResourceInfo, ResourceOrigin and the ports ResourceUsage and ResourceSearch with their first users); every module keeps its entities, tables and rules; usage is answered by the using module, search per owner; drawings and stories depend on it, the tag copy in stories is gone.
+tags: [adr, resources, drawings, stories, tags, structure, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
+---
+
+# ADR-0020: Resources share a vocabulary, not a store
+Status: **accepted**: drafted in the [resources and audio spike](../../evaluations/architecture-spike-resources-audio.md)
+(decision 3, option a), approved by the owner on 2026-12-18 ("all as recommended", which approves the new top-level
+module), built by plan [stories-parts](../../plans/m4-story-foundations-2-stories-parts.md) (2026-12-19).
+
+## Context
+Figures, drawings, plates, stage sets, stories and recordings all have a name, a description, the family's tags and
+users. The tag rules existed twice: in `drawings` (`tags.dart`) and as a copy in `stories` (`stage_set_tags.dart`)
+held equal by an agreement test. Story types b and c search the library; deletes and edits need "where used".
+[ADR-0004](0004-data-ownership.md) gives each piece of data one owner and no transactions across modules.
+
+## Decision
+- A pure-Dart module `resources` (`lib/features/resources/`, `domain/` only: no data, no Flutter, no dependencies on
+  other modules or packages) holds the shared vocabulary:
+  - `ResourceKind` (`drawing`, `figure`, `plate`, `stageSet`, `screen`, `story`, `recording`) and `ResourceRef(kind,
+    id)`, a value type with the owner's id as a string;
+  - the family's tag rules: `TagLimits`, `normalizeTag`, `normalizeTags`, `tagKey`, `compareTags`, `countTags` with
+    `TagCount` (identical for figures, saved backdrops and stage sets).
+- **Admission rule:** only what is identical for at least two kinds; no kind-specific field, no storage, no Flutter.
+  The library views' grouping helpers (`groupByTag`, `groupByDrawing`) stay in `drawings`.
+- `ResourceOrigin`, `ResourceInfo` (a read projection: ref, name, description, tags, origin, dates) and the ports
+  `ResourceUsage` and `ResourceSearch` arrive with their first users (the story store and the recorded lines), not
+  before.
+- Every module keeps its entities, tables and rules and projects them to `ResourceInfo` when that comes.
+- The using module answers `ResourceUsage` from its own data (an index table written in the user's own transaction);
+  providers keep no copies. Across modules it is wired in `lib/app`, across parts inside the module (`stage_sets` of
+  `stories` learns its story users this way, implemented in `library`, from plan 5 of the batch "Story foundations";
+  it replaces the `StageSetUsage` port review B3 proposed).
+- Edits of a used resource ask "overwrite" or "save as a new copy"; deletes name the users behind the parent gate and
+  proceed; users fall back (placeholder, voice, paper fill).
+- Search is per owner, aggregated by the consumer; no central index.
+- Shared metadata widgets live in `lib/core`, parameterised, without rules (rule for new ones; the existing
+  `TagEditor` of `drawings` stays where it is).
+
+## Alternatives
+- **Convention only** (each module copies the rules, agreement tests keep them equal): a copy and a test per kind and
+  rule, no common type for search or usage.
+- **A module that owns everything's metadata and tags** (`library.sqlite`): moves data ownership, splits each module's
+  writes across two databases without a transaction (ADR-0004) and becomes a god-entity.
+- **Per module only:** search and "where used" invented per pair, more tag copies.
+
+## Consequences
+- `drawings → resources` and `stories → resources` (level-1 diagram, `architecture-rules.json`); later `audio →
+  resources`. `resources` uses no module.
+- The tag copy in `stories` and its agreement test are gone; stored tags are unchanged (the same normalization).
+- The `drawings` barrel no longer exports `TagLimits` or `TagCount`; users import `resources`.
+- A central metadata module stays possible later but is not planned.

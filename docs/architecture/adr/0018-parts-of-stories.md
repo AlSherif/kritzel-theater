@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0018: Parts of `stories`; stage sets stay in `stories`"
-description: Accepted - stories gets enforced inner parts like drawings (stage_sets, writing, sharing, library), each with its own layers and a part barrel, checked by parts.stories in architecture-rules.json; the data stays in stories.sqlite with each table owned by one part; stories reads figures only through a narrow FigureCatalog port of drawings; no stage module and no .story sharing module for now.
+description: Accepted and built - stories gets enforced inner parts like drawings (stage_sets, writing, sharing, library), each with its own layers and a part barrel, checked by parts.stories in architecture-rules.json; the data stays in stories.sqlite with each table owned by one part; stories reads figures only through a narrow FigureCatalog port of drawings; no stage module and no .story sharing module for now.
 tags: [adr, stories, structure, stage-sets, story-generation, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T10:00:00Z }
 ---
@@ -9,12 +9,14 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-18T10:00:00Z }
 # ADR-0018: Parts of `stories`; stage sets stay in `stories`
 Status: **accepted** by the owner on 2026-12-18 ("as recommended"), from the architecture check of the story spike
 (plan [story-generation-spike](../../plans/m4-story-spike-3-story-generation-spike.md), Decision 10;
-[evaluation](../../evaluations/story-generation.md), "Architecture: the `stories` seam"). Not built yet: the first
-plan of the rest of M4 after the own voices and recorded lines carries it out.
+[evaluation](../../evaluations/story-generation.md), "Architecture: the `stories` seam"). **Built** on 2026-12-19 by
+plan [stories-parts](../../plans/m4-story-foundations-2-stories-parts.md) with the amendment below (review B3 and B5 of
+the [Story spike review](../../evaluations/architecture-review-story-spike.md)).
 
 ## Context
 `stories` owns stories and, since [ADR-0015](0015-role-free-figures-and-stage-sets.md), stage sets. In December 2026
-it has about 11,400 hand-written lines, about 6,200 of them (54 %) for stage sets: model, editor, library tab, drafts
+it has about 8,440 hand-written lines, about 88 % of them stage set code (an earlier count of 11,400 lines, 54 % stage
+sets, included the generated drift code; review B11): model, editor, library tab, drafts
 from the AI scan, the stage set AI and the `stage_set*` tables in `stories.sqlite`. The rest of M4 adds story writing
 (a `ScriptAuthor` port with its own LLM format), a prompt screen, the review with change requests and a story editor,
 roughly 6,000–8,000 more lines. The story spike showed what writing needs from the rest of the module:
@@ -62,3 +64,30 @@ and a module for `.story` sharing. The architecture review of the batch "AI scan
 - Moving `stage_sets` into a module later is a folder move plus a database split.
 - `stories` loses access to `drawings`' AI writes (`applyAnalysis`, `setFigureDescription`, …), which only
   `drawings` itself needs.
+
+## Amendment (2026-12-19, built by plan stories-parts)
+- **Part map** (review B3), in `parts.stories` of `architecture-rules.json`: `stage_sets: []`, `library:
+  [stage_sets]`, `writing: [library, stage_sets]`, `sharing: [library, stage_sets]`. `stage_sets` is the bottom part.
+  `writing` and `sharing` are created by their first file (the boundary check ignores a part listed without a folder);
+  today `library` holds the Story model, the storage codec with its JSON Schema and the Stories tab, `stage_sets`
+  everything stage set. The module page has the level-2 view ([stories](../../modules/stories.md#structure-level-2)).
+- **One database:** `StoriesDatabase` lives in `stage_sets/data/` and reaches other parts' `data/` only through the
+  data entry `stage_sets/stage_sets_data.dart`. Every table belongs to one part, recorded on the module page; only the
+  owning part's store queries it (from the story store on, through a drift accessor per part). The table classes of
+  every part sit in (or are imported by) the database file, since a `stage_sets` file importing `library` would be a
+  part cycle; ownership is therefore checked in review, not by the checker. Rejected: a separate bottom part `store`
+  (a part without a domain every part would depend on) and the database in `library` (`stage_sets` may not use
+  `library`).
+- **`FigureCatalog` complete** (review B5): `changes`, `drawings`, `drawing`, `drawingBytes`, `figures`, `figure`,
+  `spriteBytes`, `hasMask` (the one former `maskBytes` use), `allTags`, `figureMetadata`, `drawingMetadata`;
+  `DrawingLibrary` implements it, `figureCatalogProvider` serves it, and the `drawings` barrel exports it in place of
+  `DrawingLibrary` and `drawingLibraryProvider`. The chosen plate's delete is `BackgroundPlates.deletePlate(FigureId)`
+  (only a plate made on request). `stories` makes no other write to `drawings` (its `save` calls are the stage set
+  library's).
+- **Usage across parts:** `stage_sets` learns which stories use a stage set through `ResourceUsage`
+  ([ADR-0020](0020-resources-share-a-vocabulary.md)), implemented in `library` and wired by the module's providers,
+  from plan 5 of the batch "Story foundations" (the story store); this replaces the `StageSetUsage` port review B3
+  proposed.
+- **Draft rules** (Decision 4): `stage_sets/domain/stage_set_drafts.dart` (which cut-outs start taken out, the
+  six-scene rule with its one-per-photo exception, the first hinted title and setting) and
+  `stage_sets/domain/start_size.dart` (size class → start size → start scale).
