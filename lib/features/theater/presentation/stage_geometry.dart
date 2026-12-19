@@ -3,7 +3,7 @@
 import 'dart:ui';
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 /// The fixed stage every story is played on (ADR-0007): 16:9, 1600 × 900 logical units. A
 /// [StagePoint] (normalized 0..1) maps to these units; y is a figure's foot line.

@@ -12,7 +12,7 @@ import 'dart:typed_data';
 import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/domain/theater_images.dart';

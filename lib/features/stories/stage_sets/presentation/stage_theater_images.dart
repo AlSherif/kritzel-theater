@@ -3,7 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 
 import '../domain/stage_set_library.dart';

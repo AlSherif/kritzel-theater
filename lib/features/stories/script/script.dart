@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// story_script: the story script model and its validation, shared by story writing, editing and
-/// the theater. A script has a cast and scenes; a scene has a transition, a backdrop, roles on
-/// stage (with size and figure), an optional scrolling travel with its travellers, a timeline of
-/// sealed steps (lines, moves, gestures, figure and stage effects, transformations) and a free
-/// stage wish; the script has a mood and a style for its effects. `validateScript` is the only
-/// way to a `ValidScript`, the type the theater plays. Pure Dart, no Flutter, no wire format. See
-/// docs/modules/story_script.md and ADR-0003.
+/// `script`, a part of `stories` (ADR-0018, ADR-0023): the story script model and its
+/// validation, shared by story writing, editing and the theater. A script has a cast and scenes; a
+/// scene has a transition, a backdrop, roles on stage (with size and figure), an optional
+/// scrolling travel with its travellers, a timeline of sealed steps (lines, moves, gestures,
+/// figure and stage effects, transformations) and a free stage wish; the script has a mood and a
+/// style for its effects. `validateScript` is the only way to a `ValidScript`, the type the
+/// theater plays. Pure Dart, no Flutter, no wire format. The bottom part: it uses no other part.
+///
+/// The entry the other parts of `stories` use; `stories.dart` re-exports it whole, so other
+/// modules reach the script through the module's public entry. See docs/modules/stories.md,
+/// "Script (part)", and ADR-0003.
 library;
 
 export 'domain/backdrop.dart'

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
     show FigureLimits;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 PlacedFigure placed(
         {StageRole role = StageRole.fixed,

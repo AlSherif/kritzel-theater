@@ -2,7 +2,7 @@
 
 import 'dart:math' as math;
 
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'theater_images.dart';
 

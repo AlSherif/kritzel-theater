@@ -3,7 +3,7 @@
 import 'dart:convert';
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'story_inputs.dart';
 

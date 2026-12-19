@@ -15,7 +15,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/screen_refs.d
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 /// Resolves the screens in [screens]; throws for `broken`.
 class MapResolver implements ScreenResolver {

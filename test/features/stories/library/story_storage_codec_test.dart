@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import 'story_fixtures.dart';
 

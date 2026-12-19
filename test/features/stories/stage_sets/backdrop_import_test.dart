@@ -10,7 +10,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/backdrop_import
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 LegacyFigure legacy(String figure, DefaultRole role,
         {String? id,

@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_style.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/presentation/caption_overlay.dart';
 import 'package:kritzel_theater/features/theater/presentation/stage_geometry.dart';
 import 'package:material_ui/material_ui.dart';

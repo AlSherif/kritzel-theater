@@ -15,7 +15,6 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

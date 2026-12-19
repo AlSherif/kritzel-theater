@@ -13,7 +13,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dar
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_show.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 PlacedFigure fig(String id, StageRole role,
         {bool? makesSounds,

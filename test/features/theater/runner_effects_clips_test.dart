@@ -3,12 +3,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/theater/domain/theater_clips.dart';
 import 'package:kritzel_theater/features/theater/domain/timeline_runner.dart';
 
-import '../story_script/sample_script.dart';
+import '../stories/script/sample_script.dart';
 import 'theater_fakes.dart';
 import 'timeline_runner_test.dart' show valid;
 

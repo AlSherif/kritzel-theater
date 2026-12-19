@@ -10,7 +10,7 @@ import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../domain/sprite_turn.dart';
 import '../domain/stage_port.dart';
@@ -40,7 +40,7 @@ enum StageActivity { idle, fade, curtain, pan, travel }
 /// stage effects in front ([StageEffects.front]), the narrator's vignette, the curtain, the paper
 /// veil of a fade. Stage effects end with their scene; their colours come from the scene drawing's
 /// main colours ([TheaterImages.palette]), their pace from the script's mood. Scene transitions and the
-/// travel scroll behave as `story_script` documents them (see docs/modules/theater.md, "Scenes").
+/// travel scroll behave as `stories/script` documents them (see docs/modules/theater.md, "Scenes").
 /// Captions are not drawn here: [caption] feeds the Flutter caption overlay, and [speakerHead]
 /// tells a speech bubble where the speaker's head is.
 ///

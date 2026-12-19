@@ -2,11 +2,11 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/domain/role_voices.dart';
 import 'package:kritzel_theater/features/theater/domain/timeline_runner.dart';
 
-import '../story_script/sample_script.dart';
+import '../stories/script/sample_script.dart';
 import 'theater_fakes.dart';
 
 /// The theater hands its lines to `audio` without script types: a role's script voice becomes
