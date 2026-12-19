@@ -161,3 +161,11 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/audio-voices` from `origin/main` e259f3c (only docs and test helpers
+  landed since the baseline); worktree clean before the first edit.
+- T1 done: `lib/features/audio/` with `audio.dart` and the part `playback` (`AudioPlayback`, `Clip`, `ClipFormat`,
+  `PlaybackUnavailable` moved with `git mv`); `parts.audio` with `recordings` and `dictation` ahead, `partDiagrams.audio`,
+  level-1 block `audio`. Decision: the theater needs a player for recorded lines without reaching `audio/data`, so the
+  playback part exports a small `DevicePlayback` (play, stop, dispose over the private `AudioPlayerPlayback`) instead
+  of widening the port with `dispose`. Checks: analyze clean, boundaries 0 and self-test, theater and architecture tests
+  pass.
