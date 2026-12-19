@@ -248,6 +248,7 @@ Order (owner, 2026-12-17): the architecture review of the batch "AI scan", then 
 - [ ] **Next batch** (owner, 2026-12-19): versions in the library: a story's chain ("based on") grouped, version numbers from the chain; with "Translate this story"
 - [ ] **Next batch, after lighting and the one-tap story** (owner, 2026-12-19, FIRST_DRAFT.md, "Story modifiers"): story modifiers round 2 (spike): refined instruction texts per idea and per mood, more surprising and compelling story ideas, measured again like the [first round](docs/evaluations/story-modifiers.md); the list stays open (today 8 tones, 7 genres, 21 seeds, plan [script-author](docs/plans/m4-story-writing-5-script-author.md) revision 4)
 - [ ] **Once the story editor exists** (owner, 2026-12-19): decide an editor registry or plug-ins (only when a second editor really exists; contributed editors are modules here under the CLA) and whether the stage set editor moves into `editor`
+- [ ] CI follow-up (infrastructure, 2026-12-19): Android builds in CI hit Maven Central 429 (Too Many Requests) several times on 2026-12-19 (PRs #116, #123): cache the Gradle dependency downloads more completely or use a mirror, so a rate limit doesn't fail a shard
 
 ## Offline batch (owner, 2026-12-15; moved 2026-12-19: "can be pushed further back, before the beta", still its own batch)
 Features that work without OpenRouter, bundled in one batch once stories can be generated and played.
