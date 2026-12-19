@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:kritzel_theater/features/resources/resources.dart';
+
+import '../../stage_sets/stage_sets.dart';
+import '../data/drift_story_library.dart';
+import '../data/stories_resource_usage.dart';
+import '../domain/story_library.dart';
+
+/// The family's stories on this device (tables in the shared `stories.sqlite`). Tests override
+/// it (e.g. with a library on an in-memory database).
+final storyLibraryProvider = Provider<StoryLibrary>((ref) {
+  final library = DriftStoryLibrary(ref.watch(storiesDatabaseProvider),
+      closeDatabase: false);
+  ref.onDispose(library.close);
+  return library;
+});
+
+/// Where the family's resources are used in stories and stage sets ([StoriesResourceUsage],
+/// plan story-store, Decision 4).
+final storiesResourceUsageProvider = Provider<ResourceUsage>((ref) =>
+    StoriesResourceUsage(
+        ref.watch(storyLibraryProvider), ref.watch(stageSetLibraryProvider)));
+
+/// The overrides that wire the stories' usage into the module's own parts: the stage sets ask
+/// it before a delete or an overwrite. The composition root applies them (and gives the same
+/// [storiesResourceUsageProvider] to `drawings`); integration tests too.
+List<Override> storiesUsageOverrides() => [
+      stageSetUsageProvider
+          .overrideWith((ref) => ref.watch(storiesResourceUsageProvider)),
+    ];

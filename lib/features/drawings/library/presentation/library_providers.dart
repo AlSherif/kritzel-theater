@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../data/drift_drawing_library.dart';
 import '../data/metadata_backfill.dart';
@@ -119,3 +120,10 @@ class _NoHandover implements BackdropHandover {
   @override
   Future<void> finish(BackdropId id) async {}
 }
+
+/// Where the library's figures, plates and drawings are used (plan story-store, Decision 4):
+/// "no users" until the app wires in the stories' answer (`lib/app`), so the drawings module
+/// never reaches `stories`. Asked before a delete, for a figure's "Used in" and the Figures
+/// tab's view by story.
+final resourceUsageProvider =
+    Provider<ResourceUsage>((ref) => const NoResourceUsage());

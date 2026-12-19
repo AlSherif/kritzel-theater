@@ -63,7 +63,8 @@ export 'presentation/library_providers.dart'
         backgroundPlatesProvider,
         drawingLibraryProvider,
         FigureDeleter,
-        figureDeleterProvider;
+        figureDeleterProvider,
+        resourceUsageProvider;
 export 'presentation/library_widgets.dart'
     show
         figuresFocusProvider,
