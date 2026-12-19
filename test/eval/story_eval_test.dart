@@ -32,7 +32,7 @@ import 'story_modifiers.dart';
 ///
 /// The story modifiers spike (plan story-modifiers-spike) runs the same way with
 /// `KRITZEL_STORY_MODIFIER_RUNS` (comma-separated `ModifierRun` names: `base`, `again`, `blank`,
-/// `blankAgain`, `tones`, `genres`, `seeds`, `combos`) and writes to
+/// `blankAgain`, `tones`, `genres`, `seeds`, `combos`, `revised`) and writes to
 /// `docs/evaluations/story-modifiers/`. `KRITZEL_STORY_TONES`, `KRITZEL_STORY_GENRES` and
 /// `KRITZEL_STORY_SEEDS` pick ids (default all; set alone, each also selects its run),
 /// `KRITZEL_STORY_INPUTS` the inputs, `KRITZEL_STORY_SHARDS` the workers per model (default 4):

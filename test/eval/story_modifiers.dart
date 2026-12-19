@@ -60,6 +60,19 @@ const tones = [
           'that float, glow or sparkle, and a gentle surprise.'),
 ];
 
+/// Revised instructions tried after the first runs (slice 4), against the same base: `exciting`
+/// changed the mood and pace every time but the plot only a little.
+const revisedTones = [
+  StoryModifier(ModifierKind.tone, 'exciting',
+      en: 'Exciting',
+      de: 'Spannend',
+      instruction: 'Make it exciting: early on something goes wrong (a thing '
+          'is lost, stuck, about to fall or to run away) and time is short; '
+          'the characters hurry, try twice and nearly fail, and a clever idea '
+          'saves the day at the last moment. Short, quick lines; thrilling, '
+          'never frightening.'),
+];
+
 /// The genres tried (Decision 2: the plan's five plus the report's own picks, at most 8).
 const genres = [
   StoryModifier(ModifierKind.genre, 'fairyTale',
@@ -242,6 +255,9 @@ enum ModifierRun {
 
   /// Tone with genre, and seed with tone, on the combo inputs.
   combos,
+
+  /// The revised tone instructions ([revisedTones]) on each base prompt, as `tone-<id>-v2`.
+  revised,
 }
 
 /// The id of a derived prompt: `<input>__<run>[-<modifier ids>]`, e.g.
@@ -304,6 +320,10 @@ List<StoryPrompt> modifierPrompts(
         for (final s in seeds)
           if (picked(s, seedIds))
             derive(b, 'seed-${s.id}', blank: true, seed: s),
+    if (runs.contains(ModifierRun.revised))
+      for (final b in bases)
+        for (final t in revisedTones)
+          if (picked(t, toneIds)) derive(b, 'tone-${t.id}-v2', tone: t),
     if (runs.contains(ModifierRun.combos))
       for (final input in comboInputs)
         if (baseOf[input] case final b?) ...[

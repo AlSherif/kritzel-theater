@@ -510,7 +510,7 @@ Map<String, Object?> modifierSignals(List<ModifierAnswer> answers) {
   String? markerOf(String what) {
     for (final kind in ['tone', 'genre']) {
       if (what.startsWith('$kind-') && !what.contains('-genre-')) {
-        final id = what.substring(kind.length + 1);
+        final id = what.substring(kind.length + 1).replaceAll('-v2', '');
         if (markerWords.containsKey(id)) return id;
       }
     }

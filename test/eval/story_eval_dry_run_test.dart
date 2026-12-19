@@ -497,6 +497,7 @@ void main() {
     expect(count(ModifierRun.genres), 9 * genres.length);
     expect(count(ModifierRun.seeds), seedInputs.length * seeds.length);
     expect(count(ModifierRun.combos), comboInputs.length * 6);
+    expect(count(ModifierRun.revised), 9 * revisedTones.length);
     expect(
         modifierPrompts({ModifierRun.tones},
             toneIds: {'calm'}, inputIds: {'girl-in-her-room'}).map((p) => p.id),
