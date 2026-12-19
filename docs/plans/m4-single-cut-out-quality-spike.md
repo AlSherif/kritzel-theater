@@ -209,3 +209,8 @@ Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.
 - Review: `/code-review` at medium on the branch: 3 findings, all in the paid hints runner, all fixed (privacy
   violations counted per model, the record reset before each request, a missing `figures` list no longer crashes
   after a paid answer).
+- Gates 2026-12-19: format, analyze, `flutter test` (2,214 passed, 398 s; the new files alone about 16 s: the eval 14 s,
+  the check and hints tests about 2 s, so the suite grows by under 30 s), boundary check 0, SPDX 0, OKF validator
+  conformant (2 known warnings); no `lib/` file changed. Rebased on `origin/main` db4ba67. Intent: push the branch
+  and open a PR (not merged by this session; PR #116, audio-voices, also touches `TASKS.md` and `docs/log.md`, so the
+  later of the two rebases before merging).
