@@ -14,13 +14,15 @@ PersonalVoicePort devicePersonalVoice() =>
         ? PersonalVoiceChannel()
         : const NoPersonalVoice();
 
-/// [PersonalVoicePort] over the iOS runner's method channel `kritzel/personal_voice`
-/// (`ios/Runner/AppDelegate.swift`: `status`, `request`, `voices`).
+/// [PersonalVoicePort] over the iOS runner's method channel `kritzel/theater/personal_voice`
+/// (`ios/Runner/TheaterPersonalVoiceChannel.swift`: `status`, `request`, `voices`; native code
+/// home rule, architecture §8).
 ///
 /// A missing or failing channel counts as [PersonalVoiceAccess.unsupported] and no voices.
 class PersonalVoiceChannel implements PersonalVoicePort {
   PersonalVoiceChannel([MethodChannel? channel])
-      : _channel = channel ?? const MethodChannel('kritzel/personal_voice');
+      : _channel =
+            channel ?? const MethodChannel('kritzel/theater/personal_voice');
 
   final MethodChannel _channel;
 

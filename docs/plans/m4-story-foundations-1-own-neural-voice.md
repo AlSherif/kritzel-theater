@@ -266,3 +266,7 @@ folded in; submitted for approval with the batch.
   on top and "Licences" (Flutter's licence page with the packs' credits and licence texts) at the end; ARB strings de/en
   (in the previous commit). Widget tests at four sizes: switches at once, survives a restart, the licences page opens;
   the voice list with and without packs (theater tests). `KritzelTheaterApp` now needs a `ProviderScope` in tests.
+- T7 done: the Personal Voice channel moved to `ios/Runner/TheaterPersonalVoiceChannel.swift` (in the Xcode project),
+  renamed `kritzel/theater/personal_voice` on both sides; `AppDelegate` only registers it. Guard test
+  `test/architecture/channel_home_guard_test.dart` (every `kritzel/<module>/` channel under `lib/` in that module's
+  `data/`; a planted temp tree with three wrong channels fails it).
