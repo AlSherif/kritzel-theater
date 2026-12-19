@@ -146,3 +146,13 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   `docs/evaluations/story-modifiers/` (`raw/`, `scripts/`, `results.json`, `signals.json`; text only, no images).
   The developer player's bundle (`story_player_bundle_test.dart`) now also takes these answers under
   `stories/modifiers/`, tagged with tone, genre and seed (the player's filter finds them by those words).
+- T3 done: `docs/evaluations/story-modifiers.md` (question, method, numbers per modifier, about 70 stories read with
+  the rubric, examples, the recommended list with ids, labels and instruction texts, the tone → `StoryMood` table, the
+  no-prompt answer, cost, owner decisions), the evaluations index, architecture §12 (tone, genre, story seed, story
+  mood, effect style; review C6), `TASKS.md` ticked with the result, `docs/log.md`. Decisions: (1) six tones = the
+  owner's own list (funny, exciting with the revised text, calm, spooky, sadHopeful, serious); `dreamy` worked too but
+  shares calm's mood, kept in reserve; `cozy` dropped (read like the base); (2) six genres (fairyTale, rhyme,
+  slapstick, detective, fable, musical); `adventure` and `everyday` dropped (the writer's default); (3) all ten seeds;
+  (4) recommend that the request also states the table's mood (the models picked it 18 of 18 unprompted). No
+  FIRST_DRAFT.md entry: the list is the batch's working default (Decision 6), the owner's choice stays open. Checks:
+  OKF validator conformant (2 known warnings), boundaries 0, SPDX clean.
