@@ -315,6 +315,34 @@ void main() {
     });
   });
 
+  test(
+      'without the model, a leftover in several findings\' boxes joins only '
+      'the smallest', () async {
+    // The owl's figure and the heart's were matched; a piece of the heart is a leftover lying
+    // in both boxes.
+    final owl = ReviewFigure.suggested(0, _box(NormRect(0.1, 0.4, 0.7, 0.9)));
+    final heart =
+        ReviewFigure.suggested(1, _box(NormRect(0.2, 0.2, 0.3, 0.35)));
+    final piece =
+        ReviewFigure.suggested(2, _box(NormRect(0.3, 0.2, 0.34, 0.3)));
+    final result = await assistCut([
+      owl,
+      heart,
+      piece
+    ], [
+      _finding(owlBox, 'Eule'),
+      _finding(NormRect(0.2, 0.2, 0.35, 0.35), 'Herz',
+          role: DefaultRole.movable),
+    ], [
+      0,
+      1
+    ], image: _image, cutter: _Cutter(), join: false);
+    expect(
+        result.singleWhere((f) => f.name == 'Herz').mask.isSet(32, 25), isTrue);
+    expect(result.singleWhere((f) => f.name == 'Eule').mask.isSet(32, 25),
+        isFalse);
+  });
+
   group('the rules', () {
     test('arbitrateFindings: the box alone, else the smaller box', () {
       final big = NormRect(0.0, 0.0, 0.6, 0.6);
