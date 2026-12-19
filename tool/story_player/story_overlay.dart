@@ -221,7 +221,9 @@ class _StoryWithEffectsState extends State<StoryWithEffects> {
                           color: const Color(0x99000000),
                           child: Text(text,
                               style: const TextStyle(
-                                  color: Colors.white, fontSize: 12)),
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  decoration: TextDecoration.none)),
                         ),
                 ),
               ),
