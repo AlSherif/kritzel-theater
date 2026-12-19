@@ -173,7 +173,12 @@ a weather: cloude turns everything a bit gray, foggy create some gray fog effect
 brightness, golden shimmer and mor color depth etc. if we can'T do it now add it as another effect spike, but I think
 we still have one? add it there maybe." Item 11 adds the scene weather and light look (prototypes in
 `theater/effects` and the lab, paper and crayon, with frame times and screenshots), the mood → look preset table and
-the per-scene weather field for v4; no extra AI spend; everything else unchanged.
+the per-scene weather field for v4; no extra AI spend; everything else unchanged. Two follow-ups of the owner the same
+day: a weather that changes nothing ("there can be a weather type which does not change anything, this is good to have
+as an option … i think by default the ai should not set it unless it has a good reason"): the value `neutral` ("No
+weather"), and a family setting "Weather looks: automatic / off"; on what off removes: "only the tints, rain and snow
+stay." (owner, 2026-12-19): off removes the weather's tints (sunny gold and brightness, cloudy grey, the fog layer and
+the like); rain, snow and the other falling weather the lines name still play.
 
 Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 Approved by the owner 2026-12-19 (revision 2: "Curtains: gone everywhere, feel free to add an option later, choosing
