@@ -40,15 +40,15 @@ flowchart LR
     library["library<br/>Story model, storage codec and JSON Schema<br/>story store, story_uses, StoriesResourceUsage<br/>StoriesTab, PlayableStories, StoryStage port"]
     stage_sets["stage_sets<br/>StageSet model, StageSetLibrary: drift_stage_set_library, stories_database<br/>flats, plates, casting, drafts, start size, analysis + ai/<br/>editor, tab, from an image, StageSetCatalog, ShowStage port"]
     script["script<br/>script model, validateScript, limits<br/>(pure, domain only)"]
-    writing["writing (later)<br/>ScriptAuthor, LLM format, prompt and review"]
+    writing["writing<br/>ScriptAuthor port, StoryRequest builder, modifiers, own lines, change merge<br/>data/: OpenRouterScriptAuthor, LLM format (schema, instructions, parser, mapping)"]
     sharing["sharing (later)<br/>.story export and import"]
   end
   library -- "screens to resolve, stage sets' uses, shared database, ShowStage" --> stage_sets
   library -- "script model, validate" --> script
   stage_sets -- "FigureRef, Fill, Facing" --> script
-  writing -.-> library
-  writing -.-> stage_sets
-  writing -.-> script
+  writing -- "StoryBrief" --> library
+  writing -- "StageSet, screen refs, library" --> stage_sets
+  writing -- "script model, validate" --> script
   sharing -.-> library
   sharing -.-> stage_sets
   sharing -.-> script
