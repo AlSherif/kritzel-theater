@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/app_language.dart';
+import 'app/stage_wiring.dart';
 import 'app/usage_wiring.dart';
 import 'features/audio/audio.dart';
 
 /// Composition root entry point. The Riverpod container wraps the app, with the family's app
-/// language read before the first frame and "where is this used" wired between the modules
-/// ([usageOverrides]); the own voices' credits go on the licences page, from the same voice
+/// language read before the first frame, "where is this used" wired between the modules
+/// ([usageOverrides]) and the theater wired as the stage `stories`' screens play on
+/// ([stageOverrides]); the own voices' credits go on the licences page, from the same voice
 /// packs the app speaks with ([voicePacksProvider]). The rest of the wiring
 /// (router) lives in [KritzelTheaterApp].
 Future<void> main() async {
@@ -19,6 +21,7 @@ Future<void> main() async {
   final container = ProviderContainer(overrides: [
     initialAppLanguageProvider.overrideWithValue(language),
     ...usageOverrides(),
+    ...stageOverrides(),
   ]);
   registerVoiceLicences(container.read(voicePacksProvider));
   runApp(UncontrolledProviderScope(

@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import '../../library/library.dart';
+import '../../library/library_model.dart';
 
 /// The AI scan of a drawing (ADR-0017): one request per straightened drawing returns a rough box
 /// and descriptive findings per figure; a separate request lists the parts of one cut-out

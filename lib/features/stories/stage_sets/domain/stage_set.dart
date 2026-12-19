@@ -3,7 +3,7 @@
 import 'dart:math';
 
 import 'package:kritzel_theater/features/resources/resources.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 
 /// Id of a stage set (ADR-0015). A stage set imported from an M2.5 saved backdrop keeps the
 /// backdrop's id.

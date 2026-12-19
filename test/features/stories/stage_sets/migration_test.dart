@@ -11,13 +11,11 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
-import 'package:kritzel_theater/features/stories/library/domain/story.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../generated/schema.dart';
 import '../generated/schema_v1.dart' as v1;

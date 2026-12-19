@@ -6,13 +6,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/openrouter_stage_set_analyzer.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/stage_set_request.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 final class _FakeGateway implements AiGateway {
   final requests = <AiRequest>[];

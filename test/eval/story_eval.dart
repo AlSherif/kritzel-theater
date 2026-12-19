@@ -12,8 +12,7 @@ import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
-import 'package:kritzel_theater/features/stories/library/domain/story.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;

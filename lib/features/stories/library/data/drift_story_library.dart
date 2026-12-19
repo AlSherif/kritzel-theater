@@ -5,7 +5,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import '../../stage_sets/stage_sets_data.dart';
 import '../domain/story.dart';

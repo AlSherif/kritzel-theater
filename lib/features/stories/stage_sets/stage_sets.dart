@@ -2,9 +2,9 @@
 
 /// `stage_sets`, a part of `stories` (ADR-0018): the stage sets the family builds and keeps to
 /// play stories in: the model, the store (`StageSetLibrary` on `stories.sqlite`, whose database
-/// this part holds), flat images, plates, the play-through, drafts from the AI scan, the stage
-/// set AI, the editor, the Stage sets tab and "try on stage". The bottom part: it uses no other
-/// part.
+/// this part holds), flat images, plates, who plays in a play-through, drafts from the AI scan, the stage
+/// set AI, the editor and the Stage sets tab; what the theater reads of them (`StageSetCatalog`)
+/// and the port its screens open shows on (`ShowStage`, ADR-0023). Uses the part `script`.
 ///
 /// The entry the other parts of `stories` use (the module's own public entry is `stories.dart`;
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "Structure (level 2)".
@@ -27,10 +27,12 @@ export 'domain/stage_set.dart'
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
 export 'domain/stage_set_flats.dart' show StageSetFlats;
 export 'domain/stage_set_library.dart' show FlatId, StageSetLibrary;
+export 'domain/stage_set_show.dart' show ShowFigure;
+export 'presentation/show_stage.dart'
+    show ShowStage, UnwiredShowStage, showStageProvider;
 export 'presentation/stage_sets_providers.dart'
     show
         stageSetFlatsProvider,
         stageSetLibraryProvider,
         stageSetUsageProvider,
         storiesDatabaseProvider;
-export 'presentation/stage_theater_images.dart' show StageTheaterImages;

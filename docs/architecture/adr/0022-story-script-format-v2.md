@@ -110,3 +110,8 @@ the batch "Story spike" asked that a scene can stand on a stage set's screen wit
 - **A start `ScaleStep` for sizes** (M2's workaround): rejected by the owner (F2), it shows a jump at the scene start.
 - **Effects as free text played by guesswork:** rejected, the effects spike fixed kinds and parameters the theater can
   validate and play; free text stays the stage wish.
+
+## Note (2026-12-19, [ADR-0023](0023-theater-performs-stories-keep-formats.md))
+The script types of this format live in `stories/script` since plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md) (the former module `story_script`); stage effect
+lifetimes (`replacedBy`) and the particle caps (`ParticleBudget`) are pure rules in the theater's part `effects`
+(`effects/domain/effect_rules.dart`). The format is unchanged.

@@ -15,6 +15,8 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory;
 
 /// The AI scan's and the parts request's requests and parsers (plan ai-scan-contract, T2), on
 /// hand-written answers in test/fixtures/ai_scan/.

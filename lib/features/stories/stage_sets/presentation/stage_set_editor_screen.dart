@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -25,8 +25,8 @@ import 'background_figures.dart';
 import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
+import 'show_stage.dart';
 import 'stage_set_path.dart';
-import 'stage_set_play.dart';
 import 'stage_set_users.dart';
 import 'stage_sets_providers.dart';
 
@@ -106,8 +106,8 @@ Future<double> startScaleOf(FigureCatalog library, Figure figure,
 /// placed figures (drag, pinch, tap to flip, to front or back, remove). The selected figure
 /// gets a role (fixed, movable, actor), "speaks / makes sounds", a name, a description and
 /// tags; the stage set a title and a setting. "Play through" plays the draft in the theater
-/// ([playStageSet]). Saving stores it and paints its flat images; when stories play a scene the
-/// save changes, it first asks "Overwrite" or "Save as a new copy" (ADR-0022, Decision 10: the
+/// (through [ShowStage]). Saving stores it and paints its flat images; when stories play a scene
+/// the save changes, it first asks "Overwrite" or "Save as a new copy" (ADR-0022, Decision 10: the
 /// copy is the edited version under a new name, the stories keep the original).
 ///
 /// [stageSet]: edit it (or, with [copy], start a new stage set from it). Otherwise a new one on
@@ -862,7 +862,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     setState(() => _playing = true);
     final figures = _figures;
     try {
-      await playStageSet(context, ref, _draft(),
+      await ref.read(showStageProvider).playStageSet(context, _draft(),
           available: (f) => figures.containsKey(FigureId(f.id)), stored: false);
     } catch (_) {
       if (mounted) {
