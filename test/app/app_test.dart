@@ -13,6 +13,8 @@ import 'package:kritzel_theater/app/settings_screen.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/audio/audio.dart'
+    show VoiceSettingsScreen;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -185,14 +187,13 @@ void main() {
       }
       await gesture.up();
       await tester.pumpAndSettle();
-      // The hub: theater and AI.
+      // The hub: stage, voices and AI.
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('settingsAi')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('settingsTheater')));
-      // The stage preview runs continuously: pump frames instead of settling.
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      expect(find.byKey(const ValueKey('settingsStage')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsVoices')));
+      await tester.tap(find.byKey(const ValueKey('settingsVoices')));
+      await tester.pumpAndSettle();
       expect(find.byType(VoiceSettingsScreen), findsOneWidget);
       // No voices: only "Automatic" per language.
       expect(find.text('Automatic: best voice'), findsNWidgets(2));

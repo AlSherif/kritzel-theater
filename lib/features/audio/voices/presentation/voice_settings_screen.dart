@@ -1,0 +1,615 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/flutter_tts_voice.dart';
+import '../data/neural_voice.dart';
+import '../data/personal_voice_channel.dart';
+import '../data/routing_voice.dart';
+import '../data/voice_catalog.dart';
+import '../data/voice_preferences.dart';
+import '../domain/personal_voice.dart';
+import '../domain/spoken_line.dart';
+import '../domain/voice_choice.dart';
+import '../domain/voice_packs.dart';
+import '../domain/voice_source.dart';
+import 'personal_voice_card.dart';
+import 'voice_providers.dart';
+
+/// The family's voice settings ("Voices", in the settings hub next to the theater's "Stage").
+///
+/// The speaking tempo, an always-shown short hint on installing premium or enhanced
+/// system voices ("How?" expands the steps) and, per app language (German, English), the voice
+/// ("Automatic" naming the voice it picks, the app's own voice first with its credit line
+/// (ADR-0021), then the device's local voices with quality labels), a preview of the choice, and
+/// the full install hint card when the best voice is below "enhanced". Network voices are never
+/// listed (ADR-0009). Choices are saved at once.
+///
+/// *Personal Voice* (iOS 17+, [PersonalVoiceCard]): the row "Use my Personal Voice" asks iOS once
+/// (only when tapped); once allowed, the parent's Personal Voices are listed first in their
+/// language, marked "Personal Voice". Chosen in the list it speaks every part; with "Narrator
+/// only" it speaks only the narrator and the figures keep the voice chosen in the list.
+///
+/// The app's own voices come from [voicePacksProvider] (tests override it).
+class VoiceSettingsScreen extends ConsumerStatefulWidget {
+  const VoiceSettingsScreen({
+    super.key,
+    this.catalog,
+    this.preferences,
+    this.preview,
+    this.personalVoice,
+  });
+
+  /// The parent's Personal Voice; null = this device's (iOS) or none (tests pass a fake).
+  @visibleForTesting
+  final PersonalVoicePort? personalVoice;
+
+  /// The device's voices; null = the `flutter_tts` voice list (tests pass a fake).
+  @visibleForTesting
+  final VoiceCatalog? catalog;
+
+  /// Where the choices are saved; null = this device's settings store.
+  @visibleForTesting
+  final VoicePreferences? preferences;
+
+  /// Speaks the preview; null = the voice of a show with the saved choices (own or system).
+  @visibleForTesting
+  final VoiceSource? preview;
+
+  @override
+  ConsumerState<VoiceSettingsScreen> createState() =>
+      _VoiceSettingsScreenState();
+}
+
+/// The voice languages of the app: language code and the BCP 47 tag the shows speak in.
+const _languages = [('de', 'de-DE'), ('en', 'en-US')];
+
+class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
+  // One engine for the list and the preview: each FlutterTts takes over the plugin's callbacks.
+  late final FlutterTts _tts = FlutterTts();
+  late final PersonalVoicePort _personalVoice =
+      widget.personalVoice ?? devicePersonalVoice();
+  late final VoiceCatalog _catalog =
+      widget.catalog ?? VoiceCatalog(_tts, _personalVoice);
+  late final VoicePreferences _preferences =
+      widget.preferences ?? VoicePreferences();
+
+  /// Read once in [initState]: `ref` can't be used after an `await` once the screen is gone.
+  late final VoicePacks _voicePacks;
+  late final NeuralVoice? _ownVoice;
+
+  /// The preview's voice, made on the first preview (nothing to stop before).
+  VoiceSource? _previewVoice;
+  VoiceSource get _preview => _previewVoice ??= widget.preview ??
+      RoutingVoice(
+        neural: _ownVoice!,
+        system: FlutterTtsVoice(
+            tts: _tts, preferences: _preferences, catalog: _catalog),
+        preferences: _preferences,
+        systemVoices: _catalog.voices,
+      );
+
+  /// Checks the Personal Voice again when the family comes back from the iOS Settings.
+  late final AppLifecycleListener _lifecycle;
+
+  /// The app voices' credit lines by voice id.
+  final Map<String, String> _credits = {};
+
+  /// The app's own voices (first) and the device's voices.
+  List<VoiceOption>? _voices;
+  final Map<String, String?> _preferred = {};
+
+  /// The narrator's own voice per language code ("Narrator only"); null = the voice of every part.
+  final Map<String, String?> _narrator = {};
+  var _personalAccess = PersonalVoiceAccess.unsupported;
+  var _tempo = Tempo.normal;
+
+  /// The last save, so a preview waits until the choice it should speak with is stored.
+  Future<void> _saving = Future.value();
+
+  @override
+  void initState() {
+    super.initState();
+    _voicePacks = ref.read(voicePacksProvider);
+    _ownVoice = widget.preview == null ? ref.read(ownVoiceProvider) : null;
+    _lifecycle =
+        AppLifecycleListener(onResume: () => unawaited(_refreshPersonal()));
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final access = await _personalVoice.access();
+    final voices = await _allVoices();
+    final tempo = await _preferences.tempo();
+    final preferred = {
+      for (final (code, tag) in _languages)
+        code: await _preferences.voiceFor(tag),
+    };
+    final narrator = {
+      for (final (code, tag) in _languages)
+        code: await _preferences.narratorVoiceFor(tag),
+    };
+    if (!mounted) return;
+    setState(() {
+      _personalAccess = access;
+      _voices = voices;
+      _tempo = tempo;
+      _preferred.addAll(preferred);
+      _narrator.addAll(narrator);
+    });
+  }
+
+  /// Asks iOS once (its own prompt), then lists the Personal Voices it allows.
+  Future<void> _requestPersonal() async {
+    final access = await _personalVoice.requestAccess();
+    if (!mounted) return;
+    setState(() => _personalAccess = access);
+    await _reloadVoices();
+  }
+
+  /// On return to the app: the access may have changed, or a Personal Voice may have been
+  /// created meanwhile (iOS Settings).
+  Future<void> _refreshPersonal() async {
+    if (_personalAccess == PersonalVoiceAccess.unsupported) return;
+    final access = await _personalVoice.access();
+    if (!mounted) return;
+    final changed = access != _personalAccess;
+    if (changed) setState(() => _personalAccess = access);
+    if (changed || access == PersonalVoiceAccess.authorized) {
+      await _reloadVoices();
+    }
+  }
+
+  /// The app voices of the packs in this build, then the device's voices.
+  Future<List<VoiceOption>> _allVoices() async {
+    final List<VoicePack> packs;
+    try {
+      packs = await _voicePacks.packs();
+    } on Object {
+      return _catalog.voices();
+    }
+    for (final pack in packs) {
+      _credits['${VoiceOption.appVoicePrefix}${pack.id}'] = pack.credits;
+    }
+    return [
+      for (final pack in packs)
+        VoiceOption.app(
+            packId: pack.id, name: pack.label, locale: pack.language),
+      ...await _catalog.voices(),
+    ];
+  }
+
+  Future<void> _reloadVoices() async {
+    final voices = await _allVoices();
+    if (!mounted) return;
+    setState(() => _voices = voices);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    unawaited((_previewVoice ?? widget.preview)?.stop());
+    super.dispose();
+  }
+
+  void _save(Future<void> Function() save) {
+    _saving = _saving.then((_) => save()).catchError((Object error) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        library: 'audio',
+        context: ErrorDescription('while saving the voice settings'),
+      ));
+    });
+  }
+
+  void _chooseTempo(Tempo tempo) {
+    setState(() => _tempo = tempo);
+    _save(() => _preferences.setTempo(tempo));
+  }
+
+  void _chooseVoice(String code, String tag, String? voiceId) {
+    final personal =
+        _voices?.any((v) => v.id == voiceId && v.personal) ?? false;
+    setState(() {
+      _preferred[code] = voiceId;
+      // A Personal Voice speaks either every part or only the narrator.
+      if (personal) _narrator[code] = null;
+    });
+    _save(() async {
+      await _preferences.setVoiceFor(tag, voiceId);
+      if (personal) await _preferences.setNarratorVoiceFor(tag, null);
+    });
+  }
+
+  /// "Narrator only": [voiceId] (a Personal Voice) speaks only the narrator; null = off.
+  void _chooseNarrator(String code, String tag, String? voiceId) {
+    final figuresToo = voiceId != null && _preferred[code] == voiceId;
+    setState(() {
+      _narrator[code] = voiceId;
+      // The figures no longer speak with it: they get the automatic voice.
+      if (figuresToo) _preferred[code] = null;
+    });
+    _save(() async {
+      await _preferences.setNarratorVoiceFor(tag, voiceId);
+      if (figuresToo) await _preferences.setVoiceFor(tag, null);
+    });
+  }
+
+  Future<void> _speakPreview(String code, String tag,
+      {bool narrator = false}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final unavailable = AppLocalizations.of(context).voiceUnavailable;
+    final sample = lookupAppLocalizations(Locale(code)).voiceSample;
+    await _saving;
+    if (!mounted) return;
+    try {
+      await _preview.speak(SpokenLine(
+        text: sample,
+        language: tag,
+        speaker: narrator
+            ? const NarratorSpeaker()
+            : const RoleLineSpeaker('preview', VoiceShape.standard),
+      ));
+    } on VoiceUnavailable {
+      messenger.showSnackBar(SnackBar(content: Text(unavailable)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final voices = _voices;
+    final appLanguage = Localizations.localeOf(context).languageCode;
+    // The app's own language first.
+    final languages = [
+      ..._languages.where((l) => l.$1 == appLanguage),
+      ..._languages.where((l) => l.$1 != appLanguage),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsVoices)),
+      body: SafeArea(
+        child: voices == null
+            ? const Center(child: CircularProgressIndicator())
+            // A column, not a lazy list: a few dozen voices at most.
+            : SingleChildScrollView(
+                key: const ValueKey('voiceSettingsScroll'),
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 960),
+                    child: Column(
+                      key: const ValueKey('voiceSettingsList'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _TempoChoice(tempo: _tempo, onChanged: _chooseTempo),
+                        const SizedBox(height: 12),
+                        const _PremiumHint(),
+                        if (_personalAccess !=
+                            PersonalVoiceAccess.unsupported) ...[
+                          const SizedBox(height: 12),
+                          PersonalVoiceCard(
+                            access: _personalAccess,
+                            hasVoice: voices.any((v) => v.personal),
+                            onRequest: () => unawaited(_requestPersonal()),
+                          ),
+                        ],
+                        for (final (code, tag) in languages) ...[
+                          const SizedBox(height: 16),
+                          _LanguageVoices(
+                            code: code,
+                            tag: tag,
+                            voices: localVoicesFor(voices, tag),
+                            automatic: chooseVoice(voices, tag),
+                            preferredId: _preferred[code],
+                            narratorId: _narrator[code],
+                            credits: _credits,
+                            onChanged: (id) => _chooseVoice(code, tag, id),
+                            onNarrator: (id) => _chooseNarrator(code, tag, id),
+                            onPreview: () => _speakPreview(code, tag),
+                            onNarratorPreview: () =>
+                                _speakPreview(code, tag, narrator: true),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _TempoChoice extends StatelessWidget {
+  const _TempoChoice({required this.tempo, required this.onChanged});
+
+  final Tempo tempo;
+  final ValueChanged<Tempo> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.voiceTempo, style: textTheme.titleLarge),
+        const SizedBox(height: 8),
+        SegmentedButton<Tempo>(
+          key: const ValueKey('tempo'),
+          segments: [
+            for (final (value, label) in [
+              (Tempo.slower, l10n.voiceTempoSlower),
+              (Tempo.normal, l10n.voiceTempoNormal),
+              (Tempo.faster, l10n.voiceTempoFaster),
+            ])
+              ButtonSegment(
+                value: value,
+                label: Text(label, key: ValueKey('tempo-${value.name}')),
+              ),
+          ],
+          selected: {tempo},
+          showSelectedIcon: false,
+          onSelectionChanged: (selection) => onChanged(selection.single),
+          style: SegmentedButton.styleFrom(
+            minimumSize: const Size(0, 56),
+            textStyle: textTheme.titleMedium,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LanguageVoices extends StatelessWidget {
+  const _LanguageVoices({
+    required this.code,
+    required this.tag,
+    required this.voices,
+    required this.automatic,
+    required this.preferredId,
+    required this.narratorId,
+    required this.credits,
+    required this.onChanged,
+    required this.onNarrator,
+    required this.onPreview,
+    required this.onNarratorPreview,
+  });
+
+  final String code;
+  final String tag;
+
+  /// The local voices of the language, best first.
+  final List<VoiceOption> voices;
+
+  /// The voice "Automatic" picks now; null = the platform's default voice.
+  final VoiceOption? automatic;
+
+  final String? preferredId;
+
+  /// The narrator's own voice ("Narrator only"); null = the voice of every part.
+  final String? narratorId;
+
+  /// The app voices' credit lines by voice id.
+  final Map<String, String> credits;
+
+  final ValueChanged<String?> onChanged;
+
+  /// Turns "Narrator only" on (a Personal Voice's id) or off (null).
+  final ValueChanged<String?> onNarrator;
+  final VoidCallback onPreview;
+  final VoidCallback onNarratorPreview;
+
+  /// Radio value of "Automatic".
+  static const _auto = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final heading =
+        code == 'de' ? l10n.voiceLanguageGerman : l10n.voiceLanguageEnglish;
+    // A preferred voice that is gone counts as "Automatic", like in a show.
+    final selected =
+        voices.any((v) => v.id == preferredId) ? preferredId! : _auto;
+    final best = automatic;
+    // The Personal Voice that can speak only the narrator: the one chosen for it, else the first.
+    final personal = voices.where((v) => v.personal).toList();
+    final narratorVoice = personal.where((v) => v.id == narratorId).firstOrNull;
+    final narratorChoice = narratorVoice ?? personal.firstOrNull;
+    return Card(
+      key: ValueKey('voices-$code'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  Text(heading, style: textTheme.titleLarge),
+                  FilledButton.tonalIcon(
+                    key: ValueKey('preview-$code'),
+                    onPressed: onPreview,
+                    icon: const Icon(Icons.volume_up, size: 28),
+                    label: Text(l10n.voicePreview),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(140, 56),
+                      textStyle: textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (best == null ||
+                best.quality.index < VoiceQuality.enhanced.index)
+              _InstallHint(code: code),
+            RadioGroup<String>(
+              groupValue: selected,
+              onChanged: (id) =>
+                  onChanged(id == null || id == _auto ? null : id),
+              child: Column(
+                children: [
+                  RadioListTile<String>(
+                    key: ValueKey('voice-$code-auto'),
+                    value: _auto,
+                    title: Text(l10n.voiceAutomatic),
+                    subtitle: Text(best == null
+                        ? l10n.voiceAutomaticDefault
+                        : l10n.voiceAutomaticPick(best.name)),
+                  ),
+                  for (final voice in voices)
+                    RadioListTile<String>(
+                      key: ValueKey('voice-$code-${voice.id}'),
+                      value: voice.id,
+                      title: Text(voice.name),
+                      subtitle: Text(voice.app
+                          ? '${l10n.voiceAppLabel} · ${credits[voice.id] ?? ''}'
+                          : '${_label(l10n, voice)} · ${voice.locale}'),
+                    ),
+                ],
+              ),
+            ),
+            if (narratorChoice != null)
+              SwitchListTile(
+                key: ValueKey('narratorOnly-$code'),
+                minTileHeight: 72,
+                value: narratorVoice != null,
+                onChanged: (on) => onNarrator(on ? narratorChoice.id : null),
+                title: Text(l10n.personalVoiceNarratorOnly),
+                subtitle: Text(
+                    l10n.personalVoiceNarratorOnlyHint(narratorChoice.name)),
+                secondary: IconButton(
+                  key: ValueKey('preview-narrator-$code'),
+                  tooltip: l10n.personalVoiceNarratorPreview,
+                  iconSize: 28,
+                  constraints:
+                      const BoxConstraints(minWidth: 56, minHeight: 56),
+                  onPressed: onNarratorPreview,
+                  icon: const Icon(Icons.volume_up),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _label(AppLocalizations l10n, VoiceOption voice) {
+    final quality = switch (voice.quality) {
+      VoiceQuality.premium => l10n.voiceQualityPremium,
+      VoiceQuality.enhanced => l10n.voiceQualityEnhanced,
+      VoiceQuality.normal => l10n.voiceQualityNormal,
+      VoiceQuality.compact => l10n.voiceQualityCompact,
+    };
+    if (voice.personal) return l10n.personalVoiceLabel;
+    return voice.character ? l10n.voiceCharacter(quality) : quality;
+  }
+}
+
+/// How to install better free voices (apps can't install system voices themselves).
+class _InstallHint extends StatelessWidget {
+  const _InstallHint({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final steps = switch (theme.platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => l10n.voiceHintIos,
+      _ => l10n.voiceHintAndroid,
+    };
+    return Card(
+      key: ValueKey('voiceHint-$code'),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      color: theme.colorScheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.tips_and_updates,
+                size: 32, color: theme.colorScheme.onTertiaryContainer),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.voiceHintTitle, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(steps),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The always-shown short hint on installing premium or enhanced system voices; "How?" expands
+/// the steps for this platform.
+class _PremiumHint extends StatefulWidget {
+  const _PremiumHint();
+
+  @override
+  State<_PremiumHint> createState() => _PremiumHintState();
+}
+
+class _PremiumHintState extends State<_PremiumHint> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final steps = switch (theme.platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => l10n.voiceHintIos,
+      _ => l10n.voiceHintAndroid,
+    };
+    return Card(
+      key: const ValueKey('premiumHint'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.tips_and_updates_outlined,
+                    color: theme.colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.voiceHintShort)),
+                TextButton(
+                  key: const ValueKey('premiumHintHow'),
+                  onPressed: () => setState(() => _open = !_open),
+                  style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+                  child: Text(l10n.voiceHintHow),
+                ),
+              ],
+            ),
+            if (_open)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(steps, key: const ValueKey('premiumHintSteps')),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

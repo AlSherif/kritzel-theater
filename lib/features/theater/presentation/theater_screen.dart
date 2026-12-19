@@ -4,18 +4,17 @@ import 'dart:async';
 
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/audio_player_playback.dart';
-import '../data/routing_voice.dart';
 import '../data/stage_preferences.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_clips.dart';
 import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
-import '../domain/voice_source.dart';
 import 'caption_overlay.dart';
 import 'stage_geometry.dart';
 import 'theater_game.dart';
@@ -29,7 +28,7 @@ part 'theater_probe.dart';
 /// starts once the stage has loaded; at the end a replay button appears. The close button stops
 /// the show and leaves at any time. The speaker cue and caption styles are read from the stage
 /// settings once when the screen opens; a show doesn't change style mid-run.
-class TheaterScreen extends StatefulWidget {
+class TheaterScreen extends ConsumerStatefulWidget {
   const TheaterScreen({
     super.key,
     required this.script,
@@ -49,8 +48,9 @@ class TheaterScreen extends StatefulWidget {
 
   final TheaterImages images;
 
-  /// Speaks the lines; null = the theater's voice (the app's own voice or the device's
-  /// text-to-speech, as the family chose).
+  /// Speaks the lines; null = the voice of a show on this device (`audio`'s
+  /// [deviceVoiceProvider]: the app's own voice or the device's text-to-speech, as the family
+  /// chose).
   final VoiceSource? voice;
 
   /// The recorded lines' clips; null = none (every line is spoken by the voice).
@@ -77,13 +77,13 @@ class TheaterScreen extends StatefulWidget {
       };
 
   @override
-  State<TheaterScreen> createState() => _TheaterScreenState();
+  ConsumerState<TheaterScreen> createState() => _TheaterScreenState();
 }
 
 /// Letterbox color around the stage: a dark theater curtain.
 const _letterbox = Color(0xFF2A0E14);
 
-class _TheaterScreenState extends State<TheaterScreen> {
+class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   late final TheaterGame _game = TheaterGame(
     cast: widget.script.script.cast,
     scenes: widget.script.script.scenes,
@@ -91,11 +91,12 @@ class _TheaterScreenState extends State<TheaterScreen> {
     mood: widget.script.script.mood,
     style: widget.script.script.style,
   );
-  late final VoiceSource _voice = widget.voice ?? RoutingVoice.device();
+  late final VoiceSource _voice =
+      widget.voice ?? ref.read(deviceVoiceProvider)();
 
   /// Plays recorded lines; only made when the show has clips.
-  late final AudioPlayerPlayback? _playback =
-      widget.clips == null ? null : AudioPlayerPlayback();
+  late final DevicePlayback? _playback =
+      widget.clips == null ? null : DevicePlayback();
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
   var _finished = false;

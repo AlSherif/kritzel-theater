@@ -67,3 +67,15 @@ in `theater/domain`. The runner plays a line's clip through `AudioPlayback` when
 clock (its duration plus 1 s), else the voice; `TheaterScreen(clips:)` is optional and nothing provides clips until
 "Record a line in place" ([ADR-0022](0022-story-script-format-v2.md), decision 11).
 
+## Amendment (2026-12-19, plan audio-voices): the engine's home is `audio`
+Built by plan [audio-voices](../../plans/m4-story-writing-1-audio-voices.md) as [ADR-0019](0019-sounds-and-voices-live-in-audio.md)
+decides: everything above that says `theater/domain` or `theater/data` for the voices now lives in `audio` (parts
+`voices` and `playback`); `TheaterClips` and the role voice rule stay in `theater`.
+- `SpokenLine` carries no script types: `RoleLineSpeaker(String role, VoiceShape shape)`; `VoiceShape(pitch, speed)`
+  and `VoiceLimits` (0.5–2.0, equal to `ScriptLimits.minVoice`/`maxVoice`, checked by a theater test) replace the
+  script's `Voice` there; the runner maps a role's effective voice with `voiceShapeOf`.
+- One wiring point: `voicePacksProvider` constructs the voice packs; `NeuralVoice` gets them from its caller
+  (`ownVoiceProvider`, no static instance), and `registerVoiceLicences` takes them.
+- The native channel is `kritzel/audio/personal_voice` (`ios/Runner/AudioPersonalVoiceChannel.swift`); the home rule's
+  guard accepts a part's `data/` (`lib/features/<module>/<part>/data/`).
+- iOS applies the role pitch to a Personal Voice, lightly (the owner's iPhone, 2026-12-19).

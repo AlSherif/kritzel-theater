@@ -47,3 +47,7 @@ accordingly. Without a local voice for the language the adapter only sets the la
 - Note 2026-12-19 ([ADR-0021](0021-spoken-lines-clips-voice-packs.md)): the app's own Piper voices run on the device
   from data bundled in the build (no download at run time, no network); they count as local voices and are chosen
   automatically. The rule holds.
+
+- Note 2026-12-19 (plan [audio-voices](../../plans/m4-story-writing-1-audio-voices.md)): the voices, their choice rule
+  and the voice catalog moved from `theater` to `audio` ([ADR-0019](0019-sounds-and-voices-live-in-audio.md)); the
+  rule holds unchanged there.
