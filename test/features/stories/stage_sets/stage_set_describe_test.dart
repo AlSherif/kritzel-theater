@@ -7,6 +7,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
@@ -50,7 +51,7 @@ StageSetAnalysis _answer(String language,
         String summary = 'Mia plays in her room.'}) =>
     StageSetAnalysis(
       summary: summary,
-      tags: const ['mood:cheerful', 'theme:friendship'],
+      tags: TagSet.fromPrefixed(const ['mood:cheerful', 'theme:friendship']),
       title: title,
       setting: 'a sunny room',
       model: 'test/model',

@@ -207,7 +207,7 @@ class _FakeStageSetAnalyzer implements StageSetAnalyzer {
       summary: de
           ? 'Tiere treffen sich an einem sonnigen Tag.'
           : 'Animals meet on a sunny day.',
-      tags: const ['mood:cheerful', 'theme:animals'],
+      tags: TagSet.fromPrefixed(const ['mood:cheerful', 'theme:animals']),
       title: de ? 'Tierfreunde' : 'Animal friends',
       model: 'review/fake',
       language: input.language,

@@ -1066,7 +1066,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   }
 
   Future<void> _editDescription(
-      {String? Function()? summary, List<String>? tags}) async {
+      {String? Function()? summary, TagSet? tags}) async {
     // The family's own edit: no longer a redo.
     if (summary != null) _redone.remove(StageSetField.summary);
     if (tags != null) _redone.remove(StageSetField.tags);
@@ -1128,11 +1128,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       FieldRow(
         id: 'stageSetAiTags',
         label: l10n.aiTagsLabel,
-        onUndo: _undoFor(StageSetField.tags, description?.tags ?? const []),
-        onRedo: _redoFor(StageSetField.tags, description?.tags ?? const []),
+        onUndo: _undoFor(StageSetField.tags, description?.tags ?? TagSet.empty),
+        onRedo: _redoFor(StageSetField.tags, description?.tags ?? TagSet.empty),
         child: AiTagChips(
-          tags: TagSet.fromPrefixed(description?.tags ?? const []),
-          onChanged: (tags) => _editDescription(tags: tags.prefixed),
+          tags: description?.tags ?? TagSet.empty,
+          onChanged: (tags) => _editDescription(tags: tags),
         ),
       ),
       const SizedBox(height: 12),

@@ -97,7 +97,7 @@ String stageSetText(StageSetAnalysisInput input) {
       out.write(f.name == null ? 'a figure without a name' : '"${f.name}"');
       out.write(' (${_roleText(f.role)})');
       if (f.what case final what?) out.write(', $what');
-      if (f.tags.isNotEmpty) out.write('; tags: ${f.tags.join(', ')}');
+      if (!f.tags.isEmpty) out.write('; tags: ${f.tags.prefixed.join(', ')}');
       if (summaries && f.summary != null) out.write('; ${f.summary}');
       out.writeln('.');
     }
@@ -154,7 +154,7 @@ StageSetAnalysis parseStageSetAnswer(Map<String, Object?> json,
   final tags = TagSet.fromAnswer(read.wordLists('tags'));
   return StageSetAnalysis(
     summary: summary,
-    tags: tags.prefixed,
+    tags: tags,
     title: read.text('title'),
     setting: read.text('setting'),
     extras: read.extras,
