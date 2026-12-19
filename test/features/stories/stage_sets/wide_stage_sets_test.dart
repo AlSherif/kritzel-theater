@@ -3,7 +3,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -28,7 +27,9 @@ void main() {
                 onPressed: () => Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => editor)),
                 child: const Text('open'))),
-        locale: locale);
+        locale: locale,
+        // "Play through" opens the theater, wired as the app wires it.
+        extra: storyStageOverrides(const TheaterStoryStage()));
     await h.tapKey(tester, 'openEditor');
   }
 
@@ -282,7 +283,8 @@ void main() {
                 base: const PaperScreenBase(),
                 way: ScreenWay(toward: ScreenDirection.left)),
           ])));
-      await h.pump(tester, size, const StageSetsTab());
+      await h.pump(tester, size, const StageSetsTab(),
+          extra: storyStageOverrides(const TheaterStoryStage()));
       expect(find.text('3 scenes'), findsOneWidget);
       await h.tapKey(tester, 'stageSet-wide');
       await h.tapKey(tester, 'stageSetPlayThrough');

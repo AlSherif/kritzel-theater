@@ -3,18 +3,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show VoiceSource;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../domain/stage_preview.dart';
-import '../domain/stage_set.dart';
-import '../domain/stage_set_library.dart';
-import '../domain/stage_set_show.dart';
-import 'preview_backdrops.dart';
-import 'stage_set_canvas.dart';
+import 'show_choice.dart';
 import 'stage_set_play.dart';
-import 'stage_sets_providers.dart';
 
 /// "Try on stage": pick what to play on (plain paper, a stage set or a drawing) and up to four
 /// figures from any drawing, then watch them in a short automatic show in the theater. A stage
@@ -42,7 +37,7 @@ typedef _Library = ({
 
 class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
   late final FigureCatalog _library = ref.read(figureCatalogProvider);
-  late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
+  late final StageSetCatalog _stageSets = ref.read(stageSetCatalogProvider);
   _Library? _data;
   ShowChoice _choice = const PaperShow();
   Backdrop? _backdrop;
@@ -150,7 +145,8 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       figures: figures,
       texts: showTexts(l10n),
     );
-    openShow(context, ref, script, voice: widget.voice);
+    openShow(context, ProviderScope.containerOf(context, listen: false), script,
+        voice: widget.voice);
   }
 
   /// Plays [id] through ([playStageSet]): its screens with their live figures in place, then
@@ -177,7 +173,8 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         if (byId[figureId] case final figure?) showFigure(figure),
     ];
     try {
-      await playStageSet(context, ref, set,
+      await playStageSet(
+          context, ProviderScope.containerOf(context, listen: false), set,
           available: (f) => byId.containsKey(FigureId(f.id)),
           extras: extras,
           voice: widget.voice);

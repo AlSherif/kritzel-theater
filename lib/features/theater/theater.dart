@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// theater: performs a story script as a paper-puppet show (Flame stage, timeline runner,
-/// captions); the lines are spoken and recorded clips played by `audio`.
+/// theater: performs stories as a paper-puppet show (ADR-0023). It loads what a show needs (the
+/// script and the stage sets from `stories`, figures and pictures from `drawings`, voices and
+/// recordings from `audio`) and plays it on the Flame stage with captions; it owns the screens
+/// Play, Try on stage ([TryOnStageScreen] with a [ShowChoice]) and Play through, which
+/// `stories`' screens open through the [TheaterStoryStage] the app shell wires.
 ///
-/// Public entry point of the module: other modules import only this file.
-/// See docs/modules/theater.md.
+/// Public entry point of the module: other modules import only this file. Inside, the parts
+/// `performance`, `stage` and `effects`; see docs/modules/theater.md, "Structure (level 2)".
 library;
 
 export 'stage/domain/theater_clips.dart' show TheaterClips;
@@ -14,3 +17,9 @@ export 'stage/presentation/stage_settings_screen.dart' show StageSettingsScreen;
 export 'stage/presentation/theater_game.dart' show StageActivity;
 export 'stage/presentation/theater_screen.dart'
     show TheaterProbe, TheaterScreen;
+export 'performance/presentation/show_choice.dart'
+    show ImageShow, PaperShow, ShowChoice, StageSetShow;
+export 'performance/presentation/theater_story_stage.dart'
+    show TheaterStoryStage;
+export 'performance/presentation/try_on_stage_screen.dart'
+    show TryOnStageScreen;

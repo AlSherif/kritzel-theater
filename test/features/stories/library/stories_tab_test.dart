@@ -126,8 +126,10 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, null));
     await seed(tester);
     final voice = LanguageVoice();
-    await h.pump(tester, const Size(1180, 820), StoriesTab(voice: voice),
-        locale: 'en');
+    // The theater wired as the app wires it, with a voice that records the language.
+    await h.pump(tester, const Size(1180, 820), const StoriesTab(),
+        locale: 'en',
+        extra: storyStageOverrides(TheaterStoryStage(voice: voice)));
     await tester.tap(find.byKey(const ValueKey('playStory-de')));
     for (var i = 0;
         i < 100 && find.byType(TheaterScreen).evaluate().isEmpty;
@@ -192,7 +194,7 @@ void main() {
           ));
     });
     await h.pump(tester, const Size(1366, 1024), const StoriesTab(),
-        locale: 'en');
+        locale: 'en', extra: storyStageOverrides(const TheaterStoryStage()));
     expect(find.text('Needs a newer app version'), findsOneWidget);
     await h.tapKey(tester, 'playStory-future');
     expect(find.byType(TheaterScreen), findsNothing);

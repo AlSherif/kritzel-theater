@@ -3,7 +3,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kritzel_theater/features/audio/audio.dart' show VoiceSource;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,20 +12,17 @@ import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
 import '../domain/story.dart';
 import '../domain/story_library.dart';
-import 'story_play.dart';
 import 'story_providers.dart';
+import 'story_stage.dart';
 
 /// The library's Stories tab (a body without a Scaffold; the app shell hosts it): the stored
 /// stories as cards (the first source picture, or paper, the title, the language and the date),
-/// newest first. Tapping a card plays the story in its own language; deleting is behind the
+/// newest first. Tapping a card plays the story in its own language (in the theater, through
+/// [StoryStage]); deleting is behind the
 /// parent gate. A story of a newer app version or a damaged one shows, but doesn't play. Without
 /// stories it says where they will come from (the story writer).
 class StoriesTab extends ConsumerStatefulWidget {
-  const StoriesTab({super.key, this.voice});
-
-  /// Speaks the played stories; null = the theater's voice (tests pass a fake).
-  @visibleForTesting
-  final VoiceSource? voice;
+  const StoriesTab({super.key});
 
   @override
   ConsumerState<StoriesTab> createState() => _StoriesTabState();
@@ -75,7 +71,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     if (_playing) return;
     _playing = true;
     try {
-      await playStoredStory(context, ref, id, voice: widget.voice);
+      await ref.read(storyStageProvider).playStory(context, id);
     } finally {
       _playing = false;
     }

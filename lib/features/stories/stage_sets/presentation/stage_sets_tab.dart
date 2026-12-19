@@ -12,10 +12,10 @@ import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
+import 'show_stage.dart';
 import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
-import 'stage_set_play.dart';
 import 'stage_set_users.dart';
 import 'stage_sets_providers.dart';
 
@@ -299,7 +299,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           // Re-read: the sheet may have changed it.
           final current = await _stageSets.stageSet(set.id) ?? set;
           if (!context.mounted) return;
-          await playStageSet(context, ref, current,
+          await ref.read(showStageProvider).playStageSet(context, current,
               available: (f) => contents.figures.containsKey(FigureId(f.id)));
         } catch (_) {
           messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));

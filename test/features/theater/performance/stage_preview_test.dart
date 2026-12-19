@@ -4,10 +4,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_preview.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_theater_images.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/preview_backdrops.dart';
+import 'package:kritzel_theater/features/theater/performance/domain/stage_preview.dart';
+import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
+import 'package:kritzel_theater/features/theater/performance/presentation/show_choice.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 
@@ -207,10 +206,10 @@ void main() {
   });
 }
 
-class _FakeStageSets implements StageSetLibrary {
+class _FakeStageSets implements StageSetCatalog {
   @override
-  Future<Uint8List?> flatBytes(FlatId flat) async =>
-      flat.value == 'flat' ? Uint8List.fromList([3]) : null;
+  Future<Uint8List?> flatBytes(DrawingRef flat) async =>
+      flat.id == 'flat' ? Uint8List.fromList([3]) : null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

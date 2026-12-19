@@ -2,11 +2,15 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:kritzel_theater/features/drawings/drawings.dart'
+    show figureCatalogProvider;
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../../stage_sets/stage_sets.dart';
 import '../data/drift_story_library.dart';
+import '../data/stage_set_screen_resolver.dart';
 import '../data/stories_resource_usage.dart';
+import '../domain/playable_story.dart';
 import '../domain/story_library.dart';
 
 /// The family's stories on this device (tables in the shared `stories.sqlite`). Tests override
@@ -17,6 +21,16 @@ final storyLibraryProvider = Provider<StoryLibrary>((ref) {
   ref.onDispose(library.close);
   return library;
 });
+
+/// The stored stories made ready to play, with their screens resolved over the stage sets as
+/// they are now: what the theater reads of a story (ADR-0023).
+final playableStoriesProvider = Provider<PlayableStories>((ref) =>
+    PlayableStories(
+        ref.watch(storyLibraryProvider),
+        StageSetScreenResolver(
+            ref.watch(stageSetLibraryProvider),
+            ref.watch(stageSetFlatsProvider),
+            ref.watch(figureCatalogProvider))));
 
 /// Where the family's resources are used in stories and stage sets ([StoriesResourceUsage],
 /// plan story-store, Decision 4).
