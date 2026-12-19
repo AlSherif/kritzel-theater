@@ -469,8 +469,7 @@ class _Validator {
             _checkOnStage(target, stage, report);
           }
         }
-        final colourInRange =
-            colour == null || _within(colour, 0, 0xFFFFFFFF);
+        final colourInRange = colour == null || _within(colour, 0, 0xFFFFFFFF);
         if (!_within(intensity, 0, 1) ||
             !colourInRange ||
             (direction != null && !direction.isFinite)) {
