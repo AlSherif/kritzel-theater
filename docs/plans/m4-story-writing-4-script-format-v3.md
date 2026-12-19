@@ -151,3 +151,11 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   `versionOf`/`rebaseAfterDelete` only from `library.dart` (plan 7 uses them inside `stories`). Checks: analyze clean,
   `flutter test` of theater, stories, resources, app and the eval dry run: 920 passed; new widget tests at the four
   sizes (phone and tablet, portrait and landscape) play an entrance from above at 0.5 and an exit downward.
+- T4 done: ADR-0022 amendment "format v3" (Decisions 1–4, 7, 8 and the migration), ADR-0020 amendment "system marks",
+  ADR-0006 note (with the owner's standing rule: each new kind of effect, mark or tag value is its own bump), both
+  ADR descriptions; `stories.md` ("Story model" with brief and versions, "Storage format v3", the script's steps),
+  `theater.md` (enter/exit up, down and at a size, `enterFacing`), `resources.md` (`SystemMark`), architecture §5 row
+  and ADR list, §12 ("Brief", "System mark", "Based on"); `TASKS.md` (the format follow-ups ticked, the drafts line
+  notes its done part); `docs/log.md`. The eval mapping was done with T1–T3. No glossary.md change: the UI glossary
+  lists UI words, and marks and versions get theirs with plan 7. Checks: OKF validator conformant (2 tolerated
+  warnings), boundaries 0, SPDX clean.
