@@ -58,6 +58,34 @@ const sides = ['left', 'right', 'top', 'bottom', 'none'];
 const transitions = ['curtain', 'fade', 'cut', 'pan'];
 const voices = ['deep', 'normal', 'high'];
 
+/// The story's mood (format v2, `StoryMood`; the default when the answer has none: cheerful).
+const moods = ['calm', 'cheerful', 'exciting', 'spookyButKind'];
+
+/// The effects the stage plays (format v2): on the stage, and on a role.
+const stageEffectWords = [
+  'sparkle',
+  'night',
+  'day',
+  'light',
+  'rain',
+  'wind',
+  'clouds',
+  'snow',
+];
+const figureEffectWords = [
+  'bow',
+  'stretch',
+  'squash',
+  'tilt',
+  'shake',
+  'wobble',
+  'hop',
+  'fall over',
+  'grow',
+  'shrink',
+  'rest',
+];
+
 final stepSchema = PortableSchema.object({
   'action': PortableSchema.choice(actions),
   'who': PortableSchema.text,
@@ -105,6 +133,7 @@ final outlineSchema = PortableSchema.object({
 /// Flow c and the change round: outline and all scenes in one answer.
 final storySchema = PortableSchema.object({
   'title': PortableSchema.text,
+  'mood': PortableSchema.choice(moods),
   'outline': PortableSchema.list(outlineSchema),
   'cast': PortableSchema.list(castSchema),
   'scenes': PortableSchema.list(sceneSchema),
@@ -113,6 +142,7 @@ final storySchema = PortableSchema.object({
 /// Flow b, step 1: the outline for the family's approval.
 final planSchema = PortableSchema.object({
   'title': PortableSchema.text,
+  'mood': PortableSchema.choice(moods),
   'outline': PortableSchema.list(outlineSchema),
   'cast': PortableSchema.list(castSchema),
 });
@@ -125,6 +155,7 @@ final scenesSchema = PortableSchema.object({
 /// Flow a: one scene per call.
 final nextSceneSchema = PortableSchema.object({
   'title': PortableSchema.text,
+  'mood': PortableSchema.choice(moods),
   'cast': PortableSchema.list(castSchema),
   'scene': sceneSchema,
   'isLast': PortableSchema.boolean,
@@ -151,11 +182,11 @@ The stage:
 - Steps (unused fields: text "", x 0, y 0, side "none", seconds 0, amount 0):
   say: who speaks (role id or "narrator"), text = one line, at most ${askedLimits['dialogue']} characters for a role, ${askedLimits['narration']} for the narrator.
   enter: who comes in from side (left, right, top or bottom) to x, y. exit: who leaves toward side. move: who walks to x, y.
-  wait: a pause of seconds. bounce: who jumps amount times (1-5). wiggle. spin: who spins amount turns (1-3). turn: who turns to look the other way. grow: who changes to amount times its size (0.5-2).
-  transform: who turns into another figure (text = the new figure's id). effect: who (a role, or "stage" for the whole stage) shows an effect named in text (e.g. shake, fall over, squash, sparkle, night falls, rain starts).
+  wait: a pause of seconds. bounce: who jumps amount times (1-5). wiggle. spin: who spins amount turns (1-3). turn: who turns to look the other way. grow: who changes to amount times its size (0.3-3).
+  transform: who turns into another figure (text = the new figure's id). effect: who (a role, or "stage" for the whole stage) shows an effect named in text: on the stage ${stageEffectWords.join(', ')} (night, day, light and the weather last until the scene ends); on a role ${figureEffectWords.join(', ')} (fall over and the like keep their pose until "rest"), or sparkle around it. Anything else (thunder, a rainbow, a shaking stage) goes into the stageWish.
   seconds: how long a move, enter, exit or wait takes (0 = the default, at most 10). withPrevious true: starts together with the step before (never two lines together, never one role twice together).
 - Length: 1 to 6 scenes; the whole story takes 30 to 90 seconds when played (about 150 spoken words per minute plus the movements), so keep it short: about 8 to 20 lines in all.
-- Title: at most ${askedLimits['title']} characters. Outline: one entry per scene, a summary of at most ${askedLimits['summary']} characters.
+- Title: at most ${askedLimits['title']} characters. Mood: calm, cheerful, exciting or spookyButKind (the effects play in it). Outline: one entry per scene, a summary of at most ${askedLimits['summary']} characters.
 - Use only the figure ids and place ids given below.''';
 
 /// The figure and place ids [story] (an answer as written) uses: its cast's and scenes'
@@ -429,9 +460,13 @@ final class DraftScene {
 
 /// One answer read as written (nothing cut or dropped: what can't be read stays in [extras]).
 final class DraftStory {
-  DraftStory(this.title, this.outline, this.cast, this.scenes, this.extras);
+  DraftStory(this.title, this.outline, this.cast, this.scenes, this.extras,
+      {this.mood});
 
   final String title;
+
+  /// The mood as written; null when the answer has none (answers from before format v2).
+  final String? mood;
   final List<({int scene, String place, String summary})> outline;
   final List<DraftCast> cast;
   final List<DraftScene> scenes;
@@ -518,7 +553,9 @@ List<DraftCast> readCast(AnswerReader r) => [
 /// flows a and b).
 DraftStory readStory(Map<String, Object?> json) {
   final r = AnswerReader(json);
+  final mood = json.containsKey('mood') ? _word(r, 'mood') : null;
   return DraftStory(
+    mood: mood,
     r.text('title') ?? '',
     [
       for (final o in _objects(r, 'outline'))
@@ -538,7 +575,7 @@ DraftStory readStory(Map<String, Object?> json) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Mapping to today's script (Decision 7).
+// Mapping to the script (Decision 7; format v2 since plan script-format-change).
 
 /// The id of the plate a scene stands on: the photo with its taken-out figures painted out, and
 /// the painted figures the story casts ([removed], finding indexes) too.
@@ -553,15 +590,20 @@ final class MappedStory {
 
   final StoryScript script;
 
-  /// Format needs (question 10): what the answer asked for that today's format can't hold,
-  /// played the nearest valid way. Keys like `cast over 4`, values: how often.
+  /// Format needs (question 10): what the answer asked for that the format can't hold, played
+  /// the nearest valid way. Keys like `more than 6 roles`, values: how often.
   final Map<String, int> needs;
 
   /// The answer's own mistakes beyond the script's rules (an unknown figure or place): blocking.
   final List<String> problems;
 }
 
-/// [story] as today's script for [input] (Decision 7).
+/// [story] as a script of format v2 for [input] (Decision 7; re-mapped in plan
+/// script-format-change): a role keeps one cast member and plays another figure in a scene as
+/// its placement's figure; start sizes are placement scales; transformations, stage effects and
+/// figure effects are steps; a journey's travellers are the roles that start the scene; the
+/// stage wish is kept. What format v2 can't hold is still played the nearest valid way and
+/// recorded as a format need.
 MappedStory mapStory(DraftStory story, StoryInput input) {
   final needs = <String, int>{};
   final problems = <String>[];
@@ -572,8 +614,7 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     return id.isEmpty ? 'role' : id;
   }
 
-  // Roles: the cast's figure, plus a second member for a role played by another figure in a
-  // later scene (today one figure per role).
+  // Roles: the cast's figure (the first one given).
   final castFigure = <String, String>{};
   final names = <String, String>{};
   final voiceOf = <String, String?>{};
@@ -583,54 +624,32 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     names.putIfAbsent(id, () => c.name.isEmpty ? c.role : c.name);
     voiceOf.putIfAbsent(id, () => c.voice);
   }
-  // Members by (role, figure); usage counts decide who stays within the cap.
-  final members = <(String, String)>[];
-  final usage = <(String, String), int>{};
-  (String, String) member(String role, String figure) {
-    final key = (role, figure.isEmpty ? castFigure[role] ?? '' : figure);
-    if (!members.contains(key)) members.add(key);
-    usage[key] = (usage[key] ?? 0) + 1;
-    return key;
+  // Usage counts decide which roles stay within the cap.
+  final roles = <String>[];
+  final usage = <String, int>{};
+  void use(String role) {
+    if (!roles.contains(role)) roles.add(role);
+    usage[role] = (usage[role] ?? 0) + 1;
   }
 
-  // Which member plays each role, per scene.
-  final playing = <int, Map<String, (String, String)>>{};
-  for (final (s, scene) in story.scenes.indexed) {
-    final map = playing[s] = {};
+  for (final scene in story.scenes) {
     for (final start in scene.start) {
       final role = roleId(start.role);
-      map[role] = member(role, start.figure);
+      castFigure.putIfAbsent(role, () => start.figure);
+      use(role);
     }
     for (final step in scene.steps) {
       if (step.who == 'narrator' || step.who == 'stage') continue;
       final role = roleId(step.who);
       // A role neither cast nor placed stays unknown (validation reports it).
-      if (map[role] == null && !castFigure.containsKey(role)) continue;
-      map[role] ??= member(role, castFigure[role]!);
-      usage[map[role]!] = (usage[map[role]!] ?? 0) + 1;
+      if (!castFigure.containsKey(role)) continue;
+      use(role);
     }
   }
-  final byRole = <String, List<(String, String)>>{};
-  for (final m in members) {
-    (byRole[m.$1] ??= []).add(m);
-  }
-  if (byRole.values.any((ms) => ms.length > 1)) {
-    need('a role played by another figure in a later scene');
-  }
-  if (byRole.length > ScriptLimits.maxCharacters) need('more than 4 roles');
-  final kept = ([...members]..sort((a, b) => usage[b]!.compareTo(usage[a]!)))
+  if (roles.length > ScriptLimits.maxCharacters) need('more than 6 roles');
+  final kept = ([...roles]..sort((a, b) => usage[b]!.compareTo(usage[a]!)))
       .take(ScriptLimits.maxCharacters)
       .toSet();
-  if (members.length > ScriptLimits.maxCharacters &&
-      byRole.length <= ScriptLimits.maxCharacters) {
-    need('more than 4 cast members (with figure changes)');
-  }
-  final memberId = <(String, String), RoleId>{};
-  final seenRoles = <String, int>{};
-  for (final m in members.where(kept.contains)) {
-    final n = seenRoles[m.$1] = (seenRoles[m.$1] ?? 0) + 1;
-    memberId[m] = RoleId(n == 1 ? m.$1 : '${m.$1}_$n');
-  }
 
   InputFigure? figureOf(String id) {
     final f = input.figure(id);
@@ -639,20 +658,20 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
   }
 
   final cast = <CastMember>[
-    for (final m in members.where(kept.contains))
+    for (final role in roles.where(kept.contains))
       CastMember(
-        id: memberId[m]!,
-        name: names[m.$1] ?? m.$1,
-        figure: FigureRef(m.$2),
-        voice: switch (voiceOf[m.$1]) {
+        id: RoleId(role),
+        name: names[role] ?? role,
+        figure: FigureRef(castFigure[role]!),
+        voice: switch (voiceOf[role]) {
           'deep' => const Voice(pitch: 0.8),
           'high' => const Voice(pitch: 1.25),
           _ => Voice.standard,
         },
       ),
   ];
-  for (final m in members) {
-    figureOf(m.$2);
+  for (final role in roles) {
+    figureOf(castFigure[role]!);
   }
 
   final scenes = <Scene>[];
@@ -661,42 +680,44 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     if (place == null) {
       problems.add('scene ${s + 1}: unknown place "${draft.place}"');
     }
-    final roles = playing[s]!;
     RoleId? idOf(String who) {
-      final m = roles[roleId(who)];
-      return m == null ? RoleId(roleId(who)) : memberId[m];
+      final role = roleId(who);
+      if (kept.contains(role)) return RoleId(role);
+      return castFigure.containsKey(role) ? null : RoleId(role);
     }
 
-    // The base size of each member: its size in its own picture.
-    double baseScale(String role) {
-      final m = roles[role];
-      final f = m == null ? null : input.figure(m.$2);
-      return f?.scale ?? 1.0;
-    }
+    // The figure each role plays in this scene: its start figure, else its cast figure.
+    final sceneFigure = <String, String>{
+      for (final start in draft.start)
+        if (start.figure.isNotEmpty) roleId(start.role): start.figure,
+    };
+    String figureIn(String role) => sceneFigure[role] ?? castFigure[role] ?? '';
+
+    // The base size of each role: its figure's size in its own picture.
+    double baseScale(String role) => input.figure(figureIn(role))?.scale ?? 1.0;
 
     double clampScale(double v, String what) {
       if (v < ScriptLimits.minScale || v > ScriptLimits.maxScale) {
-        need('a size outside 0.5-2 ($what)');
+        need('a size outside 0.1-3 ($what)');
       }
       return v.clamp(ScriptLimits.minScale, ScriptLimits.maxScale);
     }
 
     final onStage = <Placement>[];
-    final resize = <TimelineStep>[];
     for (final start in draft.start) {
       final id = idOf(start.role);
       if (id == null) continue; // over the cap
+      final role = roleId(start.role);
+      final figure = figureIn(role);
+      if (figure != castFigure[role]) figureOf(figure);
       onStage.add(Placement(
-          role: id,
-          at: StagePoint(start.x, start.y),
-          facing: start.looks == 'left' ? Facing.left : Facing.right));
-      final size =
-          (start.size <= 0 ? 1.0 : start.size) * baseScale(roleId(start.role));
-      if ((size - 1).abs() > 0.05) {
-        need('a starting size (placement scale)');
-        resize.add(ScaleStep(id, clampScale(size, 'start'),
-            duration: const Duration(milliseconds: 400)));
-      }
+        role: id,
+        at: StagePoint(start.x, start.y),
+        facing: start.looks == 'left' ? Facing.left : Facing.right,
+        scale: clampScale(
+            (start.size <= 0 ? 1.0 : start.size) * baseScale(role), 'start'),
+        figure: figure == castFigure[role] ? null : FigureRef(figure),
+      ));
     }
 
     Duration secondsOr(double seconds, Duration fallback) => seconds <= 0
@@ -713,8 +734,8 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     // Plates: the cast's painted figures of this place's photo are painted out too.
     final removed = <int>{
       if (place != null)
-        for (final m in roles.values)
-          if (input.figure(m.$2) case final f?
+        for (final role in {...kept.where(usedIn(draft, roleId))})
+          if (input.figure(figureIn(role)) case final f?
               when f.photo == place.photo.name && !f.takenOut)
             f.finding,
     };
@@ -722,13 +743,16 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
         ? Backdrop.paper
         : ImageBackdrop(DrawingRef(plateRef(place.photo.name, removed)));
 
+    final wishes = <String>[
+      if (draft.stageWish.trim().isNotEmpty) draft.stageWish.trim(),
+    ];
     final steps = <TimelineStep>[];
     final groups = <List<TimelineStep>>[];
     for (final step in draft.steps) {
       final mapped = <TimelineStep>[];
       final who = step.who;
       final isNarrator = who == 'narrator' || who.isEmpty;
-      final id = isNarrator ? null : idOf(who);
+      final id = isNarrator || who == 'stage' ? null : idOf(who);
       final dropped = !isNarrator && who != 'stage' && id == null;
       switch (step.action) {
         case 'say':
@@ -737,7 +761,10 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
                 '${names[roleId(who)] ?? who}: ${step.text}'));
           } else {
             mapped.add(SayStep(
-                isNarrator ? const Narrator() : RoleSpeaker(id!), step.text));
+                isNarrator || who == 'stage'
+                    ? const Narrator()
+                    : RoleSpeaker(id!),
+                step.text));
           }
         case 'enter' when id != null:
           mapped.add(EnterStep(id, StagePoint(step.x, step.y),
@@ -745,7 +772,8 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
               duration: secondsOr(step.seconds, TimingDefaults.enter)));
           final size = baseScale(roleId(who));
           if ((size - 1).abs() > 0.05) {
-            need('a size when entering (placement scale)');
+            // A placement's scale holds for the roles that start the scene.
+            need('a size when entering');
             mapped.add(ScaleStep(id, clampScale(size, 'enter'),
                 duration: const Duration(milliseconds: 400)));
           }
@@ -777,24 +805,29 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
                       baseScale(roleId(who)),
                   'grow')));
         case 'transform' when id != null:
-          need('a figure change within a scene (transformation)');
-          mapped.add(SpinStep(id, turns: 2));
+          final to = step.text.trim();
+          if (input.figure(to) == null) {
+            need('a transformation into an unknown figure');
+            mapped.add(SpinStep(id, turns: 2));
+          } else {
+            mapped.add(TransformStep(id, FigureRef(to)));
+          }
         case 'effect':
           final effect = step.text.toLowerCase();
           if (isNarrator || who == 'stage' || id == null) {
-            need('a stage effect (${_effectKind(effect)})');
+            if (stageEffectOf(effect) case final kind?) {
+              mapped.add(StageEffectStep(kind));
+            } else {
+              need('a stage effect (${_effectKind(effect)})');
+              wishes.add(step.text.trim());
+            }
+          } else if (figureEffectOf(effect) case final kind?) {
+            mapped.add(FigureEffectStep(id, kind));
+          } else if (stageEffectOf(effect) == StageEffectKind.sparkle) {
+            mapped.add(StageEffectStep(StageEffectKind.sparkle, target: id));
           } else {
-            need('an action effect on a figure');
-            mapped.add(switch (effect) {
-              _ when effect.contains('hop') || effect.contains('jump') =>
-                BounceStep(id),
-              _ when effect.contains('spin') => SpinStep(id),
-              _ when effect.contains('grow') => ScaleStep(
-                  id, clampScale(1.5 * baseScale(roleId(who)), 'effect')),
-              _ when effect.contains('shrink') => ScaleStep(
-                  id, clampScale(0.7 * baseScale(roleId(who)), 'effect')),
-              _ => WiggleStep(id),
-            });
+            need('an action effect on a figure (other)');
+            mapped.add(WiggleStep(id));
           }
         default:
           // A role over the cap, or an action this format doesn't know: nothing on stage.
@@ -813,21 +846,24 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     for (final group in groups) {
       steps.add(group.length == 1 ? group.single : TogetherStep(group));
     }
-    if (draft.stageWish.trim().isNotEmpty) need('a stage wish');
 
     final transition = switch (draft.transition) {
       'fade' => const Fade(),
       'cut' => const Cut(),
       'pan' => Pan(
-          toward: place?.way == 'left'
-              ? StageDirection.left
-              : StageDirection.right),
+            toward: switch (place?.way) {
+          'left' => StageDirection.left,
+          'up' => StageDirection.up,
+          'down' => StageDirection.down,
+          _ => StageDirection.right,
+        }),
       _ => const Curtain(),
     };
     Travel? travel;
     if (draft.journey) {
-      need('a journey (scrolling background)');
-      travel = Travel(tile: plate, screens: 2);
+      travel = Travel(tile: plate, screens: 2, travellers: [
+        for (final placement in onStage) placement.role,
+      ]);
     }
     scenes.add(Scene(
       id: 'scene_${s + 1}',
@@ -835,15 +871,87 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
       backdrop: plate,
       onStage: onStage,
       travel: travel,
-      timeline: [
-        if (resize.length == 1) resize.single,
-        if (resize.length > 1) TogetherStep(resize),
-        ...steps,
-      ],
+      timeline: steps,
+      stageWish: wishes.isEmpty ? null : wishes.join(' '),
     ));
   }
-  return MappedStory(StoryScript(cast: cast, scenes: scenes), needs, problems);
+  final mood = StoryMood.values.where((m) => m.name == story.mood).firstOrNull;
+  if (story.mood != null && mood == null) need('an unknown mood');
+  return MappedStory(
+      StoryScript(cast: cast, scenes: scenes, mood: mood ?? StoryMood.cheerful),
+      needs,
+      problems);
 }
+
+/// The roles (by [roleId]) a draft scene places or lets act.
+bool Function(String role) usedIn(
+    DraftScene scene, String Function(String) roleId) {
+  final used = {
+    for (final start in scene.start) roleId(start.role),
+    for (final step in scene.steps)
+      if (step.who != 'narrator' && step.who != 'stage') roleId(step.who),
+  };
+  return used.contains;
+}
+
+/// The stage effect a free-text effect names (English or German); null for one format v2 has
+/// no kind for (thunder, a rainbow, a shaking stage stay free text).
+StageEffectKind? stageEffectOf(String effect) => switch (effect) {
+      _
+          when RegExp(
+                  r'thunder|lightning|gewitter|blitz|donner|rainbow|regenbogen|shak|wackel|beb')
+              .hasMatch(effect) =>
+        null,
+      _
+          when RegExp(r'night|dark|nacht|dunkel|evening|abend')
+              .hasMatch(effect) =>
+        StageEffectKind.night,
+      _
+          when RegExp(r'\bday\b|morning|sunrise|tag\b|morgen|sonne|sun')
+              .hasMatch(effect) =>
+        StageEffectKind.day,
+      _ when RegExp(r'rain|regen').hasMatch(effect) => StageEffectKind.rain,
+      _ when RegExp(r'snow|schnee').hasMatch(effect) => StageEffectKind.snow,
+      _ when RegExp(r'wind|storm|sturm|breeze').hasMatch(effect) =>
+        StageEffectKind.wind,
+      _ when RegExp(r'cloud|wolke|fog|nebel').hasMatch(effect) =>
+        StageEffectKind.clouds,
+      _ when RegExp(r'spotlight|light|licht|glow|leucht').hasMatch(effect) =>
+        StageEffectKind.light,
+      _
+          when RegExp(r'sparkle|glitter|glitz|magic|zauber|funkel|star|stern')
+              .hasMatch(effect) =>
+        StageEffectKind.sparkle,
+      _ => null,
+    };
+
+/// The figure effect a free-text effect on a role names (English or German); null for others.
+FigureEffectKind? figureEffectOf(String effect) => switch (effect) {
+      _
+          when RegExp(r'\brest\b|ruhe|steht wieder|stands up|gets up')
+              .hasMatch(effect) =>
+        FigureEffectKind.rest,
+      _ when RegExp(r'bow|verbeug').hasMatch(effect) => FigureEffectKind.bow,
+      _ when RegExp(r'fall|fäll|umkipp|tumble|stolper').hasMatch(effect) =>
+        FigureEffectKind.fallOver,
+      _ when RegExp(r'stretch|streck|reck').hasMatch(effect) =>
+        FigureEffectKind.stretch,
+      _ when RegExp(r'squash|squish|duck|zusammen|quetsch').hasMatch(effect) =>
+        FigureEffectKind.squash,
+      _ when RegExp(r'tilt|lean|neig|kipp').hasMatch(effect) =>
+        FigureEffectKind.tilt,
+      _ when RegExp(r'shake|shiver|trembl|zitter|schüttel').hasMatch(effect) =>
+        FigureEffectKind.shake,
+      _ when RegExp(r'wobble|wackel|wobbel').hasMatch(effect) =>
+        FigureEffectKind.wobble,
+      _ when RegExp(r'hop|jump|spring|hüpf').hasMatch(effect) =>
+        FigureEffectKind.hop,
+      _ when RegExp(r'shrink|small|klein|schrumpf').hasMatch(effect) =>
+        FigureEffectKind.shrink,
+      _ when RegExp(r'grow|big|groß|wächst|wachs').hasMatch(effect) =>
+        FigureEffectKind.grow,
+      _ => null,
+    };
 
 String _effectKind(String effect) {
   if (RegExp(r'night|dark|nacht|dunkel|day|morning|tag|sun|sonne|light|licht')
@@ -887,7 +995,7 @@ String _hint(ScriptIssueKind kind) => switch (kind) {
       ScriptIssueKind.tooLong =>
         'the story is longer than 90 seconds: fewer or shorter lines, fewer steps',
       ScriptIssueKind.tooManyScenes => 'more than 6 scenes',
-      ScriptIssueKind.tooManyCharacters => 'more than 4 roles',
+      ScriptIssueKind.tooManyCharacters => 'more than 6 roles',
       ScriptIssueKind.noScenes => 'no scene',
       ScriptIssueKind.emptyScene => 'a scene without steps',
       ScriptIssueKind.panWithoutPreviousScene =>
@@ -902,7 +1010,7 @@ String _hint(ScriptIssueKind kind) => switch (kind) {
       ScriptIssueKind.emptyLine => 'an empty line',
       ScriptIssueKind.durationOutOfRange => 'seconds outside 0..10',
       ScriptIssueKind.parameterOutOfRange =>
-        'amount out of range (bounce 1-5, spin 1-3, grow 0.5-2)',
+        'amount out of range (bounce 1-5, spin 1-3, grow 0.3-3)',
       ScriptIssueKind.togetherMultipleLines =>
         'two lines start together (withPrevious)',
       ScriptIssueKind.togetherRoleConflict =>

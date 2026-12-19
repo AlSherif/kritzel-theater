@@ -22,11 +22,13 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../support/real_photos.dart';
 import '../support/sync_cutter.dart';
 import 'story_effects_inventory.dart';
-import 'story_eval.dart' show storyOut;
+import 'story_eval.dart' show inputsById;
+import 'story_format.dart' show mapStory;
 import 'story_inputs.dart';
 
-/// The developer player's bundle (plan story-generation-spike, Decision 8): the committed story
-/// scripts (`docs/evaluations/story-generation/scripts/`) with the images they need, built
+/// The developer player's bundle (plan story-generation-spike, Decision 8): the recorded story
+/// answers (`docs/evaluations/story-generation/raw/`) mapped to format v2 (plan
+/// script-format-change, T6; no requests) with the images they need, built
 /// offline from the six real photos the way the app builds them (presort, cut assist with the
 /// recorded scan answers, cut-outs, plates with the figures painted out). Local only: real photo
 /// derivatives are never committed. Opt-in (it cuts six photos):
@@ -38,8 +40,9 @@ import 'story_inputs.dart';
 /// Writes `build/eval/story-player/` (`index.json`, `stories/`, `figures/`, `plates/`); see
 /// `tool/story_player_main.dart` for how to watch the stories. For the effects spike (plan
 /// effects-spike, T3) `index.json` also holds each plate's main colours (`palettes`, measured by
-/// `drawings`' own code) and per story the effect steps and stage wishes of its answer
-/// (`effects`, from the effects inventory), which the player's story overlay plays.
+/// `drawings`' own code) and per story the stage wishes of its answer (`effects`, from the
+/// effects inventory), which the player's story overlay plays; the effect steps the stage plays
+/// itself since format v2.
 const bundleDir = 'build/eval/story-player';
 
 void main() {
@@ -51,22 +54,51 @@ void main() {
     final photos = {for (final p in loadInputPhotos()) p.name: p};
     final truths = {for (final t in loadTruth()) t.name: t};
 
-    // The stories, and the figures and plates they use; per story its answer's effects.
-    final answers = {
-      for (final a in readAnswers()) a.file.replaceAll('.json', ''): a
-    };
+    // The stories: every recorded answer (`raw/`) mapped afresh to format v2 (plan
+    // script-format-change, T6: no requests), so the stage plays its effects, transformations,
+    // sizes and journeys itself; the figures and plates they use; per story its stage wishes.
+    final inputs = inputsById(buildInputs(photos.values.toList()));
+    final prompts = {for (final p in storyPrompts) p.id: p};
     final effects = <String, Object?>{};
     final stories = <Map<String, Object?>>[];
     final figuresUsed = <String>{};
     final platesUsed = <String>{};
-    final scripts = Directory('$storyOut/scripts');
-    for (final file in scripts.existsSync()
-        ? (scripts.listSync(recursive: true).whereType<File>().toList()
-          ..sort((a, b) => a.path.compareTo(b.path)))
-        : <File>[]) {
-      final story = decodeStory(jsonDecode(file.readAsStringSync()));
-      final script = (story.content as ScriptedStory).script;
-      expect(validateScript(script), isA<ValidScript>(), reason: file.path);
+    final needsBefore = <String, int>{}, needsNow = <String, int>{};
+    for (final answer in readAnswers()) {
+      final draft = answer.story;
+      final prompt = prompts[answer.prompt];
+      if (answer.failed || draft == null || prompt == null) continue;
+      final mapped = mapStory(draft, inputs[prompt.input]!);
+      if (mapped.problems.isNotEmpty ||
+          validateScript(mapped.script) is! ValidScript) {
+        continue;
+      }
+      for (final (from, into) in [
+        (answer.needs, needsBefore),
+        (mapped.needs, needsNow),
+      ]) {
+        for (final MapEntry(:key, :value) in from.entries) {
+          into[key] = (into[key] ?? 0) + value;
+        }
+      }
+      final script = mapped.script;
+      final relative = answer.file.replaceAll('.json', '.story.json');
+      final now = DateTime.utc(2026, 12, 19);
+      final story = Story(
+        id: StoryId(relative
+            .replaceAll('.story.json', '')
+            .replaceAll(RegExp(r'[^A-Za-z0-9_.-]+'), '-')),
+        title: draft.title.isEmpty ? answer.prompt : draft.title,
+        language: answer.language,
+        createdAt: now,
+        updatedAt: now,
+        tags: [
+          'model:${answer.model}',
+          'flow:${answer.flow}',
+          'prompt:${answer.prompt}'
+        ],
+        content: ScriptedStory(script),
+      );
       figuresUsed.addAll(story.figures.map((f) => f.id));
       for (final scene in script.scenes) {
         for (final backdrop in [
@@ -78,14 +110,23 @@ void main() {
           }
         }
       }
-      final relative = file.path.substring(scripts.path.length + 1);
       File('$bundleDir/stories/$relative')
         ..createSync(recursive: true)
-        ..writeAsBytesSync(file.readAsBytesSync());
-      final answer = answers[relative.replaceAll('.story.json', '')];
-      final steps = answer == null ? const <EffectEntry>[] : effectsOf(answer);
-      final wishes = answer == null ? const <WishEntry>[] : wishesOf(answer);
-      final sceneEffects = [
+        ..writeAsStringSync(
+            const JsonEncoder.withIndent(' ').convert(encodeStory(story)));
+      // The stage plays the effect steps itself now; the overlay keeps only the stage wishes
+      // (what format v2 still can't hold), to watch how they would look.
+      final wishes = wishesOf(answer);
+      final played = [
+        for (final scene in script.scenes)
+          for (final step in scene.timeline)
+            for (final s in step is TogetherStep ? step.steps : [step])
+              if (s is StageEffectStep ||
+                  s is FigureEffectStep ||
+                  s is TransformStep)
+                s,
+      ];
+      effects['stories/$relative'] = [
         for (final (i, scene) in script.scenes.indexed)
           {
             'scene': i,
@@ -95,32 +136,26 @@ void main() {
             },
             'transitionSeconds':
                 scene.transition.duration.inMilliseconds / 1000,
-            'steps': [
-              for (final e in steps.where((e) => e.scene == i))
-                {
-                  'atSeconds': e.atSeconds,
-                  'who': e.who,
-                  'target': e.target,
-                  'text': e.text,
-                  'kinds': e.kinds,
-                },
-            ],
+            'steps': const <Object?>[],
             'wishes': [
               for (final w in wishes.where((w) => w.scene == i))
                 {'text': w.text, 'kinds': w.kinds},
             ],
           },
       ];
-      effects['stories/$relative'] = sceneEffects;
       stories.add({
         'file': 'stories/$relative',
         'title': story.title,
         'language': story.language,
         'tags': story.tags,
-        'effects': steps.length,
+        'effects': played.length,
         'wishes': wishes.length,
       });
     }
+    // ignore: avoid_print
+    print(
+        'Format needs of these stories as recorded (format v1): $needsBefore; '
+        'in format v2: $needsNow');
 
     // Per photo: the cut-outs matched to the recorded findings, as the review makes them.
     final cutter = SyncCutter();
