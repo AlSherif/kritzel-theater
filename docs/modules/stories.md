@@ -8,14 +8,15 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
 ---
 
 # stories
-**Responsibility:** writes, edits, keeps, shares and plays the family's stories, and keeps the stage sets they play in. Owns `Story`: metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)); owns stage sets ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)).
+**Responsibility:** writes, keeps and shares the family's stories and keeps their formats: the script model and its validation (the part `script`, [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)), `Story` with metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)), and the storage and LLM formats; keeps the stage sets the stories play in ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)). Playing belongs to the theater, which reads what it needs from here; this module's screens open it through the `StoryStage` port.
 **Owns data:** `stories.sqlite` (drift, schema v3 since plan story-store: stage sets, their tags, their flat images' index and the AI's descriptions of them; the stories in the storage format with what each uses) and `<app documents>/stories/` (the stage sets' flat images under `flats/`; later attachments such as recorded lines) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/stories/stories.dart`: the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory` (now); `StageSetId`; `TryOnStageScreen` with its `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`; opened by the app shell and the library); the library's tab bodies `StageSetsTab` (with a `TryStageSet` callback) and `StoriesTab` (the stored stories: list, play, delete), hosted by the shell's `LibraryHomeScreen`; "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); story screens (new story, edit) later in M4. The storage codecs and the database in the parts' `data/` are private.
-**Depends on:** `story_script` (script model, validation), `resources` (the family's tag rules), `drawings` (figures through the narrow `FigureCatalog` port (`figureCatalogProvider`; ADR-0018), sprites, background plates and the chosen plate's delete (`BackgroundPlates`), `FlatImages`, `ContactSheets`, the `BackdropHandover`, the shared library widgets, the AI scan's descriptions and tag categories, `AiTagChips`; `.story` import/export later), `theater` (play), `ai_access` (only from the adapters of its AI ports: `StageSetAnalyzer` now, `ScriptAuthor` in M4); on-device speech-to-text and the share sheet.
-**Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired; a story of a newer format is listed but never overwritten; a stored story plays with the voices of its own language ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: the parts' `domain/` use only `story_script` and `resources` types (`FigureRef`, `Fill`, the tag rules), never `drawings` types; a placed figure starts with its figure's default role, read in `presentation/`, and placed from the chooser at its start size; the stage set analysis never overwrites a value the family set; a stored description a newer app version wrote is never replaced (analysis, edit and undo throw a `StateError` and write nothing; the describe dialog asks `canStoreDescription` before it sends, so nothing is paid for, and shows "That didn't work" without "try again", `StageSetAnalysisProblem.notStored`; architecture review A8), while a broken one may be; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
-**Internal layout:** two parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
-- `stage_sets/`: `domain/` the stage set model (`stage_set.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), the play-through of a stage set (`stage_set_show.dart`: `stageSetCasting`, `buildStageSetShow`), start sizes (`start_size.dart`: `StartSize`, `startSizeOf`, `startScale`, `placedStartScale`), the draft rules (`stage_set_drafts.dart`: `DraftHint`, `draftHintOf`, `draftRun`, `draftTitleAndSetting`), the stage set analysis (`stage_set_analysis.dart`: `StageSetAnalyzer` port, `StageSetAnalysis`, `StageSetDescription`, `applyStageSetAnalysis`, `undoStageSetField`, `redoStageSetField`), `buildPreviewScript` (`stage_preview.dart`); `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart` and `stories_database.steps.dart`, schema dump in `drift_schemas/stories/`; exported to other parts' `data/` only by `stage_sets_data.dart`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore` (on `FigureCatalog` and `BackgroundPlates`), `BackdropImport` (the handover), `stage_set_description_codec.dart`, `ai/` (`OpenRouterStageSetAnalyzer`, which lays the scenes out with `drawings`' `ContactSheets`, `stage_set_request.dart` with its schema from `ai_access`' `PortableSchema`, its stored field limits and its parser on `AnswerReader` and `TagSet.fromAnswer`, `stage_set_input.dart`); `presentation/` the providers (`stage_sets_providers.dart`: `storiesDatabaseProvider` (the one shared database), `stageSetLibraryProvider`, `stageSetUsageProvider` (no users until wired), `stageSetFlatsProvider`, `plateTidierProvider`, `stageSetAnalyzerProvider`, `stageSetAnalysisInputProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), `playStageSet` and `openShow` (`stage_set_play.dart`), `StageSetFromImageScreen` (with `takenOutFigures`), `makeStageSetFromImages`, `makeStageSetDrafts` and `draftHints` (`stage_set_from_images.dart`), `describeStageSetWithAi` (`stage_set_ai.dart`), `TryOnStageScreen`, `resolveBackdrop`, `StageTheaterImages`.
-- `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`); `data/` the story storage codec (`story_storage_codec.dart`) with its JSON Schemas (`schema/story.v1.schema.json`, `story.v2.schema.json`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, `playStoredStory` (`story_play.dart`), the providers (`story_providers.dart`: `storyLibraryProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
+**Public interface:** `lib/features/stories/stories.dart`: the script model whole ([Script (part)](#script-part)); the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory`; the stage set model the theater plays (`StageSet`, `StageSetId`, `StageScreen`, `ScreenId`, `PlacedFigure`, `StageRole`, `ScreenWay`, `ScreenDirection`, the screen bases, `StageSetLimits`); the library's tab bodies `StageSetsTab` (with a `TryStageSet` callback) and `StoriesTab` (the stored stories: list, play, delete), hosted by the shell's `LibraryHomeScreen`; `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts`; the port its screens open shows on (`StoryStage` with `ShowStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`; [Playing through the theater](#playing-through-the-theater)); what the theater reads (`playableStoriesProvider` with `PlayableStories` and `PlayableStory`, `stageSetCatalogProvider` with `StageSetCatalog` and `StageSetShowImages`, `stageSetCasting` with `StageSetCasting` and `ShowFigure`, `StageSetCanvas` and `ScreenCountBadge` for the Try on stage chooser); "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); story screens (new story, edit) later in M4. The storage codecs and the database in the parts' `data/` are private.
+**Depends on:** `resources` (the family's tag rules, `TagSet` and `TagCategory`, "where used"), `drawings` (figures through the narrow `FigureCatalog` port (`figureCatalogProvider`; ADR-0018), sprites, background plates and the chosen plate's delete (`BackgroundPlates`), `FlatImages`, `ContactSheets`, the `BackdropHandover`, the shared library widgets, `AiTagChips`; `.story` import/export later), `audio` (later recordings), `ai_access` (only from the adapters of its AI ports: `StageSetAnalyzer` now, `ScriptAuthor` in M4); on-device speech-to-text and the share sheet later. Not `theater` (ADR-0023): it reaches the theater only through the `StoryStage` port the app shell wires.
+**Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired; a story of a newer format is listed but never overwritten; a stored story plays with the voices of its own language ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: the parts' `domain/` use only the script's and `resources`' types (`FigureRef`, `Fill`, the tag rules, `TagSet`), never `drawings` types (checked over the whole import closure, ADR-0023); a placed figure starts with its figure's default role, read in `presentation/`, and placed from the chooser at its start size; the stage set analysis never overwrites a value the family set; a stored description a newer app version wrote is never replaced (analysis, edit and undo throw a `StateError` and write nothing; the describe dialog asks `canStoreDescription` before it sends, so nothing is paid for, and shows "That didn't work" without "try again", `StageSetAnalysisProblem.notStored`; architecture review A8), while a broken one may be; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
+**Internal layout:** three parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
+- `script/`: `domain/` only, the script model and its validation ([Script (part)](#script-part)).
+- `stage_sets/`: `domain/` the stage set model (`stage_set.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), who plays in a stage set's show (`stage_set_show.dart`: `stageSetCasting`, `StageSetCasting`, `ShowFigure`), what the theater reads (`stage_set_catalog.dart`: the `StageSetCatalog` port with `LibraryStageSetCatalog`, `stageSetShowImages`), start sizes (`start_size.dart`: `StartSize`, `startSizeOf`, `startScale`, `placedStartScale`), the draft rules (`stage_set_drafts.dart`: `DraftHint`, `draftHintOf`, `draftRun`, `draftTitleAndSetting`), the stage set analysis (`stage_set_analysis.dart`: `StageSetAnalyzer` port, `StageSetAnalysis`, `StageSetDescription`, `applyStageSetAnalysis`, `undoStageSetField`, `redoStageSetField`); `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart` and `stories_database.steps.dart`, schema dump in `drift_schemas/stories/`; exported to other parts' `data/` only by `stage_sets_data.dart`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore` (on `FigureCatalog` and `BackgroundPlates`), `BackdropImport` (the handover), `stage_set_description_codec.dart`, `ai/` (`OpenRouterStageSetAnalyzer`, which lays the scenes out with `drawings`' `ContactSheets`, `stage_set_request.dart` with its schema from `ai_access`' `PortableSchema`, its stored field limits and its parser on `AnswerReader` and `TagSet.fromAnswer`, `stage_set_input.dart`); `presentation/` the providers (`stage_sets_providers.dart`: `storiesDatabaseProvider` (the one shared database), `stageSetLibraryProvider`, `stageSetUsageProvider` (no users until wired), `stageSetFlatsProvider`, `stageSetCatalogProvider`, `plateTidierProvider`, `stageSetAnalyzerProvider`, `stageSetAnalysisInputProvider`), `StageSetsTab`, `StageSetEditorScreen` with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), the `ShowStage` port (`show_stage.dart`: `ShowStage`, `UnwiredShowStage`, `showStageProvider`), `StageSetFromImageScreen` (with `takenOutFigures`), `makeStageSetFromImages`, `makeStageSetDrafts` and `draftHints` (`stage_set_from_images.dart`), `describeStageSetWithAi` (`stage_set_ai.dart`).
+- `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`), `PlayableStories` with `PlayableStory` (`playable_story.dart`); `data/` the story storage codec (`story_storage_codec.dart`) with its JSON Schemas (`schema/story.v1.schema.json`, `story.v2.schema.json`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, the `StoryStage` port (`story_stage.dart`: `StoryStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`), the providers (`story_providers.dart`: `storyLibraryProvider`, `playableStoriesProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
 - Later parts: `writing` (the `ScriptAuthor` port, the LLM format, prompt and review screens, the change round) and `sharing` (the `.story` export and import with the snapshot), created by their first file.
 
 ## Structure (level 2)
@@ -36,16 +37,21 @@ only along the arrows below, no cycles, no file outside a part; it also compares
 %% arch:level-2 stories
 flowchart LR
   subgraph stories_["stories (level-1 block; public entry stories.dart)"]
-    library["library<br/>Story model, storage codec and JSON Schema<br/>story store, story_uses, StoriesResourceUsage<br/>StoriesTab, play in the story's language"]
-    stage_sets["stage_sets<br/>StageSet model, StageSetLibrary: drift_stage_set_library, stories_database<br/>flats, plates, show, drafts, start size, analysis + ai/<br/>editor, tab, from an image, try on stage, play"]
+    library["library<br/>Story model, storage codec and JSON Schema<br/>story store, story_uses, StoriesResourceUsage<br/>StoriesTab, PlayableStories, StoryStage port"]
+    stage_sets["stage_sets<br/>StageSet model, StageSetLibrary: drift_stage_set_library, stories_database<br/>flats, plates, casting, drafts, start size, analysis + ai/<br/>editor, tab, from an image, StageSetCatalog, ShowStage port"]
+    script["script<br/>script model, validateScript, limits<br/>(pure, domain only)"]
     writing["writing (later)<br/>ScriptAuthor, LLM format, prompt and review"]
     sharing["sharing (later)<br/>.story export and import"]
   end
-  library -- "screens to resolve, stage sets' uses, shared database" --> stage_sets
+  library -- "screens to resolve, stage sets' uses, shared database, ShowStage" --> stage_sets
+  library -- "script model, validate" --> script
+  stage_sets -- "FigureRef, Fill, Facing" --> script
   writing -.-> library
   writing -.-> stage_sets
+  writing -.-> script
   sharing -.-> library
   sharing -.-> stage_sets
+  sharing -.-> script
   stage_sets -- "FigureCatalog, plates, flat images" --> drawings[["drawings"]]
 ```
 Dashed: parts that don't exist yet, with their allowed dependencies.
@@ -61,6 +67,97 @@ only the owning part's store queries a table, checked in review since the checke
 | `stage_set_descriptions` | `stage_sets` | schema v2 (plan stage-set-drafts) |
 | `stories` | `library` | schema v3 (plan story-store), through `library`'s drift accessor `StoryStoreAccess` |
 | `story_uses` | `library` | schema v3 (plan story-store), the same accessor |
+
+## Script (part)
+The part `script` holds the story script model and its validation, the contract between the writer, the editor and
+the theater ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
+
+**Responsibility:** defines the story script model (cast, scenes with backdrops, transitions and scrolling travel, sealed timeline steps, clip and screen references; since format v2 also effects, transformations, journeys with travellers, mood and style, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md)) and validates scripts. Pure Dart; knows no JSON and no format versions ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
+**Owns data:** none (the persisted format belongs to the part `library`).
+**Entry:** `lib/features/stories/script/script.dart`, re-exported whole by `stories.dart` (implementation plan: [script-model](../plans/m1-single-script-model.md); a module of its own, `story_script`, until plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md), [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)):
+- Script: `StoryScript` (cast, scenes, `StoryMood` and `StoryStyle`, defaults cheerful and paper), `CastMember` (`RoleId`, display name, `FigureRef`, `Voice` pitch/speed), `Scene` (id, `SceneTransition`, `Backdrop`, `Placement`s on stage, optional `Travel`, timeline, optional `stageWish`: free text, kept, never played), `Placement` (role, `StagePoint`, `Facing`, `scale` 0.1–3, optional `figure`: the role's figure in this scene), `Facing` (the look on stage, "looks left/right", however the sprite is drawn; the theater turns the sprite by its orientation, [ADR-0012](../architecture/adr/0012-figure-orientation.md); `asDrawn`: unturned until the figure first moves), `StageSide` (enter and exit), `StageDirection` (left, right, up, down: pans and travels).
+- Backdrops: sealed `Backdrop` = `ImageBackdrop(DrawingRef)` (a whole scanned drawing or a flat image) | `CanvasBackdrop(Fill, BackdropItem[])` | `ScreenBackdrop(ScreenRef)` (a stage set screen; the opaque reference is resolved by `stories` before playing, an unresolved one plays paper); `Backdrop.paper` is the empty paper canvas. Sealed `Fill` = `SolidFill` | `GradientFill` (ARGB ints).
+- Transitions: sealed `SceneTransition` = `Cut` | `Fade` | `Curtain` (default) | `Pan`.
+- Timeline: sealed `TimelineStep` = `SayStep` (`Narrator` or `RoleSpeaker`, text, optional `ClipRef` recording) | `EnterStep` | `ExitStep` | `MoveStep` | `WaitStep` | sealed `GestureStep` (`BounceStep`, `WiggleStep`, `SpinStep`, `FlipStep`, `ScaleStep`, `FigureEffectStep` with `FigureEffectKind`, `TransformStep` with `TransformLook`) | `StageEffectStep` (`StageEffectKind`: sparkle, night, day, light, rain, wind, clouds, snow; a sparkle may target a role) | `StageEffectEnd` | `TogetherStep`.
+- References into other modules' data are opaque ids: `FigureRef`, `DrawingRef` (drawings), `ClipRef` (a recorded line, resolved by the theater's `TheaterClips` port), `ScreenRef` (a stage set screen, owned and resolved by `stories`).
+- `validateScript(StoryScript)` → sealed `ScriptValidation` = `ValidScript` (script, warnings, estimated length) | `InvalidScript` (all issues); `ScriptIssue` (`ScriptIssueKind`, location: scene, `ScenePart`, index, child, role); `estimateLength(StoryScript)`; `ScriptLimits`, `TimingDefaults`.
+
+**Depends on:** nothing (the bottom part of `stories`; pure Dart).
+**Invariants:**
+- **Gate type:** only `validateScript` can create a `ValidScript` (private constructor), and the theater takes a `ValidScript`, so every script from any source (LLM, editor, `.story` import, older storage version) is validated here first. The model is deeply immutable: constructors copy their lists into unmodifiable lists.
+- **Caps** (Q8 and `ScriptLimits`): 1–6 scenes (Q8 changed by the owner on 2026-12-10, from 1–3, for wide stage sets), up to 6 characters plus narrator (decision 4 after the story spike); an estimate above 90 s blocks, below 30 s only warns. Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
+- **Scene order:** transition → travel (if any) → timeline. The first scene's transition is how the show opens; a `Pan` is not allowed there.
+- **Pan carry-over:** the camera moves toward a direction (left, right, up or down); roles on stage at the end of the previous scene that are also in the new scene's `onStage` stay visible and glide to their new placement; other old roles leave with the old view, other new roles arrive with the new one. A pan into a travel scene pans to the travel's tile.
+- **Travel:** the scene opens on the tile, which scrolls toward its direction for `screens` repeats and stops on the scene's backdrop; the `travellers` (placed roles) stay mid-stage and walk in place, the scene's other placements arrive with the backdrop. `during` steps start with the scroll; the travel ends when both have ended.
+- **Stage state:** each scene starts from its `onStage` placements; `during` steps, then timeline steps change it (`EnterStep` adds, `ExitStep` removes). During a travel only the travellers are on stage. Entering a role on stage or acting with a role off stage is an error; a role speaking from offstage is a warning. Children of a `TogetherStep` are checked against the state before the group and their enters/exits apply after it; a group has 2+ children, no nested group, at most one line and one child per role. Every role reference must be in the cast; an unknown role reports only `unknownRole`.
+- **Issue order:** script-level issues (in `ScriptIssueKind` order), then per scene: scene-level issues, then parts in `ScenePart` order, items and steps by index, children in order.
+- **Length estimate:** per scene, transition duration + travel phase (the longer of the scroll and its `during` steps) + timeline steps. A line takes its word count at 150 words per minute times the speaker's voice speed; a together group takes its longest child; every other step takes its duration.
+- **Effects:** a lasting stage effect (every kind but sparkle) holds until a `StageEffectEnd`, a replacing step or the scene end; a step takes its fade-in (1 s), a sparkle its burst, an end no time. A figure effect lasts its kind's length unless given one; a kept pose lasts until `rest`, the next figure effect of the role or the scene end. A stage effect may target a role only as a sparkle (`effectTargetNotAllowed`).
+- **Texts:** stored limits in code points: a role name 1,000, a line 2,000, a stage wish 2,000 (`textTooLong`).
+- Whether a referenced figure or drawing exists is checked by the other parts of `stories` against the library, not here. Rendering details (image fit, tile seams, sprite sizing) belong to the theater.
+
+**Internal layout:** `domain/` only, runs under plain tests (`test/features/stories/script/`): `story_script.dart` (script, cast, scenes, ids), `backdrop.dart` (backdrops, transitions, travel), `timeline_step.dart`, `script_limits.dart` (limits, timing defaults), `script_length.dart`, `script_validation.dart`.
+
+### Model
+Scene structure:
+```mermaid
+classDiagram
+  direction LR
+  StoryScript "1" *-- "0..6" CastMember : cast
+  StoryScript "1" *-- "1..6" Scene : scenes
+  CastMember --> Voice
+  CastMember --> FigureRef
+  Scene --> SceneTransition : transition
+  Scene --> Backdrop : backdrop
+  Scene *-- Placement : onStage
+  Scene --> "0..1" Travel : travel
+  Scene *-- TimelineStep : timeline
+  Travel --> Backdrop : tile
+  Travel *-- TimelineStep : during
+  SceneTransition <|-- Cut
+  SceneTransition <|-- Fade
+  SceneTransition <|-- Curtain
+  SceneTransition <|-- Pan
+  Backdrop <|-- ImageBackdrop
+  Backdrop <|-- CanvasBackdrop
+  Backdrop <|-- ScreenBackdrop
+  ScreenBackdrop --> ScreenRef
+  Placement --> "0..1" FigureRef : figure
+  Travel --> RoleId : travellers
+  ImageBackdrop --> DrawingRef
+  CanvasBackdrop --> Fill
+  CanvasBackdrop *-- BackdropItem : items
+  BackdropItem --> FigureRef
+  ValidScript --> StoryScript : validated
+```
+
+Timeline steps:
+```mermaid
+classDiagram
+  direction LR
+  TimelineStep <|-- SayStep
+  TimelineStep <|-- EnterStep
+  TimelineStep <|-- ExitStep
+  TimelineStep <|-- MoveStep
+  TimelineStep <|-- WaitStep
+  TimelineStep <|-- GestureStep
+  TimelineStep <|-- TogetherStep
+  TogetherStep *-- TimelineStep : steps
+  GestureStep <|-- BounceStep
+  GestureStep <|-- WiggleStep
+  GestureStep <|-- SpinStep
+  GestureStep <|-- FlipStep
+  GestureStep <|-- ScaleStep
+  GestureStep <|-- FigureEffectStep
+  GestureStep <|-- TransformStep
+  TimelineStep <|-- StageEffectStep
+  TimelineStep <|-- StageEffectEnd
+  TransformStep --> FigureRef : to
+  SayStep --> Speaker
+  Speaker <|-- Narrator
+  Speaker <|-- RoleSpeaker
+  SayStep --> ClipRef : recording
+```
 
 ## Story model
 `Story` (`library/domain/story.dart`) holds id, title, language (BCP 47), `createdAt`/`updatedAt` (UTC once stored), tags,
@@ -99,8 +196,9 @@ Codec: `library/data/story_storage_codec.dart` (`encodeStory`, `decodeStory`, `S
   the screen's current flat image (asked once per screen through the `ScreenResolver`; the `StageSetScreenResolver`
   reads the stage set, its stored flat image (painted again when its recipe changed) and the palette: a paper fill's
   colour or gradient, a plate's drawing's measured colours). An unresolvable screen or a failing lookup plays paper.
-  The resolved script is a play-time copy with its palettes for `StageTheaterImages`; it is never stored. The
-  Stories tab's play (`playStoredStory`) is its first caller.
+  The resolved script is a play-time copy with its palettes for the theater's `StageTheaterImages`; it is never stored.
+  `PlayableStories` (`playableStoriesProvider`) makes a stored story playable this way (`byId`; `of` for a draft); the
+  theater's Play (`playStoredStory`, opened from the Stories tab through `StoryStage`) is its first caller.
 
 ```mermaid
 flowchart LR
@@ -108,7 +206,7 @@ flowchart LR
   codec -->|encodeStory, v2| json
   schema["story.v2.schema.json (+ v1)"] -. documents, checked in tests .- json
   codec --> story["Story + ScriptedStory (stories/library/domain)"]
-  story --> script["StoryScript (story_script)"]
+  story --> script["StoryScript (stories/script)"]
   script -->|resolveScreens, play-time copy| playable["script + palettes"]
   playable -->|"validateScript, at save and play"| valid["ValidScript"]
   valid --> theater["theater"]
@@ -147,8 +245,9 @@ with new ids, the original and its description stay for the stories) or Cancel. 
 parent gate) or a screen (the editor's own confirmation) names the stories that play it; they play paper there.
 
 **Stories tab:** cards with the first source picture (`DrawingThumbnail` of `drawings`, else paper), title, language
-and date; tapping plays (`playStoredStory`: load, `resolveScreens`, `validateScript`, `TheaterScreen` with
-`storyVoiceLanguage(story.language)`, so a German story speaks German in an English app; the theater's chrome follows
+and date; tapping plays through the `StoryStage` port (the theater's `playStoredStory`: `PlayableStories.byId`, which
+loads and resolves the screens, then `validateScript`, `TheaterScreen` with the story's voice language
+(`storyVoiceLanguage(story.language)`), so a German story speaks German in an English app; the theater's chrome follows
 the app language); a story that can't be read or breaks a rule shows "This story can't be played"; deleting is behind
 the parent gate. Without stories it says the story writer will make them. Stories come only from the developer
 player's debug "Copy into my stories" (`tool/story_player_main.dart`) until the writer exists.
@@ -159,7 +258,7 @@ A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-s
 in: an optional title (typed up to 40 code points; up to 1,000 when it comes from the AI, nothing is cut), a setting
 text (typed up to 500, stored up to 1,000; given to the story writer in M4), tags (the family's tag
 rules of `resources`, the same as for figures) and 1–6 screens. A *screen* has a base, the paper fill
-(`PaperScreenBase`, a `story_script` `Fill`) or a background plate (`PlateScreenBase` with its `FigureRef`), up to 24
+(`PaperScreenBase`, a script `Fill`) or a background plate (`PlateScreenBase` with its `FigureRef`), up to 24
 placed figures back to front, and from the second screen on the *way* in from the previous one (`ScreenWay`: a
 direction and an optional repeating tile; see "Path of screens" below). A *placed figure* has a stable id, its library figure
 (`FigureRef`), x (centre) and y (foot line) in 0..1, a scale, the wanted look, a stage role and "makes sounds", plus an
@@ -308,7 +407,7 @@ only its direction from the previous screen, so going right and then left reache
 A way may pass one *repeating tile* (a paper fill, or any figure, usually a background plate, shown contained and
 centred on paper, without figures) that scrolls for 1–8 screens before the screen stops in view.
 
-| Stage set | Script (`buildStageSetShow`) |
+| Stage set | Script (the theater's `buildStageSetShow`) |
 | --- | --- |
 | screen *k* | scene *k* on `ImageBackdrop(flat of screen k)` (paper if it has none) |
 | first screen | `Curtain`; the narrator's opening line; extras from "try on stage" enter here and go along |
@@ -367,29 +466,17 @@ flowchart LR
   E -- "Change what stays" --> F
 ```
 
-## Try on stage
-The first `stories` screen (M2, nothing is saved): the family picks a backdrop (`ShowChoice`: plain paper, a stage
-set or a whole drawing; M2.5's "original setup" is gone with plan default-roles: placing figures is the stage set
-editor's job) and up to four figures from any drawings, then "Play" builds a script, checks it with `validateScript`
-and plays it in `TheaterScreen`. Plans
-[backdrops-and-preview](../plans/m2-capture-extract-8-backdrops-and-preview.md), [stage-sets](../plans/m2.6-library-stage-sets-3-stage-sets.md), [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md), [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md).
-- `resolveBackdrop` turns paper or a drawing into a scene backdrop (a drawing becomes an `ImageBackdrop`). A stage
-  set plays through as described above ("Path of screens"), its live figures over all screens preselected as cast
-  cards, the chosen extras entering on its first screen; a wide one carries the "N screens" badge.
-- The cast choice offers every figure ([ADR-0011](../architecture/adr/0011-figures-with-suggested-roles.md): the
-  script decides who acts): figures whose default role is actor first, then the rest; figures placed in the chosen
-  stage set are left out, so none shows twice. A chosen figure `speaks` if it makes sounds (`showFigure`). Unnamed
-  figures are numbered ("Figure 1", "Figure 2"); on paper or a drawing "Play" stays off, with the hint "Tap at least one
-  figure", until someone is chosen (a stage set plays with its own figures). The backdrop heading says "Background", as
-  everywhere else (usability review U15).
-- `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there at their mapped size
-  (`Placement.scale`, `placementScale` clamps it to 0.1–3.0), the others enter from alternating sides;
-  each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,
-  otherwise it wiggles; figures in place that don't act only stand; nobody bounces; the narrator ends and every
-  figure that moves exits (`ShowFigure.moves` false: it stays). The cast is at most `ScriptLimits.maxCharacters` (6).
-- `StageTheaterImages` implements the theater's `TheaterImages` on the `FigureCatalog` and the `StageSetLibrary`
-  (with `palette`: a resolved screen's palette, else the drawing's measured colours, `drawingColours`):
-  `FigureRef(id)` / `DrawingRef(id)` name `FigureId(id)` / `DrawingId(id)` (or a stage set flat image or a preview);
-  a sprite comes as `FigureImage` with the figure's orientation mapped to the theater's `SpriteOrientation`
-  (`spriteOrientation`); missing files read as null (the theater shows placeholders). Show figures carry their wanted
-  look (`scriptFacing`; a figure in place: its drawn look).
+## Playing through the theater
+`stories` doesn't use `theater` ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)): its
+screens open shows through ports that the theater implements and the app shell wires (`lib/app/stage_wiring.dart`,
+`stageOverrides()`, applied in `lib/main.dart` like `usageOverrides()`):
+- `ShowStage` (part `stage_sets`, `showStageProvider`): `playStageSet(context, set, available:, extras:, stored:)` (the
+  Stage sets tab's and the editor's "Play through": the editor plays the unsaved draft with `stored: false`) and
+  `tryOnStage(context, stageSet:)`.
+- `StoryStage implements ShowStage` (part `library`, `storyStageProvider`): `playStory(context, StoryId)` (the Stories
+  tab's tap). It sits in `library` because `StoryId` does; `storyStageOverrides(stage)` gives both providers the same
+  instance. Unwired, every call throws `StateError('StoryStage not wired')` (`UnwiredStoryStage`, `UnwiredShowStage`).
+- What the theater reads, in `stories`' own terms: `PlayableStories` (the story, its play-time script, palettes and
+  voice language), `StageSetCatalog` (the stage sets, a stored flat image's bytes, a play-through's images painted or
+  looked up by `stageSetShowImages`) and `stageSetCasting` with `ShowFigure` (who plays: rules the stage set editor
+  uses too). Try on stage, Play and Play through themselves are the theater's ([theater](theater.md#performance)).

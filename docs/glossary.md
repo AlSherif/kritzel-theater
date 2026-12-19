@@ -45,11 +45,11 @@ current word. None is planned at the moment.
 | Let the AI describe this stage set | Kulisse von der KI beschreiben lassen | One request with all scenes as one picture and the figures' names: a description, tags, and a title and setting where the family left them empty; "Described by the AI" / "Von der KI beschrieben" marks the card; each field has an undo in the editor. | `describeStageSetWithAi`, `StageSetAnalysis` |
 | Existing figures, existing stage sets | Vorhandene Figuren, Vorhandene Kulissen | In an image's menu: the Figures or Stage sets tab, sorted by image, at this image. | `showFiguresOf`, `showStageSetsOf` |
 
-## Theater and stories (`theater`, `story_script`, `stories`)
+## Theater and stories (`theater`, `stories`)
 | English | German | Meaning | Code |
 |---|---|---|---|
 | Story | Geschichte | A saved story with its content (today a script). Library tab "Stories"; story storage comes in M4. | `Story`, `StoryContent` |
-| Script | — | The validated play: cast, scenes, timed steps. The contract between LLM, player and editor (ADR-0003). | `story_script` |
+| Script | — | The validated play: cast, scenes, timed steps. The contract between LLM, player and editor (ADR-0003). | `stories` (part `script`) |
 | Scene (script) | — | One part of a script on one background. Each scene of a stage set plays as one script scene. | `Scene` |
 | Try on stage | Auf der Bühne ausprobieren | A short show with up to four figures of one image on plain paper or the whole image. Its background is labelled "Backdrop" / "**Kulisse**", which clashes with the stage set in German. | `try_on_stage_screen.dart`, `Backdrop` |
 | Speaker cue | Wer spricht gerade? | How the speaking figure is marked: nothing, glow, wiggle, spotlight, breathe, hop. | `SpeakerCueStyle` |

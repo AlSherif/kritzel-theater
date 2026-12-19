@@ -42,3 +42,10 @@ Option 2, in Flutter's idiom:
 - Adding a module or a dependency is a visible change to `architecture-rules.json` and the diagram, which needs the owner's OK.
 - `stories` is the busiest module; split `.story` sharing out if it grows. Move modules to pub workspace packages when
   hard compile-time boundaries are worth the extra setup.
+
+## Note (2026-12-19, [ADR-0023](0023-theater-performs-stories-keep-formats.md))
+The module list and the arrows above are history. Since plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md) the modules are `ai_access`, `audio`, `drawings`,
+`resources`, `stories`, `theater` and the planned `editor`; `story_script` became the part `stories/script` and the
+theater depends on `stories` (not the other way round). `scripts/check_boundaries.py` checks domain purity over a
+`domain/` file's import closure, following `show` lists. The layout rules of this ADR (feature folders, barrels,
+layers) stand.
