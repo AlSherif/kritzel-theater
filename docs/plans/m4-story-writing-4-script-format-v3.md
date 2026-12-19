@@ -173,3 +173,5 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   the head: CI 50542634876, Platform 50542634877, CLA 50542635029. This notes commit stays local (no notes-only push);
   next: CI green, merge, `feat/script-author` with the `Done` line.
 - Merge intent: PR #122 with a merge commit at head 0b56362 (orchestrator's go, all checks green).
+- Merged as PR #122 (merge commit 681cfd1, head 0b56362) on 2026-12-19; the remote branch was deleted on merge; next plan's branch `feat/script-author` from `main`.
+- Done: 2026-12-19, merged as PR #122 (681cfd1). Not to be resumed.
