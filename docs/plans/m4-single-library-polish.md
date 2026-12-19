@@ -138,3 +138,15 @@ Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.
 - T4 docs: `drawings.md` (structure, "Data access", plates and `FigureDeleter`, the tabs' words and plate names),
   `ai_access.md` (the picker's search), architecture §8 (`SearchField`, the two new guards), §11 (A11 done), §12
   (Drawing shown as "picture" / "Bild"); `TASKS.md` U29, U30, A11 (with B9), clear a search ticked; `docs/log.md`.
+- Gates before the review (832efea): format, `flutter analyze`, boundary check (0 violations), SPDX, OKF validator
+  (conformant, 2 old warnings), `flutter test` 2403 passed, 5 skipped (main at 51ab696: 2373 passed, 5 skipped, CI run
+  50550797267; +30 new tests).
+- `/code-review` medium: 3 findings, all confirmed and fixed (ba21900): (1) a marks file that can't be read or written
+  blocked every delete → the mark is best-effort, the file is read with `allowMalformed`; (2) a marks read error stopped
+  the whole plate backfill → marks read in their own try, missing plates are made anyway; (3) a refresh joined after a
+  run's last check could clear a newer delete's mark with a stale plate → `BackgroundPlates` counts calls per run and
+  checks once more when one came during a check, and closes the run synchronously after its last check (a later call
+  starts a new run); the deleter clears a mark only after its last refresh of the drawing and marks again on failure.
+  New tests in `figure_deleter_test.dart` (the race test fails without the fix: checked by a mutation). After the
+  fixes: format, analyze clean; `flutter test test/features/drawings test/features/stories/stage_sets` 1201 passed.
+- Intent: rebase on `origin/main`, push `feat/library-polish`, open the PR (no merge: the coordinator watches CI).
