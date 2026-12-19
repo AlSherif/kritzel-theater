@@ -53,3 +53,17 @@ held equal by an agreement test. Story types b and c search the library; deletes
 - The tag copy in `stories` and its agreement test are gone; stored tags are unchanged (the same normalization).
 - The `drawings` barrel no longer exports `TagLimits` or `TagCount`; users import `resources`.
 - A central metadata module stays possible later but is not planned.
+
+## Amendment (2026-12-19, built by plan story-store)
+- `ResourceUsage` is built ([story-store](../../plans/m4-story-foundations-5-story-store.md)): `usesOf(ref)` →
+  `List<ResourceUse>`, `allUses(kind)` → users per id (one query for a whole tab), and a `changes` stream so a view
+  that shows users reloads when they change; `ResourceUse(user, title)` carries the user's title, so the asking module
+  names users without reading another module's data. `NoResourceUsage` is the default until wired.
+- The answer comes from `stories` (`StoriesResourceUsage`): stage sets from their own table (a figure or plate shown
+  on a screen), stories from the `story_uses` index written in the story's own save transaction. `ResourceInfo` and
+  `ResourceSearch` still wait for their users.
+- Wiring: `lib/app/usage_wiring.dart` (`usageOverrides()`, applied in `lib/main.dart`) points `drawings`'
+  `resourceUsageProvider` and, through `storiesUsageOverrides()`, `stage_sets`' `stageSetUsageProvider` at it. A
+  `stage_sets` file never imports `library`; the part map is unchanged.
+- The rules "overwrite or save as a new copy" (a stage set whose used screens change) and "deletes name the users
+  behind the parent gate" are built; the users' fallbacks (a placeholder figure, paper) already existed.
