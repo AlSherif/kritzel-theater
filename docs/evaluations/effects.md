@@ -269,7 +269,8 @@ Run it:
 | `direction` | `left`, `right` (bow, tilt, fall over) | the figure's facing |
 | `duration` | seconds | the kind's own (bow 1.3, stretch 1.1, squash 1.5, tilt 0.6, shake 0.8, wobble 1.3, hop 0.75, fall over 0.9, grow and shrink 0.8) |
 
-- tilt, fall over, grow and shrink keep their pose until `rest` (gets up), another figure effect, or the scene end;
+- tilt, fall over, grow and shrink keep their pose until `rest` (gets up), another figure effect (which blends from
+  the kept pose: a shake after a fall gets the figure up first), or the scene end;
   the others return to rest by themselves. The existing `BounceStep`, `WiggleStep`, `SpinStep`, `ScaleStep` stay.
 - **LLM format:** offer the eight stage kinds with `target` (stage or role) and an `end` for lasting ones; the figure
   kinds above with `strength` as words (`soft`, `normal`, `strong` → 0.3, 0.6, 0.9) and `left`/`right`.
