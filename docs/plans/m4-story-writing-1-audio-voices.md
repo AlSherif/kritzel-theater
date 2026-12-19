@@ -221,3 +221,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   and tablet 19/19 passed without a retry.
 - PR #116 body updated with the fixes and the local iOS/Android results (links at cedab45). Head cedab45 is green (CI 50506126853, Platform 50506126893 after one Android rerun); the notes commits after it stay local (no notes-only push). Next: merge once the orchestrator confirms, then `feat/theater-performance` with these notes and the Done line.
 - Merge intent: PR #116 with a merge commit at head cedab45 (orchestrator's go).
+- Merge blocked: `main` moved (PRs #117, #118) and `docs/log.md` conflicted. Merged `origin/main` into the branch (log entries kept from both sides; `tool/story_player_main.dart` merged cleanly with the ProviderScope); analyze, format, boundaries, OKF and tool/eval/theater/audio/app/architecture tests (545 passed) pass. Push intent: the merged branch, then CI, then merge.
