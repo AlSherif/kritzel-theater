@@ -46,8 +46,8 @@ abstract final class StageSetLimits {
   static const minFlatScale = 0.1;
   static const maxFlatScale = 3.0;
 
-  /// Scale range of a live figure: it reaches its size on stage by a scale step, so the
-  /// script's range applies (`Placement` has no scale until the M4 script format change).
+  /// Scale range of a live figure: it stands on stage at its placement's scale, so the script's
+  /// range applies (ADR-0022).
   static const minLiveScale = ScriptLimits.minScale;
   static const maxLiveScale = ScriptLimits.maxScale;
 
@@ -73,12 +73,16 @@ abstract final class StageSetLimits {
   /// Screens scrolled through a loop.
   static const maxLoopScreens = 8;
 
-  /// Directions a way may take until the M4 script format change gives `Pan` and `Travel` up
-  /// and down (the format holds all four).
-  static const wayDirections = {ScreenDirection.left, ScreenDirection.right};
+  /// Directions a way may take: all four, as `Pan` and `Travel` go (ADR-0022).
+  static const wayDirections = {
+    ScreenDirection.left,
+    ScreenDirection.right,
+    ScreenDirection.up,
+    ScreenDirection.down,
+  };
 
-  /// Tiles of a loop until the M4 script format change gives `Travel` several tiles (the
-  /// format holds up to [maxFormatLoopTiles]).
+  /// Tiles of a loop: one, as a script's `Travel` has one tile (several tiles in a scene are not
+  /// planned now, owner 2026-12-18; the stage set format holds up to [maxFormatLoopTiles]).
   static const maxLoopTiles = 1;
 
   /// Tiles of a loop the format can hold.

@@ -24,9 +24,11 @@ void main() {
       expect(live(StartSize.medium), closeTo(1, 1e-9));
       expect(live(StartSize.large), closeTo(0.55 / 0.35, 1e-9));
       expect(live(StartSize.small), closeTo(0.22 / 0.35, 1e-9));
-      // Clamped to the live range 0.5..2.0, the painted one to 0.1..3.0.
-      expect(live(StartSize.tiny), StageSetLimits.minLiveScale);
-      expect(live(StartSize.huge), StageSetLimits.maxLiveScale);
+      // Live and painted figures share the range 0.1..3.0 (ADR-0022): no clamping here.
+      expect(live(StartSize.tiny), closeTo(0.12 / 0.35, 1e-9));
+      expect(live(StartSize.huge), closeTo(0.8 / 0.35, 1e-9));
+      expect(startScale(StartSize.huge, baseHeightShare: 0.2, live: true),
+          StageSetLimits.maxLiveScale);
       expect(painted(StartSize.tiny), closeTo(0.12 / 0.35, 1e-9));
       expect(painted(StartSize.huge), closeTo(0.8 / 0.35, 1e-9));
     });

@@ -357,7 +357,7 @@ void main() {
     await closeTheater(tester);
   });
 
-  testWidgets('more than four live figures: the rest is painted still',
+  testWidgets('more than six live figures: the rest is painted still',
       (tester) async {
     mockTts(tester);
     await fill(tester);
@@ -367,10 +367,12 @@ void main() {
       placed('Ball', StageRole.movable),
       placed('Tree', StageRole.movable),
       placed('Mia', StageRole.movable),
+      placed('Fox', StageRole.movable),
+      placed('Ball', StageRole.actor),
     ]);
     await pump(tester, const Size(1366, 1024), choice: StageSetShow(set.id));
     final script = await playAndRead(tester);
-    expect(script.cast, hasLength(4));
+    expect(script.cast, hasLength(6));
     final backdrop = script.scenes.single.backdrop as ImageBackdrop;
     expect(backdrop.drawing.id, startsWith('preview-'));
     expect(renderer.calls, 1);
