@@ -87,6 +87,18 @@ final class _FakeCutter implements FigureCutter {
 
   @override
   Future<Mask> readMask(Uint8List png) => throw UnimplementedError();
+
+  @override
+  Future<List<Mask?>> growWithInk(
+          ReviewImage image, List<Mask?> masks, List<NormRect> boxes) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> trimToInk(ReviewImage image, List<Mask> masks) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> fillHoles(List<Mask> masks) async => masks;
 }
 
 final _image = ReviewImage(width: _size, height: _size, bytes: Uint8List(0));
@@ -343,10 +355,11 @@ void main() {
     // The join is no merge to split, and nothing is cut in the box.
     expect(cutter.separated, isEmpty);
     expect(cutter.cutBoxes, isEmpty);
-    // Without the join the two pieces stay apart.
+    // Without the join (and the repair, plan cut-out-fix, which would join them too) the two
+    // pieces stay apart.
     final apart = await assistCut(
         [_figure(0, top), _figure(1, skirt)], findings, [0],
-        image: _image, cutter: _FakeCutter(), join: false);
+        image: _image, cutter: _FakeCutter(), join: false, repair: false);
     expect(apart.where((f) => f.ai != null), hasLength(1));
     expect(apart, hasLength(2));
   });

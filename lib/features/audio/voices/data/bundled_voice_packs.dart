@@ -1,19 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/pinned_assets.dart';
 import '../domain/voice_packs.dart';
 
 /// The app's own voices bundled in the build (`assets/voices/<pack>/`, fetched at build time by
-/// `scripts/fetch_voices.py`, ADR-0021). A build without the files has no packs: the shows speak
-/// with the system voice.
+/// `scripts/fetch_assets.py`, ADR-0021), opened through the shared [PinnedAssets] (plan
+/// cut-out-fix). A build without the files has no packs: the shows speak with the system voice.
 ///
 /// ONNX Runtime opens models by file path. On iOS the bundled files are read where they are (the
 /// app bundle holds them as plain files); elsewhere (Android keeps assets inside the APK) a pack
@@ -26,15 +24,16 @@ class BundledVoicePacks implements VoicePacks {
     AssetBundle? bundle,
     Future<Directory> Function()? storage,
     Directory? Function()? bundledFiles,
-  })  : _bundle = bundle ?? rootBundle,
-        _storage = storage ?? _defaultStorage,
-        _bundledFiles = bundledFiles ?? _iosBundledFiles;
+  })  : _assets = PinnedAssets(
+          root: 'assets/voices',
+          lockAsset: _lockAsset,
+          bundle: bundle,
+          bundledFiles: bundledFiles,
+        ),
+        _storage = storage ?? _defaultStorage;
 
-  final AssetBundle _bundle;
+  final PinnedAssets _assets;
   final Future<Directory> Function() _storage;
-  final Directory? Function() _bundledFiles;
-  Future<Set<String>>? _assets;
-  Future<Map<String, Map<String, _Locked>>>? _lock;
   final _unpacked = <String, Future<VoicePackFiles?>>{};
 
   /// The packs the app knows; [VoicePack.version] changes when a pack's files change.
@@ -89,8 +88,6 @@ class BundledVoicePacks implements VoicePacks {
 
   static const _lockAsset = 'assets/voices/voices.lock.json';
 
-  static String _asset(String pack, String file) => 'assets/voices/$pack/$file';
-
   static List<String> _names(String pack) {
     final names = _files[pack];
     if (names == null) return const [];
@@ -98,15 +95,10 @@ class BundledVoicePacks implements VoicePacks {
   }
 
   @override
-  Future<List<VoicePack>> packs() async {
-    final assets = await _bundledAssets();
-    return [
-      for (final pack in all)
-        if (_names(pack.id).isNotEmpty &&
-            _names(pack.id).every((f) => assets.contains(_asset(pack.id, f))))
-          pack,
-    ];
-  }
+  Future<List<VoicePack>> packs() async => [
+        for (final pack in all)
+          if (await _assets.inBuild(pack.id, _names(pack.id))) pack,
+      ];
 
   @override
   Future<VoicePackFiles?> files(VoicePack pack) {
@@ -124,17 +116,12 @@ class BundledVoicePacks implements VoicePacks {
       return null;
     }
     try {
-      final lock = (await _readLock())[pack.id] ?? const {};
-      final inPlace = _bundledFiles();
-      final target = Directory(
-          '${(await _storage()).path}/theater/voice-packs/${pack.id}-v${pack.version}');
-      final paths = <String, String>{};
-      for (final name in _names(pack.id)) {
-        final locked = lock[name];
-        if (locked == null) return null;
-        paths[name] = await _local(pack, name, locked, inPlace, target);
-      }
-      await _deleteOlderVersions(target);
+      final paths = await _assets.open(
+          pack.id,
+          _names(pack.id),
+          Directory(
+              '${(await _storage()).path}/theater/voice-packs/${pack.id}-v${pack.version}'));
+      if (paths == null) return null;
       return VoicePackFiles(
         model: paths[names.model]!,
         config: paths[names.config]!,
@@ -146,93 +133,14 @@ class BundledVoicePacks implements VoicePacks {
     }
   }
 
-  /// The path of one file: in the app bundle where it lies there as a file, else a checked copy.
-  Future<String> _local(VoicePack pack, String name, _Locked locked,
-      Directory? inPlace, Directory target) async {
-    if (inPlace != null) {
-      final bundled = File('${inPlace.path}/${_asset(pack.id, name)}');
-      if (bundled.existsSync() && bundled.lengthSync() == locked.size) {
-        return bundled.path;
-      }
-    }
-    final copy = File('${target.path}/$name');
-    if (copy.existsSync() && copy.lengthSync() == locked.size) return copy.path;
-    final bytes =
-        (await _bundle.load(_asset(pack.id, name))).buffer.asUint8List();
-    if (bytes.length != locked.size ||
-        await Isolate.run(() => sha256.convert(bytes).toString()) !=
-            locked.sha256) {
-      throw StateError('voice pack file does not match its lock: $name');
-    }
-    target.createSync(recursive: true);
-    final part = File('${copy.path}.part');
-    await part.writeAsBytes(bytes, flush: true);
-    await part.rename(copy.path);
-    return copy.path;
-  }
-
-  /// Deletes the copies of the pack's other versions (and stray partial copies).
-  Future<void> _deleteOlderVersions(Directory current) async {
-    final parent = current.parent;
-    if (!parent.existsSync()) return;
-    final pack =
-        current.path.split('/').last.replaceFirst(RegExp(r'-v\d+$'), '');
-    for (final entity in parent.listSync()) {
-      final name = entity.path.split('/').last;
-      if (entity is Directory &&
-          entity.path != current.path &&
-          RegExp('^${RegExp.escape(pack)}-v\\d+\$').hasMatch(name)) {
-        try {
-          entity.deleteSync(recursive: true);
-        } on FileSystemException {
-          // Tried again on the next unpack.
-        }
-      }
-    }
-  }
-
-  Future<Set<String>> _bundledAssets() => _assets ??= () async {
-        try {
-          final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
-          return manifest.listAssets().toSet();
-        } on Object {
-          return <String>{};
-        }
-      }();
-
-  Future<Map<String, Map<String, _Locked>>> _readLock() => _lock ??= () async {
-        final json = jsonDecode(await _bundle.loadString(_lockAsset))
-            as Map<String, Object?>;
-        final packs = json['packs'] as Map<String, Object?>;
-        return {
-          for (final MapEntry(:key, :value) in packs.entries)
-            key: {
-              for (final file
-                  in ((value as Map<String, Object?>)['files'] as List<Object?>)
-                      .cast<Map<String, Object?>>())
-                file['path'] as String: _Locked(
-                  (file['size'] as num).toInt(),
-                  file['sha256'] as String,
-                ),
-            },
-        };
-      }();
-
   /// Adds each present pack's credits and licence texts to Flutter's licence page (read only when
   /// the page opens). CC BY 4.0 needs the attribution (plan own-neural-voice decision 12).
   @override
   void registerLicences() {
     LicenseRegistry.addLicense(() async* {
       for (final pack in await packs()) {
-        final texts = <String>[];
-        for (final file in ['credits.txt', ...?_licenceFiles[pack.id]]) {
-          try {
-            texts.add(
-                await _bundle.loadString(_asset(pack.id, file), cache: false));
-          } on Object {
-            // A missing licence file leaves only that text out.
-          }
-        }
+        final texts = await _assets
+            .texts(pack.id, ['credits.txt', ...?_licenceFiles[pack.id]]);
         if (texts.isEmpty) continue;
         yield LicenseEntryWithLineBreaks(
             ['${pack.label} (${pack.id})'], texts.join('\n\n'));
@@ -241,21 +149,4 @@ class BundledVoicePacks implements VoicePacks {
   }
 }
 
-final class _Locked {
-  const _Locked(this.size, this.sha256);
-
-  final int size;
-  final String sha256;
-}
-
 Future<Directory> _defaultStorage() => getApplicationSupportDirectory();
-
-/// Where an iOS app keeps its Flutter assets as plain files (`Runner.app/Frameworks/
-/// App.framework/flutter_assets/`); null elsewhere (Android keeps them inside the APK).
-Directory? _iosBundledFiles() {
-  if (!Platform.isIOS) return null;
-  final app = File(Platform.resolvedExecutable).parent;
-  final assets =
-      Directory('${app.path}/Frameworks/App.framework/flutter_assets');
-  return assets.existsSync() ? assets : null;
-}

@@ -13,7 +13,7 @@ import 'package:kritzel_theater/features/theater/stage/domain/role_voices.dart';
 import 'support/voice_reference.dart';
 
 /// The app's own voices on a real device (iOS simulator, Android emulator; ADR-0021), with the
-/// voice packs the build carries (`scripts/fetch_voices.py`): per language the pack opens (on
+/// voice packs the build carries (`scripts/fetch_assets.py`): per language the pack opens (on
 /// Android copied once into app storage, on iOS used in place), ONNX Runtime loads the voice and
 /// its G2P models, the evaluation's 30 kids' names all get phonemes (no word is ever dropped) and,
 /// like its five lines, match the reference within the measured tolerance; a high and a deep
@@ -42,7 +42,7 @@ void main() {
           .firstOrNull;
       expect(pack, isNotNull,
           reason: 'the build carries the $language voice pack '
-              '(python3 scripts/fetch_voices.py)');
+              '(python3 scripts/fetch_assets.py)');
       final files = await packs.files(pack!);
       expect(files, isNotNull);
       final opened = clock.elapsedMilliseconds;

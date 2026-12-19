@@ -87,12 +87,17 @@ final class SheetRun {
   }
 
   /// Path (iii): the presort with the cut assist and [analysis]'s findings, as the review
-  /// shows it.
+  /// shows it: with [model] the model path, else the boxes with the repair ([repair] false:
+  /// the cut assist before the cut-out fix).
   Future<List<ReviewFigure>> assisted(DrawingAnalysis analysis,
-          {bool join = true}) =>
+          {bool join = true, bool repair = true, FigureModel? model}) =>
       assistCut(local, analysis.figures,
           List.generate(analysis.figures.length, (i) => i),
-          image: image, cutter: SyncCutter(), join: join);
+          image: image,
+          cutter: SyncCutter(),
+          join: join,
+          repair: repair,
+          model: model);
 
   /// Path (iv): the sprite's mask `cutOut` saves for [work] (a working mask), placed in a mask
   /// of the whole drawing; null for an empty mask.

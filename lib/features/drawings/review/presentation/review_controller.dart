@@ -89,6 +89,7 @@ class ReviewController extends ChangeNotifier {
     required DrawingLibrary library,
     required Segmenter segmenter,
     required FigureCutter cutter,
+    FigureModel model = noFigureModel,
     this.mode = ReviewMode.edit,
     this.aiFoundOnly = false,
     BackgroundPlates? plates,
@@ -96,6 +97,7 @@ class ReviewController extends ChangeNotifier {
         _library = library,
         _segmenter = segmenter,
         _cutter = cutter,
+        _model = model,
         _plates = plates;
 
   final Drawing drawing;
@@ -108,6 +110,9 @@ class ReviewController extends ChangeNotifier {
   final DrawingLibrary _library;
   final Segmenter _segmenter;
   final FigureCutter _cutter;
+
+  /// The cut assist's on-device model (plan cut-out-fix); never available by default.
+  final FigureModel _model;
 
   /// Re-renders the drawing's automatic background plate after a save (ADR-0015); null: not
   /// done (tests).
@@ -234,7 +239,8 @@ class ReviewController extends ChangeNotifier {
   }
 
   /// [fresh] figures with the drawing's stored analysis, for the findings no saved figure was
-  /// matched to: the cut assist (plan ai-cut-assist, [assistCut]) joins pieces of one finding,
+  /// matched to: the cut assist (plan ai-cut-assist, [assistCut]; with the on-device model when
+  /// it is in the build, plan cut-out-fix) joins pieces of one finding,
   /// splits figures holding findings, gives the AI's names and roles to the figures matching a finding (plan ai-scan)
   /// and cuts the findings no figure shows inside their boxes; [references] are the saved
   /// figures shown besides. The family sees it all before saving. Without an analysis the
@@ -246,7 +252,7 @@ class ReviewController extends ChangeNotifier {
     try {
       return await assistCut(
           fresh, record.analysis.figures, record.unmatchedFindings,
-          image: image, cutter: _cutter, others: references);
+          image: image, cutter: _cutter, others: references, model: _model);
     } on Object {
       // The assist only adds to the review: if a split or a cut fails, the figures found on
       // the device take the AI's names as before (no details logged: they could describe the

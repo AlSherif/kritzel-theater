@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "about": "The cut assist's on-device model (plan cut-out-fix, ADR-0025): EfficientSAM-S, fp32, the authors' ONNX exports from the Hugging Face Space yunyangx/EfficientSAM at revision d8dbb1eee73bfb3392aa6f6e8944aeb13f3f4036, re-hosted unchanged in this repository's release cut-out-model-v1 (never replaced: a new model gets a new tag and lock entry). scripts/fetch_assets.py downloads them into assets/cut_out/<pack>/ (not committed); the app reads the model as missing when its files are not in the build.",
+  "packs": {
+    "efficientsam-s": {
+      "files": [
+        {
+          "path": "efficientsam_s_encoder.onnx",
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/cut-out-model-v1/efficientsam_s_encoder.onnx",
+          "sha256": "3eea4544db4647570ca5bea8ab6bbe057f2fc767ad089c14b8f67f482a2493ed",
+          "size": 89558337,
+          "license": "Apache-2.0 (EfficientSAM, github.com/yformer/EfficientSAM); weights fine-tuned on SA-1B (see NOTICE-efficientsam)"
+        },
+        {
+          "path": "efficientsam_s_decoder.onnx",
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/cut-out-model-v1/efficientsam_s_decoder.onnx",
+          "sha256": "d40a537f617c8ced3b2034b6971bc16cc291c49d3d80f740a394cdb78f0e1d06",
+          "size": 16565728,
+          "license": "Apache-2.0 (EfficientSAM, github.com/yformer/EfficientSAM); weights fine-tuned on SA-1B (see NOTICE-efficientsam)"
+        },
+        {
+          "path": "LICENSE-efficientsam",
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/cut-out-model-v1/LICENSE-efficientsam",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "size": 11357,
+          "license": "Apache-2.0 (the licence text of github.com/yformer/EfficientSAM at d525f622e6f640acf5a0fc37c7ca1f243da5bde0)"
+        },
+        {
+          "path": "NOTICE-efficientsam",
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/cut-out-model-v1/NOTICE-efficientsam",
+          "sha256": "38e9b1fb5b064d8bbbaa49da9b9b703a554ac0157f4cf34953ccfb185039ba67",
+          "size": 1775,
+          "license": "AGPL-3.0-or-later (this project; provenance of the model)"
+        }
+      ]
+    }
+  }
+}

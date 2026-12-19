@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+import 'dart:typed_data';
+
 import '../../library/library_model.dart';
 import 'mask.dart';
+import 'cut_repair.dart';
 import 'mask_ops.dart';
 import 'review.dart';
 import 'review_ports.dart';
@@ -56,6 +60,25 @@ abstract final class CutAssistRules {
   /// is a sliver, and the finding is cut in its box (plan scan-follow-ups; 0.2–0.6 give the
   /// same actors, 0.1 loses the bunny, 0.4–0.6 one more item with Haiku's answers).
   static const minSplitIou = 0.4;
+
+  /// The model path (plan cut-out-fix): the model has this long per drawing to cut every
+  /// finding, else the cut assist cuts without it.
+  static const modelTimeout = Duration(seconds: 30);
+
+  /// Ink pieces closer than this share of the long side are one piece (the ink growth).
+  static const inkGapShare = 0.004;
+
+  /// The model-free repair: a figure is cut to the ink within this many working pixels...
+  static const trimGap = 4;
+
+  /// ...and a leftover (a figure without a finding) joins a finding's figure whole when at least
+  /// this share of it lies in the finding's grown box (else only its part in the box touching
+  /// the figure). Measured on the six real photos (plan cut-out-quality-spike).
+  static const leftoverInside = 0.6;
+
+  /// The model path: what is left of a figure of the local search after the findings took their
+  /// pixels is opened by this many pixels (a sliver along a finding's edge is no figure).
+  static const restOpening = 2;
 }
 
 /// [box] grown by [CutAssistRules.boxGrowth] on each side, inside 0..1.
@@ -65,10 +88,23 @@ NormRect grownBox(NormRect box) {
       box.x1 + box.width * g, box.y1 + box.height * g)!;
 }
 
-/// The review's presort with the cut assist (plan ai-cut-assist, ADR-0017): [figures] (the local
-/// search's, at [image]'s size) with the AI scan's [findings], of which only those in [open]
-/// take part (no saved figure was matched to them, none of [figures] shows them yet). In this
-/// order:
+/// The review's presort with the cut assist (plan ai-cut-assist, ADR-0017; plan cut-out-fix,
+/// ADR-0025): [figures] (the local search's, at [image]'s size) with the AI scan's [findings], of
+/// which only those in [open] take part (no saved figure was matched to them, none of [figures]
+/// shows them yet), and only those with a box that is not a background finding on a background
+/// element.
+///
+/// **With [model]** (available in this build): [_modelCut] cuts every taking part finding with
+/// the model, prompted by its box, within [modelTimeout]; each mask grows by the ink pieces it
+/// touches ([FigureCutter.growWithInk]); a finding the model gives nothing for is cut in its box
+/// ([FigureCutter.cutInBox]); the findings arbitrate their shared pixels ([arbitrateFindings]);
+/// a mask that is a figure already there (saved or shown, overlap ≥ [existingFigureOverlap]) is
+/// left out. The local search's figures lose the findings' pixels; a rest of at least
+/// [minKeptPartShare] stays a figure without a finding.
+///
+/// **Without it** (no model, not available, an error or the timeout): the cut with the boxes
+/// ([_boxCut], steps 0–3 below), then each figure with a finding repaired ([_repaired]; with
+/// [repair] false, left out for measuring):
 /// 0. **pieces joined:** new figures lying inside one finding's grown box that together match it
 ///    clearly better than any one of them ([findJoins] with the `join…` rules of
 ///    [CutAssistRules]; not a piece holding another finding's centre or a background piece for
@@ -95,6 +131,318 @@ NormRect grownBox(NormRect box) {
 /// the largest key of [figures] and [others]. Nothing the AI returned is dropped: a finding that
 /// ends without a figure stays open in the library's record.
 Future<List<ReviewFigure>> assistCut(
+  List<ReviewFigure> figures,
+  List<FigureFinding> findings,
+  Iterable<int> open, {
+  required ReviewImage image,
+  required FigureCutter cutter,
+  List<ReviewFigure> others = const [],
+  bool join = true,
+  bool repair = true,
+  FigureModel? model,
+  Duration modelTimeout = CutAssistRules.modelTimeout,
+}) async {
+  final openList = open.toList();
+  if (model != null) {
+    try {
+      // Under the same time limit: the first check copies the model on Android.
+      if (await model.available().timeout(modelTimeout)) {
+        final cut = await _modelCut(figures, findings, openList,
+            image: image,
+            cutter: cutter,
+            model: model,
+            others: others,
+            timeout: modelTimeout);
+        if (cut != null) return cut;
+      }
+    } on Object {
+      // The model only helps: on any failure or the timeout the boxes cut as without it (no
+      // details logged: they could describe the drawing).
+    }
+  }
+  final cut = await _boxCut(figures, findings, openList,
+      image: image, cutter: cutter, others: others, join: join);
+  if (!repair) return cut;
+  return _repaired(cut, findings, _taking(figures, findings, openList, others),
+      image: image, cutter: cutter);
+}
+
+/// The findings of [open] that take part in the cut assist: open (no figure of [figures] shows
+/// them), with a box, and not a background finding whose centre a background element among
+/// [figures] and [others] covers. Sorted.
+List<int> _taking(List<ReviewFigure> figures, List<FigureFinding> findings,
+    List<int> open, List<ReviewFigure> others) {
+  final taken = {
+    for (final f in figures)
+      if (f.ai case final ai?) ai.finding
+  };
+  final shown = [...figures, ...others];
+  return [
+    for (final i in {...open}.toList()..sort())
+      if (i >= 0 &&
+          i < findings.length &&
+          !taken.contains(i) &&
+          findings[i].box != null &&
+          !_onBackground(findings[i], shown))
+        i
+  ];
+}
+
+/// Whether [finding] is a background finding whose centre a background element among [among]
+/// covers (it is that element, or part of it).
+bool _onBackground(FigureFinding finding, Iterable<ReviewFigure> among) {
+  if (finding.role != DefaultRole.fixed || finding.box == null) return false;
+  final centre = boxCentre(finding.box!);
+  return among.any((f) {
+    final w = f.mask.width, h = f.mask.height;
+    return f.defaultRole == DefaultRole.fixed &&
+        f.mask.isSet((centre.x * w).floor().clamp(0, w - 1),
+            (centre.y * h).floor().clamp(0, h - 1));
+  });
+}
+
+/// The model path of [assistCut]; null when no finding takes part (then the boxes match as
+/// without the model). Throws on the model's or the cutter's failure and on the timeout.
+Future<List<ReviewFigure>?> _modelCut(
+  List<ReviewFigure> figures,
+  List<FigureFinding> findings,
+  List<int> open, {
+  required ReviewImage image,
+  required FigureCutter cutter,
+  required FigureModel model,
+  required List<ReviewFigure> others,
+  required Duration timeout,
+}) async {
+  final width = image.width, height = image.height;
+  final taking = _taking(figures, findings, open, others);
+  if (taking.isEmpty) return null;
+  final boxes = [for (final i in taking) findings[i].box!];
+  // On the timeout the model's run is told to stop, so it doesn't hold its memory while the
+  // fallback runs.
+  var stopped = false;
+  final List<Mask?> raw;
+  try {
+    raw = await model
+        .cutBoxes(image, boxes, cancelled: () => stopped)
+        .timeout(timeout);
+  } on TimeoutException {
+    stopped = true;
+    rethrow;
+  }
+  if (raw.length != boxes.length) {
+    throw StateError('the model gave ${raw.length} masks for ${boxes.length}');
+  }
+  for (final m in raw) {
+    if (m != null && (m.width != width || m.height != height)) {
+      throw StateError('a model mask of the wrong size');
+    }
+  }
+  final grown = await cutter.growWithInk(
+      image,
+      [
+        for (final m in raw)
+          if (m == null || m.isEmpty) null else m
+      ],
+      boxes);
+  final masks = [...grown];
+  // A finding the model gives nothing for is cut in its box, as without the model.
+  for (var k = 0; k < masks.length; k++) {
+    if (masks[k]?.isEmpty ?? true) {
+      masks[k] = await cutter.cutInBox(image, boxes[k]);
+    }
+  }
+  final fair = arbitrateFindings(masks, boxes);
+
+  bool isNew(ReviewFigure f) => f.savedId == null && f.ai == null;
+  final kept = [
+    for (final f in figures)
+      if (!isNew(f)) f
+  ];
+  final keptPixels = Mask.empty(width, height);
+  for (final f in kept) {
+    _addTo(keptPixels, f.mask);
+  }
+  var nextKey =
+      [...figures, ...others].fold(0, (k, f) => f.key >= k ? f.key + 1 : k);
+  final made = <ReviewFigure>[];
+  final takenPixels = Mask.empty(width, height);
+  for (final (k, m) in fair.indexed) {
+    if (m == null || m.isEmpty) continue;
+    if ([...kept, ...others].any((f) => _sameFigure(f.mask, m))) continue;
+    final own = kept.isEmpty ? m : m.subtract(keptPixels);
+    if (own.isEmpty) continue;
+    _addTo(takenPixels, own);
+    made.add(ReviewFigure.suggested(nextKey++, own)
+        .withFinding(taking[k], findings[taking[k]], foundByAi: true));
+  }
+  final minArea = width * height * minKeptPartShare;
+  final result = [
+    for (final f in figures)
+      if (!isNew(f) || f.mask.overlap(takenPixels) == 0)
+        f
+      else if (_opened(f.mask.subtract(takenPixels), CutAssistRules.restOpening)
+          case final rest when rest.area >= minArea)
+        f.copyWith(mask: rest),
+    ...made,
+  ];
+  // The open findings the model didn't take (a background finding on a background element, a
+  // finding without a box) match the local figures as without the model.
+  final takingSet = taking.toSet();
+  return withFindings(
+      result,
+      findings,
+      [
+        for (final i in open)
+          if (!takingSet.contains(i)) i
+      ],
+      width: width,
+      height: height);
+}
+
+/// [mask] opened by [r] pixels (eroded, then dilated, within [mask]): slivers thinner than about
+/// 2r + 1 pixels drop off.
+Mask _opened(Mask mask, int r) {
+  final w = mask.width, h = mask.height;
+  final outside = Mask(w, h, Uint8List(w * h));
+  for (var p = 0; p < outside.pixels.length; p++) {
+    if (mask.pixels[p] == 0) outside.pixels[p] = 255;
+  }
+  final eroded = Mask.empty(w, h);
+  final grownOutside = dilatedSquare(outside, r);
+  for (var p = 0; p < eroded.pixels.length; p++) {
+    if (grownOutside.pixels[p] == 0) eroded.pixels[p] = 255;
+  }
+  final back = dilatedSquare(eroded, r);
+  final out = Mask.empty(w, h);
+  for (var p = 0; p < out.pixels.length; p++) {
+    if (back.pixels[p] != 0 && mask.pixels[p] != 0) out.pixels[p] = 255;
+  }
+  return out;
+}
+
+/// The model-free repair of [assistCut]'s fallback (the cut-out spike's recommended repair):
+/// each of [cut]'s new figures with one of the [taking] findings gets the leftovers in its
+/// finding's grown box ([withLeftovers]), its holes filled, is cut to the ink
+/// ([FigureCutter.trimToInk]), the actors' boxes arbitrate ([boxesArbitrate]) and its holes are
+/// filled again. The repaired figures arbitrate their shared pixels ([arbitrateFindings]); the
+/// leftovers lose what the figures took (a rest under [minKeptPartShare] is dropped).
+Future<List<ReviewFigure>> _repaired(
+    List<ReviewFigure> cut, List<FigureFinding> findings, List<int> taking,
+    {required ReviewImage image, required FigureCutter cutter}) async {
+  final width = image.width, height = image.height;
+  final takingSet = taking.toSet();
+  final targets = [
+    for (final (i, f) in cut.indexed)
+      if (f.savedId == null &&
+          f.ai != null &&
+          takingSet.contains(f.ai!.finding) &&
+          f.mask.bounds != null)
+        i
+  ];
+  if (targets.isEmpty) return cut;
+  bool isLeftover(ReviewFigure f) =>
+      f.savedId == null && f.ai == null && f.mask.bounds != null;
+  final leftovers = [
+    for (final f in cut)
+      if (isLeftover(f)) f
+  ];
+  // What the actors' boxes hand out: the leftovers and the actors' figures, not the figures of
+  // the other findings (a heart the AI found stays the heart's); background pieces only to a
+  // background finding (as in step 0).
+  final everything = Mask.empty(width, height),
+      everythingButBackground = Mask.empty(width, height);
+  for (final f in cut) {
+    if (f.ai == null || findings[f.ai!.finding].role == DefaultRole.actor) {
+      _addTo(everything, f.mask);
+      if (!(f.ai == null && f.defaultRole == DefaultRole.fixed)) {
+        _addTo(everythingButBackground, f.mask);
+      }
+    }
+  }
+  // A background piece joins only a background finding (as in step 0).
+  bool mayJoin(ReviewFigure leftover, int finding) =>
+      findings[finding].role == DefaultRole.fixed ||
+      leftover.defaultRole != DefaultRole.fixed;
+  // A leftover lying mostly in several findings' grown boxes joins only the smallest of them (a
+  // heart's piece in the owl's sheet-wide box is the heart's).
+  final owner = <int, int>{};
+  for (final (l, leftover) in leftovers.indexed) {
+    for (final t in targets) {
+      final j = cut[t].ai!.finding;
+      if (!mayJoin(leftover, j) ||
+          shareInside(leftover.mask, grownBox(findings[j].box!)) <
+              CutAssistRules.leftoverInside) {
+        continue;
+      }
+      final best = owner[l];
+      if (best == null || findings[j].box!.area < findings[best].box!.area) {
+        owner[l] = j;
+      }
+    }
+  }
+  final joined = <Mask>[];
+  for (final t in targets) {
+    final j = cut[t].ai!.finding;
+    final (mask, _) = withLeftovers(
+        cut[t].mask,
+        grownBox(findings[j].box!),
+        [
+          for (final (l, f) in leftovers.indexed)
+            if (mayJoin(f, j) && (owner[l] ?? j) == j) f.mask
+        ],
+        [
+          for (final (k, f) in findings.indexed)
+            if (k != j && f.box != null) boxCentre(f.box!)
+        ],
+        leftoverInside: CutAssistRules.leftoverInside);
+    joined.add(mask);
+  }
+  final trimmed = await cutter.trimToInk(image, await cutter.fillHoles(joined));
+  final arbitrated = [
+    for (final (n, t) in targets.indexed)
+      () {
+        final j = cut[t].ai!.finding;
+        return boxesArbitrate(
+            trimmed[n],
+            findings[j].box!.toPixels(width, height),
+            [
+              for (final (k, f) in findings.indexed)
+                if (k != j && f.box != null && f.role == DefaultRole.actor)
+                  f.box!.toPixels(width, height)
+            ],
+            findings[j].role == DefaultRole.fixed
+                ? everything
+                : everythingButBackground);
+      }(),
+  ];
+  final repaired = arbitrateFindings(await cutter.fillHoles(arbitrated), [
+    for (final t in targets) findings[cut[t].ai!.finding].box!
+  ], first: [
+    for (final t in targets)
+      findings[cut[t].ai!.finding].role == DefaultRole.actor
+  ]);
+  final byIndex = {
+    for (final (n, t) in targets.indexed) t: repaired[n]!,
+  };
+  final taken = Mask.empty(width, height);
+  for (final m in byIndex.values) {
+    _addTo(taken, m);
+  }
+  final minArea = width * height * minKeptPartShare;
+  return [
+    for (final (i, f) in cut.indexed)
+      if (byIndex[i] case final m?)
+        // An arbitration that leaves nothing keeps the cut as it was.
+        m.isEmpty || m.samePixels(f.mask) ? f : f.copyWith(mask: m)
+      else if (!isLeftover(f) || f.mask.overlap(taken) == 0)
+        f
+      else if (f.mask.subtract(taken) case final rest when rest.area >= minArea)
+        f.copyWith(mask: rest),
+  ];
+}
+
+/// Steps 0–3 of [assistCut] (the cut with the boxes, without the model).
+Future<List<ReviewFigure>> _boxCut(
   List<ReviewFigure> figures,
   List<FigureFinding> findings,
   Iterable<int> open, {

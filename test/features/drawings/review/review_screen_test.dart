@@ -158,6 +158,18 @@ class _FakeCutter implements FigureCutter {
   @override
   Future<Mask> readMask(Uint8List maskPng) async => _decodeMask(maskPng);
 
+  @override
+  Future<List<Mask?>> growWithInk(
+          ReviewImage image, List<Mask?> masks, List<NormRect> boxes) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> trimToInk(ReviewImage image, List<Mask> masks) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> fillHoles(List<Mask> masks) async => masks;
+
   /// The boxes the cut assist asked for; each is cut as the box itself (or as [cuts] says).
   final cutBoxes = <NormRect>[];
   Mask? Function(NormRect box)? cuts;
@@ -251,7 +263,8 @@ void main() {
 
   Future<void> pump(WidgetTester tester, Widget screen,
       {Size size = const Size(390, 844),
-      Locale locale = const Locale('en')}) async {
+      Locale locale = const Locale('en'),
+      FigureModel model = noFigureModel}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -260,6 +273,7 @@ void main() {
         drawingLibraryProvider.overrideWithValue(library),
         segmenterProvider.overrideWithValue(segmenter),
         figureCutterProvider.overrideWithValue(cutter),
+        figureModelProvider.overrideWithValue(model),
         actorRemoverProvider.overrideWithValue(remover),
       ],
       child: MaterialApp(
@@ -1662,6 +1676,32 @@ void main() {
       }
     }
 
+    for (final (size, label) in [_sizes.first, _sizes.last]) {
+      testWidgets(
+          'with the on-device model, the model cuts each finding in its box '
+          '(plan cut-out-fix; $label)', (tester) async {
+        await tester
+            .runAsync(() => library.applyAnalysis(drawing.id, analysis));
+        final model = _BoxModel();
+        await pump(tester, FigureReviewScreen(drawings: [drawing]),
+            size: size, model: model);
+        final figures = controllerOf(tester).session!.figures;
+        expect(
+            [
+              for (final f in figures)
+                if (f.foundByAi) f.name
+            ]..sort(),
+            ['Anna', 'Ben', 'Mouse']);
+        expect(model.asked, hasLength(1), reason: 'one encoder run');
+        expect(model.asked.single, [for (final f in analysis.figures) f.box]);
+        expect(cutter.separated, isEmpty, reason: 'no split with the model');
+        expect(cutter.cutBoxes, isEmpty);
+        expect(find.byTooltip(l10nOf(const Locale('en')).reviewFoundByAiBadge),
+            findsNWidgets(3));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets(
         'a failing cut leaves the review as without the assist '
         '(phone portrait, code review)', (tester) async {
@@ -1677,4 +1717,30 @@ void main() {
       expect(find.byKey(const ValueKey('reviewLoadFailed')), findsNothing);
     });
   });
+}
+
+/// A cut-out model that cuts each box as the box itself (plan cut-out-fix).
+final class _BoxModel implements FigureModel {
+  final asked = <List<NormRect>>[];
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+      {bool Function()? cancelled}) async {
+    asked.add(boxes);
+    return [
+      for (final b in boxes)
+        () {
+          final p = b.toPixels(image.width, image.height);
+          final mask = Mask.empty(image.width, image.height);
+          for (var y = p.y; y < p.y + p.height; y++) {
+            mask.pixels.fillRange(
+                y * image.width + p.x, y * image.width + p.x + p.width, 255);
+          }
+          return mask;
+        }(),
+    ];
+  }
 }
