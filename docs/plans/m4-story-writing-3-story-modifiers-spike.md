@@ -165,3 +165,7 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   `KRITZEL_STORY_TONES=exciting` would have re-sent and overwritten slice 1's `tone-exciting`; now
   `modifierRunsFrom` adds a filter's run only when no run is named, with a dry-run case (dry run 9 passed).
 - Push intent: `git push -u origin feat/story-modifiers-spike` (no rebase needed: `origin/main` is still ea565c8) and a PR to `main`.
+- Pushed `feat/story-modifiers-spike` at 2e05329; PR #121 (https://github.com/AlSherif/kritzel-theater/pull/121); runs on the head: CI 50536093777, Platform 50536093967, CLA 50536093782. This notes commit stays local (no notes-only push); next: CI green, merge, `feat/script-format-v3` with the `Done` line.
+- Merge intent: PR #121 with a merge commit at head 2e05329 (orchestrator's go, all checks green).
+- Merged as PR #121 (merge commit c7a8b3c, head 2e05329) on 2026-12-19; the remote branch was deleted on merge; next plan's branch `feat/script-format-v3` from `main`.
+- Done: 2026-12-19, merged as PR #121 (c7a8b3c); the owner's answers on the list are recorded on `feat/script-format-v3` (FIRST_DRAFT.md, plan script-author revision 4). Not to be resumed.

@@ -59,4 +59,18 @@ void main() {
     expect(a, isNot(const ResourceRef(ResourceKind.figure, 'f2')));
     expect('$a', 'ResourceRef(figure, f1)');
   });
+
+  group('SystemMark', () {
+    test('a closed set: draft and sample', () {
+      expect(SystemMark.values.map((m) => m.name), ['draft', 'sample']);
+    });
+
+    test('sorted: by name, each once, unmodifiable', () {
+      final sorted = SystemMark.sorted(
+          [SystemMark.sample, SystemMark.draft, SystemMark.sample]);
+      expect(sorted, [SystemMark.draft, SystemMark.sample]);
+      expect(() => sorted.add(SystemMark.draft), throwsUnsupportedError);
+      expect(SystemMark.sorted(const []), isEmpty);
+    });
+  });
 }

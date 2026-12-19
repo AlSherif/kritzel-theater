@@ -57,7 +57,8 @@ StoryScript sampleShow(String languageCode) {
         onStage: const [Placement(role: hedgehog, at: StagePoint(0.3, ground))],
         timeline: [
           SayStep(const Narrator(), t.opening),
-          const EnterStep(fox, StagePoint(0.7, ground), from: StageSide.right),
+          const EnterStep(fox, StagePoint(0.7, ground),
+              from: StageDirection.right),
           SayStep(const RoleSpeaker(fox), t.foxInvites),
           const BounceStep(hedgehog, times: 3),
           SayStep(const RoleSpeaker(hedgehog), t.hedgehogAgrees),

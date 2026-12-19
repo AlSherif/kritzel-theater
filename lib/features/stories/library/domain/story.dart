@@ -3,13 +3,15 @@
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
+import '../../stage_sets/stage_sets.dart' show StageSetId;
+
 /// Id of a story in the story library.
 extension type const StoryId(String value) {}
 
 /// A story: metadata plus its content (ADR-0003).
 ///
-/// Immutable: the constructor copies [tags] and [sources]. It knows no wire format; the storage
-/// format is a serializer in `stories/data` (ADR-0006).
+/// Immutable: the constructor copies [tags], [marks] and [sources]. It knows no wire format; the
+/// storage format is a serializer in `stories/data` (ADR-0006).
 class Story {
   Story({
     required this.id,
@@ -18,10 +20,14 @@ class Story {
     required this.createdAt,
     required this.updatedAt,
     List<String> tags = const [],
+    Iterable<SystemMark> marks = const [],
     List<DrawingRef> sources = const [],
     this.origin = ResourceOrigin.madeHere,
+    this.basedOn,
+    this.brief,
     required this.content,
   })  : tags = List.unmodifiable(tags),
+        marks = SystemMark.sorted(marks),
         sources = List.unmodifiable(sources);
 
   final StoryId id;
@@ -40,16 +46,81 @@ class Story {
   /// Tags for search.
   final List<String> tags;
 
+  /// The app's own marks on the story (a draft, a sample), apart from [tags]: by name, each
+  /// once ([SystemMark.sorted]).
+  final List<SystemMark> marks;
+
   /// The drawings the story was made from (for its card), in the family's order; may be empty.
   final List<DrawingRef> sources;
 
   /// Where the story came from (ADR-0022).
   final ResourceOrigin origin;
 
+  /// The story this one was made from ("Make a new story from this"); null for a first
+  /// version. Version numbers are derived from this chain (`versionOf`), never stored.
+  final StoryId? basedOn;
+
+  /// What the story was written from, for a later change round or a new version; null for
+  /// imported, sample and older stories. Kept on the device.
+  final StoryBrief? brief;
+
   final StoryContent content;
 
   /// Every figure the story uses, in order of first appearance. Unmodifiable.
   Set<FigureRef> get figures => content.figures;
+}
+
+/// What the family asked the writer for (format v3): kept with the saved story so a later change
+/// round or "write again" works from it. Kept on the device only; whether a `.story` export
+/// carries it is the sharing plan's decision.
+///
+/// [tone], [genre] and [seed] are the ids of the writer's modifier list as plain strings: an id
+/// the app no longer knows is kept and shown as it is. [ownLines] are the family's own lines,
+/// word for word, in order. Immutable: the constructor copies its lists.
+class StoryBrief {
+  StoryBrief({
+    this.prompt,
+    List<String> ownLines = const [],
+    this.tone,
+    this.genre,
+    this.seed,
+    List<StageSetId> stageSets = const [],
+    List<FigureRef> figures = const [],
+  })  : ownLines = List.unmodifiable(ownLines),
+        stageSets = List.unmodifiable(stageSets),
+        figures = List.unmodifiable(figures);
+
+  /// The family's wish, typed or dictated; null = none.
+  final String? prompt;
+
+  /// The family's own lines (`Name: line`), each kept word for word; empty = the writer writes
+  /// every line.
+  final List<String> ownLines;
+
+  final String? tone;
+  final String? genre;
+  final String? seed;
+
+  /// The stage sets and figures the family chose as the story's inputs, in its order.
+  final List<StageSetId> stageSets;
+  final List<FigureRef> figures;
+
+  /// Whether every text is within [StoryBriefLimits] (checked when a brief is saved).
+  bool get withinLimits {
+    bool fits(String text, int max) => text.runes.length <= max;
+    final prompt = this.prompt;
+    return (prompt == null || fits(prompt, StoryBriefLimits.maxPromptLength)) &&
+        ownLines.length <= StoryBriefLimits.maxOwnLines &&
+        ownLines.every((line) => fits(line, StoryBriefLimits.maxLineLength));
+  }
+}
+
+/// Stored text limits of a [StoryBrief], in Unicode code points: a safe margin above what the
+/// prompt screen lets a family enter.
+abstract final class StoryBriefLimits {
+  static const int maxPromptLength = 2000;
+  static const int maxLineLength = 2000;
+  static const int maxOwnLines = 100;
 }
 
 /// What a story consists of. Sealed: each kind defines its own figures and is a variant in the

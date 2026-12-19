@@ -864,4 +864,47 @@ void main() {
       expect(ScriptLimits.maxCharacters, 6);
     });
   });
+
+  group('format v3 (ADR-0022, amendment v3)', () {
+    test('a role enters at a size 0.1..3, inclusive', () {
+      final script = oneScene(timeline: const [
+        EnterStep(hedgehog, right, scale: 0.1),
+        ExitStep(hedgehog),
+        EnterStep(hedgehog, right, scale: 3),
+      ]);
+      expect(issuesOf(script, except: short), isEmpty);
+      final wrong = oneScene(timeline: const [
+        EnterStep(hedgehog, right, scale: 0.09),
+        ExitStep(hedgehog),
+        EnterStep(hedgehog, right, scale: 3.01),
+        ExitStep(hedgehog),
+        EnterStep(hedgehog, right, scale: double.nan),
+      ]);
+      expect(issuesOf(wrong, except: short), [
+        for (final i in [0, 2, 4])
+          issue(K.parameterOutOfRange, scene: 0, part: P.timeline, index: i),
+      ]);
+    });
+
+    test('a role enters and exits in every direction', () {
+      final script = oneScene(timeline: [
+        for (final from in StageDirection.values) ...[
+          EnterStep(hedgehog, right, from: from),
+          for (final toward in StageDirection.values) ...[
+            ExitStep(hedgehog, toward: toward),
+            EnterStep(hedgehog, right, from: from),
+          ],
+          const ExitStep(hedgehog),
+        ],
+      ]);
+      expect(issuesOf(script, except: short), isEmpty);
+    });
+
+    test('defaults: from the left, at base size, toward the right', () {
+      const enter = EnterStep(hedgehog, right);
+      expect(enter.from, StageDirection.left);
+      expect(enter.scale, 1.0);
+      expect(const ExitStep(hedgehog).toward, StageDirection.right);
+    });
+  });
 }

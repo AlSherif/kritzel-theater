@@ -40,7 +40,7 @@ StoryScript sampleScript() => StoryScript(
           onStage: const [Placement(role: fox, at: left)],
           timeline: [
             SayStep(const Narrator(), words(10)),
-            const EnterStep(hedgehog, right, from: StageSide.right),
+            const EnterStep(hedgehog, right, from: StageDirection.right),
             SayStep(const RoleSpeaker(fox), words(5)),
             SayStep(const RoleSpeaker(hedgehog), words(5)),
             TogetherStep([

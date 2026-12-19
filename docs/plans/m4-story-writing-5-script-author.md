@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Story writing · 5/11 · The writer: ScriptAuthor and the LLM format"
-description: "Creates the part stories/writing with the ScriptAuthor port (write a story, change it in a round) and its OpenRouter adapter through ai_access: the story spike's LLM format moved from test/eval into writing/data (review B8), with a together group, effect kinds, format v3 entrances, the modifiers of plan 3, the family's own lines kept word for word, the asked per-field limits; flow c with one retry on an output-cap stop and one repair round, the cost estimate covering every send of one tap (review B7, ADR-0016 amendment); a new model slot story (Muse Ember 1.1 at low, Haiku 5.5 fallback); the input built from the chosen stage sets and figures by their metadata, text only; the change round keeps untouched scenes; a table-ownership test for stories.sqlite (review C8). No screen yet (plan 7). The story's language is a writer input (owner, 2026-12-19). Revision 3 (owner, 2026-12-19): the writer picks the look (paper or crayon) per story from the drawings' style and technique tags, a stage setting (automatic, always paper, always crayon) overrides it at play time, and when weather or a light stops in the middle of a scene the answer writes an explicit end step. Live check within 0.40 USD on the owner's key."
+description: "Creates the part stories/writing with the ScriptAuthor port (write a story, change it in a round) and its OpenRouter adapter through ai_access: the story spike's LLM format moved from test/eval into writing/data (review B8), with a together group, effect kinds, format v3 entrances, the modifiers of plan 3, the family's own lines kept word for word, the asked per-field limits; flow c with one retry on an output-cap stop and one repair round, the cost estimate covering every send of one tap (review B7, ADR-0016 amendment); a new model slot story (Muse Ember 1.1 at low, Haiku 5.5 fallback); the input built from the chosen stage sets and figures by their metadata, text only; the change round keeps untouched scenes; a table-ownership test for stories.sqlite (review C8). No screen yet (plan 7). The story's language is a writer input (owner, 2026-12-19). Revision 3 (owner, 2026-12-19): the writer picks the look (paper or crayon) per story from the drawings' style and technique tags, a stage setting (automatic, always paper, always crayon) overrides it at play time, and when weather or a light stops in the middle of a scene the answer writes an explicit end step. Live check within 0.40 USD on the owner's key. Revision 4 (owner, 2026-12-19, after the story modifiers spike): the modifier list grows to 8 tones, 7 genres (ballad, a rhyming heroic tale) and 21 story seeds, each with its own instruction text (drafts for the new ones, checked live); every scene starts with a weather or light step from today's kinds, its default from the mood, \"no weather\" only with a good reason; live budget 0.70 USD."
 tags: [plan, stories, writing, ai, llm-format, ai_access, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:50:00Z }
 contract_version: 3
 plan_id: script-author
 milestone: M4
 batch: "Story writing"
-revision: 3
+revision: 4
 mode: detailed
 baseline: c6e61ec
 ---
@@ -84,11 +84,13 @@ sequenceDiagram
 | 8. Roles from the prompt | The answer may cast a placed figure whose stage role is fixed; `AuthoredStory.takenFromBackground` lists those figures so the review asks before it takes them out of the background (plan 7) | Decided 2026-12-18 | spike |
 | 9. Table ownership (C8) | `test/architecture/stories_tables_test.dart`: the table getters and companions of `library`'s tables appear only in `stories/library/data/`, the stage set tables only in `stories/stage_sets/data/` (plus the database file); a later part adds its line with its first table | Review C8 | review |
 | 10. Eval | `test/eval/story_eval.dart` builds requests with the app's builder and sends through `OpenRouterScriptAuthor` (as `ai_scan_eval.dart` does); `story_format.dart` is deleted; the developer player reads the format from `writing/data` (a debug tool may import it) | B8 | review |
-| 11. Live budget | At most **0.40 USD** on the owner's key (owner, 2026-12-19: the new key's 4.00 USD split over the batch) (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed): write and change one story per eval input on both models, own lines once, one German story asked from English inputs; stop at the cap and report what is left | Enough to prove the adapter end to end | owner |
+| 11. Live budget | At most **0.70 USD** on the owner's key (owner, 2026-12-19: the new key's 4.00 USD split over the batch; revision 4 adds the 0.30 USD plan 3 left unspent, for the new modifiers' check) (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed): write and change one story per eval input on both models, own lines once, one German story asked from English inputs; each new tone, genre and seed of Decision 16 once per model on a base input (validity, the mood picked, reads as intended); stop at the cap and report what is left | Enough to prove the adapter end to end | owner |
 | 12. Story language | `StoryRequest.language` (`de` or `en`, chosen by the family; plan 7 defaults it to the app language): the instructions ask for every text in that language whatever the language of the inputs (figure names stay as the family wrote them), and the `AuthoredStory` carries it into `Story.language` | Owner, 2026-12-19: the family picks the story's language when making a story | owner |
 | 13. Look per story | The LLM format asks for `look` (`paper` or `crayon`) once per story; the input carries each chosen drawing's `style` and `technique` tags (read through `drawings`' public entry; if `FigureCatalog` doesn't expose them yet, one narrow read is added there and documented on the module page); the instructions say: match the drawings (crayon, pencil or felt-tip drawings → `crayon`; paint, collage, mixed or unknown → `paper`) unless the brief asks otherwise; the answer's choice becomes `StoryScript.style`; a missing or unknown value maps to `paper` and is kept in the answer record (never dropped) | Owner, 2026-12-19: "allow both the ai can choose based on it'S available info"; the field exists since format v2 (`StoryStyle {paper, crayon}`) | owner |
 | 14. Look override | A stage setting **Effects look**: automatic (default: the story's `style`), always paper, always crayon; stored with the theater's stage settings (`theater.effectsLook`, next to `theater.cue` and `theater.caption` in `stage_preferences.dart`), shown in the settings hub's stage section (German and English), read when a show starts (the effective style = the setting unless automatic, else `StoryScript.style`); the story itself is never changed; widget tests at phone and tablet sizes, portrait and landscape | Owner: "Allow a single setting to override it either way."; play-time only, so a shared story keeps its author's choice | owner |
 | 15. End steps | The instructions state the lasting rule of format v2 (night, day, light, rain, wind, clouds, snow last until an end step, a replacement or the scene end) and ask for an explicit `end` step for that kind wherever the story says weather or a light stops in the middle of a scene ("the rain stops", "der Regen hört auf"); an adapter test maps such an answer to a `StageEffectEnd` at that point; the live check counts scenes whose text says something stops without an end step and reports them (one tightening of the instructions within the budget if any remain) | The owner saw rain go on after "the rain stops" (2026-12-19; a developer-player overlay bug, fixed separately); the stage itself must be told | owner |
+| 16. Modifier list (rev. 4) | The working default in `writing/domain` (ids stored in the brief, plan 4): **tones (8)** `funny`, `exciting` (the revised text), `calm`, `spooky`, `sadHopeful`, `serious`, `dreamy`, `unbearablyBoring` ("Unbearably boring" / "Unerträglich langweilig", a fun choice); **genres (7)** `fairyTale`, `rhyme`, `slapstick`, `detective`, `fable`, `musical`, `ballad` ("Ballad" / "Ballade": a rhyming heroic tale with a brave deed, child-friendly); **seeds (21)** the spike's ten, the owner's `rescue`, `fightTheDragon`, `thatsMine` ("That's mine!"), `defense` ("Defense!"), `attack` ("Attack!") and `spellGoesWrong`, `swapped`, `treasureMap`, `somethingEscapes`, `bigSecret`, `unexpectedVisitor`. Each label maps to its own English instruction text sent as the spike measured (`Tone (how the story feels): <label>. <instruction>` …); the measured texts are taken as they are ([story modifiers](../evaluations/story-modifiers.md)), the new entries get drafts in their style (German and English labels; dark themes child-friendly: a dragon fight without harm, attack and defense as playful contests). Tone → `StoryMood` by the spike's table; `dreamy` → calm, `unbearablyBoring` → calm (checked live). The list stays open (a second modifiers spike refines the texts later) | Owner, 2026-12-19: keep many so families choose their favourites; a label is more than a word | owner |
+| 17. Weather per scene (rev. 4) | The instructions ask every scene to start with one weather or light step from today's kinds (day, night, clouds, rain, snow, wind), its default from the story mood (calm → night or clouds at bedtime, cheerful → day, exciting → wind or clouds, spookyButKind → night); a scene without one ("no weather", the later `neutral`) only with a good reason. The live check counts scenes without a weather or light step. The family setting "Weather looks: automatic / off" is not part of this plan: it lands with format v4 and the per-scene weather looks (lighting spike, revision 3), as today's weather steps are events the lines name; "off" removes only the weather tints, rain and snow stay (owner, 2026-12-19: "only the tints, rain and snow stay.") | Owner, 2026-12-19: "Every scene should probably have a weather"; "by default the ai should not set [no weather] unless it has a good reason" | owner |
 
 ## Owner's answers (revision 2)
 - Budget **0.40 USD** (was 0.50). Stop at the cap and report.
@@ -108,11 +110,44 @@ should suffice"):
 - The budget stays at 0.40 USD; the new glows, light sources and focus steps are not part of this plan (lighting
   spike, then format v4 in the next batch).
 
+## Owner's answers (revision 4)
+The owner's answers to the [story modifiers spike](../evaluations/story-modifiers.md), 2026-12-19 (FIRST_DRAFT.md,
+"Story modifiers"; approved by the owner 2026-12-19), verbatim:
+
+> "2. slapstick sounds fun 1. is serious different from stories without modifier? actually i would tend to keep as
+> many as possible customer can chose their favorites. let's one that is called boring, btw. the moods are what the
+> user sees, internally they could add to the prompt wiht more than a word right? But if that has not been done we
+> can explore it later again. for now keep serious and dream and also add "unbearably boring" as a fun choice. Story
+> ideas to add: "rescue", "fight the dragon", "that's mine!" "Defense!", "Attack!" . let's try to add interesting
+> things that might make for surprising or compelling stories, the very basic stories may not be that interesting so
+> let's spice it up and stay open to add more. We can add another spike later to evaluate again, also with refined
+> prompts per idea and maybe even per moode (for story generation). For the moods it would be good to define a set of
+> effects or tweaks to all effects. simplest would be weather. Every scene should probably have a weather: cloude
+> turns everything a bit gray, foggy create some gray fog effect if possible, sunny add light, brightness, golden
+> shimmer and mor color depth etc. if we can'T do it now add it as another effect spike, but I think we still have
+> one? add it there maybe. rhyme is a great iaddition for type btw. maybe we can add ballad as a type, that's a type
+> that tries to rhyme but also tells a story, possibly heroic. Let's keep evolving."
+
+> "1. change ballad to be a rhyming heroic tale. 2. weather: there can be a weather type which does not change
+> anything, this is good to have as an option, not sure what to call it. maybe just weather:none or average. it should
+> be an option for users who don't want to have to many effects, what do you think? i think by default the ai should
+> not set it unless it has a good reason, but it might be good to have at least"
+
+- → Decision 16 (the list: 8 tones, 7 genres, 21 seeds, each with its own instruction text; drafts for the new
+  ones). Reason: the owner keeps every modifier that reads clearly and adds fun and compelling ones.
+- → Decision 17 (every scene starts with a weather or light step, "no weather" only with a reason). Reason: the
+  per-scene weather looks come with the lighting spike and format v4; until then today's kinds carry the mood.
+- → Decision 11: budget 0.70 USD (0.40 plus the 0.30 USD plan 3 left unspent) for the new entries' live check.
+- Not here: the weather looks (sunny, cloudy, foggy) and the setting "Weather looks: automatic / off" (format v4,
+  lighting spike revision 3); the second modifiers spike (`TASKS.md`).
+
 ## Tasks
 ### T1 — `writing` part and domain
 - Paths: `lib/features/stories/writing/{writing.dart,domain/…}`, `architecture-rules.json` (the part exists now), the
   module page's level-2 diagram (`writing` solid), unit tests in `test/features/stories/writing/`.
-- Decisions 1, 3, 4, 7, 8, 13 (the drawings' style and technique tags in the input). Check: unit tests for the
+- Decisions 1, 3, 4, 7, 8, 13 (the drawings' style and technique tags in the input), 16 (the modifier list with
+  labels, instruction texts and the tone → mood table). Check: a test that every modifier has an id, both labels and
+  an instruction, and every tone a mood; unit tests for the
   builder (limits, `tooMuch`, the tags of every chosen drawing), own-lines parsing (German and English labels,
   narrator), merge (kept, replaced, inserted, removed), taken-from-background detection.
 
@@ -122,7 +157,7 @@ should suffice"):
 - Check: `flutter test test/features/ai_access`.
 
 ### T3 — LLM format and adapter
-- Decisions 2, 5, 13 (`look`), 15 (end steps). Paths: `lib/features/stories/writing/data/**`, providers in `writing/presentation/`, adapter tests
+- Decisions 2, 5, 13 (`look`), 15 (end steps), 16 (the modifiers in the request), 17 (a weather or light step per scene). Paths: `lib/features/stories/writing/data/**`, providers in `writing/presentation/`, adapter tests
   with a fake gateway on recorded answers (copy the needed ones from `docs/evaluations/story-generation/` and
   `story-modifiers/` into `test/fixtures/stories/llm/`), ADR-0016 amendment.
 - Check: adapter tests (valid, cap retry, repair, `ownLinesLost`, unknown place, cost estimate = three sends, `look`
@@ -141,8 +176,9 @@ should suffice"):
 - Check: unit test of the effective style (automatic, paper, crayon over a paper and a crayon story); widget tests.
 
 ### T5 — Live check (paid)
-- Decision 11. Record the key's usage before and after, each story's validity, its `look` and the scenes where
-  something stops without an end step (Decision 15) in the execution notes; no answers with real names are committed
+- Decision 11. Record the key's usage before and after, each story's validity, its `look`, the scenes where
+  something stops without an end step (Decision 15) and the scenes without a weather or light step (Decision 17),
+  and per new modifier its validity, the mood picked and whether it reads as intended, in the execution notes; no answers with real names are committed
   beyond what the story spike already committed.
 
 ### T6 — Docs and delivery
@@ -160,7 +196,7 @@ models; Android integration suite in CI (AI settings flow). Owner acceptance: no
 Repository edits as listed, including `lib/features/ai_access` (slot only), `assets/ai_access/models.json` and the
 theater's stage settings and show start (Decision 14 only); a narrow read of the drawings' tags in `drawings`' public
 entry if missing (Decision 13); paid
-requests within 0.40 USD on the owner's key. No new dependency. VCS writes as the batch pipeline describes. Blocking
+requests within 0.70 USD on the owner's key. No new dependency. VCS writes as the batch pipeline describes. Blocking
 questions: none.
 
 ## Review
@@ -169,7 +205,10 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 
 Revision 3 — the owner's answers of 2026-12-19 on the effects spike's looks and the rain bug (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): Decisions 13–15, T4b; listed under "Owner's answers (revision 3)".
 
+Revision 4 — the owner's answers of 2026-12-19 on the story modifiers spike (FIRST_DRAFT.md, "Story modifiers"): Decisions 16 and 17, Decision 11's budget; listed under "Owner's answers (revision 4)".
+
 Approved by the owner 2026-12-19 (revision 2): "1. ok 2.picture is okay. I approve as proposed".
 Approved by the owner 2026-12-19 (revision 3; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
+Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under "Owner's answers (revision 4)" (via the coordinator).
 
 ## Execution notes (nonbinding)

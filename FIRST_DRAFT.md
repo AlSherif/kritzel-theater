@@ -1158,6 +1158,55 @@ The owner's answers on curtains, images and a segmentation model (2026-12-19), v
 - **A segmentation model in the app:** only if it clearly solves the cut-out check where the model-free repairs
   don't; the model-free option is preferred when it passes (cut-out quality spike).
 
+### Story modifiers (owner, 2026-12-19): **DECIDED; the list stays open**
+The owner's answer to the [story modifiers spike](docs/evaluations/story-modifiers.md) (its two open questions:
+`serious` or `dreamy` as the sixth tone, and whether slapstick stays), verbatim:
+
+> "2. slapstick sounds fun 1. is serious different from stories without modifier? actually i would tend to keep as many as possible customer can chose their favorites. let's one that is called boring, btw. the moods are what the user sees, internally they could add to the prompt wiht more than a word right? But if that has not been done we can explore it later again. for now keep serious and dream and also add "unbearably boring" as a fun choice. Story ideas to add: "rescue", "fight the dragon", "that's mine!" "Defense!", "Attack!" . let's try to add interesting things that might make for surprising or compelling stories, the very basic stories may not be that interesting so let's spice it up and stay open to add more. We can add another spike later to evaluate again, also with refined prompts per idea and maybe even per moode (for story generation). For the moods it would be good to define a set of effects or tweaks to all effects. simplest would be weather. Every scene should probably have a weather: cloude turns everything a bit gray, foggy create some gray fog effect if possible, sunny add light, brightness, golden shimmer and mor color depth etc. if we can'T do it now add it as another effect spike, but I think we still have one? add it there maybe. rhyme is a great iaddition for type btw. maybe we can add ballad as a type, that's a type that tries to rhyme but also tells a story, possibly heroic. Let's keep evolving."
+
+- **Keep many, let families choose their favourites.** The spike's narrowing to six tones and six genres is lifted;
+  what reads clearly stays in the list.
+- **Tones (8):** `funny`, `exciting` (the revised text), `calm`, `spooky`, `sadHopeful`, `serious`, `dreamy` and the
+  new `unbearablyBoring` ("Unbearably boring" / "Unerträglich langweilig", a fun choice). On the owner's question:
+  `serious` did measure clearly different from the stories without a modifier (0.07 exclamations per line against
+  0.69; word distance to the base 0.82 against the noise of 0.72; mood calm 18 of 18; read clearly 3 of 3).
+- **Genres (7):** the spike's six (`fairyTale`, `rhyme`, `slapstick` – "sounds fun" –, `detective`, `fable`,
+  `musical`) and the new `ballad` ("Ballad" / "Ballade": a rhyming heroic tale with a brave deed, child-friendly;
+  owner's follow-up below).
+- **Story seeds (21, the list stays open):** the spike's ten; the owner's `rescue` ("Rescue"), `fightTheDragon`
+  ("Fight the dragon"), `thatsMine` ("That's mine!"), `defense` ("Defense!") and `attack` ("Attack!"); and the
+  coordinator's proposals in the same spirit, for surprising and compelling stories: `spellGoesWrong`, `swapped`,
+  `treasureMap`, `somethingEscapes`, `bigSecret`, `unexpectedVisitor`. Dark themes stay child-friendly: a dragon
+  fight without harm, attack and defense as playful contests.
+- **A label is more than a word:** each tone, genre and seed the family sees maps to its own instruction text the
+  writer sends (as the spike measured), not to the word alone. The new entries get drafted texts in the style of the
+  measured ones with the writer (plan [script-author](docs/plans/m4-story-writing-5-script-author.md), revision 4)
+  and a small live check there; a second modifiers spike later refines the texts per idea and per mood and measures
+  again (`TASKS.md`).
+- **Mood looks and weather:** a set of looks per mood, weather first: every scene has a weather (cloudy greys
+  everything a little, foggy adds a grey fog, sunny adds light, brightness, a golden shimmer and more colour depth).
+  This went into the lighting spike (revision 3: per-scene weather sunny, cloudy and foggy with defaults per mood,
+  feeding format v4). Until then the writer gives every scene a weather or light step from today's kinds (day,
+  night, clouds, rain, snow, wind), its default from the mood.
+
+The owner's follow-up the same day, verbatim:
+
+> "1. change ballad to be a rhyming heroic tale. 2. weather: there can be a weather type which does not change
+> anything, this is good to have as an option, not sure what to call it. maybe just weather:none or average. it should
+> be an option for users who don't want to have to many effects, what do you think? i think by default the ai should
+> not set it unless it has a good reason, but it might be good to have at least"
+
+- **Ballad** is a rhyming heroic tale (above).
+- **Neutral weather:** a weather value `neutral` ("No weather" / "Kein Wetter") that changes nothing on the stage.
+  The writer chooses it only with a good reason and otherwise picks a real weather. Until format v4 a neutral scene
+  is a scene without a weather or light step.
+- **A family setting "Weather looks: automatic / off"** next to the effects look override (off: every scene plays as
+  neutral), for families who want fewer effects; read at play time like the look override. It lands with format v4
+  and the per-scene weather looks (lighting spike, revision 3): today's rain, snow or wind are events the story's
+  text names, not a scene's weather, so switching them off now would contradict the lines.
+  Owner, 2026-12-19, verbatim: "only the tints, rain and snow stay." "Off" removes only the weather tints (the
+  per-scene greying, fog and sunny looks); rain and snow stay, since the lines name them.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

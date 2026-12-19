@@ -16,7 +16,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         ScriptLimits,
         ShowFigure,
         StagePoint,
-        StageSide,
+        StageDirection,
         StoryScript,
         TimelineStep,
         TogetherStep,
@@ -94,7 +94,7 @@ StoryScript buildPreviewScript({
       EnterStep(
         role(entering[j]),
         StagePoint(0.15 + 0.7 * (j + 0.5) / entering.length, previewGround),
-        from: j.isEven ? StageSide.left : StageSide.right,
+        from: j.isEven ? StageDirection.left : StageDirection.right,
       ),
       ...greet(entering[j]),
     ],
@@ -103,7 +103,7 @@ StoryScript buildPreviewScript({
       together([
         for (final i in moving)
           ExitStep(role(i),
-              toward: i.isEven ? StageSide.left : StageSide.right),
+              toward: i.isEven ? StageDirection.left : StageDirection.right),
       ]),
   ];
 

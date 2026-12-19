@@ -596,7 +596,8 @@ DraftStory readStory(Map<String, Object?> json) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Mapping to the script (Decision 7; format v2 since plan script-format-change).
+// Mapping to the script (Decision 7; format v2 since plan script-format-change, v3 entrances
+// since plan script-format-v3).
 
 /// The id of the plate a scene stands on: the photo with its taken-out figures painted out, and
 /// the painted figures the story casts ([removed], finding indexes) too.
@@ -619,11 +620,12 @@ final class MappedStory {
   final List<String> problems;
 }
 
-/// [story] as a script of format v2 for [input] (Decision 7; re-mapped in plan
-/// script-format-change): a role keeps one cast member and plays another figure in a scene as
-/// its placement's figure; start sizes are placement scales; transformations, stage effects and
+/// [story] as a script of format v3 for [input] (Decision 7; re-mapped in plans
+/// script-format-change and script-format-v3): a role keeps one cast member and plays another
+/// figure in a scene as its placement's figure; start sizes are placement scales, a role enters
+/// at its size and up or down where the answer says so; transformations, stage effects and
 /// figure effects are steps; a journey's travellers are the roles that start the scene; the
-/// stage wish is kept. What format v2 can't hold is still played the nearest valid way and
+/// stage wish is kept. What format v3 can't hold is still played the nearest valid way and
 /// recorded as a format need.
 MappedStory mapStory(DraftStory story, StoryInput input) {
   final needs = <String, int>{};
@@ -744,13 +746,13 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     Duration secondsOr(double seconds, Duration fallback) => seconds <= 0
         ? fallback
         : Duration(milliseconds: (seconds * 1000).round());
-    StageSide sideOf(String? side, double x) {
-      if (side == 'top' || side == 'bottom') {
-        need('a way in or out up or down');
-        return x < 0.5 ? StageSide.left : StageSide.right;
-      }
-      return side == 'right' ? StageSide.right : StageSide.left;
-    }
+    // Format v3 enters and exits up and down too.
+    StageDirection sideOf(String? side) => switch (side) {
+          'right' => StageDirection.right,
+          'top' => StageDirection.up,
+          'bottom' => StageDirection.down,
+          _ => StageDirection.left,
+        };
 
     // Plates: the cast's painted figures of this place's photo are painted out too.
     final removed = <int>{
@@ -788,19 +790,14 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
                 step.text));
           }
         case 'enter' when id != null:
+          // Format v3: the role enters at its size (its figure's size in its picture).
           mapped.add(EnterStep(id, StagePoint(step.x, step.y),
-              from: sideOf(step.side, step.x),
+              from: sideOf(step.side),
+              scale: clampScale(baseScale(roleId(who)), 'enter'),
               duration: secondsOr(step.seconds, TimingDefaults.enter)));
-          final size = baseScale(roleId(who));
-          if ((size - 1).abs() > 0.05) {
-            // A placement's scale holds for the roles that start the scene.
-            need('a size when entering');
-            mapped.add(ScaleStep(id, clampScale(size, 'enter'),
-                duration: const Duration(milliseconds: 400)));
-          }
         case 'exit' when id != null:
           mapped.add(ExitStep(id,
-              toward: sideOf(step.side, step.x),
+              toward: sideOf(step.side),
               duration: secondsOr(step.seconds, TimingDefaults.exit)));
         case 'move' when id != null:
           mapped.add(MoveStep(id, StagePoint(step.x, step.y),
