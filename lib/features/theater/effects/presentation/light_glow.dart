@@ -19,10 +19,11 @@ import 'stage_light.dart' show Fading;
 /// - around the source's [box] (stage units; a light source painted on the plate, or any
 ///   figure): a soft disc reaching [GlowLook.reach] times the box's half size beyond it;
 /// - from a [mask] (the cut-out's art, or the plate cut at the box with its ink kept): the
-///   silhouette widened, tinted and blurred, so the glow follows the drawn shape.
+///   silhouette widened, tinted and blurred, so the glow follows the drawn shape. The glow owns
+///   the [mask] and disposes it when removed.
 ///
 /// [EffectStyle.paper]: a smooth glow (the sun with soft paper rays); [EffectStyle.crayon]: the
-/// glow drawn in short radial crayon strokes. Stars twinkle slowly (0.3 Hz), flames breathe
+/// a soft glow under short diagonal crayon strokes near the source. Stars twinkle slowly (0.3 Hz), flames breathe
 /// (0.8 Hz, never a flicker), the sun's rays turn slowly; nothing moves under [reduceMotion].
 class LightGlow extends PositionComponent with Fading {
   LightGlow({
@@ -102,6 +103,7 @@ class LightGlow extends PositionComponent with Fading {
   @override
   void onRemove() {
     _crayon?.dispose();
+    mask?.dispose();
     super.onRemove();
   }
 
