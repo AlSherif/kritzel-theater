@@ -255,6 +255,107 @@ void main() {
     expect(validateScript(changed.script), isA<ValidScript>());
   });
 
+  test('a change round keeps two new scenes with the same number', () async {
+    final request = meadowRequest();
+    final first =
+        await OpenRouterScriptAuthor(_FakeGateway([_answer('write_valid')]))
+            .write(request);
+    final answer = _answer('change_scene_2');
+    final scenes = [...answer['scenes']! as List<Object?>];
+    answer['scenes'] = [...scenes, scenes.last];
+    final changed = await OpenRouterScriptAuthor(_FakeGateway([answer]))
+        .change(request, first.script, const [ChangeRequest(null, 'Mehr!')]);
+    expect(changed.script.scenes.map((s) => s.id),
+        ['scene_1', 'scene_2', 'scene_3', 'scene_4']);
+    expect(changed.needs['a new scene outside the outline'], 1);
+    expect(
+        changed.outline.map((o) => o.scene), ['scene_1', 'scene_2', 'scene_3']);
+  });
+
+  test('a change round keeps a voice whose word the answer keeps', () async {
+    final request = meadowRequest();
+    final first =
+        await OpenRouterScriptAuthor(_FakeGateway([_answer('write_valid')]))
+            .write(request);
+    const own = Voice(pitch: 1.1, speed: 0.9);
+    final current = StoryScript(
+      cast: [
+        for (final c in first.script.cast)
+          c.id.value == 'hoppel'
+              ? CastMember(id: c.id, name: c.name, figure: c.figure, voice: own)
+              : c,
+      ],
+      scenes: first.script.scenes,
+      mood: first.script.mood,
+      style: first.script.style,
+    );
+    final changed =
+        await OpenRouterScriptAuthor(_FakeGateway([_answer('change_scene_2')]))
+            .change(
+                request, current, const [ChangeRequest('scene_2', 'Mehr!')]);
+    // The answer says "high" for Hoppel, the word of pitch 1.1: the voice stays.
+    expect(changed.script.cast.firstWhere((c) => c.id.value == 'hoppel').voice,
+        same(own));
+  });
+
+  test('sizes go back over the figure a role plays in the scene', () {
+    final request = meadowRequest();
+    final answer = _answer('write_valid');
+    final scene2 =
+        (answer['scenes']! as List<Object?>)[1]! as Map<String, Object?>;
+    final owl = request.aliasOf(const FigureRef('owl'))!;
+    // Hoppel plays the owl in scene 2 and grows to twice its usual size.
+    ((scene2['start']! as List<Object?>).first!
+        as Map<String, Object?>)['figure'] = owl;
+    (scene2['steps']! as List<Object?>).insert(0, {
+      'action': 'grow',
+      'who': 'hoppel',
+      'text': '',
+      'x': 0,
+      'y': 0,
+      'side': 'none',
+      'seconds': 0,
+      'amount': 2,
+      'parts': <Object?>[],
+    });
+    final (:script, mapped: _) = mapWrittenStory(readStory(answer), request);
+    final back = scriptAsAnswer(script, request);
+    final steps = ((back['scenes']! as List<Object?>)[1]!
+        as Map<String, Object?>)['steps']! as List<Object?>;
+    final grow = steps
+        .cast<Map<String, Object?>>()
+        .firstWhere((s) => s['action'] == 'grow');
+    expect(grow['amount'], 2);
+  });
+
+  test('a problem after an answer keeps the paid answer', () async {
+    final still = _FakeGateway(
+        [_answer('write_unknown_place'), _answer('write_unknown_place')]);
+    await expectLater(
+        OpenRouterScriptAuthor(still).write(meadowRequest()),
+        throwsA(isA<AuthorInvalid>()
+            .having((i) => i.answer?['title'], 'answer', isNotNull)
+            .having((i) => i.costUsd, 'cost', closeTo(0.004, 1e-12))
+            .having((i) => i.sends, 'sends', 2)));
+
+    final failed =
+        _FakeGateway([_answer('write_unknown_place'), const AiOffline()]);
+    await expectLater(
+        OpenRouterScriptAuthor(failed).write(meadowRequest()),
+        throwsA(isA<AuthorAiFailed>()
+            .having((f) => f.problem, 'problem', AuthorAiProblem.offline)
+            .having((f) => f.answer, 'answer', isNotNull)
+            .having((f) => f.sends, 'sends', 2)));
+
+    final lost = _FakeGateway([_answer('write_valid'), _answer('write_valid')]);
+    await expectLater(
+        OpenRouterScriptAuthor(lost).write(meadowRequest(
+            brief: meadowBrief(ownLines: const ['Mimi: Ich habe Hunger.']))),
+        throwsA(isA<AuthorOwnLinesLost>()
+            .having((l) => l.story?.script.scenes, 'story', hasLength(2))
+            .having((l) => l.sends, 'sends', 2)));
+  });
+
   test('a script goes back to the format unchanged', () async {
     final request = meadowRequest();
     final (:script, mapped: _) =
