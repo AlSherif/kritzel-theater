@@ -189,6 +189,33 @@ void main() {
     expect((await stored(tester)).single.screens[1].figures, hasLength(1));
   });
 
+  testWidgets(
+      'a placed figure deleted in the library is no change: a new title '
+      'saves without asking', (tester) async {
+    final castle = await saveCastle(tester);
+    final withGone = castle.withChanges(screens: [
+      castle.screens.first.withChanges(figures: [
+        ...castle.screens.first.figures,
+        PlacedFigure(
+            figure: const FigureRef('gone'),
+            x: 0.2,
+            y: 0.8,
+            role: StageRole.movable,
+            makesSounds: false),
+      ]),
+      ...castle.screens.skip(1),
+    ]);
+    await tester.runAsync(() => h.stageSets.save(withGone));
+    await open(tester, const Size(390, 844), withGone);
+    await tester.enterText(
+        find.byKey(const ValueKey('stageSetTitle')), 'Big castle');
+    await h.save(tester);
+    expect(find.byKey(const ValueKey('stageSetUsedDialog')), findsNothing);
+    final saved = (await stored(tester)).single;
+    expect(saved.title, 'Big castle');
+    expect(saved.screens.first.figures, hasLength(1));
+  });
+
   testWidgets('deleting a screen stories play names them first',
       (tester) async {
     final castle = await saveCastle(tester);
