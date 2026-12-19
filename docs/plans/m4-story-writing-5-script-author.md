@@ -340,3 +340,7 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   and look). Not changed (contract, documented on `change`): a change round checks the
   request's own lines; a family changing one of its own lines changes the brief first (plan
   prompt-screen).
+- Gates on the final state: dart format (0 changed), flutter analyze clean, flutter test 2,392
+  passed (5 skipped: the paid live runs), check_boundaries 0, check_spdx 0, check_licenses
+  (MIT, BSD, Apache only), build_runner current, OKF validator conformant. origin/main had no
+  new commits (no rebase needed). Intent: push `feat/script-author` and open the PR.
