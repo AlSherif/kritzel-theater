@@ -296,3 +296,8 @@ folded in; submitted for approval with the batch.
 - App size (release, this machine): APK arm64-v8a 34.3 → 206.3 MB (+172.0), armeabi-v7a 29.4 → 193.2 MB (+163.8),
   x86_64 40.2 → 218.1 MB (+177.9); of that about 152 MB voice files and ONNX Runtime (`libonnxruntime.so` 28.6 MB
   uncompressed on arm64). iOS follows.
+- iPad Pro 13-inch (M5) simulator (iOS 27.2): full suite (18 files) passed without a retry; sample show 11 lines by the
+  app voice, RTF 0.049–0.058; its frame times (median 19.5 ms) again reflect the simulator's renderer: the frame rate
+  on a real iPhone/iPad is an owner device check. iOS app size (release, `Runner.app`, no codesign): 32.6 → 226.7 MB
+  (+194.1): voice files in `App.framework` (~152 MB) and ONNX Runtime linked statically into the `Runner` binary
+  (0.9 → 35.8 MB). Before the store, App Store thinning and compression make the download smaller.
