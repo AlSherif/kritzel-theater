@@ -246,3 +246,7 @@ folded in; submitted for approval with the batch.
   device). iOS needs the plugin's Swift package (ORT xcframework from its GitHub fork, pinned in `Package.resolved`).
   Local note: SwiftPM's artifact download hung on a keychain prompt while the owner's Xcode held the shared cache;
   resolved once into a private package cache (`xcodebuild -resolvePackageDependencies -packageCachePath …`).
+- T2 done: the pubspec lists the pack folders and the lock file; `platform.yml` restores, fetches, checks and saves the
+  voice files in all four platform jobs (cache keyed by the lock file, actions pinned by SHA; the cache pruning treats
+  `voices-<os>` as one family); `CLAUDE.md` "Build & test" line. Decision: `ci.yml` fetches nothing (no build or device
+  job there; unit and widget tests use fake packs), so the `checks` job doesn't download 150 MB.
