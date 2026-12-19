@@ -382,7 +382,7 @@ class GoldenShimmer extends PositionComponent with Fading {
       _y.add(_random.nextDouble() * StageGeometry.height);
       _phase.add(_random.nextDouble() * math.pi * 2);
       _speed.add(10 + _random.nextDouble() * 18);
-      _size.add(5 + _random.nextDouble() * 7);
+      _size.add(8 + _random.nextDouble() * 9);
     }
   }
 
@@ -422,7 +422,7 @@ class GoldenShimmer extends PositionComponent with Fading {
             r * 2.2,
             ui.Paint()
               ..shader = ui.Gradient.radial(at, r * 2.2, [
-                c.withValues(alpha: 0.55 * a * twinkle),
+                c.withValues(alpha: 0.75 * a * twinkle),
                 c.withValues(alpha: 0),
               ])
               ..blendMode = ui.BlendMode.plus);

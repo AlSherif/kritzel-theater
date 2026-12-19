@@ -257,6 +257,24 @@ void main() {
           reason: 'the night grade darkens');
     });
 
+    test(
+        'neutral changes nothing; weather looks off keep only rain, snow and thunder',
+        () {
+      for (final mood in EffectMood.values) {
+        final n = airFor(SceneWeather.neutral, mood: mood, time: SkyTime.night);
+        expect(n.grades, isFalse);
+        expect((n.fog, n.shimmer, n.glow, n.stars, n.streams),
+            (0, 0, 1, 1, StageWeather.clear));
+      }
+      final off = airFor(SceneWeather.stormy, looks: false);
+      expect(off.grades, isFalse);
+      expect(off.glow, 1);
+      expect(off.streams, StageWeather.rain);
+      expect(off.thunder, isTrue);
+      expect(airFor(SceneWeather.foggy, looks: false).fog, 0);
+      expect(airFor(SceneWeather.sunny, looks: false).shimmer, 0);
+    });
+
     test('the mood shifts the look and picks the defaults', () {
       expect(airFor(SceneWeather.foggy, mood: EffectMood.spookyButKind).fog,
           greaterThan(airFor(SceneWeather.foggy).fog));

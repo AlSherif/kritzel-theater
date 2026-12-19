@@ -8,7 +8,12 @@ import 'light_rules.dart';
 /// some gray fog effect if possible, sunny add light, brightness, golden shimmer and mor color
 /// depth"). A prototype for format v4's per-scene weather: the writer picks one, the default
 /// comes from the story's mood ([moodLook]).
-enum SceneWeather { sunny, clear, cloudy, foggy, rainy, snowy, stormy }
+///
+/// [neutral] ("No weather", the owner, 2026-12-19: "a weather type which does not change
+/// anything … for users who don't want to have to many effects") leaves the stage untouched,
+/// the mood's small colour shift included; the writer picks it only with a good reason.
+/// [clear] is fair weather: no tint or fog, only the mood's small colour shift.
+enum SceneWeather { neutral, sunny, clear, cloudy, foggy, rainy, snowy, stormy }
 
 /// How a [SceneWeather] tints the whole stage and its effects.
 ///
@@ -63,13 +68,21 @@ final class AirLook {
 /// clouds hide most stars, fog stays (bluer, thinner) and the falling weather goes on. The mood
 /// shifts it a little: cheerful and exciting a bit more colour, calm a bit softer,
 /// spooky-but-kind a bit more fog and less colour.
+///
+/// [looks] false is the family's setting "Weather looks: off": every scene plays as
+/// [SceneWeather.neutral] (no tint, fog, shimmer or dimming) but keeps its falling weather and
+/// thunder, which are story events the lines may talk about ("it starts to rain"); the
+/// stage's reduced-motion setting is what calms those.
 AirLook airFor(
   SceneWeather weather, {
   SkyTime time = SkyTime.day,
   EffectMood mood = EffectMood.cheerful,
+  bool looks = true,
 }) {
+  if (weather == SceneWeather.neutral) return const AirLook();
   final night = time == SkyTime.night;
   final base = switch (weather) {
+    SceneWeather.neutral => const AirLook(),
     SceneWeather.sunny => night
         ? const AirLook(saturation: 1.05, stars: 1.6)
         : const AirLook(
@@ -127,6 +140,7 @@ AirLook airFor(
         streams: StageWeather.rain,
         thunder: true),
   };
+  if (!looks) return AirLook(streams: base.streams, thunder: base.thunder);
   final (sat, fog) = switch (mood) {
     EffectMood.cheerful => (1.04, 1.0),
     EffectMood.exciting => (1.06, 1.0),
