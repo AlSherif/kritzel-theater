@@ -196,7 +196,9 @@ what the format can't hold the nearest valid way (counted as needs; an unknown e
 over the figure's usual size (its placement, else its start size), a missing look to paper, and lets the tone's mood
 win; an unknown place or figure is a problem. Flow: one answer, one retry on `AiInvalidOutput` (cut off at the token
 cap or unreadable), one repair round with the problem list when the script breaks a rule or loses an own line, then
-`AuthorInvalid` or `AuthorOwnLinesLost`; gateway failures one to one as `AuthorAiFailed`. `estimateCostUsd` covers the
+`AuthorInvalid` or `AuthorOwnLinesLost`; gateway failures one to one as `AuthorAiFailed`. Every problem after an
+answer carries the last answer, the cost and the sends (paid for, never dropped); `AuthorOwnLinesLost` carries the valid
+story without the lines. `estimateCostUsd` covers the
 three sends of one tap (ADR-0016 amendment, review B7). `AuthoredStory` carries the script, title, language, outline,
 the painted figures the story casts (`takenFromBackground`, Decision 8: the review asks before taking them out of the
 background), the whole answer, the needs, the model and the cost.
@@ -205,7 +207,9 @@ background), the whole answer, the needs, the model and the cost.
 the family's change requests (per scene or for the whole story); the answer holds the new outline and only the changed
 and new scenes; `mergeChangedScenes` keeps every untouched scene as the same object, replaces changed ones, inserts new
 ones where the outline puts them and drops removed ones; the merged script is validated (repair as above). Follow-up
-requests list the places and figures the story uses in full and the others by id.
+requests list the places and figures the story uses in full and the others by id. A role keeps its voice unless the
+answer names another voice word; two new scenes with the same number both stay. The merged story is checked against
+the request's own lines: a change to one of them changes the brief first (prompt screen).
 
 **Evaluation:** `test/eval/story_eval.dart` runs the app's builder and writer on the story spike's inputs (live, paid,
 skipped in CI; dry run on a fake OpenRouter in every `flutter test`); the spike's committed records stay readable
