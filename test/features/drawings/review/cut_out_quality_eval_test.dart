@@ -7,6 +7,11 @@
 // (`build/eval/cut-out/sam/`, skipped when missing). The table goes to
 // `build/eval/cut-out/check.md` and, by hand, into `docs/evaluations/cut-out-quality.md`.
 //
+// The cut-out fix (plan cut-out-fix) asserts the app's own `assistCut` with the default answers:
+// the model path with the bundled model's recorded masks (`test/fixtures/drawings/real/
+// model-masks/`, every actor whole) and the fallback (the boxes with the repair, at least 17 of
+// 18), each on the working mask and on the sprite.
+//
 // `KRITZEL_EVAL_DETAILS=1` also writes the working images, the prompts for the model
 // (`build/eval/cut-out/prompts.json`), overlays of the region points and of each path's masks.
 
@@ -64,6 +69,8 @@ void main() {
     final prompts = <String, Object?>{};
     // Per path and photo: the figures without a finding the review shows (plan cut-out-fix).
     final leftovers = <String, Map<String, int>>{};
+    // The items whose seed an actor's figure holds (default answers).
+    final itemsHeld = <String>[];
     // Per photo: the working size and every finding's box (the default answers), for
     // `scripts/cut_out_sam.py --findings`.
     final findingBoxes = <String, Object?>{};
@@ -165,6 +172,24 @@ void main() {
             put('$modelPath, $label', a, of(figures, j)?.mask);
           }
           final chosen = modelRuns[chosenModel];
+          if (a is! TruthItem) {
+            // The items an actor's figure holds (the owner: the owl "keeps the hearts").
+            for (final (path, figures) in [
+              ('(iii) before the fix', assisted),
+              (fallbackPath, fallback),
+              if (chosen != null) ('$modelPath, $chosenModel', chosen),
+            ]) {
+              final mask = of(figures, j)?.mask;
+              final held = [
+                for (final i in truth.items)
+                  if (mask != null && holdsNear(mask, i.seed)) i.name
+              ];
+              if (m == 0 && held.isNotEmpty) {
+                itemsHeld.add(
+                    '| $path | ${truth.name}/${a.name} | ${held.join(', ')} |');
+              }
+            }
+          }
           // (a) The spike's repair prototypes on each model's figure (Decision 5), reported.
           for (final (label, repair) in _all
               ? repairs(run, findings, j, assisted)
@@ -362,6 +387,12 @@ void main() {
       for (final MapEntry(key: path, value: byPhoto) in leftovers.entries)
         '| $path | ${truths.map((t) => byPhoto[t.name] ?? '–').join(' | ')} |',
       '',
+      '## Items an actor\'s figure holds (default answers)',
+      '',
+      '| Path | Actor | Items |',
+      '| --- | --- | --- |',
+      ...itemsHeld,
+      '',
       '## Default model: where the pixels go',
       '',
       '| Photo | Actor | Finding | AI box (grown) | Figure made by | Assist figure | Sprite | Lost region points are in |',
@@ -385,12 +416,10 @@ void main() {
         reason: 'the fallback: measured 17 of 18');
     expect(passes('(iv) sprite, $fallbackPath'), greaterThanOrEqualTo(17),
         reason: 'the fallback\'s sprites: measured 17 of 18');
-    if (Directory(modelMasksDir).existsSync()) {
-      expect(passes('$modelPath, $chosenModel'), actors,
-          reason: 'the model path: every actor whole');
-      expect(passes('(iv) sprite, $modelPath, $chosenModel'), actors,
-          reason: 'the model path\'s sprites: every actor whole');
-    }
+    expect(passes('$modelPath, $chosenModel'), actors,
+        reason: 'the model path: every actor whole');
+    expect(passes('(iv) sprite, $modelPath, $chosenModel'), actors,
+        reason: 'the model path\'s sprites: every actor whole');
   },
       skip: defaultMissing
           ? 'the default model\'s recorded answers are missing ($recordedDir)'
