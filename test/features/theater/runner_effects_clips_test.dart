@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
-import 'package:kritzel_theater/features/theater/domain/audio_playback.dart';
+import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/theater/domain/theater_clips.dart';
 import 'package:kritzel_theater/features/theater/domain/timeline_runner.dart';
 

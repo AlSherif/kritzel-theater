@@ -11,9 +11,10 @@
     "ai_access": [],
     "story_script": [],
     "resources": [],
+    "audio": ["resources"],
     "drawings": ["ai_access", "resources"],
-    "theater": ["story_script"],
-    "stories": ["story_script", "drawings", "theater", "ai_access", "resources"]
+    "theater": ["story_script", "audio"],
+    "stories": ["story_script", "drawings", "theater", "ai_access", "resources", "audio"]
   },
   "parts": {
     "drawings": {
@@ -24,6 +25,12 @@
       "scanning": ["library", "ai_scan", "review"],
       "library_tabs": ["library", "ai_scan", "review", "scanning"]
     },
+    "audio": {
+      "playback": [],
+      "voices": ["playback"],
+      "recordings": ["playback"],
+      "dictation": []
+    },
     "stories": {
       "stage_sets": [],
       "library": ["stage_sets"],
@@ -32,6 +39,7 @@
     }
   },
   "partDiagrams": {
+    "audio": "docs/modules/audio.md",
     "drawings": "docs/modules/drawings.md",
     "stories": "docs/modules/stories.md"
   },
