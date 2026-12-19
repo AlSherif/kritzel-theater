@@ -16,6 +16,7 @@ import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
 import 'stage_set_play.dart';
+import 'stage_set_users.dart';
 import 'stage_sets_providers.dart';
 
 /// Plays a show with a stage set (wired by the app: the try-on-stage screen).
@@ -156,7 +157,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
       body = [SliverFillRemaining(hasScrollBody: false, child: empty())];
     } else {
       switch (view) {
-        case LibraryView.all:
+        case LibraryView.all || LibraryView.byStory:
           body = [
             SliverPadding(
               padding: const EdgeInsets.all(12),
@@ -247,6 +248,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
   Future<void> _actions(
       BuildContext context, StageSet set, _Contents contents) async {
     final l10n = AppLocalizations.of(context);
+    // Read before waiting: the tab may be gone once the sheet closes.
+    final usage = ref.read(stageSetUsageProvider);
     final action = await showFullSheet<String>(
       context,
       closeKey: 'stageSetSheetClose',
@@ -330,8 +333,13 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           }
         }
       case 'stageSetDelete':
+        // Its stories play paper where it was (ADR-0022, Decision 10).
+        final uses = await storiesUsing(
+            usage, [ResourceRef(ResourceKind.stageSet, set.id.value)]);
+        if (!context.mounted) return;
         if (await confirmByParent(context,
-            action: l10n.deleteStageSetQuestion)) {
+            action: l10n.deleteStageSetQuestion,
+            detail: usedInDetail(l10n, uses))) {
           await _stageSets.delete(set.id);
         }
     }
