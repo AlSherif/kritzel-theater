@@ -196,7 +196,11 @@ class _LightingLabState extends State<LightingLab> {
   SceneWeather _air = SceneWeather.clear;
 
   /// The scene weather's look now (revision 3).
-  AirLook get _airLook => airFor(_air, time: _time, mood: _mood);
+  AirLook get _airLook =>
+      airFor(_air, time: _time, mood: _mood, looks: _weatherLooks);
+
+  /// The family setting "Weather looks: automatic / off" (proposed for the stage settings).
+  bool _weatherLooks = true;
 
   /// The effects spike's weather the scene weather plays (its streams and the glows' dimming).
   StageWeather get _weather => switch (_air) {
@@ -204,7 +208,10 @@ class _LightingLabState extends State<LightingLab> {
         SceneWeather.rainy => StageWeather.rain,
         SceneWeather.snowy => StageWeather.snow,
         SceneWeather.cloudy || SceneWeather.foggy => StageWeather.clouds,
-        SceneWeather.sunny || SceneWeather.clear => StageWeather.clear,
+        SceneWeather.neutral ||
+        SceneWeather.sunny ||
+        SceneWeather.clear =>
+          StageWeather.clear,
       };
   bool _glowsOn = true;
   bool _maskGlow = false;
@@ -1094,6 +1101,19 @@ class _LightingLabState extends State<LightingLab> {
       }
       await _setBackdrop('Demo meadow');
     }
+    await show('weather-day-foggy-looks-off', () async {
+      _time = SkyTime.day;
+      _air = SceneWeather.foggy;
+      _weatherLooks = false;
+      _applyWeather();
+    }, settle: 2.6);
+    await show('weather-day-rainy-looks-off', () async {
+      _time = SkyTime.day;
+      _air = SceneWeather.rainy;
+      _weatherLooks = false;
+      _applyWeather();
+    }, settle: 2.6);
+    _weatherLooks = true;
     for (final mood in EffectMood.values) {
       await show('mood-${mood.name}', () async {
         final m = moodLook(mood);
@@ -1388,6 +1408,11 @@ class _LightingLabState extends State<LightingLab> {
             setState(() => _air = v);
             _applyWeather();
           }),
+          SwitchListTile(
+              dense: true,
+              title: const Text('Weather looks (off: no tint, fog or shimmer)'),
+              value: _weatherLooks,
+              onChanged: (v) => _set(() => _weatherLooks = v)),
           TextButton(
               key: const ValueKey('moodLook'),
               onPressed: () {
