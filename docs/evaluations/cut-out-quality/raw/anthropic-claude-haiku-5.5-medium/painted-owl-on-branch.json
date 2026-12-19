@@ -1,0 +1,296 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "painted-owl-on-branch",
+  "request": "scan with head and lowest points (hintsRequest)",
+  "latencyMs": 12044,
+  "costUsd": 0.0017263,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Anthropic",
+  "finishReason": "stop",
+  "inputTokens": 6058,
+  "outputTokens": 2241,
+  "reasoningTokens": 812,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "braune Eule mit geschlossenen Augen",
+        "box": [
+          0.02,
+          0.03,
+          0.96,
+          0.94
+        ],
+        "name": "Eulalia",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black",
+          "green"
+        ],
+        "summary": "Eine große braune Eule mit breiten Flügeln und zwei geschlossenen Augen. Sie hat ein grünes Schnäbelchen und zwei dünne Beine.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird",
+            "owl"
+          ],
+          "form": [
+            "round",
+            "wide"
+          ],
+          "mood": [
+            "calm",
+            "cosy",
+            "sleepy"
+          ],
+          "character": [
+            "calm",
+            "gentle",
+            "sleepy"
+          ],
+          "pose": [
+            "standing",
+            "wings_spread"
+          ]
+        },
+        "head": [
+          0.53,
+          0.34
+        ],
+        "lowest": [
+          0.52,
+          0.92
+        ]
+      },
+      {
+        "what": "rotes Blatt oben links",
+        "box": [
+          0.06,
+          0.03,
+          0.31,
+          0.28
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt mit schwarzen Strichen darüber.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "pointed"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.18,
+          0.18
+        ],
+        "lowest": [
+          0.2,
+          0.27
+        ]
+      },
+      {
+        "what": "großes rotes Blatt oben rechts",
+        "box": [
+          0.69,
+          0.01,
+          1.0,
+          0.33
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Blatt in der oberen rechten Ecke.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.85,
+          0.12
+        ],
+        "lowest": [
+          0.8,
+          0.3
+        ]
+      },
+      {
+        "what": "rotes Blatt unten links",
+        "box": [
+          0.1,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt unten links neben dem Ast.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.2,
+          0.78
+        ],
+        "lowest": [
+          0.22,
+          0.87
+        ]
+      },
+      {
+        "what": "rosa Blatt unten rechts",
+        "box": [
+          0.6,
+          0.71,
+          0.9,
+          0.93
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein hellrotes, gezacktes Blatt unten rechts mit einem schwarzen Strich.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "jagged"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.75,
+          0.76
+        ],
+        "lowest": [
+          0.75,
+          0.92
+        ]
+      },
+      {
+        "what": "schwarzer Ast unten",
+        "box": [
+          0.0,
+          0.83,
+          0.98,
+          0.98
+        ],
+        "name": "der Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein langer schwarzer Strich quer über das untere Bild, wie ein Ast.",
+        "tags": {
+          "kind": [
+            "plant",
+            "branch"
+          ],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.3,
+          0.85
+        ],
+        "lowest": [
+          0.93,
+          0.97
+        ]
+      }
+    ],
+    "drawing": {
+      "title": "Die Eule im Herbst",
+      "summary": "Eine braune Eule sitzt zwischen roten Herbstblättern. Sie hat geschlossene Augen und breite Flügel. Unten liegt ein langer Ast.",
+      "tags": {
+        "theme": [
+          "animals",
+          "autumn"
+        ],
+        "setting": [
+          "forest",
+          "autumn"
+        ],
+        "style": [
+          "simple",
+          "painterly"
+        ],
+        "mood": [
+          "calm",
+          "cosy"
+        ],
+        "technique": [
+          "paint"
+        ]
+      },
+      "stageSetTitle": "Die Eule im Herbstwald",
+      "setting": "ein stiller Herbstwald mit roten Blättern"
+    }
+  }
+}

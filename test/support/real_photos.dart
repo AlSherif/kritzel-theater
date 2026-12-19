@@ -250,6 +250,11 @@ abstract final class WholeFigureRules {
   /// README.md; without it a small figure cut whole failed: its margin alone is 8 % of its
   /// height).
   static const boxMargin = 0.01;
+
+  /// A mask is not clean either when more than this share of its pixels lies in another
+  /// figure's expected box and outside its own (a neighbour's hair or arm, not only its region
+  /// points: the large princess holding the child's crown passed the points alone).
+  static const maxForeignShare = 0.01;
 }
 
 /// The whole-figure check's result for one actor (or item) and one mask.
@@ -262,6 +267,7 @@ final class WholeFigure {
     this.top = false,
     this.bottom = false,
     this.foreign = const [],
+    this.foreignShare = 0,
     this.iou = 0,
   });
 
@@ -274,6 +280,7 @@ final class WholeFigure {
         top = false,
         bottom = false,
         foreign = const [],
+        foreignShare = 0,
         iou = 0;
 
   final bool found;
@@ -287,12 +294,16 @@ final class WholeFigure {
   /// The other actors (and items) whose seed or region point the mask holds.
   final List<String> foreign;
 
+  /// The share of the mask's pixels in another figure's expected box and outside its own.
+  final double foreignShare;
+
   /// Box IoU with the expected box (secondary).
   final double iou;
 
   bool get regions => head != false && middle != false && lower != false;
   bool get height => top && bottom;
-  bool get clean => foreign.isEmpty;
+  bool get clean =>
+      foreign.isEmpty && foreignShare <= WholeFigureRules.maxForeignShare;
 
   /// Regions, height and clean.
   bool get pass => found && regions && height && clean;
@@ -307,6 +318,8 @@ final class WholeFigure {
       if (!top) 'top',
       if (!bottom) 'bottom',
       if (foreign.isNotEmpty) '+${foreign.join('+')}',
+      if (foreign.isEmpty && !clean)
+        '${(100 * foreignShare).toStringAsFixed(1)} % foreign',
     ];
     return r.isEmpty ? 'pass' : r.join(', ');
   }
@@ -338,8 +351,8 @@ bool holdsNear(Mask mask, NormPoint p, {double radius = 0}) {
 /// the mask holds the target's head, middle and lower points within
 /// [WholeFigureRules.regionRadius] (an item has none); (2) height: the mask's box reaches the
 /// expected box's top and bottom within [WholeFigureRules.heightSlack] of its height plus
-/// [WholeFigureRules.boxMargin]; (3) clean: it holds no
-/// other's seed or region point (exactly).
+/// [WholeFigureRules.boxMargin]; (3) clean: it holds no other's seed or region point (exactly),
+/// and at most [WholeFigureRules.maxForeignShare] of it lies in another's box outside its own.
 WholeFigure checkWholeFigure(
     TruthActor target, Iterable<TruthActor> others, Mask? mask) {
   final bounds = mask?.bounds;
@@ -364,6 +377,36 @@ WholeFigure checkWholeFigure(
             [other.seed, ...ownPoints(other)].any((p) => holdsNear(mask, p)))
           other.name,
     ],
+    foreignShare: _foreignShare(mask, target, others),
     iou: boxIou(box, target.box),
   );
+}
+
+/// The share of [mask]'s pixels inside one of [others]' expected boxes and outside [target]'s.
+double _foreignShare(
+    Mask mask, TruthActor target, Iterable<TruthActor> others) {
+  final bounds = mask.bounds!;
+  final w = mask.width, h = mask.height;
+  ({int x0, int y0, int x1, int y1}) px(NormBox b) => (
+        x0: (b.x0 * w).floor(),
+        y0: (b.y0 * h).floor(),
+        x1: (b.x1 * w).ceil(),
+        y1: (b.y1 * h).ceil()
+      );
+  final own = px(target.box);
+  final boxes = [
+    for (final o in others)
+      if (o != target) px(o.box)
+  ];
+  bool inside(({int x0, int y0, int x1, int y1}) b, int x, int y) =>
+      x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1;
+  var all = 0, foreign = 0;
+  for (var y = bounds.y; y < bounds.y + bounds.height; y++) {
+    for (var x = bounds.x; x < bounds.x + bounds.width; x++) {
+      if (mask.pixels[y * w + x] == 0) continue;
+      all++;
+      if (!inside(own, x, y) && boxes.any((b) => inside(b, x, y))) foreign++;
+    }
+  }
+  return all == 0 ? 0 : foreign / all;
 }

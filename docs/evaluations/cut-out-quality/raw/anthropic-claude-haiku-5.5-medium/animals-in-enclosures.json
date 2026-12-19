@@ -1,0 +1,390 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "animals-in-enclosures",
+  "request": "scan with head and lowest points (hintsRequest)",
+  "latencyMs": 15712,
+  "costUsd": 0.0022955,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Anthropic",
+  "finishReason": "stop",
+  "inputTokens": 5630,
+  "outputTokens": 3465,
+  "reasoningTokens": 1547,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Hase auf einer Kiste",
+        "box": [
+          0.204,
+          0.244,
+          0.287,
+          0.358
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white"
+        ],
+        "summary": "Ein weißer Hase mit langen Ohren sitzt auf einer rosa karierten Kiste und schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "animal",
+            "rabbit"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "head": [
+          0.244,
+          0.294
+        ],
+        "lowest": [
+          0.25,
+          0.35
+        ]
+      },
+      {
+        "what": "rosa karierte Kiste",
+        "box": [
+          0.205,
+          0.345,
+          0.3,
+          0.43
+        ],
+        "name": "die Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Eine rosa gestreifte Kiste, auf der der Hase sitzt.",
+        "tags": {
+          "kind": [
+            "box"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.25,
+          0.36
+        ],
+        "lowest": [
+          0.25,
+          0.43
+        ]
+      },
+      {
+        "what": "grünes Tier mit großen Augen",
+        "box": [
+          0.345,
+          0.258,
+          0.44,
+          0.443
+        ],
+        "name": "Grünchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein hellgrünes Tier mit großen runden Augen sitzt aufrecht und schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "animal",
+            "creature"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "friendly",
+            "cuddly"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "head": [
+          0.388,
+          0.305
+        ],
+        "lowest": [
+          0.37,
+          0.44
+        ]
+      },
+      {
+        "what": "braunes Tier mit Kapuze",
+        "box": [
+          0.501,
+          0.232,
+          0.628,
+          0.447
+        ],
+        "name": "Kapuzi",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Wesen mit einer braunen Kapuze und großen Augen steht und trägt ein braun gemustertes Kleid.",
+        "tags": {
+          "kind": [
+            "creature"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "curious"
+          ],
+          "character": [
+            "shy"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.573,
+          0.305
+        ],
+        "lowest": [
+          0.556,
+          0.443
+        ]
+      },
+      {
+        "what": "rotes Vögelchen",
+        "box": [
+          0.754,
+          0.458,
+          0.809,
+          0.583
+        ],
+        "name": "Rotfink",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleiner roter Vogel mit einem Federschopf und großen Augen steht auf dem Zaun.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "lively"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.782,
+          0.498
+        ],
+        "lowest": [
+          0.783,
+          0.58
+        ]
+      },
+      {
+        "what": "zweites rotes Vögelchen",
+        "box": [
+          0.873,
+          0.466,
+          0.92,
+          0.597
+        ],
+        "name": "Piepsi",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein zweiter kleiner roter Vogel mit großen Augen und einem Federschopf schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "playful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.896,
+          0.492
+        ],
+        "lowest": [
+          0.889,
+          0.594
+        ]
+      },
+      {
+        "what": "kleines Haus mit spitzem Dach",
+        "box": [
+          0.815,
+          0.437,
+          0.873,
+          0.586
+        ],
+        "name": "das Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein schmales Haus mit spitzem Dach und einer Tür steht rechts im Bild.",
+        "tags": {
+          "kind": [
+            "building",
+            "house"
+          ],
+          "form": [
+            "pointed",
+            "rectangular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.844,
+          0.452
+        ],
+        "lowest": [
+          0.844,
+          0.583
+        ]
+      },
+      {
+        "what": "gelbe Sonne",
+        "box": [
+          0.029,
+          0,
+          0.097,
+          0.085
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne ist oben links am Himmel gemalt.",
+        "tags": {
+          "kind": [
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.063,
+          0.043
+        ],
+        "lowest": [
+          0.063,
+          0.085
+        ]
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Ein Hase sitzt auf einer Kiste neben einem grünen Tier und einem Wesen mit Kapuze. Rechts stehen zwei rote Vögel neben einem kleinen Haus. Oben links scheint die gelbe Sonne.",
+      "tags": {
+        "theme": [
+          "animals",
+          "friendship"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "simple",
+          "cute"
+        ],
+        "mood": [
+          "cheerful",
+          "friendly"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Freunde auf der Wiese",
+      "setting": "eine sonnige Wiese mit einem kleinen Haus"
+    }
+  }
+}

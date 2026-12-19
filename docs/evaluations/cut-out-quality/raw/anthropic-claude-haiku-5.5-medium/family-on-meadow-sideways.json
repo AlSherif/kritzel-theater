@@ -1,0 +1,365 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "family-on-meadow-sideways",
+  "request": "scan with head and lowest points (hintsRequest)",
+  "latencyMs": 13005,
+  "costUsd": 0.0019636,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 5726,
+  "outputTokens": 2782,
+  "reasoningTokens": 927,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit orangefarbenem Kleid",
+        "box": [
+          0.027,
+          0.149,
+          0.191,
+          0.602
+        ],
+        "name": "Lena",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "red",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit einem Pferdeschwanz und einem orangefarbenen Kleid. Es lächelt und steht auf zwei Beinen.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.07,
+          0.229
+        ],
+        "lowest": [
+          0.102,
+          0.596
+        ]
+      },
+      {
+        "what": "Junge in blauem Shirt",
+        "box": [
+          0.209,
+          0.132,
+          0.373,
+          0.539
+        ],
+        "name": "Max",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey"
+        ],
+        "summary": "Eine Person mit einem blauen Shirt und grauer Hose. Sie streckt einen Arm zur Seite aus.",
+        "tags": {
+          "kind": [
+            "person",
+            "boy"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "friendly"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "standing",
+            "arms_out"
+          ]
+        },
+        "head": [
+          0.25,
+          0.183
+        ],
+        "lowest": [
+          0.27,
+          0.533
+        ]
+      },
+      {
+        "what": "große Gestalt im grauen Kleid",
+        "box": [
+          0.402,
+          0.132,
+          0.543,
+          0.505
+        ],
+        "name": "Mama",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Eine große Person mit Pferdeschwanz und grauem Kleid. Sie steht gerade mit zwei Füßen auf dem Boden.",
+        "tags": {
+          "kind": [
+            "person",
+            "woman"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.48,
+          0.195
+        ],
+        "lowest": [
+          0.508,
+          0.493
+        ]
+      },
+      {
+        "what": "kleines Mädchen im rosa Kleid",
+        "box": [
+          0.5625,
+          0.206,
+          0.66,
+          0.493
+        ],
+        "name": "Mila",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "purple"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz in einem rosa Kleid. Es steht mit den Armen vor dem Körper.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.621,
+          0.252
+        ],
+        "lowest": [
+          0.625,
+          0.482
+        ]
+      },
+      {
+        "what": "kleinstes Mädchen mit Pferdeschwanz",
+        "box": [
+          0.67,
+          0.264,
+          0.77,
+          0.505
+        ],
+        "name": "Emma",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "pink"
+        ],
+        "summary": "Ein kleines Mädchen mit Pferdeschwanz und einem rot-rosa Kleid. Es steht auf zwei Beinen.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "playful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "head": [
+          0.719,
+          0.304
+        ],
+        "lowest": [
+          0.711,
+          0.499
+        ]
+      },
+      {
+        "what": "Sonne mit gelben Strahlen",
+        "box": [
+          0.707,
+          0.006,
+          1.0,
+          0.413
+        ],
+        "name": "Die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine große gelbe Sonne mit langen Strahlen oben rechts. Sie hat ein lachendes Gesicht.",
+        "tags": {
+          "kind": [
+            "sun"
+          ],
+          "form": [
+            "star_shaped",
+            "rayed"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.898,
+          0.161
+        ],
+        "lowest": [
+          0.969,
+          0.407
+        ]
+      },
+      {
+        "what": "Regenbogen mit Wolke",
+        "box": [
+          0.277,
+          0.011,
+          0.477,
+          0.195
+        ],
+        "name": "Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "blue",
+          "white"
+        ],
+        "summary": "Ein bunter Regenbogen in Rot, Gelb und Blau über einer Wolke. Er ist oben am Himmel.",
+        "tags": {
+          "kind": [
+            "rainbow"
+          ],
+          "form": [
+            "curved",
+            "rayed"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "head": [
+          0.375,
+          0.069
+        ],
+        "lowest": [
+          0.32,
+          0.189
+        ]
+      }
+    ],
+    "drawing": {
+      "title": "Fröhliche Freunde in der Sonne",
+      "summary": "Fünf Personen stehen nebeneinander auf einer grünen Wiese. Oben rechts scheint eine große gelbe Sonne und über ihnen ist ein bunter Regenbogen zu sehen.",
+      "tags": {
+        "theme": [
+          "family",
+          "friendship"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "colourful"
+        ],
+        "mood": [
+          "cheerful",
+          "bright"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Sonnentag auf der Wiese",
+      "setting": "eine Wiese unter Sonne und Regenbogen"
+    }
+  }
+}

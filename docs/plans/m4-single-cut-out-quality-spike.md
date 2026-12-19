@@ -167,3 +167,19 @@ Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.
   `checkWholeFigure` with `WholeFigureRules`, README "Whole-figure check", `test/support/real_photos_test.dart`.
   Decision 2 adjusted: the height slack adds the truth boxes' margin of 1 % of the sheet (without it the two red
   birds, cut whole, failed "top": their margin alone is 8 % of their height). `flutter test test/support` green.
+- T2 done: `test/features/drawings/review/cut_out_quality_eval_test.dart` with helpers in `test/eval/cut_out/`
+  (runs in `flutter test`, offline, about 14 s; every model, repair, hints answer and model mask with
+  `KRITZEL_EVAL_DETAILS=1`, which also writes overlays, cut-out strips and `prompts.json` under
+  `build/eval/cut-out/`). Default model: presort 4/18, taps A 4, taps B 6, cut assist 11, its sprite 11 (`cutOut`
+  loses nothing measurable: every loss is in the mask). The losses come from the assist's split (step 1): a head or
+  the lower half stays a leftover (tallest, cat, child, frog with the fence, girl); the smallest's toe tips lie
+  outside the AI box; the large princess holds the child's head. Decision 2 tightened: "clean" also fails when more
+  than 1 % of a mask lies in another figure's box outside its own (the owner's "parts of other figures"; the points
+  alone let the large princess pass).
+- T3 done: repairs in `test/eval/cut_out/repair.dart`; best model-free: leftovers joined (whole when ≥ 60 % in the
+  grown box, else their part in the box touching the figure), trimmed to ink (gap 4 px), the actors' boxes
+  arbitrating, holes filled: 17/18 with the default answers (sprite 17/18), free 16, Haiku 15 (their misses are box
+  misses: no child box, the birds' boxes merged). Hints request (`test/eval/cut_out/hints*.dart`, answers in
+  `docs/evaluations/cut-out-quality/raw/`): spend 0.0006 USD probe (default, cat) + 0.0040 USD default (6 photos) +
+  0.0112 USD Haiku (6 photos) = 0.0164 USD; key usage 0 before; 0 privacy violations. The hint points themselves
+  don't help (kept as must-keep: 11/18); the hints answer's own boxes give 16/18 (default) and 17/18 (Haiku).
