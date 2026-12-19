@@ -107,3 +107,10 @@ and a module for `.story` sharing. The architecture review of the batch "AI scan
 Playing moved to the theater: `stage_sets` declares the `ShowStage` port and the read port `StageSetCatalog`, `library`
 the `StoryStage` port and `PlayableStories`; Try on stage and the show builders left `stage_sets` for the theater's
 part `performance`. `stories` no longer depends on `theater`. Built by plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md).
+
+## Amendment: `writing` built (2026-12-19, plan [script-author](../../plans/m4-story-writing-5-script-author.md))
+The part `writing` exists, using `script`, `library` (the `StoryBrief`) and `stage_sets` (the chosen stage sets, screen
+references, `placedStartScale`) through their entries and `drawings` through `FigureCatalog` (its `data/` reads the
+figures' facts). It owns no table. Table ownership inside the one database is now checked by a test
+(`test/architecture/stories_tables_test.dart`, review C8): a table's getter, companion and row class appear only in its
+owning part's `data/` and the database's own files.
