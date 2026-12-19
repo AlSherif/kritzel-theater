@@ -18,7 +18,7 @@ void main() {
       final scan = find.byKey(const ValueKey('imagesScan'));
       expect(scan, findsOneWidget);
       expect(tester.getSize(scan).shortestSide, greaterThanOrEqualTo(96));
-      expect(find.text('Scan a drawing'), findsOneWidget);
+      expect(find.text('Scan a picture'), findsOneWidget);
       for (final drawing in [h.room, h.sheet]) {
         expect(find.byKey(ValueKey('openDrawing-${drawing.id.value}')),
             findsOneWidget);
@@ -106,7 +106,7 @@ void main() {
           findsOneWidget);
       // A third is one too many; a second tap takes one back.
       await h.tapKey(tester, 'openDrawing-${third.id.value}');
-      expect(find.text('At most 2 images: one per scene.'), findsOneWidget);
+      expect(find.text('At most 2 pictures: one per scene.'), findsOneWidget);
       expect(
           find.byKey(ValueKey('imagesOrder-${third.id.value}')), findsNothing);
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');

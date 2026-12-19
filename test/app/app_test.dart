@@ -47,7 +47,7 @@ void main() {
   testWidgets('start screen shows the app name on a phone', (tester) async {
     await pumpApp(tester, size: const Size(390, 844));
     expect(find.text('Kritzel-Theater'), findsOneWidget);
-    expect(find.text('Turn drawings into stories.'), findsOneWidget);
+    expect(find.text('Turn pictures into stories.'), findsOneWidget);
   });
 
   testWidgets('start screen works on a tablet in landscape', (tester) async {
@@ -99,7 +99,7 @@ void main() {
         await tester.ensureVisible(button);
         expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       }
-      expect(find.text('Scan a drawing'), findsOneWidget);
+      expect(find.text('Scan a picture'), findsOneWidget);
       expect(find.text('Library'), findsOneWidget);
     });
   }
