@@ -59,9 +59,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current: the M4 batch "Story foundations" (approved by the owner 2026-12-18 with the recommended answers;
-  plan 1 at revision 2 (role voices for every synthesized voice), plans 2–5 at revision 1: own-neural-voice →
-  stories-parts → effects-spike → script-format-change → story-store, `docs/plans/m4-story-foundations-*`). Next: the
+- **Batches:** current: none. The M4 batch "Story foundations" (approved by the owner 2026-12-18 with the recommended
+  answers; plan 1 at revision 2 (role voices for every synthesized voice), plans 2–5 at revision 1: own-neural-voice →
+  stories-parts → effects-spike → script-format-change → story-store, `docs/plans/m4-story-foundations-*`) is done,
+  merged as PRs #107, #108, #109, #110 and #111 (with its close-out PR; the owner's device checks are open). Next: the
   architecture review of that batch, then the batch "Story writing" in the order of `TASKS.md`: the story modifiers
   spike, the writer (`ScriptAuthor`), the prompt screen with review and change round, record a line in place with the
   story editor v1, manual adjustment; the AI background clean-up spike alongside; then the offline batch (own
