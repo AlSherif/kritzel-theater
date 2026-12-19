@@ -133,7 +133,7 @@ class PaperRainbow extends PositionComponent with Fading {
   final double fadeSeconds;
   final int _seed;
 
-  ui.Picture? _picture;
+  ui.Image? _image;
 
   static const List<int> colours = [
     0xFFE85D5D,
@@ -190,7 +190,15 @@ class PaperRainbow extends PositionComponent with Fading {
         }
       }
     }
-    _picture = recorder.endRecording();
+    // Drawn once into an image: replaying the crayon strokes and the shadows' blur every frame
+    // cost ~90 ms of raster on the iPhone simulator (the lab's bench).
+    final picture = recorder.endRecording();
+    try {
+      _image = picture.toImageSync(
+          StageGeometry.width.toInt(), StageGeometry.height.toInt());
+    } finally {
+      picture.dispose();
+    }
   }
 
   @override
@@ -198,19 +206,21 @@ class PaperRainbow extends PositionComponent with Fading {
 
   @override
   void onRemove() {
-    _picture?.dispose();
+    _image?.dispose();
     super.onRemove();
   }
 
   @override
   void render(ui.Canvas canvas) {
-    final picture = _picture;
-    if (picture == null || level <= 0) return;
+    final image = _image;
+    if (image == null || level <= 0) return;
     final alpha = level * (0.55 + 0.45 * strength.value);
-    canvas.saveLayer(ui.Offset.zero & size.toSize(),
-        ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, alpha));
-    canvas.drawPicture(picture);
-    canvas.restore();
+    canvas.drawImage(
+        image,
+        ui.Offset.zero,
+        ui.Paint()
+          ..color = ui.Color.fromRGBO(0, 0, 0, alpha)
+          ..filterQuality = ui.FilterQuality.low);
   }
 }
 
