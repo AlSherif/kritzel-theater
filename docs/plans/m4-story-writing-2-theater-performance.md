@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · Story writing · 2/10 · The theater performs, stories keep the formats"
+title: "M4 · Story writing · 2/11 · The theater performs, stories keep the formats"
 description: "Second half of the module restructuring the owner agreed on 2026-12-19: story_script becomes the enforced part stories/script; theater gets the parts stage, effects and performance and depends on stories, drawings and audio; the Play, Try on stage and Play through screens move from stories to theater/performance, and stories reaches them through a StoryStage port wired in lib/app, so stories no longer depends on theater; stories exposes a narrow StageSetCatalog and the playable story; review C7 (domain purity of the import closure, TagSet into resources) and C11 (docs drift); ADR-0023 records the whole target including the editor module (created by plan 8). No behaviour change."
 tags: [plan, theater, stories, story_script, architecture, restructuring, boundaries, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
@@ -8,18 +8,18 @@ contract_version: 3
 plan_id: theater-performance
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 2/10 · The theater performs, stories keep the formats
+# M4 · Story writing · 2/11 · The theater performs, stories keep the formats
 
 Ticket: none. TASKS.md, M4: "Module structure, part 2: `theater` as the performance, `story_script` as `stories/script`"
 (owner, 2026-12-19, FIRST_DRAFT.md "Review of \"Story foundations\", the module structure and speech recognition":
 "if theater is the player then it should know the audio, the drawings and the story and then play everything";
 "\"Play\", \"Try on stage\", \"Play through\" are all obviously theater to me"; "stage sets and scripts belong to
 stories"). With review C7 and C11 ([review](../evaluations/architecture-review-story-foundations.md)); C2 is replaced by
-this plan. Batch plan 2 of 10, after plan 1 (audio-voices) is merged. Mode **detailed**: a module stops existing, a
+this plan. Batch plan 2 of 11, after plan 1 (audio-voices) is merged. Mode **detailed**: a module stops existing, a
 dependency flips, a new module is decided, public interfaces move; no runtime behaviour may change.
 
 ## Outcome and scope
@@ -112,6 +112,10 @@ flowchart LR
 | 7. Domain purity of the closure (C7) | `check_boundaries.py`: a `domain/` file's transitive imports inside `lib/` must not reach a `domainForbidden` package (with a `--self-test` case). Meet it with pure entries: `TagSet` moves into `resources` (identical for drawing and stage set descriptions, ADR-0020's admission rule); a part whose entry exports widgets gets a pure model entry for other parts' domain code (e.g. `stage_sets/stage_sets_model.dart`, `drawings/library/library_model.dart`), or the domain gets its own type. The module page invariant "stage sets' domain uses no `drawings` types" becomes true | Review C7 | review |
 | 8. Docs drift (C11) | §2 and `CLAUDE.md` "Stack" (`flutter_onnxruntime`, `audioplayers`; on-device speech-to-text "planned" with the setting), §4 subdomain table (script model now `stories`, `resources` shared kernel, speech synthesis generic in `audio`), level-1 labels, §9 order (0019–0023), §11 sizes (`stories` with `script`, `theater` after the split), `TASKS.md` per-field limits line (no 500-character rule since scan-follow-ups), `theater.md` effects section | Review C11 | review |
 | 9. ADR-0023 | "Module structure: the theater performs, stories keep the formats, an editor composes" (accepted): the seven modules and their arrows, `story_script` → `stories/script`, the theater's parts and screens, `StoryStage`, the `editor` module (one editor, owns no stories, every rule and the basic edit operations in `stories/script`, session only; no registry until a second editor; contributed editors are modules here under the CLA), interfaces stay with their owners, `resources` stays a vocabulary. Amendments: ADR-0003 (the script model lives in `stories/script`; the theater depends on `stories`, not on the script alone; the theater still plays only `ValidScript`), ADR-0018 (the part `script`; Play screens left), ADR-0002 note (module list), ADR-0021/0022 notes (`TheaterClips` and screen resolution unchanged in meaning) | Each decision outlives the plan as an ADR | isaqb |
+
+## Owner's answers (revision 2)
+- No change beyond the batch's numbering. The single plan
+  [library-polish](m4-single-library-polish.md) (B9, A11, U29, U30) runs alongside after this plan is merged.
 
 ## Tasks
 ### T1 — `stories/script`

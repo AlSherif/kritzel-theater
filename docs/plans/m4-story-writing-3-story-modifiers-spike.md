@@ -1,21 +1,21 @@
 ---
 type: Plan
-title: "M4 · Story writing · 3/10 · Spike: story modifiers (tone, genre, seeds)"
-description: "Finds a small set of writer inputs that clearly vary stories from the same figures and the same (or no) prompt: tones, genres and prepared story seeds, measured with the story spike's eval tooling through the real ai_access gateway (difference between modifiers, validity, cost) on the nine eval inputs, including the no-prompt case; settles review C6 (the names tone and genre for the writer's inputs, the fixed mapping tone to the script's StoryMood, glossary entries). Paid requests within 2.00 USD of the owner's new key. Result docs/evaluations/story-modifiers.md; feeds plans 4, 5 and 7."
+title: "M4 · Story writing · 3/11 · Spike: story modifiers (tone, genre, seeds)"
+description: "Finds a small set of writer inputs that clearly vary stories from the same figures and the same (or no) prompt: tones, genres and prepared story seeds, measured with the story spike's eval tooling through the real ai_access gateway (difference between modifiers, validity, cost) on the nine eval inputs, including the no-prompt case; settles review C6 (the names tone and genre for the writer's inputs, the fixed mapping tone to the script's StoryMood, glossary entries). Paid requests within 1.20 USD of the owner's new key. Result docs/evaluations/story-modifiers.md; feeds plans 4, 5 and 7."
 tags: [plan, spike, stories, writing, ai, evaluation, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
 contract_version: 3
 plan_id: story-modifiers-spike
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 3/10 · Spike: story modifiers (tone, genre, seeds)
+# M4 · Story writing · 3/11 · Spike: story modifiers (tone, genre, seeds)
 
 Ticket: none. TASKS.md, M4: "Spike: story modifiers" (owner, 2026-12-18: before the writer, whose input depends on it),
-with review C6 ([review](../evaluations/architecture-review-story-foundations.md)). Batch plan 3 of 10, after plan 2.
+with review C6 ([review](../evaluations/architecture-review-story-foundations.md)). Batch plan 3 of 11, after plan 2.
 Mode **detailed**: paid requests, and its answers shape the format (plan 4), the writer (plan 5) and the prompt screen
 (plan 7).
 
@@ -55,8 +55,13 @@ flowchart LR
 | 2. Candidates | Tones and genres above plus the report's own picks (at most 8 each tried); seeds: 10 short prepared prompts for "no idea" (e.g. "a lost thing is found", "a birthday surprise"), German and English | Owner, 2026-12-18 | owner |
 | 3. Measure | Per input and model: the story without a modifier vs with each, compared by a fixed rubric the agent scores by reading (plot, wording, ending, effects used) plus cheap automatic signals (scene count, lines, effect kinds, mood chosen, word overlap with the unmodified story); "no prompt" with figures and stage set only, with and without a seed | The story spike's method (read by hand, plus numbers) | spike |
 | 4. Runs | Flow c only (decided); models: Muse Ember 1.1 at `low` and Haiku 5.5 at `low`; inputs: the nine, a subset per modifier if the budget asks (report which) | Keeps the spend small | spike |
-| 5. Budget | At most **2.00 USD** in total, on the owner's new key (`~/.config/kritzel-eval/openrouter.key`, read only inside the command as `KRITZEL_EVAL_OPENROUTER_KEY="$(cat …)"`, never printed or logged); per run `KRITZEL_EVAL_BUDGET_USD` ≤ 0.50; the report states the spend from the key's usage before and after (stories cost 0.001–0.03 USD each, the story spike's 184 jobs 1.18 USD) | Owner put the key in place for the batch's spikes (2026-12-19) | owner |
+| 5. Budget | At most **1.20 USD** in total (owner, 2026-12-19: the new key holds 4.00 USD for the batch), on the owner's new key (`~/.config/kritzel-eval/openrouter.key`, read only inside the command as `KRITZEL_EVAL_OPENROUTER_KEY="$(cat …)"`, never printed or logged); per run `KRITZEL_EVAL_BUDGET_USD` ≤ 0.40; the report states the spend from the key's usage before and after (stories cost 0.001–0.03 USD each, the story spike's 184 jobs 1.18 USD) | Owner put the key in place for the batch's spikes (2026-12-19) | owner |
 | 6. Watching | The developer player bundle (`KRITZEL_STORY_BUNDLE=1`) gets the modified stories, so the owner can watch a few on the phone; the owner's viewing is optional and doesn't gate plan 4 | Recommended: the batch continues with the report's recommendations; the owner can change the list later (it is a list in `writing/domain`) | coordinator |
+
+## Owner's answers (revision 2)
+- Budget **1.20 USD** (was 2.00; the new key's 4.00 USD are split over the batch). Stop at the cap and report.
+- Decision 6 confirmed: the batch continues with the report's list; the owner can change it later.
+- The tones and genres also feed the sample stories (plan 11), which showcase them.
 
 ## Tasks
 ### T1 — Eval support
@@ -66,7 +71,8 @@ flowchart LR
 - Check: `flutter test test/eval/story_eval_dry_run_test.dart` passes; `flutter test` passes.
 
 ### T2 — Runs (paid)
-- Note the key's usage, run in slices of ≤ 0.50 USD, record each run's spend in the execution notes; stop at 2.00 USD.
+- Note the key's usage, run in slices of ≤ 0.40 USD, record each run's spend in the execution notes; stop at 1.20 USD
+  and report what is left unmeasured.
 - Results: `docs/evaluations/story-modifiers/` (answers as JSON like the story spike's; no images, no real photos).
 - Stop if: the gateway refuses (consent, credit) or a run fails for infrastructure twice: report, don't retry blind.
 
@@ -87,11 +93,12 @@ evidence; their spend is in the report. Owner acceptance (optional, listed in th
 the developer player; change the list if wanted.
 
 ## Authority
-Edits in `test/eval/`, `tool/` (bundle only), `docs/`; paid OpenRouter requests through `ai_access` within 2.00 USD on
+Edits in `test/eval/`, `tool/` (bundle only), `docs/`; paid OpenRouter requests through `ai_access` within 1.20 USD on
 the owner's key (approved with this plan). No new dependency. VCS writes as the batch pipeline describes. Blocking
 questions: none.
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
 ## Execution notes (nonbinding)

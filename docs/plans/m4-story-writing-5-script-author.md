@@ -1,24 +1,24 @@
 ---
 type: Plan
-title: "M4 · Story writing · 5/10 · The writer: ScriptAuthor and the LLM format"
-description: "Creates the part stories/writing with the ScriptAuthor port (write a story, change it in a round) and its OpenRouter adapter through ai_access: the story spike's LLM format moved from test/eval into writing/data (review B8), with a together group, effect kinds, format v3 entrances, the modifiers of plan 3, the family's own lines kept word for word, the asked per-field limits; flow c with one retry on an output-cap stop and one repair round, the cost estimate covering every send of one tap (review B7, ADR-0016 amendment); a new model slot story (Muse Ember 1.1 at low, Haiku 5.5 fallback); the input built from the chosen stage sets and figures by their metadata, text only; the change round keeps untouched scenes; a table-ownership test for stories.sqlite (review C8). No screen yet (plan 7). Live check within 0.50 USD on the owner's key."
+title: "M4 · Story writing · 5/11 · The writer: ScriptAuthor and the LLM format"
+description: "Creates the part stories/writing with the ScriptAuthor port (write a story, change it in a round) and its OpenRouter adapter through ai_access: the story spike's LLM format moved from test/eval into writing/data (review B8), with a together group, effect kinds, format v3 entrances, the modifiers of plan 3, the family's own lines kept word for word, the asked per-field limits; flow c with one retry on an output-cap stop and one repair round, the cost estimate covering every send of one tap (review B7, ADR-0016 amendment); a new model slot story (Muse Ember 1.1 at low, Haiku 5.5 fallback); the input built from the chosen stage sets and figures by their metadata, text only; the change round keeps untouched scenes; a table-ownership test for stories.sqlite (review C8). No screen yet (plan 7). The story's language is a writer input (owner, 2026-12-19). Live check within 0.40 USD on the owner's key."
 tags: [plan, stories, writing, ai, llm-format, ai_access, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
 contract_version: 3
 plan_id: script-author
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 5/10 · The writer: ScriptAuthor and the LLM format
+# M4 · Story writing · 5/11 · The writer: ScriptAuthor and the LLM format
 
 Ticket: none. TASKS.md, M4: "`ScriptAuthor` port + LLM adapter" (decided 2026-12-18, [evaluation](../evaluations/story-generation.md)),
 "The story model receives all metadata", "Story inputs", "Roles from the prompt" (the writer's half), "Story type a
 (first)" (the writer's half), "Per-field length limits for AI output" (the asked limits); review B7 and B8
 ([Story spike review](../evaluations/architecture-review-story-spike.md)) and C8
-([Story foundations review](../evaluations/architecture-review-story-foundations.md)). Batch plan 5 of 10, after
+([Story foundations review](../evaluations/architecture-review-story-foundations.md)). Batch plan 5 of 11, after
 plans 3 (modifiers) and 4 (format v3). Mode **detailed**: a new AI port and paid requests, a new model slot, an
 `ai_access` ADR amendment, a contract (the LLM format) moved into the app.
 
@@ -36,7 +36,7 @@ plans 3 (modifiers) and 4 (format v3). Mode **detailed**: a new AI port and paid
   own lines appear word for word; the cost passed to `ensureAiSend` covers first send, retry and repair; the live
   check writes and changes a story on both models within the budget.
 - **Non-goals:** no prompt screen, review or save flow (plan 7); no dictation (plan 6); no story types b and c
-  (library-wide pre-selection), no story language choice, no translation; no new stage sets from pictures (plan 7
+  (library-wide pre-selection), no translation (next batch, with versions); no new stage sets from pictures (plan 7
   decides how a picture becomes a stage set before writing).
 
 ## Repository and architecture
@@ -84,7 +84,13 @@ sequenceDiagram
 | 8. Roles from the prompt | The answer may cast a placed figure whose stage role is fixed; `AuthoredStory.takenFromBackground` lists those figures so the review asks before it takes them out of the background (plan 7) | Decided 2026-12-18 | spike |
 | 9. Table ownership (C8) | `test/architecture/stories_tables_test.dart`: the table getters and companions of `library`'s tables appear only in `stories/library/data/`, the stage set tables only in `stories/stage_sets/data/` (plus the database file); a later part adds its line with its first table | Review C8 | review |
 | 10. Eval | `test/eval/story_eval.dart` builds requests with the app's builder and sends through `OpenRouterScriptAuthor` (as `ai_scan_eval.dart` does); `story_format.dart` is deleted; the developer player reads the format from `writing/data` (a debug tool may import it) | B8 | review |
-| 11. Live budget | At most **0.50 USD** on the owner's key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed): write and change one story per eval input on both models, own lines once | Enough to prove the adapter end to end | owner |
+| 11. Live budget | At most **0.40 USD** on the owner's key (owner, 2026-12-19: the new key's 4.00 USD split over the batch) (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed): write and change one story per eval input on both models, own lines once, one German story asked from English inputs; stop at the cap and report what is left | Enough to prove the adapter end to end | owner |
+| 12. Story language | `StoryRequest.language` (`de` or `en`, chosen by the family; plan 7 defaults it to the app language): the instructions ask for every text in that language whatever the language of the inputs (figure names stay as the family wrote them), and the `AuthoredStory` carries it into `Story.language` | Owner, 2026-12-19: the family picks the story's language when making a story | owner |
+
+## Owner's answers (revision 2)
+- Budget **0.40 USD** (was 0.50). Stop at the cap and report.
+- The story's language is an input of the request (Decision 12); "Translate this story" comes with the next batch.
+- System marks are never part of the request (plan 4, Decision 7).
 
 ## Tasks
 ### T1 — `writing` part and domain
@@ -126,10 +132,11 @@ models; Android integration suite in CI (AI settings flow). Owner acceptance: no
 
 ## Authority
 Repository edits as listed, including `lib/features/ai_access` (slot only) and `assets/ai_access/models.json`; paid
-requests within 0.50 USD on the owner's key. No new dependency. VCS writes as the batch pipeline describes. Blocking
+requests within 0.40 USD on the owner's key. No new dependency. VCS writes as the batch pipeline describes. Blocking
 questions: none.
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
 ## Execution notes (nonbinding)

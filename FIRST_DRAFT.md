@@ -1006,6 +1006,53 @@ After the [architecture review of the batch "Story foundations"](docs/evaluation
   from pictures, stage sets or figures, with or without a prompt; the same screen opens from the Pictures, Stage sets
   and Figures tabs (one screen, reuse rule).
 
+### Batch "Story writing": the owner's answers (owner, 2026-12-19): **DECIDED, plans at revision 2**
+Answers to the questions of the batch's planning (PR #114); "The rest sounds very good, we will go with it."
+- **A story from pictures:** a picked picture without a stage set first opens the "stage set from an image" flow (as
+  recommended). "later(not too late) we want to have a fully automated story from image flow, with an optional
+  prompt - the prompt might describe roles and names of figures too." That is the first plan of the next batch.
+- **Format v3 now** (an entering role's size, ways in and out up or down, the story's brief), as recommended. Standing
+  rule: "Also we should be open to add types of new effects, tags etc. whenever it makes sense." Each such addition
+  goes through the usual format bump with its JSON Schema, fixtures and migration.
+- **The brief is kept with a saved story** (on the device; not exported unless the sharing plan decides otherwise);
+  **the batch continues with the modifiers spike's list** (the owner can change it later); **U24** is fixed with the
+  prompt screen ("i guess yes"); the unpacked voice packs and the clip cache **keep their paths** ("okay").
+- **Drafts survive a restart; stories are resources like the others** (tags, "Used in", search). The owner on drafts:
+  "We already have system tags or not? which we use for certain things? with a prefix? this would be similar. a draft
+  is just a version of a story that is not published, but every story should be usable as a basis for a new story just
+  like a draft. Versions we already have for stories right? as linked copies, i guess that's okay for now, So I think
+  we could actually handle a lot of things as a tag". Decided after the pros and cons:
+  - **System marks:** one fixed, reserved set of marks in `resources` (`draft`, `sample`, later e.g. `favourite`), the
+    same mechanism for every kind of resource, shown as chips and filters with translated labels, stored apart from
+    the family's free tags (they can't be typed, renamed or confused with them, are never sent to the AI and don't
+    count against the tag limit); each mark's rules sit next to it (a draft is not shared). A draft is a story with the
+    `draft` mark; removing the mark makes it a normal story.
+  - **Versions:** a story refers to the story it was made from ("based on", format v3); "Make a new story from this"
+    works for every story, draft or not; version numbers come from the chain and are never stored as tags. "If a story
+    is deleted, any stories based on it should be rebased to the story that the deleted story was based on, so that
+    the linked chain may persist." Grouping versions in the library comes with the next batch.
+- **Sample stories:** the background clean-up spike may send the six real photos (as recommended). "use the real test
+  fotos to create sample stories too, which are always delivered with the app (for now) and showcase all basic
+  functionality, effects, tones etc." A new last plan of the batch makes them from the six real photos in
+  `test/fixtures/drawings/real` (public in the repository with the owner's consent), ships them with the `sample`
+  mark, and they take over from today's crayon demo show; the rule that derivatives of real photos stay local is
+  lifted for these six photos only.
+- **Budget:** the new key holds 4.00 USD: modifiers spike 1.20, the writer's live check 0.40, background clean-up
+  spike 2.00 (fewer image models; the report says whether more spend is worth it), sample stories 0.40. Every plan that
+  spends stops at its cap and reports.
+- **Story language:** the family picks the story's language when making a story (default: the app language).
+  "Translate this story" comes with the next batch, together with versions.
+- **Library polish alongside the batch** (single plan): review B9, A11, exploration U29 and U30.
+- **Where the rest goes:** next batch: the one-tap story from a picture (first), story types b and c, grouping
+  versions and "Translate this story", mouths, "Edit a figure and ask the AI again", the effects follow-ups. Before
+  the beta: the offline batch ("can be pushed further back, before the beta", still its own batch), sharing a `.story`
+  file ("before the beta"), store voice delivery, the C9 index (measured with a large test library first), the AI
+  audience setting (with the parent-gate code and the output word check), "every sound has an actor" with the
+  speaker-cue style (with music and sound effects), the sound library with music, imports and transcripts; after the
+  first families: AI hosting and monetisation. M6: multi-tile loops, action macros, part fallbacks. Decided once the
+  story editor exists: an editor registry or plug-ins, moving the stage set editor. Only if the background spike
+  recommends it: AI hole filling.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

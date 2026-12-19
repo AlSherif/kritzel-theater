@@ -64,11 +64,13 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   stories-parts → effects-spike → script-format-change → story-store, `docs/plans/m4-story-foundations-*`) is done,
   merged as PRs #107, #108, #109, #110 and #111 (with its close-out PR; the owner's device checks are open). Its
   architecture review merged as PR #113 (findings C1–C11, placed by the owner on 2026-12-19 with the new module
-  structure). Next: the M4 batch "Story writing" (planned 2026-12-19, awaiting the owner's approval; revision 1 of each
-  plan, `docs/plans/m4-story-writing-*`): audio-voices → theater-performance → story-modifiers-spike →
-  script-format-v3 → script-author → speech-recognition → prompt-screen → record-in-place → manual-adjustment, with
-  background-clean-up-spike alongside in its own worktree; then the offline batch (own endpoint, on-device
-  classifier, tap-to-segment spike). The single plan exploration-fixes (fixes from the agent's
+  structure). Next: the M4 batch "Story writing" (planned 2026-12-19, revised to revision 2 with the owner's answers the
+  same day, awaiting the owner's approval; `docs/plans/m4-story-writing-*`, 11 plans): audio-voices →
+  theater-performance → story-modifiers-spike → script-format-v3 → script-author → speech-recognition → prompt-screen
+  → record-in-place → manual-adjustment → sample-stories (with the batch close-out), with background-clean-up-spike
+  (plan 10) and the single plan library-polish (`docs/plans/m4-single-library-polish.md`, revision 1) alongside in
+  their own worktrees after plan 2; budget on the owner's new key 4.00 USD (1.20 + 0.40 + 2.00 + 0.40). Then the next
+  batch (first: the one-tap story from a picture); the offline batch moves to before the beta. The single plan exploration-fixes (fixes from the agent's
   UI/UX exploration, PR #102, and the architecture review of the batch "Story spike", PR #101) merged as PR #104 with
   its close-out #105; the resources and audio architecture spike merged as PR #103 ("all as recommended"). The M4 batch "Story spike" (approved by the owner 2026-12-17; plans 1–3 at revision 2 after the architecture
   review of the batch "AI scan", plans 4 and 5 at revision 1: drawings-inner-parts → scan-follow-ups →

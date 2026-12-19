@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · Story writing · 9/10 · Manual adjustment in the story editor"
+title: "M4 · Story writing · 9/11 · Manual adjustment in the story editor"
 description: "The story editor's second step: per scene, the family drags a role's start place and pinches its size on the theater's own stage view, swaps the figure that plays a role (for the whole story or one scene), swaps a scene's backdrop for another stage set screen or paper, and swaps a prop; each change is a pure, validated edit operation in stories/script with undo and redo in the editor session. The theater exports a scene start view for editing; drawings' figure chooser and stories' screen chooser are reused. No AI, no format change."
 tags: [plan, editor, theater, stories, script, ui, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
@@ -8,16 +8,16 @@ contract_version: 3
 plan_id: manual-adjustment
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 9/10 · Manual adjustment in the story editor
+# M4 · Story writing · 9/11 · Manual adjustment in the story editor
 
 Ticket: none. TASKS.md, M4: "Manual adjustment" (the last step of the owner's order of 2026-12-18), "Story editor v1"
 (decided 2026-12-18: "v1 offers dragging a figure's start place and pinching its size per scene, no manual timing"; swap
 figures, props and backdrops without regenerating), "Regenerate story or one scene, edit line text, swap
-figure↔role" (the swap). Batch plan 9 of 10, after plan 8. Mode **detailed**: a new exported view of the theater
+figure↔role" (the swap). Batch plan 9 of 11, after plan 8. Mode **detailed**: a new exported view of the theater
 used by another module, new edit operations on the central contract.
 
 ## Outcome and scope
@@ -62,6 +62,10 @@ sequenceDiagram
 | 4. Undo | The editor session keeps a list of scripts (bounded, e.g. 50 steps); undo and redo take turns as in the AI results review; leaving with changes asks | Pattern of `review_controller.dart` | precedent |
 | 5. Usage | Saving updates `story_uses` (figures, screens, recordings) through the store as always; a swapped-out figure is no longer "used in" the story | ADR-0020 | ADR |
 
+## Owner's answers (revision 2)
+- The batch close-out moves to plan 11 (sample stories); "Make a new story from this" (plan 7) opens a copy that this
+  plan's editor can adjust. Otherwise no change.
+
 ## Tasks
 ### T1 — Edit operations
 - Paths: `stories/script/domain/script_edits.dart`, unit tests for every operation and refusal.
@@ -81,8 +85,8 @@ sequenceDiagram
 - `editor.md` (stage view, operations, the sequence above without markings), `theater.md` (`SceneStartView`),
   `stories.md` (operations), ADR-0023 note (the stage view as the editor's composition point), architecture §5 rows;
   `TASKS.md`; `docs/log.md`.
-- Batch pipeline: branch `feat/manual-adjustment`, `/code-review` medium, PR, CI green, merge; as the last sequential
-  plan, the close-out on `docs/close-story-writing` (CLAUDE.md batch pipeline).
+- Batch pipeline: branch `feat/manual-adjustment`, `/code-review` medium, PR, CI green, merge, next branch
+  `feat/sample-stories` (plan 11, which now carries the batch close-out).
 
 ## Verification
 All gates of CLAUDE.md "Build & test"; tests above; Android suite in CI. No native change. Owner acceptance (pending):
@@ -94,5 +98,6 @@ questions: none.
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
 ## Execution notes (nonbinding)
