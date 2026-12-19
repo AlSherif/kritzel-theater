@@ -267,6 +267,38 @@ void main() {
     });
 
     testWithGame<FlameGame>(
+        'a lasting effect with a duration ends as a whole', newGame,
+        (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      final rain = effects.play(EffectLook(
+          kind: EffectKind.rain, duration: const Duration(seconds: 2)));
+      final night = effects.play(EffectLook(
+          kind: EffectKind.night, duration: const Duration(seconds: 2)));
+      await run(game, 1);
+      expect(effects.playing, {EffectKind.rain, EffectKind.night});
+      await run(game, 1.2);
+      expect(effects.playing, isEmpty);
+      expect([...rain, ...night].whereType<Fading>().every((c) => c.stopping),
+          isTrue);
+      await run(game, 4);
+      expect([...rain, ...night].every((c) => !c.isMounted), isTrue);
+    });
+
+    testWithGame<FlameGame>(
+        'a replaced effect is not ended by the old duration', newGame,
+        (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      effects.play(EffectLook(
+          kind: EffectKind.night, duration: const Duration(seconds: 1)));
+      await run(game, 0.5);
+      effects.play(EffectLook(kind: EffectKind.night));
+      await run(game, 1);
+      expect(effects.playing, {EffectKind.night});
+    });
+
+    testWithGame<FlameGame>(
         'weather stacks; the same kind replaces itself', newGame, (game) async {
       final effects = StageEffects();
       await game.ensureAddAll([effects.back, effects.front]);
@@ -363,6 +395,26 @@ void main() {
       await up;
       expect(figure.atRest, isTrue);
       expect(figure.position, Vector2(800, 700));
+    });
+
+    testWithGame<FlameGame>(
+        'a one-shot after a kept pose blends from it instead of jumping',
+        newGame, (game) async {
+      final figure = FigureEffectLayer(
+          artSize: Vector2(200, 300), position: Vector2(800, 700));
+      await game.ensureAdd(figure);
+      await _play(game, figure, EffectLook(kind: EffectKind.fallOver));
+      final fallen = figure.pose.angle;
+      expect(fallen.abs(), greaterThan(1.4));
+      final done = figure.play(EffectLook(kind: EffectKind.shake));
+      game.update(1 / 60);
+      // Still nearly fallen in the first frame, not snapped upright.
+      expect(figure.pose.angle.abs(), greaterThan(fallen.abs() * 0.8));
+      for (var i = 0; i < 120 && figure.playing != null; i++) {
+        game.update(1 / 60);
+      }
+      await done;
+      expect(figure.atRest, isTrue);
     });
 
     testWithGame<FlameGame>('a wide figure falls over onto its back', newGame,

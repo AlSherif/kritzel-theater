@@ -38,7 +38,8 @@ final FigurePose _rest =
 ///
 /// One effect at a time: a new one first ends the running one (its end pose, or rest). The
 /// one-shot kinds return to rest; [EffectKind.keepsPose] kinds keep their end pose until
-/// [reset]. Under [reduceMotion] the one-shots don't move (their Future completes at once) and
+/// [reset] or the next effect, which blends from that pose (a shake after a fall gets the figure
+/// up first) instead of jumping. Under [reduceMotion] the one-shots don't move (their Future completes at once) and
 /// the lasting ones take their end pose in 0.2 s without overshoot.
 class FigureEffectLayer extends PositionComponent {
   FigureEffectLayer({required this.artSize, super.position, super.children});
@@ -52,6 +53,7 @@ class FigureEffectLayer extends PositionComponent {
   double _t = 0;
   double _seconds = 1;
   FigurePose _from = _rest;
+  bool _fromRest = true;
   FigurePose _pose = _rest;
   Completer<void>? _done;
   final Vector2 _base = Vector2.zero();
@@ -108,6 +110,7 @@ class FigureEffectLayer extends PositionComponent {
     if (reduceMotion && !look.kind.keepsPose) return Future.value();
     _look = look;
     _from = _pose;
+    _fromRest = atRest;
     _t = 0;
     _seconds = reduceMotion ? 0.2 : secondsOf(look);
     return (_done = Completer<void>()).future;
@@ -147,8 +150,9 @@ class FigureEffectLayer extends PositionComponent {
       _apply(_lerp(_from, _poseAt(look, 1), _t));
     } else {
       final target = _poseAt(look, _t);
-      // A lasting pose starts from where the figure stands (a tilt after a tilt).
-      _apply(look.kind.keepsPose
+      // An effect that starts away from rest (a tilt after a tilt, a shake after a fall) blends
+      // from where the figure stands over its first quarter instead of jumping.
+      _apply(look.kind.keepsPose || !_fromRest
           ? _lerp(_from, target, math.min(1, _t * 4))
           : target);
     }
