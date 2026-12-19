@@ -334,17 +334,36 @@ Future<List<ReviewFigure>> _repaired(
       }
     }
   }
+  // A background piece joins only a background finding (as in step 0).
+  bool mayJoin(ReviewFigure leftover, int finding) =>
+      findings[finding].role == DefaultRole.fixed ||
+      leftover.defaultRole != DefaultRole.fixed;
+  // A leftover lying mostly in several findings' grown boxes joins only the smallest of them (a
+  // heart's piece in the owl's sheet-wide box is the heart's).
+  final owner = <int, int>{};
+  for (final (l, leftover) in leftovers.indexed) {
+    for (final t in targets) {
+      final j = cut[t].ai!.finding;
+      if (!mayJoin(leftover, j) ||
+          shareInside(leftover.mask, grownBox(findings[j].box!)) <
+              CutAssistRules.leftoverInside) {
+        continue;
+      }
+      final best = owner[l];
+      if (best == null || findings[j].box!.area < findings[best].box!.area) {
+        owner[l] = j;
+      }
+    }
+  }
   final joined = <Mask>[];
   for (final t in targets) {
     final j = cut[t].ai!.finding;
-    final background = findings[j].role == DefaultRole.fixed;
     final (mask, _) = withLeftovers(
         cut[t].mask,
         grownBox(findings[j].box!),
         [
-          // A background piece joins only a background finding (as in step 0).
-          for (final f in leftovers)
-            if (background || f.defaultRole != DefaultRole.fixed) f.mask
+          for (final (l, f) in leftovers.indexed)
+            if (mayJoin(f, j) && (owner[l] ?? j) == j) f.mask
         ],
         [
           for (final (k, f) in findings.indexed)
@@ -371,12 +390,12 @@ Future<List<ReviewFigure>> _repaired(
                 : everythingButBackground);
       }(),
   ];
-  final repaired = arbitrateFindings(await cutter.fillHoles(arbitrated),
-      [for (final t in targets) findings[cut[t].ai!.finding].box!],
-      first: [
-        for (final t in targets)
-          findings[cut[t].ai!.finding].role == DefaultRole.actor
-      ]);
+  final repaired = arbitrateFindings(await cutter.fillHoles(arbitrated), [
+    for (final t in targets) findings[cut[t].ai!.finding].box!
+  ], first: [
+    for (final t in targets)
+      findings[cut[t].ai!.finding].role == DefaultRole.actor
+  ]);
   final byIndex = {
     for (final (n, t) in targets.indexed) t: repaired[n]!,
   };
