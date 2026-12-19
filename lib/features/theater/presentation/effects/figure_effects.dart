@@ -309,17 +309,22 @@ class FigureEffectLayer extends PositionComponent {
           pivot: feet
         );
       case EffectKind.fallOver:
-        // About the foot edge on the falling side, with a small bounce at the end.
+        // A tall figure tips about the foot edge on the falling side onto its side; a wide one
+        // (an animal drawn from the side already lies along the ground) rolls onto its back
+        // about its middle. A small bounce at the end.
         final fall = Curves.easeIn.transform(math.min(1, t / 0.75));
         final bounce =
             t > 0.75 ? math.sin((t - 0.75) / 0.25 * math.pi) * 0.08 : 0.0;
+        final wide = artSize.x > artSize.y * 1.1;
         return (
-          angle: side * (math.pi / 2 * fall - bounce),
+          angle: side * ((wide ? math.pi : math.pi / 2) * fall - bounce),
           sx: 1,
           sy: 1,
           dx: 0,
           dy: 0,
-          pivot: Vector2(side * artSize.x / 2, 0),
+          pivot: wide
+              ? Vector2(0, -artSize.y / 2)
+              : Vector2(side * artSize.x / 2, 0),
         );
       case EffectKind.grow || EffectKind.shrink:
         final to = look.kind == EffectKind.grow ? 1 + 0.5 * a : 1 - 0.4 * a;
