@@ -2,9 +2,9 @@
 
 /// resources: the vocabulary the modules share about the things the family keeps (ADR-0020):
 /// [ResourceRef], [ResourceKind], [ResourceOrigin], the family's tag rules ([normalizeTags],
-/// [TagLimits], [countTags]), the descriptive tags by category ([TagSet], [TagCategory]) and the
-/// [ResourceUsage] port ("where is this used"). A shared vocabulary, not a store: each module
-/// keeps its own entities, tables and rules.
+/// [TagLimits], [countTags]), the descriptive tags by category ([TagSet], [TagCategory]), the
+/// reserved system marks ([SystemMark]) and the [ResourceUsage] port ("where is this used"). A
+/// shared vocabulary, not a store: each module keeps its own entities, tables and rules.
 ///
 /// Public entry point of the module: other modules import only this file. **Admission rule:**
 /// only what is identical for at least two kinds of resources comes here; no kind-specific
@@ -16,6 +16,7 @@ export 'domain/resource_ref.dart'
     show ResourceKind, ResourceOrigin, ResourceRef;
 export 'domain/resource_usage.dart'
     show NoResourceUsage, ResourceUsage, ResourceUse;
+export 'domain/system_marks.dart' show SystemMark;
 export 'domain/tag_set.dart' show TagCategory, TagSet;
 export 'domain/tags.dart'
     show
