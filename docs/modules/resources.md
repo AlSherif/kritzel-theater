@@ -31,6 +31,11 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
 - `ResourceOrigin` (`madeHere`, `imported`, `demo`): where a resource came from; stories record it first (story
   storage format v2, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md)), drawings and recordings follow
   with their import.
+- `SystemMark` (`system_marks.dart`; `draft`, `sample`): a closed, reserved set of marks the app sets on a resource,
+  kept apart from the family's tags (never typed, renamed or sent to the AI, not counted against `TagLimits`);
+  `SystemMark.sorted` gives the stored order (by name, each once). Stories store them first (story format v3,
+  [ADR-0020](../architecture/adr/0020-resources-share-a-vocabulary.md) amendment "system marks"); a new mark is a
+  format bump of each kind that stores it.
 - The port `ResourceUsage` ("where is this used", answered by the using module from its own data; plan
   [story-store](../plans/m4-story-foundations-5-story-store.md)): `usesOf(ref)` and `allUses(kind)` give
   `ResourceUse`s (the user's `ResourceRef` and its title, if it has one), `changes` fires when an answer may have

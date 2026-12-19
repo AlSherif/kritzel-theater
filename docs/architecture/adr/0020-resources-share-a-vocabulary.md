@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0020: Resources share a vocabulary, not a store"
-description: Accepted - a small pure-Dart module resources (domain only, no data, no Flutter, no dependencies) holds what is identical for every kind of thing the family keeps (ResourceRef, ResourceKind, the family's tag rules; later ResourceInfo, ResourceOrigin and the ports ResourceUsage and ResourceSearch with their first users); every module keeps its entities, tables and rules; usage is answered by the using module, search per owner; drawings and stories depend on it, the tag copy in stories is gone.
+description: Accepted - a small pure-Dart module resources (domain only, no data, no Flutter, no dependencies) holds what is identical for every kind of thing the family keeps (ResourceRef, ResourceKind, the family's tag rules; later ResourceInfo, ResourceOrigin and the ports ResourceUsage and ResourceSearch with their first users); every module keeps its entities, tables and rules; usage is answered by the using module, search per owner; drawings and stories depend on it, the tag copy in stories is gone. Amended - ResourceUsage built (story-store), and the reserved SystemMark set (draft, sample) apart from tags (script-format-v3).
 tags: [adr, resources, drawings, stories, tags, structure, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
 ---
@@ -67,3 +67,11 @@ held equal by an agreement test. Story types b and c search the library; deletes
   `stage_sets` file never imports `library`; the part map is unchanged.
 - The rules "overwrite or save as a new copy" (a stage set whose used screens change) and "deletes name the users
   behind the parent gate" are built; the users' fallbacks (a placeholder figure, paper) already existed.
+
+## Amendment: system marks (2026-12-19, plan [script-format-v3](../../plans/m4-story-writing-4-script-format-v3.md))
+`SystemMark` (`resources/domain/system_marks.dart`): a closed, reserved set of marks the app sets on a resource to say
+what it is to the app (`draft`: a story the family hasn't finished, listed under "Drafts", not shared; `sample`: comes
+with the app, origin demo). It is here by the admission rule: one mechanism for every kind (owner, 2026-12-19), though
+only stories store marks today. Marks are kept apart from the family's tags: stored in their own list, never typed,
+renamed or sent to the AI, and not counted against `TagLimits`. A new mark (e.g. `favourite`) is added by a format bump
+of each kind that stores it. `SystemMark.sorted` gives the stored order (by name, each once).
