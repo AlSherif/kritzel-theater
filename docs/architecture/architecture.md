@@ -35,6 +35,8 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 - **App only, no own backend** in v1; AI through the parent's own OpenRouter account (bring your own key).
 - **Given stack:** Flutter + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text (ADR-0001).
 - **Targets:** Android + iOS, phones and tablets; UI in German and English. Solo owner, agent-assisted development.
+- **Minimum versions:** iOS 16.0 (owner, 2026-12-19: the own voices' ONNX Runtime binding needs it, ADR-0021); Android
+  `minSdk` = Flutter's default (24).
 
 ## 3. Context and scope
 ```mermaid
@@ -102,7 +104,7 @@ flowchart LR
   theater -- "read script" --> story_script
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
   drawings -- "camera, photos" --> device[[Device platform]]
-  theater -- "text-to-speech" --> device
+  theater -- "text-to-speech, audio out, voice packs" --> device
 ```
 Solid arrow = call through the module's barrel file. The app shell (composition root) may use every module; only one
 arrow is drawn to keep the diagram readable. `lib/core/` (shared technical code) is left out: every module may use it,
@@ -111,11 +113,11 @@ it uses no module.
 | Block | Responsibility (one sentence) | Owns data | Public interface |
 |---|---|---|---|
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps), `validateScript` → `ValidScript` |
-| [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice per language, tempo) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), `VoiceSettingsScreen` |
+| [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice and narrator voice per language, tempo), stage settings, the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites and drawings, optional `VoiceSource`), the `VoiceSource` port with `SpokenLine` (ADR-0021), `VoiceSettingsScreen`, `registerVoiceLicences` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records and parts records (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, figure lookup, sprite bytes, `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`TagCategory`, `TagSet`, `SizeClass`, `AiTagChips`), `MakeStageSetDrafts`, figure import (M5) |
 | [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories with metadata, scripts in the storage format, attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan); story screens, story list (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiSettingsScreen` (connect, consent, model per slot), `ensureAiConsent`, `AiSendNotice`, providers |
-| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Theater, AI; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
+| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Theater, AI, Licences; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate. | none | imported directly |
 
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
@@ -145,6 +147,14 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   localhost callback the app serves for one login, or pastes a key. Which bytes a consumer may send (the straightened
   paper, a cut-out on white, a stage set's contact sheet, text metadata; §1) is the consumer's rule.
 - **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
+  The app language is a setting of the shell (`lib/app/app_language.dart`, owner 2026-12-18): "Device" (default),
+  German or English, read before the first frame and applied as `MaterialApp.locale`, so the UI, the sample show and
+  new AI texts follow it at once.
+- **Native code** ([ADR-0021](adr/0021-spoken-lines-clips-voice-packs.md)): prefer allowlisted plugins; own platform
+  code is one file per channel next to the runner (`ios/Runner/<Module><Name>Channel.swift`,
+  `android/app/src/main/kotlin/…/<Module><Name>Channel.kt`), channel name `kritzel/<module>/<name>`, Dart side only in
+  that module's `data/` (`test/architecture/channel_home_guard_test.dart`); native code logs no content and opens no
+  network connection.
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
@@ -201,6 +211,7 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 - [ADR-0016](adr/0016-ai-access-gate.md): the AI access gate: one public `AiGateway` with typed results and failures; an OpenAI-compatible client behind a base URL that adds `data_collection: deny` for OpenRouter; OAuth PKCE with a localhost callback the app serves (or a pasted key), checked and kept only in secure storage; models per generic slot (`vision`, later `text`) as configuration; no request without the current parent consent.
 - [ADR-0017](adr/0017-ai-scan.md): the AI scan: one request per straightened drawing through `drawings`' `DrawingAnalyzer` port with a portable strict schema, a parser that keeps everything, English tags by category; the scan record (applied in the store's transaction, the family's values win, undo), the cut assist (the AI's box, the cut stays on the device), checking the results, stage set drafts and descriptions (`stories`' `StageSetAnalyzer`, one contact sheet), finding a figure's parts on request.
 - [ADR-0018](adr/0018-parts-of-stories.md): `stories` gets enforced inner parts (`stage_sets`, `writing`, `sharing`, `library`) with part barrels checked by the boundary check, one `stories.sqlite` with tables owned per part, figures read through `drawings`' narrow `FigureCatalog` port; no `stage` module and no `.story` sharing module for now (accepted 2026-12-18, built in the rest of M4).
+- [ADR-0021](adr/0021-spoken-lines-clips-voice-packs.md): `VoiceSource.speak(SpokenLine)` with `prepare`; role voices for every synthesized voice (recordings unchanged); the own Piper voices as bundled voice packs behind `VoicePacks`, rendered on the device by ONNX Runtime (`flutter_onnxruntime`, iOS 16 minimum) into WAV clips and played through ADR-0010's `AudioPlayback`; `RoutingVoice` by the domain's choice rule; the native code home rule (accepted 2026-12-19). ADR-0019 (`audio`) and ADR-0020 (`resources`) are reserved for the plans that build them.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -225,6 +236,13 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   `http://localhost` callbacks; if that changes, paste-a-key keeps working and the login is revisited.
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `story_script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
+- **The own voices** ([ADR-0021](adr/0021-spoken-lines-clips-voice-packs.md)): about 150 MB of voice models in every
+  build (sizes in plan [own-neural-voice](../plans/m4-story-foundations-1-own-neural-voice.md)), and on Android the same
+  again once in app storage (ONNX Runtime opens models by path); builds depend on a public download (Hugging Face,
+  CMUdict on GitHub) at pinned revisions: the CI cache keyed by the lock file bridges an outage, a cache miss during one
+  fails the build visibly. The ONNX Runtime binding ships prebuilt native libraries, which F-Droid doesn't accept (a
+  follow-up in `TASKS.md`), and iOS builds depend on the binding's GitHub-hosted ORT build (Microsoft's own iOS archives
+  went offline in December 2026).
 - **Voice and motion sync** depends on TTS completion events, which differ between Android and iOS: the timeline runner
   waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
 - **iOS simulator launch hang in CI:** the Flutter tool's simulator log reader can start after the app's one-time VM
@@ -272,6 +290,10 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 | Screen | One 16:9 view of a stage set: a base (paper fill or background plate) and placed figures; up to six form a path and play as one scene each (`stories`). |
 | Way | How a screen is reached from the previous one on a stage set's path: a direction (left or right until M4; the format also holds up and down) and optionally one repeating tile that scrolls for 1–8 screens; plays as a pan, with a travel over the tile (`stories`). |
 | Play-through | The automatic show of a whole stage set: its screens in path order joined by pans and travels, a figure on two screens gliding across (`stories`). |
+| Spoken line | One line as the voice gets it: text, language and speaker (narrator, or a role with the pitch and speed it speaks with in this show) (`theater`, ADR-0021). |
+| Clip | A sound file the theater plays as it is: a line the own voice rendered, later a recorded line (`theater`, ADR-0010, ADR-0021). |
+| Voice pack | One of the app's own voices with its phonemizer files, bundled in the build (`theater`, ADR-0021). |
+| App voice | The own voice of a language as the voice list offers it: listed first and chosen automatically while its pack is present (`theater`). |
 | Stage set draft | A stage set made from analysed pictures at the end of "Check the AI's results": per picture the figures the AI didn't call fixed are taken out and placed where drawn, the title and setting from the first picture's analysis; one for all pictures or one per picture (`stories`, ADR-0017 amendment). |
 | Start size | The height a figure placed from the editor's chooser starts at, from its size class (tiny to huge: 0.12 to 0.8 of the stage height); copied once on placing (`stories`). |
 | Stage set description | What the AI says about a whole stage set from one contact sheet of its scenes and its figures' texts: a description, tags by category and a title and setting where the family left them empty; kept apart from the stage set, with undo (`stories`, ADR-0017 amendment). |

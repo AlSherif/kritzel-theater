@@ -322,6 +322,17 @@ default (on iOS usually a "compact" voice). Decisions (2026-12-08):
   the theater settings offer "Use my Personal Voice", which asks iOS once; the Personal Voice is then listed first in
   its language and speaks either every part or, with "Narrator only", only the narrator while the figures keep their
   voice. It stays a local system voice (ADR-0009); Android and devices without one don't show the option.
+- **Own voices built (2026-12-19, plan [own-neural-voice](docs/plans/m4-story-foundations-1-own-neural-voice.md)):**
+  the two default voices ship bundled in every build (owner, 2026-12-18: bundle now, store downloads later; app size
+  accepted) and speak by default, offline, the same on every device; the system voices and the Personal Voice stay
+  choosable. Every synthesized voice gives each role its own pitch and speed (owner, 2026-12-18); recordings are never
+  changed. The settings hub gains "Language" (device, German, English) at the top, behind the parent gate, and
+  "Licences" with the voices' credits. F-Droid: a follow-up (prebuilt ONNX Runtime).
+- **iOS 16.0 minimum (owner, 2026-12-19, "Option 1 of course"):** the own voices need ONNX Runtime, and the only
+  allowlisted binding with downloadable iOS builds (`flutter_onnxruntime`, MIT) needs iOS 16. The app's minimum goes
+  from iOS 15.0 to 16.0; iPhone 6s, 6s Plus, 7, 7 Plus and SE (1st generation), iPad Air 2 and iPad mini 4 can no
+  longer install updates. On Android the bundled models are copied once into app storage (about 150 MB, once per voice
+  pack version), accepted the same day.
 
 ### Owner feedback after the M2 batch (2026-12-09): **PLANNED, see TASKS.md**
 Tested on an iPhone and the Android emulator: premium voices, choosing figures and backdrops and playing work well;
