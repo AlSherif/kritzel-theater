@@ -215,7 +215,7 @@ class _FakeStageSets implements StageSetLibrary {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeLibrary implements DrawingLibrary {
+class _FakeLibrary implements FigureCatalog {
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async =>
       id.value == 'f' ? Uint8List.fromList([1]) : null;

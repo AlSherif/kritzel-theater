@@ -64,7 +64,7 @@ final class StageSetShow extends ShowChoice {
 /// The backdrop of a paper or image [choice]: plain paper, or the drawing as an image backdrop
 /// (null if it is gone).
 Future<Backdrop?> resolveBackdrop(
-    ShowChoice choice, DrawingLibrary library) async {
+    ShowChoice choice, FigureCatalog library) async {
   switch (choice) {
     case PaperShow():
       return Backdrop.paper;

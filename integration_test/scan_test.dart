@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dar
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/support/synthetic_photo.dart';

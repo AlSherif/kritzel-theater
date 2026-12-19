@@ -13,6 +13,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';

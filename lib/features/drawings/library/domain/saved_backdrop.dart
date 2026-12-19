@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart';
+
 import 'drawing.dart';
 import 'figure.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
-import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// A backdrop the family made and kept in M2.5 (ADR-0013): a recipe ([base] plus [items]) and a
 /// flattened image ([flat]). Read only by the handover to `stories` (ADR-0015,

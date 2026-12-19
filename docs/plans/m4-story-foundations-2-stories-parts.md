@@ -169,3 +169,12 @@ folded in; submitted for approval with the batch.
   `countStageSetTags`, checked by the same agreement test; identical for two kinds, so admitted by ADR-0020's rule);
   `groupByTag`, `groupByDrawing`, `LibrarySection` stay in `drawings`. The `drawings` barrel no longer exports
   `TagLimits` or `TagCount`.
+- T2 done: `FigureCatalog` (`drawings/library/domain/figure_catalog.dart`; `DrawingLibrary implements FigureCatalog`,
+  the read members moved there), `DriftDrawingLibrary.hasMask`, `figureCatalogProvider` (watches
+  `drawingLibraryProvider`, so tests that override the library still work), `BackgroundPlates.deletePlate` (only a
+  `ChosenRemoved` plate; unknown ids ignored, anything else an `ArgumentError`); the barrel exports `FigureCatalog` and
+  `figureCatalogProvider` instead of `DrawingLibrary`/`drawingLibraryProvider`; `LibraryPlateStore` takes the catalog
+  and `BackgroundPlates`. The `save` at `stage_set_from_images.dart:176` is the stage set library's, not `drawings`'
+  (no other write). Tests and integration tests import `DrawingLibrary`/`drawingLibraryProvider` from the internals
+  (imports only); new tests for `deletePlate` and `hasMask`. `flutter test test/features/drawings test/features/stories
+  test/app`: 1281 passed. Baseline full `flutter test` at the start: 1955 passed, 3 skipped.

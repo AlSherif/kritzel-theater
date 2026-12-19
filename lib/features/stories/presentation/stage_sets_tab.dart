@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
@@ -11,7 +12,6 @@ import '../../../core/widgets/full_sheet.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
-import 'package:kritzel_theater/features/resources/resources.dart';
 import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
@@ -67,7 +67,7 @@ class StageSetsTab extends ConsumerStatefulWidget {
 class _StageSetsTabState extends ConsumerState<StageSetsTab>
     with AutomaticKeepAliveClientMixin {
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
-  late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
+  late final FigureCatalog _library = ref.read(figureCatalogProvider);
   final _subscriptions = <StreamSubscription<void>>[];
   var _generation = 0;
   _Contents? _contents;

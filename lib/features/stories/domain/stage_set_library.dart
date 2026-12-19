@@ -2,9 +2,10 @@
 
 import 'dart:typed_data';
 
+import 'package:kritzel_theater/features/resources/resources.dart';
+
 import 'stage_set.dart';
 import 'stage_set_analysis.dart';
-import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// Id of a stored flat image of a screen (a JPEG in the stories folder). The theater reaches it
 /// as a `DrawingRef` with the same string.

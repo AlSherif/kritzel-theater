@@ -97,7 +97,7 @@ typedef _Data = ({Drawing drawing, List<Figure> cutOuts});
 
 class _StageSetFromImageScreenState
     extends ConsumerState<StageSetFromImageScreen> {
-  late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
+  late final FigureCatalog _library = ref.read(figureCatalogProvider);
   late final BackgroundPlates _plates = ref.read(backgroundPlatesProvider);
   late final PlateTidier _tidier = ref.read(plateTidierProvider);
   _Data? _data;
@@ -237,7 +237,7 @@ class _StageSetFromImageScreenState
 
   Future<bool> _hasMask(FigureId id) async {
     try {
-      return await _library.maskBytes(id) != null;
+      return await _library.hasMask(id);
     } catch (_) {
       return false;
     }

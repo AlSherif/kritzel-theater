@@ -18,7 +18,7 @@ final class StageTheaterImages implements TheaterImages {
       {Map<String, Uint8List> previews = const {}})
       : _previews = previews;
 
-  final DrawingLibrary _library;
+  final FigureCatalog _library;
   final StageSetLibrary _stageSets;
   final Map<String, Uint8List> _previews;
 
