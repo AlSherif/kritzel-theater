@@ -218,3 +218,21 @@ folded in; submitted for approval with the batch.
   id; no "Delete all data" exists in the app yet, so only `StoryLibrary.deleteAll()` is built (tested).
   `storiesPlaceholder` removed from both ARB files. Tests: 15 in `stories_tab_test.dart` (empty, list at four
   sizes, a German story in an English app speaks `de-DE`, delete behind the gate, newer and invalid stories).
+- T6 done: `integration_test/stories_test.dart` seeds a drawing with the fox, the stage set "Meadow" (the fox on its
+  screen) and two stories (German "Drachenreise" on the meadow screen, English "Bedtime") through the store, then:
+  the Stories tab lists both; the German one plays in the English app with `TheaterScreen.language == 'de-DE'`
+  (read from the widget instead of a voice probe: the integration test runs the real voices, and the widget's
+  language is what reaches them; the fake voice's `SpokenLine.language` is asserted in the widget test); the English
+  one is deleted behind the gate; the fox's sheet shows "Used in" with the stage set and the story, "By story" shows
+  it under the story, its delete dialog says "Used in “Meadow” and “Drachenreise”."; the used screen edited →
+  "Overwrite (1 story plays the change)" offered → "Save as a new copy" with a new name, the original kept.
+  `library_views_test` gets an empty in-memory story store (it visits the Stories tab). Android phone (Pixel 7
+  emulator): both pass.
+- T7 done: ADR-0020 amendment, ADR-0006 amendment, ADR-0018 note; module pages `stories` (new "Story store"
+  section, tables per part, level-2 label), `drawings` ("Used in", "By story", delete dialogs), `resources`
+  (`ResourceUsage`); architecture §5 (rows, the shell's arrow "routes, wiring, settings, usage ports"), §8 (language,
+  parent gate, migrations), §12 (where used, story store, story language); `TASKS.md` three lines ticked;
+  `docs/log.md`; the stories barrel and the library home doc comments. Adjustment: the story tables are queried
+  through a drift accessor of `library` (`StoryStoreAccess`), as ADR-0018's amendment asked ("through a drift
+  accessor per part"); `stage_sets_data.dart` exports the table classes and their generated types for it. OKF
+  validator conformant (the 2 known warnings).
