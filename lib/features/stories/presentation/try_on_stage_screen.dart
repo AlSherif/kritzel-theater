@@ -41,7 +41,7 @@ typedef _Library = ({
 });
 
 class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
-  late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
+  late final FigureCatalog _library = ref.read(figureCatalogProvider);
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
   _Library? _data;
   ShowChoice _choice = const PaperShow();

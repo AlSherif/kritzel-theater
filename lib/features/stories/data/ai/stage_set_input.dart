@@ -16,7 +16,7 @@ import '../../domain/stage_set_flats.dart';
 /// figure is gone is left out (it isn't painted either).
 Future<StageSetAnalysisInput> stageSetAnalysisInput(StageSet set,
     {required FlatPainter painter,
-    required DrawingLibrary library,
+    required FigureCatalog library,
     required String language}) async {
   final scenes = <Uint8List>[];
   final figures = <SceneFigureText>[];

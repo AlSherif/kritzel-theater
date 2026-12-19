@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysi
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/library_tabs/presentation/find_parts_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

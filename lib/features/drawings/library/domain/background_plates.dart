@@ -109,6 +109,19 @@ final class BackgroundPlates {
             }));
   }
 
+  /// Deletes the plate [plate] made on request ([ChosenRemoved]) with its files, e.g. once no
+  /// stage set uses it (stage sets that still show it skip it). Unknown ids are ignored. Throws an
+  /// [ArgumentError] for a cut-out and for a drawing's automatic plate ([AllCutOutsRemoved]),
+  /// which goes only with its drawing.
+  Future<void> deletePlate(FigureId plate) async {
+    final figure = await _library.figure(plate);
+    if (figure == null) return;
+    if (figure.plate is! ChosenRemoved) {
+      throw ArgumentError('Not a plate made on request: ${plate.value}');
+    }
+    await _library.deleteFigure(plate);
+  }
+
   Future<T> _shared<T>(String key, Future<T> Function() run) {
     // A block body: whenComplete would wait for a returned future, here the run itself.
     final future = _pending[key] ??= run().whenComplete(() {

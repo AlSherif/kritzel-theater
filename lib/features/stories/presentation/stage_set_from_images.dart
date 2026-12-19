@@ -198,7 +198,7 @@ Future<List<bool>> _saveEach(
 Future<void> makeStageSetDrafts(BuildContext context, List<DrawingId> images,
     {required bool onePerPhoto}) async {
   final library = ProviderScope.containerOf(context, listen: false)
-      .read(drawingLibraryProvider);
+      .read(figureCatalogProvider);
   final Map<DrawingId, DraftHint> hints;
   try {
     hints = await draftHints(library, images);
@@ -218,7 +218,7 @@ Future<void> makeStageSetDrafts(BuildContext context, List<DrawingId> images,
 /// role is movable or actor (no background plates), and its description's stage set title and
 /// setting. An image that wasn't analysed gets none (it starts as without the AI).
 Future<Map<DrawingId, DraftHint>> draftHints(
-    DrawingLibrary library, List<DrawingId> images) async {
+    FigureCatalog library, List<DrawingId> images) async {
   final hints = <DrawingId, DraftHint>{};
   for (final id in images) {
     final drawing = await library.drawing(id);

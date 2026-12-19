@@ -77,7 +77,7 @@ enum PaperPreset {
 /// The scale [figure] starts at when placed from the figure chooser (plan stage-set-drafts,
 /// Decision 3): from its size class ([startScale]); 1 without one or when its description can't
 /// be read.
-Future<double> startScaleOf(DrawingLibrary library, Figure figure,
+Future<double> startScaleOf(FigureCatalog library, Figure figure,
     {required bool live}) async {
   if (figure.plate != null) return 1;
   SizeClass? size;
@@ -150,7 +150,7 @@ typedef _Data = ({
 });
 
 class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
-  late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
+  late final FigureCatalog _library = ref.read(figureCatalogProvider);
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
   late final PlateTidier _tidier = ref.read(plateTidierProvider);
   late final StageSet? _source = widget.stageSet == null

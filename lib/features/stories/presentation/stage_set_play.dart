@@ -133,7 +133,7 @@ void openShow(BuildContext context, WidgetRef ref, StoryScript script,
         builder: (_) => TheaterScreen(
           script: valid,
           language: languageCode == 'de' ? 'de-DE' : 'en-US',
-          images: StageTheaterImages(ref.read(drawingLibraryProvider),
+          images: StageTheaterImages(ref.read(figureCatalogProvider),
               ref.read(stageSetLibraryProvider),
               previews: previews),
           voice: voice,

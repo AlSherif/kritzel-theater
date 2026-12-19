@@ -44,7 +44,8 @@ final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
 /// Deletes background plates made for stage sets once nothing uses them.
 final plateTidierProvider = Provider<PlateTidier>((ref) => PlateTidier(
     ref.watch(stageSetLibraryProvider),
-    LibraryPlateStore(ref.watch(drawingLibraryProvider))));
+    LibraryPlateStore(ref.watch(figureCatalogProvider),
+        ref.watch(backgroundPlatesProvider))));
 
 /// "Let the AI describe this stage set" (plan stage-set-drafts): the analysis on `ai_access`'s
 /// gateway. Tests override it with a fake (no request leaves the test).
@@ -58,5 +59,5 @@ final stageSetAnalysisInputProvider = Provider<
         Future<StageSetAnalysisInput> Function(StageSet set, String language)>(
     (ref) => (set, language) => stageSetAnalysisInput(set,
         painter: LibraryFlatPainter(ref.read(flatImagesProvider)),
-        library: ref.read(drawingLibraryProvider),
+        library: ref.read(figureCatalogProvider),
         language: language));
