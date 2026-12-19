@@ -241,3 +241,22 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   (two cards show the same default now), plus the story card's model and price; `ai_settings_test` (integration)
   scoped the same way and checks the story card. Checks: `flutter test test/features/ai_access` 210 passed, analyze
   clean.
+- T3 done: `writing/data/llm/` (format: schema with together groups and `end`, scene ids, places
+  and figures by the request's ids, story-level `look` and `mood`, fade/cut/pan only; the
+  instructions with the end-step rule and the weather/light step per scene; reader; mapping to
+  format v3 and back for the change round), `OpenRouterScriptAuthor` (one retry on
+  `AiInvalidOutput`, one repair round, own lines word for word, `ArgumentError` of a too long
+  follow-up → `AuthorInvalid`, estimate = 3 × the first request's max), `StoryMaterial` (brief →
+  request from `FigureCatalog` and `StageSetLibrary`), `scriptAuthorProvider` and
+  `storyMaterialProvider` in `writing/presentation`. Decisions: (8) retry on any `AiInvalidOutput`:
+  the gateway reports a cut-off answer and an unreadable one the same way, an `ai_access` change
+  to tell them apart is out of scope; (9) the estimate is three times the first request's
+  maximum: the repair's extra input is far below one full output cap; (10) the test answers are
+  written by hand in the new format (`test/fixtures/stories/llm/`, synthetic): the spike's
+  records are in the old shape; (11) a chosen figure gone from the library is left out of the
+  request, a placed one stays; (12) `placedStartScale` exported by `stage_sets.dart` (a pure
+  domain function) for the facts' start scale; (13) a change round still checks the family's
+  own lines (the caller passes a brief without lines the family dropped); (14) a missing or
+  unknown look plays paper and is counted as a need, the tone's mood wins over the answer's
+  (both kept in the answer). Checks: `flutter test test/features/stories/writing` 35 passed,
+  analyze clean, boundaries 0, SPDX 0.
