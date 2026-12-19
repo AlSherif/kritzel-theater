@@ -20,9 +20,9 @@ import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dar
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
 import 'package:kritzel_theater/features/drawings/rendering/presentation/rendering_providers.dart';
-import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
-import 'package:kritzel_theater/features/stories/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared setup of the library tab tests (`figures_tab_test.dart`, `images_tab_test.dart`,

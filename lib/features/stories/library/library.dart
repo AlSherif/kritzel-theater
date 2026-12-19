@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/// `library`, a part of `stories` (ADR-0018): the family's stories: the Story model, the
+/// versioned storage format (`data/`, private) and the Stories tab; the story store comes with
+/// the batch "Story foundations". It may use `stage_sets`.
+///
+/// The entry the other parts of `stories` use (the module's own public entry is `stories.dart`;
+/// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "Structure (level 2)".
+library;
+
+export 'domain/story.dart' show ScriptedStory, Story, StoryContent, StoryId;
+export 'presentation/stories_tab.dart' show StoriesTab;

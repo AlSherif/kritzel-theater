@@ -23,11 +23,11 @@ import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_p
 import 'package:kritzel_theater/features/drawings/rendering/data/imaging/opencv_contact_sheet.dart';
 import 'package:kritzel_theater/features/drawings/rendering/domain/contact_sheets.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
-import 'package:kritzel_theater/features/stories/data/drift_stage_set_library.dart';
-import 'package:kritzel_theater/features/stories/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/domain/stage_set_analysis.dart';
-import 'package:kritzel_theater/features/stories/presentation/stage_set_editor_screen.dart';
-import 'package:kritzel_theater/features/stories/presentation/stories_providers.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 import 'package:shared_preferences/shared_preferences.dart';

@@ -178,3 +178,15 @@ folded in; submitted for approval with the batch.
   (no other write). Tests and integration tests import `DrawingLibrary`/`drawingLibraryProvider` from the internals
   (imports only); new tests for `deletePlate` and `hasMask`. `flutter test test/features/drawings test/features/stories
   test/app`: 1281 passed. Baseline full `flutter test` at the start: 1955 passed, 3 skipped.
+- T3 done: `stories` moved with `git mv` into `stage_sets/` (everything stage set, the database with its generated
+  files, the providers, renamed `stage_sets_providers.dart`) and `library/` (`story.dart`, the storage codec with
+  `schema/`, `stories_tab.dart`); part entries `stage_sets/stage_sets.dart`, `stage_sets/stage_sets_data.dart` (the
+  database, Decision 2) and `library/library.dart`; the module barrel keeps exactly its names; `build.yaml` names the
+  new database path; `build_runner` gives no other diff, `drift_schemas/stories/` and `test/features/stories/generated/`
+  unchanged; tests moved to `test/features/stories/{stage_sets,library}/` (imports only, plus the schema path in
+  `story_schema_test.dart`). `parts.stories` holds the full map: the checker ignores a listed part without a folder, so
+  no checker change was needed; the level-2 diagram (with `writing` and `sharing` dashed) and the table owners are on
+  the module page, committed here because the checker compares it. Bad imports planted and reverted: a `stage_sets`
+  file importing `library/library.dart` (part dependency and diagram violations) and a `stories` file importing
+  `drawings`' `drawing_library.dart` (internals violation). Full `flutter test`: 1956 passed, 3 skipped (baseline 1955
+  plus T2's `deletePlate` test).
