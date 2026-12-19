@@ -52,14 +52,9 @@ class BundledCutOutModel {
   Future<({String encoder, String decoder})?>? _opened;
 
   /// The model's files as paths to open, or null when they are not in this build or don't check
-  /// out (tried again on the next call).
-  Future<({String encoder, String decoder})?> files() {
-    final pending = _opened ??= _open();
-    pending.then((files) {
-      if (files == null) _opened = null;
-    }).ignore();
-    return pending;
-  }
+  /// out. Asked once per app run: a copy that fails its check isn't copied and hashed again on
+  /// every review.
+  Future<({String encoder, String decoder})?> files() => _opened ??= _open();
 
   Future<({String encoder, String decoder})?> _open() async {
     try {

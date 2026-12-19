@@ -18,19 +18,40 @@ import 'bundled_cut_out_model.dart';
 ///
 /// The sessions are opened per [cutBoxes] call and closed before it returns (the encoder before
 /// the decoder runs: together they hold about 1 GB); nothing stays loaded. The image is turned
-/// into the model's input off the UI isolate. Nothing here logs images, masks or times.
+/// into the model's input off the UI isolate. Runs wait for each other (never two encoders at
+/// once), and a cancelled run stops after its current step. Nothing here logs images, masks or
+/// times.
 class EfficientSamFigureModel implements FigureModel {
   EfficientSamFigureModel({BundledCutOutModel? files})
       : _files = files ?? BundledCutOutModel();
 
   final BundledCutOutModel _files;
 
+  /// The run in progress (or finished last): the next one starts after it.
+  Future<void> _last = Future.value();
+
   @override
   Future<bool> available() async => await _files.files() != null;
 
   @override
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) async {
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+      {bool Function()? cancelled}) {
+    final previous = _last;
+    final run = previous
+        .catchError((Object _) {})
+        .then((_) => _cut(image, boxes, cancelled ?? () => false));
+    _last = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  Future<List<Mask?>> _cut(ReviewImage image, List<NormRect> boxes,
+      bool Function() cancelled) async {
+    void check() {
+      if (cancelled()) throw StateError('the cut-out model run was cancelled');
+    }
+
     if (boxes.isEmpty) return const [];
+    check();
     final files = await _files.files();
     if (files == null) throw StateError('the cut-out model is not available');
     final bytes = image.bytes;
@@ -42,6 +63,7 @@ class EfficientSamFigureModel implements FigureModel {
     final values = <OrtValue>[];
     OrtSession? session;
     try {
+      check();
       session = await runtime.createSession(files.encoder);
       final input = await OrtValue.fromList(rgb, [1, 3, h, w]);
       values.add(input);
@@ -50,6 +72,7 @@ class EfficientSamFigureModel implements FigureModel {
       await session.close();
       session = null;
       final embeddings = encoded['image_embeddings'] ?? encoded.values.first;
+      check();
 
       session = await runtime.createSession(files.decoder);
       final labels =
@@ -58,6 +81,7 @@ class EfficientSamFigureModel implements FigureModel {
       values.addAll([labels, size]);
       final masks = <Mask?>[];
       for (final box in boxes) {
+        check();
         final corners = await OrtValue.fromList(
             Float32List.fromList(
                 [box.x0 * w, box.y0 * h, box.x1 * w, box.y1 * h]),

@@ -32,7 +32,8 @@ final class RecordedFigureModel implements FigureModel {
   Future<bool> available() async => Directory('$dir/$photo').existsSync();
 
   @override
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) async {
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+      {bool Function()? cancelled}) async {
     asked.add(boxes);
     return [
       for (final box in boxes)
