@@ -56,6 +56,7 @@ export 'domain/stage_layout.dart' show StageFrame;
 export 'domain/stored_analysis.dart'
     show AppliedAnalysis, AppliedFigure, StoredAnalysis, StoredParts;
 export 'domain/tags.dart' show groupByDrawing, groupByTag;
+export 'domain/usage_groups.dart' show groupByStory;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/library_providers.dart'
@@ -63,7 +64,9 @@ export 'presentation/library_providers.dart'
         backgroundPlatesProvider,
         drawingLibraryProvider,
         FigureDeleter,
-        figureDeleterProvider;
+        figureDeleterProvider,
+        resourceUsageProvider;
+export 'presentation/usage_names.dart' show useName, usesOfAll;
 export 'presentation/library_widgets.dart'
     show
         figuresFocusProvider,

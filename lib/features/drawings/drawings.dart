@@ -75,7 +75,8 @@ export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,
         backgroundPlatesProvider,
-        figureCatalogProvider;
+        figureCatalogProvider,
+        resourceUsageProvider;
 export 'scanning/presentation/scanning_providers.dart'
     show paperScannerProvider, photoSourceProvider;
 export 'review/presentation/review_providers.dart' show segmenterProvider;

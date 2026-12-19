@@ -246,3 +246,11 @@ folded in; submitted for approval with the batch.
   (it lasts until the scene end).
 - Push intent: `git push -u origin feat/script-format-change`, then the PR "feat: story script format v2" with the
   body from pr-summary.
+- Pushed `feat/script-format-change` (head 6f000e6c2c19be37ef3ebf0c3b9cb7f2238236ec, upstream set); PR #110
+  https://github.com/AlSherif/kritzel-theater/pull/110; runs: CI 50462461872, Platform 50462461879, CLA 50462461858
+  (completed). Waiting for CI; then merge, cleanup and the `Done` line on `feat/story-store`.
+- CI green at head 6f000e6 (checks, platform, the six Android shards, android-build, cla); `android-test (tablet 3/3)`
+  passed after one rerun (the first attempt failed before any test: Maven Central answered 429 while Gradle
+  configured `:audioplayers_android`, infrastructure). PR #110 merged with a merge commit as
+  5f47704e5dea472cfc45b7a1c158b31ae2cc986a.
+- Done: merged as PR #110 (5f47704), 2026-12-19; ready for plan 5 (story-store) on `feat/story-store`. Not to be resumed.

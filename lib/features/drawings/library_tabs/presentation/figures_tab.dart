@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
+import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import '../../ai_scan/ai_scan.dart';
 import 'figure_sheet.dart';
@@ -16,12 +17,16 @@ typedef _Contents = ({
   List<Drawing> drawings,
   List<Figure> figures,
   List<TagCount> tags,
+
+  /// Who uses each used figure (stage sets and stories), by its id.
+  Map<String, List<ResourceUse>> uses,
 });
 
 /// The library's Figures tab (a body without a Scaffold; the app shell hosts it): every
 /// cut-out and background plate (plates first in their drawing), all together, by drawing or
-/// by tag. Tapping a figure opens its sheet (name, tags; no parent gate); deleting is behind
-/// the parent gate, and the automatic plate goes only with its drawing.
+/// by tag, or, once stories use figures, by story. Tapping a figure opens its sheet (name, tags,
+/// where it is used; no parent gate); deleting is behind the parent gate, which names who uses
+/// the figure, and the automatic plate goes only with its drawing.
 class FiguresTab extends ConsumerWidget {
   const FiguresTab({super.key});
 
@@ -30,15 +35,32 @@ class FiguresTab extends ConsumerWidget {
     // Watched here, in build, and handed to the body.
     final view = ref.watch(figuresViewProvider);
     final focus = ref.watch(figuresFocusProvider);
+    final usage = ref.watch(resourceUsageProvider);
     return LibraryLoader<_Contents>(
+      alsoOn: usage.changes,
       load: (library) async => (
         drawings: await library.drawings(),
         figures: platesFirst(await library.figures(withPlates: true)),
         tags: await library.allTags(),
+        uses: await _uses(usage),
       ),
       builder: (context, contents) =>
           _body(context, ref, view, focus, contents),
     );
+  }
+
+  /// Who uses which figure; none if the answer fails (the tab still shows).
+  static Future<Map<String, List<ResourceUse>>> _uses(
+      ResourceUsage usage) async {
+    try {
+      return {
+        for (final MapEntry(:key, :value)
+            in (await usage.allUses(ResourceKind.figure)).entries)
+          key.id: value,
+      };
+    } catch (_) {
+      return const {};
+    }
   }
 
   Widget _body(BuildContext context, WidgetRef ref, LibraryView view,
@@ -52,7 +74,14 @@ class FiguresTab extends ConsumerWidget {
     List<Widget> tiles(List<Figure> figures) => [
           for (final figure in figures) tile(figure),
         ];
-    final sections = switch (view) {
+    List<ResourceUse> usersOf(Figure f) =>
+        contents.uses[f.id.value] ?? const [];
+    // "By story" once a story uses a figure; until then a chosen "By story" shows all.
+    final byStory = contents.figures
+        .any((f) => usersOf(f).any((u) => u.user.kind == ResourceKind.story));
+    final shown =
+        view == LibraryView.byStory && !byStory ? LibraryView.all : view;
+    final sections = switch (shown) {
       LibraryView.all => [
           SliverPadding(
             padding: const EdgeInsets.all(12),
@@ -92,9 +121,22 @@ class FiguresTab extends ConsumerWidget {
                 tiles(items),
                 libraryGridOf(context)),
         ],
+      LibraryView.byStory => [
+          for (final (:key, :items) in groupByStory(contents.figures, usersOf))
+            ...librarySection(
+                key == null
+                    ? 'figureSection-noStory'
+                    : 'figureSection-story-${key.user.id}',
+                libraryLabelHeader(
+                    context,
+                    key == null ? Icons.do_not_disturb_on : Icons.auto_stories,
+                    key == null ? l10n.libraryNotInStory : useName(l10n, key)),
+                tiles(items),
+                libraryGridOf(context)),
+        ],
     };
     final focusNothing = focus != null &&
-        view == LibraryView.byDrawing &&
+        shown == LibraryView.byDrawing &&
         !contents.figures.any((f) => _drawingOf(f, contents)?.id == focus);
     // A new focus starts at the top, where its image now is.
     return KeyedSubtree(
@@ -108,7 +150,9 @@ class FiguresTab extends ConsumerWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: LibraryViewChooser(
-                      tab: 'figures', provider: figuresViewProvider),
+                      tab: 'figures',
+                      provider: figuresViewProvider,
+                      byStory: byStory),
                 ),
               ),
             ),
@@ -201,7 +245,15 @@ class FiguresTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the gate is passed.
     final deleter = ref.read(figureDeleterProvider);
-    if (await confirmByParent(context, action: l10n.deleteFigureQuestion)) {
+    final uses = await usesOfAll(ref.read(resourceUsageProvider), [
+      ResourceRef(figure.isPlate ? ResourceKind.plate : ResourceKind.figure,
+          figure.id.value)
+    ]);
+    if (!context.mounted) return;
+    // Its users keep working without it (a placeholder figure, a paper base).
+    if (await confirmByParent(context,
+        action: l10n.deleteFigureQuestion,
+        detail: usedInText(l10n, [for (final u in uses) useName(l10n, u)]))) {
       // The automatic plate follows: one cut-out fewer painted out.
       await deleter.delete(figure);
     }
@@ -262,6 +314,7 @@ class FiguresTab extends ConsumerWidget {
           metadata: metadata,
           analysis: analysis,
           parts: parts,
+          usedIn: contents.uses[figure.id.value] ?? const [],
           onFindParts: () async => (await findPartsWithAi(context,
               figures: [figure],
               analyzer: analyzer,

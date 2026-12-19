@@ -96,7 +96,7 @@ flowchart LR
     resources[resources]
     ai_access[ai_access]
   end
-  shell -- "routes, wiring, settings" --> stories
+  shell -- "routes, wiring, settings, usage ports" --> stories
   stories -- "script model, validate" --> story_script
   stories -- "figures (FigureCatalog), plates, flat images, backdrop handover" --> drawings
   stories -- "play" --> theater
@@ -117,11 +117,11 @@ it uses no module.
 |---|---|---|---|
 | [`story_script`](../modules/story_script.md) | Defines the story script model and validates scripts (no wire format). | none | `story_script.dart`: script model (cast, scenes with backdrops, transitions and travel, sealed steps with stage and figure effects and transformations, clip and screen references; format v2, ADR-0022), `validateScript` → `ValidScript` |
 | [`theater`](../modules/theater.md) | Performs a story script as a paper-puppet show with captions and voices. | voice settings (preferred voice and narrator voice per language, tempo), stage settings, the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites, drawings and their palettes, optional `VoiceSource` and `TheaterClips`), the `VoiceSource` port with `SpokenLine` (ADR-0021), the `TheaterClips` port (ADR-0022), `VoiceSettingsScreen`, `registerVoiceLicences` |
-| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records and parts records (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`TagCategory`, `TagSet`, `SizeClass`, `AiTagChips`), `MakeStageSetDrafts`, figure import (M5) |
-| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. Level 2: enforced parts (`stage_sets`, `library`; later `writing`, `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories with metadata, scripts in the storage format (v2, ADR-0022), attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (placeholder), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan); story screens, story list (M4) |
+| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records and parts records (`drawings.sqlite`) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`TagCategory`, `TagSet`, `SizeClass`, `AiTagChips`), `MakeStageSetDrafts`, `resourceUsageProvider` ("Used in", "By story", delete dialogs; wired by the shell), figure import (M5) |
+| [`stories`](../modules/stories.md) | Writes, edits, keeps, shares and plays stories; owns `Story` and the story formats. Level 2: enforced parts (`stage_sets`, `library`; later `writing`, `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v2, ADR-0022) with what each uses (schema v3, plan story-store), attachments (M4) | `stories.dart`: Story model (`Story`, sealed `StoryContent`, `ScriptedStory`); `TryOnStageScreen` with `ShowChoice`, the library's `StageSetsTab` and `StoriesTab` (the stored stories: play in their language, delete), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); story screens (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016), the cost gate's setting and today's spend (`shared_preferences`) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiProblem` with its messages, `PortableSchema` and `checkPortableSchema`, `AnswerReader`, `AiSettingsScreen` (connect, consent, model per slot, daily limit), `ensureAiConsent`, `ensureAiSend`, `AiSendNotice`, providers |
-| [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references and the tag rules (ADR-0020). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`; later `ResourceInfo`, `ResourceUsage`, `ResourceSearch` |
-| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Theater, AI, Licences; behind the parent gate), wiring; planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
+| [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references and the tag rules (ADR-0020). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`, the `ResourceUsage` port with `ResourceUse` and `NoResourceUsage` ("where used", answered by the using module); later `ResourceInfo`, `ResourceSearch` |
+| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Theater, AI, Licences; behind the parent gate), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`); planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate, the `Crayon` drawing toolkit. | none | imported directly |
 
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
@@ -151,7 +151,7 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   read answers with `AnswerReader` (architecture review A5). The parent connects their own account by OAuth PKCE with a
   localhost callback the app serves for one login, or pastes a key. Which bytes a consumer may send (the straightened
   paper, a cut-out on white, a stage set's contact sheet, text metadata; §1) is the consumer's rule.
-- **Language:** every user-facing string comes from l10n (German + English, `lib/core`); the story language follows the app language.
+- **Language:** every user-facing string comes from l10n (German + English, `lib/core`); a new story's language follows the app language, and a stored story plays in its own language (its voices; `storyVoiceLanguage`, plan story-store), whatever the app language; the theater's chrome follows the app.
   The app language is a setting of the shell (`lib/app/app_language.dart`, owner 2026-12-18): "Device" (default),
   German or English, read before the first frame and applied as `MaterialApp.locale`, so the UI, the sample show and
   new AI texts follow it at once.
@@ -163,10 +163,11 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
-  deleting sit behind the parent gate from `lib/core`.
+  deleting sit behind the parent gate from `lib/core`; a delete's dialog names the users of what goes
+  (`confirmByParent(detail:)` with `usedInText`, [ADR-0020](adr/0020-resources-share-a-vocabulary.md)).
   Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
   button held for 2 s with a progress ring; it guards the settings hub (theater and AI settings) and deleting drawings,
-  figures and stage sets. On a short screen (phone landscape) the texts sit beside the ring, which shrinks to the
+  figures, stage sets and stories. On a short screen (phone landscape) the texts sit beside the ring, which shrinks to the
   height there is (at least 96 px).
 - **Shared sheet and chip widgets** (`lib/core/widgets`, plan exploration-fixes): full-height modal sheets open with
   `showFullSheet` (`full_sheet.dart`: safe area, a 48 px close button with "Close", optionally an own snack bar host so
@@ -175,15 +176,15 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 - **Story format and stage sets** ([ADR-0022](adr/0022-story-script-format-v2.md)): a stored story refers to a stage
   set screen by an opaque `ScreenRef`; `stories` resolves it to the screen's current flat image and palette for each
   play (a copy, never stored), so the theater never knows stage sets and a story plays an edited screen as it is now.
-  A deleted screen plays paper. Saving a stage set that stories use asks "Overwrite" or "Save as a new copy"; deleting
-  one names the stories behind the parent gate (both built with the story store).
+  A deleted screen plays paper. Saving a stage set whose used screens change asks "Overwrite" or "Save as a new copy";
+  deleting one names the stories behind the parent gate (plan story-store).
 - **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and
   runs `dart run drift_dev make-migrations` (configured per database in `build.yaml`): schema dumps in
   `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version
   (first used by `drawings` schema v2, [ADR-0011](adr/0011-figures-with-suggested-roles.md); v3 in
   [ADR-0012](adr/0012-figure-orientation.md)). Two databases so far: `drawings.sqlite` (`drawings`) and `stories.sqlite`
-  (`stories`, v2 since the AI's stage set descriptions). Data that changes owner moves through a port of the old owner, never by reading its
+  (`stories`, v2 since the AI's stage set descriptions, v3 since the story store). Data that changes owner moves through a port of the old owner, never by reading its
   tables: saved backdrops reach `stories` through `drawings`' `BackdropHandover` (pending, then finished per item;
   idempotent, run once at start), and the legacy rows are dropped before the beta.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
@@ -317,6 +318,9 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 | Tag | A word the family gives a figure or stage set to organise the library (by tag); never acted on by the app's rules and never sent anywhere; one set of rules for every kind (`resources`, ADR-0020), kept by each owner (`drawings` for figures, `stories` for stage sets). |
 | Resource | Anything the family keeps and uses in stories: a drawing, figure, plate, stage set, screen, story or (later) recording; each is owned by one module (ADR-0020). |
 | Resource reference | A resource's kind and its owner's id as one value (`ResourceRef`, `resources`), for references across modules. |
+| Where used | Which stage sets and stories use a resource, asked through `ResourceUsage` and answered by the using module from its own data (`stories`' `story_uses`; ADR-0020); shown as "Used in" on a figure, as the library's "By story" view and in delete dialogs. |
+| Story store | Where the family's stories are kept: each story as one document in the storage format, checked by the script rules before it is written (`stories`, ADR-0006). |
+| Story language | The language a story is written in; it plays with that language's voices, whatever the app language (`stories`). |
 | Part (of a module) | A folder inside a module with its own layers and an entry file, used by the module's other parts only through that entry and along allowed part dependencies (`drawings`, `stories`; architecture §5); not to be confused with a figure's parts. |
 | Cost gate | The parent's optional daily limit on AI spending, checked before every paid send (`ai_access`, ADR-0016). |
 | Portable schema | The subset of JSON Schema every AI provider accepts for a strict answer; requests are checked against it (`ai_access`, ADR-0017). |

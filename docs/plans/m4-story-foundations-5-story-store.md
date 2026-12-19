@@ -168,3 +168,85 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- Started 2026-12-19 on `feat/story-store` (from `origin/main` 5f47704 with plan 4's two close-out notes commits,
+  kept for this PR); the worktree was clean (no foreign changes). Adapted to plans 1–4: the store's tables go into
+  plan 2's shared `stage_sets/data/stories_database.dart`; the play path uses plan 4's `resolveScreens` +
+  `StageSetScreenResolver` (its first caller) and `StageTheaterImages(palettes:)`; `Story.sources`/`language` as
+  plan 4 left them.
+- T1 done: schema 3 (`Stories`, `StoryUses` with index `story_uses_by_ref`, cascade), dump `drift_schema_v3.json`,
+  `generated/schema_v3.dart`, migration tests v2 → v3 (and every upgrade path); `StoryLibrary` port
+  (`library/domain/story_library.dart`: `StorySummary` with `problem` newer/damaged, `StoryNotSaved`,
+  `StoryUnreadable`, `usersOf`/`allUses`), `storyUses` (Decision 3) and `storyVoiceLanguage` (Decision 7) in
+  `library/domain`; `DriftStoryLibrary` (`library/data`); 13 store tests, uses and language tests. Decisions:
+  (a) `save` runs `validateScript` on the story's own script, **without resolving screens first**: validation
+  accepts a `ScreenBackdrop` whatever it names, so the resolved copy validates the same, and resolving at save would
+  paint flat images as a side effect (resolution stays at play, plan 4's rule); (b) one shared `StoriesDatabase`
+  (`storiesDatabaseProvider` in `stage_sets`, `StoriesDatabase.onDevice()`): two drift instances on one file would
+  race the schema migration; both libraries take `closeDatabase: false` from it; (c) `stories()` reads `sources`
+  by decoding each document (no extra column); a newer row shows with its row's title, language and dates.
+- T2 done: `ResourceUsage`, `ResourceUse`, `NoResourceUsage` in `resources` (with a `changes` stream, so the
+  Figures tab's view by story reloads when stories change); `StoriesResourceUsage` (`library/data`: stage sets
+  first via `usedFigures`, then stories; a plate is a figure of `drawings`, so both kinds find both);
+  `storyLibraryProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides()` (stage_sets'
+  `stageSetUsageProvider` → the stories' answer); `drawings`' `resourceUsageProvider` (default no users);
+  `lib/app/usage_wiring.dart` `usageOverrides()` applied in `lib/main.dart`. Decision: the stories barrel exports
+  the provider `storiesResourceUsageProvider` instead of the class (the composition root needs "the same
+  instance", which a provider gives; nobody constructs the class outside). Tests: 7 usage tests, 2 wiring tests;
+  boundary check 0.
+- T3 done: `confirmByParent(detail:)` and `usedInText` (`lib/core`: "Used in “A”, “B” and 2 more.", up to three
+  named); the figure sheet's "Used in" (stage sets and stories as chips, or "Not in a stage set or story yet");
+  `LibraryView.byStory` + `groupByStory` (`drawings/library/domain/usage_groups.dart`; stories by title, then "Not
+  in a story"); `LibraryLoader(alsoOn:)` reloads on usage changes; figure and drawing deletes name their users
+  (a drawing: its own users and those of its figures and plates, which go with it); the stage set delete and the
+  editor's screen delete name the stories. Decisions: "By story" shows once a story uses a figure (not merely when
+  stories exist: with none of the library's figures in a story the view would hold only "Not in a story"); a
+  chosen "By story" shows as "All" when it disappears; the Stage sets tab treats it as "All". The editor's screen
+  delete keeps its own confirmation (no parent gate: it changes a draft, saved only with the editor) and names the
+  stories there. The users line names stage sets and stories by title (untitled: "My stage set"/"My story").
+- T4 done: the editor's save of a stored stage set compares each stored screen with the edited one (its encoded
+  form, so ways, bases and figures count; title, setting and tags don't) and asks only when stories play a changed
+  or dropped screen: "Overwrite (N stories play the change)", "Save as a new copy" (`askLibraryName`, then
+  `StageSet.copied` with the new title; the original with its description stays) or Cancel (back in the editor).
+  While asking, the save button shows no spinner (`_asking`). Tests: 16 in `used_stage_sets_test.dart`.
+- T5 done: Stories tab (cards: the first source picture via `FigureCatalog.drawing` + the library's
+  `DrawingThumbnail`, else paper; title, language chip, date; play; delete behind the gate; empty state; a newer
+  or damaged story shows its problem and doesn't play); `playStoredStory` (`resolveScreens` with
+  `StageSetScreenResolver`, `validateScript`, `TheaterScreen(language: storyVoiceLanguage(story.language))`,
+  `StageTheaterImages(palettes:)`); the developer player's "Copy into my stories" (`tool/story_player_main.dart`,
+  debug only, on `StoriesDatabase.onDevice()`). Decisions: the thumbnail uses `DrawingThumbnail` (the stored JPEG
+  thumbnail) instead of `drawingBytes` (smaller, the same look as the Images tab); a list card's id is the row's
+  id; no "Delete all data" exists in the app yet, so only `StoryLibrary.deleteAll()` is built (tested).
+  `storiesPlaceholder` removed from both ARB files. Tests: 15 in `stories_tab_test.dart` (empty, list at four
+  sizes, a German story in an English app speaks `de-DE`, delete behind the gate, newer and invalid stories).
+- T6 done: `integration_test/stories_test.dart` seeds a drawing with the fox, the stage set "Meadow" (the fox on its
+  screen) and two stories (German "Drachenreise" on the meadow screen, English "Bedtime") through the store, then:
+  the Stories tab lists both; the German one plays in the English app with `TheaterScreen.language == 'de-DE'`
+  (read from the widget instead of a voice probe: the integration test runs the real voices, and the widget's
+  language is what reaches them; the fake voice's `SpokenLine.language` is asserted in the widget test); the English
+  one is deleted behind the gate; the fox's sheet shows "Used in" with the stage set and the story, "By story" shows
+  it under the story, its delete dialog says "Used in “Meadow” and “Drachenreise”."; the used screen edited →
+  "Overwrite (1 story plays the change)" offered → "Save as a new copy" with a new name, the original kept.
+  `library_views_test` gets an empty in-memory story store (it visits the Stories tab). Android phone (Pixel 7
+  emulator): both pass.
+- T7 done: ADR-0020 amendment, ADR-0006 amendment, ADR-0018 note; module pages `stories` (new "Story store"
+  section, tables per part, level-2 label), `drawings` ("Used in", "By story", delete dialogs), `resources`
+  (`ResourceUsage`); architecture §5 (rows, the shell's arrow "routes, wiring, settings, usage ports"), §8 (language,
+  parent gate, migrations), §12 (where used, story store, story language); `TASKS.md` three lines ticked;
+  `docs/log.md`; the stories barrel and the library home doc comments. Adjustment: the story tables are queried
+  through a drift accessor of `library` (`StoryStoreAccess`), as ADR-0018's amendment asked ("through a drift
+  accessor per part"); `stage_sets_data.dart` exports the table classes and their generated types for it. OKF
+  validator conformant (the 2 known warnings).
+- Checks (2026-12-19): format, `flutter analyze` (no issues), `flutter test` (2196 passed, 3 skipped, before the
+  review fixes; after them `test/features/stories test/core test/app` 514 and `test/features/drawings` passed),
+  boundaries 0, SPDX 0, licences (allowlisted only), `build_runner` no diff, OKF conformant (2 known warnings);
+  integration tests `stories_test` and `library_views_test` on the Android Pixel 7 and Pixel Tablet emulators: all
+  passed. No native change: no local iOS run.
+- `/code-review` medium on the branch: 3 findings, all confirmed and fixed: (1) an untitled story (or stage set) was
+  named `“”` where it is used; `StoriesResourceUsage` now gives a blank title as none, so the asker shows "My story"
+  (test); (2) a story's play only caught `StoryUnreadable`: now any load or resolve failure shows "This story can't
+  be played", and the tab starts one show per tap (a double tap opened two theaters; the in-memory test store
+  finishes in microtasks, so the race is not reproducible in a widget test); (3) the editor counted a placed figure
+  deleted in the library as a change to a used screen and asked "Overwrite or copy" after a mere retitle: the
+  stored screens are now compared after the same filter (test, which fails without the fix).
+- Push intent: `git push -u origin feat/story-store`, then the PR "feat(stories): story store and where things are
+  used".
