@@ -9,6 +9,7 @@ abstract final class ScriptLimits {
   /// Up to six scenes (Q8 changed by the owner on 2026-12-10: a wide stage set plays one scene
   /// per screen). A limit, not a format change.
   static const int maxScenes = 6;
+
   /// Up to six characters (owner, 2026-12-18, decision 4 after the story spike; was 4). A limit,
   /// not a format change: the format holds any number.
   static const int maxCharacters = 6;

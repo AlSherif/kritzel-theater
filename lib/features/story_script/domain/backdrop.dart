@@ -119,8 +119,7 @@ final class Curtain extends SceneTransition {
 /// travel pans to the travel's tile.
 final class Pan extends SceneTransition {
   const Pan(
-      {this.toward = StageDirection.right,
-      this.duration = TimingDefaults.pan});
+      {this.toward = StageDirection.right, this.duration = TimingDefaults.pan});
 
   final StageDirection toward;
 
