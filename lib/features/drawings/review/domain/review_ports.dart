@@ -73,4 +73,47 @@ abstract interface class FigureCutter {
   /// A stored mask PNG (`DrawingLibrary.maskBytes`) as a [Mask]; given a sprite PNG
   /// (`DrawingLibrary.spriteBytes`, RGBA), its alpha channel.
   Future<Mask> readMask(Uint8List png);
+
+  /// The cut-out fix (plan cut-out-fix): each of [masks] (of [image]'s size; null stays null)
+  /// grown by the drawing's ink pieces it touches (strokes and paint bridged across
+  /// `CutAssistRules.inkGapShare` of the long side), as long as a piece lies at least half inside
+  /// its finding's box in [boxes] (0..1) grown by `CutAssistRules.boxGrowth` and no more than a
+  /// third of it lies in the other masks; repeated until nothing is added, then holes filled.
+  /// Brings back the thin parts a model leaves out (claws, feet, a string).
+  Future<List<Mask?>> growWithInk(
+      ReviewImage image, List<Mask?> masks, List<NormRect> boxes);
+
+  /// Each of [masks] cut to the drawing's ink within `CutAssistRules.trimGap` pixels: paper and
+  /// shading a box-shaped cut took along drop off (holes are the caller's to fill).
+  Future<List<Mask>> trimToInk(ReviewImage image, List<Mask> masks);
+
+  /// Each of [masks] with every hole inside its outer outlines filled.
+  Future<List<Mask>> fillHoles(List<Mask> masks);
+}
+
+/// On-device promptable segmentation for the cut assist (plan cut-out-fix, ADR-0025): one mask
+/// per box. Implemented in `data/` with the bundled model on ONNX Runtime; a build without the
+/// model has none ([noFigureModel]) and the cut assist cuts without it.
+abstract interface class FigureModel {
+  /// Whether the model is in this build and its files check out (no model: the fallback).
+  Future<bool> available();
+
+  /// Masks of [image]'s size for [boxes] (0..1 of [image]), in order; null where the model
+  /// gives nothing. One encoder run per call; throws on failure (the caller falls back).
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes);
+}
+
+/// A [FigureModel] that is never available: the default in widget tests and in builds without
+/// the model (F-Droid may leave it out).
+const FigureModel noFigureModel = _NoFigureModel();
+
+final class _NoFigureModel implements FigureModel {
+  const _NoFigureModel();
+
+  @override
+  Future<bool> available() async => false;
+
+  @override
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) =>
+      throw StateError('no cut-out model in this build');
 }
