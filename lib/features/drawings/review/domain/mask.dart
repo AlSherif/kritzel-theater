@@ -2,7 +2,7 @@
 
 import 'dart:typed_data';
 
-import '../../library/library.dart';
+import '../../library/library_model.dart';
 
 /// A binary mask: [width] × [height] pixels, row by row, each 0 (outside) or 255 (inside).
 ///

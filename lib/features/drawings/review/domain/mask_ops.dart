@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import '../../library/library.dart';
+import '../../library/library_model.dart';
 import 'mask.dart';
 
 /// A point in a mask's pixel coordinates: (0, 0) is the top left corner of the top left pixel,

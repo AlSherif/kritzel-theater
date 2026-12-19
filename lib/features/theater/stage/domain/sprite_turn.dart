@@ -2,7 +2,8 @@
 
 import 'dart:math' as math;
 
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show Facing, StageSide;
 
 import 'theater_images.dart';
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../library/library.dart';
+import '../../library/library_model.dart';
 import 'mask.dart';
 import 'mask_ops.dart';
 import 'review_ports.dart' show FigureCut;
