@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Single plan · Lighting spike"
-description: "A spike alongside the batch 'Story writing', after its plan 2 (theater-performance): finds the looks and parameters of the owner's lighting ideas of 2026-12-19 the way the effects spike did (Flame and shader prototypes in the theater's effects part and the developer player's lab, paper and crayon, the drawing's colours, mood): glows per light-source kind (star, moon, sun, lamp and other) and the tags the AI scan must add for them (checked on the six real photos within 0.20 USD), the focus on what a line talks about with a hint for its kind, the whole stage darkening around the speaker, directed coloured light, directed particles (magic, impacts, smoke), bad weather dimming the glows and the stage, the night darkening lighter colours more, the small corner moon and sun, thunder and rainbow, and a dark screen fading softly into the first scene instead of the curtains. Result docs/evaluations/lighting.md with the parameters format v4 must hold and the next batch's lines. No format change, nothing wired into the show."
+description: "A spike alongside the batch 'Story writing', after its plan 2 (theater-performance): finds the looks and parameters of the owner's lighting ideas of 2026-12-19 the way the effects spike did (Flame and shader prototypes in the theater's effects part and the developer player's lab, paper and crayon, the drawing's colours, mood): glows per light-source kind (star, moon, sun, lamp and other) and the tags the AI scan must add for them (checked on the six real photos within 0.20 USD), the focus on what a line talks about with a hint for its kind, the whole stage darkening around the speaker, directed coloured light, directed particles (magic, impacts, smoke), bad weather dimming the glows and the stage, the night darkening lighter colours more, the small corner moon and sun, thunder and rainbow, and the curtains gone everywhere: a small set of transitions (fading in and out from dark, a few between-scene options, each with a few adjustments) for the writer to choose per story and scene (revision 2, owner 2026-12-19). Result docs/evaluations/lighting.md with the parameters format v4 must hold and the next batch's lines. No format change, nothing wired into the show."
 tags: [plan, spike, theater, effects, lighting, glow, shader, ai-scan, evaluation, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:55:00Z }
 contract_version: 3
 plan_id: lighting-spike
 milestone: M4
 batch: "Single plan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: e259f3c
 ---
@@ -21,7 +21,10 @@ have a light glow by default. moon, sun, and stars have their own specialized gl
 focussed glow. the moon brighter and shining a bit wider. the sun very wide and more goldenish"; "when we use the focus
 to mark the speaker then the whole screen should darken"; "directed colored light, directed particles for magic,
 impacts, smoke whatever. we can add an extra spike for that if necessary especially lighting is very powerful"; "lets
-just do dark screen and slow lightening". Mode **detailed**: paid requests with real children's drawings, a shader,
+just do dark screen and slow lightening"; and (2026-12-19, revision 2) "Curtains: gone everywhere, feel free to add an
+option later, choosing between different fading in and out and between scene options. Ideally, this too should be
+decided by the stroywriter. We just offer a couple of different choices with some adjustments - this could be part of
+the lighting spike maybe." Mode **detailed**: paid requests with real children's drawings, a shader,
 and its parameters become the next format change (v4).
 
 **When and where:** after the batch's plan 2 (theater-performance) is merged, so the theater's parts (`stage`,
@@ -35,7 +38,7 @@ spike is still open, the two chain their PRs (both touch `TASKS.md`, `docs/log.m
 - **Outcome:** `docs/evaluations/lighting.md` (type Evaluation, like [effects](../evaluations/effects.md)) with: a
   look per item below in paper and crayon, screenshots from the lab, the parameters and defaults, the cost (frame
   times), the light-source tags the AI scan must add and how well two models set them on the six photos, the
-  parameters format v4 must hold (steps, fields, defaults, rules), the theater's looks that need no format field, and
+  parameters format v4 must hold (steps, fields, defaults, rules; the transition choices the writer picks), the theater's looks that need no format field, and
   the next batch's lines in `TASKS.md` (the "Lighting and light sources" line refined or split).
 - **Items:** (1) glows per light-source kind: star (tight and focussed, twinkling), moon (brighter, a bit wider), sun
   (very wide, golden), lamp and other light sources (warm; the spike settles the list, e.g. lamp, candle, fire,
@@ -50,9 +53,11 @@ spike is still open, the two chain their PRs (both touch `TASKS.md`, `docs/log.m
   speaker cue darkening the whole stage around the speaker, not only the other figures (which cue styles, how much,
   the narrator); (8) directed coloured light (a beam or cone from a point or a light-source figure, with a colour and
   a direction); (9) directed particles: magic (a stream from one point or figure to another), impacts (a burst with a
-  direction), smoke (puffs rising and drifting); (10) the show's start: a dark screen lightening softly into the first
-  scene instead of the curtain (a shader or another soft effect, "softly but not too slowly"), and whether scene
-  changes keep the curtain transition or fade too (shown as variants for the owner).
+  direction), smoke (puffs rising and drifting); (10) transitions without curtains, everywhere (revision 2): a small set of
+  choices for the show's start and end (fading in and out from dark: a dark screen lightening softly into the first
+  scene, "softly but not too slowly", and darkening at the end) and for scene changes (a few between-scene options,
+  e.g. a fade through dark, a cross-fade, a soft shader reveal), each with a few adjustments (duration, colour or
+  softness); the writer chooses one per story and scene; a family setting that overrides them is a later option.
 - **Acceptance:** every item has a working prototype in the lab in paper and crayon (or the report says why one look
   doesn't apply), with screenshots; the light-source tags measured on the six photos within 0.20 USD; frame times of
   the worst combination measured on the Android emulator and the iPhone simulator; the parameter list for v4 complete.
@@ -96,7 +101,7 @@ flowchart LR
 | 5. Day, night, weather | Rules, as pure functions: a drawn sun glows stronger by day, a drawn moon by night, all stars at night; the added moon or sun only when no drawn one is marked; weather kinds dim glows (and the stage, if the screenshots say so) by a factor per kind | The owner's rules; one place for them | owner |
 | 6. Night by brightness | A luminance-dependent darkening (lighter colours darken more) for the paper tint and in the crayon shader, compared with today's flat multiply on the demo meadow and two real plates | The owner: "lighter colors must darken stronger than darker" | owner |
 | 7. Focus and speaker | The focus as a target (a role or a stage point) with a hint kind and a duration tied to a line; the speaker's whole-stage darkening shown for the spotlight cue and tried for the other cue styles and the narrator; the report proposes the cue setting's change (the cue lives in the stage; built in the next batch) | The owner: "the story generator should be able to set a glow or a focus with a hint for type of focus"; "the whole screen should darken" | owner |
-| 8. Show start | Variants in the lab: a fade from black, from the stage's darkest drawing colour, and a soft shader reveal (e.g. a paper-grain dissolve or an iris), 0.8–2.0 s; the curtain kept or replaced between scenes as variants; recommendation with the owner's words "softly but not to slowly" | The owner wants the curtains gone at the start; the scene transition is a format field (`Curtain`) and may stay | owner |
+| 8. Transitions (revision 2) | The curtains go everywhere, at the start and between scenes. The lab prototypes a small set of transitions: show start and end (fade in from and out to black or the stage's darkest drawing colour, a soft shader reveal such as a paper-grain dissolve or an iris, 0.8–2.0 s) and between scenes (e.g. a fade through dark, a cross-fade, the soft reveal), each with a few adjustments (duration, colour, softness) in fixed steps; the report lists them as the transition choices format v4 holds for the writer to pick per story and scene (replacing `Curtain`, with a migration), and a later family setting as an option; recommendation with the owner's words "softly but not to slowly" | The owner, 2026-12-19: "Curtains: gone everywhere … choosing between different fading in and out and between scene options. Ideally, this too should be decided by the stroywriter. We just offer a couple of different choices with some adjustments" | owner |
 | 9. Cost | The lab's benchmark (as the effects spike: debug builds, p50/p90/max build and raster times, particles), the worst combination with glows, the shader, directed particles and weather at the 300-particle cap | Same yardstick as the effects spike | effects spike |
 | 10. Budget | At most **0.20 USD** on the owner's key (owner, 2026-12-19, on top of the batch's 4.00 USD) (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, read only inside commands, never printed); the key's usage recorded before and after; stop at the cap | Six photos, two models, a repeat: a few cents | owner |
 | 11. Images | Screenshots from the lab with the demo drawings, and with the real photos' plates where it helps (the owner lifted the derivatives rule for the six photos, 2026-12-19), committed as small JPEGs under `docs/evaluations/lighting/` | As the effects spike | effects spike |
@@ -118,8 +123,9 @@ flowchart LR
 ### T4 — Focus, speaker, directed light and particles
 - Decision 7, items 6–9. Directed particles share `ParticleBudget`.
 
-### T5 — Show start
-- Decision 8. A lab mode that plays the start of a show and a scene change.
+### T5 — Transitions
+- Decision 8. A lab mode that plays the start and end of a show and a scene change with each transition choice and
+  its adjustments.
 
 ### T6 — Cost and report
 - Decisions 9, 11. `docs/evaluations/lighting.md`, `docs/evaluations/index.md`; `TASKS.md` (this spike's line
@@ -149,6 +155,15 @@ the parts exist then, and the batch's stage changes stay untouched); light groun
 no conflict with the cut-out spike's `expected.json`); the speaker darkening and the show start only in the lab
 (Decisions 7, 8: the cue setting and the curtain are stage and format code the next batch changes with v4).
 
+Revision 2 — the owner's answer of 2026-12-19 on the curtains: "Curtains: gone everywhere, feel free to add an option
+later, choosing between different fading in and out and between scene options. Ideally, this too should be decided by
+the stroywriter. We just offer a couple of different choices with some adjustments - this could be part of the
+lighting spike maybe." Item 10, Decision 8 and T5 now prototype a small set of transitions (start, end, between
+scenes) with a few adjustments each for the writer to choose; format v4 holds the choices; a family setting later.
+
 Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
+Approved by the owner 2026-12-19 (revision 2: "Curtains: gone everywhere, feel free to add an option later, choosing
+between different fading in and out and between scene options. Ideally, this too should be decided by the
+stroywriter.").
 
 ## Execution notes (nonbinding)
