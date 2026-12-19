@@ -3,15 +3,15 @@
 import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/script/script.dart';
-import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
-import '../domain/stage_set_library.dart';
+import '../../stage/stage.dart';
 
 /// [TheaterImages] from the family's library: a `FigureRef` names the drawings module's
 /// `FigureId` with the same string, and a sprite comes with its figure's orientation
 /// ([spriteOrientation]). A `DrawingRef` is first looked up as a stage set's flat image (stored,
-/// or one of the in-memory [previews]), then as a drawings `DrawingId`. Missing ones read as
+/// through `stories`' [StageSetCatalog], or one of the in-memory [previews]), then as a drawings
+/// `DrawingId`. Missing ones read as
 /// null.
 ///
 /// A drawing's main colours ([palette], for the stage effects) are those given in [palettes]
@@ -25,7 +25,7 @@ final class StageTheaterImages implements TheaterImages {
         _palettes = palettes;
 
   final FigureCatalog _library;
-  final StageSetLibrary _stageSets;
+  final StageSetCatalog _stageSets;
   final Map<String, Uint8List> _previews;
   final Map<DrawingRef, List<int>> _palettes;
 
@@ -43,7 +43,7 @@ final class StageTheaterImages implements TheaterImages {
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async =>
-      await _stageSets.flatBytes(FlatId(drawing.id)) ??
+      await _stageSets.flatBytes(drawing) ??
       _previews[drawing.id] ??
       await _library.drawingBytes(DrawingId(drawing.id));
 

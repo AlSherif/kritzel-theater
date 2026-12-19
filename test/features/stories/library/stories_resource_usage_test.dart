@@ -10,7 +10,6 @@ import 'package:kritzel_theater/features/stories/library/data/drift_story_librar
 import 'package:kritzel_theater/features/stories/library/data/stories_resource_usage.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'drift_story_library_test.dart' show story;

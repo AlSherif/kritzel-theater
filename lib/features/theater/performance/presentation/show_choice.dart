@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
-import '../domain/stage_preview.dart';
-import '../domain/stage_set.dart';
 import 'stage_theater_images.dart';
 
 /// A library figure as an extra show figure: it enters and acts (ADR-0011): it says hello if it

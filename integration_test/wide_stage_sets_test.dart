@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/app/stage_wiring.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -19,7 +20,6 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_con
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -136,6 +136,7 @@ void main() {
         overrides: [
           drawingLibraryProvider.overrideWithValue(library),
           stageSetLibraryProvider.overrideWithValue(stageSets),
+          ...stageOverrides(),
           photoSourceProvider.overrideWithValue(_Source([
             _Photo(realPhotos['girl-in-her-room']!),
             _Photo(sheetPhoto),

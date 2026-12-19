@@ -17,6 +17,7 @@ import '../data/stories_database.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_analysis.dart';
+import '../domain/stage_set_catalog.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 
@@ -52,6 +53,12 @@ final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
 final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
     ref.watch(stageSetLibraryProvider),
     LibraryFlatPainter(ref.watch(flatImagesProvider))));
+
+/// What the theater reads of the stage sets (ADR-0023): the store and the flat images behind
+/// the narrow [StageSetCatalog].
+final stageSetCatalogProvider = Provider<StageSetCatalog>((ref) =>
+    LibraryStageSetCatalog(
+        ref.watch(stageSetLibraryProvider), ref.watch(stageSetFlatsProvider)));
 
 /// Deletes background plates made for stage sets once nothing uses them.
 final plateTidierProvider = Provider<PlateTidier>((ref) => PlateTidier(

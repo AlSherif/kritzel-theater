@@ -1,49 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 /// Foot line of the figures that enter in the stage preview (share of the stage height).
 const previewGround = 0.8;
-
-/// A figure in the "try on stage" show.
-final class ShowFigure {
-  const ShowFigure({
-    required this.figure,
-    this.name,
-    this.speaks = false,
-    this.acts = true,
-    this.moves = true,
-    this.at,
-    this.scale = 1.0,
-    this.facing = Facing.right,
-  });
-
-  final FigureRef figure;
-
-  /// The family's name for it; null = unnamed.
-  final String? name;
-
-  /// Says hello (it makes sounds); otherwise it wiggles.
-  final bool speaks;
-
-  /// Takes part: says hello or wiggles; otherwise it only stands (no show sets this since the
-  /// original setup went, plan default-roles).
-  final bool acts;
-
-  /// Exits at the end; a fixed figure of a stage set never moves (it only speaks, ADR-0015).
-  final bool moves;
-
-  /// In place from the start (a stage set's live figure); null = it enters.
-  final StagePoint? at;
-
-  /// Size of a figure in place, relative to the base figure height: its placement's scale
-  /// (clamped to the script's scale range).
-  final double scale;
-
-  /// The side it looks to on the stage (the script's `Facing`); the theater turns the sprite by
-  /// how it is drawn (ADR-0012).
-  final Facing facing;
-}
 
 /// The lines of the show, in the story language.
 typedef ShowTexts = ({
