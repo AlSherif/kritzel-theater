@@ -250,3 +250,6 @@ folded in; submitted for approval with the batch.
   stored screens are now compared after the same filter (test, which fails without the fix).
 - Push intent: `git push -u origin feat/story-store`, then the PR "feat(stories): story store and where things are
   used".
+- Pushed `feat/story-store` (head 7c1a8c4) and opened PR #111
+  (https://github.com/AlSherif/kritzel-theater/pull/111); runs: CI 50471164934, Platform 50471164904, CLA
+  50471164869. Next: CI green → merge (merge commit), then the batch close-out on `docs/close-story-foundations`.
