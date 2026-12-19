@@ -21,6 +21,8 @@ import 'package:kritzel_theater/features/drawings/library/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/stored_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 
 /// Every "JPEG" is a 400 × 300 image.
 Future<InspectedDrawing> _inspect(Uint8List encoded) async =>

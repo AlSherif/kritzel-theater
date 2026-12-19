@@ -7,9 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/removable_chip.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/figure_fields.dart';
-import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/tag_editor.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),

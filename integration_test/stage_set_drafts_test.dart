@@ -31,6 +31,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:material_ui/material_ui.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';

@@ -2,6 +2,9 @@
 
 import 'dart:convert';
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
+
 import '../domain/description_vocabulary.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/figure.dart';

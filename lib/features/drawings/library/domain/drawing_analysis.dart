@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
+
 import 'description_vocabulary.dart';
 import 'figure.dart';
 import 'figure_orientation.dart';

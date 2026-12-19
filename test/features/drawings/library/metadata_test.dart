@@ -10,6 +10,8 @@ import 'package:kritzel_theater/features/drawings/library/domain/colours.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 
 Uint8List _pixels(List<((int, int, int), int)> runs) => Uint8List.fromList([
       for (final ((r, g, b), count) in runs)

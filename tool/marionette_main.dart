@@ -38,6 +38,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_ana
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:marionette_material/marionette_material.dart';
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 const _photoDir = String.fromEnvironment('REVIEW_PHOTOS');
 const _fakeAi = bool.fromEnvironment('REVIEW_FAKE_AI');
