@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/imaging/opencv_figure_cutter.dart';
 import '../data/imaging/opencv_segmenter.dart';
+import '../data/model/efficient_sam_figure_model.dart';
 import '../domain/review_ports.dart';
 import '../domain/segmenter.dart';
 
@@ -14,3 +15,8 @@ final segmenterProvider = Provider<Segmenter>((ref) => const OpenCvSegmenter());
 /// library (OpenCV on the device, off the UI isolate). Tests override it with a fake.
 final figureCutterProvider =
     Provider<FigureCutter>((ref) => const OpenCvFigureCutter());
+
+/// The cut assist's on-device model (plan cut-out-fix, ADR-0025): EfficientSAM-S when it is in
+/// the build, else never available. Widget tests override it with [noFigureModel].
+final figureModelProvider =
+    Provider<FigureModel>((ref) => EfficientSamFigureModel());

@@ -13,7 +13,18 @@ onnxruntime in a throwaway venv, and the models in their own folders (see the ev
 Reads <repo>/build/eval/cut-out/prompts.json and work/<photo>.png (written by the eval test with
 KRITZEL_EVAL_DETAILS=1); writes <repo>/build/eval/cut-out/sam/<variant>/<photo>/<actor>.png and
 <repo>/build/eval/cut-out/sam-times.json.
+
+The cut-out fix (plan cut-out-fix) runs one model as the app does, once per finding of the default answers (box
+prompt, labels 2 and 3, the best mask by predicted IoU, logits >= 0):
+
+    python -I scripts/cut_out_sam.py --findings <repo> <name> <encoder.onnx> <decoder.onnx> [<out-dir>]
+
+It reads <repo>/build/eval/cut-out/findings.json (written by the eval test with KRITZEL_EVAL_DETAILS=1) and
+work/<photo>.png, and writes <out-dir>/<photo>/<finding>.png (default <repo>/build/eval/cut-out/sam-findings/<name>/)
+with manifest.json (the model files' SHA-256s and sizes) and the times.
 """
+
+import hashlib
 
 import json
 import os
@@ -132,5 +143,67 @@ def main(repo, models):
         json.dump(times, f, indent=2)
 
 
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def findings_main(repo, name, encoder_path, decoder_path, out=None):
+    """One mask per finding with a box (the default answers), as the app's model path asks for them."""
+    work = os.path.join(repo, "build", "eval", "cut-out")
+    out = out or os.path.join(work, "sam-findings", name)
+    with open(os.path.join(work, "findings.json")) as f:
+        photos = json.load(f)
+    encoder = ort.InferenceSession(encoder_path, providers=["CPUExecutionProvider"])
+    decoder = ort.InferenceSession(decoder_path, providers=["CPUExecutionProvider"])
+    enc_ms, dec_ms = [], []
+    for photo, spec in sorted(photos.items()):
+        image = cv2.imread(os.path.join(work, "work", photo + ".png"))
+        h, w = image.shape[:2]
+        if [w, h] != spec["size"]:
+            raise SystemExit(f"{photo}: working image {w}x{h}, expected {spec['size']}")
+        rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        batch = rgb.transpose(2, 0, 1)[None].astype(np.float32) / 255.0
+        t = time.perf_counter()
+        (embeddings,) = encoder.run(None, {"batched_images": batch})
+        enc_ms.append((time.perf_counter() - t) * 1000)
+        os.makedirs(os.path.join(out, photo), exist_ok=True)
+        for index, box in enumerate(spec["boxes"]):
+            if box is None:
+                continue
+            t = time.perf_counter()
+            mask = decode(
+                decoder,
+                embeddings,
+                [[box[0] * w, box[1] * h], [box[2] * w, box[3] * h]],
+                [2, 3],
+                h,
+                w,
+            )
+            dec_ms.append((time.perf_counter() - t) * 1000)
+            cv2.imwrite(os.path.join(out, photo, f"{index}.png"), mask)
+    manifest = {
+        "model": name,
+        "files": {
+            os.path.basename(p): {"sha256": sha256(p), "size": os.path.getsize(p)}
+            for p in (encoder_path, decoder_path)
+        },
+        "onnxruntime": ort.__version__,
+        "encoderMsMedian": round(float(np.median(enc_ms)), 1),
+        "decoderMsMedian": round(float(np.median(dec_ms)), 1),
+        "decodes": len(dec_ms),
+    }
+    with open(os.path.join(out, "manifest.json"), "w") as f:
+        json.dump(manifest, f, indent=2, sort_keys=True)
+        f.write("\n")
+    print(name, manifest)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "--findings":
+        findings_main(*sys.argv[2:])
+    else:
+        main(sys.argv[1], sys.argv[2])

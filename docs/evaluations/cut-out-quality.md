@@ -8,9 +8,9 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:00:00Z }
 
 # Cut-out quality: whole figures on the six real photos
 Status: measured 2026-12-19 with plan [cut-out-quality-spike](../plans/m4-single-cut-out-quality-spike.md) (single
-plan alongside the batch "Story writing"). **Owner decisions open** (see the end): confirm the region points, look at
-the before and after cut-outs, decide on the recommendation. The region points are **draft ground truth** until the
-owner confirms them; the fix plan asserts the check only after that.
+plan alongside the batch "Story writing"). The owner chose EfficientSAM-S on 2026-12-19; plan
+[cut-out-fix](../plans/m4-single-cut-out-fix.md) built it (see "Fix" at the end, [ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md)).
+The owl's lower region points were checked and the overlays re-rendered for the owner to look at again.
 
 ## Summary
 - **The rule as a check.** The owner (2026-12-19): "no figure can have it face or middle or lower half cut off". Per
@@ -262,3 +262,57 @@ one too and cuts cleaner, but costs 106 MB, about 1.4 s per photo on a fast CPU 
    the remaining fence bits and sky scribble matter?
 3. The recommendation: the model-free repair now and no model in the app (or EfficientSAM-S, +106 MB, after the SA-1B
    question).
+
+## Fix (plan cut-out-fix, 2026-12-19)
+The owner's answers: EfficientSAM-S ("the 3rd pics … is by far superior"), its licence under Apache-2.0 despite SA-1B
+("1. yes"), bundled now with an optional download before the beta, hosted on the repository's own release ("3. sure
+that's fine"). Built as [ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md) describes; the numbers below
+are the app's own `assistCut` (`test/features/drawings/review/cut_out_quality_eval_test.dart`, default model's answers).
+
+- **The owl's region points:** the animals' owl's lower point lies on its pencil foot (kept); the painted owl's lay in
+  the light fork between two toes and moved to the darkest stroke within 8 px, (0.407, 0.816) → (0.411, 0.811). The
+  [overlays](cut-out-quality/regions/) now draw large ringed, labelled markers (H, M, L), with a 5× zoom of each owl's
+  lower point (`*__owl-lower.jpg`). No result changed.
+- **int8:** `scripts/quantize_cut_out_model.py` (onnxruntime 1.32 `quantize_dynamic`, int8 weights) scored with the
+  app's pipeline on host masks:
+
+  | Variant | Files | Actors whole | Items (height and clean) | Encoder (host, median) |
+  | --- | --- | --- | --- | --- |
+  | fp32 (chosen) | 89.6 + 16.6 MB | **18/18** | 21/36 | 1,361 ms |
+  | int8, MatMul/Gemm | 26.0 + 4.9 MB | 17/18 | 20/36 | 1,112 ms |
+  | int8, all ops | 23.0 + 4.9 MB | 17/18 | 20/36 | 1,074 ms |
+
+  Both int8 variants cut the right red bird short at the bottom; the plan's rule (18/18 first) keeps fp32, so the
+  device checks of int8 were not run.
+- **Results** (mask and the saved sprite alike):
+
+  | Path | Actors whole | Items (height and clean) | Figures without a finding (family, cat, owl, princesses, animals, girl) |
+  | --- | --- | --- | --- |
+  | Before the fix (the cut assist alone) | 11/18 | 15/36 | – |
+  | Fallback: the steps before, then the repair | **17/18** | 15/36 | 4, 1, 0, 2, 6, 0 |
+  | Model path (EfficientSAM-S, recorded masks) | **18/18** | 21/36 | 5, 1, 2, 3, 6, 0 |
+
+  The fallback's one miss is the smallest's toe tips (outside the AI's box). With the free variant's answers the
+  fallback gives 16/18, with Haiku's 15/18 (missing or merged boxes). The recorded model masks
+  (`test/fixtures/drawings/real/model-masks/`, 43 PNGs, 208 KB) were made from the release's files, and a test checks
+  their manifest against the lock.
+- **Deviations from the spike's repair,** each measured on the six photos: a background leftover joins only a
+  background finding (as the cut assist's step 0 joins pieces); a leftover lying in several findings'
+  grown boxes joins only the smallest (else the painted owl, whose box is the whole sheet, took the branch); the
+  actors' boxes take back only leftovers' and actors' pieces, never another finding's figure (items acceptable by box
+  17 → 19 of 36); the repaired figures arbitrate with actors first (else the branch's smaller box took the owl's feet:
+  16/18); trimming to the ink doesn't fill holes, the caller does. In the model path a local figure's rest is opened by
+  2 px before the share rule (a sliver along a finding's edge is no figure). `ai_cut_assist_eval_test.dart`: actors
+  acceptable 17 → 18, items acceptable 20 → 19 (the background rule gives one piece back to the background).
+- **The owl:** on the model path the painted owl keeps its feet and holds none of the items (the hearts are the
+  hearts'); a thin outline stroke of the large heart stays on it (top right of its [strip](cut-out-quality/cut-outs/painted-owl-on-branch__0.jpg)).
+  The fallback's painted owl holds the top-left heart's leftover piece, the spider and the pink leaf: its box is the
+  whole sheet, a known limit of the fallback.
+- **The [strips](cut-out-quality/cut-outs/)** now show before the fix, the fallback and EfficientSAM-S.
+- **On the simulators** (`integration_test/cut_out_model_test.dart`: the 1000 px photos, the recorded answers, the real
+  model through the review's own loading): iPhone 18 Pro (iOS 27.2) **18/18**, all 43 findings cut by the model,
+  2.9–4.4 s per review load, peak memory 1,669 MB; iPad Pro 13" (M5) 18/18, 2.8–4.8 s, 1,660 MB. Simulators run on the
+  Mac's CPU: a real phone, an older one included, is the owner's check.
+- **App size** (release builds with and without the model's files): APK (arm64) 262.2 → 360.6 MB (+98.4 MB), iOS app
+  227.1 → 333.3 MB (+106.2 MB); on Android the model is copied once more into app storage (106 MB).
+

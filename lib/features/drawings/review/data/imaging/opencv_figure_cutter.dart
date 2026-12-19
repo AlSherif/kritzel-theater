@@ -60,6 +60,19 @@ final class OpenCvFigureCutter implements FigureCutter {
 
   @override
   Future<Mask> readMask(Uint8List png) => Isolate.run(() => readMaskSync(png));
+
+  @override
+  Future<List<Mask?>> growWithInk(
+          ReviewImage image, List<Mask?> masks, List<NormRect> boxes) =>
+      Isolate.run(() => growWithInkSync(image, masks, boxes));
+
+  @override
+  Future<List<Mask>> trimToInk(ReviewImage image, List<Mask> masks) =>
+      Isolate.run(() => trimToInkSync(image, masks));
+
+  @override
+  Future<List<Mask>> fillHoles(List<Mask> masks) =>
+      Isolate.run(() => [for (final m in masks) fillHolesSync(m)]);
 }
 
 /// The decoded image; the caller owns it.
@@ -878,4 +891,160 @@ Mask readMaskSync(Uint8List png) => withMats((mats) {
         pixels[i] = pixels[i] >= 128 ? 255 : 0;
       }
       return Mask(mat.cols, mat.rows, pixels);
+    });
+
+/// The drawing's ink ([inkMap]) of [image] and its pieces: strokes and paint bridged across
+/// [CutAssistRules.inkGapShare] of the long side, labelled 8-connected (0: no ink nearby).
+({Uint8List ink, Int32List labels, int count}) _inkPieces(ReviewImage image) =>
+    withMats((mats) {
+      final picture = mats.track(_decode(image.bytes));
+      final w = picture.cols, h = picture.rows;
+      final gray = mats.track(cv.cvtColor(picture, cv.COLOR_BGR2GRAY));
+      final longSide = math.max(w, h);
+      final ink = mats.track(
+          inkMap(picture, gray, paperLevelOf(bytesOf(gray)), w * h, longSide));
+      final gap = math.max(1, (longSide * CutAssistRules.inkGapShare).round());
+      final bridged = mats.track(cv.dilate(
+          ink,
+          mats.track(cv.getStructuringElement(
+              cv.MORPH_ELLIPSE, (2 * gap + 1, 2 * gap + 1)))));
+      final labelMat = mats.track(cv.Mat.empty());
+      final count = cv.connectedComponents(
+          bridged, labelMat, 8, cv.MatType.CV_32S, cv.CCL_DEFAULT);
+      return (
+        ink: Uint8List.fromList(bytesOf(ink)),
+        labels: Int32List.fromList(int32sOf(labelMat)),
+        count: count,
+      );
+    });
+
+/// [OpenCvFigureCutter.growWithInk] on the calling isolate (the cut-out spike's "grown with ink
+/// pieces", plan cut-out-fix): each mask grows by the ink pieces it touches that lie at least half
+/// inside its finding's grown box ([grownBox]) and at most a third in the other masks, until
+/// nothing is added; only a piece's ink inside the grown box is added; then holes are filled.
+List<Mask?> growWithInkSync(
+    ReviewImage image, List<Mask?> masks, List<NormRect> boxes) {
+  assert(masks.length == boxes.length);
+  if (masks.every((m) => m == null)) return [...masks];
+  final pieces = _inkPieces(image);
+  final width = image.width, height = image.height;
+  final labels = pieces.labels, ink = pieces.ink, count = pieces.count;
+  // Every piece's pixels, once.
+  final starts = Int32List(count + 1);
+  for (final l in labels) {
+    starts[l]++;
+  }
+  var sum = 0;
+  for (var l = 0; l <= count; l++) {
+    final n = starts[l];
+    starts[l] = sum;
+    sum += n;
+  }
+  final order = Int32List(labels.length);
+  final fill = Int32List.fromList(starts);
+  for (var p = 0; p < labels.length; p++) {
+    order[fill[labels[p]]++] = p;
+  }
+  Iterable<int> pixelsOf(int l) sync* {
+    final end = l == count ? labels.length : starts[l + 1];
+    for (var i = starts[l]; i < end; i++) {
+      yield order[i];
+    }
+  }
+
+  final result = <Mask?>[];
+  for (final (i, mask) in masks.indexed) {
+    if (mask == null) {
+      result.add(null);
+      continue;
+    }
+    if (mask.width != width || mask.height != height) {
+      throw ArgumentError('mask of the wrong size');
+    }
+    final claimed = Uint8List(width * height);
+    for (final (k, other) in masks.indexed) {
+      if (k == i || other == null) continue;
+      for (var p = 0; p < claimed.length; p++) {
+        if (other.pixels[p] != 0) claimed[p] = 1;
+      }
+    }
+    final b = grownBox(boxes[i]).toPixels(width, height);
+    bool inBox(int p) {
+      final x = p % width, y = p ~/ width;
+      return x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height;
+    }
+
+    final size = Int32List(count),
+        insideBox = Int32List(count),
+        taken = Int32List(count);
+    for (var p = 0; p < labels.length; p++) {
+      final l = labels[p];
+      if (l == 0) continue;
+      size[l]++;
+      if (inBox(p)) insideBox[l]++;
+      if (claimed[p] != 0) taken[l]++;
+    }
+    bool eligible(int l) =>
+        l != 0 && insideBox[l] * 2 >= size[l] && taken[l] * 3 <= size[l];
+    final out = Uint8List.fromList(mask.pixels);
+    final added = List.filled(count, false);
+    var changed = true;
+    while (changed) {
+      changed = false;
+      final touched = <int>{};
+      for (var p = 0; p < labels.length; p++) {
+        if (out[p] != 0) touched.add(labels[p]);
+      }
+      for (final l in touched) {
+        if (added[l] || !eligible(l)) continue;
+        added[l] = true;
+        changed = true;
+        for (final p in pixelsOf(l)) {
+          if (ink[p] != 0 && inBox(p)) out[p] = 255;
+        }
+      }
+    }
+    result.add(fillHolesSync(Mask(width, height, out)));
+  }
+  return result;
+}
+
+/// [OpenCvFigureCutter.trimToInk] on the calling isolate: each mask kept to the ink map dilated
+/// by [CutAssistRules.trimGap] pixels (an ellipse).
+List<Mask> trimToInkSync(ReviewImage image, List<Mask> masks) {
+  if (masks.isEmpty) return const [];
+  final pieces = _inkPieces(image);
+  final width = image.width, height = image.height;
+  final near = withMats((mats) {
+    const g = CutAssistRules.trimGap;
+    return Uint8List.fromList(bytesOf(mats.track(cv.dilate(
+        mats.track(matFromBytes(pieces.ink, width, height)),
+        mats.track(cv.getStructuringElement(
+            cv.MORPH_ELLIPSE, (2 * g + 1, 2 * g + 1)))))));
+  });
+  return [
+    for (final mask in masks)
+      () {
+        final out = Uint8List(width * height);
+        for (var p = 0; p < out.length; p++) {
+          if (mask.pixels[p] != 0 && near[p] != 0) out[p] = 255;
+        }
+        return Mask(width, height, out);
+      }(),
+  ];
+}
+
+/// [OpenCvFigureCutter.fillHoles] for one mask on the calling isolate.
+Mask fillHolesSync(Mask mask) => withMats((mats) {
+      final mat =
+          mats.track(matFromBytes(mask.pixels, mask.width, mask.height));
+      final (contours, hierarchy) =
+          cv.findContours(mat, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+      try {
+        cv.drawContours(mat, contours, -1, cv.Scalar.all(255), thickness: -1);
+      } finally {
+        contours.dispose();
+        hierarchy.dispose();
+      }
+      return Mask(mask.width, mask.height, Uint8List.fromList(bytesOf(mat)));
     });

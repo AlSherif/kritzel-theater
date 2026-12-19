@@ -255,10 +255,14 @@ void main() {
         reason: 'the assist must raise the acceptable actors');
     // Measured with the own-area seeds (plan scan-follow-ups, 2026-12-17): a change to the
     // assist must not fall below them.
-    expect(assisted.actorsAcceptable, greaterThanOrEqualTo(17),
-        reason: 'measured 17 of 18 acceptable actors');
-    expect(assisted.itemsAcceptable, greaterThanOrEqualTo(20),
-        reason: 'measured 20 of 36 acceptable items');
+    expect(assisted.actorsAcceptable, greaterThanOrEqualTo(18),
+        reason: 'measured 18 of 18 acceptable actors with the repair (plan '
+            'cut-out-fix; 17 before it)');
+    // The repair (plan cut-out-fix) gives an actor what lies in its box only: one item fewer
+    // reaches the box IoU (20 before), while the whole-figure check of the actors rises from
+    // 11 to 17 of 18 (cut_out_quality_eval_test.dart).
+    expect(assisted.itemsAcceptable, greaterThanOrEqualTo(19),
+        reason: 'measured 19 of 36 acceptable items');
     // The join makes no photo worse (owner, 2026-12-17: the stop condition per photo).
     for (final MapEntry(key: photo, value: runs) in counts.entries) {
       final without = runs['${_answers.first.dir} no join']!,

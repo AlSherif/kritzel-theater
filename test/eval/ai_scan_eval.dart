@@ -1327,6 +1327,19 @@ final class _SyncCutter implements FigureCutter {
 
   @override
   Future<Mask> readMask(Uint8List png) async => readMaskSync(png);
+
+  @override
+  Future<List<Mask?>> growWithInk(
+          ReviewImage image, List<Mask?> masks, List<NormRect> boxes) async =>
+      growWithInkSync(image, masks, boxes);
+
+  @override
+  Future<List<Mask>> trimToInk(ReviewImage image, List<Mask> masks) async =>
+      trimToInkSync(image, masks);
+
+  @override
+  Future<List<Mask>> fillHoles(List<Mask> masks) async =>
+      [for (final m in masks) fillHolesSync(m)];
 }
 
 DrawingAnalysis? _recordedScan(String photo) {
