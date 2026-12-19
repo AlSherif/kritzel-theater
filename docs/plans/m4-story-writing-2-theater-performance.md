@@ -253,3 +253,7 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   Play through would hit `UnwiredStoryStage`; it now applies `usageOverrides()` and `stageOverrides()` like
   `lib/main.dart` (the missing `usageOverrides()` predates this plan; added since it is the same wiring). Every other
   app-level `ProviderScope` that plays (`stories_test`, `wide_stage_sets_test`) already applies the wiring.
+- Rebased on `origin/main` dc46f5b (PR #119 merged; one `docs/log.md` conflict, both entries kept, this plan's on
+  top): analyze, format, boundaries 0, SPDX clean, `flutter test` 2230 passed / 4 skipped (#119's tests included).
+  No local Android or iOS integration run: no native change (the plan says no local iOS run); CI runs the Android
+  suite. Intent: push `feat/theater-performance` to `origin` and open the PR.
