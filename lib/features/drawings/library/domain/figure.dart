@@ -6,7 +6,7 @@ import 'background_plates.dart';
 import 'figure_orientation.dart';
 import 'ids.dart';
 import 'metadata.dart';
-import 'tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// The role a figure starts with when it is placed in a stage set, and its vocabulary (ADR-0015
 /// as amended 2026-12-11): the stage set's role is the only one a story uses; this default is

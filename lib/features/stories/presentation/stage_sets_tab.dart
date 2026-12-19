@@ -11,7 +11,7 @@ import '../../../core/widgets/full_sheet.dart';
 import '../../../core/widgets/parent_gate.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
-import '../domain/stage_set_tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
@@ -41,7 +41,7 @@ typedef _Contents = ({
   List<StageSet> stageSets,
   List<Drawing> drawings,
   Map<FigureId, Figure> figures,
-  List<StageSetTagCount> tags,
+  List<TagCount> tags,
   Map<StageSetId, DateTime> analysed,
 });
 

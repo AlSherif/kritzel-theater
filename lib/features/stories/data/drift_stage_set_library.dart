@@ -11,7 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_library.dart';
-import '../domain/stage_set_tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'stage_set_codec.dart';
 import 'stage_set_description_codec.dart';
 import 'stories_database.dart';
@@ -419,7 +419,7 @@ class DriftStageSetLibrary implements StageSetLibrary {
   }
 
   @override
-  Future<List<StageSetTagCount>> allTags() async => countStageSetTags([
+  Future<List<TagCount>> allTags() async => countTags([
         for (final row in await _db.select(_db.stageSetTags).get()) [row.tag],
       ]);
 

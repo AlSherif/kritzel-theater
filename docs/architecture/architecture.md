@@ -93,13 +93,16 @@ flowchart LR
     drawings[drawings]
     theater[theater]
     story_script[story_script]
+    resources[resources]
     ai_access[ai_access]
   end
   shell -- "routes, wiring, settings" --> stories
   stories -- "script model, validate" --> story_script
-  stories -- "figures, sprites, plates, flat images, backdrop handover" --> drawings
+  stories -- "figures (FigureCatalog), plates, flat images, backdrop handover" --> drawings
   stories -- "play" --> theater
   stories -- "AI: write script, describe stage sets" --> ai_access
+  stories -- "refs, tags" --> resources
+  drawings -- "refs, tags" --> resources
   drawings -- "AI scan: describe, name, find figures" --> ai_access
   theater -- "read script" --> story_script
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]

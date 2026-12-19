@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
-import 'stage_set_tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// Id of a stage set (ADR-0015). A stage set imported from an M2.5 saved backdrop keeps the
 /// backdrop's id.
@@ -104,7 +104,7 @@ String? normalizeStageText(String? text, int maxLength) {
 /// A stage set (UI "Kulisse" / "Stage set", ADR-0015): a title, a setting description and
 /// screens, each with a base and placed figures carrying their roles. The start of a story.
 final class StageSet {
-  /// Normalizes [title], [setting] ([normalizeStageText]) and [tags] ([normalizeStageSetTags]).
+  /// Normalizes [title], [setting] ([normalizeStageText]) and [tags] ([normalizeTags]).
   /// Throws an [ArgumentError] for a screen count outside
   /// [StageSetLimits.minScreens]..[StageSetLimits.maxScreens], two screens with one id, a way on
   /// the first screen or a later screen without one.
@@ -119,7 +119,7 @@ final class StageSet {
   })  : title = normalizeStageText(title, StageSetLimits.maxNameLength),
         setting = normalizeStageText(setting, StageSetLimits.maxSettingLength),
         screens = List.unmodifiable(screens),
-        tags = normalizeStageSetTags(tags) {
+        tags = normalizeTags(tags) {
     if (screens.length < StageSetLimits.minScreens ||
         screens.length > StageSetLimits.maxScreens) {
       throw ArgumentError('A stage set has ${StageSetLimits.minScreens}..'
@@ -346,7 +346,7 @@ final class PlacedFigure {
         name = normalizeStageText(name, StageSetLimits.maxNameLength),
         description = normalizeStageText(
             description, StageSetLimits.maxDescriptionLength),
-        tags = normalizeStageSetTags(tags) {
+        tags = normalizeTags(tags) {
     if (!(x >= 0 && x <= 1) || !(y >= 0 && y <= 1)) {
       throw ArgumentError('A placed figure lies on the stage (0..1): ($x, $y)');
     }

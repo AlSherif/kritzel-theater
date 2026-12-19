@@ -4,7 +4,7 @@ import 'drawing.dart';
 import 'figure.dart';
 import 'ids.dart';
 import 'scenery_layout.dart';
-import 'tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// A backdrop the family made and kept in M2.5 (ADR-0013): a recipe ([base] plus [items]) and a
 /// flattened image ([flat]). Read only by the handover to `stories` (ADR-0015,

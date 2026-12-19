@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'stage_set.dart';
 import 'stage_set_analysis.dart';
-import 'stage_set_tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// Id of a stored flat image of a screen (a JPEG in the stories folder). The theater reaches it
 /// as a `DrawingRef` with the same string.
@@ -112,7 +112,7 @@ abstract interface class StageSetLibrary {
       StageSetId id, StageSetField field);
 
   /// Every tag in use on stage sets, with how many carry it: for suggestions.
-  Future<List<StageSetTagCount>> allTags();
+  Future<List<TagCount>> allTags();
 
   /// The flat image stored for [slot] of [screen] of [id], but only if it was rendered from
   /// exactly [recipeJson]; null otherwise.

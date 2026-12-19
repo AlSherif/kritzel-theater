@@ -10,7 +10,7 @@ import 'figure_orientation.dart';
 import 'ids.dart';
 import 'metadata.dart';
 import 'stored_analysis.dart';
-import 'tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// The family's library: drawings and the figures cut out of them (background plates
 /// included), kept on the device. Implemented in `data/` (drift database plus files); screens and tests reach it through
