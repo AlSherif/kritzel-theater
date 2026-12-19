@@ -199,3 +199,25 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   `effects/presentation` (effects draw on the same 1600 × 900 stage, and `effects` is the bottom part: `stage → effects`
   only). Checks: analyze clean, theater, tool, eval, app and architecture tests 343 passed / 3 skipped; boundaries:
   the theater parts clean (the remaining findings are T3, T4, T5's).
+- T3 done: the flip. `theater/performance` holds `TryOnStageScreen`, `ShowChoice` with `resolveBackdrop` and
+  `showFigure` (`show_choice.dart`, was `preview_backdrops.dart`), `playStageSet`/`openShow`, `playStoredStory`,
+  `StageTheaterImages` (moved with `git mv`) and, pure in `performance/domain`, `buildPreviewScript` and
+  `buildStageSetShow`; `TheaterStoryStage` implements the port; `lib/app/stage_wiring.dart` (`stageOverrides()`) is
+  applied in `lib/main.dart`. `stories` keeps `stageSetCasting` and `ShowFigure` (now in `stage_set_show.dart`),
+  gains `StageSetCatalog` with `LibraryStageSetCatalog` and `stageSetShowImages` (moved from the presentation, so the
+  theater paints through the port) and `PlayableStories`/`PlayableStory`; `grep -rn "features/theater"
+  lib/features/stories` is empty. Decisions: (1) the port is split: `ShowStage` (Play through, Try on stage) in
+  `stage_sets` and `StoryStage implements ShowStage` (`playStory`) in `library`, because `StoryId` lives in `library`,
+  above `stage_sets`; `storyStageOverrides(stage)` wires both providers to one instance (the `storiesUsageOverrides`
+  pattern), unwired both throw `StateError('StoryStage not wired')`. (2) `playStageSet` keeps its `available` filter
+  in the port (the tab and the editor know which library figures they loaded; behaviour unchanged). (3)
+  `StageSetCatalog` has no palette call: a stored story's palettes come with `PlayableStory`, a stage set show's from
+  the drawings' measured colours as before. (4) The theater's functions take the `ProviderContainer` of the caller's
+  scope (`ProviderScope.containerOf`), so the port needs only a `BuildContext`. (5) The test voice moved from
+  `StoriesTab(voice:)` to `TheaterStoryStage(voice:)` in the test's overrides. (6) `stage_set_show_test.dart` split:
+  the flats' tests stay in `stories` (`stage_set_flats_test.dart`), the show builders' tests moved to
+  `test/features/theater/performance/` with `stage_preview_test.dart` and `try_on_stage_screen_test.dart`. New tests:
+  `test/app/stage_wiring_test.dart`, `test/features/stories/library/story_stage_test.dart` (unwired throws, overrides
+  share one stage). Integration tests that play from a `stories` screen apply `stageOverrides()` (`stories_test`,
+  `wide_stage_sets_test`). Checks: format and analyze clean; `flutter test` 2218 passed / 3 skipped after one widget
+  test got the wiring; boundaries: no `stories → theater`, only T4's closure findings and T5's diagrams remain.
