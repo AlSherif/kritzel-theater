@@ -30,8 +30,11 @@ final class StoryMaterial {
     final refs = <FigureRef>{
       ...brief.figures,
       for (final set in sets)
-        for (final screen in set.screens)
+        for (final screen in set.screens) ...[
           for (final placed in screen.figures) placed.figure,
+          // The plate a screen is painted from: its drawing's look and title.
+          if (screen.base case PlateScreenBase(:final plate)) plate,
+        ],
     };
     final facts = <FigureRef, FigureFacts>{};
     final drawings = <DrawingId, DrawingDescriptionText?>{};

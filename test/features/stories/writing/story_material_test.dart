@@ -119,5 +119,7 @@ void main() {
     // Each drawing is read once.
     expect(catalog.reads, unorderedEquals(['meadow', 'owl']));
     expect(request.inputText, contains('technique crayon'));
+    // The plate screen a is painted from is read too (its drawing's title and look).
+    expect(request.inputText, contains('painted from the drawing "Die Wiese"'));
   });
 }
