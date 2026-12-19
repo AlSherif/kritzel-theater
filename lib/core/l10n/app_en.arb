@@ -675,6 +675,8 @@
   "@aiChooseModel": {"description": "Button and title of the model picker."},
   "aiSearchModels": "Search models",
   "@aiSearchModels": {"description": "Search field of the model picker."},
+  "searchClear": "Clear search",
+  "@searchClear": {"description": "Tooltip and semantics label of the X in every search or filter field: clears its text."},
   "aiModelsOffline": "The model list can't be loaded right now. The current choice stays.",
   "@aiModelsOffline": {"description": "Model picker or AI settings when OpenRouter's model list can't be loaded."},
   "aiNoModels": "No model matches.",

@@ -336,6 +336,7 @@
   "aiModelRecommended": "Empfohlen",
   "aiChooseModel": "Modell wählen",
   "aiSearchModels": "Modelle suchen",
+  "searchClear": "Suche löschen",
   "aiModelsOffline": "Die Modellliste lässt sich gerade nicht laden. Die bisherige Wahl bleibt.",
   "aiNoModels": "Kein Modell passt.",
   "aiErrorInvalidKey": "OpenRouter nimmt diesen Schlüssel nicht an.",
