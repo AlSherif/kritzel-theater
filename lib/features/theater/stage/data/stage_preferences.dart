@@ -5,10 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/stage_style.dart';
 
 /// The family's stage settings on this device (`shared_preferences`, keys prefixed `theater.`):
-/// the speaker cue style (`theater.cue`) and the caption style (`theater.caption`).
+/// the speaker cue style (`theater.cue`), the caption style (`theater.caption`) and the effects
+/// look (`theater.effectsLook`).
 ///
 /// Reads never fail: a missing or unknown value or an unavailable store gives the default
-/// ([SpeakerCueStyle.glow], [CaptionStyle.band]). Writes throw when the store is unavailable.
+/// ([SpeakerCueStyle.glow], [CaptionStyle.band], [EffectsLook.automatic]). Writes throw when the store is unavailable.
 class StagePreferences {
   StagePreferences([Future<SharedPreferences> Function()? store])
       : _store = store ?? SharedPreferences.getInstance;
@@ -17,9 +18,11 @@ class StagePreferences {
 
   static const _cueKey = 'theater.cue';
   static const _captionKey = 'theater.caption';
+  static const _effectsLookKey = 'theater.effectsLook';
 
   static const defaultCueStyle = SpeakerCueStyle.glow;
   static const defaultCaptionStyle = CaptionStyle.band;
+  static const defaultEffectsLook = EffectsLook.automatic;
 
   Future<SpeakerCueStyle> cueStyle() =>
       _read(_cueKey, SpeakerCueStyle.values, defaultCueStyle);
@@ -32,6 +35,12 @@ class StagePreferences {
 
   Future<void> setCaptionStyle(CaptionStyle style) async =>
       (await _store()).setString(_captionKey, style.name);
+
+  Future<EffectsLook> effectsLook() =>
+      _read(_effectsLookKey, EffectsLook.values, defaultEffectsLook);
+
+  Future<void> setEffectsLook(EffectsLook look) async =>
+      (await _store()).setString(_effectsLookKey, look.name);
 
   Future<T> _read<T extends Enum>(
       String key, List<T> values, T fallback) async {

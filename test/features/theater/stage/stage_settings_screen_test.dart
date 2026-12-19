@@ -87,15 +87,41 @@ void main() {
         await tester.pumpAndSettle();
         expect(preview().captionStyle, CaptionStyle.bubble);
         expect(await StagePreferences().captionStyle(), CaptionStyle.bubble);
+
+        // The effects look (plan script-author, Decision 14): as the story says by default.
+        expect(find.text(l10n.effectsLookTitle), findsOneWidget);
+        Semantics tileOf(EffectsLook look) => tester.widget<Semantics>(find
+            .descendant(
+                of: find.byKey(ValueKey('effectsLook-${look.name}')),
+                matching: find.byType(Semantics))
+            .first);
+        expect(tileOf(EffectsLook.automatic).properties.selected, isTrue);
+        for (final look in EffectsLook.values.reversed) {
+          final tile = find.byKey(ValueKey('effectsLook-${look.name}'));
+          await tester.ensureVisible(tile);
+          expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+          expect(tester.getRect(tile).right, lessThanOrEqualTo(size.width));
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+          expect(tileOf(look).properties.selected, isTrue);
+          expect(await StagePreferences().effectsLook(), look);
+        }
         expect(tester.takeException(), isNull);
       });
     }
   }
 
   testWidgets('shows the saved stage choices', (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {'theater.cue': 'hop', 'theater.caption': 'bubble'});
+    SharedPreferences.setMockInitialValues({
+      'theater.cue': 'hop',
+      'theater.caption': 'bubble',
+      'theater.effectsLook': 'paper',
+    });
     await pumpScreen(tester, size: const Size(844, 390));
+    final paper = find.descendant(
+        of: find.byKey(const ValueKey('effectsLook-paper')),
+        matching: find.byType(Semantics));
+    expect(tester.widget<Semantics>(paper.first).properties.selected, isTrue);
     final preview = tester.widget<StagePreview>(find.byType(StagePreview));
     expect(preview.cueStyle, SpeakerCueStyle.hop);
     expect(preview.captionStyle, CaptionStyle.bubble);
