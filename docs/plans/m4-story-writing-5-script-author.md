@@ -296,3 +296,15 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   `flutter test test/features/theater/stage` 209 passed, analyze clean.
 - T5 start: key usage before the live check 0.9431 USD (cap 0.70 → stop by 1.6431); outputs to
   `build/eval/script-author/` (not committed).
+- T5 run 1 (write and change, one prompt per input, both models at `low`): 32 of 32 jobs valid
+  (16 written, 16 changed; one repair, Muse on path-invite; no retry); library-frog not sent
+  (14,510 characters, too much material, as decided); change rounds kept every untouched scene
+  identical (4 with an untouched scene, 0 changed); looks: crayon for the crayon drawings,
+  paper for the painted owl (both models); 0.0529 USD. Found: Haiku's meadow storm says "Der
+  Regen hört auf" after a new `day` without an end step (write and change), and two Haiku
+  scenes without a weather step (animals-party, cat-hearts scene 2); Muse's "the rain stops" at
+  the start of a new scene was a false count (the check now counts only weather playing in the
+  scene). One tightening (Decision 15): "write an end step right at that line: a new day or
+  light does not stop rain …", "the first step of every scene is one effect step …, weather
+  from an earlier scene does not carry over". Run 2 (the three prompts again, both models):
+  6 of 6 valid, no missing end, no scene without weather (Haiku now ends the rain); 0.0108 USD.
