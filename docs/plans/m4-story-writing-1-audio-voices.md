@@ -193,3 +193,9 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - T5 done: ADR-0019 (accepted), ADR-0021 amendment, ADR-0009/0010 notes, ADR index; `audio.md` (voices sections moved),
   `theater.md`, modules index; architecture §2, §4, §5, §8, §9, §11, §12; `CLAUDE.md` "Project specifics"; `TASKS.md`
   ticked; `docs/log.md`. OKF validator conformant (2 known warnings), boundaries 0 with both diagrams.
+- `/code-review` medium on the branch: 1 finding, confirmed and fixed: the Voices screen read `ownVoiceProvider` (and
+  `voicePacksProvider`) lazily after an `await`, so leaving it while a preview waited for its save threw "Using ref
+  when a widget is … unmounted" (the load path's read was swallowed by its `try`). Both are now read in `initState`
+  (the own voice only when no preview is injected), and a preview no longer starts once the screen is gone; a widget
+  test fails on the old code and passes now. Checks after the fix: audio, app, theater, architecture tests 528 passed;
+  analyze, format clean.
