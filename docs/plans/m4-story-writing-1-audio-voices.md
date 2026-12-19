@@ -223,3 +223,5 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Merge intent: PR #116 with a merge commit at head cedab45 (orchestrator's go).
 - Merge blocked: `main` moved (PRs #117, #118) and `docs/log.md` conflicted. Merged `origin/main` into the branch (log entries kept from both sides; `tool/story_player_main.dart` merged cleanly with the ProviderScope); analyze, format, boundaries, OKF and tool/eval/theater/audio/app/architecture tests (545 passed) pass. Push intent: the merged branch, then CI, then merge.
 - Pushed f7a38e3 (merge of main); CI 50520014998 and Platform 50520015006 green. Merge intent: PR #116 at f7a38e3.
+- Merged as PR #116 (merge commit 586420c, head f7a38e3) on 2026-12-19; branch `feat/audio-voices` deleted; next plan's branch `feat/theater-performance` from `main`.
+- Done: audio-voices delivered (module `audio` with `playback` and `voices`, ADR-0019), PR #116 merged as 586420c; pending only the owner's iPhone check (voices and Personal Voice as before, chosen voice kept, Stage and Voices entries). Not to be resumed.
