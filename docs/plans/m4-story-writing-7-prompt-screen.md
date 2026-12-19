@@ -1,0 +1,158 @@
+---
+type: Plan
+title: "M4 · Story writing · 7/11 · Make a story: the prompt screen, the review and the change round"
+description: "The family's first AI story flow (story type a): one 'Make a story' screen in stories/writing, opened from the Stories tab and from the Pictures, Stage sets and Figures tabs (pre-filled; reuse rule); pictures become stage sets through the existing 'stage set from an image' flow first; prompt by typing or dictation (plan 6), tone, genre and seeds (plan 3), own lines; the send notice and cost gate; then the review of the whole draft (title, cast, outline, scenes with their lines), playing the draft in the theater (StoryStage.playDraft), change requests per scene or for the whole story (the writer's change round), the question before a fixed figure leaves the background, and saving to the library with its brief. Revision 2 (owner, 2026-12-19): a written story is kept at once as a draft (a stored story with the system mark draft, so it survives a restart), the Stories tab filters by marks, every story offers 'Make a new story from this' (based on), deleting a story rebases the stories based on it (story store schema v4 with migration), and the family picks the story's language. Exploration U24 (the picture's action sheet grouped) because it gains an action. Owner device check with their key."
+tags: [plan, stories, writing, ui, ai, flow, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
+contract_version: 3
+plan_id: prompt-screen
+milestone: M4
+batch: "Story writing"
+revision: 2
+mode: detailed
+baseline: c6e61ec
+---
+# M4 · Story writing · 7/11 · Make a story: the prompt screen, the review and the change round
+
+Ticket: none. TASKS.md, M4: "Prompt screen: text + mic + simple script mode" with its entry points (owner, 2026-12-18),
+"Story inputs", "Roles from the prompt" (the review's question), "Story type a (first)", "Story from several
+drawings", "Backdrop subsets per scene" (the writer picks screens per scene), "Story model builds backdrops from the
+drawing's non-actor parts" (through stage sets from pictures), "Regenerate story or one scene" (the change round), and
+exploration U24. Batch plan 7 of 11, after plans 5 (writer) and 6 (dictation). Mode **detailed**: the main new user
+flow, paid sends behind consent and the cost gate, new cross-module entry points.
+
+## Outcome and scope
+- **Outcome:** `stories/writing/presentation/`: `StoryMakerScreen` ("Make a story") and `StoryReviewScreen`, with a
+  `StoryMakerController` (session state: inputs, brief, draft, change requests, busy, problem; pure rules in
+  `writing/domain`). Entry points: a "Make a story" button on the Stories tab (and in its empty state); "Make a story"
+  on a stage set in the Stage sets tab; on picked figures in the Figures tab; on a picture in the Pictures tab (its
+  action sheet grouped, U24). Saving stores the story through `library` (origin made here, `sources` = the pictures,
+  `brief`). `StoryStage.playDraft` plays an unsaved draft in the theater.
+- **Acceptance:** with the tests' fake gateway, an integration test walks: Stories tab → Make a story → pick a stage set
+  → type a prompt → tone → write (send notice shown, consent and cost gate passed) → review shows title, cast, outline
+  and scenes → play the draft (theater opens and closes) → a change request on scene 2 → only scene 2 changes → save →
+  the story is in the Stories tab and plays; the same screen opens pre-filled from the other three tabs; leaving the
+  review keeps the draft; every AI failure shows a friendly message with "Try again" where it helps.
+- **Outcome (revision 2 additions):** drafts are stories with the `draft` mark, stored at once and kept across restarts;
+  the Stories tab shows marks as chips and filters ("Drafts", "Samples"); every story card offers "Make a new story from
+  this" (a copy with `basedOn`, the `draft` mark and the same brief, opened in the review); deleting a story rebases the
+  stories based on it in the same transaction and its dialog says how many were based on it; the maker has a story
+  language picker (German, English; default: the app language). `stories.sqlite` schema v4 with a migration.
+- **Acceptance (revision 2 additions):** a draft written, the app restarted: it is under "Drafts" and opens in the review;
+  "Done" moves it to the stories; "Make a new story from this" on a story makes a draft based on it; deleting the middle
+  story of a chain A ← B ← C leaves C based on A; a story written in German from an English app plays with the German
+  voices.
+- **Non-goals:** no manual editing (plans 8 and 9; the review offers "Edit" from plan 8 on); no translation
+  (next batch, with versions), no grouping of versions in the library (next batch), no story types b/c, no audience
+  setting; no `.story` sharing (before the beta).
+
+## Repository and architecture
+- After plans 1–6: `stories/writing` (`ScriptAuthor`, `StoryRequestBuilder`, `parseOwnLines`, the modifier list, the
+  merge), `library` (`StoryLibrary.save` validates; `StoriesTab`), `stage_sets` (`StageSetsTab`, the editor, the
+  "stage set from an image" flow `StageSetFromImageScreen` / `makeStageSetFromImages` / drafts), `StoryStage`
+  (`stage_sets/presentation/story_stage.dart`, wired by `lib/app/stage_wiring.dart`), `audio`'s `DictationButton`,
+  `ai_access`' `ensureAiSend`, `AiSendNotice`, `AiProblem` messages; `drawings`' tabs `FiguresTab`, `ImagesTab` (in
+  `drawings/library_tabs`), hosted by `lib/app/library_home_screen.dart`, which passes callbacks (`TryOnStage`,
+  `MakeStageSet`, …) declared in `drawings`.
+- Picture action sheet: eleven actions today (U24, [exploration](../evaluations/ui-exploration-story-spike.md)).
+
+```mermaid
+flowchart LR
+  tabs["Stories / Stage sets tab (stories)"] --> maker["Make a story (new, writing)"]
+  dtabs["Pictures / Figures tab (drawings)"] -- "MakeStory callback, wired in lib/app (new)" --> maker
+  maker -- "pictures without a stage set" --> fromImage["stage set from an image (existing flow)"]
+  fromImage --> maker
+  maker -- "DictationButton" --> audio[audio]
+  maker -- "write: ensureAiSend, ScriptAuthor" --> author["writer (plan 5)"]
+  author --> review["review (new): scenes, play draft, change requests, save"]
+  review -- "StoryStage.playDraft (new member)" --> theater[theater]
+  review -- "change round" --> author
+  review -- "save with brief" --> library["library (stories)"]
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. One screen, four doors | `StoryMakerScreen({List<StageSetId> stageSets, List<DrawingId> pictures, List<FigureRef> figures})`: Stories tab (empty), Stage sets tab (that stage set), Figures tab (the picked figures), Pictures tab (that picture). `drawings` declares `typedef MakeStory = void Function(BuildContext, {List<DrawingId> pictures, List<FigureId> figures})`, `FiguresTab` and `ImagesTab` take it, `LibraryHomeScreen` passes `stories`' opener | Owner 2026-12-18, reuse rule; `drawings` must not use `stories` (callbacks wired in `lib/app`, as `MakeStageSet`) | owner |
+| 2. Pictures become stage sets first | A picked picture that has no stage set opens the existing "stage set from an image" flow pre-filled (the AI's drafts if scanned); the family saves it, then the story is written on it; a picture with stage sets offers them ("use this stage set" or "make a new one"). Figures alone play on paper (a "paper" place) | A story refers to screens by id (ADR-0022), so the screens must exist; reuse rule (as "Add scene" from an image). Alternative for the owner: hidden stage sets made automatically | owner Q (recommended) |
+| 3. The maker | Picked inputs as chips (add more from the library choosers that exist: stage sets, figures via `DrawingFigureChooser`); prompt field with `DictationButton`; tone, genre and seed chips (plan 3's list, optional, "Surprise me" picks a seed); "My own lines" mode (a text area, `Name: line` per line, explained in one sentence); `AiSendNotice` with the estimate for the three sends of one tap; Write → `ensureAiSend(slot: story, maxCostUsd: estimate)` → `ScriptAuthor.write`; busy state with cancel; `tooMuch` asks to pick fewer | FIRST_DRAFT Q10; review B7 | owner |
+| 4. The review | Title (editable), cast with each role's figure, outline, then scenes as cards (screen thumbnail, lines in order, stage wish shown small); "Play the story" (`StoryStage.playDraft(context, Story)`: the theater resolves screens through `stories`' `playableOf(Story)` and plays); a change field per scene and one for the whole story, collected and sent as one change round (`ScriptAuthor.change`); figures in `takenFromBackground` get one question each ("The castle should speak in this story. Take it out of the background?"; no: the writer's change round keeps it fixed); "Write again" starts a new story from the same brief | Flow c with a change round (2026-12-18); roles from the prompt (2026-12-18) | spike |
+| 5. Saving | A written story is stored at once through `StoryLibrary.save` as a **draft** (system mark `draft`, plan 4) with `origin: madeHere`, `sources` = the picked pictures (and the drawings behind picked stage sets' plates), `brief` (plan 4), `language` = the picked story language; every change round saves the draft again; "Done" removes the `draft` mark (a normal story); a save failure keeps the session and says so | Drafts survive a restart (owner, 2026-12-19); story store rules (ADR-0006) | owner |
+| 6. Drafts | A draft is a stored story with the `draft` mark (owner, 2026-12-19; replaces revision 1's in-memory draft): listed in the Stories tab under the filter "Drafts", reopened in the review where the family left it, never shared; leaving the review keeps it (no leave question); "Throw away this draft" in the review deletes it after a plain Yes/No confirmation without the parent gate (the family's unfinished work, like correcting a scan); deleting any story, drafts included, from the Stories tab keeps the parent gate | Owner: "a draft is just a version of a story that is not published". The no-gate throw-away confirmed by the owner on 2026-12-19 ("1. ok") | owner |
+| 7. Errors | `AuthorProblem.ai` shows `AiProblem`'s message (no key, consent, limit reached with the reset time, offline); `invalid` after repair: "The story didn't come out right. Try again?" (no story text logged); `ownLinesLost`: says which line was lost and offers to try again | Friendly errors, quality goal 2 | ADR-0003 |
+| 8. U24 | The picture's action sheet groups its actions under five headings (look, cut, AI, stage, delete) or a short first level, with "Make a story" under "stage"; delete stays last | It gains an action; exploration U24 | exploration |
+| 9. `StoryStage.playDraft` | New member of the port (plan 2), implemented by `theater/performance`; the play path is the stored story's, without loading | One play path | plan 2 |
+| 10. Store schema v4 | `stories` table gains `marks` (text, the sorted mark names) and `based_on` (nullable id) for listing and filtering, filled from the document on write; migration v3 → v4 fills them from the stored documents (`marks` empty, `based_on` null for every older story); schema dump, generated steps, migration test; the C8 tables test (plan 5) covers the columns | Listing and filtering without decoding every story; ADR-0004 (owned by `library`) | isaqb |
+| 11. Delete with rebase | `StoryLibrary.delete` applies `rebaseAfterDelete` (plan 4) in the delete's transaction; the delete dialog adds "N stories were made from this one; they will be linked to the story before it" when N > 0 | Owner, verbatim: "If a story is deleted, any stories based on it should be rebased to the story that the deleted story was based on, so that the linked chain may persist." | owner |
+| 12. Make a new story from this | On every story card and in the review: a copy (new id, `basedOn` = this, `draft` mark, same brief, sources and script) opened in the review, where the change round and (from plan 8) the editor work on it; the original is never changed | Owner: "every story should be usable as a basis for a new story just like a draft" | owner |
+| 13. Story language | A picker in the maker (German, English), default the app language; passed as `StoryRequest.language` (plan 5) and stored as `Story.language`; the review and the play use it (voices of that language) | Owner, 2026-12-19 | owner |
+| 14. Marks in the UI | Marks show as chips with translated labels (l10n `markDraft`, `markSample`), never editable in the tag editor; the Stories tab's filter row offers "All", "Drafts", "Samples" (the last from plan 11 on) | System marks (plan 4) | owner |
+
+## Owner's answers (revision 2)
+- Decision 2 (pictures become stage sets through the existing flow) confirmed. Later, "not too late": a fully automated
+  story from a picture with an optional prompt that may name roles and figures (the first plan of the next batch).
+- Drafts and versions: Decisions 5, 6, 10–12, 14 (owner, after discussion; replaces the in-memory draft).
+- Story language picker: Decision 13. U24 confirmed ("i guess yes").
+- Throwing away a draft from its own review needs no parent gate; deleting from the Stories tab keeps the gate (owner,
+  2026-12-19: "1. ok").
+
+## Tasks
+### T1 — Controller and rules
+- Paths: `lib/features/stories/writing/{domain,presentation}/…`, unit tests (state transitions: write, busy, cancel,
+  problem, change round, taken-from-background answers, save, leave).
+
+### T2 — Maker and review screens
+- Paths: `writing/presentation/story_maker_screen.dart`, `story_review_screen.dart`, l10n (de, en), widget tests at
+  phone and tablet sizes, portrait and landscape (with a fake `ScriptAuthor`, a fake `Dictation`, a fake `StoryStage`).
+
+### T3 — Entry points and U24
+- Paths: `stories/library/presentation/stories_tab.dart`, `stage_sets/presentation/stage_sets_tab.dart`,
+  `drawings/library_tabs/presentation/{figures_tab.dart,images_tab.dart}` (+ the picture action sheet), `drawings.dart`
+  (`MakeStory`), `lib/app/library_home_screen.dart`, widget tests of the tabs.
+
+### T4 — `playDraft`
+- Paths: `stories/stage_sets/presentation/story_stage.dart`, `theater/performance/**`, `lib/app/stage_wiring.dart`,
+  tests.
+
+### T4b — Drafts, versions and the store
+- Decisions 5, 6, 10–14. Paths: `stories/library/{domain,data,presentation}/**` (`DriftStoryLibrary`, `StoryStoreAccess`,
+  `StoriesTab`), `stories/stage_sets/data/stories_database.dart` (the one database, schema v4) with
+  `stories_database.steps.dart`, `drift_schemas/stories/`, `test/features/stories/generated/`, migration test, l10n,
+  widget tests of the tab (filters, chips, "Make a new story from this", delete dialog with N) at phone and tablet sizes.
+- Check: `dart run build_runner build` clean; migration test from v1, v2 and v3; unit test of the delete transaction
+  (chain rebased).
+- Stop if: the migration can't fill the columns without decoding a story it can't read (then leave that row's columns
+  empty and record it; never drop a story).
+
+### T5 — Integration tests
+- Paths: `integration_test/make_story_test.dart` (the acceptance walk with the fake gateway, phone and tablet), the
+  entry points from the three other tabs, a draft kept across an app restart (relaunch in the test where the harness
+  allows it, else a fresh provider scope over the same database), "Make a new story from this", the story language.
+- Check: the file on an Android phone and tablet emulator locally; CI runs it.
+
+### T6 — Docs and delivery
+- `stories.md` ("Writing (part)": the flow, a sequence diagram of write → review → change → save copied from this
+  plan without its markings), `drawings.md` (`MakeStory`), architecture §5 rows, §6 runtime view "Make a story"
+  (crosses `drawings`, `stories`, `audio`, `ai_access`, `theater`), §12; `TASKS.md` lines; `docs/log.md`.
+- Batch pipeline: branch `feat/prompt-screen`, `/code-review` medium, PR, CI green, merge, next branch
+  `feat/record-in-place`. No local iOS run (no native change).
+
+## Verification
+All gates of CLAUDE.md "Build & test"; widget and integration tests above; Android suite in CI. Owner acceptance
+(pending, listed in the PR; paid requests on the owner's own key, a few cents): make a story from a picture, a stage set
+and figures on the phone and the tablet, dictate the prompt, play the draft, change one scene, save, play it from the
+Stories tab.
+
+## Authority
+Repository edits as listed, including `drawings` (tabs, callback type), `lib/app` and the `stories.sqlite` schema v4
+with its migration. No new dependency. VCS writes as
+the batch pipeline describes. AI budget for the agent: none (fake gateway); the owner's device check uses their key.
+Blocking questions: none (the owner answered on 2026-12-19, including the draft throw-away without a gate).
+
+## Review
+Revision 1 — self-review; submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
+
+Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+
+## Execution notes (nonbinding)

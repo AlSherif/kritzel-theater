@@ -902,7 +902,8 @@ and the agent's UI/UX exploration ([report](docs/evaluations/ui-exploration-stor
 From the [resources and audio spike](docs/evaluations/architecture-spike-resources-audio.md), "all as recommended":
 recordings are the family's own library items like drawings and figures (name, description, tags, where they are
 used, searchable), in a new module `audio` (later also imported sounds, effects and music); downloaded voices and
-spoken-line clips belong to the theater. Drawings, figures, stage sets and recordings share one vocabulary
+spoken-line clips belong to the theater (changed 2026-12-19: the voice engine moves to `audio`, see "Review of "Story
+foundations", the module structure and speech recognition"). Drawings, figures, stage sets and recordings share one vocabulary
 ("resources": name, description, tags, origin, where used) while each keeps its own data. Editing a stage set that
 stories use asks "Overwrite" or "Save as a new copy" (later the same for recordings); deleting a used resource names
 its users, behind the parent gate. The default voices ship inside the app for now; downloads from the app stores
@@ -924,6 +925,137 @@ feature." Only the origin (made here, from a shared story, demo) is recorded now
   Voice) gives each role its own pitch and speed; recordings play as recorded.
 - **Own voices bundled:** both default neural voices ship in every build (about 160 MB plus the runtime), fetched at
   build time with pinned hashes, not committed; store downloads later; the F-Droid build is a follow-up.
+
+### Review of "Story foundations", the module structure and speech recognition (owner, 2026-12-19): **DECIDED, M4 batch "Story writing"**
+After the [architecture review of the batch "Story foundations"](docs/evaluations/architecture-review-story-foundations.md)
+(findings C1–C11) and a discussion of the module structure:
+- **The review's findings, "mostly as recommended"** ("Okay mostly as recommended except: the voice engine should go
+  into audio no? Theater can use story audio snd drawings."): C10 (one wall-clock `settle` helper for the widget
+  tests) runs now as a separate test-only pull request; C11 (docs drift) goes into the restructuring's docs task; C6
+  ("mood" and "style") into the story modifiers spike with glossary entries; C7 (domain purity of the import closure)
+  and C3's single wiring point of the voice packs into the restructuring; C8 (table ownership test), B7 (the cost of
+  every send a tap causes) and B8 (the LLM format out of `test/`) into the writer; C4 (the overwrite-or-copy rule out
+  of the stage set editor widget) and C9's shared helper into the story editor plan; B12 (image answers) into the
+  AI background clean-up spike; C3's store delivery before the first store release (its M5 line stays); C9's
+  index once a real library is measured slow. C1 and C5 are settled below; C2 (parts for `theater`) is replaced by the
+  restructuring.
+- **The theater is where everything comes together** ("if theater is the player then it should know the audio, the
+  drawings and the story and then play everything."; "\"Play\", \"Try on stage\", \"Play through\" are all obviously
+  theater to me. A theater is where things come together, where any play is performed, the theater needs a stage,
+  actors, lines, effects and props which are all mostly resources and of course the script. Story defines top level
+  formats for everything and stores stories, including references to all they use. stage sets and scripts belong to
+  stories"; "Review and story editor go into story, except that the story editor may also be composed from part of
+  drawings and parts of audio, so that they own their own editing."; then "1: yes 2: maybe let'S just create an editor
+  module? maybe we can even offer different editors later or people contribute new ones etc. 3:agreed"; and "yes,
+  editor module as described, start planning Story writing."). The agreed target (this reverses "the theater depends
+  on `story_script` only" of ADR-0003 and the spike's "voice models and synthesized clips stay in `theater`"):
+  - **Seven top-level modules:** `ai_access`, `drawings`, `stories`, `theater`, `audio`, `resources`, `editor`.
+    Dependencies (uses): the app shell uses all; `editor` → `theater`, `stories`, `drawings`, `audio`, `resources`;
+    `theater` → `stories`, `drawings`, `audio`, `resources`; `stories` → `drawings`, `audio`, `ai_access`,
+    `resources`; `drawings` → `ai_access`, `resources`; `audio` → `resources`; nothing uses the app shell; no cycles.
+  - **`story_script` stops being a module:** it becomes the part `stories/script` (the pure formats, validation,
+    limits and the basic edit operations every editor uses). It was separate only to break the cycle stories →
+    theater → script, which the new direction removes.
+  - **`theater` is the performance:** parts `stage` (the Flame stage, figures, lines played through `audio`),
+    `effects` and `performance` (loads a story or a draft: script and stage set from `stories`, figures and pictures
+    from `drawings`, voices and recordings from `audio`; owns the screens Play, Try on stage and Play through). Only
+    the app shell and `editor` use it; the screens of `stories` reach it through navigation the app shell wires.
+  - **`stories` keeps formats and stories:** parts `script`, `stage_sets` (stage sets stay here; the theater only
+    reads them), `library` (the store, the Stories tab, what a story uses), `writing` (the writer, the prompt screen,
+    the AI review and change round; its review plays a draft through the theater's Play screen) and `sharing`.
+  - **`audio` owns sound and voice:** parts for the voices (own Piper voices, system voices, Personal Voice with its
+    channel renamed `kritzel/audio/personal_voice`, role voice shapes, voice packs behind one wiring point), playback,
+    recordings (record and trim; its own editing, reused by the editor) and the voice settings screen; the stage
+    settings stay in the theater, the settings hub shows both. The voice preferences move from the theater to `audio`
+    with the same stored keys (an approved move of data ownership).
+  - **`editor`, a new top-level module** (approved 2026-12-19): one story editor now, composed of the theater's stage,
+    the editing parts of `drawings` and the recorder of `audio`. It owns no stories: it loads and saves through
+    `stories`, and every rule of a valid story and the basic edit operations are pure functions in `stories/script`,
+    so a second editor later can't break a story; the editor holds only the session (selection, undo and redo, view).
+    No editor registry or plug-ins until a second editor really exists; contributed editors would be modules in this
+    repository under the CLA, never downloaded code. The stage set editor stays in `stories` for now (revisited once
+    the story editor exists).
+  - **Interfaces stay with their owners** (`FigureCatalog` in `drawings`, the story library in `stories`, voices and
+    recordings in `audio`); `resources` keeps only shared terms and the ports where a call must go upward
+    (`ResourceUsage`) and must not grow into a common-interfaces module. No other data changes owner
+    (`stories.sqlite` keeps stories, stage sets and `story_uses`).
+- **Speech recognition (review C1; a change of the kids' privacy rule, "2. yes")** ("For speech recognition we should
+  add a setting to allow standard platform speech recognition even when sending data, if set to no then we only allow
+  the on fone varisnts. Default no, but when microfone is clicked u can opt in, opt-in -> yes is behind the parental
+  check. Summarized: offer existing platform solution for now, but as conscious choice. If low effort add option for
+  local speech recognition by our engine soon, if possible but higher effort plan as low prio later improvement"):
+  - a parent setting "Allow the device's speech recognition (it may send the voice to Apple or Google)", **off by
+    default**; while off, only strictly on-device recognition is used (iOS `requiresOnDeviceRecognition`; Android only
+    a guaranteed on-device recognizer, e.g. `createOnDeviceSpeechRecognizer` on Android 12+; "prefer offline" is no
+    guarantee and counts as off-device);
+  - where no on-device recognizer exists, tapping the microphone explains why and offers to switch the setting on;
+    switching it on is behind the parent gate; typing always works;
+  - the rules "only `ai_access` sends data off the device" and the kids' privacy rule get one exception: the
+    platform speech recognition, only when a parent switched it on; the plan that builds it writes the ADR (like
+    ADR-0009 for voices);
+  - **an own on-device speech engine is not low effort** (recording, preprocessing and a decoder; ready-made engines
+    bring their own ONNX Runtime; about 40–75 MB more on an app of about 200 MB): a low-priority later task.
+- **Voices on the owner's iPhone** (device check of PR #107): "the personal voice works well and it seems like it is
+  modulated lightly per role. our new default voices work perfectly including modulation per role." iOS applies the
+  role pitch to a Personal Voice (lightly); the own voices (German "Thorsten", English "Cori") with their role
+  voices are confirmed on a real iPhone. Still open: Android phone and tablet, the first-run time on a low-end Android
+  phone, the frame rate on real iOS hardware.
+- **Key for the batch's spikes:** the owner put a new OpenRouter key in place (2026-12-19) for the paid requests of the
+  batch "Story writing"; each plan states its own budget.
+- **Story creation entry points** (owner, 2026-12-18, unchanged): a "Make a story" button on the Stories tab; a story
+  from pictures, stage sets or figures, with or without a prompt; the same screen opens from the Pictures, Stage sets
+  and Figures tabs (one screen, reuse rule).
+
+### Batch "Story writing": the owner's answers (owner, 2026-12-19): **DECIDED, plans at revision 2**
+Answers to the questions of the batch's planning (PR #114); "The rest sounds very good, we will go with it."
+- **A story from pictures:** a picked picture without a stage set first opens the "stage set from an image" flow (as
+  recommended). "later(not too late) we want to have a fully automated story from image flow, with an optional
+  prompt - the prompt might describe roles and names of figures too." That is the first plan of the next batch.
+- **Format v3 now** (an entering role's size, ways in and out up or down, the story's brief), as recommended. Standing
+  rule: "Also we should be open to add types of new effects, tags etc. whenever it makes sense." Each such addition
+  goes through the usual format bump with its JSON Schema, fixtures and migration.
+- **The brief is kept with a saved story** (on the device; not exported unless the sharing plan decides otherwise);
+  **the batch continues with the modifiers spike's list** (the owner can change it later); **U24** is fixed with the
+  prompt screen ("i guess yes"); the unpacked voice packs and the clip cache **keep their paths** ("okay").
+- **Drafts survive a restart; stories are resources like the others** (tags, "Used in", search). The owner on drafts:
+  "We already have system tags or not? which we use for certain things? with a prefix? this would be similar. a draft
+  is just a version of a story that is not published, but every story should be usable as a basis for a new story just
+  like a draft. Versions we already have for stories right? as linked copies, i guess that's okay for now, So I think
+  we could actually handle a lot of things as a tag". Decided after the pros and cons:
+  - **System marks:** one fixed, reserved set of marks in `resources` (`draft`, `sample`, later e.g. `favourite`), the
+    same mechanism for every kind of resource, shown as chips and filters with translated labels, stored apart from
+    the family's free tags (they can't be typed, renamed or confused with them, are never sent to the AI and don't
+    count against the tag limit); each mark's rules sit next to it (a draft is not shared). A draft is a story with the
+    `draft` mark; removing the mark makes it a normal story.
+  - **Versions:** a story refers to the story it was made from ("based on", format v3); "Make a new story from this"
+    works for every story, draft or not; version numbers come from the chain and are never stored as tags. "If a story
+    is deleted, any stories based on it should be rebased to the story that the deleted story was based on, so that
+    the linked chain may persist." Grouping versions in the library comes with the next batch.
+- **Sample stories:** the background clean-up spike may send the six real photos (as recommended). "use the real test
+  fotos to create sample stories too, which are always delivered with the app (for now) and showcase all basic
+  functionality, effects, tones etc." A new last plan of the batch makes them from the six real photos in
+  `test/fixtures/drawings/real` (public in the repository with the owner's consent), ships them with the `sample`
+  mark, and they take over from today's crayon demo show; the rule that derivatives of real photos stay local is
+  lifted for these six photos only.
+- **Budget:** the new key holds 4.00 USD: modifiers spike 1.20, the writer's live check 0.40, background clean-up
+  spike 2.00 (fewer image models; the report says whether more spend is worth it), sample stories 0.40. Every plan that
+  spends stops at its cap and reports.
+- **Story language:** the family picks the story's language when making a story (default: the app language).
+  "Translate this story" comes with the next batch, together with versions.
+- **Library polish alongside the batch** (single plan): review B9, A11, exploration U29 and U30; English names a
+  drawing "picture" everywhere, as German says "Bild" ("picture is okay").
+- **Approval:** "1. ok 2.picture is okay. I approve as proposed": the batch at revision 2 (library polish at
+  revision 1); a draft can be thrown away from its own review without the parent gate, deleting a story from the
+  Stories tab keeps the gate.
+- **Where the rest goes:** next batch: the one-tap story from a picture (first), story types b and c, grouping
+  versions and "Translate this story", mouths, "Edit a figure and ask the AI again", the effects follow-ups. Before
+  the beta: the offline batch ("can be pushed further back, before the beta", still its own batch), sharing a `.story`
+  file ("before the beta"), store voice delivery, the C9 index (measured with a large test library first), the AI
+  audience setting (with the parent-gate code and the output word check), "every sound has an actor" with the
+  speaker-cue style (with music and sound effects), the sound library with music, imports and transcripts; after the
+  first families: AI hosting and monetisation. M6: multi-tile loops, action macros, part fallbacks. Decided once the
+  story editor exists: an editor registry or plug-ins, moving the stage set editor. Only if the background spike
+  recommends it: AI hole filling.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:

@@ -1,0 +1,121 @@
+---
+type: Plan
+title: "M4 · Story writing · 4/11 · Script format v3: entrances, brief, marks and versions"
+description: "The format follow-ups found by mapping the story spike's answers to v2, settled before the writer: a role enters at its own size (126 of 176 stories) and enters or leaves up or down (36), and a stored story keeps its brief (prompt, tone, genre, seed, chosen inputs, own-lines mode) so a later change round or regenerate works on a saved story; with the owner's answers of 2026-12-19 a story also carries system marks (a reserved set in resources: draft, sample) apart from its tags and a 'based on' reference to the story it was made from, with the rule that deleting a story rebases the stories based on it. One storage format bump v2 -> v3 with JSON Schema, fixtures and a migration; the theater enters and leaves vertically and at a size; ADR-0022 amended. No LLM format yet (plan 5)."
+tags: [plan, stories, script, theater, format, migration, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
+contract_version: 3
+plan_id: script-format-v3
+milestone: M4
+batch: "Story writing"
+revision: 2
+mode: detailed
+baseline: c6e61ec
+---
+# M4 · Story writing · 4/11 · Script format v3: entrances, brief, marks and versions
+
+Ticket: none. TASKS.md, M4: "Format follow-ups found by mapping the story spike's answers to format v2" ("Decide with
+the writer whether they need a format change": decided here, before the writer, so plan 5 maps to one format) and
+"Regenerate story or one scene" (a saved story keeps what it was written from). Batch plan 4 of 11, after plan 3 (its
+tone and genre names). Mode **detailed**: a persisted, versioned format changes (CLAUDE.md hard rule: bump, schema,
+fixtures, migration).
+
+## Outcome and scope
+- **Outcome (revision 2 additions):** `resources` holds the reserved `SystemMark` set (`draft`, `sample`); `Story.marks`
+  (system marks, apart from `tags`) and `Story.basedOn` (`StoryId?`) are stored in v3; the pure rules `versionOf` (a
+  story's place in its chain) and `rebaseAfterDelete` live in `stories/library/domain`.
+- **Outcome:** storage format v3: `EnterStep.scale` (the role's size while entering and after, 0.1–3, default 1.0 =
+  its figure's base size, as `Placement.scale`), `EnterStep.from` and `ExitStep.toward` as `StageDirection` (left,
+  right, up, down); `Story.brief` (nullable: `StoryBrief`). The theater lets a figure enter from above or below and
+  leave upward or downward, and enter at its size. Every v1 and v2 document migrates; v3 fixtures and
+  `story.v3.schema.json`.
+- **Acceptance:** codec round-trips v3; every v1/v2 fixture migrates to its v3 counterpart (tested); a v2 document with
+  a v3 key is rejected at its path; validation rejects a scale outside 0.1–3; a widget test on the stage shows an
+  entrance from above and an exit downward and a role entering at 0.5; stored stories still play.
+- **Non-goals:** no store schema change and no UI for marks or versions (plan 7: drafts kept across restarts, filters,
+  "Make a new story from this", the rebase applied on delete); no grouping of versions in the library (next batch);
+  no LLM format (plan 5), no writer, no UI for the brief (plan 7 fills it); "every sound has an actor",
+  speaker-cue style per story and multi-tile loops stay open (TASKS.md).
+
+## Repository and architecture
+- After plan 2: `lib/features/stories/script/domain/timeline_step.dart` (`EnterStep(role, to, {from: StageSide.left,
+  duration})`, `ExitStep(role, {toward: StageSide.right, duration})`), `story_script.dart` (`StageSide`,
+  `StageDirection {left, right, up, down}`, `Placement.scale`), `script_validation.dart`, `script_limits.dart`;
+  `stories/library/domain/story.dart` (`Story` with `sources`, `origin`), `library/data/story_storage_codec.dart`
+  (`storyFormatVersion = 2`, the v1 → v2 migration on a copy), `schema/story.v1/v2.schema.json`, fixtures
+  `test/fixtures/stories/v1/`, `v2/`; the theater's enter and exit in `theater/stage/presentation` (figure component,
+  game; paths after plan 2), `StagePort.animate`.
+- ADR-0006 (format rules), ADR-0022 (v2). The tone and genre ids come from plan 3's report.
+
+```mermaid
+flowchart LR
+  v1[("v1 JSON")] -- "migrate (existing)" --> v2[("v2")]
+  v2 -- "migrate (new): enter.scale 1.0, sides as directions, brief null" --> v3[("v3 JSON (new)")]
+  v3 --> codec["story_storage_codec (changed)"] --> story["Story + brief (changed)"] --> script["script: EnterStep.scale, directions (changed)"]
+  script --> stage["theater stage: enter/exit up and down, at a size (changed)"]
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Entering size | `EnterStep.scale: double` (default 1.0, range 0.1–3 like `Placement.scale`, validated); the figure enters at that size and keeps it (a later `ScaleStep` still changes it) | 126 of 176 spike stories need it; today a visible grow step after entering (owner's viewing F2: size changes only when the story asks). Rejected: map onto v2 (a visible jump) | spike, owner F2 |
+| 2. Directions | `EnterStep.from` and `ExitStep.toward` become `StageDirection`; `StageSide` stays only where it still means a side (check its other users; remove it if none) | 36 stories need up or down (a bird from the sky, a mole from below); ways up and down exist since v2 | spike |
+| 3. Brief | `StoryBrief { String? prompt; List<String> ownLines; String? tone; String? genre; String? seed; List<StageSetId> stageSets; List<FigureRef> figures; }` (ids as plain strings for tone, genre and seed: an unknown id is kept and shown as such); `Story.brief` null for imported, demo and v1/v2 stories; stored text limits: prompt 2,000 code points, each own line 2,000, at most 100 lines; kept on the device only; whether `.story` export carries it is decided by the sharing plan (default then: not exported) | A saved story can be changed by the AI later (TASKS "Regenerate story or one scene"); the family's own lines must stay word for word (Q10) | owner Q10, TASKS |
+| 4. One bump | Everything above in one v2 → v3 bump with a migration on a copy before the current mapping (`enter.scale: 1.0`, `"left"`/`"right"` kept as directions, `brief: null`, `marks: []`, `basedOn: null`); v3 schema; every key written and required, nullable as `null` (ADR-0006) | ADR-0006 | ADR |
+| 5. Theater | Enter from up = from above the stage's top edge to the target point, down = from below the bottom edge; exit likewise; the figure's facing for vertical moves: as `sprite_turn.dart`'s rule for a move (no turn for a straight vertical move of a side view; top views rotate as for moves) | The stage already pans and travels vertically (v2) | ADR-0022 |
+| 7. System marks | `resources/domain/system_marks.dart`: `enum SystemMark { draft, sample }` (a closed, reserved set; later e.g. `favourite`, each added by a format bump), with each mark's rules documented next to it (a draft is not shared and is listed under "Drafts"; a sample comes with the app, origin demo). Stored apart from tags: v3 JSON `"marks": ["draft"]` (sorted, no duplicates); an unknown mark is rejected at its path like any unknown value; marks can't be typed, renamed or confused with tags, are never sent to the AI (the writer's input leaves them out) and don't count against the tag limit. Only stories store marks now; other kinds use the same enum when they need it | Owner, 2026-12-19: "system marks", the same mechanism for every kind; ADR-0020's admission rule (identical for every kind). Rejected: prefixed free tags (they could be typed, renamed and sent to the AI) | owner |
+| 8. Versions | `Story.basedOn: StoryId?` (v3 JSON `"basedOn": null` or an id); version numbers are derived from the chain (`versionOf`), never stored | Owner: "every story should be usable as a basis for a new story just like a draft" | owner |
+| 9. Rebase rule | `rebaseAfterDelete(Map<StoryId, StoryId?> basedOn, StoryId deleted)` returns the new `basedOn` of every story that was based on the deleted one: the deleted story's own `basedOn` (null at the root); pure, tested for chains, roots and branches; the store applies it in the delete's transaction (plan 7) | Owner, verbatim: "If a story is deleted, any stories based on it should be rebased to the story that the deleted story was based on, so that the linked chain may persist." | owner |
+| 6. Docs | ADR-0022 amendment "v3" (Decisions 1–4, 7, 8), ADR-0020 amendment (system marks in `resources`), ADR-0006 note, `stories.md` "Storage format v3", `theater.md` (entrances), glossary ("brief", "system mark", "based on") | ADR-0003/0006 | ADR |
+
+## Owner's answers (revision 2)
+- Format v3 now, as recommended; standing rule (owner): "Also we should be open to add types of new effects, tags etc.
+  whenever it makes sense": each such addition is its own format bump with schema, fixtures and migration.
+- The brief is kept with the saved story, as recommended (Decision 3).
+- Drafts and versions (owner, after discussion): system marks (Decision 7), "based on" (Decision 8) and the rebase rule
+  (Decision 9) join this bump; the store and the UI follow in plan 7.
+
+## Tasks
+### T1 — Script model and validation
+- Paths: `lib/features/stories/script/domain/*`, `test/features/stories/script/*`.
+- Check: unit tests for the ranges and directions; `flutter analyze`.
+
+### T2 — Story brief and codec v3
+- Paths: `lib/features/resources/domain/system_marks.dart` and the barrel (Decision 7), `stories/library/domain/story.dart`
+  (`StoryBrief`, `marks`, `basedOn`), `stories/library/domain/story_versions.dart` (`versionOf`, `rebaseAfterDelete`,
+  unit tests), `library/data/story_storage_codec.dart`,
+  `library/data/schema/story.v3.schema.json` (new; v1, v2 kept), `test/fixtures/stories/v3/` (good and bad, from the v2
+  ones plus brief, scale and vertical cases), the schema and migration tests.
+- Check: every v1 and v2 fixture migrates to its v3 counterpart; schema test validates the v3 fixtures; `DriftStoryLibrary`
+  round-trip test with a brief.
+- Stop if: a stored v2 story can't be migrated without losing data (report the case).
+
+### T3 — Theater
+- Paths: the stage's enter/exit code and tests (`test/features/theater/…`), `integration_test/stories_test.dart` or
+  `sample_show_test.dart` only if a flow changes (expected: none).
+- Check: widget tests of the stage at phone and tablet sizes (enter from above, exit downward, enter at 0.5).
+
+### T4 — Docs and tooling
+- Decision 6; `tool/story_player` and `test/eval/story_format.dart` map to the new fields where they built a grow
+  step; `TASKS.md` lines; `docs/log.md`.
+- Check: OKF validator; `flutter test test/eval` dry runs.
+
+### T5 — Delivery
+- Batch pipeline: branch `feat/script-format-v3`, `/code-review` medium, PR, CI green, merge, next branch
+  `feat/script-author`.
+
+## Verification
+All gates of CLAUDE.md "Build & test"; fixtures and migration tests; Android integration suite in CI. Owner acceptance
+(optional): a stored story from before the update still plays.
+
+## Authority
+Repository edits as listed; no new dependency. VCS writes as the batch pipeline describes. AI budget: none. Blocking
+questions: none.
+
+## Review
+Revision 1 — self-review; submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
+
+Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+
+## Execution notes (nonbinding)
