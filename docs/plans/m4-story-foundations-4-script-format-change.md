@@ -219,7 +219,7 @@ folded in; submitted for approval with the batch.
   stay the writer's (the eval has no stage set library, so places still map to plates). The bundle test maps the
   recorded answers afresh (no request): 176 v2 stories (the committed v1 scripts: 178; two answers now cast a sixth
   role that acts off stage and are invalid, the cap of four had dropped it). Needs of these stories, v1 → v2:
-  1,688 → 169 (left: a size when entering 126, a way in or out up or down 36, three sizes outside 0.1–3, four
+  1,726 → 169 (left: a size when entering 126, a way in or out up or down 36, three sizes outside 0.1–3, four
   effects without a kind). The overlay keeps only the stage wishes. Developer player on an Android emulator
   (Pixel 7, API 37): `library-frog-c` (haiku, the frog turns into the princess), `room-goodnight-change` (haiku,
   stretch, night falls with moon and stars at the end; overlay wishes off for this check) and `meadow-dance-c`
