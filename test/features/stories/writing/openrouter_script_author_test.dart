@@ -196,7 +196,8 @@ void main() {
       'limits with the longest input', () {
     final instructions = storyInstructions(task: writeTask);
     expect(instructions, contains('write an "end" step'));
-    expect(instructions, contains('every scene starts with one effect step'));
+    expect(instructions,
+        contains('the first step of every scene is one effect step'));
     expect(instructions, isNot(contains('curtain')));
     for (final task in [writeTask, changeTask, repairTask, repairChangeTask]) {
       expect(storyInstructions(task: task).length + maxStoryInputCharacters,
