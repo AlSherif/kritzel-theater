@@ -331,3 +331,12 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   it stays on the spike's frozen records, the new runner reports its own checks.
 - T6: docs done (stories.md "Writing (part)", theater.md, ai_access.md, architecture §5/§8/§9/§12,
   ADR-0005/0016/0018 amendments, TASKS.md, log); OKF validator conformant (2 tolerated warnings).
+- Code review (`/code-review` medium, 6 findings): fixed 5: two new scenes with the same
+  number both kept (answer order, outline by first unused number); a change round keeps a
+  role's voice unless the answer's voice word differs (`voiceWordOf`); sizes go out over the
+  figure a role plays in the scene, as the mapping reads them; every `AuthorProblem` after an
+  answer carries the last answer, cost and sends (`AuthorOwnLinesLost` the valid story; the
+  owner's "never drop AI output"); `StoryMaterial` reads each screen's plate (its drawing's title
+  and look). Not changed (contract, documented on `change`): a change round checks the
+  request's own lines; a family changing one of its own lines changes the brief first (plan
+  prompt-screen).
