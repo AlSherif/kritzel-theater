@@ -47,6 +47,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/ai_access/models.json
+    # The app's own voices (ADR-0021): fetched by scripts/fetch_voices.py, not committed; only credits.txt is in git,
+    # so a build without the files still works (the packs read as missing).
+    - assets/voices/voices.lock.json
+    - assets/voices/de-thorsten-medium/
+    - assets/voices/en-hifi-tts-92-medium/
 
 # Native build options of dartcv4 (opencv_dart): OpenCV is built from source (dartcv's default, needed for F-Droid)
 # with only the modules the app uses (ADR-0008). `core` is always included; `photo` brings inpaint for the backdrops.
