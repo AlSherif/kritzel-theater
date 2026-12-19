@@ -1,0 +1,112 @@
+---
+type: Decision
+title: "ADR-0022: Story script format v2"
+description: Accepted - one storage format bump (v2, with JSON Schema, fixtures and a v1 → v2 migration) for everything the story spike decided; placement scale 0.1–3 and a role's figure per scene, cast cap six, stage effects (eight kinds, lasting ones ended by an end step, a replacement or the scene end) and figure effects with the effects spike's parameters, ways up and down, transformations, journeys with travellers, an "as drawn" facing, a scene's stage set screen as an opaque ScreenRef that stories resolves before playing and never stores resolved, ClipRef with the TheaterClips port, a free-text stage wish, stored text limits, the story's mood and style, its source drawings and origin; the rules for editing and deleting stage sets that stories use.
+tags: [adr, story_script, stories, theater, format, migration, effects, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:00:00Z }
+---
+
+# ADR-0022: Story script format v2
+Status: **accepted** 2026-12-19 with plan [script-format-change](../../plans/m4-story-foundations-4-script-format-change.md)
+(batch "Story foundations", approved by the owner 2026-12-18 with the recommended answers). Under
+[ADR-0003](0003-story-model-first.md) (the story model is the contract); amends [ADR-0006](0006-story-storage-format.md)
+(storage format v2) and completes [ADR-0021](0021-spoken-lines-clips-voice-packs.md) (`ClipRef`, `TheaterClips`).
+
+## Context
+The [story spike](../../evaluations/story-generation.md) showed what stories need that format v1 can't hold: sizes
+when a scene starts (766 of the spike's answers asked for one), more than four roles, a role played by another figure,
+transformations, stage effects and figure effects, journeys, ways up and down, and what the writer wishes but the stage
+can't play (FIRST_DRAFT.md, "Decided after the story spike", decision 4, and the owner's viewing F1–F4). The
+[effects spike](../../evaluations/effects.md) fixed the effect kinds and their parameters. The architecture review of
+the batch "Story spike" asked that a scene can stand on a stage set's screen without the theater knowing stage sets
+(B4). All of it goes into one bump, so stories are migrated once.
+
+## Decision
+1. **Placement scale and figure.** `Placement(role, at, facing, scale = 1.0, figure: FigureRef?)`. `scale` is the
+   size relative to the figure's base size, 0.1–3 (the stage set's range; `ScaleStep.factor` widens to the same
+   range, still absolute to the base size). `figure` is the role's figure in this scene (null: the cast figure). A
+   figure keeps its scene scale and figure while it enters, exits, pans and travels. "Try on stage" and "Play through"
+   place stage set figures at their scale instead of a start `ScaleStep`.
+2. **Cast cap six.** `ScriptLimits.maxCharacters = 6`: a validation limit, the format holds any number.
+3. **Stage effects.** `StageEffectStep(kind, target?, intensity = 0.6, colour?, at?, direction?, duration?)`;
+   `StageEffectKind {sparkle, night, day, light, rain, wind, clouds, snow}`. Only a sparkle may target a role
+   (around the figure); every other kind targets the stage. `colour` null takes the drawing's colours (palette, 14);
+   `at` and `direction` (degrees) are hints for the kinds that use them. Every kind but sparkle lasts: it ends with
+   `StageEffectEnd(kind?)` (null: all), with a later step that replaces it, or at the scene end; a
+   `duration` (up to 60 s) ends it earlier. One light at a time (night, day and light replace each other), one effect
+   per weather kind; particle caps 150 per
+   effect, 300 in total (the theater's rules). A lasting step takes its 1 s fade-in on the timeline, a sparkle its
+   burst, an end no time.
+4. **Figure effects.** `FigureEffectStep(role, kind, strength = 0.6, direction: StageSide?, duration?)`,
+   `FigureEffectKind {bow, stretch, squash, tilt, shake, wobble, hop, fallOver, grow, shrink, rest}`, anchored at the
+   feet; a duration defaults to the kind's own length and is played exactly (the mood's pace doesn't stretch it). A
+   kept pose (fall over and the like) lasts until `rest`, the next figure effect of that role or the scene end.
+   `BounceStep`, `WiggleStep`, `SpinStep`, `FlipStep` and `ScaleStep` stay as they are.
+5. **Ways up and down.** `StageDirection {left, right, up, down}` for `Pan.toward` and `Travel.toward`; `StageSide`
+   stays for entering and exiting. The theater pans and scrolls along y; the stage set editor offers all four.
+6. **Transformations.** `TransformStep(role, to: FigureRef, look = sparkle, duration)` with
+   `TransformLook {sparkle, spin, none}`; with a placement's `figure` it lets a role be played by different figures.
+   `ScriptedStory.figures` lists every cast, placement and transform figure.
+7. **Journeys.** `Travel.travellers: List<RoleId>`: these roles stay mid-stage, walking or hopping in place, while
+   the backgrounds move; the scene's other placements arrive with the target backdrop. A traveller must be placed in
+   the scene. The migration makes every placed role a traveller (v1's "roles keep their places"). A stage set's
+   play-through makes the roles that stood on the previous screen travellers.
+8. **As drawn.** `Facing.asDrawn`: a figure that hasn't moved shows its sprite as drawn (no turn); after a move the
+   display rule of [ADR-0012](0012-figure-orientation.md) applies.
+9. **Screen reference (B4).** `ScreenBackdrop(ScreenRef)`: an opaque string; `story_script` never parses it,
+   `stories` writes `<stageSetId>/<screenId>` (`screenRefOf`). Before validating and playing, `stories` resolves
+   screens (`resolveScreens` over its `ScreenResolver` port in the `library` part; `StageSetScreenResolver` over the
+   stage set library, its flat images and the figure catalog): each screen becomes an `ImageBackdrop` of its current
+   flat image (fixed figures painted in) plus its palette; live figures come from the story's own cast and placements.
+   A story plays a screen as it is now. An unresolvable screen (a deleted set or screen, an import without it) plays
+   paper, and so does a `ScreenBackdrop` that reaches the theater unresolved. The resolved script is a play-time copy
+   and **never stored**: the stored script keeps its `ScreenRef`s.
+10. **Editing and deleting stage sets that stories use** (owner, 2026-12-18; built with the story store): saving a used
+    stage set asks "Overwrite" (the N stories play the change) or "Save as a new copy" (a new name; the copy is the
+    edited version, the stories keep the original). Deleting a used stage set or screen names the stories behind the
+    parent gate, then proceeds; those stories play paper (9).
+11. **Recorded lines.** `MediaRef` is renamed `ClipRef` (Dart only; the stored `say.recording` keeps its shape).
+    `TheaterClips.clip(ClipRef) → Future<Clip?>` in `theater/domain`; the runner plays a line's clip through
+    `AudioPlayback` when one resolves, raced against the stage clock (its duration plus 1 s, then stopped), otherwise
+    the voice speaks it (also on an error or without playback). `TheaterScreen(clips:)` is optional; nothing provides
+    clips yet. `ClipRef` comes from `story_script`; the theater barrel exports `TheaterClips`, not `Clip`/`ClipFormat` (they clash with
+    Flutter's `Clip`).
+12. **Texts.** `Scene.stageWish: String?`: what the writer wishes the stage showed but the steps can't (thunder, a
+    rainbow, a shaking stage, props); kept, shown to the family, never played. Stored limits, checked by validation in
+    code points: a title and a role name 1,000, a line 2,000, a stage wish 2,000; what the writer is asked for stays in
+    the LLM format.
+13. **Story metadata.** `StoryScript.mood` (`StoryMood {calm, cheerful, exciting, spookyButKind}`, default cheerful)
+    and `StoryScript.style` (`StoryStyle {paper, crayon}`, default paper) set how the effects play, per story (the
+    theater gets only the script). `Story.sources: List<DrawingRef>` (the pictures it came from) and `Story.origin`
+    (`ResourceOrigin {madeHere, imported, demo}` in `resources`, [ADR-0020](0020-resources-share-a-vocabulary.md)).
+14. **Palette.** `TheaterImages.palette(DrawingRef) → Future<List<int>?>`: a drawing's main colours as ARGB, or null.
+    `stories` answers from the drawings library's measured colours, and for a resolved screen from its plate's drawing
+    (a paper fill: its own colour or gradient); the sample show and test fakes give their own or null. A changed
+    public port of `theater`.
+15. **Version and migration.** Storage v2 (`storyFormatVersion = 2`, `schema/story.v2.schema.json`; v1's schema
+    kept), every key written and required as [ADR-0006](0006-story-storage-format.md) rules. The v1 → v2 migration
+    works on a copy: `sources: []`, `origin: "madeHere"`, `mood: "cheerful"`, `style: "paper"`, scenes
+    `stageWish: null`, placements `scale: 1.0` and `figure: null`, travels `travellers` = the scene's placed roles;
+    directions unchanged. A v1 document with something only v2 knows (a v2 key, step or backdrop type, `up`, `down`,
+    `asDrawn`) is rejected at its path, as the v1 decoder did.
+
+## Consequences
+- Every v1 story and `.story` file still loads; fixtures for both versions and a migration test of every v1 fixture
+  guard it. A story saved again is written as v2.
+- The theater plays everything above; it still knows nothing of stage sets (B4) and nothing of where clips come from.
+- The LLM format prototype (`test/eval/story_format.dart`) maps the spike's answers to v2: of 1,726 format needs in
+  the 176 stories it plays, 169 remain (a size when a role enters, a way in or out up or down, four effects without
+  a kind). The writer (`ScriptAuthor`, next batch) takes the format into `lib/`.
+- New validation kinds: `textTooLong`, `travellerNotOnStage`, `effectTargetNotAllowed`; scale, effect and duration
+  ranges reuse `parameterOutOfRange` and `durationOutOfRange`.
+- Open: the edit and delete dialogs of (10) come with the story store; macros ("hit") and effects aimed at a figure's
+  parts with fallbacks come with the writer or M6; a way in or out up or down for a single role (enter/exit) is not in
+  the format.
+
+## Alternatives
+- **Two bumps** (scale and cast now, effects after the effects spike): rejected, every story would migrate twice.
+- **The resolved flat image stored in the story:** rejected (B4), the story would show an old screen after an edit and
+  the theater would need to know stage sets to refresh it; the opaque reference keeps ownership with `stories`.
+- **A start `ScaleStep` for sizes** (M2's workaround): rejected by the owner (F2), it shows a jump at the scene start.
+- **Effects as free text played by guesswork:** rejected, the effects spike fixed kinds and parameters the theater can
+  validate and play; free text stays the stage wish.

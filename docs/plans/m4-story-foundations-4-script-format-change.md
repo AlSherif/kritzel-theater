@@ -225,3 +225,12 @@ folded in; submitted for approval with the batch.
   stretch, night falls with moon and stars at the end; overlay wishes off for this check) and `meadow-dance-c`
   (glm, a dancer falls over, the stage sparkles before the last line) play as written; no errors in the log.
   The stage set integration test now goes down for its third screen and checks the placement scale.
+- T7 done: ADR-0022 (accepted; decisions 1–15 as built, with the overwrite-or-copy rule), ADR-0006 amendment, ADR-0021
+  and ADR-0017 notes, ADR index; module pages `story_script`, `stories` ("Storage format v2" with screen resolution,
+  the description codec v2, the editor's U22/U27, ways in four directions, scale 0.1–3, cast six), `theater`
+  ("Effects" wired in; clips, palettes, vertical pans and travels, travellers, as drawn), `resources`
+  (`ResourceOrigin`); architecture §5 rows, §8 "Story format and stage sets", §9, glossary terms; `TASKS.md` (the
+  format change line, both "Part of" lines, U22 and U27 ticked; "Action effects", the story card's sources and the
+  per-field limits annotated; a new line for the two format needs left: an entering role's size and enter/exit up
+  or down); the effects evaluation's "How to watch" note; `docs/log.md`. OKF validator: conformant (the 2 known
+  warnings).

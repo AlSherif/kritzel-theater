@@ -53,3 +53,11 @@ the schema must stay simple enough to keep in step with the codec.
   validates.
 - The validation result travels with the story to the editor, which shows the issues instead of hiding the story.
 - Schema and codec are kept in step by the fixture tests, not by generation.
+
+## Amendment: format v2 (2026-12-19, plan script-format-change)
+The storage format is at version 2 ([ADR-0022](0022-story-script-format-v2.md)): `story.v2.schema.json` next to v1's
+(now in `stories/library/data/schema/`), fixtures for both versions (`test/fixtures/stories/v1/`, `v2/`) and the first
+migration step, v1 → v2, which fills every new key with the value that plays as v1 did. The rules above are unchanged:
+every key written and required, structural decoding only, rules at save and play. A v1 document that holds something
+only v2 knows is rejected at its path.
+
