@@ -16,6 +16,7 @@ import '../domain/drawing.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/figure_deleter.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/metadata.dart';
@@ -28,6 +29,7 @@ import 'imaging/opencv_metadata.dart';
 import 'library_access.dart';
 import 'metadata_access.dart';
 import 'parts_record_access.dart';
+import 'plate_refresh_file.dart';
 import 'row_codec.dart';
 import 'scan_record_access.dart';
 
@@ -84,6 +86,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   late final _parts = PartsRecordAccess(_db, _rows, _metadata);
   late final _handover = BackdropHandoverAccess(_db, _rows);
 
+  /// The drawings whose automatic plate is still to be painted again after a delete
+  /// (architecture review B9), in a file of the library's folder.
+  late final PlateRefreshMarks plateRefreshMarks =
+      FilePlateRefreshMarks(_files);
 
   /// Measures added drawings (ADR-0014); null: they are left unmeasured (tests).
   final DrawingMeasurer? _measure;

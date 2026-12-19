@@ -32,6 +32,7 @@ export 'domain/figure.dart'
         FigureLimits,
         normalizeName,
         PixelBox;
+export 'domain/figure_deleter.dart' show FigureDeleter;
 export 'domain/figure_orientation.dart'
     show displayPose, DisplayPose, FigureOrientation, StageFacing;
 export 'domain/finding_match.dart'
@@ -62,7 +63,6 @@ export 'presentation/library_providers.dart'
     show
         backgroundPlatesProvider,
         drawingLibraryProvider,
-        FigureDeleter,
         figureDeleterProvider,
         resourceUsageProvider;
 export 'presentation/usage_names.dart' show useName, usesOfAll;
