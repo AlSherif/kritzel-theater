@@ -352,6 +352,56 @@ void main() {
     expect(unknown.problems, contains('scene 1: unknown place "x9"'));
   });
 
+  test('a stage effect that ends the weather maps to its end step', () {
+    // The recorded storm answers ask "rain stops" and "rain stops, sun shines bright, sparkle";
+    // a new rain or only the sun would leave it raining to the end of the scene.
+    final mapped = mapStory(
+        readStory({
+          ..._story(),
+          'scenes': [
+            {
+              ..._scene(1),
+              'steps': [
+                _step('effect', who: 'stage', text: 'rain starts'),
+                _step('say', who: 'lina', text: 'Es regnet!'),
+                _step('effect', who: 'stage', text: 'rain stops'),
+                _step('effect', who: 'stage', text: 'rain starts'),
+                _step('effect',
+                    who: 'stage', text: 'rain stops, sun shines bright'),
+                _step('effect', who: 'stage', text: 'Der Regen hört auf'),
+                _step('effect', who: 'stage', text: 'rainbow over the clouds'),
+              ],
+            },
+          ],
+        }),
+        inputsById(inputs)['girl-in-her-room']!);
+    expect(mapped.problems, isEmpty);
+    expect(validateScript(mapped.script), isA<ValidScript>());
+    expect(
+        [
+          for (final step in mapped.script.scenes.single.timeline)
+            switch (step) {
+              StageEffectStep(:final kind) => 'play ${kind.name}',
+              StageEffectEnd(:final kind) => 'end ${kind?.name}',
+              _ => null,
+            },
+        ].nonNulls,
+        [
+          'play rain',
+          'end rain',
+          'play rain',
+          'end rain',
+          'play day',
+          'end rain',
+        ]);
+    // What format v2 can't hold stays a wish; no word of ending, no end.
+    expect(mapped.script.scenes.single.stageWish, 'rainbow over the clouds');
+    expect(stageEffectEndsOf('the sun comes back'), isEmpty);
+    expect(stageEffectEndsOf('the rain is over'), [isA<StageEffectEnd>()]);
+    expect(stageEffectEndsOf('Der Schnee ist vorbei, der Wind weht weg'),
+        [isA<StageEffectEnd>(), isA<StageEffectEnd>()]);
+  });
+
   test('the runner on a fake OpenRouter: all flows, a repair, a change round',
       () async {
     final out = Directory.systemTemp.createTempSync('story-eval-dry');
