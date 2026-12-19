@@ -124,7 +124,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **CLA:** no outside contribution is merged until its author has signed the CLA (needed for App Store builds and dual licensing).
 - **Kids' privacy:** drawings stay on device. Only the cropped paper area goes to OpenRouter, only after parent consent,
   never in the background, always with `provider.data_collection: "deny"`. No analytics, no accounts, no logging of
-  images, prompts or story text.
+  images, prompts or story text. Speech is recognized on the device; exception: the platform speech recognition,
+  which may send the voice to Apple or Google, only when a parent switched it on (owner, 2026-12-19).
 - **No secrets in code.** The OpenRouter key lives only in `flutter_secure_storage`. Model names are config, not hard-coded.
 - **The story model is the central contract** between LLM, player and editor (ADR-0003): Dart types in `story_script`
   (script) and `stories` (Story, sealed StoryContent); JSON formats are serializers. Any change to the persisted storage
@@ -227,5 +228,5 @@ Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulat
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram with the code).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
 - **Commit scopes:** the module names (`resources` included) plus `app`, `core`, `docs`, `ci`, `deps`.
-- **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there); the theater plays only scripts validated by `story_script`; domains reach AI only through their own ports.
+- **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `story_script`; domains reach AI only through their own ports.
 <!-- /arch:project-specifics -->
