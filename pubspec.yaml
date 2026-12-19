@@ -57,6 +57,8 @@ flutter:
   # The effects spike's light shader (plan effects-spike, Decision 3): crayon-hatched night.
   shaders:
     - shaders/paper_light.frag
+    - shaders/stage_grade.frag
+    - shaders/stage_transition.frag
 
 # Native build options of dartcv4 (opencv_dart): OpenCV is built from source (dartcv's default, needed for F-Droid)
 # with only the modules the app uses (ADR-0008). `core` is always included; `photo` brings inpaint for the backdrops.
