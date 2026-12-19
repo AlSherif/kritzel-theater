@@ -210,3 +210,18 @@ folded in; submitted for approval with the batch.
   no new entry point for one type). Two older tests read up/down ways and the 0.1–3 range now (T4 follow-up).
 - T5 (A14) done: ADR-0017 note "the stage set title and setting are suggestions" (copied once into a draft, never
   read back) and the glossary term "Suggested stage set title and setting".
+- T6 done: the prototype's mapping writes format v2 (`test/eval/story_format.dart`): placement scale and the figure
+  per scene, transform steps (an unknown target figure stays a spin and a need), stage effects by kind
+  (`stageEffectOf`; thunder, rainbows and a shaking stage go into the scene's `stageWish` with the answer's wish),
+  figure effects (`figureEffectOf`) and a sparkle on a role, ways up and down for pans, a journey's travellers (the
+  roles that start the scene), the cap six, the story's mood. The request keeps its shape (decision: the recorded
+  answers stay comparable) and gains a `mood` choice and the effect words in the instructions; screen references
+  stay the writer's (the eval has no stage set library, so places still map to plates). The bundle test maps the
+  recorded answers afresh (no request): 176 v2 stories (the committed v1 scripts: 178; two answers now cast a sixth
+  role that acts off stage and are invalid, the cap of four had dropped it). Needs of these stories, v1 → v2:
+  1,688 → 169 (left: a size when entering 126, a way in or out up or down 36, three sizes outside 0.1–3, four
+  effects without a kind). The overlay keeps only the stage wishes. Developer player on an Android emulator
+  (Pixel 7, API 37): `library-frog-c` (haiku, the frog turns into the princess), `room-goodnight-change` (haiku,
+  stretch, night falls with moon and stars at the end; overlay wishes off for this check) and `meadow-dance-c`
+  (glm, a dancer falls over, the stage sparkles before the last line) play as written; no errors in the log.
+  The stage set integration test now goes down for its third screen and checks the placement scale.
