@@ -214,3 +214,11 @@ folded in; submitted for approval with the batch.
   passed locally on an Android phone emulator (Pixel 7, API 34) and a tablet emulator (Pixel Tablet, API 34,
   2560×1600), no retries; no iOS run (no native change). `/code-review` medium on the branch: no findings.
 - Intent: push `feat/stories-parts` with `-u` and open the PR (T6).
+- Pushed `feat/stories-parts` (upstream set), head 08c9d2ab1803be98f0fb7d57bbd51fb407866cc7; PR #108
+  (https://github.com/AlSherif/kritzel-theater/pull/108); runs: CI 50440547464, Platform 50440547482, CLA
+  50440547693. Waiting for CI (the orchestrator watches it); then merge, the cleanup and the `Done` line on
+  `feat/effects-spike`.
+- Done: PR #108 merged 2026-12-19 with merge commit 2e0662b50d67e3c5f95a21d21bbb5e33a8f66ca6 after CI was green (one
+  rerun of `checks`: two `pumpAndSettle` timeouts in settle helpers, both passed on rerun; noted in `TASKS.md`); the
+  notes moved to `feat/effects-spike`, `feat/stories-parts` deleted locally (GitHub deleted it remotely). Not to be
+  resumed.

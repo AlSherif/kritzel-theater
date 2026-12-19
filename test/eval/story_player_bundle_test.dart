@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart'
+    show measureDrawingSync;
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_figure_cutter.dart';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/cut_assist.dart';
@@ -19,6 +21,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../support/real_photos.dart';
 import '../support/sync_cutter.dart';
+import 'story_effects_inventory.dart';
 import 'story_eval.dart' show storyOut;
 import 'story_inputs.dart';
 
@@ -33,7 +36,10 @@ import 'story_inputs.dart';
 /// ```
 ///
 /// Writes `build/eval/story-player/` (`index.json`, `stories/`, `figures/`, `plates/`); see
-/// `tool/story_player_main.dart` for how to watch the stories.
+/// `tool/story_player_main.dart` for how to watch the stories. For the effects spike (plan
+/// effects-spike, T3) `index.json` also holds each plate's main colours (`palettes`, measured by
+/// `drawings`' own code) and per story the effect steps and stage wishes of its answer
+/// (`effects`, from the effects inventory), which the player's story overlay plays.
 const bundleDir = 'build/eval/story-player';
 
 void main() {
@@ -45,7 +51,11 @@ void main() {
     final photos = {for (final p in loadInputPhotos()) p.name: p};
     final truths = {for (final t in loadTruth()) t.name: t};
 
-    // The stories, and the figures and plates they use.
+    // The stories, and the figures and plates they use; per story its answer's effects.
+    final answers = {
+      for (final a in readAnswers()) a.file.replaceAll('.json', ''): a
+    };
+    final effects = <String, Object?>{};
     final stories = <Map<String, Object?>>[];
     final figuresUsed = <String>{};
     final platesUsed = <String>{};
@@ -72,11 +82,43 @@ void main() {
       File('$bundleDir/stories/$relative')
         ..createSync(recursive: true)
         ..writeAsBytesSync(file.readAsBytesSync());
+      final answer = answers[relative.replaceAll('.story.json', '')];
+      final steps = answer == null ? const <EffectEntry>[] : effectsOf(answer);
+      final wishes = answer == null ? const <WishEntry>[] : wishesOf(answer);
+      final sceneEffects = [
+        for (final (i, scene) in script.scenes.indexed)
+          {
+            'scene': i,
+            'plate': switch (scene.backdrop) {
+              ImageBackdrop(:final drawing) => drawing.id,
+              _ => null,
+            },
+            'transitionSeconds':
+                scene.transition.duration.inMilliseconds / 1000,
+            'steps': [
+              for (final e in steps.where((e) => e.scene == i))
+                {
+                  'atSeconds': e.atSeconds,
+                  'who': e.who,
+                  'target': e.target,
+                  'text': e.text,
+                  'kinds': e.kinds,
+                },
+            ],
+            'wishes': [
+              for (final w in wishes.where((w) => w.scene == i))
+                {'text': w.text, 'kinds': w.kinds},
+            ],
+          },
+      ];
+      effects['stories/$relative'] = sceneEffects;
       stories.add({
         'file': 'stories/$relative',
         'title': story.title,
         'language': story.language,
         'tags': story.tags,
+        'effects': steps.length,
+        'wishes': wishes.length,
       });
     }
 
@@ -131,6 +173,7 @@ void main() {
 
     // The plates: the photo with its taken-out figures and the cast painted ones painted out.
     final plates = <String, String>{};
+    final palettes = <String, Object?>{};
     for (final ref in platesUsed) {
       final parts = ref.split(':');
       final photo = photos[parts[1]]!;
@@ -151,6 +194,10 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsBytesSync(jpeg);
       plates[ref] = file;
+      palettes[ref] = [
+        for (final c in measureDrawingSync(jpeg).colours)
+          {'argb': c.argb, 'share': c.share},
+      ];
     }
 
     final missing = figuresUsed.where((f) => !figures.containsKey(f)).toList();
@@ -159,6 +206,8 @@ void main() {
       'stories': stories,
       'figures': figures,
       'plates': plates,
+      'palettes': palettes,
+      'effects': effects,
       'missingFigures': missing,
     }));
     // ignore: avoid_print
