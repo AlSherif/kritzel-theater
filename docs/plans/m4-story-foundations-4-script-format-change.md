@@ -168,3 +168,12 @@ folded in; submitted for approval with the batch.
   entered during the travel is `roleAlreadyOnStage`); new issue kinds `textTooLong`, `travellerNotOnStage`,
   `effectTargetNotAllowed`; limits: scale 0.1–3, cast 6, lasting effect up to 60 s, texts 1,000/2,000/2,000 code
   points. `MediaRef` renamed `ClipRef`; `ScreenRef` and `ScreenBackdrop` added. `ResourceOrigin` added to `resources`.
+- T2 done: storage format v2 (`storyFormatVersion = 2`), `schema/story.v2.schema.json` (v1 kept), the migration
+  v1 → v2 (`_V1ToV2`, on a copy: `sources: []`, `origin: "madeHere"`, `mood: "cheerful"`, `style: "paper"`,
+  `stageWish: null`, `scale: 1.0`, `figure: null`, `travellers` = the scene's placed roles, once each); it rejects at
+  its path what only v2 knows in a v1 document (a v2 key, step type, backdrop type, `up`/`down`/`asDrawn`), as the v1
+  decoder did. Fixtures: `test/fixtures/stories/v2/good` (the three v1 fixtures as migrated plus `every_feature.json`
+  = `everyTypeStory()`), `v2/bad` (the v1 set in v2 shape plus five v2 defects), four new `v1/bad/v2_*` fixtures; v1's
+  `newer_version.json` (a v1 story claiming version 2) now reads as a broken v2 document (`$.story.sources`). Tests:
+  schema per version, round trip, migration of every v1 fixture to its v2 counterpart. `Story.sources` and
+  `Story.origin` added. The stories.md section follows in T7.

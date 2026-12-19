@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// The versioned storage format of a [Story] (ADR-0006): the JSON of saved stories and of the
-/// story inside a `.story` bundle. Schema of version 1: `schema/story.v1.schema.json`.
+/// The versioned storage format of a [Story] (ADR-0006, ADR-0022): the JSON of saved stories and
+/// of the story inside a `.story` bundle. Schemas: `schema/story.v2.schema.json` (written now),
+/// `schema/story.v1.schema.json` (read through the migration v1 → v2).
 ///
 /// Rules: every key is written and required on read (nullable ones as `null`), unknown keys are
 /// rejected, no model defaults are filled in. Decoding checks shape and types only; script rules
@@ -10,6 +11,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import '../domain/story.dart';
@@ -18,7 +20,7 @@ import '../domain/story.dart';
 const storyFormatId = 'kritzel-theater.story';
 
 /// The version [encodeStory] writes and the newest one [decodeStory] reads.
-const storyFormatVersion = 1;
+const storyFormatVersion = 2;
 
 /// Why [decodeStory] rejected a document.
 enum StoryFormatProblem {
@@ -87,9 +89,11 @@ Story decodeStory(Object? json) {
 }
 
 /// Upgrades a document of an older [version] to [storyFormatVersion], one step per version.
-/// Version 2 adds its `v1 → v2` step here; the version 1 decoder then becomes the version 2 one.
-Map<String, Object?> _migrate(Map<String, Object?> document, int version) =>
-    document;
+Map<String, Object?> _migrate(Map<String, Object?> document, int version) {
+  var migrated = document;
+  if (version < 2) migrated = _V1ToV2().document(migrated);
+  return migrated;
+}
 
 /// [value] as an int if it is a JSON integer or a number without fractional part, else null.
 int? _asInt(Object? value) => switch (value) {
@@ -118,6 +122,8 @@ class _Encoder {
         'createdAt': story.createdAt.toUtc().toIso8601String(),
         'updatedAt': story.updatedAt.toUtc().toIso8601String(),
         'tags': [...story.tags],
+        'sources': [for (final source in story.sources) source.id],
+        'origin': story.origin.name,
         'content': content(story.content, '$path.content'),
       };
 
@@ -130,6 +136,8 @@ class _Encoder {
       };
 
   Map<String, Object?> script(StoryScript script, String path) => {
+        'mood': script.mood.name,
+        'style': script.style.name,
         'cast': [
           for (final (i, member) in script.cast.indexed)
             castMember(member, '$path.cast[$i]'),
@@ -162,10 +170,13 @@ class _Encoder {
             'role': placement.role.value,
             'at': point(placement.at, '$path.onStage[$i].at'),
             'facing': placement.facing.name,
+            'scale': number(placement.scale, '$path.onStage[$i].scale'),
+            'figure': placement.figure?.id,
           },
       ],
       'travel': travel == null ? null : this.travel(travel, '$path.travel'),
       'timeline': steps(scene.timeline, '$path.timeline'),
+      'stageWish': scene.stageWish,
     };
   }
 
@@ -192,6 +203,10 @@ class _Encoder {
         ImageBackdrop(:final drawing) => {
             'type': 'image',
             'drawing': drawing.id,
+          },
+        ScreenBackdrop(:final screen) => {
+            'type': 'screen',
+            'screen': screen.id,
           },
         CanvasBackdrop(:final fill, :final items) => {
             'type': 'canvas',
@@ -225,6 +240,7 @@ class _Encoder {
         'screens': travel.screens,
         'toward': travel.toward.name,
         'durationMs': travel.duration.inMilliseconds,
+        'travellers': [for (final role in travel.travellers) role.value],
         'during': steps(travel.during, '$path.during'),
       };
 
@@ -293,6 +309,52 @@ class _Encoder {
             'factor': number(factor, '$path.factor'),
             'durationMs': duration.inMilliseconds,
           },
+        FigureEffectStep(
+          :final role,
+          :final kind,
+          :final strength,
+          :final direction,
+          :final duration
+        ) =>
+          {
+            'type': 'figureEffect',
+            'role': role.value,
+            'kind': kind.name,
+            'strength': number(strength, '$path.strength'),
+            'direction': direction?.name,
+            'durationMs': duration.inMilliseconds,
+          },
+        TransformStep(:final role, :final to, :final look, :final duration) => {
+            'type': 'transform',
+            'role': role.value,
+            'to': to.id,
+            'look': look.name,
+            'durationMs': duration.inMilliseconds,
+          },
+        StageEffectStep(
+          :final kind,
+          :final target,
+          :final intensity,
+          :final colour,
+          :final at,
+          :final direction,
+          :final duration
+        ) =>
+          {
+            'type': 'stageEffect',
+            'kind': kind.name,
+            'target': target?.value,
+            'intensity': number(intensity, '$path.intensity'),
+            'colour': colour == null ? null : color(colour, '$path.colour'),
+            'at': at == null ? null : point(at, '$path.at'),
+            'direction':
+                direction == null ? null : number(direction, '$path.direction'),
+            'durationMs': duration?.inMilliseconds,
+          },
+        StageEffectEnd(:final kind) => {
+            'type': 'stageEffectEnd',
+            'kind': kind?.name,
+          },
         TogetherStep(:final steps) => {
             'type': 'together',
             'steps': this.steps(steps, '$path.steps'),
@@ -321,7 +383,7 @@ class _Encoder {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Decoder (version 1)
+// Decoder (version 2)
 
 Never _invalid(String path, String message) =>
     throw StoryFormatException(StoryFormatProblem.invalid, path, message);
@@ -347,6 +409,8 @@ class _Decoder {
       'createdAt',
       'updatedAt',
       'tags',
+      'sources',
+      'origin',
       'content',
     ]);
     return Story(
@@ -356,6 +420,9 @@ class _Decoder {
       createdAt: date(o['createdAt'], o.at('createdAt')),
       updatedAt: date(o['updatedAt'], o.at('updatedAt')),
       tags: list(o['tags'], o.at('tags'), string),
+      sources: list(o['sources'], o.at('sources'),
+          (json, path) => DrawingRef(string(json, path))),
+      origin: enumValue(ResourceOrigin.values, o['origin'], o.at('origin')),
       content: content(o['content'], o.at('content')),
     );
   }
@@ -369,8 +436,10 @@ class _Decoder {
   }
 
   StoryScript script(Object? json, String path) {
-    final o = object(json, path, const ['cast', 'scenes']);
+    final o = object(json, path, const ['mood', 'style', 'cast', 'scenes']);
     return StoryScript(
+      mood: enumValue(StoryMood.values, o['mood'], o.at('mood')),
+      style: enumValue(StoryStyle.values, o['style'], o.at('style')),
       cast: list(o['cast'], o.at('cast'), castMember),
       scenes: list(o['scenes'], o.at('scenes'), scene),
     );
@@ -398,6 +467,7 @@ class _Decoder {
       'onStage',
       'travel',
       'timeline',
+      'stageWish',
     ]);
     final travel = o['travel'];
     return Scene(
@@ -407,6 +477,7 @@ class _Decoder {
       onStage: list(o['onStage'], o.at('onStage'), placement),
       travel: travel == null ? null : this.travel(travel, o.at('travel')),
       timeline: list(o['timeline'], o.at('timeline'), step),
+      stageWish: nullable(o['stageWish'], o.at('stageWish'), string),
     );
   }
 
@@ -423,7 +494,7 @@ class _Decoder {
       'curtain' =>
         Curtain(duration: duration(o['durationMs'], o.at('durationMs'))),
       _ => Pan(
-          toward: side(o['toward'], o.at('toward')),
+          toward: direction(o['toward'], o.at('toward')),
           duration: duration(o['durationMs'], o.at('durationMs')),
         ),
     };
@@ -432,11 +503,14 @@ class _Decoder {
   Backdrop backdrop(Object? json, String path) {
     final (type, o) = variant(json, path, const {
       'image': ['drawing'],
+      'screen': ['screen'],
       'canvas': ['fill', 'items'],
     });
     return switch (type) {
       'image' =>
         ImageBackdrop(DrawingRef(string(o['drawing'], o.at('drawing')))),
+      'screen' =>
+        ScreenBackdrop(ScreenRef(string(o['screen'], o.at('screen')))),
       _ => CanvasBackdrop(
           fill: fill(o['fill'], o.at('fill')),
           items: list(o['items'], o.at('items'), backdropItem),
@@ -469,22 +543,34 @@ class _Decoder {
   }
 
   Placement placement(Object? json, String path) {
-    final o = object(json, path, const ['role', 'at', 'facing']);
+    final o =
+        object(json, path, const ['role', 'at', 'facing', 'scale', 'figure']);
     return Placement(
       role: RoleId(string(o['role'], o.at('role'))),
       at: point(o['at'], o.at('at')),
       facing: facing(o['facing'], o.at('facing')),
+      scale: number(o['scale'], o.at('scale')),
+      figure: nullable(o['figure'], o.at('figure'),
+          (json, path) => FigureRef(string(json, path))),
     );
   }
 
   Travel travel(Object? json, String path) {
-    final o = object(json, path,
-        const ['tile', 'screens', 'toward', 'durationMs', 'during']);
+    final o = object(json, path, const [
+      'tile',
+      'screens',
+      'toward',
+      'durationMs',
+      'travellers',
+      'during',
+    ]);
     return Travel(
       tile: backdrop(o['tile'], o.at('tile')),
       screens: integer(o['screens'], o.at('screens')),
-      toward: side(o['toward'], o.at('toward')),
+      toward: direction(o['toward'], o.at('toward')),
       duration: duration(o['durationMs'], o.at('durationMs')),
+      travellers: list(o['travellers'], o.at('travellers'),
+          (json, path) => RoleId(string(json, path))),
       during: list(o['during'], o.at('during'), step),
     );
   }
@@ -501,6 +587,18 @@ class _Decoder {
       'spin': ['role', 'turns', 'durationMs'],
       'flip': ['role', 'durationMs'],
       'scale': ['role', 'factor', 'durationMs'],
+      'figureEffect': ['role', 'kind', 'strength', 'direction', 'durationMs'],
+      'transform': ['role', 'to', 'look', 'durationMs'],
+      'stageEffect': [
+        'kind',
+        'target',
+        'intensity',
+        'colour',
+        'at',
+        'direction',
+        'durationMs',
+      ],
+      'stageEffectEnd': ['kind'],
       'together': ['steps'],
     });
     RoleId role() => RoleId(string(o['role'], o.at('role')));
@@ -544,6 +642,37 @@ class _Decoder {
         final r = role();
         return ScaleStep(r, number(o['factor'], o.at('factor')),
             duration: ms());
+      case 'figureEffect':
+        final r = role();
+        return FigureEffectStep(
+          r,
+          enumValue(FigureEffectKind.values, o['kind'], o.at('kind')),
+          strength: number(o['strength'], o.at('strength')),
+          direction: nullable(o['direction'], o.at('direction'), side),
+          duration: ms(),
+        );
+      case 'transform':
+        final r = role();
+        return TransformStep(
+          r,
+          FigureRef(string(o['to'], o.at('to'))),
+          look: enumValue(TransformLook.values, o['look'], o.at('look')),
+          duration: ms(),
+        );
+      case 'stageEffect':
+        return StageEffectStep(
+          enumValue(StageEffectKind.values, o['kind'], o.at('kind')),
+          target: nullable(o['target'], o.at('target'),
+              (json, path) => RoleId(string(json, path))),
+          intensity: number(o['intensity'], o.at('intensity')),
+          colour: nullable(o['colour'], o.at('colour'), color),
+          at: nullable(o['at'], o.at('at'), point),
+          direction: nullable(o['direction'], o.at('direction'), number),
+          duration: nullable(o['durationMs'], o.at('durationMs'), duration),
+        );
+      case 'stageEffectEnd':
+        return StageEffectEnd(nullable(o['kind'], o.at('kind'),
+            (json, path) => enumValue(StageEffectKind.values, json, path)));
       default:
         return TogetherStep(list(o['steps'], o.at('steps'), step));
     }
@@ -628,15 +757,169 @@ class _Decoder {
     return parsed;
   }
 
-  Facing facing(Object? json, String path) => switch (json) {
-        'left' => Facing.left,
-        'right' => Facing.right,
-        _ => _invalid(path, 'expected "left" or "right"'),
-      };
+  /// [json] if it is null, else [read] of it.
+  T? nullable<T>(Object? json, String path,
+          T Function(Object? json, String path) read) =>
+      json == null ? null : read(json, path);
+
+  /// The value of [values] whose name is [json].
+  T enumValue<T extends Enum>(List<T> values, Object? json, String path) {
+    for (final value in values) {
+      if (value.name == json) return value;
+    }
+    _invalid(
+        path, 'expected one of ${values.map((v) => '"${v.name}"').join(', ')}');
+  }
+
+  Facing facing(Object? json, String path) =>
+      enumValue(Facing.values, json, path);
+
+  StageDirection direction(Object? json, String path) =>
+      enumValue(StageDirection.values, json, path);
 
   StageSide side(Object? json, String path) => switch (json) {
         'left' => StageSide.left,
         'right' => StageSide.right,
         _ => _invalid(path, 'expected "left" or "right"'),
       };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Migration v1 → v2
+
+/// Turns a version 1 document into a version 2 one (ADR-0022), on a copy:
+/// - the story gets `sources: []` and `origin: "madeHere"`, its script `mood: "cheerful"` and
+///   `style: "paper"`;
+/// - each scene gets `stageWish: null`, each placement `scale: 1.0` and `figure: null`;
+/// - each travel gets `travellers`: the roles placed in its scene (version 1 kept every role at
+///   its screen position during a travel, so all of them journey);
+/// - directions, facings and every other value stay as they were.
+///
+/// What version 1 couldn't hold is rejected at its path as the version 1 decoder rejected it: a
+/// key or a step, backdrop or direction value that only version 2 knows. Anything else that is
+/// wrong is left as it is for the decoder to report.
+final class _V1ToV2 {
+  static const _v1Steps = {
+    'say',
+    'enter',
+    'exit',
+    'move',
+    'wait',
+    'bounce',
+    'wiggle',
+    'spin',
+    'flip',
+    'scale',
+    'together',
+  };
+
+  Map<String, Object?> document(Map<String, Object?> json) {
+    final doc = {...json, 'version': 2};
+    final story = _copy(doc['story']);
+    if (story == null) return doc;
+    doc['story'] = story;
+    _add(story, r'$.story', {'sources': <Object?>[], 'origin': 'madeHere'});
+    final content = _copy(story['content']);
+    if (content == null || content['type'] != 'scripted') return doc;
+    story['content'] = content;
+    const scriptPath = r'$.story.content.script';
+    final script = _copy(content['script']);
+    if (script == null) return doc;
+    content['script'] = script;
+    _add(script, scriptPath, {'mood': 'cheerful', 'style': 'paper'});
+    _list(script, 'scenes', (scene, path) => _scene(scene, path),
+        '$scriptPath.scenes');
+    return doc;
+  }
+
+  void _scene(Map<String, Object?> scene, String path) {
+    _add(scene, path, {'stageWish': null});
+    final roles = <Object?>[];
+    _list(scene, 'onStage', (placement, path) {
+      _add(placement, path, {'scale': 1.0, 'figure': null});
+      _side(placement['facing'], '$path.facing');
+      roles.add(placement['role']);
+    }, '$path.onStage');
+    _transition(scene, path);
+    _backdrop(scene, 'backdrop', '$path.backdrop');
+    final travel = _copy(scene['travel']);
+    if (travel != null) {
+      scene['travel'] = travel;
+      final at = '$path.travel';
+      _add(travel, at,
+          {'travellers': roles.whereType<String>().toSet().toList()});
+      _side(travel['toward'], '$at.toward');
+      _backdrop(travel, 'tile', '$at.tile');
+      _steps(travel, 'during', '$at.during');
+    }
+    _steps(scene, 'timeline', '$path.timeline');
+  }
+
+  void _transition(Map<String, Object?> scene, String path) {
+    final transition = scene['transition'];
+    if (transition is Map<String, Object?> && transition['type'] == 'pan') {
+      _side(transition['toward'], '$path.transition.toward');
+    }
+  }
+
+  void _backdrop(Map<String, Object?> parent, String key, String path) {
+    final backdrop = parent[key];
+    if (backdrop is! Map<String, Object?>) return;
+    if (backdrop['type'] == 'screen') _invalid('$path.type', 'unknown type');
+    if (backdrop['type'] != 'canvas') return;
+    final items = backdrop['items'];
+    if (items is! List<Object?>) return;
+    for (final (i, item) in items.indexed) {
+      if (item is Map<String, Object?>) {
+        _side(item['facing'], '$path.items[$i].facing');
+      }
+    }
+  }
+
+  void _steps(Map<String, Object?> parent, String key, String path) =>
+      _list(parent, key, (step, path) {
+        final type = step['type'];
+        if (type is String && !_v1Steps.contains(type)) {
+          _invalid('$path.type', 'unknown type');
+        }
+        if (type == 'together') _steps(step, 'steps', '$path.steps');
+      }, path);
+
+  /// Copies the objects of the list [parent][key] in place and calls [each] on each copy.
+  void _list(
+    Map<String, Object?> parent,
+    String key,
+    void Function(Map<String, Object?> item, String path) each,
+    String path,
+  ) {
+    final items = parent[key];
+    if (items is! List<Object?>) return;
+    final copied = [
+      for (final item in items) _copy(item) ?? item,
+    ];
+    parent[key] = copied;
+    for (final (i, item) in copied.indexed) {
+      if (item is Map<String, Object?>) each(item, '$path[$i]');
+    }
+  }
+
+  /// Adds the [keys] version 2 needs; a version 1 document that has one already had an unknown
+  /// key there.
+  static void _add(
+      Map<String, Object?> object, String path, Map<String, Object?> keys) {
+    for (final key in keys.keys) {
+      if (object.containsKey(key)) _invalid('$path.$key', 'unknown key');
+    }
+    object.addAll(keys);
+  }
+
+  /// A value version 2 widened (a facing, a direction): version 1 held only left and right.
+  static void _side(Object? value, String path) {
+    if (value is String && value != 'left' && value != 'right') {
+      _invalid(path, 'expected "left" or "right"');
+    }
+  }
+
+  static Map<String, Object?>? _copy(Object? json) =>
+      json is Map<String, Object?> ? {...json} : null;
 }
