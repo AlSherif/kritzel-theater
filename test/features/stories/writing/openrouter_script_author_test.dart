@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The writer's adapter (plan script-author, T3) on a fake gateway with answers in the writer's
+// format (`test/fixtures/stories/llm/`, written by hand for the meadow fixtures: no child's
+// drawing or story in them): one send for a valid answer, one retry when it is cut off or
+// unreadable, one repair round, own lines word for word, failures one to one, three sends in
+// the estimate, the look and the mood, the end step, and the change round that keeps the
+// scenes it doesn't touch.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
+import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+
+import 'writing_fixtures.dart';
+
+Map<String, Object?> _answer(String name) =>
+    jsonDecode(File('test/fixtures/stories/llm/$name.json').readAsStringSync())
+        as Map<String, Object?>;
+
+/// Answers in turn: a map is returned, an [AiFailure] thrown.
+final class _FakeGateway implements AiGateway {
+  _FakeGateway(this.answers);
+
+  final List<Object> answers;
+  final requests = <AiRequest>[];
+
+  @override
+  Future<AiResult> complete(AiRequest request) async {
+    checkRequestLimits(request);
+    requests.add(request);
+    final next = answers.removeAt(0);
+    if (next is AiFailure) throw next;
+    return AiResult(
+        json: next as Map<String, Object?>,
+        model: 'meta/muse-ember-1.1',
+        usage: const AiUsage(
+            inputTokens: 4000, outputTokens: 3000, costUsd: 0.002));
+  }
+
+  @override
+  Future<CostEstimate?> estimate(AiRequest request) async {
+    checkRequestLimits(request);
+    return const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
+  }
+}
+
+String _text(AiRequest request) =>
+    request.parts.whereType<AiText>().map((t) => t.text).join();
+
+void main() {
+  test('a valid answer: one send, text only, mapped to format v3', () async {
+    final gateway = _FakeGateway([_answer('write_valid')]);
+    final story = await OpenRouterScriptAuthor(gateway).write(meadowRequest());
+
+    expect(gateway.requests, hasLength(1));
+    final request = gateway.requests.single;
+    expect(request.slot, AiModelSlot.story);
+    expect(request.parts, everyElement(isA<AiText>()));
+    expect(request.instructions, contains(writeTask));
+    expect(_text(request), contains('p1'));
+    expect(_text(request), contains('Hoppel sucht seinen Ball.'));
+
+    expect(story.sends, 1);
+    expect(story.costUsd, 0.002);
+    expect(story.model, 'meta/muse-ember-1.1');
+    expect(story.title, 'Hoppel und der Ball');
+    expect(story.language, 'de');
+    expect(story.answer, _answer('write_valid'));
+    expect(story.outline.map((o) => o.scene), ['scene_1', 'scene_2']);
+    final script = story.script;
+    expect(validateScript(script), isA<ValidScript>());
+    expect(script.style, StoryStyle.crayon);
+    expect(script.mood, StoryMood.cheerful);
+    expect(script.cast.map((c) => (c.id.value, c.figure.id)),
+        [('hoppel', 'rabbit'), ('mimi', 'cat')]);
+    final [one, two] = script.scenes;
+    expect(one.id, 'scene_1');
+    expect((one.backdrop as ScreenBackdrop).screen.id, 'set1/a');
+    expect((two.backdrop as ScreenBackdrop).screen.id, 'set1/b');
+    // The rabbit starts at its placement's size on the meadow; the cat enters at its own.
+    expect(one.onStage.single.scale, closeTo(0.8, 1e-9));
+    final enter = one.timeline.whereType<EnterStep>().single;
+    expect(enter.from, StageDirection.left);
+    expect(enter.scale, closeTo(0.7, 1e-9));
+    // The rain starts and ends inside the scene (Decision 15); a together group.
+    expect(one.timeline.first, isA<StageEffectStep>());
+    expect(one.timeline.whereType<StageEffectEnd>().single.kind,
+        StageEffectKind.rain);
+    expect(one.timeline.last, isA<TogetherStep>());
+    // The pan goes the way into screen 2; the rainbow stays a stage wish.
+    expect((two.transition as Pan).toward, StageDirection.right);
+    expect(two.stageWish, 'Ein Regenbogen am Himmel.');
+    expect(two.timeline.whereType<FigureEffectStep>().single.kind,
+        FigureEffectKind.hop);
+  });
+
+  test('an answer cut off at the cap or unreadable is asked once more',
+      () async {
+    final gateway =
+        _FakeGateway([const AiInvalidOutput(), _answer('write_valid')]);
+    final story = await OpenRouterScriptAuthor(gateway).write(meadowRequest());
+    expect(story.sends, 2);
+    expect(gateway.requests[0].instructions, gateway.requests[1].instructions);
+
+    final twice = _FakeGateway([
+      const AiInvalidOutput(),
+      const AiInvalidOutput(),
+      _answer('write_valid')
+    ]);
+    await expectLater(
+        OpenRouterScriptAuthor(twice).write(meadowRequest()),
+        throwsA(isA<AuthorAiFailed>().having(
+            (f) => f.problem, 'problem', AuthorAiProblem.invalidOutput)));
+    expect(twice.requests, hasLength(2));
+  });
+
+  test('an answer that breaks a rule gets one repair round', () async {
+    final gateway =
+        _FakeGateway([_answer('write_unknown_place'), _answer('write_valid')]);
+    final story = await OpenRouterScriptAuthor(gateway).write(meadowRequest());
+    expect(story.sends, 2);
+    final repair = gateway.requests[1];
+    expect(repair.instructions, contains(repairTask));
+    expect(_text(repair), contains('unknown place "p9"'));
+    expect(_text(repair), contains('"place":"p9"'));
+    expect(story.script.scenes, hasLength(2));
+
+    final still = _FakeGateway(
+        [_answer('write_unknown_place'), _answer('write_unknown_place')]);
+    await expectLater(
+        OpenRouterScriptAuthor(still).write(meadowRequest()),
+        throwsA(isA<AuthorInvalid>().having((i) => i.problems, 'problems',
+            contains('scene 2: unknown place "p9"'))));
+    expect(still.requests, hasLength(2));
+  });
+
+  test('the family\'s own lines are kept word for word or reported', () async {
+    final request = meadowRequest(
+        brief: meadowBrief(ownLines: const ['Hoppel: Wo ist nur mein Ball?']));
+    final kept = _FakeGateway([_answer('write_valid')]);
+    expect((await OpenRouterScriptAuthor(kept).write(request)).sends, 1);
+
+    final lostRequest = meadowRequest(
+        brief: meadowBrief(ownLines: const ['Mimi: Ich habe Hunger.']));
+    final lost = _FakeGateway([_answer('write_valid'), _answer('write_valid')]);
+    await expectLater(
+        OpenRouterScriptAuthor(lost).write(lostRequest),
+        throwsA(isA<AuthorOwnLinesLost>()
+            .having((l) => l.lost.single.text, 'lost', 'Ich habe Hunger.')));
+    expect(_text(lost.requests[1]), contains('"Ich habe Hunger."'));
+  });
+
+  test('failures come one to one and are never retried', () async {
+    for (final (failure, problem) in [
+      (const AiNoCredit(), AuthorAiProblem.noCredit),
+      (const AiOffline(), AuthorAiProblem.offline),
+      (const AiNoConsent(), AuthorAiProblem.noConsent),
+    ]) {
+      final gateway = _FakeGateway([failure]);
+      await expectLater(
+          OpenRouterScriptAuthor(gateway).write(meadowRequest()),
+          throwsA(isA<AuthorAiFailed>()
+              .having((f) => f.problem, 'problem', problem)));
+      expect(gateway.requests, hasLength(1));
+    }
+  });
+
+  test('the estimate covers the three sends of one tap (review B7)', () async {
+    final author = OpenRouterScriptAuthor(_FakeGateway([]));
+    expect(
+        await author.estimateCostUsd(meadowRequest()), closeTo(0.012, 1e-12));
+  });
+
+  test('without a look the effects are paper; a tone sets the mood', () async {
+    final story =
+        await OpenRouterScriptAuthor(_FakeGateway([_answer('write_no_look')]))
+            .write(meadowRequest(brief: meadowBrief(tone: 'spooky')));
+    expect(story.script.style, StoryStyle.paper);
+    expect(story.script.mood, StoryMood.spookyButKind);
+    expect(story.needs, contains('no look (paper played)'));
+    // The answer keeps what it said.
+    expect(story.answer['mood'], 'cheerful');
+  });
+
+  test(
+      'the instructions ask for the end step and a weather step, and fit the '
+      'limits with the longest input', () {
+    final instructions = storyInstructions(task: writeTask);
+    expect(instructions, contains('write an "end" step'));
+    expect(instructions, contains('every scene starts with one effect step'));
+    expect(instructions, isNot(contains('curtain')));
+    expect(instructions.length + maxStoryInputCharacters,
+        lessThanOrEqualTo(20000));
+  });
+
+  test('a free-text effect that ends the rain becomes an end step', () {
+    final answer = _answer('write_valid');
+    final steps = ((answer['scenes']! as List).first as Map)['steps']! as List;
+    steps[5] = {
+      ...(steps[5] as Map),
+      'action': 'effect',
+      'text': 'the rain stops and the sun comes out',
+    };
+    final (:script, :mapped) =
+        mapWrittenStory(readStory(answer), meadowRequest());
+    final timeline = script.scenes.first.timeline;
+    expect(timeline[5], isA<StageEffectEnd>());
+    expect((timeline[5] as StageEffectEnd).kind, StageEffectKind.rain);
+    expect((timeline[6] as StageEffectStep).kind, StageEffectKind.day);
+    expect(mapped.problems, isEmpty);
+  });
+
+  test('a change round keeps the scenes it doesn\'t touch', () async {
+    final request = meadowRequest();
+    final first =
+        await OpenRouterScriptAuthor(_FakeGateway([_answer('write_valid')]))
+            .write(request);
+    final gateway = _FakeGateway([_answer('change_scene_2')]);
+    final changed = await OpenRouterScriptAuthor(gateway).change(
+        request,
+        first.script,
+        const [
+          ChangeRequest('scene_2', 'Mimi soll den Ball finden.'),
+          ChangeRequest(null, 'Am Ende spielen sie zu Hause.'),
+        ],
+        title: first.title);
+
+    final sent = gateway.requests.single;
+    expect(sent.instructions, contains(changeTask));
+    expect(_text(sent), contains('Scene 2 (id "scene_2"): Mimi soll den Ball'));
+    expect(_text(sent), contains('The whole story: Am Ende spielen'));
+    expect(_text(sent), contains('"id":"scene_1"'));
+
+    final scenes = changed.script.scenes;
+    expect(scenes.map((s) => s.id), ['scene_1', 'scene_2', 'scene_3']);
+    expect(identical(scenes[0], first.script.scenes[0]), isTrue);
+    expect(
+        scenes[1].timeline.whereType<SayStep>().single.text, 'Da liegt er ja!');
+    expect(scenes[2].backdrop, isA<CanvasBackdrop>());
+    expect(
+        changed.outline.map((o) => o.scene), ['scene_1', 'scene_2', 'scene_3']);
+    expect(validateScript(changed.script), isA<ValidScript>());
+  });
+
+  test('a script goes back to the format unchanged', () async {
+    final request = meadowRequest();
+    final (:script, mapped: _) =
+        mapWrittenStory(readStory(_answer('write_valid')), request);
+    final once = scriptAsAnswer(script, request, title: 't');
+    final (script: again, mapped: _) = mapWrittenStory(
+        readStory(jsonDecode(jsonEncode(once)) as Map<String, Object?>),
+        request);
+    expect(scriptAsAnswer(again, request, title: 't'), once);
+  });
+}

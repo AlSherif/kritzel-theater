@@ -54,3 +54,5 @@ export 'domain/story_request.dart'
         maxStoryInputCharacters,
         paperPlace,
         suggestedLook;
+export 'presentation/writing_providers.dart'
+    show scriptAuthorProvider, storyMaterialProvider;
