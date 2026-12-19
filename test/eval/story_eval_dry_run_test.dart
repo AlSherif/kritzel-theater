@@ -396,10 +396,27 @@ void main() {
         ]);
     // What format v2 can't hold stays a wish; no word of ending, no end.
     expect(mapped.script.scenes.single.stageWish, 'rainbow over the clouds');
-    expect(stageEffectEndsOf('the sun comes back'), isEmpty);
-    expect(stageEffectEndsOf('the rain is over'), [isA<StageEffectEnd>()]);
-    expect(stageEffectEndsOf('Der Schnee ist vorbei, der Wind weht weg'),
-        [isA<StageEffectEnd>(), isA<StageEffectEnd>()]);
+    List<String> ends(String effect) => [
+          for (final end in stageEffectEndsOf(effect).ends) end.kind!.name,
+        ];
+    expect(ends('the rain is over'), ['rain']);
+    expect(
+        ends('Der Schnee ist vorbei und der Wind hört auf'), ['snow', 'wind']);
+    // An end ends only the weather of its own clause, and only a word that names an end does.
+    expect(ends('the clouds go away and rain starts'), ['clouds']);
+    expect(stageEffectEndsOf('the clouds go away and rain starts').rest,
+        'rain starts');
+    expect(ends('the rain stops and snow starts'), ['rain']);
+    expect(ends('the rain stops at the window'), ['rain']);
+    for (final starts in [
+      'the sun comes back',
+      'Es regnet auf den Weg',
+      'Man hört den Wind, es regnet auf das Dach',
+      'In the end, rain falls',
+    ]) {
+      expect(ends(starts), isEmpty, reason: starts);
+      expect(stageEffectEndsOf(starts).rest, starts);
+    }
   });
 
   test('the runner on a fake OpenRouter: all flows, a repair, a change round',
