@@ -815,9 +815,13 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
         case 'effect':
           final effect = step.text.toLowerCase();
           if (isNarrator || who == 'stage' || id == null) {
-            if (stageEffectOf(effect) case final kind?) {
+            // "rain stops, sun shines": the weather named ends, a light named starts.
+            final ends = stageEffectEndsOf(effect);
+            mapped.addAll(ends);
+            final kind = stageEffectOf(effect);
+            if (kind != null && !ends.any((end) => end.kind == kind)) {
               mapped.add(StageEffectStep(kind));
-            } else {
+            } else if (kind == null) {
               need('a stage effect (${_effectKind(effect)})');
               wishes.add(step.text.trim());
             }
@@ -924,6 +928,26 @@ StageEffectKind? stageEffectOf(String effect) => switch (effect) {
         StageEffectKind.sparkle,
       _ => null,
     };
+
+/// The end steps of a free-text stage effect that ends lasting weather ("rain stops", "der Regen
+/// hört auf"): one per weather kind it names; none when it names no end.
+List<StageEffectEnd> stageEffectEndsOf(String effect) {
+  final lower = effect.toLowerCase();
+  if (!RegExp(
+          r"\bstop|\bend(s|et)?\b|\b(is|are|'s) over\b|\bgone\b|hört.*auf|aufhör|vorbei|\bweg\b")
+      .hasMatch(lower)) {
+    return const [];
+  }
+  return [
+    for (final (kind, words) in [
+      (StageEffectKind.rain, r'rain(?!bow)|regen(?!bogen)|regn'),
+      (StageEffectKind.snow, r'snow|schnee'),
+      (StageEffectKind.wind, r'wind|storm|sturm|breeze'),
+      (StageEffectKind.clouds, r'cloud|wolke|fog|nebel'),
+    ])
+      if (RegExp(words).hasMatch(lower)) StageEffectEnd(kind),
+  ];
+}
 
 /// The figure effect a free-text effect on a role names (English or German); null for others.
 FigureEffectKind? figureEffectOf(String effect) => switch (effect) {
