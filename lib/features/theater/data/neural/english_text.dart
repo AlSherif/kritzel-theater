@@ -5,7 +5,7 @@
 String normalizeEnglish(String text) {
   var out = text;
   for (final MapEntry(:key, :value) in _abbreviations.entries) {
-    out = out.replaceAll(key, value);
+    out = out.replaceAll(_abbreviation(key), value);
   }
   out = out.replaceAllMapped(RegExp(r'\b(\d{1,2}):(\d{2})\b'), (m) {
     final hours = englishNumber(int.parse(m[1]!));
@@ -87,6 +87,14 @@ String _under100(int n) {
   final unit = n % 10;
   return unit == 0 ? tens[n ~/ 10] : '${tens[n ~/ 10]} ${ones[unit]}';
 }
+
+/// [key] as a pattern: an abbreviation that starts with a letter only at the start of a word
+/// ("Jessica." keeps its "ca.", "Uhr." its "Hr."); symbols anywhere.
+Pattern _abbreviation(String key) => RegExp(
+    key.startsWith(RegExp(r'\p{L}', unicode: true))
+        ? '(?<![\\p{L}\\p{N}])${RegExp.escape(key)}'
+        : RegExp.escape(key),
+    unicode: true);
 
 const _abbreviations = {
   'Mr.': 'mister',

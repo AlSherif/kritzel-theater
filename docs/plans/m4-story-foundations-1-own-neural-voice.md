@@ -276,3 +276,12 @@ folded in; submitted for approval with the batch.
   terms); `docs/modules/theater.md` "Voices"; FIRST_DRAFT.md (built; iOS 16 decision with the dropped devices);
   TASKS.md (ticked; F-Droid and store download lines); `docs/log.md`. OKF validator conformant (2 old warnings),
   boundary check 0.
+- Code review (`/code-review` medium, main...feat/own-neural-voice): 9 findings, all confirmed and fixed: (1) a chosen
+  system voice lost to the app voice while the device list read empty (now the system voice speaks that line);
+  (2) a system or Personal Voice that came after the first read was not found (read once more per missing voice, like
+  `FlutterTtsVoice`); (3) the clip memo ignored the tempo (keyed by line and tempo now); (4) a stop while a clip was
+  starting let it play on; (5) a stop while a line was being routed still spoke it and (6) a cancelled `prepare` still
+  queued the show (a stop counter in `RoutingVoice`); (7) abbreviations replaced inside words ("Jessica.", "Uhr." →
+  "UHerr"; now only at a word start); (8) no limit on the first clip's wait (15 s, then `VoiceUnavailable` and the
+  system voice); (9) a late completion event of the previous clip could end the next one (events before the clip's
+  length minus 0.3 s are ignored). New unit tests for 1–3, 5–8; 4 and 9 sit in the plugin adapter (on-device tests).

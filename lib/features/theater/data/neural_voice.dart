@@ -41,6 +41,7 @@ class NeuralVoice {
     Future<NeuralEngine> Function(VoicePack pack, VoicePackFiles files)? load,
     Future<Tempo> Function()? tempo,
     ClipEncoder? encode,
+    this.renderLimit = const Duration(seconds: 15),
   })  : _packs = packs,
         _playback = playback,
         _cache = cache,
@@ -57,6 +58,10 @@ class NeuralVoice {
       );
   static NeuralVoice? _shared;
 
+  /// How long [speak] waits for its clip (on a first run that includes unpacking and loading the
+  /// pack) before it gives up with [VoiceUnavailable], so the show goes on with the system voice.
+  final Duration renderLimit;
+
   final VoicePacks _packs;
   final AudioPlayback _playback;
   final Future<ClipCache> Function() _cache;
@@ -65,7 +70,7 @@ class NeuralVoice {
   final ClipEncoder _encode;
 
   final _engines = <String, Future<NeuralEngine>>{};
-  final _clips = <SpokenLine, Future<Clip?>>{};
+  final _clips = <(SpokenLine, Tempo), Future<Clip?>>{};
   Future<void> _tail = Future.value();
   var _generation = 0;
   var _stopSignal = Completer<void>();
@@ -79,8 +84,11 @@ class NeuralVoice {
 
   /// Renders [lines] in the background, in order (all of them in languages the voice has).
   Future<void> prepare(Iterable<SpokenLine> lines) async {
+    final generation = _generation;
+    final tempo = await _tempo();
+    if (generation != _generation) return;
     for (final line in lines) {
-      _clipFor(line).ignore();
+      _clipFor(line, tempo).ignore();
     }
   }
 
@@ -92,7 +100,14 @@ class NeuralVoice {
     final stopped = _stopSignal.future;
     final Clip? clip;
     try {
-      clip = await Future.any([_clipFor(line), stopped.then((_) => null)]);
+      final tempo = await _tempo();
+      if (generation != _generation) return;
+      clip = await Future.any([
+        _clipFor(line, tempo),
+        stopped.then((_) => null),
+      ]).timeout(renderLimit,
+          onTimeout: () =>
+              throw const VoiceUnavailable('own voice took too long'));
     } on VoiceUnavailable {
       rethrow;
     } on _Dropped {
@@ -117,8 +132,8 @@ class NeuralVoice {
     await _playback.stop();
   }
 
-  Future<Clip?> _clipFor(SpokenLine line) {
-    final known = _clips[line];
+  Future<Clip?> _clipFor(SpokenLine line, Tempo tempo) {
+    final known = _clips[(line, tempo)];
     if (known != null) return known;
     final generation = _generation;
     final result = Completer<Clip?>();
@@ -128,17 +143,17 @@ class NeuralVoice {
         return;
       }
       try {
-        result.complete(await _render(line));
+        result.complete(await _render(line, tempo));
       } on Object catch (error, stack) {
         result.completeError(error, stack);
       }
     });
-    final clip = _clips[line] = result.future;
+    final clip = _clips[(line, tempo)] = result.future;
     clip.ignore();
     return clip;
   }
 
-  Future<Clip?> _render(SpokenLine line) async {
+  Future<Clip?> _render(SpokenLine line, Tempo tempo) async {
     final language = languageOf(line.language);
     final pack = [
       for (final pack in await _packs.packs())
@@ -146,7 +161,7 @@ class NeuralVoice {
     ].firstOrNull;
     if (pack == null) throw VoiceUnavailable('no own voice for $language');
     final engine = await _engine(pack);
-    final speed = applyTempo(line.voice.speed, await _tempo());
+    final speed = applyTempo(line.voice.speed, tempo);
     final pitch = neuralPitch(line.voice.pitch);
     final phonemes = await engine.phonemize(line.text);
     if (phonemes.trim().isEmpty) return null;

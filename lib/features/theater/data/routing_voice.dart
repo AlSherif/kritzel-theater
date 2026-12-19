@@ -56,13 +56,18 @@ class RoutingVoice implements VoiceSource {
   final Future<List<VoiceOption>> Function() _systemVoices;
   Future<List<VoiceOption>>? _deviceVoices;
   var _neuralFailed = false;
+  String? _rereadFor;
+  // Counts stop calls: a line or a prepare that started before a stop doesn't go on after it.
+  var _stops = 0;
 
   @override
   Future<void> prepare(Iterable<SpokenLine> lines) async {
+    final stops = _stops;
     try {
       final own = <SpokenLine>[];
       for (final line in lines) {
         if (await _ownVoiceFor(line)) own.add(line);
+        if (stops != _stops) return;
       }
       await _neural.prepare(own);
     } on Object {
@@ -72,7 +77,10 @@ class RoutingVoice implements VoiceSource {
 
   @override
   Future<void> speak(SpokenLine line) async {
-    if (await _ownVoiceFor(line)) {
+    final stops = _stops;
+    final own = await _ownVoiceFor(line);
+    if (stops != _stops) return;
+    if (own) {
       try {
         await _neural.speak(line);
         onRoute?.call(VoiceRoute.app);
@@ -80,6 +88,7 @@ class RoutingVoice implements VoiceSource {
       } on Object {
         _neuralFailed = true;
       }
+      if (stops != _stops) return;
     }
     await _system.speak(line);
     onRoute?.call(VoiceRoute.system);
@@ -87,6 +96,7 @@ class RoutingVoice implements VoiceSource {
 
   @override
   Future<void> stop() async {
+    _stops++;
     await Future.wait([_neural.stop(), _system.stop()]);
   }
 
@@ -110,11 +120,26 @@ class RoutingVoice implements VoiceSource {
         narratorVoiceId: narratorVoiceId);
     final needsDevice = [voiceId, narratorVoiceId, preferred]
         .any((id) => id != null && !id.startsWith(VoiceOption.appVoicePrefix));
-    final device = needsDevice
+    var device = needsDevice
         ? await (_deviceVoices ??= _systemVoices())
         : const <VoiceOption>[];
-    // An empty list may be a failed read (engine still binding): read again next line.
-    if (needsDevice && device.isEmpty) _deviceVoices = null;
+    // A chosen system voice missing from the list may have come since it was read (e.g. a
+    // Personal Voice allowed meanwhile): read once more (once per voice, like FlutterTtsVoice).
+    final chosen = [voiceId, narratorVoiceId]
+        .whereType<String>()
+        .where((id) => !id.startsWith(VoiceOption.appVoicePrefix));
+    final missing =
+        chosen.where((id) => !device.any((voice) => voice.id == id)).join(' ');
+    if (device.isNotEmpty && missing.isNotEmpty && missing != _rereadFor) {
+      _rereadFor = missing;
+      device = await (_deviceVoices = _systemVoices());
+    }
+    if (needsDevice && device.isEmpty) {
+      // A failed read (engine still binding): the family chose a system voice, so the system
+      // voice speaks this line; the list is read again for the next one.
+      _deviceVoices = null;
+      return false;
+    }
     final choice = chooseLineVoice([...apps, ...device], line.language,
         narrator: line.narrator,
         voiceId: voiceId,
