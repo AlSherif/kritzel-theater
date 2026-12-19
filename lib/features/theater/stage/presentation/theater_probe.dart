@@ -24,6 +24,9 @@ abstract interface class TheaterProbe {
   /// when no line plays.
   ({RoleId? role, SpeakerCueStyle style})? get speakerCue;
 
+  /// The style the effects play in: the story's, or the stage setting "Effects look"'s.
+  StoryStyle get effectsStyle;
+
   /// Pauses the stage as soon as [condition] holds after an activity update or a frame; the Future completes
   /// then. The caller continues the show with [resume]. A new call replaces a pending one, whose
   /// Future then fails with a [StateError].
@@ -57,6 +60,9 @@ class _GameProbe implements TheaterProbe {
 
   @override
   ({RoleId? role, SpeakerCueStyle style})? get speakerCue => _game.speakerCue;
+
+  @override
+  StoryStyle get effectsStyle => _game.style;
 
   @override
   Future<void> pauseWhen(bool Function(TheaterProbe probe) condition) =>

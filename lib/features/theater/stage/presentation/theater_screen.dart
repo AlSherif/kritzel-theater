@@ -26,8 +26,8 @@ part 'theater_probe.dart';
 /// The stage is the largest 16:9 box that fits the screen (the rest is letterbox, ADR-0007), with
 /// the captions on top. While the screen is open it is landscape-only and immersive. The show
 /// starts once the stage has loaded; at the end a replay button appears. The close button stops
-/// the show and leaves at any time. The speaker cue and caption styles are read from the stage
-/// settings once when the screen opens; a show doesn't change style mid-run.
+/// the show and leaves at any time. The speaker cue and caption styles and the effects look are
+/// read from the stage settings once when the screen opens; a show doesn't change style mid-run.
 class TheaterScreen extends ConsumerStatefulWidget {
   const TheaterScreen({
     super.key,
@@ -38,6 +38,7 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.clips,
     this.cueStyle,
     this.captionStyle,
+    this.effectsLook,
     this.onProbe,
   });
 
@@ -61,6 +62,9 @@ class TheaterScreen extends ConsumerStatefulWidget {
 
   /// The caption style; null = the stage settings' (tests).
   final CaptionStyle? captionStyle;
+
+  /// The effects look over the story's style; null = the stage settings' (tests).
+  final EffectsLook? effectsLook;
 
   /// Gets a [TheaterProbe] of the stage once it has loaded (tests only).
   @visibleForTesting
@@ -125,6 +129,10 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     final preferences = StagePreferences();
     final cue = widget.cueStyle ?? await preferences.cueStyle();
     final caption = widget.captionStyle ?? await preferences.captionStyle();
+    final look = widget.effectsLook ?? await preferences.effectsLook();
+    await _game.loaded;
+    if (!mounted) return;
+    await _game.useStyle(look.styleFor(widget.script.script.style));
     if (!mounted) return;
     _game.cueStyle = cue;
     setState(() => _captionStyle = caption);
