@@ -197,3 +197,13 @@ folded in; submitted for approval with the batch.
   `SizeClass` → `StartSize` mapping goes by name (the domain can't see `SizeClass`; the existing test that the five
   names agree guards it, plus a new one). New unit tests: 7 in `stage_set_draft_rules_test.dart`, 2 in
   `start_size_test.dart`; widget tests unchanged and green.
+- T5 done: ADR-0020 written as accepted (`ResourceInfo`, `ResourceOrigin`, `ResourceUsage`, `ResourceSearch` arrive
+  with their first users), ADR-0018 amended (part map, database placement, complete `FigureCatalog`, `ResourceUsage`
+  in place of `StageSetUsage`, built; context numbers corrected), ADR index; `docs/modules/resources.md` and the
+  modules index; `stories.md` (internal layout per part, "Structure (level 2)" with the checked diagram and the table
+  owners, paths); `drawings.md` (`FigureCatalog`, `deletePlate`, tags from `resources`); architecture §5 (rows of
+  `drawings`, `stories`, `ai_access` (B11: `ensureAiSend`, `PortableSchema`/`checkPortableSchema`, `AnswerReader`,
+  `AiProblem`, the cost gate's setting and spend) and the new `resources`; the parts sentence; the theater row was
+  already current from plan 1), §9, §11 (8,440 lines, 88 %), §12 (resource, resource reference, part of a module,
+  cost gate, portable schema, narrator voice, Personal Voice; tag); `CLAUDE.md` "Project specifics"; `TASKS.md` line
+  ticked; `docs/log.md`. OKF validator conformant (2 known warnings), boundary check 0, SPDX 0, licences ok.
