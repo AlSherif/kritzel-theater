@@ -44,15 +44,51 @@ EffectKind? stageKindOf(String kind) => switch (kind) {
 
 /// One timed play of the overlay: at [at] seconds after the scene began, [kinds] start (or stop,
 /// for "rain stops"), shown with [label].
-typedef _Cue = ({double at, List<EffectKind> kinds, bool stops, String label});
+typedef OverlayCue = ({
+  double at,
+  List<EffectKind> kinds,
+  bool stops,
+  String label
+});
+
+/// The overlay's timed plays for [scene] with [options], in time order from the scene start: its
+/// stage wishes (when switched on) once the transition is done, its requested effect steps at
+/// their rough time.
+List<OverlayCue> overlayCues(SceneEffects scene, OverlayOptions options) => [
+      if (options.wishes)
+        for (final w in scene.wishes)
+          (
+            at: scene.transitionSeconds,
+            kinds: [...w.kinds.map(stageKindOf).nonNulls],
+            stops: false,
+            label: 'wish: ${w.text}',
+          ),
+      for (final s in scene.steps)
+        (
+          at: scene.transitionSeconds + s.atSeconds,
+          kinds: s.target == 'stage'
+              ? [...s.kinds.map(stageKindOf).nonNulls]
+              : [
+                  if (s.kinds.contains('sparkle')) EffectKind.sparkle,
+                ],
+          stops: RegExp(r'stop|hört auf|vorbei').hasMatch(s.text.toLowerCase()),
+          label: '${s.who}: ${s.text}',
+        ),
+    ]..sort((a, b) => a.at.compareTo(b.at));
 
 /// The story overlay's stage: transparent, over the theater's stage box. It follows the scene
-/// the show is in (through the theater's probe) and plays the scene's requested stage effects at
-/// their rough time from the scene start (an approximation: the line lengths are estimated).
-/// Figure effects can't reach the show's figures before the format change; they only show as a
-/// label.
+/// the show is in (through the theater's probe), ends its effects when a scene begins and plays
+/// the scene's cues ([overlayCues]) at their rough time from the scene start (an approximation:
+/// the line lengths are estimated).
+///
+/// With [playEffects] off (a story in format v2 or later, whose stage plays its own effect steps
+/// and ends them at every scene change) the cues only show as a label: the wishes' kinds are
+/// keyword guesses ("der Regen ist vorbei" names rain) that would play over, and against, the
+/// stage's own effects. On (an older story, whose stage plays no effects) figure effects can't
+/// reach the show's figures; they only show as a label too.
 class StoryOverlayGame extends FlameGame {
-  StoryOverlayGame(this.scenes, this.palettes, this.options)
+  StoryOverlayGame(this.scenes, this.palettes, this.options,
+      {this.playEffects = true})
       : super(
           camera: CameraComponent.withFixedResolution(
               width: StageGeometry.width, height: StageGeometry.height),
@@ -61,6 +97,9 @@ class StoryOverlayGame extends FlameGame {
   final List<SceneEffects> scenes;
   final List<DrawingColour> Function(String? plate) palettes;
   final OverlayOptions options;
+
+  /// Whether the cues play their effects (else they only show as a label).
+  final bool playEffects;
   final StageEffects effects = StageEffects();
   final ValueNotifier<String> label = ValueNotifier('');
 
@@ -69,7 +108,7 @@ class StoryOverlayGame extends FlameGame {
   TheaterProbe? probe;
   int? _scene;
   double _clock = 0;
-  List<_Cue> _cues = const [];
+  List<OverlayCue> _cues = const [];
   int _next = 0;
 
   @override
@@ -111,31 +150,12 @@ class StoryOverlayGame extends FlameGame {
       _cues = const [];
       return;
     }
-    _cues = [
-      if (options.wishes)
-        for (final w in scene.wishes)
-          (
-            at: scene.transitionSeconds,
-            kinds: [...w.kinds.map(stageKindOf).nonNulls],
-            stops: false,
-            label: 'wish: ${w.text}',
-          ),
-      for (final s in scene.steps)
-        (
-          at: scene.transitionSeconds + s.atSeconds,
-          kinds: s.target == 'stage'
-              ? [...s.kinds.map(stageKindOf).nonNulls]
-              : [
-                  if (s.kinds.contains('sparkle')) EffectKind.sparkle,
-                ],
-          stops: RegExp(r'stop|hört auf|vorbei').hasMatch(s.text.toLowerCase()),
-          label: '${s.who}: ${s.text}',
-        ),
-    ]..sort((a, b) => a.at.compareTo(b.at));
+    _cues = overlayCues(scene, options);
   }
 
-  void _fire(_Cue cue) {
+  void _fire(OverlayCue cue) {
     label.value = cue.label;
+    if (!playEffects) return;
     final colours =
         palettes(scenes.where((s) => s.scene == _scene).firstOrNull?.plate);
     if (cue.stops) {
@@ -163,7 +183,8 @@ class StoryOverlayGame extends FlameGame {
   }
 }
 
-/// A story on the theater's stage with its requested stage effects layered over it.
+/// A story on the theater's stage with its requested stage effects layered over it (played, or
+/// for a story whose stage plays its own effects only labelled: [playEffects]).
 class StoryWithEffects extends StatefulWidget {
   const StoryWithEffects({
     super.key,
@@ -171,6 +192,7 @@ class StoryWithEffects extends StatefulWidget {
     required this.scenes,
     required this.bundle,
     required this.options,
+    this.playEffects = true,
   });
 
   /// Builds the theater screen with the probe callback.
@@ -179,14 +201,16 @@ class StoryWithEffects extends StatefulWidget {
   final List<SceneEffects> scenes;
   final Bundle bundle;
   final OverlayOptions options;
+  final bool playEffects;
 
   @override
   State<StoryWithEffects> createState() => _StoryWithEffectsState();
 }
 
 class _StoryWithEffectsState extends State<StoryWithEffects> {
-  late final StoryOverlayGame _game =
-      StoryOverlayGame(widget.scenes, widget.bundle.palette, widget.options);
+  late final StoryOverlayGame _game = StoryOverlayGame(
+      widget.scenes, widget.bundle.palette, widget.options,
+      playEffects: widget.playEffects);
 
   @override
   void dispose() {

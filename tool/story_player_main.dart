@@ -6,8 +6,9 @@
 // lib/, so lib/main.dart never imports it and no release build contains it; it adds no assets. It
 // lists the generated stories of a bundle folder and plays the chosen one on the real stage
 // (`TheaterScreen`), with the figures and plates cut from the six real photos and the story's
-// requested stage effects layered over it (story overlay); the effects lab (the flask in the app
-// bar) plays every effect on a demo drawing, paper or a bundle plate.
+// requested stage effects layered over it (story overlay; for a story in format v2 or later, whose
+// stage plays its own effects, the overlay only labels the stage wishes); the effects lab (the
+// flask in the app bar) plays every effect on a demo drawing, paper or a bundle plate.
 //
 // Build the bundle first (local only; real photo derivatives are never committed):
 //
@@ -55,6 +56,10 @@ const _playDefine = String.fromEnvironment('STORY_PLAYER_PLAY');
 /// Opens the effects lab at once (`1`; also with EFFECTS_LAB_AUTO=bench or tour).
 const _labDefine = String.fromEnvironment('STORY_PLAYER_LAB');
 const _autoDefine = String.fromEnvironment('EFFECTS_LAB_AUTO');
+
+/// The story format version from which the stage plays a story's effects itself (format v2,
+/// plan script-format-change).
+const _stagePlaysEffectsFrom = 2;
 
 void main() {
   if (!kDebugMode) {
@@ -167,8 +172,10 @@ class _StoryListState extends State<_StoryList> {
 
   Future<void> _play(_Entry entry) async {
     final bundle = _bundle!;
-    final story = decodeStory(jsonDecode(
-        File('${bundle.dir.path}/${entry.file}').readAsStringSync()));
+    final json =
+        jsonDecode(File('${bundle.dir.path}/${entry.file}').readAsStringSync())
+            as Map;
+    final story = decodeStory(json);
     final validation = validateScript((story.content as ScriptedStory).script);
     if (validation is! ValidScript) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -180,6 +187,9 @@ class _StoryListState extends State<_StoryList> {
         bundle: bundle,
         scenes: bundle.effects(entry.file),
         options: _options,
+        // Format v2 holds the effect steps: the stage plays them and ends them at each scene
+        // change; the overlay over it only labels what the stage can't play (the wishes).
+        playEffects: ((json['version'] as num?) ?? 1) < _stagePlaysEffectsFrom,
         theater: (onProbe) => TheaterScreen(
           script: validation,
           language: entry.language == 'de' ? 'de-DE' : 'en-US',
@@ -230,7 +240,7 @@ class _StoryListState extends State<_StoryList> {
                     mood: _options.mood,
                     wishes: !_options.wishes),
                 checked: _options.wishes,
-                child: const Text('Play the stage wishes too'),
+                child: const Text('Stage wishes too (format v2: label only)'),
               ),
             ],
           ),

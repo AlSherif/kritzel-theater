@@ -195,7 +195,10 @@ The developer player (`tool/story_player_main.dart`, debug-only, outside `lib/`)
   before the format change.
 - **Since format v2** (plan [script-format-change](../plans/m4-story-foundations-4-script-format-change.md),
   2026-12-19): the bundle maps the spike's recorded answers to format v2 (no requests), so the stage itself plays the
-  effect steps, transformations, sizes and journeys; the overlay plays only the stage wishes (switchable). Stories
+  effect steps, transformations, sizes and journeys and ends them at every scene change; the overlay plays no effects
+  over such a story (2026-12-19: the wishes' keyword kinds, e.g. rain for "der Regen ist vorbei", played rain over
+  the stage's sunshine), it only names the scene's stage wish in its label (switchable). A recorded "rain stops"
+  becomes an end step of the rain (before: a new rain, or only the sun with the rain going on). Stories
   with effects to watch: `anthropic-claude-haiku-5.5-low/library-frog-c` (a transformation), `room-goodnight-change`
   (haiku; stretch, then night falls), `z-ai-glm-5.3-free-low/meadow-dance-c` (fall over, a sparkle).
 
@@ -210,7 +213,9 @@ Run it:
 
 **Good stories with effects:** `z-ai-glm-5.3-free-low/library-winter-c` (snow at once), `anthropic-claude-haiku-5.5-low/room-screen-c`
 (sparkle at once), `anthropic-claude-haiku-5.5-low/owl-night-c` (wind), `anthropic-claude-sonnet-5.5-low/room-goodnight-c`
-(night falls), `meadow-storm` by any model (clouds, rain, sun again).
+(night falls), `meadow-storm` by any model (clouds, rain, sun again; the rain ends at a scene change or where the
+answer asked for its end, so in the one-scene storms whose answer never did, e.g. Gemini 3.8 Flash's, it rains to
+the end).
 
 ## Findings
 - **E1 A drawn sun or moon and the cut-out one can overlap.** The demo meadow has a drawn sun where the paper moon
@@ -283,7 +288,11 @@ Run it:
   shake every figure together instead).
 
 ## Owner's choices
-Non-blocking (the spike merged with the recommendations):
+**Answered by the owner on 2026-12-19** (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): both looks, the writer
+picks one per story and a setting overrides it; the shader stays (at night lighter colours darken more); a small
+glowing moon and sun at the very corners, none added when the drawing has its own; thunder and a rainbow become
+kinds. The [lighting spike](../plans/m4-single-lighting-spike.md) finds the looks and parameters. The questions were
+(non-blocking; the spike merged with the recommendations):
 1. Paper or crayon as the default look (recommended: paper), per kind if wanted.
 2. Keep the crayon shader (recommended: keep, for the crayon style) or drop it.
 3. The sky cut-outs (moon, sun, stars): keep at fixed places, place them smartly later (E1), or leave them out.

@@ -1057,6 +1057,89 @@ Answers to the questions of the batch's planning (PR #114); "The rest sounds ver
   story editor exists: an editor registry or plug-ins, moving the stage set editor. Only if the background spike
   recommends it: AI hole filling.
 
+### Effects, lighting and cut-outs (owner, 2026-12-19): **DECIDED; two spikes alongside the batch "Story writing"**
+The owner's answers to the effects spike's four look questions ([effects](docs/evaluations/effects.md), "Owner's
+choices": 1 paper or crayon; 2 keep the hatching shader for night and lamp light; 3 the paper moon and sun, finding
+E1; 4 thunder and rainbow as kinds), with new ideas, verbatim:
+
+> "1.allow both the ai can choose based on it'S available info? Allow a single setting to override it either way.
+> 2. shader with lamp light is great, lighter colors must darken stronger than darker.
+> 3. PAper moon and sun should have a glow and pe placed ate the very corners of the screen, as small and out of the
+> way as possible. Important new requirement: the ai scan has to mark moon, sun and stars as such with special tags,
+> the same goes for other recognized light sources. Any marked light sources should have a light glow by default.
+> moon, sun, and stars have their own specialized glow. stars for example a very tight focussed glow. the moon
+> brighter and shining a bit wider. the sun very wide and more goldenish. ideally these effects can also be modulated
+> by strength and mood, maybe just a few limited settings for now or done by AI. I think the story generation probably
+> should handle that. If moon or sun allready exists then they should glow stronger during day or night and no extra
+> sun /moon added. stars can be added anyway i think. all stars should glow at night.
+> 4. Yes, if there is bad weather the glow needs to dim, and maybe the screen too.
+>
+> Extra ideas: Story generation, cut out screen, etc. all user facing screens should have a spoken sentence in the
+> narrator voice to explain what to do on the screen, just 1-2 Sentences, not detailed instructions for now.
+> Also if not possible now it should be possible to not only highlight the speaker but also the thing that is
+> currently talked about or thats the focus of the scene, the story generator should be able to set a glow or a focus
+> with a hint for type of focus. Also: when we use the focus to mark the speaker then the whole screen should darken
+> not only the other active characters, so that you can more easily pick out the speaker.
+> In general we should offer a few more effects based on shading and lighting: directed colored light, directed
+> particles  for magic,  impacts, smoke whatever. we can add an extra spike for that if necessary especially lighting
+> is very powerful. Small: there should be an "X" to delete all text in any search or filter in the app, to reset the
+> current search.
+> Let's also change the ugly curtains before and play, lets just do dark screen and slow lightening, maybe use some
+> shader or other nice effect to softly but not to slowly blend in the first scene.
+> About the demo stories: in the storm stories, where the rain was supposed to stop, the rain effect persisted. Seems
+> like a bug?
+> The cut outs are still in some parts terrible, before the automated image to story flow, we need to imrpove that.
+> no figure can have it face or middle or lower half cut off."
+
+The coordinator proposed where each point goes; the owner accepted the placements and answered the two open points
+("1. I updated the key it says 6$ but the balance is only 5.96. Either way it should suffice. 2.yes"):
+- **Effect looks:** both paper and crayon. The writer picks the look per story from the drawings' information (their
+  style and technique tags, `StoryScript.style`); one setting with the stage settings overrides it at play time:
+  automatic (default), always paper, always crayon. The hatching shader stays for night and lamp light; at night
+  lighter colours darken more than darker ones.
+- **Moon, sun and stars:** the added paper moon and sun are small, sit at the very corners of the stage and glow. A
+  drawn sun or moon glows stronger by day or by night instead, and no extra one is added; stars may be added anyway,
+  and every star glows at night.
+- **Light sources:** the AI scan marks a drawn sun, moon and stars and other light sources (lamps, candles, fire;
+  the lighting spike settles the list) with reserved tags. A marked light source glows by default, each kind with its
+  own glow: stars tight and focussed, the moon brighter and a bit wider, the sun very wide and golden. Strength and
+  mood modulate the glows in a few fixed steps for now, set by the writer.
+- **Weather:** thunder and a rainbow become effect kinds; bad weather dims the glows and possibly the whole stage.
+- **Focus and the speaker:** the writer can put a glow or a focus, with a hint for the kind of focus, on the thing a
+  line talks about or the scene's focus, not only on the speaker; a speaker cue darkens the whole stage around the
+  speaker, not only the other figures.
+- **More light and particles:** directed coloured light and directed particles (magic, impacts, smoke). These, the
+  glows and the focus are found and tuned by a **lighting spike** (below), built in the next batch.
+- **The curtains go:** a show starts from a dark screen that lightens softly into the first scene (a shader or
+  another soft effect; not too slow). The spike shows the look; the next batch builds it.
+- **Spoken screen hints:** every user-facing screen (making a story, cutting out figures, and so on) explains in one
+  or two sentences, spoken in the narrator's voice, what to do there. Answer "2.yes": a hint plays automatically the
+  first time a screen opens, a small speaker button replays it, and a setting turns hints off. German and English;
+  next batch.
+- **Clear a search:** every search and filter field in the app gets an "X" that clears its text (single plan
+  [library-polish](docs/plans/m4-single-library-polish.md), revision 2).
+- **The rain that didn't stop** was the developer player's old effects overlay (from the effects spike): it still
+  layers effects over format-v2 stories and stops rain only on a line saying "stops", while the app's stage ends all
+  effects at a scene start. A separate small fix corrects the developer player. Rule for the writer: when weather
+  stops in the middle of a scene, the answer writes an explicit end step (plan
+  [script-author](docs/plans/m4-story-writing-5-script-author.md), revision 3, with the look per story and the
+  override setting).
+- **Cut-outs first:** "no figure can have it face or middle or lower half cut off" becomes a measured pass or fail
+  check on the six real photos. A **cut-out quality spike** starts now alongside the batch; the fix it recommends
+  lands before the sample stories (plan 11) and before the one-tap story from a picture.
+- **Budget:** the key now holds about 5.96 USD. On top of the batch's 4.00 USD (modifiers 1.20, writer 0.40,
+  background clean-up 2.00, sample stories 0.40) the owner approved 1.20 USD: cut-out quality spike up to 1.00, the
+  lighting spike up to 0.20 (5.20 USD in all).
+- **The two spikes** (single plans, alongside the batch): [cut-out quality](docs/plans/m4-single-cut-out-quality-spike.md)
+  now, in its own worktree, drawings code, eval tests and docs only; [lighting](docs/plans/m4-single-lighting-spike.md)
+  after the batch's plan 2 (theater-performance), prototypes in the theater's effects part and the developer player's
+  lab, no format change.
+- **Next batch** (after "Story writing" and its architecture review), in this order: lighting and light sources (the
+  AI scan's light-source tags with a scan-record version bump; format v4 with migration for glow, light and focus
+  steps; the theater's looks; the curtain fade) → the one-tap story from a picture (after the cut-out fix) → spoken
+  screen hints → story types b and c → grouping versions and "Translate this story" → mouths → "Edit a figure and ask
+  the AI again" → the effects follow-ups the lighting work doesn't cover.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
