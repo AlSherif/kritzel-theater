@@ -236,3 +236,17 @@ folded in; submitted for approval with the batch.
   through a drift accessor of `library` (`StoryStoreAccess`), as ADR-0018's amendment asked ("through a drift
   accessor per part"); `stage_sets_data.dart` exports the table classes and their generated types for it. OKF
   validator conformant (the 2 known warnings).
+- Checks (2026-12-19): format, `flutter analyze` (no issues), `flutter test` (2196 passed, 3 skipped, before the
+  review fixes; after them `test/features/stories test/core test/app` 514 and `test/features/drawings` passed),
+  boundaries 0, SPDX 0, licences (allowlisted only), `build_runner` no diff, OKF conformant (2 known warnings);
+  integration tests `stories_test` and `library_views_test` on the Android Pixel 7 and Pixel Tablet emulators: all
+  passed. No native change: no local iOS run.
+- `/code-review` medium on the branch: 3 findings, all confirmed and fixed: (1) an untitled story (or stage set) was
+  named `“”` where it is used; `StoriesResourceUsage` now gives a blank title as none, so the asker shows "My story"
+  (test); (2) a story's play only caught `StoryUnreadable`: now any load or resolve failure shows "This story can't
+  be played", and the tab starts one show per tap (a double tap opened two theaters; the in-memory test store
+  finishes in microtasks, so the race is not reproducible in a widget test); (3) the editor counted a placed figure
+  deleted in the library as a change to a used screen and asked "Overwrite or copy" after a mere retitle: the
+  stored screens are now compared after the same filter (test, which fails without the fix).
+- Push intent: `git push -u origin feat/story-store`, then the PR "feat(stories): story store and where things are
+  used".
