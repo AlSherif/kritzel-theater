@@ -5,10 +5,10 @@ import 'dart:async';
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/audio_player_playback.dart';
 import '../data/routing_voice.dart';
 import '../data/stage_preferences.dart';
 import '../domain/stage_style.dart';
@@ -94,8 +94,8 @@ class _TheaterScreenState extends State<TheaterScreen> {
   late final VoiceSource _voice = widget.voice ?? RoutingVoice.device();
 
   /// Plays recorded lines; only made when the show has clips.
-  late final AudioPlayerPlayback? _playback =
-      widget.clips == null ? null : AudioPlayerPlayback();
+  late final DevicePlayback? _playback =
+      widget.clips == null ? null : DevicePlayback();
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
   var _finished = false;

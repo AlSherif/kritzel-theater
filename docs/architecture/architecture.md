@@ -92,6 +92,7 @@ flowchart LR
     stories[stories]
     drawings[drawings]
     theater[theater]
+    audio[audio]
     story_script[story_script]
     resources[resources]
     ai_access[ai_access]
@@ -104,10 +105,12 @@ flowchart LR
   stories -- "refs, tags" --> resources
   drawings -- "refs, tags" --> resources
   drawings -- "AI scan: describe, name, find figures" --> ai_access
+  stories -- "voice for tests (until plan 2)" --> audio
   theater -- "read script" --> story_script
+  theater -- "speak lines, play clips" --> audio
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
   drawings -- "camera, photos" --> device[[Device platform]]
-  theater -- "text-to-speech, audio out, voice packs" --> device
+  audio -- "text-to-speech, audio out, voice packs, Personal Voice" --> device
 ```
 Solid arrow = call through the module's barrel file. The app shell (composition root) may use every module; only one
 arrow is drawn to keep the diagram readable. `lib/core/` (shared technical code) is left out: every module may use it,

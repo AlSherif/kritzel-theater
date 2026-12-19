@@ -10,7 +10,7 @@ import 'package:kritzel_theater/features/theater/data/clip_cache.dart';
 import 'package:kritzel_theater/features/theater/data/neural/neural_engine.dart';
 import 'package:kritzel_theater/features/theater/data/neural/pcm.dart';
 import 'package:kritzel_theater/features/theater/data/neural_voice.dart';
-import 'package:kritzel_theater/features/theater/domain/audio_playback.dart';
+import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_packs.dart';

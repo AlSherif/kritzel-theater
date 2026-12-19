@@ -5,14 +5,13 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../domain/audio_playback.dart';
 import '../domain/spoken_line.dart';
 import '../domain/voice_choice.dart';
 import '../domain/voice_packs.dart';
 import '../domain/voice_source.dart';
-import 'audio_player_playback.dart';
 import 'bundled_voice_packs.dart';
 import 'clip_cache.dart';
 import 'neural/neural_engine.dart';
@@ -52,7 +51,7 @@ class NeuralVoice {
   /// The app-wide own voice over the bundled packs (models loaded once, kept while the app runs).
   static NeuralVoice get shared => _shared ??= NeuralVoice(
         packs: BundledVoicePacks(),
-        playback: AudioPlayerPlayback(),
+        playback: DevicePlayback(),
         cache: () async => ClipCache(Directory(
             '${(await getApplicationCacheDirectory()).path}/theater/voice-clips')),
       );
