@@ -22,7 +22,7 @@ import '../domain/metadata.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/stage_layout.dart';
 import '../domain/stored_analysis.dart';
-import '../domain/tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';

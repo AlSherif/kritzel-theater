@@ -55,7 +55,7 @@ export 'domain/scenery_layout.dart'
 export 'domain/stage_layout.dart' show StageFrame;
 export 'domain/stored_analysis.dart'
     show AppliedAnalysis, AppliedFigure, StoredAnalysis, StoredParts;
-export 'domain/tags.dart' show groupByDrawing, groupByTag, TagCount;
+export 'domain/tags.dart' show groupByDrawing, groupByTag;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/library_providers.dart'

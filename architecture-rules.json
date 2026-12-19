@@ -10,9 +10,10 @@
   "allowedDependencies": {
     "ai_access": [],
     "story_script": [],
-    "drawings": ["ai_access"],
+    "resources": [],
+    "drawings": ["ai_access", "resources"],
     "theater": ["story_script"],
-    "stories": ["story_script", "drawings", "theater", "ai_access"]
+    "stories": ["story_script", "drawings", "theater", "ai_access", "resources"]
   },
   "parts": {
     "drawings": {

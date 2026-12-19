@@ -160,3 +160,12 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- Started 2026-12-19 on `feat/stories-parts` (from main af87e8c plus plan 1's three notes commits); tree clean before
+  the first edit. Plan 1 touched `stories` only in its own files and none of the files this plan moves; nothing to adapt.
+- T1 done: module `resources` (`ResourceKind`, `ResourceRef`, the tag rules), `drawings` and `stories` import it, the
+  `stories` copy `stage_set_tags.dart` and its agreement test are gone; level-1 diagram and rules gained `resources`
+  already here (the boundary check compares the diagram, so it stays 0 per commit). Decision: `countTags` and
+  `TagCount` moved to `resources` too (the plan called them library-only, but `stories` had a copy,
+  `countStageSetTags`, checked by the same agreement test; identical for two kinds, so admitted by ADR-0020's rule);
+  `groupByTag`, `groupByDrawing`, `LibrarySection` stay in `drawings`. The `drawings` barrel no longer exports
+  `TagLimits` or `TagCount`.

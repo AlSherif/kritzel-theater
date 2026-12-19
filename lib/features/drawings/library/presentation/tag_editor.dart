@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/removable_chip.dart';
-import '../domain/tags.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 /// Most suggestions shown at once.
 const _maxSuggestions = 12;

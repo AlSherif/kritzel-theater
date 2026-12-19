@@ -68,7 +68,7 @@ export 'scanning/domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'library/domain/tags.dart'
-    show LibrarySection, TagCount, TagLimits, groupByDrawing, groupByTag;
+    show LibrarySection, groupByDrawing, groupByTag;
 export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,

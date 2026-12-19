@@ -3,10 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
     show FigureLimits;
-import 'package:kritzel_theater/features/drawings/library/domain/tags.dart'
-    as drawings;
 import 'package:kritzel_theater/features/stories/domain/stage_set.dart';
-import 'package:kritzel_theater/features/stories/domain/stage_set_tags.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 PlacedFigure placed(
@@ -263,24 +260,5 @@ void main() {
       expect(longer.withTile(null).loopScreens, 0);
       expect(screen('x').withWay(way).way, same(way));
     });
-  });
-
-  test('stage set tags follow the drawings module rule', () {
-    final samples = [
-      ['  Knights ', 'knights', 'Äpfel', 'apfel', 'Zebra', '', '   '],
-      ['x' * 40, '  many   spaces  here '],
-      [for (var i = 0; i < 25; i++) 'tag $i'],
-      ['ß', 'ss', 'SS', 'Oma\'s visit'],
-    ];
-    for (final tags in samples) {
-      expect(normalizeStageSetTags(tags), drawings.normalizeTags(tags));
-    }
-    expect(StageSetTagLimits.maxLength, drawings.TagLimits.maxLength);
-    expect(StageSetTagLimits.maxPerItem, drawings.TagLimits.maxPerItem);
-    final items = [
-      ['b', 'A'],
-      ['a', 'C'],
-    ];
-    expect(countStageSetTags(items), drawings.countTags(items));
   });
 }

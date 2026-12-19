@@ -22,7 +22,7 @@ class StageSets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// The family's tags on stage sets, normalized by the domain (`stage_set_tags.dart`): unique per
+/// The family's tags on stage sets, normalized by the domain (`normalizeTags` of `resources`): unique per
 /// stage set case-insensitively, so the primary key only guards against exact duplicates.
 @DataClassName('StageSetTagRow')
 class StageSetTags extends Table {
