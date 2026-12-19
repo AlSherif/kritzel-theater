@@ -211,3 +211,9 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Push intent: the chip fix (CI run 50502843566 had two Android shards fail on a Maven Central download, infrastructure).
 - Pushed cedab45; runs CI 50506126853, Platform 50506126893, CLA 50506124870.
 - Platform 50506126893: all Android shards passed but phone 2/3 (Maven Central download failure, infrastructure); rerun of the failed job started.
+- Local iOS (iOS 27.2 simulators, `run_integration_tests.sh`, all 19 files): iPad Pro 13-inch (M5) 19/19 passed
+  without a retry (all with both fixes); iPhone 18 Pro 16/19 passed in the suite run (the review fix from file 3 on), the 3 stage set files failed on the chip overflow above and passed when rerun with the
+  fix (`flutter drive`, one file each). Own voice on both: Thorsten and Cori load and speak, names PER de 0.0 % / en
+  0.7 %, `voice_settings_test` (the "Voices" entry and the Personal Voice channel) and `speaker_cues_test` (the
+  "Stage" entry) passed. `flutter build ios --simulator --debug` built. CI on cedab45: CI and Platform green (Android
+  phone 2/3 rerun once after a Maven Central download failure).
