@@ -1367,6 +1367,628 @@ class StageSetDescriptionsCompanion
   }
 }
 
+class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _languageMeta =
+      const VerificationMeta('language');
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+      'language', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _documentJsonMeta =
+      const VerificationMeta('documentJson');
+  @override
+  late final GeneratedColumn<String> documentJson = GeneratedColumn<String>(
+      'document_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _formatVersionMeta =
+      const VerificationMeta('formatVersion');
+  @override
+  late final GeneratedColumn<int> formatVersion = GeneratedColumn<int>(
+      'format_version', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, title, language, createdAt, updatedAt, documentJson, formatVersion];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stories';
+  @override
+  VerificationContext validateIntegrity(Insertable<StoryRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('language')) {
+      context.handle(_languageMeta,
+          language.isAcceptableOrUnknown(data['language']!, _languageMeta));
+    } else if (isInserting) {
+      context.missing(_languageMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('document_json')) {
+      context.handle(
+          _documentJsonMeta,
+          documentJson.isAcceptableOrUnknown(
+              data['document_json']!, _documentJsonMeta));
+    } else if (isInserting) {
+      context.missing(_documentJsonMeta);
+    }
+    if (data.containsKey('format_version')) {
+      context.handle(
+          _formatVersionMeta,
+          formatVersion.isAcceptableOrUnknown(
+              data['format_version']!, _formatVersionMeta));
+    } else if (isInserting) {
+      context.missing(_formatVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoryRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      language: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}language'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      documentJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}document_json'])!,
+      formatVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}format_version'])!,
+    );
+  }
+
+  @override
+  $StoriesTable createAlias(String alias) {
+    return $StoriesTable(attachedDatabase, alias);
+  }
+}
+
+class StoryRow extends DataClass implements Insertable<StoryRow> {
+  final String id;
+  final String title;
+  final String language;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String documentJson;
+  final int formatVersion;
+  const StoryRow(
+      {required this.id,
+      required this.title,
+      required this.language,
+      required this.createdAt,
+      required this.updatedAt,
+      required this.documentJson,
+      required this.formatVersion});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['language'] = Variable<String>(language);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['document_json'] = Variable<String>(documentJson);
+    map['format_version'] = Variable<int>(formatVersion);
+    return map;
+  }
+
+  StoriesCompanion toCompanion(bool nullToAbsent) {
+    return StoriesCompanion(
+      id: Value(id),
+      title: Value(title),
+      language: Value(language),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      documentJson: Value(documentJson),
+      formatVersion: Value(formatVersion),
+    );
+  }
+
+  factory StoryRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoryRow(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      language: serializer.fromJson<String>(json['language']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      documentJson: serializer.fromJson<String>(json['documentJson']),
+      formatVersion: serializer.fromJson<int>(json['formatVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'language': serializer.toJson<String>(language),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'documentJson': serializer.toJson<String>(documentJson),
+      'formatVersion': serializer.toJson<int>(formatVersion),
+    };
+  }
+
+  StoryRow copyWith(
+          {String? id,
+          String? title,
+          String? language,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          String? documentJson,
+          int? formatVersion}) =>
+      StoryRow(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        language: language ?? this.language,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        documentJson: documentJson ?? this.documentJson,
+        formatVersion: formatVersion ?? this.formatVersion,
+      );
+  StoryRow copyWithCompanion(StoriesCompanion data) {
+    return StoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      language: data.language.present ? data.language.value : this.language,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      documentJson: data.documentJson.present
+          ? data.documentJson.value
+          : this.documentJson,
+      formatVersion: data.formatVersion.present
+          ? data.formatVersion.value
+          : this.formatVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoryRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('language: $language, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('documentJson: $documentJson, ')
+          ..write('formatVersion: $formatVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id, title, language, createdAt, updatedAt, documentJson, formatVersion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoryRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.language == this.language &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.documentJson == this.documentJson &&
+          other.formatVersion == this.formatVersion);
+}
+
+class StoriesCompanion extends UpdateCompanion<StoryRow> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> language;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> documentJson;
+  final Value<int> formatVersion;
+  final Value<int> rowid;
+  const StoriesCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.language = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.documentJson = const Value.absent(),
+    this.formatVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StoriesCompanion.insert({
+    required String id,
+    required String title,
+    required String language,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required String documentJson,
+    required int formatVersion,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        title = Value(title),
+        language = Value(language),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt),
+        documentJson = Value(documentJson),
+        formatVersion = Value(formatVersion);
+  static Insertable<StoryRow> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? language,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? documentJson,
+    Expression<int>? formatVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (language != null) 'language': language,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (documentJson != null) 'document_json': documentJson,
+      if (formatVersion != null) 'format_version': formatVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StoriesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? title,
+      Value<String>? language,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<String>? documentJson,
+      Value<int>? formatVersion,
+      Value<int>? rowid}) {
+    return StoriesCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      language: language ?? this.language,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      documentJson: documentJson ?? this.documentJson,
+      formatVersion: formatVersion ?? this.formatVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (documentJson.present) {
+      map['document_json'] = Variable<String>(documentJson.value);
+    }
+    if (formatVersion.present) {
+      map['format_version'] = Variable<int>(formatVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('language: $language, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('documentJson: $documentJson, ')
+          ..write('formatVersion: $formatVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StoryUsesTable extends StoryUses
+    with TableInfo<$StoryUsesTable, StoryUseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StoryUsesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _storyIdMeta =
+      const VerificationMeta('storyId');
+  @override
+  late final GeneratedColumn<String> storyId = GeneratedColumn<String>(
+      'story_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES stories (id) ON DELETE CASCADE'));
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+      'kind', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _refMeta = const VerificationMeta('ref');
+  @override
+  late final GeneratedColumn<String> ref = GeneratedColumn<String>(
+      'ref', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [storyId, kind, ref];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'story_uses';
+  @override
+  VerificationContext validateIntegrity(Insertable<StoryUseRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('story_id')) {
+      context.handle(_storyIdMeta,
+          storyId.isAcceptableOrUnknown(data['story_id']!, _storyIdMeta));
+    } else if (isInserting) {
+      context.missing(_storyIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('ref')) {
+      context.handle(
+          _refMeta, ref.isAcceptableOrUnknown(data['ref']!, _refMeta));
+    } else if (isInserting) {
+      context.missing(_refMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {storyId, kind, ref};
+  @override
+  StoryUseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoryUseRow(
+      storyId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}story_id'])!,
+      kind: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      ref: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ref'])!,
+    );
+  }
+
+  @override
+  $StoryUsesTable createAlias(String alias) {
+    return $StoryUsesTable(attachedDatabase, alias);
+  }
+}
+
+class StoryUseRow extends DataClass implements Insertable<StoryUseRow> {
+  final String storyId;
+  final String kind;
+  final String ref;
+  const StoryUseRow(
+      {required this.storyId, required this.kind, required this.ref});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['story_id'] = Variable<String>(storyId);
+    map['kind'] = Variable<String>(kind);
+    map['ref'] = Variable<String>(ref);
+    return map;
+  }
+
+  StoryUsesCompanion toCompanion(bool nullToAbsent) {
+    return StoryUsesCompanion(
+      storyId: Value(storyId),
+      kind: Value(kind),
+      ref: Value(ref),
+    );
+  }
+
+  factory StoryUseRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoryUseRow(
+      storyId: serializer.fromJson<String>(json['storyId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      ref: serializer.fromJson<String>(json['ref']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'storyId': serializer.toJson<String>(storyId),
+      'kind': serializer.toJson<String>(kind),
+      'ref': serializer.toJson<String>(ref),
+    };
+  }
+
+  StoryUseRow copyWith({String? storyId, String? kind, String? ref}) =>
+      StoryUseRow(
+        storyId: storyId ?? this.storyId,
+        kind: kind ?? this.kind,
+        ref: ref ?? this.ref,
+      );
+  StoryUseRow copyWithCompanion(StoryUsesCompanion data) {
+    return StoryUseRow(
+      storyId: data.storyId.present ? data.storyId.value : this.storyId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      ref: data.ref.present ? data.ref.value : this.ref,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoryUseRow(')
+          ..write('storyId: $storyId, ')
+          ..write('kind: $kind, ')
+          ..write('ref: $ref')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(storyId, kind, ref);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoryUseRow &&
+          other.storyId == this.storyId &&
+          other.kind == this.kind &&
+          other.ref == this.ref);
+}
+
+class StoryUsesCompanion extends UpdateCompanion<StoryUseRow> {
+  final Value<String> storyId;
+  final Value<String> kind;
+  final Value<String> ref;
+  final Value<int> rowid;
+  const StoryUsesCompanion({
+    this.storyId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.ref = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StoryUsesCompanion.insert({
+    required String storyId,
+    required String kind,
+    required String ref,
+    this.rowid = const Value.absent(),
+  })  : storyId = Value(storyId),
+        kind = Value(kind),
+        ref = Value(ref);
+  static Insertable<StoryUseRow> custom({
+    Expression<String>? storyId,
+    Expression<String>? kind,
+    Expression<String>? ref,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (storyId != null) 'story_id': storyId,
+      if (kind != null) 'kind': kind,
+      if (ref != null) 'ref': ref,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StoryUsesCompanion copyWith(
+      {Value<String>? storyId,
+      Value<String>? kind,
+      Value<String>? ref,
+      Value<int>? rowid}) {
+    return StoryUsesCompanion(
+      storyId: storyId ?? this.storyId,
+      kind: kind ?? this.kind,
+      ref: ref ?? this.ref,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (storyId.present) {
+      map['story_id'] = Variable<String>(storyId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (ref.present) {
+      map['ref'] = Variable<String>(ref.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoryUsesCompanion(')
+          ..write('storyId: $storyId, ')
+          ..write('kind: $kind, ')
+          ..write('ref: $ref, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$StoriesDatabase extends GeneratedDatabase {
   _$StoriesDatabase(QueryExecutor e) : super(e);
   $StoriesDatabaseManager get managers => $StoriesDatabaseManager(this);
@@ -1376,12 +1998,23 @@ abstract class _$StoriesDatabase extends GeneratedDatabase {
       $StageSetFlatEntriesTable(this);
   late final $StageSetDescriptionsTable stageSetDescriptions =
       $StageSetDescriptionsTable(this);
+  late final $StoriesTable stories = $StoriesTable(this);
+  late final $StoryUsesTable storyUses = $StoryUsesTable(this);
+  late final Index storyUsesByRef = Index('story_uses_by_ref',
+      'CREATE INDEX story_uses_by_ref ON story_uses (kind, ref)');
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [stageSets, stageSetTags, stageSetFlatEntries, stageSetDescriptions];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+        stageSets,
+        stageSetTags,
+        stageSetFlatEntries,
+        stageSetDescriptions,
+        stories,
+        storyUses,
+        storyUsesByRef
+      ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
         [
@@ -1404,6 +2037,13 @@ abstract class _$StoriesDatabase extends GeneratedDatabase {
                 limitUpdateKind: UpdateKind.delete),
             result: [
               TableUpdate('stage_set_descriptions', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('stories',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('story_uses', kind: UpdateKind.delete),
             ],
           ),
         ],
@@ -2704,6 +3344,531 @@ typedef $$StageSetDescriptionsTableProcessedTableManager
         (StageSetDescriptionRow, $$StageSetDescriptionsTableReferences),
         StageSetDescriptionRow,
         PrefetchHooks Function({bool stageSetId})>;
+typedef $$StoriesTableCreateCompanionBuilder = StoriesCompanion Function({
+  required String id,
+  required String title,
+  required String language,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  required String documentJson,
+  required int formatVersion,
+  Value<int> rowid,
+});
+typedef $$StoriesTableUpdateCompanionBuilder = StoriesCompanion Function({
+  Value<String> id,
+  Value<String> title,
+  Value<String> language,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String> documentJson,
+  Value<int> formatVersion,
+  Value<int> rowid,
+});
+
+final class $$StoriesTableReferences
+    extends BaseReferences<_$StoriesDatabase, $StoriesTable, StoryRow> {
+  $$StoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$StoryUsesTable, List<StoryUseRow>>
+      _storyUsesRefsTable(_$StoriesDatabase db) =>
+          MultiTypedResultKey.fromTable(db.storyUses,
+              aliasName: 'stories__id__story_uses__story_id');
+
+  $$StoryUsesTableProcessedTableManager get storyUsesRefs {
+    final manager = $$StoryUsesTableTableManager($_db, $_db.storyUses)
+        .filter((f) => f.storyId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_storyUsesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$StoriesTableFilterComposer
+    extends Composer<_$StoriesDatabase, $StoriesTable> {
+  $$StoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get language => $composableBuilder(
+      column: $table.language, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get documentJson => $composableBuilder(
+      column: $table.documentJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> storyUsesRefs(
+      Expression<bool> Function($$StoryUsesTableFilterComposer f) f) {
+    final $$StoryUsesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.storyUses,
+        getReferencedColumn: (t) => t.storyId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StoryUsesTableFilterComposer(
+              $db: $db,
+              $table: $db.storyUses,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$StoriesTableOrderingComposer
+    extends Composer<_$StoriesDatabase, $StoriesTable> {
+  $$StoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get language => $composableBuilder(
+      column: $table.language, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get documentJson => $composableBuilder(
+      column: $table.documentJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$StoriesTableAnnotationComposer
+    extends Composer<_$StoriesDatabase, $StoriesTable> {
+  $$StoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get documentJson => $composableBuilder(
+      column: $table.documentJson, builder: (column) => column);
+
+  GeneratedColumn<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion, builder: (column) => column);
+
+  Expression<T> storyUsesRefs<T extends Object>(
+      Expression<T> Function($$StoryUsesTableAnnotationComposer a) f) {
+    final $$StoryUsesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.storyUses,
+        getReferencedColumn: (t) => t.storyId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StoryUsesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.storyUses,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$StoriesTableTableManager extends RootTableManager<
+    _$StoriesDatabase,
+    $StoriesTable,
+    StoryRow,
+    $$StoriesTableFilterComposer,
+    $$StoriesTableOrderingComposer,
+    $$StoriesTableAnnotationComposer,
+    $$StoriesTableCreateCompanionBuilder,
+    $$StoriesTableUpdateCompanionBuilder,
+    (StoryRow, $$StoriesTableReferences),
+    StoryRow,
+    PrefetchHooks Function({bool storyUsesRefs})> {
+  $$StoriesTableTableManager(_$StoriesDatabase db, $StoriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> language = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<String> documentJson = const Value.absent(),
+            Value<int> formatVersion = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StoriesCompanion(
+            id: id,
+            title: title,
+            language: language,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            documentJson: documentJson,
+            formatVersion: formatVersion,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String title,
+            required String language,
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            required String documentJson,
+            required int formatVersion,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StoriesCompanion.insert(
+            id: id,
+            title: title,
+            language: language,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            documentJson: documentJson,
+            formatVersion: formatVersion,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$StoriesTable, StoryRow>(table),
+                    $$StoriesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({storyUsesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (storyUsesRefs) db.storyUses],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (storyUsesRefs)
+                    await $_getPrefetchedDataByColumns<StoryRow, $StoriesTable,
+                            StoryUseRow, $StoryUsesTable>(
+                        currentTable: table,
+                        referencedTable:
+                            $$StoriesTableReferences._storyUsesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$StoriesTableReferences(db, table, p0)
+                                .storyUsesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'story_id',
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$StoriesTableProcessedTableManager = ProcessedTableManager<
+    _$StoriesDatabase,
+    $StoriesTable,
+    StoryRow,
+    $$StoriesTableFilterComposer,
+    $$StoriesTableOrderingComposer,
+    $$StoriesTableAnnotationComposer,
+    $$StoriesTableCreateCompanionBuilder,
+    $$StoriesTableUpdateCompanionBuilder,
+    (StoryRow, $$StoriesTableReferences),
+    StoryRow,
+    PrefetchHooks Function({bool storyUsesRefs})>;
+typedef $$StoryUsesTableCreateCompanionBuilder = StoryUsesCompanion Function({
+  required String storyId,
+  required String kind,
+  required String ref,
+  Value<int> rowid,
+});
+typedef $$StoryUsesTableUpdateCompanionBuilder = StoryUsesCompanion Function({
+  Value<String> storyId,
+  Value<String> kind,
+  Value<String> ref,
+  Value<int> rowid,
+});
+
+final class $$StoryUsesTableReferences
+    extends BaseReferences<_$StoriesDatabase, $StoryUsesTable, StoryUseRow> {
+  $$StoryUsesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $StoriesTable _storyIdTable(_$StoriesDatabase db) =>
+      db.stories.createAlias('story_uses__story_id__stories__id');
+
+  $$StoriesTableProcessedTableManager get storyId {
+    final $_column = $_itemColumn<String>('story_id')!;
+
+    final manager = $$StoriesTableTableManager($_db, $_db.stories)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_storyIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$StoryUsesTableFilterComposer
+    extends Composer<_$StoriesDatabase, $StoryUsesTable> {
+  $$StoryUsesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ref => $composableBuilder(
+      column: $table.ref, builder: (column) => ColumnFilters(column));
+
+  $$StoriesTableFilterComposer get storyId {
+    final $$StoriesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.storyId,
+        referencedTable: $db.stories,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StoriesTableFilterComposer(
+              $db: $db,
+              $table: $db.stories,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StoryUsesTableOrderingComposer
+    extends Composer<_$StoriesDatabase, $StoryUsesTable> {
+  $$StoryUsesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ref => $composableBuilder(
+      column: $table.ref, builder: (column) => ColumnOrderings(column));
+
+  $$StoriesTableOrderingComposer get storyId {
+    final $$StoriesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.storyId,
+        referencedTable: $db.stories,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StoriesTableOrderingComposer(
+              $db: $db,
+              $table: $db.stories,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StoryUsesTableAnnotationComposer
+    extends Composer<_$StoriesDatabase, $StoryUsesTable> {
+  $$StoryUsesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get ref =>
+      $composableBuilder(column: $table.ref, builder: (column) => column);
+
+  $$StoriesTableAnnotationComposer get storyId {
+    final $$StoriesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.storyId,
+        referencedTable: $db.stories,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$StoriesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.stories,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$StoryUsesTableTableManager extends RootTableManager<
+    _$StoriesDatabase,
+    $StoryUsesTable,
+    StoryUseRow,
+    $$StoryUsesTableFilterComposer,
+    $$StoryUsesTableOrderingComposer,
+    $$StoryUsesTableAnnotationComposer,
+    $$StoryUsesTableCreateCompanionBuilder,
+    $$StoryUsesTableUpdateCompanionBuilder,
+    (StoryUseRow, $$StoryUsesTableReferences),
+    StoryUseRow,
+    PrefetchHooks Function({bool storyId})> {
+  $$StoryUsesTableTableManager(_$StoriesDatabase db, $StoryUsesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StoryUsesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StoryUsesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StoryUsesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> storyId = const Value.absent(),
+            Value<String> kind = const Value.absent(),
+            Value<String> ref = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StoryUsesCompanion(
+            storyId: storyId,
+            kind: kind,
+            ref: ref,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String storyId,
+            required String kind,
+            required String ref,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              StoryUsesCompanion.insert(
+            storyId: storyId,
+            kind: kind,
+            ref: ref,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$StoryUsesTable, StoryUseRow>(table),
+                    $$StoryUsesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({storyId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (storyId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.storyId,
+                    referencedTable:
+                        $$StoryUsesTableReferences._storyIdTable(db),
+                    referencedColumn:
+                        $$StoryUsesTableReferences._storyIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$StoryUsesTableProcessedTableManager = ProcessedTableManager<
+    _$StoriesDatabase,
+    $StoryUsesTable,
+    StoryUseRow,
+    $$StoryUsesTableFilterComposer,
+    $$StoryUsesTableOrderingComposer,
+    $$StoryUsesTableAnnotationComposer,
+    $$StoryUsesTableCreateCompanionBuilder,
+    $$StoryUsesTableUpdateCompanionBuilder,
+    (StoryUseRow, $$StoryUsesTableReferences),
+    StoryUseRow,
+    PrefetchHooks Function({bool storyId})>;
 
 class $StoriesDatabaseManager {
   final _$StoriesDatabase _db;
@@ -2716,4 +3881,8 @@ class $StoriesDatabaseManager {
       $$StageSetFlatEntriesTableTableManager(_db, _db.stageSetFlatEntries);
   $$StageSetDescriptionsTableTableManager get stageSetDescriptions =>
       $$StageSetDescriptionsTableTableManager(_db, _db.stageSetDescriptions);
+  $$StoriesTableTableManager get stories =>
+      $$StoriesTableTableManager(_db, _db.stories);
+  $$StoryUsesTableTableManager get storyUses =>
+      $$StoryUsesTableTableManager(_db, _db.storyUses);
 }

@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:path_provider/path_provider.dart';
@@ -24,32 +23,31 @@ import 'stories_database.dart';
 /// a crash leaves at most an unreferenced file, never a row pointing to a half file. Rows are
 /// written with upserts, never replaced: a replace would delete the child rows by cascade.
 class DriftStageSetLibrary implements StageSetLibrary {
+  /// [closeDatabase]: whether [close] closes the database too (false when it is shared with
+  /// the story library, `storiesDatabaseProvider`).
   DriftStageSetLibrary(
     this._db,
     Future<Directory> Function() root, {
     Random? random,
     DateTime Function() clock = DateTime.now,
+    bool closeDatabase = true,
   })  : _root = root,
         _random = random ?? Random.secure(),
-        _clock = clock;
+        _clock = clock,
+        _closeDatabase = closeDatabase;
 
-  /// The library in the app's documents folder: `stories.sqlite` and `stories/`.
-  factory DriftStageSetLibrary.onDevice() {
-    final documents = getApplicationDocumentsDirectory;
-    return DriftStageSetLibrary(
-      StoriesDatabase(LazyDatabase(() async {
-        final dir = await documents();
-        return NativeDatabase.createInBackground(
-          File('${dir.path}/stories.sqlite'),
-          // The system temp folder may be out of reach in the app sandbox (Android).
-          setup: (db) => db.execute('PRAGMA temp_store = MEMORY'),
-        );
-      })),
-      () async => Directory('${(await documents()).path}/stories'),
-    );
-  }
+  /// The library in the app's documents folder: [db] (`stories.sqlite`, shared, so not closed
+  /// here) and `stories/`.
+  factory DriftStageSetLibrary.onDevice(StoriesDatabase db) =>
+      DriftStageSetLibrary(
+        db,
+        () async => Directory(
+            '${(await getApplicationDocumentsDirectory()).path}/stories'),
+        closeDatabase: false,
+      );
 
   final StoriesDatabase _db;
+  final bool _closeDatabase;
   final Future<Directory> Function() _root;
   Future<Directory>? _resolvedRoot;
   final Random _random;
@@ -65,10 +63,10 @@ class DriftStageSetLibrary implements StageSetLibrary {
     if (!_changes.isClosed) _changes.add(null);
   }
 
-  /// Closes the database and the [changes] stream.
+  /// Closes the [changes] stream (and the database if it owns it).
   Future<void> close() async {
     await _changes.close();
-    await _db.close();
+    if (_closeDatabase) await _db.close();
   }
 
   Future<Directory> get _rootDir => _resolvedRoot ??= _root();

@@ -27,4 +27,10 @@ export 'domain/stage_set.dart'
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
 export 'domain/stage_set_flats.dart' show StageSetFlats;
 export 'domain/stage_set_library.dart' show FlatId, StageSetLibrary;
-export 'presentation/stage_sets_providers.dart' show stageSetLibraryProvider;
+export 'presentation/stage_sets_providers.dart'
+    show
+        stageSetFlatsProvider,
+        stageSetLibraryProvider,
+        stageSetUsageProvider,
+        storiesDatabaseProvider;
+export 'presentation/stage_theater_images.dart' show StageTheaterImages;
