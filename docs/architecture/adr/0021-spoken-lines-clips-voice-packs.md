@@ -83,3 +83,8 @@ decides: everything above that says `theater/domain` or `theater/data` for the v
 ## Note (2026-12-19, [ADR-0023](0023-theater-performs-stories-keep-formats.md))
 `ClipRef` now lives in `stories/script` (the former `story_script`), reached through `stories.dart`; `TheaterClips` is
 in the theater's part `stage`. Nothing else changes.
+
+## Note (2026-12-19, plan cut-out-fix, [ADR-0025](0025-cut-assist-on-device-model.md))
+The voice packs' lock reading, Android copy and licence texts moved without a change in behaviour into the technical
+helper `lib/core/pinned_assets.dart`, which `drawings`' cut-out model uses too; `scripts/fetch_voices.py` became
+`scripts/fetch_assets.py` (both locks). The store-ready delivery before the beta covers the voices and the model.

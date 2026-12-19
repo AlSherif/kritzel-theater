@@ -262,3 +262,8 @@ for a stage set made from this picture. `stories` copies them once into a stage 
 unchanged title and setting from a stage set description); after that the stage set's own title and setting are the
 only source of truth, and a later scan of the drawing never changes a stage set. Nobody reads them back from the
 drawing to show or play a stage set.
+
+## Note: the cut assist cuts with an on-device model (2026-12-19, plan cut-out-fix)
+When the build carries the cut-out model, the cut assist cuts the open findings with a box with EfficientSAM-S on the
+device instead of the steps of its amendment above, and without the model those steps run with a repair after them
+([ADR-0025](0025-cut-assist-on-device-model.md)). The scan contract, the record and matching are unchanged.
