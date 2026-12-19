@@ -294,3 +294,5 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   saved look shown, the theater screen with four story/look combinations; the speaker cues
   integration test picks "Crayon" and waits for crayon effects on the sample show. Checks:
   `flutter test test/features/theater/stage` 209 passed, analyze clean.
+- T5 start: key usage before the live check 0.9431 USD (cap 0.70 → stop by 1.6431); outputs to
+  `build/eval/script-author/` (not committed).
