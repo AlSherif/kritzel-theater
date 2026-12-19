@@ -34,7 +34,7 @@ import 'story_modifiers.dart';
 /// `KRITZEL_STORY_MODIFIER_RUNS` (comma-separated `ModifierRun` names: `base`, `again`, `blank`,
 /// `blankAgain`, `tones`, `genres`, `seeds`, `combos`, `revised`) and writes to
 /// `docs/evaluations/story-modifiers/`. `KRITZEL_STORY_TONES`, `KRITZEL_STORY_GENRES` and
-/// `KRITZEL_STORY_SEEDS` pick ids (default all; set alone, each also selects its run),
+/// `KRITZEL_STORY_SEEDS` pick ids (default all; without `KRITZEL_STORY_MODIFIER_RUNS` each also selects its run),
 /// `KRITZEL_STORY_INPUTS` the inputs, `KRITZEL_STORY_SHARDS` the workers per model (default 4):
 ///
 /// ```sh
@@ -59,13 +59,7 @@ void main() {
       return value.isEmpty || value.contains('all') ? null : value.toSet();
     }
 
-    final runs = {
-      for (final r in list(env['KRITZEL_STORY_MODIFIER_RUNS']))
-        ModifierRun.values.byName(r),
-      if (env['KRITZEL_STORY_TONES'] != null) ModifierRun.tones,
-      if (env['KRITZEL_STORY_GENRES'] != null) ModifierRun.genres,
-      if (env['KRITZEL_STORY_SEEDS'] != null) ModifierRun.seeds,
-    };
+    final runs = modifierRunsFrom(env);
     final modifiers = runs.isNotEmpty;
     final config = StoryEvalConfig(
       apiKey: key!,

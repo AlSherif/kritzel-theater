@@ -498,6 +498,16 @@ void main() {
     expect(count(ModifierRun.seeds), seedInputs.length * seeds.length);
     expect(count(ModifierRun.combos), comboInputs.length * 6);
     expect(count(ModifierRun.revised), 9 * revisedTones.length);
+    // An id filter starts its own run only when no run is named.
+    expect(modifierRunsFrom({}), isEmpty);
+    expect(
+        modifierRunsFrom({'KRITZEL_STORY_TONES': 'calm'}), {ModifierRun.tones});
+    expect(
+        modifierRunsFrom({
+          'KRITZEL_STORY_MODIFIER_RUNS': 'revised',
+          'KRITZEL_STORY_TONES': 'exciting',
+        }),
+        {ModifierRun.revised});
     expect(
         modifierPrompts({ModifierRun.tones},
             toneIds: {'calm'}, inputIds: {'girl-in-her-room'}).map((p) => p.id),

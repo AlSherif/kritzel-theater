@@ -339,3 +339,20 @@ List<StoryPrompt> modifierPrompts(
         ],
   ];
 }
+
+/// The runs a modifiers eval sends, from its environment: the runs named in
+/// `KRITZEL_STORY_MODIFIER_RUNS`; without them, the run of each id filter that is set
+/// (`KRITZEL_STORY_TONES`, `_GENRES`, `_SEEDS`). With named runs the filters only filter, so a
+/// filter never starts a paid run nobody asked for.
+Set<ModifierRun> modifierRunsFrom(Map<String, String> env) {
+  final named = {
+    for (final r in (env['KRITZEL_STORY_MODIFIER_RUNS'] ?? '').split(','))
+      if (r.trim().isNotEmpty) ModifierRun.values.byName(r.trim()),
+  };
+  if (named.isNotEmpty) return named;
+  return {
+    if (env['KRITZEL_STORY_TONES'] != null) ModifierRun.tones,
+    if (env['KRITZEL_STORY_GENRES'] != null) ModifierRun.genres,
+    if (env['KRITZEL_STORY_SEEDS'] != null) ModifierRun.seeds,
+  };
+}
