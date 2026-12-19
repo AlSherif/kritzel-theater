@@ -523,6 +523,21 @@ void main() {
           [cat]);
     });
 
+    test('extras that entered on the first screen travel into the second', () {
+      final set = wideSet([
+        wideScreen('s0', [fig('a', StageRole.actor)]),
+        wideScreen('s1', [fig('a', StageRole.actor)],
+            toward: ScreenDirection.right,
+            tile: const PaperScreenBase(),
+            loopScreens: 2),
+      ]);
+      final script = playThrough(set,
+          extras: const [ShowFigure(figure: FigureRef('cat'), name: 'Cat')]);
+      expect(validateScript(script), isA<ValidScript>());
+      expect(script.scenes[1].travel!.travellers,
+          [script.cast.first.id, script.cast.last.id]);
+    });
+
     test('a long show: later greetings wiggle, then the travels shorten', () {
       // 20 words in the 40 code points a name may have.
       final long = List.filled(20, 'a').join(' ');
