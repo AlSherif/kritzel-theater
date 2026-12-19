@@ -221,3 +221,16 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   share one stage). Integration tests that play from a `stories` screen apply `stageOverrides()` (`stories_test`,
   `wide_stage_sets_test`). Checks: format and analyze clean; `flutter test` 2218 passed / 3 skipped after one widget
   test got the wiring; boundaries: no `stories → theater`, only T4's closure findings and T5's diagrams remain.
+- T4 done (C7): `scripts/check_boundaries.py` follows each `domain/` file's import closure through the project's files
+  and reports the chain to a `domainForbidden` library; it follows `show` lists (an export reached through a named
+  import counts only when it exports a named type) and knows model entries `<part>/<part>_model.dart` (kind "model",
+  may export only `domain/`); self-test cases for both. Fixes: the theater's `stage/domain` and
+  `performance/domain` name what they take from `stories.dart` and `audio.dart`; `drawings/library/library_model.dart`
+  for the other drawings parts' domain files (7); `TagSet` and `TagCategory` moved into
+  `resources/domain/tag_set.dart` (about 30 users updated, `drawings.dart`/`library.dart` no longer export them).
+  Decisions: (1) closure with `show` lists rather than the strict compile closure, because one public entry per module
+  (Decision 1) makes the theater import the script through `stories.dart`, which also exports widgets; recorded as an
+  alternative in ADR-0023. (2) No `stage_sets_model.dart`: `library/domain/story_uses.dart` takes only `screenOfRef`
+  by `show`, which is pure (YAGNI). Checks: self-test passed; boundary check 0; planted `stories → theater` import,
+  `stage → performance` import and a review domain file back on `library.dart` reported (module cycle, part rule,
+  diagrams, closure chains: 12), then reverted, 0 again; analyze clean; `flutter test` 2218 passed / 3 skipped.
