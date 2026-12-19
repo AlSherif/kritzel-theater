@@ -21,8 +21,8 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../support/real_photos.dart';
 import '../support/sync_cutter.dart';
 import 'story_effects_inventory.dart';
-import 'story_eval.dart' show inputsById, storyOut;
-import 'story_format.dart' show mapStory;
+import 'story_eval.dart' show inputsById;
+import 'story_spike_records.dart' show mapStory, storyOut;
 import 'story_inputs.dart';
 import 'story_modifiers.dart';
 

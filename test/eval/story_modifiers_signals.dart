@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'story_format.dart';
+import 'story_spike_records.dart';
 import 'story_modifiers.dart';
 
 // The story modifiers spike's cheap automatic signals (plan story-modifiers-spike, Decision 3):
