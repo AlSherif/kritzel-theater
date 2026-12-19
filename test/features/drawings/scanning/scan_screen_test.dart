@@ -27,6 +27,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyze
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/real_io.dart';
 import '../ai_scan/fake_analyzer.dart';
 
 /// A 1×1 transparent PNG.
@@ -157,15 +158,7 @@ void main() {
   tearDown(() => root.deleteSync(recursive: true));
 
   /// Lets real I/O (database, files) finish, then settles the UI.
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 50; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump();
-      if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
-    }
-    await tester.pumpAndSettle();
-  }
+  Future<void> settle(WidgetTester tester) => settleRealIo(tester);
 
   Future<void> pump(WidgetTester tester, Widget screen,
       {required Size size,
@@ -284,12 +277,10 @@ void main() {
       expect(
           find.textContaining('2 pictures and a little text'), findsOneWidget);
       // The estimate reads the saved pictures (real I/O, no spinner to wait for).
-      for (var i = 0; i < 20; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump();
-      }
-      expect(find.textContaining('less than 1 cent'), findsOneWidget);
+      final estimate = find.textContaining('less than 1 cent');
+      await pumpUntilRealIo(tester, () => estimate.evaluate().isNotEmpty,
+          what: 'the cost estimate', frame: Duration.zero);
+      expect(estimate, findsOneWidget);
       expect(analyzer.sent, isEmpty);
 
       await tester.ensureVisible(analyze);
@@ -412,11 +403,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       // Photo 2 is being read: back twice, quickly.
       final finding = find.textContaining('Suche das Papier');
-      for (var i = 0; i < 50 && finding.evaluate().isEmpty; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump();
-      }
+      await pumpUntilRealIo(tester, () => finding.evaluate().isNotEmpty,
+          what: 'photo 2 being read', frame: Duration.zero);
       expect(finding, findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pump();
@@ -511,12 +499,10 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('scanAnalyze')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('scanAnalyze')));
-    for (var i = 0; i < 5; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump();
-    }
-    expect(find.text('Die KI schaut es sich an …'), findsOneWidget);
+    final looking = find.text('Die KI schaut es sich an …');
+    await pumpUntilRealIo(tester, () => looking.evaluate().isNotEmpty,
+        what: 'the AI step to start', frame: Duration.zero);
+    expect(looking, findsOneWidget);
     final review = find.byKey(const ValueKey('scanReviewFigures'));
     expect(tester.widget<FilledButton>(review).onPressed, isNull,
         reason: 'the answers aren\'t there yet');
@@ -545,12 +531,7 @@ void main() {
     // The session goes on into the figure review of the saved drawing.
     await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
     // The route transition needs time to pass, the review's loading real I/O.
-    for (var i = 0; i < 20; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await tester.pumpAndSettle();
+    await settleRealIo(tester);
     expect(find.byType(ScanScreen), findsNothing);
     expect(find.byType(FigureReviewScreen), findsOneWidget);
     expect(find.byKey(const ValueKey('reviewHint')), findsOneWidget);

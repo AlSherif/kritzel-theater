@@ -27,6 +27,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/real_io.dart';
+
 /// Shared setup of the library tab tests (`figures_tab_test.dart`, `images_tab_test.dart`,
 /// `stage_sets_tab_test.dart`): in-memory drawing and stage set libraries with fake renderer and
 /// remover, a pumped tab body inside a minimal Scaffold, and the waits and taps the tests use.
@@ -255,22 +257,19 @@ class LibraryTabHarness {
   }
 
   /// Lets real I/O (database, files) finish, then settles the UI.
-  Future<void> settle(WidgetTester tester) async {
-    // Spinners turn until their painting (real I/O) is done: the stage set editor's, and the
-    // plate preview and plate making of a stage set from an image.
-    final painting = find.byWidgetPredicate((w) =>
-        w.key == const ValueKey('stageSetSaving') ||
-        w.key == const ValueKey('fromImagePainting') ||
-        w.key == const ValueKey('fromImageMaking'));
-    for (var i = 0;
-        i < 10 || (i < 200 && painting.evaluate().isNotEmpty);
-        i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await tester.pumpAndSettle();
-  }
+  ///
+  /// Busy are the spinners and the painting (real I/O) of the stage set editor, and the plate
+  /// preview and plate making of a stage set from an image. Ten quiet rounds, as loading a tab
+  /// reads the stores without showing a spinner.
+  Future<void> settle(WidgetTester tester) => settleRealIo(tester,
+      busy: find.byWidgetPredicate(
+          (w) =>
+              (w is ProgressIndicator && w.value == null) ||
+              w.key == const ValueKey('stageSetSaving') ||
+              w.key == const ValueKey('fromImagePainting') ||
+              w.key == const ValueKey('fromImageMaking'),
+          description: 'spinner or painting'),
+      quietRounds: 10);
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key)).first;
@@ -287,11 +286,8 @@ class LibraryTabHarness {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
-    for (var i = 0; i < 200 && finder.evaluate().isNotEmpty; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await pumpUntilRealIo(tester, () => finder.evaluate().isEmpty,
+        what: 'the stage set editor to close after saving');
     await settle(tester);
   }
 

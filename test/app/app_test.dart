@@ -19,6 +19,8 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/real_io.dart';
+
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
@@ -124,12 +126,7 @@ void main() {
       final button = find.byKey(const ValueKey('library'));
       await tester.ensureVisible(button);
       await tester.tap(button);
-      for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.pumpAndSettle();
+      await settleRealIo(tester, quietRounds: 10);
       expect(find.byType(LibraryHomeScreen), findsOneWidget);
       expect(find.byType(FiguresTab), findsOneWidget);
       expect(find.byKey(const ValueKey('libraryNoFigures')), findsOneWidget);

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/fake_usage.dart';
+import '../../../support/real_io.dart';
 
 ResourceUse _story(String id, String title) =>
     ResourceUse(ResourceRef(ResourceKind.story, id), title);
@@ -87,11 +88,8 @@ void main() {
   Future<void> finishSave(WidgetTester tester, String key) async {
     await tester.tap(find.byKey(ValueKey(key)));
     final editor = find.byType(StageSetEditorScreen);
-    for (var i = 0; i < 200 && editor.evaluate().isNotEmpty; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await pumpUntilRealIo(tester, () => editor.evaluate().isEmpty,
+        what: 'the stage set editor to close after saving');
     await h.settle(tester);
   }
 
