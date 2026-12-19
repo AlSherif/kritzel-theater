@@ -407,7 +407,7 @@ class _SheetAnalyzer implements StageSetAnalyzer {
     mat.dispose();
     return StageSetAnalysis(
       summary: _summary[language],
-      tags: const ['mood:cheerful', 'theme:animals'],
+      tags: TagSet.fromPrefixed(const ['mood:cheerful', 'theme:animals']),
       title: _aiTitle[language],
       setting: null,
       model: 'test/describing',

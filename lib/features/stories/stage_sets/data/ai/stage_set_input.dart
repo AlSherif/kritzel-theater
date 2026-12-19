@@ -34,7 +34,7 @@ Future<StageSetAnalysisInput> stageSetAnalysisInput(StageSet set,
         role: placed.role,
         what: description?.what,
         summary: description?.summary,
-        tags: description?.tags.prefixed ?? const [],
+        tags: description?.tags,
       ));
     }
   }

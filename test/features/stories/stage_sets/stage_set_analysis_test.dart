@@ -3,11 +3,13 @@
 // The stage set analysis's rules and storage (plan stage-set-drafts, T3): apply, undo, the
 // family's edits, schema 2's table.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stage_set_description_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
@@ -31,7 +33,7 @@ StageSetAnalysis _analysis(
         Map<String, Object?> extras = const {}}) =>
     StageSetAnalysis(
         summary: summary,
-        tags: tags,
+        tags: TagSet.fromPrefixed(tags),
         title: title,
         setting: setting,
         extras: extras,
@@ -46,7 +48,9 @@ void main() {
       expect((r.set.title, r.set.setting),
           ('On the meadow', 'a meadow under a rainbow'));
       expect(r.description.summary, 'A meadow with friends.');
-      expect(r.description.tags, ['theme:friendship', 'mood:cheerful']);
+      // In the categories' order (a TagSet, architecture review A10).
+      expect(
+          r.description.tags.prefixed, ['mood:cheerful', 'theme:friendship']);
       expect(r.applied.changes.keys, StageSetField.values.toSet());
       expect(r.applied.changes[StageSetField.title]!.before, isNull);
     });
@@ -105,7 +109,7 @@ void main() {
           _analysis(title: 'Zoo day', tags: const ['theme:zoo']),
           previousApplied: same.applied);
       expect(third.set.title, 'Zoo day');
-      expect(third.description.tags, ['theme:zoo']);
+      expect(third.description.tags.prefixed, ['theme:zoo']);
       expect(third.applied.changes[StageSetField.tags]!.before, isEmpty);
     });
 
@@ -199,9 +203,10 @@ void main() {
 
     test('the family\'s edits are marked', () {
       final edited = familyEditedDescription(
-          StageSetDescription(summary: 'AI', tags: const ['mood:calm']),
+          StageSetDescription(
+              summary: 'AI', tags: TagSet.fromPrefixed(const ['mood:calm'])),
           summary: () => 'Ours',
-          tags: const ['mood:calm']);
+          tags: TagSet.fromPrefixed(const ['mood:calm']));
       expect(edited.summary, 'Ours');
       expect(edited.familyEdited, {StageSetField.summary});
     });
@@ -211,7 +216,7 @@ void main() {
     test('description, analysis (extras too) and changes round-trip', () {
       final description = StageSetDescription(
           summary: 'S',
-          tags: const ['theme:x'],
+          tags: TagSet.fromPrefixed(const ['theme:x']),
           familyEdited: {StageSetField.tags, StageSetField.title});
       final analysis = _analysis(extras: {
         'mood': 'odd',
@@ -222,7 +227,7 @@ void main() {
           descriptionFormatVersion,
           encodeFamilyEdited(description.familyEdited));
       expect(decoded.description.summary, 'S');
-      expect(decoded.description.tags, ['theme:x']);
+      expect(decoded.description.tags.prefixed, ['theme:x']);
       expect(decoded.description.familyEdited,
           {StageSetField.tags, StageSetField.title});
       expect(decoded.analysis!.extras, {
@@ -232,12 +237,55 @@ void main() {
       expect(decoded.analysis!.title, 'On the meadow');
       final applied = decodeApplied(encodeApplied(AppliedStageSetAnalysis({
         StageSetField.title: const StageSetChange(null, 'T'),
-        StageSetField.tags: const StageSetChange(<String>[], ['mood:calm']),
+        StageSetField.tags: StageSetChange(
+            TagSet.empty, TagSet.fromPrefixed(const ['mood:calm'])),
       })));
       expect(applied.changes[StageSetField.title]!.after, 'T');
-      expect(applied.changes[StageSetField.tags]!.after, ['mood:calm']);
+      expect(applied.changes[StageSetField.tags]!.after,
+          TagSet.fromPrefixed(const ['mood:calm']));
       expect(
           () => decodeStageSetDescription('{}', 99, ''), throwsFormatException);
+    });
+
+    test('version 1 rows (tags as category:word strings) read as the same tags',
+        () {
+      const v1 = '{"summary":"S","tags":["theme:x","mood:calm","odd"],'
+          '"analysis":{"summary":null,"tags":["style:bold","colour:red"],'
+          '"title":null,"setting":null,"extras":{},"model":"m",'
+          '"costUsd":null,"language":"en","formatVersion":1}}';
+      final decoded = decodeStageSetDescription(v1, 1, 'tags');
+      expect(decoded.description.tags,
+          TagSet.fromPrefixed(const ['theme:x', 'mood:calm', 'odd']));
+      expect(decoded.description.tags.extra, {
+        '': ['odd']
+      });
+      expect(decoded.analysis!.tags.prefixed, ['style:bold', 'colour:red']);
+      // Stored again, it is version 2 and reads back the same.
+      final again = decodeStageSetDescription(
+          encodeStageSetDescription(decoded.description, decoded.analysis),
+          descriptionFormatVersion,
+          'tags');
+      expect(descriptionFormatVersion, 2);
+      expect(again.description.tags, decoded.description.tags);
+      expect(again.analysis!.tags, decoded.analysis!.tags);
+      expect(
+          (jsonDecode(encodeStageSetDescription(decoded.description, null))
+              as Map)['tags'],
+          {
+            'words': {
+              'mood': ['calm'],
+              'theme': ['x'],
+            },
+            'extra': {
+              '': ['odd'],
+            },
+          });
+      // Changes stored before version 2 hold string lists.
+      final applied = decodeApplied(
+          '{"tags":{"before":[],"after":["mood:calm"]},"title":{"before":null,"after":"T"}}');
+      expect(applied.changes[StageSetField.tags]!.before, TagSet.empty);
+      expect(applied.changes[StageSetField.tags]!.after,
+          TagSet.fromPrefixed(const ['mood:calm']));
     });
   });
 
@@ -277,7 +325,7 @@ void main() {
 
       // The family removes a tag; undo the title.
       await library.editDescription(const StageSetId('s1'),
-          tags: const ['theme:friendship']);
+          tags: TagSet.fromPrefixed(const ['theme:friendship']));
       var undone = await library.undoAnalysis(
           const StageSetId('s1'), StageSetField.title);
       expect(undone.set.title, isNull);
@@ -306,7 +354,10 @@ void main() {
       await library.applyAnalysis(const StageSetId('s1'), _analysis());
       expect((await library.stageSet(const StageSetId('s1')))!.title, isNull);
       expect(
-          (await library.description(const StageSetId('s1')))!.description.tags,
+          (await library.description(const StageSetId('s1')))!
+              .description
+              .tags
+              .prefixed,
           ['theme:friendship']);
       // The tags table (the family's own) is not touched.
       expect((await library.stageSet(const StageSetId('s1')))!.tags, isEmpty);

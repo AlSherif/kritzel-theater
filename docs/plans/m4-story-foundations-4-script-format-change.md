@@ -202,3 +202,9 @@ folded in; submitted for approval with the batch.
   cap say six. U22: `StageSetEditorScreen(showDescription:)` scrolls to the described fields after "Check the
   results". U27: the editor's drawing chips name a drawing by its title (else its date) with a 48 px thumbnail
   and leave out drawings without figures.
+- T5 (A10) done: stage set descriptions keep their tags as a `TagSet` (`SceneFigureText`, `StageSetAnalysis`,
+  `StageSetDescription`, `editDescription`); the description codec writes v2 (`{"words": {category: [...]},
+  "extra": {...}}`) and reads v1's `category:word` list (a v1 row is rewritten as v2 on its next store); `TagSet`
+  compares by its tags (`drawings`, for undo and equality). The stage_sets domain imports `TagSet` through the
+  `drawings` barrel (`show TagSet`): the barrel has no domain-only entry and the boundary check allows it (decision:
+  no new entry point for one type). Two older tests read up/down ways and the 0.1–3 range now (T4 follow-up).

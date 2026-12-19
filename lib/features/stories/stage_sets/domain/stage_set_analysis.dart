@@ -2,6 +2,8 @@
 
 import 'dart:typed_data';
 
+import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
+
 import 'stage_set.dart';
 
 /// "Let the AI describe this stage set" (plan stage-set-drafts, Decision 4; owner, 2026-12-15):
@@ -34,23 +36,23 @@ abstract interface class StageSetAnalyzer {
 }
 
 /// One placed figure as text: its [scene] (0 first), [name], stage [role] and description
-/// words ([what], [summary], English [tags] as `category:word`). Never image data.
+/// words ([what], [summary], English [tags]). Never image data.
 final class SceneFigureText {
-  const SceneFigureText({
+  SceneFigureText({
     required this.scene,
     this.name,
     required this.role,
     this.what,
     this.summary,
-    this.tags = const [],
-  });
+    TagSet? tags,
+  }) : tags = tags ?? TagSet.empty;
 
   final int scene;
   final String? name;
   final StageRole role;
   final String? what;
   final String? summary;
-  final List<String> tags;
+  final TagSet tags;
 }
 
 /// What is sent: the painted [scenes] (JPEGs of the whole screens, figures included, at most
@@ -92,7 +94,7 @@ final class StageSetAnalysisCost {
 final class StageSetAnalysis {
   StageSetAnalysis({
     this.summary,
-    List<String> tags = const [],
+    TagSet? tags,
     this.title,
     this.setting,
     Map<String, Object?> extras = const {},
@@ -100,11 +102,11 @@ final class StageSetAnalysis {
     this.costUsd,
     required this.language,
     this.formatVersion = stageSetAnalysisVersion,
-  })  : tags = List.unmodifiable(tags),
+  })  : tags = tags ?? TagSet.empty,
         extras = Map.unmodifiable(extras);
 
   final String? summary;
-  final List<String> tags;
+  final TagSet tags;
   final String? title;
   final String? setting;
   final Map<String, Object?> extras;
@@ -149,25 +151,25 @@ final class StageSetAnalysisFailure implements Exception {
 enum StageSetField { title, setting, summary, tags }
 
 /// A stage set's description (its own table, not the stage set format, Decision 5): the AI's
-/// [summary] and [tags] (English, `category:word`), and the fields the family set itself
+/// [summary] and [tags] (English), and the fields the family set itself
 /// ([familyEdited], for all four [StageSetField]s): the AI never overwrites those.
 final class StageSetDescription {
   StageSetDescription({
     this.summary,
-    List<String> tags = const [],
+    TagSet? tags,
     Set<StageSetField> familyEdited = const {},
-  })  : tags = List.unmodifiable(tags),
+  })  : tags = tags ?? TagSet.empty,
         familyEdited = Set.unmodifiable(familyEdited);
 
   static final empty = StageSetDescription();
 
   final String? summary;
-  final List<String> tags;
+  final TagSet tags;
   final Set<StageSetField> familyEdited;
 
   StageSetDescription copyWith({
     String? Function()? summary,
-    List<String>? tags,
+    TagSet? tags,
     Set<StageSetField>? familyEdited,
   }) =>
       StageSetDescription(
@@ -178,7 +180,7 @@ final class StageSetDescription {
 }
 
 /// What an analysis changed in one field: the value [before] and the AI's [after] (a `String?`,
-/// or a `List<String>` for tags).
+/// or a [TagSet] for tags).
 final class StageSetChange {
   const StageSetChange(this.before, this.after);
 
@@ -247,7 +249,7 @@ final class StoredStageSetDescription {
   Object? redone(StageSetField field) => applied.changes[field]?.after;
 }
 
-/// Whether [a] and [b] are the same field value (lists by their items).
+/// Whether [a] and [b] are the same field value (lists by their items, tags by [TagSet] ==).
 bool sameValue(Object? a, Object? b) {
   if (a is List && b is List) {
     if (a.length != b.length) return false;
@@ -383,8 +385,7 @@ AppliedStageSet applyStageSetAnalysis(
       ),
     StageSetField.tags => (
         set: set,
-        description:
-            marked.copyWith(tags: (value as List?)?.cast<String>() ?? const [])
+        description: marked.copyWith(tags: value as TagSet? ?? TagSet.empty)
       ),
   };
 }
@@ -392,7 +393,7 @@ AppliedStageSet applyStageSetAnalysis(
 /// [description] with the family's [summary] or [tags] (null: unchanged), marking every field
 /// whose value changes as the family's.
 StageSetDescription familyEditedDescription(StageSetDescription description,
-    {String? Function()? summary, List<String>? tags}) {
+    {String? Function()? summary, TagSet? tags}) {
   final marks = {...description.familyEdited};
   if (summary != null && summary() != description.summary) {
     marks.add(StageSetField.summary);

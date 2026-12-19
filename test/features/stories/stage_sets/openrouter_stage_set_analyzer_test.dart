@@ -6,6 +6,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/openrouter_stage_set_analyzer.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/stage_set_request.dart';
@@ -52,14 +53,15 @@ StageSetAnalysisInput _input(
       scenes: [for (var i = 0; i < scenes; i++) _scene(40 * i)],
       ways: [for (var i = 1; i < scenes; i++) ScreenDirection.right],
       figures: figures ??
-          const [
+          [
             SceneFigureText(
                 scene: 0,
                 name: 'Hoppel',
                 role: StageRole.actor,
                 what: 'rabbit',
                 summary: 'A white rabbit.',
-                tags: ['kind:animal', 'mood:cheerful']),
+                tags: TagSet.fromPrefixed(
+                    const ['kind:animal', 'mood:cheerful'])),
             SceneFigureText(scene: 1, role: StageRole.fixed, what: 'tree'),
           ],
       language: 'de',
@@ -129,7 +131,7 @@ void main() {
       expect(result.summary, 'Ein Hase im Wald.');
       expect(result.title, 'Im Wald');
       expect(result.setting, isNull);
-      expect(result.tags, [
+      expect(result.tags.prefixed, [
         'style:colourful',
         'mood:cheerful',
         'mood:spooky',
@@ -158,7 +160,7 @@ void main() {
         },
         'title': 7,
       }, model: 'm', language: 'en');
-      expect(result.tags, ['mood:cheerful', 'theme:friendship']);
+      expect(result.tags.prefixed, ['mood:cheerful', 'theme:friendship']);
       expect(result.title, isNull);
       expect(result.extras, {
         'title': 7,
