@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Single plan · Lighting spike"
-description: "A spike alongside the batch 'Story writing', after its plan 2 (theater-performance): finds the looks and parameters of the owner's lighting ideas of 2026-12-19 the way the effects spike did (Flame and shader prototypes in the theater's effects part and the developer player's lab, paper and crayon, the drawing's colours, mood): glows per light-source kind (star, moon, sun, lamp and other) and the tags the AI scan must add for them (checked on the six real photos within 0.20 USD), the focus on what a line talks about with a hint for its kind, the whole stage darkening around the speaker, directed coloured light, directed particles (magic, impacts, smoke), bad weather dimming the glows and the stage, the night darkening lighter colours more, the small corner moon and sun, thunder and rainbow, and the curtains gone everywhere: a small set of transitions (fading in and out from dark, a few between-scene options, each with a few adjustments) for the writer to choose per story and scene (revision 2, owner 2026-12-19). Result docs/evaluations/lighting.md with the parameters format v4 must hold and the next batch's lines. No format change, nothing wired into the show."
+description: "A spike alongside the batch 'Story writing', after its plan 2 (theater-performance): finds the looks and parameters of the owner's lighting ideas of 2026-12-19 the way the effects spike did (Flame and shader prototypes in the theater's effects part and the developer player's lab, paper and crayon, the drawing's colours, mood): glows per light-source kind (star, moon, sun, lamp and other) and the tags the AI scan must add for them (checked on the six real photos within 0.20 USD), the focus on what a line talks about with a hint for its kind, the whole stage darkening around the speaker, directed coloured light, directed particles (magic, impacts, smoke), bad weather dimming the glows and the stage, the night darkening lighter colours more, the small corner moon and sun, thunder and rainbow, and the curtains gone everywhere: a small set of transitions (fading in and out from dark, a few between-scene options, each with a few adjustments) for the writer to choose per story and scene (revision 2, owner 2026-12-19); a scene weather and light look per mood (sunny, cloudy, foggy and how rain, snow, storm and night combine; revision 3, owner 2026-12-19). Result docs/evaluations/lighting.md with the parameters format v4 must hold and the next batch's lines. No format change, nothing wired into the show."
 tags: [plan, spike, theater, effects, lighting, glow, shader, ai-scan, evaluation, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:55:00Z }
 contract_version: 3
 plan_id: lighting-spike
 milestone: M4
 batch: "Single plan"
-revision: 2
+revision: 3
 mode: detailed
 baseline: e259f3c
 ---
@@ -57,7 +57,13 @@ spike is still open, the two chain their PRs (both touch `TASKS.md`, `docs/log.m
   choices for the show's start and end (fading in and out from dark: a dark screen lightening softly into the first
   scene, "softly but not too slowly", and darkening at the end) and for scene changes (a few between-scene options,
   e.g. a fade through dark, a cross-fade, a soft shader reveal), each with a few adjustments (duration, colour or
-  softness); the writer chooses one per story and scene; a family setting that overrides them is a later option.
+  softness); the writer chooses one per story and scene; a family setting that overrides them is a later option;
+  (11) a scene weather and light look (revision 3) that tints the whole stage and its effects: sunny (more light and
+  brightness, a golden shimmer, more colour depth), cloudy (everything a bit grey), foggy (a soft grey fog layer,
+  drifting if cheap; a new effect), and how rain, snow, storm and night combine with it; a mood → look preset table
+  (default weather and light, glow strength and particle tweaks per `StoryMood`, for the tones of the story
+  modifiers spike, "unbearably boring" included) and the per-scene weather field format v4 needs ("every scene has a
+  weather", the writer chooses it, the default comes from the mood); no extra AI spend.
 - **Acceptance:** every item has a working prototype in the lab in paper and crayon (or the report says why one look
   doesn't apply), with screenshots; the light-source tags measured on the six photos within 0.20 USD; frame times of
   the worst combination measured on the Android emulator and the iPhone simulator; the parameter list for v4 complete.
@@ -160,6 +166,14 @@ later, choosing between different fading in and out and between scene options. I
 the stroywriter. We just offer a couple of different choices with some adjustments - this could be part of the
 lighting spike maybe." Item 10, Decision 8 and T5 now prototype a small set of transitions (start, end, between
 scenes) with a few adjustments each for the writer to choose; format v4 holds the choices; a family setting later.
+
+Revision 3 — the owner's addition of 2026-12-19 (owner, 2026-12-19, through the coordinator): "For the moods it would be
+good to define a set of effects or tweaks to all effects. simplest would be weather. Every scene should probably have
+a weather: cloude turns everything a bit gray, foggy create some gray fog effect if possible, sunny add light,
+brightness, golden shimmer and mor color depth etc. if we can'T do it now add it as another effect spike, but I think
+we still have one? add it there maybe." Item 11 adds the scene weather and light look (prototypes in
+`theater/effects` and the lab, paper and crayon, with frame times and screenshots), the mood → look preset table and
+the per-scene weather field for v4; no extra AI spend; everything else unchanged.
 
 Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 Approved by the owner 2026-12-19 (revision 2: "Curtains: gone everywhere, feel free to add an option later, choosing
