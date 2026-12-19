@@ -7,7 +7,7 @@ import 'package:kritzel_theater/features/theater/data/personal_voice_channel.dar
 import 'package:kritzel_theater/features/theater/domain/personal_voice.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
 
-const channel = MethodChannel('kritzel/personal_voice');
+const channel = MethodChannel('kritzel/theater/personal_voice');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

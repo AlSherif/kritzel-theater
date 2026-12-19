@@ -200,3 +200,106 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- 2026-12-19, start: worktree `kritzel-theater-next`, branch `feat/own-neural-voice` from origin/main ddcd7f7 (docs-only
+  merges since the baseline dc6733f); clean working tree before the first edit. App size before (release, this
+  machine): APK arm64-v8a 34.3 MB, armeabi-v7a 29.4 MB, x86_64 40.2 MB; iOS `Runner.app` 32.6 MB.
+- T2 (partly, 8091d4e): `assets/voices/voices.lock.json` (16 files, pinned rhasspy/piper-voices f91ed70, apptor-tiny-tts
+  0b69622, northlight 2df88f5; CMUdict from github.com/cmusphinx/cmudict 7479086, because it has no Hugging Face home:
+  same kind of public pinned download), `scripts/fetch_voices.py` (fetch + verify; `--check` without network),
+  `.gitignore`, per-pack `credits.txt`. Checked: fetch 8 s, second run no-op, a changed file fails `--check` and is
+  repaired by a fetch; licences match the evaluation (Thorsten SHA-256 fd270eb3… as recorded). Still open in T2: CI
+  steps (`ci.yml`, `platform.yml` with cache), `CLAUDE.md` line; pubspec asset folders are in the working tree.
+- T1 probe (throwaway `integration_test/own_voice_probe_test.dart`, uncommitted): **stop condition hit on iOS.**
+  - `onnxruntime_plus` 1.5.0 (MIT, FFI; Android ORT 1.22.0 16 KB-aligned, arm64 + armv7 only): on the arm64 Android
+    emulator (Pixel 7, API 34) the whole pipeline runs: load 0.7 s per pack (assets read 0.4 s), German RTF 0.062
+    (first line 0.34 s for 5.2 s audio), English RTF 0.052 (first line 0.20 s); phoneme mismatch against the
+    evaluation's reference: German lines 0.0 %, names 0.0 %; English lines 0.0 %, names 0.7 % (Glitzerfee final iː,
+    Trötofant flap); `audioplayers` 6.8.1 played a WAV and sent its completion event (2.0 s clip → 2.2 s). Needed a
+    local compileSdk override for the plugin (it compiles against android-33; AGP's AAR check fails); no x86_64
+    library, so the CI emulators (x86_64) would need Microsoft's `onnxruntime-android` AAR from Maven Central as well.
+  - **iOS does not build with it:** its pinned ORT 1.15.1 binary
+    (`onnxruntimepackages.z14.web.core.windows.net/pod-archive-onnxruntime-c-1.15.1.zip`) returns 404 (SPM and
+    CocoaPods); all official ORT iOS pods 1.18–1.30 point to `download.onnxruntime.ai`, which serves a wrong TLS
+    certificate (`*.azureedge.net`) and 404 today; official pods from 1.21 on need iOS 15.1. `onnxruntime` (gtbluesky)
+    has the same dead 1.15.1 pod. `flutter_onnxruntime` 1.10.0 (MIT, ORT 1.28.0, iOS via a GitHub-hosted SPM fork,
+    Android via Maven incl. x86_64) needs **iOS 16.0** (plan T1: owner decision). `sherpa_onnx` can't run the G2P models.
+  - Personal Voice (7a): the simulator has none; Apple's forum reports that `AVSpeechSynthesizer.write` (buffer
+    callback) is not supported for Personal Voices ("Cannot use AVSpeechSynthesizerBufferCallback with Personal
+    Voices"), so the write path is out; flutter_tts passes pitch and rate to every voice already; whether iOS honours
+    pitch for a Personal Voice is left to the owner's device check (record as limitation if not).
+  - Working tree (uncommitted, kept for the resume): pubspec deps `onnxruntime_plus`, `audioplayers` + asset folders;
+    domain ports (`spoken_line`, `role_voices`, `audio_playback`, `voice_packs`); `data/neural/` (normalizers,
+    German/English G2P, Piper ids, PCM/WAV, `onnx_voice.dart` on onnxruntime_plus); `bundled_voice_packs`,
+    `clip_cache`; fixture `test/fixtures/voices/reference_phonemes.json`; probe files. Stopped here for the owner.
+- 2026-12-19, owner decision (relayed by the coordinator, verbatim "Option 1 of course"): raise the iOS minimum to 16.0
+  and use `flutter_onnxruntime` (MIT) on both platforms; `onnxruntime_plus` and its Android workarounds are dropped.
+  Devices dropped: iPhone 6s/7/SE (1st gen), iPad Air 2 / mini 4. Accepted cost: on Android the bundled models are
+  copied once into app storage (~150 MB; copy once per pack version, verify size and hash, delete old versions).
+  Personal Voice pitch: unverified, listed as a pending owner device check. Resuming at T1's choice.
+- T1 done (2026-12-19, `flutter_onnxruntime` 1.10.0, MIT, ORT 1.28.0; `audioplayers` 6.8.1, MIT; licence check
+  passes, 147 packages): iPhone 18 Pro simulator: packs used in place in the app bundle (open 1–63 ms), load 0.6 s
+  (de) / 0.8 s (en), German RTF 0.059 (first line 0.34 s for 5.2 s), English RTF 0.049 (first line 0.18 s), player
+  completion 2.1–2.8 s for a 2.0 s clip; Android emulator (Pixel 7, API 34, arm64): first open copies the pack
+  (1.2–1.4 s, then 0 ms), load 0.5–0.7 s, German RTF 0.063–0.067, English RTF 0.054–0.060; phoneme mismatch on both:
+  lines 0.0 %, names de 0.0 %, en 0.7 % (as with the first binding). Minimum versions: iOS 16.0 (raised, owner),
+  Android minSdk 21 for the plugin (the app keeps Flutter's default 24). Personal Voice pitch: unverified (owner's
+  device). iOS needs the plugin's Swift package (ORT xcframework from its GitHub fork, pinned in `Package.resolved`).
+  Local note: SwiftPM's artifact download hung on a keychain prompt while the owner's Xcode held the shared cache;
+  resolved once into a private package cache (`xcodebuild -resolvePackageDependencies -packageCachePath …`).
+- T2 done: the pubspec lists the pack folders and the lock file; `platform.yml` restores, fetches, checks and saves the
+  voice files in all four platform jobs (cache keyed by the lock file, actions pinned by SHA; the cache pruning treats
+  `voices-<os>` as one family); `CLAUDE.md` "Build & test" line. Decision: `ci.yml` fetches nothing (no build or device
+  job there; unit and widget tests use fake packs), so the `checks` job doesn't download 150 MB.
+- T3–T5 done (one commit: the port change, the neural voice and the routing only compile together): `SpokenLine` with
+  `LineSpeaker`, `VoiceSource.prepare/speak/stop`, `roleVoices` (table as planned), `AudioPlayback`/`Clip`,
+  `VoicePacks`; `data/neural/` (normalizers, apptor and CMUdict/northlight G2P, Piper ids, PCM/WAV, `OnnxVoice`),
+  `NeuralVoice` (renders in `prepare` order, clip cache 50 MB LRU), `AudioPlayerPlayback`, `RoutingVoice` (the
+  theater's default voice), app voices in `chooseLineVoice` and the voice list with credit lines. Decisions: no own
+  worker isolate (Decision 9 adjusted): `flutter_onnxruntime` runs inference on a native background queue, so the UI
+  isolate only awaits; the CMUdict parse, the hash check and the WAV encoding run in `Isolate.run`; measured stage
+  frames during a show with the own voice on the emulator: median 4.0 ms, 0.6 % over 16.7 ms. Speed scales the length
+  scale, pitch is clamped 0.75–1.35 and applied by resampling after a compensated render. `registerVoiceLicences` lives
+  in `presentation/voice_licences.dart` (the boundary check forbids exporting `data/`). The stage section of the
+  settings screen moved to `stage_settings_section.dart` (file size). `flutter test`: 1948 passed, 3 skipped.
+- T6 done: `lib/app/app_language.dart` (`AppLanguage {device, de, en}`, `app.language`, read in `main` before the first
+  frame and given to the `ProviderScope`), `MaterialApp.locale` from it, the settings hub's "Language" segmented choice
+  on top and "Licences" (Flutter's licence page with the packs' credits and licence texts) at the end; ARB strings de/en
+  (in the previous commit). Widget tests at four sizes: switches at once, survives a restart, the licences page opens;
+  the voice list with and without packs (theater tests). `KritzelTheaterApp` now needs a `ProviderScope` in tests.
+- T7 done: the Personal Voice channel moved to `ios/Runner/TheaterPersonalVoiceChannel.swift` (in the Xcode project),
+  renamed `kritzel/theater/personal_voice` on both sides; `AppDelegate` only registers it. Guard test
+  `test/architecture/channel_home_guard_test.dart` (every `kritzel/<module>/` channel under `lib/` in that module's
+  `data/`; a planted temp tree with three wrong channels fails it).
+- T9 done: ADR-0021 (accepted, with the runtime change and the iOS 16 minimum), ADR-0010 amendment, ADR-0009 note, ADR
+  index (ADR-0019/0020 reserved); architecture §2 (minimum versions), §5 (theater and shell rows, level-1 label), §8
+  (Language, native code home), §9, §11 (own voices: size, Android copy, download dependence, F-Droid), §12 (four
+  terms); `docs/modules/theater.md` "Voices"; FIRST_DRAFT.md (built; iOS 16 decision with the dropped devices);
+  TASKS.md (ticked; F-Droid and store download lines); `docs/log.md`. OKF validator conformant (2 old warnings),
+  boundary check 0.
+- Code review (`/code-review` medium, main...feat/own-neural-voice): 9 findings, all confirmed and fixed: (1) a chosen
+  system voice lost to the app voice while the device list read empty (now the system voice speaks that line);
+  (2) a system or Personal Voice that came after the first read was not found (read once more per missing voice, like
+  `FlutterTtsVoice`); (3) the clip memo ignored the tempo (keyed by line and tempo now); (4) a stop while a clip was
+  starting let it play on; (5) a stop while a line was being routed still spoke it and (6) a cancelled `prepare` still
+  queued the show (a stop counter in `RoutingVoice`); (7) abbreviations replaced inside words ("Jessica.", "Uhr." →
+  "UHerr"; now only at a word start); (8) no limit on the first clip's wait (15 s, then `VoiceUnavailable` and the
+  system voice); (9) a late completion event of the previous clip could end the next one (events before the clip's
+  length minus 0.3 s are ignored). New unit tests for 1–3, 5–8; 4 and 9 sit in the plugin adapter (on-device tests).
+- T8 local runs (2026-12-19, head 8187d15 code): full integration suite (18 files, `run_integration_tests.sh`) passed
+  without a retry on the Android phone emulator (Pixel 7, API 34, arm64), the Android tablet emulator (Pixel Tablet,
+  API 34) and the iPhone 18 Pro simulator (iOS 27.2); the iPad Pro 13-inch (M5) simulator run follows. On every device
+  the sample show spoke all 11 lines with the app voice, names PER de 0.0 % / en 0.7 %, lines 0.0 %, RTF 0.053–0.082.
+  Stage frames during the show with the own voice: Android phone median 3.2 ms, 0.6 % over 16.7 ms; tablet 3.3 ms,
+  0.5 %; the iPhone simulator's 19.9 ms median is the simulator's software renderer while the emulator ran beside it
+  (not representative). Gates: format, analyze, boundaries, SPDX, licences, `build_runner` (no diff), `flutter test`
+  (before the review fixes: 1948 passed, 3 skipped; theater/app/architecture after them: 449 passed), OKF validator.
+- App size (release, this machine): APK arm64-v8a 34.3 → 206.3 MB (+172.0), armeabi-v7a 29.4 → 193.2 MB (+163.8),
+  x86_64 40.2 → 218.1 MB (+177.9); of that about 152 MB voice files and ONNX Runtime (`libonnxruntime.so` 28.6 MB
+  uncompressed on arm64). iOS follows.
+- iPad Pro 13-inch (M5) simulator (iOS 27.2): full suite (18 files) passed without a retry; sample show 11 lines by the
+  app voice, RTF 0.049–0.058; its frame times (median 19.5 ms) again reflect the simulator's renderer: the frame rate
+  on a real iPhone/iPad is an owner device check. iOS app size (release, `Runner.app`, no codesign): 32.6 → 226.7 MB
+  (+194.1): voice files in `App.framework` (~152 MB) and ONNX Runtime linked statically into the `Runner` binary
+  (0.9 → 35.8 MB). Before the store, App Store thinning and compression make the download smaller.
+- Final gates on the head: `flutter test` 1955 passed, 3 skipped; analyze, boundaries, SPDX clean. Intent: push
+  `feat/own-neural-voice` and open the PR (T10).

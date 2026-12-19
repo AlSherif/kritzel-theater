@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/theater/data/bundled_voice_packs.dart';
 import 'package:kritzel_theater/features/theater/data/personal_voice_channel.dart';
+import 'package:kritzel_theater/features/theater/data/routing_voice.dart';
 import 'package:kritzel_theater/features/theater/data/voice_catalog.dart';
 import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
 import 'package:kritzel_theater/features/theater/domain/personal_voice.dart';
@@ -16,9 +20,11 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The voice part of the theater settings on a real device (iOS simulator, Android emulator), in
-/// English: open them from the start screen through the settings hub, see the voice lists, pick the slower tempo, go back and play the sample
-/// show to its end (spoken with that tempo by the device voice, or as timed captions at the normal
-/// pace when the device has no voice: the tempo applies to speech only). Screenshot `voice-settings-en`. The device's local voices per language and the
+/// English: open them from the start screen through the settings hub, switch the app language to
+/// German and back in the hub, see the voice lists with the app's own voices first, pick the slower
+/// tempo, go back and play the sample show to its end (spoken with that tempo by the app's own
+/// voice, which `RoutingVoice.onRoute` must report, since a build carries the voice packs; the
+/// tempo applies to speech only). Screenshot `voice-settings-en`. The device's local voices per language and the
 /// automatic choice go into the job summary, and so does the Personal Voice access: on iOS the
 /// runner's channel must answer and the Personal Voice card shows unless the device can't have
 /// one; on Android there is no card. (It never asks iOS: the system prompt would stop the test.)
@@ -41,6 +47,18 @@ void main() {
     final l10n = lookupAppLocalizations(locale);
     // Leave the device as other tests expect it: automatic voices, normal tempo.
     addTearDown(() => VoicePreferences().setTempo(Tempo.normal));
+    for (final tag in const ['de-DE', 'en-US']) {
+      await VoicePreferences().setVoiceFor(tag, null);
+      await VoicePreferences().setNarratorVoiceFor(tag, null);
+    }
+    final routes = <VoiceRoute>[];
+    RoutingVoice.onRoute = routes.add;
+    addTearDown(() => RoutingVoice.onRoute = null);
+    final packs = await BundledVoicePacks().packs();
+    report(
+        'app voices: ${packs.map((p) => '${p.label} (${p.language})').join(', ')}');
+    expect(packs.map((p) => p.language.substring(0, 2)), ['de', 'en'],
+        reason: 'the build carries both voice packs (scripts/fetch_voices.py)');
 
     // What the device offers (read before the screen, which brings its own engine).
     final voices = await VoiceCatalog(FlutterTts()).voices();
@@ -68,7 +86,7 @@ void main() {
 
     bool shows(Finder finder) => finder.evaluate().isNotEmpty;
 
-    await tester.pumpWidget(const KritzelTheaterApp());
+    await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settings')));
     await tester.pumpAndSettle();
@@ -84,6 +102,15 @@ void main() {
         () => shows(find.byKey(const ValueKey('settingsTheater'))),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
+    // The app language switches the app at once and back.
+    final german = lookupAppLocalizations(const Locale('de'));
+    await tester.tap(find.byKey(const ValueKey('appLanguage-de')));
+    await tester.pumpAndSettle();
+    expect(find.text(german.settingsLanguage), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('appLanguage-device')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.settingsLanguage), findsOneWidget);
+    report('app language: German and back to the device language');
     await tester.tap(find.byKey(const ValueKey('settingsTheater')));
     await waitFor('theater settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
@@ -98,7 +125,7 @@ void main() {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       // The runner's channel answers (a missing channel would throw).
       expect(
-          await const MethodChannel('kritzel/personal_voice')
+          await const MethodChannel('kritzel/theater/personal_voice')
               .invokeMethod<String>('status'),
           access.name);
     } else {
@@ -112,6 +139,17 @@ void main() {
     ].where((key) => shows(find.byKey(ValueKey(key))));
     expect(card,
         access == PersonalVoiceAccess.unsupported ? isEmpty : hasLength(1));
+
+    // The app's own voices come first in their language lists.
+    for (final pack in packs) {
+      final code = pack.language.substring(0, 2);
+      final entry = find.byKey(ValueKey('voice-$code-app:${pack.id}'));
+      expect(entry, findsOneWidget);
+      await tester.ensureVisible(entry);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(entry, findsOneWidget);
+    }
+    report('app voices listed');
 
     final slower = find.byKey(const ValueKey('tempo-slower'));
     await tester.ensureVisible(slower);
@@ -131,13 +169,33 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
+    // The stage's frame times while the own voice renders the show's lines (prepare at the
+    // start) and speaks them.
+    final frames = <FrameTiming>[];
+    void onTimings(List<FrameTiming> timings) => frames.addAll(timings);
+    SchedulerBinding.instance.addTimingsCallback(onTimings);
     await tester.tap(find.text(l10n.playSampleShow));
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     final toEnd = await waitFor(
         'replay button', () => shows(find.byKey(const ValueKey('replay'))));
+    SchedulerBinding.instance.removeTimingsCallback(onTimings);
+    if (frames.isNotEmpty) {
+      final ms = [
+        for (final f in frames) f.totalSpan.inMicroseconds / 1000,
+      ]..sort();
+      final slow = ms.where((t) => t > 1000 / 60).length;
+      report('frames during the show: ${frames.length}, '
+          'median ${ms[ms.length ~/ 2].toStringAsFixed(1)} ms, '
+          '90th percentile ${ms[(ms.length * 0.9).floor()].toStringAsFixed(1)} ms, '
+          'over 16.7 ms: ${(100 * slow / ms.length).toStringAsFixed(1)} %');
+    }
     report(
-        'sample show with the slower tempo ended after ${toEnd.inSeconds} s');
+        'sample show with the slower tempo ended after ${toEnd.inSeconds} s; '
+        'lines by the app voice: ${routes.where((r) => r == VoiceRoute.app).length}, '
+        'by the system voice: ${routes.where((r) => r == VoiceRoute.system).length}');
+    expect(routes, isNotEmpty);
+    expect(routes, everyElement(VoiceRoute.app));
 
     await tester.tap(find.byKey(const ValueKey('close')));
     await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),

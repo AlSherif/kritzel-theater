@@ -38,3 +38,7 @@ as with images. An own neural voice would be a `VoiceSource` that renders a clip
 - The script needs a stable reference per line for a clip to attach to (a line id or the step index): part of the M4
   ADR and a storage format version bump with migration.
 - Text-to-speech keeps working unchanged for lines without a clip; the voice failure fallback stays.
+- Amended 2026-12-19 by [ADR-0021](0021-spoken-lines-clips-voice-packs.md): `AudioPlayback` and `Clip` are built
+  (`audioplayers` adapter in `theater/data`, plays a clip unchanged); the own neural voice is a `VoiceSource` that renders
+  clips and plays them through it, as decided here. `TheaterClips` follows with recorded lines (plan 4 of the batch
+  "Story foundations").

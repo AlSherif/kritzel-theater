@@ -2,6 +2,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/domain/role_voices.dart';
+import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/domain/timeline_runner.dart';
 
@@ -102,6 +104,69 @@ void main() {
       ],
     );
     expect([for (final l in voice.lines) l.narrator], [true, false, false]);
+  });
+
+  test('the voice prepares the show\'s lines once, in order, before the first',
+      () async {
+    final voice = FakeVoice(log);
+    await runner(FakeStage(log), voice, language: 'de-DE').play(valid(oneScene(
+      onStage: const [],
+      travel: Travel(
+        tile: CanvasBackdrop(),
+        screens: 1,
+        during: const [SayStep(Narrator(), 'On the way')],
+      ),
+      timeline: [
+        const SayStep(RoleSpeaker(fox), 'Hi'),
+        TogetherStep(const [
+          SayStep(RoleSpeaker(hedgehog), 'Me too'),
+          WaitStep(Duration(seconds: 1)),
+        ]),
+      ],
+    )));
+
+    expect(voice.prepared, hasLength(1));
+    expect(voice.prepared.single, const [
+      SpokenLine(
+          text: 'On the way', language: 'de-DE', speaker: NarratorSpeaker()),
+      SpokenLine(
+          text: 'Hi',
+          language: 'de-DE',
+          speaker: RoleLineSpeaker(fox, Voice.standard)),
+      SpokenLine(
+          text: 'Me too',
+          language: 'de-DE',
+          speaker: RoleLineSpeaker(hedgehog, Voice(pitch: 0.8, speed: 0.5))),
+    ]);
+  });
+
+  test('roles with the standard voice sound different; the narrator does not',
+      () async {
+    const badger = RoleId('badger');
+    final voice = FakeVoice(log);
+    await runner(FakeStage(log), voice).play(valid(oneScene(
+      cast: const [
+        foxMember,
+        CastMember(id: badger, name: 'Badger', figure: FigureRef('f-b')),
+        hedgehogMember,
+      ],
+      timeline: const [
+        SayStep(Narrator(), 'Once'),
+        SayStep(RoleSpeaker(fox), 'Hi'),
+        SayStep(RoleSpeaker(badger), 'Hey'),
+        SayStep(RoleSpeaker(hedgehog), 'Ho'),
+      ],
+    )));
+
+    expect([
+      for (final l in voice.lines) (l.pitch, l.speed)
+    ], [
+      (1.0, 1.0),
+      (defaultRoleVoices[0].pitch, defaultRoleVoices[0].speed),
+      (defaultRoleVoices[1].pitch, defaultRoleVoices[1].speed),
+      (0.8, 0.5),
+    ]);
+    expect(voice.lines[1].pitch, isNot(voice.lines[2].pitch));
   });
 
   test('a together step starts all children and ends after the last one',

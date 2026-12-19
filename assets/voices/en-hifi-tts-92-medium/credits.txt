@@ -1,0 +1,15 @@
+Kritzel-Theater English voice "Cori" (pack en-hifi-tts-92-medium)
+
+Voice: Piper voice en_US-hifi_tts_92-medium, rhasspy/piper-voices (MIT licence),
+https://huggingface.co/rhasspy/piper-voices - trained from scratch on the recordings of reader 92.
+Recordings: Cori Samuel, reader 92 of the Hi-Fi Multi-Speaker English TTS Dataset (Hi-Fi TTS) by NVIDIA
+Corporation, licensed under Creative Commons Attribution 4.0 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
+https://www.openslr.org/109/ - built from LibriVox public-domain audiobooks (https://librivox.org).
+Bakhturina, Lavrukhin, Ginsburg and Zhang, "Hi-Fi Multi-Speaker English TTS Dataset", Interspeech 2021.
+The voice model is a work trained on this data; the app uses it unchanged. Thank you, Cori.
+
+Pronouncing dictionary: The CMU Pronouncing Dictionary, Carnegie Mellon University (BSD-style licence,
+LICENSE-cmudict), https://github.com/cmusphinx/cmudict
+Phonemizer for words not in the dictionary: GPL-Free Multilingual Neural G2P by Pankaj Garg at Northlight,
+Apache License 2.0 (LICENSE-northlight-g2p, NOTICE-northlight-g2p),
+https://huggingface.co/northlight-ai/gpl-free-multilingual-g2p-onnx

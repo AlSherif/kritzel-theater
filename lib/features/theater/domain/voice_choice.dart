@@ -6,7 +6,8 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 /// voice catalog: iOS premium / enhanced / default, Android very high / high / normal / low).
 enum VoiceQuality { compact, normal, enhanced, premium }
 
-/// One text-to-speech voice the device offers.
+/// One voice a show can speak with: a text-to-speech voice of the device, or one of the app's own
+/// voices ([app], ADR-0021).
 final class VoiceOption {
   const VoiceOption({
     required this.id,
@@ -17,7 +18,24 @@ final class VoiceOption {
     this.installed = true,
     this.character = false,
     this.personal = false,
+    this.app = false,
   });
+
+  /// One of the app's own voices for its voice pack [packId] (offline, the same on every device).
+  const VoiceOption.app({
+    required String packId,
+    required this.name,
+    required this.locale,
+  })  : id = '$appVoicePrefix$packId',
+        quality = VoiceQuality.premium,
+        requiresNetwork = false,
+        installed = true,
+        character = false,
+        personal = false,
+        app = true;
+
+  /// The id prefix of the app's own voices ("app:" and the voice pack's id).
+  static const appVoicePrefix = 'app:';
 
   /// Stable platform id (iOS identifier, Android voice name); stored as the family's choice.
   final String id;
@@ -43,6 +61,13 @@ final class VoiceOption {
   /// The parent's own Apple Personal Voice (iOS 17+): listed first in its language, never chosen
   /// automatically. It stays on the device and speaks locally.
   final bool personal;
+
+  /// One of the app's own voices (a bundled voice pack, ADR-0021): ranked above every system
+  /// voice of its language and chosen automatically.
+  final bool app;
+
+  /// The voice pack id of an [app] voice; null for a system voice.
+  String? get packId => app ? id.substring(appVoicePrefix.length) : null;
 
   /// This voice marked as a Personal Voice.
   VoiceOption asPersonal() => VoiceOption(
@@ -83,8 +108,9 @@ double applyTempo(double speed, Tempo tempo) =>
 String languageOf(String tag) =>
     tag.replaceAll('_', '-').split('-').first.toLowerCase();
 
-/// The local voices for the language of [tag], best first: Personal Voices first, then the exact
-/// locale before other regions of the language, then by quality (best first), then by name.
+/// The local voices for the language of [tag], best first: the app's own voices first, then
+/// Personal Voices, then the exact locale before other regions of the language, then by quality
+/// (best first), then by name.
 List<VoiceOption> localVoicesFor(List<VoiceOption> options, String tag) {
   final language = languageOf(tag);
   final voices = [
@@ -92,6 +118,8 @@ List<VoiceOption> localVoicesFor(List<VoiceOption> options, String tag) {
       if (option.isLocal && languageOf(option.locale) == language) option
   ];
   voices.sort((a, b) {
+    final app = (b.app ? 1 : 0) - (a.app ? 1 : 0);
+    if (app != 0) return app;
     final personal = (b.personal ? 1 : 0) - (a.personal ? 1 : 0);
     if (personal != 0) return personal;
     final exact = (_sameLocale(b.locale, tag) ? 1 : 0) -
@@ -107,7 +135,8 @@ List<VoiceOption> localVoicesFor(List<VoiceOption> options, String tag) {
 
 /// The voice for a line in [language] (BCP 47):
 /// 1. the family's [preferredId], if that voice is still installed, local and of the language;
-/// 2. otherwise the best local voice for the exact locale, then for the same language (quality
+/// 2. otherwise the app's own voice of the language when its pack is present (ADR-0021), then
+///    the best local voice for the exact locale, then for the same language (quality
 ///    premium > enhanced > normal > compact, ties by name), never a character voice or a
 ///    Personal Voice;
 /// 3. otherwise null: the platform picks its default voice for the language.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
@@ -57,7 +58,7 @@ void main() {
     final caption = find.byKey(const ValueKey('caption'));
     final replay = find.byKey(const ValueKey('replay'));
 
-    await tester.pumpWidget(const KritzelTheaterApp());
+    await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
     await tester.pumpAndSettle();
     final start = find.text(l10n.playSampleShow);
     expect(start, findsOneWidget);

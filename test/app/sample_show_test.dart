@@ -16,12 +16,11 @@ class InstantVoice implements VoiceSource {
   final List<String> lines = [];
 
   @override
-  Future<void> speak(String text,
-      {required String language,
-      required double pitch,
-      required double speed,
-      bool narrator = false}) async {
-    lines.add(text);
+  Future<void> prepare(Iterable<SpokenLine> lines) async {}
+
+  @override
+  Future<void> speak(SpokenLine line) async {
+    lines.add(line.text);
   }
 
   @override
