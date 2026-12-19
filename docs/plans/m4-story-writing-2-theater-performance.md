@@ -257,3 +257,8 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   top): analyze, format, boundaries 0, SPDX clean, `flutter test` 2230 passed / 4 skipped (#119's tests included).
   No local Android or iOS integration run: no native change (the plan says no local iOS run); CI runs the Android
   suite. Intent: push `feat/theater-performance` to `origin` and open the PR.
+- Pushed `feat/theater-performance` at 9cc0308; PR #120 (https://github.com/AlSherif/kritzel-theater/pull/120);
+  runs on the head: CI 50528225353, Platform 50528225276, CLA 50528225435. This notes commit stays local (no
+  notes-only push); next: CI green, merge, `feat/story-modifiers-spike` with the `Done` line.
+- Merged: PR #120 with a merge commit, ea565c8 (all checks green at 9cc0308); the remote branch was deleted on merge.
+- Done: 2026-12-19, merged as PR #120 (ea565c8). Not to be resumed.

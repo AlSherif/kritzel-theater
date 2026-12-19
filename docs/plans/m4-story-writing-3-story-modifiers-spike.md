@@ -104,3 +104,64 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/story-modifiers-spike` from `origin/main` ea565c8 (plans 1 and 2
+  merged as PRs #116 and #120; PRs #117–#119 landed: docs, the eval's `stageEffectEndsOf`, the cut-out spike), with
+  plan 2's two notes commits on top; worktree clean before the first edit. Adjustments to what plans 1–2 delivered:
+  the eval already imports `stories/stories.dart` (the part `stories/script`); nothing in `lib/` changes, so the
+  `audio` module, the theater parts and the closure rule don't touch this spike. Key usage before: 0.0164 USD (the
+  cut-out spike's), limit 6.
+- T1 done: `test/eval/story_modifiers.dart` (7 tones, 8 genres, 10 seeds with ids, German and English labels and the
+  instruction text; the run kinds `base`, `again`, `blank`, `blankAgain`, `tones`, `genres`, `seeds`, `combos` and the
+  prompts each derives), `StoryModifier` and `StoryPrompt.tone/genre/seed` (an empty text = no prompt) in
+  `story_inputs.dart`, `describeWish` in `story_format.dart` (the modifiers go into the request text after the
+  prompt; the instructions stay the story spike's word for word, so base and modified requests differ only there),
+  `story_eval.dart` (prompt shards per model, each with its own client; tone/genre/seed in results and script tags),
+  `story_eval_test.dart` (env `KRITZEL_STORY_MODIFIER_RUNS`, `_TONES`, `_GENRES`, `_SEEDS`, `_INPUTS`, `_SHARDS`; out
+  `docs/evaluations/story-modifiers/`), `story_modifiers_signals.dart` with its opt-in test (signals.json, readable
+  texts for the rubric). Decisions: (1) one base prompt per input chosen without a tone of its own (`room-screen`,
+  `animals-party`, `cat-hearts`, `meadow-dance`, `owl-branch`, `princess-heart`, `path-lost`, `library-winter`,
+  `scan-home`; 5 German, 4 English), so a modifier isn't fighting the prompt; (2) the base is asked twice (`again`)
+  to measure how much two answers to the same request differ: a modifier counts only above that noise floor; (3)
+  seeds run without a prompt on six inputs, against a blank run (no prompt, no seed) asked twice; (4) the moods are
+  not told with a tone, so the runs show which `StoryMood` each tone gets unprompted (the mapping's evidence).
+  Checks: format, analyze clean; dry run 9 passed (4 new).
+- T2 slice 1 (base, again, blank, blankAgain, 7 tones; Muse Ember 1.1 `low` and Haiku 5.5 `low`; cap 0.40): 186
+  jobs, 171 valid first, 186 valid after the repair; runner's spend 0.3054 USD; key usage 0.0164 → 0.3298 (0.0080
+  from the parallel spikes). Decision: an 8th tone `serious` added after slice 1 (the owner's TASKS line names
+  "serious" next to funny and sad), run with the genres. The full `flutter test` that ran beside the slice failed
+  once in `opencv_metadata_test` (two `flutter test` processes rebuilt `libdartcv.dylib` at the same time); the file
+  passes alone (5 passed); 2229 passed / 5 skipped otherwise.
+- T2 slice 2 (8 genres and the tone `serious`; cap 0.40): 162 jobs, all valid after the repair; runner's spend
+  0.2972 USD; key usage 0.3298 → 0.6351 (0.0081 from the parallel spikes).
+- T2 slice 3 (10 seeds without a prompt on six inputs, 4 tone-and-genre and 2 seed-and-tone combinations on three;
+  cap 0.40): 156 jobs, all valid after the repair; runner's spend 0.2602 USD; key usage 0.6351 → 0.8929 (0.0025
+  from the parallel spikes).
+- T2 slice 4 (decision: a revised `exciting` instruction, because reading showed slice 1's changed mood and pace
+  every time but the plot only a little; run `revised`, cap 0.10): 18 jobs, all valid; 0.0335 USD; key usage
+  0.8929 → 0.9248. The revision is clearly stronger (marker gain 3.6 vs 2.6, rises in 94 % vs 83 % of pairs; read:
+  a real near-miss in the plot) and is the recommended text.
+- T2 done: 522 jobs (Muse Ember 1.1 `low` and Haiku 5.5 `low`, flow c), 522 valid after one repair (485 at the
+  first answer); spend by the runner 0.8963 USD of 1.20; key usage 0.0164 → 0.9248 (0.9084, of which 0.0121 from the
+  parallel spikes). Stopped there: the questions were answered, the rest stays unspent. Results in
+  `docs/evaluations/story-modifiers/` (`raw/`, `scripts/`, `results.json`, `signals.json`; text only, no images).
+  The developer player's bundle (`story_player_bundle_test.dart`) now also takes these answers under
+  `stories/modifiers/`, tagged with tone, genre and seed (the player's filter finds them by those words).
+- T3 done: `docs/evaluations/story-modifiers.md` (question, method, numbers per modifier, about 70 stories read with
+  the rubric, examples, the recommended list with ids, labels and instruction texts, the tone → `StoryMood` table, the
+  no-prompt answer, cost, owner decisions), the evaluations index, architecture §12 (tone, genre, story seed, story
+  mood, effect style; review C6), `TASKS.md` ticked with the result, `docs/log.md`. Decisions: (1) six tones = the
+  owner's own list (funny, exciting with the revised text, calm, spooky, sadHopeful, serious); `dreamy` worked too but
+  shares calm's mood, kept in reserve; `cozy` dropped (read like the base); (2) six genres (fairyTale, rhyme,
+  slapstick, detective, fable, musical); `adventure` and `everyday` dropped (the writer's default); (3) all ten seeds;
+  (4) recommend that the request also states the table's mood (the models picked it 18 of 18 unprompted). No
+  FIRST_DRAFT.md entry: the list is the batch's working default (Decision 6), the owner's choice stays open. Checks:
+  OKF validator conformant (2 known warnings), boundaries 0, SPDX clean.
+- Gates: format (0 changed), analyze clean, boundaries 0, SPDX clean, licences (exit 0, no dependency change), OKF
+  conformant; `flutter test` 2232 passed / 5 skipped, 2 failed in `drawing_figure_chooser_test` (phone portrait and
+  landscape: 0 outlines instead of 3) while the code review ran beside it; the file passes alone (with the dry run, 13
+  passed), so counted as load flakes, not this plan's (no `lib/` change). The developer player's bundle builds (698
+  stories, 522 of them this spike's). `/code-review` medium on the branch: 1 finding, confirmed and fixed: an id
+  filter (`KRITZEL_STORY_TONES` …) also started its own run when runs were named, so rerunning `revised` with
+  `KRITZEL_STORY_TONES=exciting` would have re-sent and overwritten slice 1's `tone-exciting`; now
+  `modifierRunsFrom` adds a filter's run only when no run is named, with a dry-run case (dry run 9 passed).
+- Push intent: `git push -u origin feat/story-modifiers-spike` (no rebase needed: `origin/main` is still ea565c8) and a PR to `main`.

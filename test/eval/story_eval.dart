@@ -42,6 +42,7 @@ final class StoryEvalConfig {
     required this.flows,
     this.budgetUsd = 0.5,
     this.concurrency = 4,
+    this.promptShards = 1,
     this.out = storyOut,
   });
 
@@ -51,6 +52,11 @@ final class StoryEvalConfig {
   final List<Flow> flows;
   final double budgetUsd;
   final int concurrency;
+
+  /// Into how many shards a model's prompts are split, each shard on its own worker and client
+  /// (story modifiers spike: hundreds of flow-c jobs). A change round needs its model's flow-c
+  /// answers first, so a run with [Flow.change] keeps one shard.
+  final int promptShards;
   final String out;
 }
 
@@ -126,6 +132,10 @@ final class StoryJob {
         'input': prompt.input,
         'language': prompt.language,
         'flow': flow.name,
+        if (prompt.tone != null) 'tone': prompt.tone!.id,
+        if (prompt.genre != null) 'genre': prompt.genre!.id,
+        if (prompt.seed != null) 'seed': prompt.seed!.id,
+        if (prompt.text.isEmpty) 'noPrompt': true,
         'failure': failure,
         'calls': calls.length,
         'costUsd': costUsd,
@@ -208,7 +218,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
   var reserved = 0.0;
   final jobs = <StoryJob>[];
 
-  Future<void> runModel(String model) async {
+  Future<void> runModel(String model, List<StoryPrompt> prompts) async {
     final client = http();
     final gateway = PolicyGateway(
       consent: const _Consent(),
@@ -267,7 +277,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     final firstAnswers = <String, Map<String, Object?>>{};
     try {
       for (final flow in config.flows) {
-        for (final prompt in config.prompts) {
+        for (final prompt in prompts) {
           final input = byId[prompt.input]!;
           final job = StoryJob(model, prompt, flow);
           jobs.add(job);
@@ -411,10 +421,24 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     }
   }
 
-  final queue = [...config.models];
+  final shards = config.flows.contains(Flow.change)
+      ? 1
+      : math.max(1, math.min(config.promptShards, config.prompts.length));
+  final queue = [
+    for (final model in config.models)
+      for (var s = 0; s < shards; s++)
+        (
+          model,
+          [
+            for (var i = s; i < config.prompts.length; i += shards)
+              config.prompts[i],
+          ]
+        ),
+  ];
   Future<void> worker() async {
     while (queue.isNotEmpty) {
-      await runModel(queue.removeAt(0));
+      final (model, prompts) = queue.removeAt(0);
+      await runModel(model, prompts);
     }
   }
 
@@ -468,7 +492,10 @@ String writeScript(
     tags: [
       'model:${job.model}',
       'flow:${job.flow.name}',
-      'prompt:${job.prompt.id}'
+      'prompt:${job.prompt.id}',
+      if (job.prompt.tone case final t?) 'tone:${t.id}',
+      if (job.prompt.genre case final g?) 'genre:${g.id}',
+      if (job.prompt.seed case final s?) 'seed:${s.id}',
     ],
     content: ScriptedStory(script),
   );
