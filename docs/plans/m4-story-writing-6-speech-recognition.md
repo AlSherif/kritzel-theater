@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · Story writing · 6/10 · Speaking a prompt: on-device dictation and the parent's speech setting"
+title: "M4 · Story writing · 6/11 · Speaking a prompt: on-device dictation and the parent's speech setting"
 description: "Review C1 as the owner decided it on 2026-12-19: the audio part dictation turns speech into text on the device (iOS SFSpeechRecognizer with requiresOnDeviceRecognition, Android's guaranteed on-device recognizer on Android 12+) through two small native channels; a parent setting, off by default, allows the device's own speech recognition, which may send the voice to Apple or Google; tapping the microphone where no on-device recognizer exists explains and offers to switch it on behind the parent gate. ADR-0024 (the twin of ADR-0009) and the hard-rule exception. A reusable microphone button for the prompt screen (plan 7). Native change: full iOS suite locally."
 tags: [plan, audio, dictation, speech-to-text, privacy, native, adr, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
@@ -8,15 +8,15 @@ contract_version: 3
 plan_id: speech-recognition
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 6/10 · Speaking a prompt: on-device dictation and the parent's speech setting
+# M4 · Story writing · 6/11 · Speaking a prompt: on-device dictation and the parent's speech setting
 
 Ticket: none. TASKS.md, M4: "Speech recognition setting" (owner, 2026-12-19, FIRST_DRAFT.md "Review of \"Story
 foundations\", the module structure and speech recognition") and the mic half of "Prompt screen: text + mic"; review C1
-([review](../evaluations/architecture-review-story-foundations.md)). Batch plan 6 of 10, after plan 5. Mode
+([review](../evaluations/architecture-review-story-foundations.md)). Batch plan 6 of 11, after plan 5. Mode
 **detailed**: kids' privacy (a hard-rule exception, decided by the owner), native code, permissions.
 
 ## Outcome and scope
@@ -71,6 +71,9 @@ stateDiagram-v2
 | 5. Permissions | iOS `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription` (German and English via `InfoPlist.strings`), asked at the first tap; Android `RECORD_AUDIO` (runtime) and the `RecognitionService` query; the texts name dictation and (from plan 8) recording | Platform rules | platform |
 | 6. Languages | The app's language decides (`de-DE`, `en-US`); later the story language | One language per prompt | owner |
 | 7. ADR-0024 | "Speech is recognized on the device; the platform service only by a parent's choice" (accepted): the rule, the engine, the setting, the exception to the kids' privacy rule (owner, 2026-12-19, "2. yes"), what the network guard can't see; ADR-0009 note; architecture §1 quality goal 1 and §8 privacy | Hard-rule change recorded as an ADR (like ADR-0009) | owner |
+
+## Owner's answers (revision 2)
+- No change beyond the batch's numbering.
 
 ## Tasks
 ### T1 — Check the platforms

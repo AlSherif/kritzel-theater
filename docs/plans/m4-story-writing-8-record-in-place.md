@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · Story writing · 8/10 · Record a line in place, with the story editor v1"
+title: "M4 · Story writing · 8/11 · Record a line in place, with the story editor v1"
 description: "Creates the editor module (approved by the owner 2026-12-19) with the story editor v1: navigate a saved story's scenes and lines, edit a line's text, and record a line in place (record, listen, re-record, trim, delete); the recording plays instead of the voice. The recordings live in audio's new part recordings (audio.sqlite, AAC .m4a mono files, name, tags, where used, stored trim points) with a first Sounds tab body; the theater plays them through TheaterClips; stories tracks them in story_uses. Every edit is a pure operation in stories/script, the editor keeps only the session (undo, redo). With review C4 (the overwrite-or-copy rule out of the stage set editor widget) and C9's shared helper. Native recording code: full iOS suite locally."
 tags: [plan, editor, audio, recordings, stories, theater, native, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
@@ -8,18 +8,18 @@ contract_version: 3
 plan_id: record-in-place
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 8/10 · Record a line in place, with the story editor v1
+# M4 · Story writing · 8/11 · Record a line in place, with the story editor v1
 
 Ticket: none. TASKS.md, M4: "Record a line in place" (first and most important part of recorded lines), "Story editor v1
 after generation" (navigate scenes and lines, edit text, record), "Regenerate story or one scene, edit line text"
 (the edit), the M5 line "Audio items with metadata" (its first slice: recordings as library items); review C4 and C9's
 helper ([review](../evaluations/architecture-review-story-foundations.md)). The module `editor` was approved by the
 owner on 2026-12-19 ("yes, editor module as described"), the part `recordings` of `audio` on 2026-12-18 (ADR-0019).
-Batch plan 8 of 10, after plan 7. Mode **detailed**: a new top-level module, a new database, new native code, a new
+Batch plan 8 of 11, after plan 7. Mode **detailed**: a new top-level module, a new database, new native code, a new
 cross-module flow.
 
 ## Outcome and scope
@@ -75,7 +75,7 @@ flowchart LR
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
 | 1. `editor` | Top-level module `editor: [theater, stories, drawings, audio, resources]`; owns no data; holds the session only; every rule of a valid story and the edit operations are pure functions in `stories/script`; one editor, no registry (ADR-0023) | Owner 2026-12-19 | owner |
-| 2. Entry | `StoryEditing` port in `stories/library/presentation` (`edit(BuildContext, StoryId)`), `storyEditingProvider`, wired in `lib/app` (`editor_wiring.dart` or in `stage_wiring.dart`); the Stories tab's card gets "Edit", the review (plan 7) "Save and edit" | `stories` must not use `editor` | ADR-0023 |
+| 2. Entry | `StoryEditing` port in `stories/library/presentation` (`edit(BuildContext, StoryId)`), `storyEditingProvider`, wired in `lib/app` (`editor_wiring.dart` or in `stage_wiring.dart`); the Stories tab's card gets "Edit", the review (plan 7) "Edit" (the draft is already stored) | `stories` must not use `editor` | ADR-0023 |
 | 3. Addressing a line | `LinePath(SceneId scene, List<int> steps)` (index path into the timeline, into `TogetherStep`s and a travel's `during`); edits return a new `StoryScript`; refused edits name the reason | Steps have no ids; paths are stable within one session | isaqb |
 | 4. Recorder | The `record` package if its licence is allowlisted (check first; AAC-LC in `.m4a`, mono, 44.1 kHz), else an own channel `kritzel/audio/recorder` (`AudioRecorderChannel.swift`/`.kt`, AVAudioRecorder and MediaRecorder) under the home rule; `audio/recordings/data` only; at most 60 s per recording; recording stops on leaving or a call | Licence allowlist; one internal format (FIRST_DRAFT 2026-12-08) | CLAUDE.md |
 | 5. Trim | Trim start and end are stored with the recording and honoured by playback (`Clip` gains `start`/`end`); the file is never re-encoded | Re-encoding AAC needs native export code; stored points keep the original. Alternative: cut the file | isaqb |
@@ -84,6 +84,9 @@ flowchart LR
 | 8. C4 | `changedScreens(StageSet stored, StageSet edited, {living})` and the dirty check as pure functions in `stage_sets/domain` over value equality (`StageScreen` gets `==`/`hashCode` if needed), called by the editor widget; the story editor follows the same split from the start | Review C4 | review |
 | 9. C9 helper | `usesOfAll(ResourceUsage, refs, {kinds})` in `resources`, used by `drawings`, `stories` and `audio` | Review C9; identical for three users now | review |
 | 10. ADRs | ADR-0019 amendment (recordings built: database, files, catalog, trim, delete), ADR-0023 amendment (editor built), ADR-0022 note (`ClipRef` = recording id) | | |
+
+## Owner's answers (revision 2)
+- No change beyond the batch's numbering.
 
 ## Tasks
 ### T1 — Edit operations
@@ -104,7 +107,7 @@ flowchart LR
 
 ### T4 — `editor`
 - Paths: `lib/features/editor/{editor.dart,domain/…,presentation/…}`, `architecture-rules.json` (`editor`), the
-  `StoryEditing` port and wiring, Stories tab "Edit", review "Save and edit", l10n, widget tests (phone and tablet,
+  `StoryEditing` port and wiring, Stories tab "Edit", review "Edit", l10n, widget tests (phone and tablet,
   portrait and landscape).
 
 ### T5 — Sounds tab, C4, C9

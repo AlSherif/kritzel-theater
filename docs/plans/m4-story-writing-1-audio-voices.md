@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · Story writing · 1/10 · The audio module takes the voice engine"
+title: "M4 · Story writing · 1/11 · The audio module takes the voice engine"
 description: "First half of the module restructuring the owner agreed on 2026-12-19: a new top-level module audio (ADR-0019, written as accepted) with enforced parts playback and voices takes the whole voice engine out of theater (VoiceSource with its own SpokenLine free of script types, RoutingVoice, the own Piper voices on ONNX Runtime, voice packs behind one wiring point (review C3), the clip cache, AudioPlayback, the system voices, Personal Voice with its channel renamed kritzel/audio/personal_voice, the voice preferences with the same stored keys, the voice settings screen); theater keeps the stage, the role voice rule and the stage settings and now depends on audio; the settings hub shows Stage and Voices. No behaviour change for the family beyond the split settings entry."
 tags: [plan, audio, theater, voices, architecture, restructuring, native, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
@@ -8,16 +8,16 @@ contract_version: 3
 plan_id: audio-voices
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 1/10 · The audio module takes the voice engine
+# M4 · Story writing · 1/11 · The audio module takes the voice engine
 
 Ticket: none. TASKS.md, M4: "Module structure, part 1: the `audio` module with the voice engine" (owner, 2026-12-19,
 FIRST_DRAFT.md "Review of \"Story foundations\", the module structure and speech recognition"; the owner's words: "the
 voice engine should go into audio no?"). With review C3's single wiring point
-([review](../evaluations/architecture-review-story-foundations.md)). Batch plan 1 of 10. Mode **detailed**: a new
+([review](../evaluations/architecture-review-story-foundations.md)). Batch plan 1 of 11. Mode **detailed**: a new
 top-level module (approved by the owner 2026-12-18 and, with its new scope, 2026-12-19), a moved data ownership
 (voice preferences, voice packs, clip cache: approved 2026-12-19), a renamed native channel.
 
@@ -86,6 +86,10 @@ flowchart LR
 | 8. `stories` until plan 2 | `stories`' test parameters typed `VoiceSource` import `audio` (`stories → audio`, allowed in the target); nothing else in `stories` changes | Plan 2 moves those screens to `theater` | owner |
 | 9. ADRs | ADR-0019 "The family's sounds and voices live in `audio`" written **accepted**: the spike's draft as changed by the owner on 2026-12-19 (voices, playback, packs, clip cache and voice settings in `audio`; recordings by plan 8; dictation by plan 6; `audio → resources` only; knows no stories, scripts, theater or AI). ADR-0021 amendment (the engine's home is `audio`; `SpokenLine` without script types; one wiring point), ADR-0009 and ADR-0010 notes (owner now `audio`) | Each ADR is written by the plan that builds it | spike |
 
+## Owner's answers (revision 2)
+- Decision 5 (the unpacked packs and the clip cache keep their paths) confirmed by the owner on 2026-12-19 ("okay").
+  Nothing else changed.
+
 ## Tasks
 ### T1 — Scaffold `audio` and move `playback`
 - Paths: `lib/features/audio/{audio.dart,playback/…}`, `architecture-rules.json` (`audio: [resources]`, `theater:
@@ -152,5 +156,6 @@ AI budget: none. Blocking questions: none.
 ## Review
 Revision 1 — self-review; structure settled with `isaqb-software-architect` (planning mode) for the whole batch;
 submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
 ## Execution notes (nonbinding)

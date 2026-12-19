@@ -1,24 +1,24 @@
 ---
 type: Plan
-title: "M4 · Story writing · 10/10 · Spike: AI background clean-up and hole filling (alongside)"
-description: "Runs alongside the batch in its own worktree: can an AI image model remove the figures from a drawing and return a clean, empty background, and how do the app's fill, paler fades, classical methods and a learned on-device inpainter compare? Measured on the background-plates set (six real photos with the owner's go-ahead, three synthetic cases); records what an image answer needs in ai_access (review B12) and the fallback (figures on a separate background drawing). Paid image requests within 3.00 USD on the owner's key, only the cropped paper area, data_collection deny. Result docs/evaluations/background-clean-up.md; no app code."
+title: "M4 · Story writing · 10/11 · Spike: AI background clean-up and hole filling (alongside)"
+description: "Runs alongside the batch in its own worktree: can an AI image model remove the figures from a drawing and return a clean, empty background, and how do the app's fill, paler fades, classical methods and a learned on-device inpainter compare? Measured on the background-plates set (six real photos with the owner's go-ahead, three synthetic cases); records what an image answer needs in ai_access (review B12) and the fallback (figures on a separate background drawing). Paid image requests within 2.00 USD on the owner's key (fewer image models; the report says whether more spend is worth it), only the cropped paper area, data_collection deny. Result docs/evaluations/background-clean-up.md; no app code."
 tags: [plan, spike, drawings, background-plate, ai, inpainting, evaluation, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
 contract_version: 3
 plan_id: background-clean-up-spike
 milestone: M4
 batch: "Story writing"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Story writing · 10/10 · Spike: AI background clean-up and hole filling (alongside)
+# M4 · Story writing · 10/11 · Spike: AI background clean-up and hole filling (alongside)
 
 Ticket: none. TASKS.md, M4: "Spike in the rest of M4: AI background clean-up and hole filling" (owner, 2026-12-18:
 "Maybe we can have background fix ai step that removes figures from the background and generates a clean empty
 background? let's have a spike for that. otherwise it will be nicer to combine figures with a specific backkground
 drawing without figure cutouts."), with review B12 ([Story spike review](../evaluations/architecture-review-story-spike.md)).
-Batch plan 10 of 10, **alongside** plans 1–9: it runs in its own worktree (`../kritzel-theater-bg`) from `origin/main`
+Batch plan 10 of 11, **alongside** plans 1–9: it runs in its own worktree (`../kritzel-theater-bg`) from `origin/main`
 whenever a session is free after plan 2 is merged (its eval code imports `ai_access` and `drawings` paths), touches no
 `lib/` code, and merges as its own PR; it never blocks the sequential plans. Mode **detailed**: paid image requests
 with real children's drawings, licence checks of models.
@@ -61,12 +61,18 @@ flowchart LR
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. Inputs | The background-plates set: the six real photos only after the owner's explicit go-ahead for sending them to an image model (they went to vision models in the AI scan evaluation under the same rules), plus the three synthetic cases; only the straightened paper area is sent | Kids' privacy: only the cropped paper, after consent, `data_collection: deny` | CLAUDE.md |
-| 2. AI models | The image-output models OpenRouter lists at run time that accept an image and honour `data_collection: deny` (checked per provider before the first request); at most four models; one request per photo and model, the instruction "remove every figure, keep the paper and drawn background, invent nothing" | Measure a few, not all | spike |
-| 3. Budget | At most **3.00 USD** on the owner's key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed); a run stops at its cap; the report states the key's usage before and after | Image requests cost cents to tens of cents each | owner |
+| 1. Inputs | The background-plates set: the six real photos (the owner's go-ahead, 2026-12-19: "yes"; they went to vision models in the AI scan evaluation under the same rules), plus the three synthetic cases; only the straightened paper area is sent | Kids' privacy: only the cropped paper, after consent, `data_collection: deny` | CLAUDE.md |
+| 2. AI models | The image-output models OpenRouter lists at run time that accept an image and honour `data_collection: deny` (checked per provider before the first request); at most two models (the cheapest and the best-looking candidate by published examples), a third only if the budget allows after both; one request per photo and model, the instruction "remove every figure, keep the paper and drawn background, invent nothing" | Measure a few, not all | spike |
+| 3. Budget | At most **2.00 USD** on the owner's key (owner, 2026-12-19: the new key's 4.00 USD split over the batch) (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed); a run stops at its cap; the report states the key's usage before and after and whether more models or photos would be worth more spend (with an estimate) | Image requests cost cents to tens of cents each | owner |
 | 4. Learned models | Only weights whose code, weight and training-data licences fit the allowlist and the AGPL, App Store and F-Droid rules are measured; others are reported as excluded with the reason | Hard rules | CLAUDE.md |
 | 5. B12 | Recorded as a draft amendment in the report, not applied | The owner decides whether the AI step enters the app | review |
 | 6. Fallback | The report says whether the writer should prefer a separate background drawing (no cut-outs) when the family has one, and what the prompt screen would need for it | Owner's fallback, 2026-12-18 | owner |
+
+## Owner's answers (revision 2)
+- The six real photos may be sent (owner: "yes"); budget **2.00 USD** (was 3.00) with fewer image models; the report
+  says whether more spend is worth it.
+- The same six photos also become the shipped sample stories (plan 11); this spike's clean plates may serve them if the
+  owner takes its recommendation, otherwise plan 11 uses the app's plates.
 
 ## Tasks
 ### T1 — Set and harness
@@ -78,7 +84,7 @@ flowchart LR
   fades (25 %, 15 %, 0 %) of the app's fill.
 
 ### T3 — AI runs (paid)
-- After the owner's go-ahead (Decision 1); spend logged per run in the execution notes.
+- The owner's go-ahead is given (Decision 1); spend logged per run in the execution notes; stop at 2.00 USD and report.
 
 ### T4 — Report
 - `docs/evaluations/background-clean-up.md` (type Evaluation), `docs/evaluations/index.md`; `TASKS.md` line ticked;
@@ -94,11 +100,11 @@ Owner acceptance: look at the side-by-side plates on the owner's machine (local 
 
 ## Authority
 Edits in `test/eval/`, `docs/`; local downloads as approved on 2026-12-10 (throwaway folder, deleted); paid image
-requests within 3.00 USD on the owner's key, only after the owner's go-ahead for the real photos. VCS writes: its own
-branch and PR. Blocking questions: none (the go-ahead is asked at T3; without it the AI part runs on the synthetic
-cases only).
+requests within 2.00 USD on the owner's key, the six real photos included (go-ahead 2026-12-19). VCS writes: its own
+branch and PR. Blocking questions: none.
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch.
+Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
 ## Execution notes (nonbinding)
