@@ -218,3 +218,7 @@ folded in; submitted for approval with the batch.
   (https://github.com/AlSherif/kritzel-theater/pull/108); runs: CI 50440547464, Platform 50440547482, CLA
   50440547693. Waiting for CI (the orchestrator watches it); then merge, the cleanup and the `Done` line on
   `feat/effects-spike`.
+- Done: PR #108 merged 2026-12-19 with merge commit 2e0662b50d67e3c5f95a21d21bbb5e33a8f66ca6 after CI was green (one
+  rerun of `checks`: two `pumpAndSettle` timeouts in settle helpers, both passed on rerun; noted in `TASKS.md`); the
+  notes moved to `feat/effects-spike`, `feat/stories-parts` deleted locally (GitHub deleted it remotely). Not to be
+  resumed.
