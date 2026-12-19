@@ -213,3 +213,240 @@ class PaperRainbow extends PositionComponent with Fading {
     canvas.restore();
   }
 }
+
+/// A soft grey fog drifting over the stage (plan lighting-spike, revision 3: "foggy create some
+/// gray fog effect"; a prototype, not mounted by the stage). Three wide bands, each a picture
+/// drawn once (paper: torn pale paper strips with a soft edge; crayon: long wavy grey strokes),
+/// slide slowly sideways and wrap around; the lowest band is the densest. [amount] 0..1 is the
+/// fog's thickness ([AirLook.fog]); [front] draws a thinner veil meant for the layer above the
+/// figures. Under [reduceMotion] the bands stand still.
+class PaperFog extends PositionComponent with Fading {
+  PaperFog({
+    required this.amount,
+    this.colour = 0xFFE4E7EB,
+    this.style = EffectStyle.paper,
+    this.front = false,
+    this.reduceMotion = false,
+    this.fadeSeconds = 2.0,
+    int seed = 0,
+    super.priority,
+  })  : _seed = seed,
+        super(size: Vector2(StageGeometry.width, StageGeometry.height));
+
+  final double amount;
+  final int colour;
+  final EffectStyle style;
+  final bool front;
+  final bool reduceMotion;
+  @override
+  final double fadeSeconds;
+  final int _seed;
+
+  final List<ui.Image> _bands = [];
+  double _clock = 0, _shown = 0;
+
+  /// Each band: its middle (share of the height), its height (share), its speed (stage units a
+  /// second) and its opacity.
+  List<(double, double, double, double)> get _layout => front
+      ? const [(0.84, 0.32, 14, 0.45)]
+      : const [
+          (0.38, 0.34, 9, 0.45),
+          (0.62, 0.4, -12, 0.6),
+          (0.86, 0.4, 16, 0.8)
+        ];
+
+  @override
+  Future<void> onLoad() async {
+    for (final (i, (_, h, _, _)) in _layout.indexed) {
+      _bands.add(_paintBand(StageGeometry.height * h, _seed * 7 + i));
+    }
+  }
+
+  ui.Image _paintBand(double height, int seed) {
+    const width = StageGeometry.width;
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    final random = math.Random(seed);
+    final c = ui.Color(colour);
+    if (style == EffectStyle.paper) {
+      // Overlapping soft blobs along the band, like torn strips of tissue paper.
+      for (var i = 0; i < 26; i++) {
+        final x = random.nextDouble() * width;
+        final y = height * (0.35 + random.nextDouble() * 0.3);
+        final w = 260 + random.nextDouble() * 360;
+        final h = height * (0.35 + random.nextDouble() * 0.3);
+        for (final dx in const [-width, 0.0, width]) {
+          canvas.drawOval(
+              ui.Rect.fromCenter(
+                  center: ui.Offset(x + dx, y), width: w, height: h),
+              ui.Paint()
+                ..color = c.withValues(alpha: 0.32)
+                ..maskFilter =
+                    ui.MaskFilter.blur(ui.BlurStyle.normal, h * 0.18));
+        }
+      }
+    } else {
+      final crayon = Crayon(canvas, seed: seed);
+      for (var i = 0; i < 70; i++) {
+        final x = random.nextDouble() * width;
+        final y = height * (0.2 + random.nextDouble() * 0.6);
+        final len = 180 + random.nextDouble() * 320;
+        for (final dx in const [-width, 0.0, width]) {
+          crayon.line([
+            for (var k = 0; k <= 6; k++)
+              ui.Offset(x + dx + len * k / 6, y + math.sin(k * 1.1 + i) * 6),
+          ], c.withValues(alpha: 0.35), width: 9);
+        }
+      }
+    }
+    final picture = recorder.endRecording();
+    try {
+      return picture.toImageSync(width.toInt(), height.ceil());
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  @override
+  void update(double dt) {
+    if (!fade(dt)) return;
+    _clock += dt;
+    if (style == EffectStyle.crayon || _clock - _shown >= 1 / 12) {
+      _shown = _clock;
+    }
+  }
+
+  @override
+  void onRemove() {
+    for (final b in _bands) {
+      b.dispose();
+    }
+    _bands.clear();
+    super.onRemove();
+  }
+
+  @override
+  void render(ui.Canvas canvas) {
+    final a = level * amount.clamp(0.0, 1.0);
+    if (a <= 0.005 || _bands.isEmpty) return;
+    const width = StageGeometry.width;
+    final t = reduceMotion ? 0.0 : _shown;
+    for (final (i, (mid, _, speed, opacity)) in _layout.indexed) {
+      if (i >= _bands.length) break;
+      final image = _bands[i];
+      final top = StageGeometry.height * mid - image.height / 2;
+      final shift = (t * speed) % width;
+      final paint = ui.Paint()
+        ..color = ui.Color.fromRGBO(0, 0, 0, (a * opacity).clamp(0.0, 1.0))
+        ..filterQuality = ui.FilterQuality.low;
+      for (final x in [shift - width, shift]) {
+        canvas.drawImage(image, ui.Offset(x, top), paint);
+      }
+    }
+  }
+}
+
+/// The golden shimmer of a sunny day (plan lighting-spike, revision 3: "sunny add light,
+/// brightness, golden shimmer"; a prototype): a few warm motes drifting slowly up through the
+/// light and twinkling, added (plus) over the stage. Paper: small soft dots with a four-point
+/// glint now and then; crayon: tiny crayon crosses. [amount] 0..1 ([AirLook.shimmer]); under
+/// [reduceMotion] they stand still and don't twinkle.
+class GoldenShimmer extends PositionComponent with Fading {
+  GoldenShimmer({
+    this.amount = 1,
+    this.colour = 0xFFFFD36B,
+    this.style = EffectStyle.paper,
+    this.reduceMotion = false,
+    this.fadeSeconds = 2.0,
+    int seed = 0,
+    super.priority,
+  })  : _random = math.Random(seed),
+        super(size: Vector2(StageGeometry.width, StageGeometry.height));
+
+  final double amount;
+  final int colour;
+  final EffectStyle style;
+  final bool reduceMotion;
+  @override
+  final double fadeSeconds;
+  final math.Random _random;
+
+  static const int motes = 36;
+  final List<double> _x = [], _y = [], _phase = [], _speed = [], _size = [];
+  double _clock = 0, _shown = 0;
+
+  @override
+  Future<void> onLoad() async {
+    for (var i = 0; i < motes; i++) {
+      _x.add(_random.nextDouble() * StageGeometry.width);
+      _y.add(_random.nextDouble() * StageGeometry.height);
+      _phase.add(_random.nextDouble() * math.pi * 2);
+      _speed.add(10 + _random.nextDouble() * 18);
+      _size.add(5 + _random.nextDouble() * 7);
+    }
+  }
+
+  @override
+  void update(double dt) {
+    if (!fade(dt)) return;
+    _clock += dt;
+    if (reduceMotion) return;
+    for (var i = 0; i < _x.length; i++) {
+      _y[i] -= _speed[i] * dt;
+      _x[i] += math.sin(_clock * 0.4 + _phase[i]) * 6 * dt;
+      if (_y[i] < -20) {
+        _y[i] = StageGeometry.height + 20;
+        _x[i] = _random.nextDouble() * StageGeometry.width;
+      }
+    }
+    if (style == EffectStyle.crayon || _clock - _shown >= 1 / 12) {
+      _shown = _clock;
+    }
+  }
+
+  @override
+  void render(ui.Canvas canvas) {
+    final a = level * amount.clamp(0.0, 1.0);
+    if (a <= 0.005) return;
+    final c = ui.Color(colour);
+    final t = _shown;
+    for (var i = 0; i < _x.length; i++) {
+      final twinkle = reduceMotion
+          ? 0.7
+          : 0.4 + 0.6 * (0.5 + 0.5 * math.sin(t * 1.6 + _phase[i]));
+      final at = ui.Offset(_x[i], _y[i]);
+      final r = _size[i];
+      if (style == EffectStyle.paper) {
+        canvas.drawCircle(
+            at,
+            r * 2.2,
+            ui.Paint()
+              ..shader = ui.Gradient.radial(at, r * 2.2, [
+                c.withValues(alpha: 0.55 * a * twinkle),
+                c.withValues(alpha: 0),
+              ])
+              ..blendMode = ui.BlendMode.plus);
+        if (twinkle > 0.85) {
+          final glint = ui.Paint()
+            ..color = const ui.Color(0xFFFFF6D8)
+                .withValues(alpha: a * (twinkle - 0.85) * 5)
+            ..strokeWidth = 1.6
+            ..blendMode = ui.BlendMode.plus;
+          canvas
+            ..drawLine(
+                at - ui.Offset(r * 2, 0), at + ui.Offset(r * 2, 0), glint)
+            ..drawLine(
+                at - ui.Offset(0, r * 2), at + ui.Offset(0, r * 2), glint);
+        }
+      } else {
+        final p = ui.Paint()
+          ..color = c.withValues(alpha: 0.8 * a * twinkle)
+          ..strokeWidth = 2.6
+          ..strokeCap = ui.StrokeCap.round;
+        canvas
+          ..drawLine(at - ui.Offset(r, r), at + ui.Offset(r, r), p)
+          ..drawLine(at - ui.Offset(r, -r), at + ui.Offset(r, -r), p);
+      }
+    }
+  }
+}

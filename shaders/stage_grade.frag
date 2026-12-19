@@ -7,7 +7,9 @@
 // - hatches the darkness with crayon strokes for the crayon look (uHatch);
 // - keeps pools of light bright around up to three light sources (a lamp, the moon, a fire);
 // - darkens the stage around a speaker or a focus (a soft ellipse; radius 0 = the whole stage);
-// - dims the whole stage for bad weather (uStage).
+// - dims the whole stage for bad weather (uStage);
+// - grades it for the scene's weather and light (uAir, uTint: saturation, contrast, a tint;
+//   plan lighting-spike revision 3).
 // The glows themselves are drawn over it, undimmed. Without shader filters the stage falls back
 // to the flat multiply (StageGrade).
 
@@ -26,6 +28,8 @@ uniform vec2 uShadeAmt;   // darkness outside the ellipse 0..1, softness of its 
 uniform vec4 uPool0;      // light pools: x, y (0..1), radius (share of the height), strength
 uniform vec4 uPool1;
 uniform vec4 uPool2;
+uniform vec4 uAir;        // the scene's weather and light: saturation, contrast, -, - (1 = unchanged)
+uniform vec4 uTint;       // rgb: the weather's tint; a: how much
 
 uniform sampler2D uTexture;
 
@@ -59,7 +63,14 @@ void main() {
   vec4 c = texture(uTexture, uv);
   // Brightness of the un-premultiplied colour.
   vec3 rgb = c.a > 0.0 ? c.rgb / c.a : vec3(0.0);
-  float l = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+  const vec3 lum = vec3(0.2126, 0.7152, 0.0722);
+  // The scene's air: saturation, contrast ("colour depth"), a tint that keeps the brightness.
+  float l0 = dot(rgb, lum);
+  rgb = mix(vec3(l0), rgb, uAir.x);
+  rgb = (rgb - 0.5) * uAir.y + 0.5;
+  rgb = mix(rgb, uTint.rgb * dot(rgb, lum) / max(dot(uTint.rgb, lum), 0.01), uTint.a);
+  rgb = clamp(rgb, 0.0, 1.0);
+  float l = dot(rgb, lum);
 
   // The night: darkness by brightness, less inside the light pools.
   float k = uNight.a * ((1.0 - uCurve) + uCurve * l);
@@ -85,5 +96,5 @@ void main() {
     factor *= 1.0 - uShadeAmt.x * outside;
   }
   factor *= uStage;
-  fragColor = vec4(c.rgb * factor, c.a);
+  fragColor = vec4(rgb * c.a * factor, c.a);
 }

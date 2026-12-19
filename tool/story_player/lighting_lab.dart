@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/focus_marker.dart';
@@ -192,7 +193,19 @@ class _LightingLabState extends State<LightingLab> {
   LightStrength _strength = LightStrength.normal;
   SkyTime _time = SkyTime.neutral;
   double _curve = 0.7;
-  StageWeather _weather = StageWeather.clear;
+  SceneWeather _air = SceneWeather.clear;
+
+  /// The scene weather's look now (revision 3).
+  AirLook get _airLook => airFor(_air, time: _time, mood: _mood);
+
+  /// The effects spike's weather the scene weather plays (its streams and the glows' dimming).
+  StageWeather get _weather => switch (_air) {
+        SceneWeather.stormy => StageWeather.thunder,
+        SceneWeather.rainy => StageWeather.rain,
+        SceneWeather.snowy => StageWeather.snow,
+        SceneWeather.cloudy || SceneWeather.foggy => StageWeather.clouds,
+        SceneWeather.sunny || SceneWeather.clear => StageWeather.clear,
+      };
   bool _glowsOn = true;
   bool _maskGlow = false;
   bool _cornerOn = true;
@@ -375,6 +388,10 @@ class _LightingLabState extends State<LightingLab> {
         c.stop();
       } else if (c is CornerSky) {
         c.stop();
+      } else if (c is PaperFog) {
+        c.stop();
+      } else if (c is GoldenShimmer) {
+        c.stop();
       } else {
         c.removeFromParent();
       }
@@ -386,7 +403,11 @@ class _LightingLabState extends State<LightingLab> {
       ..darknessTarget = night ? _nightDarkness : 0
       ..curve = _curve
       ..hatch = _style == EffectStyle.crayon ? 1 : 0
-      ..stageLevelTarget = _weather.stage;
+      ..stageLevelTarget = _airLook.level
+      ..saturationTarget = _airLook.saturation
+      ..contrastTarget = _airLook.contrast
+      ..tint = _airLook.tint
+      ..tintTarget = _airLook.tintAmount;
     final sources = _sources;
     // The speaker's light, or the focus's spotlight.
     ui.Rect? shade;
@@ -447,14 +468,14 @@ class _LightingLabState extends State<LightingLab> {
         final lit = shade != null &&
             shade != ui.Rect.zero &&
             _inEllipse(shade, box.center);
+        // The scene weather dims (or, sunny, keeps) every glow; then the speaker's shade.
         final look = shadedGlow(
             glowFor(s.kind,
                 strength: _strength,
                 mood: _mood,
                 time: _time,
-                weather: _weather,
                 shining: s.shining),
-            lit ? 0 : shadeDark);
+            1 - (1 - (lit ? 0 : shadeDark)) * math.min(1, _airLook.glow));
         final glow = LightGlow(
           look: look,
           box: box,
@@ -485,7 +506,13 @@ class _LightingLabState extends State<LightingLab> {
       );
       final corner = CornerSky(
           time: _time,
-          sky: sky,
+          // Clouds, fog and rain hide stars (revision 3).
+          sky: (
+            sun: sky.sun,
+            moon: sky.moon,
+            stars: (sky.stars * _airLook.stars).round(),
+            right: sky.right
+          ),
           strength: _strength,
           style: _style,
           mood: _mood,
@@ -526,6 +553,32 @@ class _LightingLabState extends State<LightingLab> {
       ));
     }
     grade.pools = pools.take(3).toList();
+    // The scene weather's fog (behind the figures, graded with the stage, and a thin veil in
+    // front) and a sunny day's golden shimmer (revision 3).
+    final air = _airLook;
+    if (air.fog > 0) {
+      final night = _time == SkyTime.night;
+      final back = PaperFog(
+          amount: air.fog, style: _style, reduceMotion: _reduceMotion, seed: 3);
+      final front = PaperFog(
+          amount: air.fog,
+          colour: night ? 0xFF7D879C : 0xFFE4E7EB,
+          style: _style,
+          front: true,
+          reduceMotion: _reduceMotion,
+          seed: 5);
+      _game.extras.add(back);
+      _game.glows.add(front);
+      _lights.addAll([back, front]);
+    }
+    if (air.shimmer > 0) {
+      final shimmer = GoldenShimmer(
+          amount: air.shimmer * (0.6 + 0.5 * _strength.value),
+          style: _style,
+          reduceMotion: _reduceMotion);
+      _game.glows.add(shimmer);
+      _lights.add(shimmer);
+    }
     if (_rainbow && _rainbowComponent == null) {
       _game.extras.add(
           _rainbowComponent = PaperRainbow(style: _style, strength: _strength));
@@ -590,12 +643,15 @@ class _LightingLabState extends State<LightingLab> {
     for (final kind in [EffectKind.rain, EffectKind.snow, EffectKind.clouds]) {
       _effects.stop(kind);
     }
-    final kind = switch (_weather) {
-      StageWeather.rain || StageWeather.thunder => EffectKind.rain,
-      StageWeather.snow => EffectKind.snow,
-      StageWeather.clouds => EffectKind.clouds,
-      StageWeather.clear => null,
-    };
+    // Fog is the fog layers' own; no cut-out clouds with it.
+    final kind = _air == SceneWeather.foggy
+        ? null
+        : switch (_weather) {
+            StageWeather.rain || StageWeather.thunder => EffectKind.rain,
+            StageWeather.snow => EffectKind.snow,
+            StageWeather.clouds => EffectKind.clouds,
+            StageWeather.clear => null,
+          };
     if (kind != null) {
       _effects.play(EffectLook(
           kind: kind,
@@ -722,7 +778,7 @@ class _LightingLabState extends State<LightingLab> {
     _game.cover.removeAll(_game.cover.children);
     _effects.stopAll();
     _time = SkyTime.neutral;
-    _weather = StageWeather.clear;
+    _air = SceneWeather.clear;
     _speaker = null;
     _focus = null;
     _lightOn = null;
@@ -780,8 +836,18 @@ class _LightingLabState extends State<LightingLab> {
       'magic stream (repeated)': () async => _particles(DirectedKind.magic),
       'impact (repeated)': () async => _particles(DirectedKind.impact),
       'smoke (repeated)': () async => _particles(DirectedKind.smoke),
-      'thunder + rain': () async {
-        _weather = StageWeather.thunder;
+      'stormy (rain, thunder, grade)': () async {
+        _air = SceneWeather.stormy;
+        _applyWeather();
+      },
+      'sunny (grade + golden shimmer)': () async {
+        _time = SkyTime.day;
+        _air = SceneWeather.sunny;
+        _applyWeather();
+      },
+      'foggy (grade + fog layers + clouds)': () async {
+        _time = SkyTime.day;
+        _air = SceneWeather.foggy;
         _applyWeather();
       },
       'rainbow': () async {
@@ -793,7 +859,7 @@ class _LightingLabState extends State<LightingLab> {
           kind: TransitionKind.paperDissolve),
       'transition iris (repeated)': () async =>
           _playTransition(TransitionPhase.start, kind: TransitionKind.iris),
-      'worst: crayon night grade + mask glows + speaker + directed light + rain + snow + magic + smoke + rainbow, 300 cap':
+      'worst: crayon night foggy grade + fog + mask glows + speaker + directed light + rain + snow + magic + smoke + rainbow, 300 cap':
           () async {
         _time = SkyTime.night;
         _style = EffectStyle.crayon;
@@ -803,8 +869,10 @@ class _LightingLabState extends State<LightingLab> {
         _lightOn = 2;
         _rainbow = true;
         _strength = LightStrength.strong;
-        _weather = StageWeather.rain;
+        _air = SceneWeather.foggy;
         _applyWeather();
+        _effects.play(EffectLook(
+            kind: EffectKind.rain, intensity: 1, style: EffectStyle.crayon));
         _effects.play(EffectLook(
             kind: EffectKind.snow, intensity: 1, style: EffectStyle.crayon));
         _particles(DirectedKind.magic);
@@ -972,20 +1040,72 @@ class _LightingLabState extends State<LightingLab> {
       _cornerOn = true;
       _style = EffectStyle.paper;
     }
-    // 4 Weather dimming the glows and the stage.
+    // 4 The scene weather (revision 3): every kind by day on the demo meadow, the gentle ones
+    // in crayon and on a real sheet, the night with each; then the mood presets.
     await _setBackdrop('Demo meadow');
-    for (final weather in StageWeather.values) {
+    for (final weather in SceneWeather.values) {
       await show('weather-day-${weather.name}', () async {
         _time = SkyTime.day;
-        _weather = weather;
+        _air = weather;
         _applyWeather();
-      }, settle: weather == StageWeather.thunder ? 0.16 : 2.4);
+      }, settle: weather == SceneWeather.stormy ? 0.16 : 2.6);
     }
-    await show('weather-night-rain', () async {
-      _time = SkyTime.night;
-      _weather = StageWeather.rain;
-      _applyWeather();
-    });
+    for (final weather in [
+      SceneWeather.sunny,
+      SceneWeather.cloudy,
+      SceneWeather.foggy
+    ]) {
+      await show('weather-day-${weather.name}-crayon', () async {
+        _time = SkyTime.day;
+        _style = EffectStyle.crayon;
+        _air = weather;
+        _applyWeather();
+      }, settle: 2.6);
+    }
+    _style = EffectStyle.paper;
+    for (final weather in [
+      SceneWeather.clear,
+      SceneWeather.cloudy,
+      SceneWeather.foggy,
+      SceneWeather.rainy
+    ]) {
+      await show('weather-night-${weather.name}', () async {
+        _time = SkyTime.night;
+        _air = weather;
+        _applyWeather();
+      }, settle: 2.6);
+    }
+    final sheet = _backdrops
+        .where((b) => b.label.startsWith('family-on-meadow'))
+        .firstOrNull;
+    if (sheet != null) {
+      await _setBackdrop(sheet.label);
+      for (final weather in [
+        SceneWeather.clear,
+        SceneWeather.sunny,
+        SceneWeather.cloudy,
+        SceneWeather.foggy
+      ]) {
+        await show('weather-sheet-${weather.name}', () async {
+          _time = SkyTime.day;
+          _air = weather;
+          _applyWeather();
+        }, settle: 2.6);
+      }
+      await _setBackdrop('Demo meadow');
+    }
+    for (final mood in EffectMood.values) {
+      await show('mood-${mood.name}', () async {
+        final m = moodLook(mood);
+        _mood = mood;
+        _time = SkyTime.day;
+        _air = m.weather;
+        _strength = m.glow;
+        _applyWeather();
+      }, settle: 2.6);
+    }
+    _mood = EffectMood.cheerful;
+    _strength = LightStrength.normal;
     // 5 Thunder and the rainbow.
     for (final style in EffectStyle.values) {
       await show('rainbow-${style.name}', () async {
@@ -1135,7 +1255,7 @@ class _LightingLabState extends State<LightingLab> {
         await _wait(2.2);
       }
       mark('thunder');
-      _weather = StageWeather.thunder;
+      _air = SceneWeather.stormy;
       _applyWeather();
       await _wait(3);
     }
@@ -1264,10 +1384,22 @@ class _LightingLabState extends State<LightingLab> {
               ),
             ),
           ]),
-          _segments('Weather', StageWeather.values, _weather, (v) {
-            setState(() => _weather = v);
+          _segments('Weather', SceneWeather.values, _air, (v) {
+            setState(() => _air = v);
             _applyWeather();
           }),
+          TextButton(
+              key: const ValueKey('moodLook'),
+              onPressed: () {
+                final m = moodLook(_mood);
+                setState(() {
+                  _air = m.weather;
+                  _strength = m.glow;
+                  _pace = m.pace;
+                });
+                _applyWeather();
+              },
+              child: const Text('Weather, glow and pace from the mood')),
           SwitchListTile(
               dense: true,
               title: const Text('Glows on light sources'),

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/focus_marker.dart';
@@ -206,6 +207,67 @@ void main() {
     });
   });
 
+  group('scene weather (revision 3)', () {
+    test('sunny is brighter and more colourful with a golden shimmer', () {
+      final sunny = airFor(SceneWeather.sunny);
+      expect(sunny.saturation, greaterThan(1));
+      expect(sunny.contrast, greaterThan(1));
+      expect(sunny.level, greaterThan(1));
+      expect(sunny.shimmer, greaterThan(0));
+      final clear = airFor(SceneWeather.clear);
+      expect((
+        clear.contrast,
+        clear.level,
+        clear.fog,
+        clear.shimmer,
+        clear.tintAmount
+      ), (
+        1,
+        1,
+        0,
+        0,
+        0
+      ), reason: 'clear only takes the mood\'s small colour shift');
+    });
+
+    test('cloudy is greyer, foggy has fog, storm is darkest with thunder', () {
+      final cloudy = airFor(SceneWeather.cloudy);
+      final foggy = airFor(SceneWeather.foggy);
+      final stormy = airFor(SceneWeather.stormy);
+      expect(cloudy.saturation, lessThan(1));
+      expect(cloudy.fog, 0);
+      expect(foggy.fog, greaterThan(0));
+      expect(stormy.level, lessThan(airFor(SceneWeather.rainy).level));
+      expect(stormy.thunder, isTrue);
+      expect(stormy.streams, StageWeather.rain);
+      expect(airFor(SceneWeather.snowy).streams, StageWeather.snow);
+      for (final w in SceneWeather.values) {
+        expect(airFor(w).glow, lessThanOrEqualTo(1.1));
+      }
+    });
+
+    test('at night: no golden shimmer, clouds hide stars, the fog stays', () {
+      final night = SkyTime.night;
+      expect(airFor(SceneWeather.sunny, time: night).shimmer, 0);
+      expect(airFor(SceneWeather.sunny, time: night).stars, greaterThan(1));
+      expect(airFor(SceneWeather.cloudy, time: night).stars, lessThan(1));
+      expect(airFor(SceneWeather.rainy, time: night).stars, 0);
+      expect(airFor(SceneWeather.foggy, time: night).fog, greaterThan(0));
+      expect(airFor(SceneWeather.rainy, time: night).level, 1,
+          reason: 'the night grade darkens');
+    });
+
+    test('the mood shifts the look and picks the defaults', () {
+      expect(airFor(SceneWeather.foggy, mood: EffectMood.spookyButKind).fog,
+          greaterThan(airFor(SceneWeather.foggy).fog));
+      expect(moodLook(EffectMood.cheerful).weather, SceneWeather.sunny);
+      expect(moodLook(EffectMood.spookyButKind).weather, SceneWeather.foggy);
+      expect(moodLook(EffectMood.calm).glow, LightStrength.soft);
+      expect(moodLook(EffectMood.exciting).particles,
+          greaterThan(moodLook(EffectMood.calm).particles));
+    });
+  });
+
   group('components', () {
     for (final style in EffectStyle.values) {
       for (final kind in LightSourceKind.values) {
@@ -270,13 +332,19 @@ void main() {
         ..shadeTarget = const ui.Rect.fromLTWH(600, 300, 200, 400)
         ..shadeDarknessTarget = 0.5
         ..pools = const [(at: ui.Offset(100, 100), radius: 120, strength: 0.8)]
-        ..stageLevelTarget = 0.85;
+        ..stageLevelTarget = 0.85
+        ..saturationTarget = 0.7
+        ..contrastTarget = 1.1
+        ..tint = 0xFFB7BFCB
+        ..tintTarget = 0.1;
       await run(game, 0.6);
       expect(grade.darkness, inExclusiveRange(0, 0.6));
       await run(game, 1);
       expect(grade.darkness, closeTo(0.6, 1e-9));
       expect(grade.shadeDarkness, closeTo(0.5, 1e-9));
       expect(grade.stageLevel, closeTo(0.85, 1e-9));
+      expect(grade.air.saturation, closeTo(0.7, 1e-9));
+      expect(grade.air.tint, closeTo(0.1, 1e-9));
       expect(grade.usesShader, isFalse);
       renderOnce(game);
       grade.shadeTarget = ui.Rect.zero; // the narrator: the whole stage
@@ -383,6 +451,24 @@ void main() {
         await run(game, 2.1);
         expect(rainbow.level, 1);
         renderOnce(game);
+      });
+
+      testWithGame<FlameGame>('fog and golden shimmer in $style', newGame,
+          (game) async {
+        final fog = PaperFog(amount: 0.6, style: style);
+        final veil = PaperFog(amount: 0.6, style: style, front: true);
+        final shimmer = GoldenShimmer(style: style);
+        await game.ensureAdd(fog);
+        await game.ensureAdd(veil);
+        await game.ensureAdd(shimmer);
+        await run(game, 2.1);
+        expect(fog.level, 1);
+        renderOnce(game);
+        fog.stop();
+        shimmer.stop();
+        await run(game, 2.1);
+        expect(fog.isMounted, isFalse);
+        expect(shimmer.isMounted, isFalse);
       });
     }
 
