@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/audio/audio.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show Clip;
+import 'package:kritzel_theater/features/stories/stories.dart' show ClipRef;
 
 /// The sound clips a show's lines refer to (port, ADR-0021, ADR-0022): a recorded line by its
 /// [ClipRef]. `stories` provides it with the story's files; the runner plays a line's clip

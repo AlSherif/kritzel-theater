@@ -1,6 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show
+        Backdrop,
+        CastMember,
+        Curtain,
+        EnterStep,
+        ExitStep,
+        Narrator,
+        Placement,
+        RoleId,
+        RoleSpeaker,
+        SayStep,
+        Scene,
+        ScriptLimits,
+        ShowFigure,
+        StagePoint,
+        StageSide,
+        StoryScript,
+        TimelineStep,
+        TogetherStep,
+        WiggleStep;
 
 /// Foot line of the figures that enter in the stage preview (share of the stage height).
 const previewGround = 0.8;

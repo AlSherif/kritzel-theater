@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show CastMember, RoleId, Voice;
 
 /// The voice each role speaks with in a show (owner, 2026-12-18: roles sound different with every
 /// synthesized voice; recordings never change).

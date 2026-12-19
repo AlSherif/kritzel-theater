@@ -2,8 +2,37 @@
 
 import 'dart:async';
 
-import 'package:kritzel_theater/features/audio/audio.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/audio/audio.dart'
+    show
+        AudioPlayback,
+        Clip,
+        NarratorSpeaker,
+        RoleLineSpeaker,
+        SpokenLine,
+        VoiceShape,
+        VoiceSource;
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show
+        CastMember,
+        ClipRef,
+        EnterStep,
+        ExitStep,
+        GestureStep,
+        MoveStep,
+        Narrator,
+        RoleId,
+        RoleSpeaker,
+        SayStep,
+        ScriptLimits,
+        Speaker,
+        StageEffectEnd,
+        StageEffectStep,
+        StoryScript,
+        TimelineStep,
+        TogetherStep,
+        ValidScript,
+        Voice,
+        WaitStep;
 
 import 'role_voices.dart';
 import 'stage_port.dart';

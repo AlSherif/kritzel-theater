@@ -2,7 +2,8 @@
 
 import 'dart:typed_data';
 
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show DrawingRef, FigureRef;
 
 /// How a sprite is drawn (ADR-0012): the theater's own mirror of the figure orientation that
 /// the drawings library keeps.
