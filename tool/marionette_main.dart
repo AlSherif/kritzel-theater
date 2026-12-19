@@ -28,17 +28,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/app/stage_wiring.dart';
+import 'package:kritzel_theater/app/usage_wiring.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart';
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:marionette_material/marionette_material.dart';
-import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 const _photoDir = String.fromEnvironment('REVIEW_PHOTOS');
 const _fakeAi = bool.fromEnvironment('REVIEW_FAKE_AI');
@@ -78,6 +80,9 @@ void main() {
   runApp(MarionetteDeviceConfig(
     child: ProviderScope(
       overrides: [
+        // The same wiring as lib/main.dart: "where is this used" and the theater as StoryStage.
+        ...usageOverrides(),
+        ...stageOverrides(),
         if (source != null) photoSourceProvider.overrideWithValue(source),
         if (_fakeAi) ...[
           drawingAnalyzerProvider.overrideWithValue(_FakeDrawingAnalyzer()),
