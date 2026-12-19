@@ -7,18 +7,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../domain/stage_set.dart';
+import '../domain/stage_set_drafts.dart';
 import 'stage_set_editor_screen.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_sets_providers.dart';
 
-/// What the AI scan suggests for a draft from one image (plan stage-set-drafts, Decision 1): the
-/// cut-outs taken out at first ([takenOut]: its movable figures and actors) and the stage set's
-/// [title] and [setting] (the drawing's description, the family's edits included).
-typedef DraftHint = ({Set<FigureId> takenOut, String? title, String? setting});
-
 /// "Make a stage set" from one or several images (ADR-0015, plan add-scene-dialog): runs
-/// [StageSetFromImageScreen] once per image in order (at most [StageSetLimits.maxScreens], a
-/// note says so; with [onePerPhoto] all of them),
+/// [StageSetFromImageScreen] once per image in order (the images [draftRun] takes: at most
+/// [StageSetLimits.maxScreens], a note says so; with [onePerPhoto] all of them),
 /// then opens the editor on a new, unsaved stage set with one scene per image, each on its
 /// plate with its taken-out parts, joined by ways to the right. Back on an image returns to the
 /// one before with its choice preselected (a replaced plate is deleted); back on the first
@@ -26,7 +22,7 @@ typedef DraftHint = ({Set<FigureId> takenOut, String? title, String? setting});
 ///
 /// A draft from the AI scan (plan stage-set-drafts) passes [hints]: an image with a hint starts
 /// with its [DraftHint.takenOut] parts taken out, and the stage set gets the first hinted title
-/// and setting. With [onePerPhoto] every image becomes a stage set of its own with its own title
+/// and setting ([draftTitleAndSetting]). With [onePerPhoto] every image becomes a stage set of its own with its own title
 /// and setting, saved at once without the editor (Decision 2); a note says how many.
 ///
 /// Everything opens on top of the screen the flow started from, and discarding returns there.
@@ -34,19 +30,15 @@ typedef DraftHint = ({Set<FigureId> takenOut, String? title, String? setting});
 /// saved stage set in the editor (plan exploration-fixes, U28).
 Future<void> makeStageSetFromImages(
     BuildContext context, List<DrawingId> images,
-    {Map<DrawingId, DraftHint> hints = const {},
+    {Map<DrawingId, DraftHint<FigureId>> hints = const {},
     bool onePerPhoto = false}) async {
   final navigator = Navigator.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final tidier = container.read(plateTidierProvider);
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
-  // One stage set holds at most [StageSetLimits.maxScreens] scenes; one stage set per picture
-  // takes every picture.
-  final run = onePerPhoto
-      ? images.toList()
-      : images.take(StageSetLimits.maxScreens).toList();
-  if (run.length < images.length) {
+  final (:run, :capped) = draftRun(images, onePerPhoto: onePerPhoto);
+  if (capped) {
     messenger?.showSnackBar(SnackBar(
         key: const ValueKey('fromImagesCapped'),
         content: Text(l10n.fromImagesCapped(StageSetLimits.maxScreens))));
@@ -120,11 +112,12 @@ Future<void> makeStageSetFromImages(
             : l10n.actionFailed)));
     return;
   }
-  final hinted = [for (final id in run) hints[id]].nonNulls;
+  final (:title, :setting) =
+      draftTitleAndSetting([for (final id in run) hints[id]]);
   final draft = StageSet(
     id: StageSetId(newStageSetId()),
-    title: hinted.map((h) => h.title).nonNulls.firstOrNull,
-    setting: hinted.map((h) => h.setting).nonNulls.firstOrNull,
+    title: title,
+    setting: setting,
     screens: [
       for (final (i, choice) in choices.indexed)
         screenOf(choice, first: i == 0),
@@ -199,7 +192,7 @@ Future<void> makeStageSetDrafts(BuildContext context, List<DrawingId> images,
     {required bool onePerPhoto}) async {
   final library = ProviderScope.containerOf(context, listen: false)
       .read(figureCatalogProvider);
-  final Map<DrawingId, DraftHint> hints;
+  final Map<DrawingId, DraftHint<FigureId>> hints;
   try {
     hints = await draftHints(library, images);
   } on Object {
@@ -214,25 +207,31 @@ Future<void> makeStageSetDrafts(BuildContext context, List<DrawingId> images,
       hints: hints, onePerPhoto: onePerPhoto);
 }
 
-/// The draft hints of the analysed ones among [images] (Decision 1): its cut-outs whose default
-/// role is movable or actor (no background plates), and its description's stage set title and
-/// setting. An image that wasn't analysed gets none (it starts as without the AI).
-Future<Map<DrawingId, DraftHint>> draftHints(
+/// The draft hints of the analysed ones among [images] ([draftHintOf]): read from the library,
+/// the cut-outs (no background plates) with whether their default role is fixed, and the
+/// description's stage set title and setting. An image that wasn't analysed gets none (it starts
+/// as without the AI).
+Future<Map<DrawingId, DraftHint<FigureId>>> draftHints(
     FigureCatalog library, List<DrawingId> images) async {
-  final hints = <DrawingId, DraftHint>{};
+  final hints = <DrawingId, DraftHint<FigureId>>{};
   for (final id in images) {
     final drawing = await library.drawing(id);
-    if (drawing == null || drawing.analysedAt == null) continue;
-    final figures = await library.figures(drawing: id);
-    final description = (await library.drawingMetadata(id))?.description;
-    hints[id] = (
-      takenOut: {
-        for (final f in figures)
-          if (f.defaultRole != DefaultRole.fixed) f.id
-      },
+    if (drawing == null) continue;
+    final analysed = drawing.analysedAt != null;
+    final description =
+        analysed ? (await library.drawingMetadata(id))?.description : null;
+    final hint = draftHintOf(
+      analysed: analysed,
+      cutOuts: analysed
+          ? [
+              for (final f in await library.figures(drawing: id))
+                (id: f.id, fixed: f.defaultRole == DefaultRole.fixed),
+            ]
+          : const <DraftCutOut<FigureId>>[],
       title: description?.stageSetTitle,
       setting: description?.setting,
     );
+    if (hint != null) hints[id] = hint;
   }
   return hints;
 }
