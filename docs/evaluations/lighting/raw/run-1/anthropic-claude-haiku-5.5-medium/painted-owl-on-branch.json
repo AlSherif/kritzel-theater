@@ -1,0 +1,255 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "painted-owl-on-branch",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 12738,
+  "costUsd": 0.0019572,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 6157,
+  "outputTokens": 2683,
+  "reasoningTokens": 1343,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule mit geschlossenen Augen",
+        "box": [
+          0.02,
+          0.04,
+          0.97,
+          0.92
+        ],
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Eine braune Eule mit breiten Flügeln und lächelndem Gesicht. Ihre Augen sind geschlossen und sie hat kleine Beine.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird",
+            "owl"
+          ],
+          "form": [
+            "round",
+            "wide"
+          ],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "character": [
+            "calm",
+            "gentle"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "roter Blatt oben links",
+        "box": [
+          0.08,
+          0.1,
+          0.31,
+          0.28
+        ],
+        "name": "Blatt oben links",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt mit weichen Rändern links oben.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "irregular"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "großes rotes Blatt oben rechts",
+        "box": [
+          0.69,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "name": "großes Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großes rotes Blatt oben rechts, fast wie ein Herz geformt.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "heart_shaped"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "rotes Blatt unten links",
+        "box": [
+          0.1,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "name": "Blatt unten links",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt unten links, fast wie ein Herz geformt.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "heart_shaped"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "helles Blatt unten rechts",
+        "box": [
+          0.62,
+          0.71,
+          0.89,
+          0.93
+        ],
+        "name": "Blatt unten rechts",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein helles rosa Blatt unten rechts mit einer dunklen Linie.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "pointed"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Ast am unteren Rand",
+        "box": [
+          0.0,
+          0.84,
+          0.97,
+          0.99
+        ],
+        "name": "Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein langer dunkler Ast, der quer über den unteren Rand läuft.",
+        "tags": {
+          "kind": [
+            "plant",
+            "branch"
+          ],
+          "form": [
+            "long"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Die braune Eule mit roten Blättern",
+      "summary": "Eine braune Eule sitzt auf einem Ast und lächelt mit geschlossenen Augen. Rund um sie herum liegen rote und rosa Blätter.",
+      "tags": {
+        "theme": [
+          "owl",
+          "autumn",
+          "nature"
+        ],
+        "setting": [
+          "forest"
+        ],
+        "style": [
+          "simple",
+          "painterly"
+        ],
+        "mood": [
+          "calm",
+          "cosy"
+        ],
+        "technique": [
+          "paint"
+        ]
+      },
+      "stageSetTitle": "Herbstwald mit der Eule",
+      "setting": "ein Wald im Herbst mit Blättern auf dem Boden"
+    }
+  }
+}

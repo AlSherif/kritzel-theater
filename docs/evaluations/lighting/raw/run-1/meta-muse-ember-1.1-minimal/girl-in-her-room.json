@@ -1,0 +1,478 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "girl-in-her-room",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 4529,
+  "costUsd": 0.00089887,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Meta",
+  "finishReason": "stop",
+  "inputTokens": 3836,
+  "outputTokens": 1801,
+  "reasoningTokens": 309,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Zöpfen",
+        "box": [
+          0.44,
+          0.37,
+          0.63,
+          0.65
+        ],
+        "name": "Lotte",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "pink",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit langen braunen Haaren und zwei kleinen roten Spangen steht in der Mitte. Es trägt ein rosa Oberteil und helle Hosen und hält etwas in der Hand.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "mood": [
+            "surprised",
+            "curious"
+          ],
+          "character": [
+            "curious",
+            "cheerful"
+          ],
+          "pose": [
+            "standing",
+            "held"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Hängelampe",
+        "box": [
+          0.42,
+          0.0,
+          0.53,
+          0.15
+        ],
+        "name": "die Deckenlampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "summary": "Von der Decke hängt eine Lampe wie ein halber Bogen. Darunter leuchtet ein kleiner gelber Punkt.",
+        "tags": {
+          "kind": [
+            "object",
+            "lamp"
+          ],
+          "form": [
+            "curved",
+            "triangular"
+          ],
+          "mood": [
+            "calm",
+            "bright"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "lamp",
+        "shining": true
+      },
+      {
+        "what": "Fenster mit Vorhängen links",
+        "box": [
+          0.2,
+          0.21,
+          0.305,
+          0.31
+        ],
+        "name": "das linke Fenster",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleines Fenster mit roten Vorhängen an den Seiten und einer kleinen Wolke darin.",
+        "tags": {
+          "kind": [
+            "building",
+            "window"
+          ],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "window",
+        "shining": false
+      },
+      {
+        "what": "Fenster mit Vorhängen rechts",
+        "box": [
+          0.508,
+          0.203,
+          0.603,
+          0.283
+        ],
+        "name": "das rechte Fenster",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleines Fenster mit roten Vorhängen und einer kleinen Wolke in der Mitte.",
+        "tags": {
+          "kind": [
+            "building",
+            "window"
+          ],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "window",
+        "shining": false
+      },
+      {
+        "what": "Bildschirm auf Ständer",
+        "box": [
+          0.31,
+          0.44,
+          0.435,
+          0.6
+        ],
+        "name": "der Bildschirm",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "green",
+          "grey"
+        ],
+        "summary": "Ein rechteckiger Bildschirm auf einem schwarzen Ständer. Unten ist ein grüner Streifen zu sehen.",
+        "tags": {
+          "kind": [
+            "object",
+            "screen"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Tisch mit Kleiderstange",
+        "box": [
+          0.09,
+          0.41,
+          0.315,
+          0.62
+        ],
+        "name": "der Tisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "summary": "Links steht ein Tisch mit rosa Fläche. Darüber hängen kleine Kleidungsstücke an einer Stange.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "table"
+          ],
+          "form": [
+            "rectangular",
+            "wide"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Stuhl",
+        "box": [
+          0.655,
+          0.475,
+          0.722,
+          0.575
+        ],
+        "name": "der Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein einfacher schwarzer Stuhl ohne Rückenlehne, von der Seite gezeichnet.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "chair"
+          ],
+          "form": [
+            "angular",
+            "rectangular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Kommode mit Schubladen",
+        "box": [
+          0.73,
+          0.27,
+          1.0,
+          0.595
+        ],
+        "name": "die große Kommode",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "black",
+          "brown"
+        ],
+        "summary": "Rechts steht eine große Kommode mit vielen Schubladen und kleinen Knöpfen.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "dresser"
+          ],
+          "form": [
+            "rectangular",
+            "wide"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "kleine Lampe",
+        "box": [
+          0.038,
+          0.535,
+          0.108,
+          0.648
+        ],
+        "name": "die kleine Lampe",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "summary": "Links auf einem kleinen Tischchen steht eine kleine Lampe mit gelbem Licht.",
+        "tags": {
+          "kind": [
+            "object",
+            "lamp"
+          ],
+          "form": [
+            "curved",
+            "round"
+          ],
+          "mood": [
+            "cosy",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "lamp",
+        "shining": true
+      },
+      {
+        "what": "schwarze Kiste am Boden",
+        "box": [
+          0.59,
+          0.56,
+          0.652,
+          0.615
+        ],
+        "name": "die kleine Kiste",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "grey"
+        ],
+        "summary": "Auf dem Boden neben dem Mädchen steht eine kleine schwarze Kiste mit hellem Deckel.",
+        "tags": {
+          "kind": [
+            "object",
+            "box"
+          ],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Flasche in der Hand",
+        "box": [
+          0.575,
+          0.5,
+          0.632,
+          0.545
+        ],
+        "name": "die Flasche",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "orange",
+          "brown"
+        ],
+        "summary": "Das Mädchen hält in seiner linken Hand eine kleine orange Flasche.",
+        "tags": {
+          "kind": [
+            "object",
+            "bottle"
+          ],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": [
+            "held"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Mädchen im Zimmer",
+      "summary": "Ein Mädchen mit Zöpfen steht in einem Zimmer mit Fenstern, Möbeln und Lampen. Es hält eine kleine Flasche in der Hand und schaut überrascht.",
+      "tags": {
+        "theme": [
+          "family",
+          "home",
+          "room"
+        ],
+        "setting": [
+          "bedroom",
+          "living room"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "line_drawing"
+        ],
+        "mood": [
+          "cheerful",
+          "curious",
+          "calm"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ]
+      },
+      "stageSetTitle": "Das Zimmer mit der Überraschung",
+      "setting": "in einem hellen Zimmer mit Fenstern und Möbeln"
+    }
+  }
+}

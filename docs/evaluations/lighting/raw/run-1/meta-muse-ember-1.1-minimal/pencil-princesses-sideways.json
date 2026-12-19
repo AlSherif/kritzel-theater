@@ -1,0 +1,360 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "pencil-princesses-sideways",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 3030,
+  "costUsd": 0.000683846,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 3131,
+  "outputTokens": 1574,
+  "reasoningTokens": 113,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "drawing": {
+      "setting": "ein Zimmer mit Bildern an der Wand",
+      "stageSetTitle": "Die Prinzessinnenfamilie im Zimmer",
+      "summary": "Fünf Figuren stehen nebeneinander auf dem Papier. Oben links hängen ein Bild und ein Herz an der Wand, daneben steht eine kleine Blume im Topf.",
+      "tags": {
+        "mood": [
+          "friendly",
+          "cheerful"
+        ],
+        "setting": [
+          "room",
+          "indoor"
+        ],
+        "style": [],
+        "technique": [
+          "pencil",
+          "crayon"
+        ],
+        "theme": [
+          "family",
+          "princess",
+          "friendship"
+        ]
+      },
+      "title": "Eine Familie mit Kronen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.005,
+          0.51,
+          0.192,
+          0.982
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": true,
+        "name": "die kleine Prinzessin",
+        "role": "actor",
+        "shining": false,
+        "sizeClass": "medium",
+        "summary": "Eine kleine Figur mit Krone und Schleife im Haar, einem Kleid und einem lächelnden Gesicht.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Prinzessin mit Schleife und Kleid"
+      },
+      {
+        "box": [
+          0.12,
+          0.445,
+          0.389,
+          0.99
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": true,
+        "name": "die Prinzessin mit Zopf",
+        "role": "actor",
+        "shining": false,
+        "sizeClass": "medium",
+        "summary": "Eine größere Figur mit Krone, langem Zopf, Kleid und Stiefeln. Auf der Brust ist ein Stern gemalt.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Prinzessin mit Zopf und Buch"
+      },
+      {
+        "box": [
+          0.384,
+          0.695,
+          0.484,
+          0.998
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": true,
+        "name": "die kleine Prinzessin",
+        "role": "actor",
+        "shining": false,
+        "sizeClass": "small",
+        "summary": "Eine ganz kleine Figur mit Krone, Blumenkranz und einem kleinen Kleid.",
+        "tags": {
+          "character": [
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "kleine Prinzessin mit Krone"
+      },
+      {
+        "box": [
+          0.467,
+          0.26,
+          0.752,
+          0.998
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": true,
+        "name": "die große Prinzessin",
+        "role": "actor",
+        "shining": false,
+        "sizeClass": "medium",
+        "summary": "Eine große Figur mit langen lockigen Haaren, Krone, Kleid und einer kleinen Tasche. Auf der Brust ist ein Stern gemalt.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "oval"
+          ],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "große Prinzessin mit Tasche"
+      },
+      {
+        "box": [
+          0.717,
+          0.155,
+          0.997,
+          0.965
+        ],
+        "colours": [
+          "black",
+          "grey",
+          "red"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": true,
+        "name": "der Prinz mit Brille",
+        "role": "actor",
+        "shining": false,
+        "sizeClass": "medium",
+        "summary": "Eine große Figur mit Brille, Krone und einem Herzen auf dem Kopf, einem Oberteil mit Dreieck und langen Hosen.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "kind": [
+            "person",
+            "prince"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Prinz mit Brille und Krone"
+      },
+      {
+        "box": [
+          0.018,
+          0.17,
+          0.191,
+          0.295
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": false,
+        "name": "das lächelnde Bild",
+        "role": "fixed",
+        "shining": false,
+        "sizeClass": "small",
+        "summary": "Ein rechteckiges Bild an der Wand mit einem lächelnden Gesicht darin.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "kind": [
+            "picture",
+            "frame"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Bild mit lächelndem Gesicht"
+      },
+      {
+        "box": [
+          0.185,
+          0.112,
+          0.288,
+          0.236
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": false,
+        "name": "das Herz",
+        "role": "fixed",
+        "shining": false,
+        "sizeClass": "small",
+        "summary": "Ein Herz an der Wand mit Streifen darin.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "kind": [
+            "decoration",
+            "heart"
+          ],
+          "mood": [
+            "loving",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Herz an der Wand"
+      },
+      {
+        "box": [
+          0.34,
+          0.08,
+          0.398,
+          0.172
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": false,
+        "name": "die kleine Blume",
+        "role": "fixed",
+        "shining": false,
+        "sizeClass": "tiny",
+        "summary": "Eine kleine Blume in einem Topf.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Blume im Topf"
+      }
+    ]
+  }
+}

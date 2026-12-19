@@ -1,0 +1,324 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "family-on-meadow-sideways",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 12002,
+  "costUsd": 0.001901,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Azure",
+  "finishReason": "stop",
+  "inputTokens": 5825,
+  "outputTokens": 2637,
+  "reasoningTokens": 895,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen mit Zopf in orangem Kleid",
+        "box": [
+          0.031,
+          0.149,
+          0.191,
+          0.631
+        ],
+        "name": "Lina",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "brown"
+        ],
+        "summary": "Ein fröhliches Mädchen mit Pferdeschwanz und orangefarbenem Kleid. Es steht auf der Wiese und lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Junge im blauen Shirt",
+        "box": [
+          0.207,
+          0.132,
+          0.375,
+          0.539
+        ],
+        "name": "Tim",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein Junge mit blauem Oberteil und grauer Hose. Er steht aufrecht und hat einen Arm ausgestreckt.",
+        "tags": {
+          "kind": [
+            "person",
+            "boy"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [
+            "lively"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "großes Mädchen mit grauem Kleid",
+        "box": [
+          0.402,
+          0.132,
+          0.543,
+          0.505
+        ],
+        "name": "die Große",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein großes Kind mit zwei Zöpfen und grauem Kleid. Es steht mit beiden Beinen auf dem Boden.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "long"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [
+            "brave"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Mädchen im rosa Kleid",
+        "box": [
+          0.563,
+          0.201,
+          0.664,
+          0.493
+        ],
+        "name": "Mia",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "purple"
+        ],
+        "summary": "Ein Mädchen mit einem hohen Pferdeschwanz und rosa Kleid. Es steht neben den anderen.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "mood": [
+            "friendly"
+          ],
+          "character": [
+            "friendly",
+            "shy"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "kleines Mädchen mit Zöpfen",
+        "box": [
+          0.668,
+          0.264,
+          0.77,
+          0.505
+        ],
+        "name": "Pünktchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "brown"
+        ],
+        "summary": "Ein kleines Mädchen mit zwei Zöpfen und rosa Kleid. Es steht ganz rechts bei den anderen.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "cheeky",
+            "lively"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "große gelbe Sonne mit Strahlen",
+        "box": [
+          0.707,
+          0.011,
+          1.0,
+          0.413
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine große gelbe Sonne mit spitzen Strahlen in der rechten oberen Ecke. Sie leuchtet hell.",
+        "tags": {
+          "kind": [
+            "sun"
+          ],
+          "form": [
+            "rayed",
+            "star_shaped"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "sun",
+        "shining": true
+      },
+      {
+        "what": "Regenbogen vor einer Wolke",
+        "box": [
+          0.277,
+          0.006,
+          0.477,
+          0.189
+        ],
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "blue"
+        ],
+        "summary": "Ein kleiner Regenbogen mit bunten Streifen vor einer Wolke oben in der Mitte.",
+        "tags": {
+          "kind": [
+            "rainbow"
+          ],
+          "form": [
+            "curved"
+          ],
+          "mood": [
+            "bright",
+            "magical"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Freunde auf der Wiese",
+      "summary": "Fünf Kinder stehen nebeneinander auf einer grünen Wiese. Oben rechts scheint eine gelbe Sonne und in der Mitte ist ein kleiner Regenbogen zu sehen.",
+      "tags": {
+        "theme": [
+          "friendship",
+          "family"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "colourful",
+          "simple"
+        ],
+        "mood": [
+          "cheerful",
+          "friendly"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Sonniger Tag auf der Wiese",
+      "setting": "eine sonnige Wiese unter einem Regenbogen"
+    }
+  }
+}
