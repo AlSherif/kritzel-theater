@@ -21,9 +21,10 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../support/real_photos.dart';
 import '../support/sync_cutter.dart';
 import 'story_effects_inventory.dart';
-import 'story_eval.dart' show inputsById;
+import 'story_eval.dart' show inputsById, storyOut;
 import 'story_format.dart' show mapStory;
 import 'story_inputs.dart';
+import 'story_modifiers.dart';
 
 /// The developer player's bundle (plan story-generation-spike, Decision 8): the recorded story
 /// answers (`docs/evaluations/story-generation/raw/`) mapped to format v2 (plan
@@ -57,13 +58,25 @@ void main() {
     // script-format-change, T6: no requests), so the stage plays its effects, transformations,
     // sizes and journeys itself; the figures and plates they use; per story its stage wishes.
     final inputs = inputsById(buildInputs(photos.values.toList()));
-    final prompts = {for (final p in storyPrompts) p.id: p};
+    // The story modifiers spike's answers come too (plan story-modifiers-spike, Decision 6),
+    // under `stories/modifiers/`, tagged with their tone, genre and seed.
+    final prompts = {
+      for (final p in [
+        ...storyPrompts,
+        ...modifierPrompts(ModifierRun.values.toSet()),
+      ])
+        p.id: p,
+    };
     final effects = <String, Object?>{};
     final stories = <Map<String, Object?>>[];
     final figuresUsed = <String>{};
     final platesUsed = <String>{};
     final needsBefore = <String, int>{}, needsNow = <String, int>{};
-    for (final answer in readAnswers()) {
+    for (final (answer, folder) in [
+      for (final a in readAnswers('$storyOut/raw')) (a, ''),
+      if (Directory('$modifiersOut/raw').existsSync())
+        for (final a in readAnswers('$modifiersOut/raw')) (a, 'modifiers/'),
+    ]) {
       final draft = answer.story;
       final prompt = prompts[answer.prompt];
       if (answer.failed || draft == null || prompt == null) continue;
@@ -81,7 +94,8 @@ void main() {
         }
       }
       final script = mapped.script;
-      final relative = answer.file.replaceAll('.json', '.story.json');
+      final relative =
+          '$folder${answer.file.replaceAll('.json', '.story.json')}';
       final now = DateTime.utc(2026, 12, 19);
       final story = Story(
         id: StoryId(relative
@@ -94,7 +108,10 @@ void main() {
         tags: [
           'model:${answer.model}',
           'flow:${answer.flow}',
-          'prompt:${answer.prompt}'
+          'prompt:${answer.prompt}',
+          if (prompt.tone case final t?) 'tone:${t.id}',
+          if (prompt.genre case final g?) 'genre:${g.id}',
+          if (prompt.seed case final s?) 'seed:${s.id}',
         ],
         content: ScriptedStory(script),
       );
