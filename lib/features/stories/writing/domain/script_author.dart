@@ -16,7 +16,9 @@ abstract interface class ScriptAuthor {
 
   /// Changes [current] (titled [title]) as the family asks in [changes]: the answer holds the
   /// changed and new scenes and the new outline; every scene it doesn't change stays exactly as
-  /// it is (Decision 7). Retry and repair as [write].
+  /// it is (Decision 7). Retry and repair as [write]. The merged story is checked against
+  /// [request]'s own lines: a change the family asks for in one of their own lines changes the
+  /// brief's own lines first (the prompt screen's job), so the request holds the new wording.
   Future<AuthoredStory> change(
       StoryRequest request, StoryScript current, List<ChangeRequest> changes,
       {String? title});
@@ -83,12 +85,23 @@ final class AuthoredStory {
 
 /// Why writing failed.
 sealed class AuthorProblem implements Exception {
-  const AuthorProblem();
+  const AuthorProblem({this.answer, this.costUsd, this.sends = 0});
+
+  /// The last answer that came back before the problem (already paid for, kept so a caller
+  /// can show or keep it; never cut or dropped), or null when none came back.
+  final Map<String, Object?>? answer;
+
+  /// What the sends so far cost, as far as known.
+  final double? costUsd;
+
+  /// How many requests were sent (0 when nothing went out).
+  final int sends;
 }
 
 /// The AI request failed ([problem], one to one with `ai_access`'s `AiProblem`).
 final class AuthorAiFailed extends AuthorProblem {
-  const AuthorAiFailed(this.problem, {this.dailyLimitResetsAt});
+  const AuthorAiFailed(this.problem,
+      {this.dailyLimitResetsAt, super.answer, super.costUsd, super.sends});
 
   final AuthorAiProblem problem;
 
@@ -103,7 +116,8 @@ final class AuthorAiFailed extends AuthorProblem {
 /// the mapping's own [problems] (an unknown place or figure, a new scene the outline names but
 /// the answer doesn't write).
 final class AuthorInvalid extends AuthorProblem {
-  AuthorInvalid(List<ScriptIssue> issues, List<String> problems)
+  AuthorInvalid(List<ScriptIssue> issues, List<String> problems,
+      {super.answer, super.costUsd, super.sends})
       : issues = List.unmodifiable(issues),
         problems = List.unmodifiable(problems);
 
@@ -114,11 +128,18 @@ final class AuthorInvalid extends AuthorProblem {
   String toString() => 'AuthorInvalid(${issues.length} issues, $problems)';
 }
 
-/// The family's own [lost] lines are not in the story word for word after the repair round.
+/// The family's own [lost] lines are not in the story word for word after the repair round;
+/// [story] is the valid story without them (the caller may offer to keep it).
 final class AuthorOwnLinesLost extends AuthorProblem {
-  AuthorOwnLinesLost(List<OwnLine> lost) : lost = List.unmodifiable(lost);
+  AuthorOwnLinesLost(List<OwnLine> lost, {this.story})
+      : lost = List.unmodifiable(lost),
+        super(
+            answer: story?.answer,
+            costUsd: story?.costUsd,
+            sends: story?.sends ?? 0);
 
   final List<OwnLine> lost;
+  final AuthoredStory? story;
 
   @override
   String toString() => 'AuthorOwnLinesLost($lost)';

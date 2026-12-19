@@ -77,14 +77,20 @@ String roleIdOf(String role) {
   final mapped = mapAnswer(story, request, current: current);
   final existing = {for (final s in current.scenes) s.id};
   final changed = <String, Scene>{};
-  final written = <int, Scene>{};
+  // New scenes in the answer's order; two with the same number both stay.
+  final written = <(int, Scene)>[];
   for (final (draft, scene) in mapped.scenes) {
     if (existing.contains(draft.id)) {
       changed[draft.id] = scene;
     } else {
-      written[draft.number] = scene;
+      written.add((draft.number, scene));
     }
   }
+  Scene? takeWritten(int number) {
+    final i = written.indexWhere((w) => w.$1 == number);
+    return i < 0 ? null : written.removeAt(i).$2;
+  }
+
   final order = <SceneEntry>[];
   if (story.outline.isEmpty) {
     order.addAll([for (final id in existing) SceneEntry.existing(id)]);
@@ -92,7 +98,7 @@ String roleIdOf(String role) {
     for (final o in story.outline) {
       if (existing.contains(o.id)) {
         order.add(SceneEntry.existing(o.id));
-      } else if (written.remove(o.scene) case final scene?) {
+      } else if (takeWritten(o.scene) case final scene?) {
         order.add(SceneEntry.written(scene));
       } else {
         mapped.problems.add('the outline names a new scene ${o.scene} that '
@@ -101,7 +107,7 @@ String roleIdOf(String role) {
     }
   }
   // New scenes the outline doesn't place come last (never dropped).
-  for (final scene in written.values) {
+  for (final (_, scene) in written) {
     order.add(SceneEntry.written(scene));
     mapped.needs['a new scene outside the outline'] =
         (mapped.needs['a new scene outside the outline'] ?? 0) + 1;
@@ -151,11 +157,15 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
     answered.add(id);
     castFigure[id] = figureOfAlias(c.figure);
     names[id] = c.name.isEmpty ? c.role : c.name;
-    voices[id] = switch (c.voice) {
-      'deep' => const Voice(pitch: 0.8),
-      'high' => const Voice(pitch: 1.25),
-      _ => Voice.standard,
-    };
+    // A change round keeps a role's voice unless the answer names another voice word.
+    final known = voices[id];
+    if (known == null || voiceWordOf(known) != c.voice) {
+      voices[id] = switch (c.voice) {
+        'deep' => const Voice(pitch: 0.8),
+        'high' => const Voice(pitch: 1.25),
+        _ => Voice.standard,
+      };
+    }
   }
 
   // Usage counts decide which roles stay within the cap (a first answer only).
@@ -244,7 +254,15 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
 
   // The outline by scene id: a first answer's entries in order, a change round's by id or by
   // the new scene's number.
-  final idOfNumber = {for (final (d, s) in scenes) d.number: s.id};
+  final newScenes = [
+    for (final (d, s) in scenes)
+      if (!existing.contains(d.id)) (d.number, s.id)
+  ];
+  String? idOfNumber(int number) {
+    final i = newScenes.indexWhere((n) => n.$1 == number);
+    return i < 0 ? null : newScenes.removeAt(i).$2;
+  }
+
   final outline = <OutlineEntry>[
     for (final (i, o) in story.outline.indexed)
       OutlineEntry(
@@ -252,7 +270,7 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
             ? (i < scenes.length ? scenes[i].$2.id : 'scene_${i + 1}')
             : existing.contains(o.id)
                 ? o.id
-                : idOfNumber[o.scene] ?? 'scene_${o.scene}',
+                : idOfNumber(o.scene) ?? 'scene_${o.scene}',
         o.summary,
       ),
   ];
@@ -492,6 +510,13 @@ Scene _mapScene(
 
 /// The usual size of [figure] in a scene on [place]: its placement there, else its first
 /// placement in the request's stage sets, else its size class's start size, else 1.
+/// The format's word for [voice]: `deep`, `normal` or `high`, by its pitch.
+String voiceWordOf(Voice voice) => voice.pitch < 1
+    ? 'deep'
+    : voice.pitch > 1
+        ? 'high'
+        : 'normal';
+
 double usualScale(FigureRef figure, StoryRequest request, StoryPlace? place) {
   final here = place?.screen.figures.where((p) => p.figure == figure);
   if (here != null && here.isNotEmpty) return here.first.scale;
@@ -519,14 +544,17 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
   String num(double v) => v.toStringAsFixed(2);
   Object n(double v) => double.parse(num(v));
 
-  Map<String, Object?> stepOf(TimelineStep step, StoryPlace? place) {
+  // Sizes go out over the usual size of the figure the role plays in the scene (its
+  // placement's figure, else its cast figure), as the mapping reads them back.
+  Map<String, Object?> stepOf(
+      TimelineStep step, StoryPlace? place, Map<RoleId, FigureRef> figureIn) {
     String side(StageDirection d) => switch (d) {
           StageDirection.up => 'top',
           StageDirection.down => 'bottom',
           _ => d.name,
         };
     double seconds(Duration d) => d.inMilliseconds / 1000;
-    double base(RoleId role) => switch (castFigure[role]) {
+    double base(RoleId role) => switch (figureIn[role] ?? castFigure[role]) {
           final f? => usualScale(f, request, place),
           null => 1.0,
         };
@@ -602,7 +630,7 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
         },
       TogetherStep(:final steps) => {
           'action': togetherAction,
-          'parts': [for (final s in steps) stepOf(s, place)],
+          'parts': [for (final s in steps) stepOf(s, place, figureIn)],
         },
     };
   }
@@ -617,11 +645,7 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           'role': c.id.value,
           'name': c.name,
           'figure': aliasOf(c.figure),
-          'voice': c.voice.pitch < 1
-              ? 'deep'
-              : c.voice.pitch > 1
-                  ? 'high'
-                  : 'normal',
+          'voice': voiceWordOf(c.voice),
         },
     ],
     'scenes': [
@@ -632,6 +656,10 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
             _ => null,
           };
           FigureRef? figureOf(Placement p) => p.figure ?? castFigure[p.role];
+          final figureIn = {
+            for (final p in scene.onStage)
+              if (p.figure case final f?) p.role: f,
+          };
           return {
             'scene': i + 1,
             'id': scene.id,
@@ -666,7 +694,7 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
             ],
             'steps': [
               for (final s in [...?scene.travel?.during, ...scene.timeline])
-                stepOf(s, place),
+                stepOf(s, place, figureIn),
             ],
             if (scene.stageWish case final wish?) 'stageWish': wish,
           };

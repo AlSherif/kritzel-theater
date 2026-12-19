@@ -79,6 +79,8 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     var sends = 0;
     double? cost;
     String? model;
+    // The last answer that came back: a problem after it carries it (paid for, never dropped).
+    Map<String, Object?>? last;
     Future<Map<String, Object?>> send(AiRequest r, {bool retry = false}) async {
       for (var attempt = 0;; attempt++) {
         sends++;
@@ -90,9 +92,15 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         } on AiInvalidOutput {
           // Cut off at the token cap or unreadable: once more (Decision 5).
           if (retry && attempt == 0) continue;
-          throw const AuthorAiFailed(AuthorAiProblem.invalidOutput);
+          throw AuthorAiFailed(AuthorAiProblem.invalidOutput,
+              answer: last, costUsd: cost, sends: sends);
         } on AiFailure catch (failure) {
-          throw authorFailureOf(failure);
+          final f = authorFailureOf(failure);
+          throw AuthorAiFailed(f.problem,
+              dailyLimitResetsAt: f.dailyLimitResetsAt,
+              answer: last,
+              costUsd: cost,
+              sends: sends);
         } on ArgumentError {
           // Beyond the gateway's limits (a follow-up with a long story): nothing was sent.
           sends--;
@@ -103,7 +111,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
 
     Map<String, Object?> answer;
     try {
-      answer = await send(first, retry: true);
+      answer = last = await send(first, retry: true);
     } on ArgumentError {
       // A change round on a long story beyond the gateway's limits: nothing was sent.
       throw AuthorInvalid(const [], const ['the story is too long to change']);
@@ -111,21 +119,26 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     var checked = _check(request, answer, map);
     if (checked.problems.isNotEmpty) {
       try {
-        answer = await send(repair(answer, checked.problems));
+        answer = last = await send(repair(answer, checked.problems));
       } on ArgumentError {
-        throw AuthorInvalid(checked.issues, [
-          ...checked.mapped.problems,
-          'the story is too long for a repair round',
-        ]);
+        throw AuthorInvalid(
+            checked.issues,
+            [
+              ...checked.mapped.problems,
+              'the story is too long for a repair round',
+            ],
+            answer: answer,
+            costUsd: cost,
+            sends: sends);
       }
       checked = _check(request, answer, map);
     }
     if (checked.issues.isNotEmpty || checked.mapped.problems.isNotEmpty) {
-      throw AuthorInvalid(checked.issues, checked.mapped.problems);
+      throw AuthorInvalid(checked.issues, checked.mapped.problems,
+          answer: answer, costUsd: cost, sends: sends);
     }
-    if (checked.lost.isNotEmpty) throw AuthorOwnLinesLost(checked.lost);
     final script = checked.script;
-    return AuthoredStory(
+    final story = AuthoredStory(
       script: script,
       title: checked.mapped.title.trim().isEmpty
           ? (title ?? '')
@@ -139,6 +152,10 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       costUsd: cost,
       sends: sends,
     );
+    if (checked.lost.isNotEmpty) {
+      throw AuthorOwnLinesLost(checked.lost, story: story);
+    }
+    return story;
   }
 
   /// [answer] read, mapped and checked: the script's blocking issues, the mapping's problems
