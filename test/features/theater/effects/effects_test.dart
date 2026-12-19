@@ -365,6 +365,20 @@ void main() {
       expect(figure.position, Vector2(800, 700));
     });
 
+    testWithGame<FlameGame>('a wide figure falls over onto its back', newGame,
+        (game) async {
+      final figure = FigureEffectLayer(
+          artSize: Vector2(300, 200), position: Vector2(800, 700));
+      await game.ensureAdd(figure);
+      await _play(game, figure, EffectLook(kind: EffectKind.fallOver));
+      expect(figure.pose.angle, closeTo(math.pi, 1e-6));
+      // Upside down in its own box: the middle stays, the feet are up.
+      final middle = figure.positionOf(Vector2(0, -100));
+      expect(middle.x, closeTo(800, 1e-6));
+      expect(middle.y, closeTo(600, 1e-6));
+      expect(figure.positionOf(Vector2.zero()).y, closeTo(500, 1e-6));
+    });
+
     testWithGame<FlameGame>(
         'under reduced motion one-shots don\'t move, poses are taken at once',
         newGame, (game) async {

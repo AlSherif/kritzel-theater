@@ -34,7 +34,8 @@ abstract final class FallbackColours {
 /// - sparkle: the lightest strong colour of the drawing, then gold and cream;
 /// - night: the drawing's darkest blue (else crayon night blue) deepened, then moon cream;
 /// - day: the drawing's warmest yellow or orange (else sun yellow), then cream;
-/// - light (lamp): lamp orange, then the warmest colour;
+/// - light (lamp): the night's colour for the dark around the light, then the warmest colour
+///   (else lamp orange) for its glow;
 /// - rain: the drawing's blue (else crayon blue), then crayon grey;
 /// - wind: the drawing's strong colours as leaves (else autumn leaves);
 /// - clouds: cloud white and grey, toward the drawing's darkest blue;
@@ -72,7 +73,7 @@ List<int> effectPalette(EffectKind kind, List<DrawingColour> colours,
         if (strong.isEmpty) ...FallbackColours.sparkle.skip(1),
       ],
     EffectKind.night => [
-        blue()?.withLightness(0.2).withSaturation(0.45).argb ??
+        blue()?.withLightness(0.2).withSaturation(0.6).argb ??
             FallbackColours.nightBlue,
         FallbackColours.moon,
       ],
@@ -81,8 +82,9 @@ List<int> effectPalette(EffectKind kind, List<DrawingColour> colours,
         FallbackColours.cream,
       ],
     EffectKind.light => [
-        FallbackColours.lampOrange,
-        warm()?.withLightness(0.7).argb ?? FallbackColours.sunYellow,
+        blue()?.withLightness(0.2).withSaturation(0.6).argb ??
+            FallbackColours.nightBlue,
+        warm()?.withLightness(0.7).argb ?? FallbackColours.lampOrange,
       ],
     EffectKind.rain => [
         blue(minS: 0.25)?.withLightness(0.55).argb ?? FallbackColours.rainBlue,
