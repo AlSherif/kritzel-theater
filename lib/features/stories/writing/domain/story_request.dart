@@ -230,8 +230,9 @@ final class StoryRequestTooMuch extends StoryRequestBuild {
 /// The request for [brief] in [language] over the chosen [stageSets] (the brief's, as stored
 /// now, in its order; gone ones left out) and the library's [facts] of every figure they hold
 /// and the brief names (plan script-author, Decision 3). The places are the stage sets' screens
-/// in path order (`p1` …); the figures (`f1` …) are the brief's chosen figures first, then the
-/// figures placed in the stage sets, each library figure once. Modifier ids this version doesn't
+/// in path order (`p1` …); the figures (`f1` …) are the brief's chosen figures first (one
+/// without facts, gone from the library, left out), then the figures placed in the stage sets,
+/// each library figure once. Modifier ids this version doesn't
 /// know are left out of the request (the brief keeps them).
 StoryRequestBuild buildStoryRequest(
   StoryBrief brief, {
@@ -250,7 +251,10 @@ StoryRequestBuild buildStoryRequest(
       StoryPlace('p${i + 1}', p.stageSet, p.screen, p.number),
   ];
   final refs = <FigureRef>{
-    ...brief.figures,
+    // A chosen figure the library no longer has is left out; a placed one stays (its
+    // placement names it and the flat image shows it).
+    for (final ref in brief.figures)
+      if (facts.containsKey(ref)) ref,
     for (final set in stageSets)
       for (final screen in set.screens)
         for (final placed in screen.figures) placed.figure,

@@ -1,0 +1,144 @@
+{
+ "title": "Hoppel und der Ball",
+ "mood": "cheerful",
+ "look": "crayon",
+ "outline": [
+  {
+   "scene": 1,
+   "id": "scene_1",
+   "place": "p1",
+   "summary": "Hoppel sucht seinen Ball."
+  },
+  {
+   "scene": 2,
+   "id": "scene_2",
+   "place": "p2",
+   "summary": "Sie finden den Ball, Mimi lacht."
+  },
+  {
+   "scene": 3,
+   "id": "",
+   "place": "paper",
+   "summary": "Zu Hause spielen sie."
+  }
+ ],
+ "cast": [
+  {
+   "role": "hoppel",
+   "name": "Hoppel",
+   "figure": "f2",
+   "voice": "high"
+  },
+  {
+   "role": "mimi",
+   "name": "Mimi",
+   "figure": "f1",
+   "voice": "normal"
+  }
+ ],
+ "scenes": [
+  {
+   "scene": 2,
+   "id": "scene_2",
+   "place": "p2",
+   "transition": "pan",
+   "journey": false,
+   "start": [
+    {
+     "role": "hoppel",
+     "figure": "f2",
+     "x": 0.2,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    },
+    {
+     "role": "mimi",
+     "figure": "f1",
+     "x": 0.35,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    }
+   ],
+   "steps": [
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "clouds",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "mimi",
+     "text": "Da liegt er ja!",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "exit",
+     "who": "hoppel",
+     "text": "",
+     "x": 0,
+     "y": 0,
+     "side": "right",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    }
+   ],
+   "stageWish": ""
+  },
+  {
+   "scene": 3,
+   "id": "",
+   "place": "paper",
+   "transition": "fade",
+   "journey": false,
+   "start": [
+    {
+     "role": "hoppel",
+     "figure": "f2",
+     "x": 0.4,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    }
+   ],
+   "steps": [
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "night",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "narrator",
+     "text": "Und dann spielten sie bis zum Abend.",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    }
+   ],
+   "stageWish": ""
+  }
+ ]
+}
