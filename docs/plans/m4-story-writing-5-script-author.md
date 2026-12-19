@@ -323,3 +323,11 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   plan's one tightening is used; the theater ends every effect at the next scene).
 - T5 spend: key usage 0.9431 → 1.0477 USD = 0.105 USD of the 0.70 USD cap (runs 0.0529 +
   0.0108 + 0.0097 + 0.0303 + 0.0029 + 0.0024).
+- Decision 18: the asked limits (title 40, name 30, …) sit in the instructions, not the schema
+  (`PortableSchema` has no `maxLength`); the stored limits are checked after reading.
+- Decision 19: the writer is not offered the curtain transition (the stage plays fade, cut and
+  pan; one fewer choice to get wrong).
+- Decision 20: the spike's signal script (`story_signals`) is not run on the new runner's output;
+  it stays on the spike's frozen records, the new runner reports its own checks.
+- T6: docs done (stories.md "Writing (part)", theater.md, ai_access.md, architecture §5/§8/§9/§12,
+  ADR-0005/0016/0018 amendments, TASKS.md, log); OKF validator conformant (2 tolerated warnings).
