@@ -150,3 +150,4 @@ Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.
   New tests in `figure_deleter_test.dart` (the race test fails without the fix: checked by a mutation). After the
   fixes: format, analyze clean; `flutter test test/features/drawings test/features/stories/stage_sets` 1201 passed.
 - Intent: rebase on `origin/main`, push `feat/library-polish`, open the PR (no merge: the coordinator watches CI).
+- Pushed 9124f3b; PR #126 (https://github.com/AlSherif/kritzel-theater/pull/126); runs: CI 50554905708, Platform 50554905709, CLA 50554905760. This note is committed locally only (no notes-only push while CI runs).
