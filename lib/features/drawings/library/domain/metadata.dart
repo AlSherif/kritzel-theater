@@ -5,7 +5,9 @@
 /// (organising). No app rule acts on metadata. It holds no image data.
 library;
 
-import 'description_vocabulary.dart' show SizeClass, TagSet;
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
+
+import 'description_vocabulary.dart' show SizeClass;
 import 'drawing_analysis.dart' show DrawingFindings, FigureFinding, PartFinding;
 
 /// The version of the measuring rules ([MeasuredLook], [MeasuredDrawing]). Raise it when the

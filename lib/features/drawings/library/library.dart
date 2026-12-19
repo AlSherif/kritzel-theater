@@ -8,8 +8,7 @@ library;
 
 export 'domain/background_plates.dart' show BackgroundPlates, platesFirst;
 export 'domain/colours.dart' show Lab;
-export 'domain/description_vocabulary.dart'
-    show NormPoint, NormRect, SizeClass, TagCategory, TagSet;
+export 'domain/description_vocabulary.dart' show NormPoint, NormRect, SizeClass;
 export 'domain/drawing.dart' show Drawing;
 export 'domain/drawing_analysis.dart'
     show

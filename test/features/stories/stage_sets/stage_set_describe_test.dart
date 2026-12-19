@@ -7,7 +7,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_ai.dart';
@@ -17,6 +16,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
