@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Story writing · 5/11 · The writer: ScriptAuthor and the LLM format"
-description: "Creates the part stories/writing with the ScriptAuthor port (write a story, change it in a round) and its OpenRouter adapter through ai_access: the story spike's LLM format moved from test/eval into writing/data (review B8), with a together group, effect kinds, format v3 entrances, the modifiers of plan 3, the family's own lines kept word for word, the asked per-field limits; flow c with one retry on an output-cap stop and one repair round, the cost estimate covering every send of one tap (review B7, ADR-0016 amendment); a new model slot story (Muse Ember 1.1 at low, Haiku 5.5 fallback); the input built from the chosen stage sets and figures by their metadata, text only; the change round keeps untouched scenes; a table-ownership test for stories.sqlite (review C8). No screen yet (plan 7). The story's language is a writer input (owner, 2026-12-19). Live check within 0.40 USD on the owner's key."
+description: "Creates the part stories/writing with the ScriptAuthor port (write a story, change it in a round) and its OpenRouter adapter through ai_access: the story spike's LLM format moved from test/eval into writing/data (review B8), with a together group, effect kinds, format v3 entrances, the modifiers of plan 3, the family's own lines kept word for word, the asked per-field limits; flow c with one retry on an output-cap stop and one repair round, the cost estimate covering every send of one tap (review B7, ADR-0016 amendment); a new model slot story (Muse Ember 1.1 at low, Haiku 5.5 fallback); the input built from the chosen stage sets and figures by their metadata, text only; the change round keeps untouched scenes; a table-ownership test for stories.sqlite (review C8). No screen yet (plan 7). The story's language is a writer input (owner, 2026-12-19). Revision 3 (owner, 2026-12-19): the writer picks the look (paper or crayon) per story from the drawings' style and technique tags, a stage setting (automatic, always paper, always crayon) overrides it at play time, and when weather or a light stops in the middle of a scene the answer writes an explicit end step. Live check within 0.40 USD on the owner's key."
 tags: [plan, stories, writing, ai, llm-format, ai_access, m4]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:50:00Z }
 contract_version: 3
 plan_id: script-author
 milestone: M4
 batch: "Story writing"
-revision: 2
+revision: 3
 mode: detailed
 baseline: c6e61ec
 ---
@@ -86,18 +86,35 @@ sequenceDiagram
 | 10. Eval | `test/eval/story_eval.dart` builds requests with the app's builder and sends through `OpenRouterScriptAuthor` (as `ai_scan_eval.dart` does); `story_format.dart` is deleted; the developer player reads the format from `writing/data` (a debug tool may import it) | B8 | review |
 | 11. Live budget | At most **0.40 USD** on the owner's key (owner, 2026-12-19: the new key's 4.00 USD split over the batch) (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed): write and change one story per eval input on both models, own lines once, one German story asked from English inputs; stop at the cap and report what is left | Enough to prove the adapter end to end | owner |
 | 12. Story language | `StoryRequest.language` (`de` or `en`, chosen by the family; plan 7 defaults it to the app language): the instructions ask for every text in that language whatever the language of the inputs (figure names stay as the family wrote them), and the `AuthoredStory` carries it into `Story.language` | Owner, 2026-12-19: the family picks the story's language when making a story | owner |
+| 13. Look per story | The LLM format asks for `look` (`paper` or `crayon`) once per story; the input carries each chosen drawing's `style` and `technique` tags (read through `drawings`' public entry; if `FigureCatalog` doesn't expose them yet, one narrow read is added there and documented on the module page); the instructions say: match the drawings (crayon, pencil or felt-tip drawings → `crayon`; paint, collage, mixed or unknown → `paper`) unless the brief asks otherwise; the answer's choice becomes `StoryScript.style`; a missing or unknown value maps to `paper` and is kept in the answer record (never dropped) | Owner, 2026-12-19: "allow both the ai can choose based on it'S available info"; the field exists since format v2 (`StoryStyle {paper, crayon}`) | owner |
+| 14. Look override | A stage setting **Effects look**: automatic (default: the story's `style`), always paper, always crayon; stored with the theater's stage settings (`theater.effectsLook`, next to `theater.cue` and `theater.caption` in `stage_preferences.dart`), shown in the settings hub's stage section (German and English), read when a show starts (the effective style = the setting unless automatic, else `StoryScript.style`); the story itself is never changed; widget tests at phone and tablet sizes, portrait and landscape | Owner: "Allow a single setting to override it either way."; play-time only, so a shared story keeps its author's choice | owner |
+| 15. End steps | The instructions state the lasting rule of format v2 (night, day, light, rain, wind, clouds, snow last until an end step, a replacement or the scene end) and ask for an explicit `end` step for that kind wherever the story says weather or a light stops in the middle of a scene ("the rain stops", "der Regen hört auf"); an adapter test maps such an answer to a `StageEffectEnd` at that point; the live check counts scenes whose text says something stops without an end step and reports them (one tightening of the instructions within the budget if any remain) | The owner saw rain go on after "the rain stops" (2026-12-19; a developer-player overlay bug, fixed separately); the stage itself must be told | owner |
 
 ## Owner's answers (revision 2)
 - Budget **0.40 USD** (was 0.50). Stop at the cap and report.
 - The story's language is an input of the request (Decision 12); "Translate this story" comes with the next batch.
 - System marks are never part of the request (plan 4, Decision 7).
 
+## Owner's answers (revision 3)
+The owner's answers to the effects spike's look questions and the rain bug, 2026-12-19 (FIRST_DRAFT.md, "Effects,
+lighting and cut-outs"; approved by the owner 2026-12-19, coordinator's proposal, owner: "2.yes" / "Either way it
+should suffice"):
+- "1.allow both the ai can choose based on it'S available info? Allow a single setting to override it either way."
+  → Decisions 13 (the writer picks `paper` or `crayon` per story from the drawings' tags) and 14 (the stage setting
+  automatic, always paper, always crayon, read at play time). Reason for the setting's home: the look is how the
+  theater plays a story, like the other stage settings; the story keeps its own choice.
+- The rain that didn't stop → Decision 15 (an explicit end step when weather stops mid-scene). Reason: the stage
+  ends lasting effects only at the scene end or on an end step, so the writer must say so.
+- The budget stays at 0.40 USD; the new glows, light sources and focus steps are not part of this plan (lighting
+  spike, then format v4 in the next batch).
+
 ## Tasks
 ### T1 — `writing` part and domain
 - Paths: `lib/features/stories/writing/{writing.dart,domain/…}`, `architecture-rules.json` (the part exists now), the
   module page's level-2 diagram (`writing` solid), unit tests in `test/features/stories/writing/`.
-- Decisions 1, 3, 4, 7, 8. Check: unit tests for the builder (limits, `tooMuch`), own-lines parsing (German and
-  English labels, narrator), merge (kept, replaced, inserted, removed), taken-from-background detection.
+- Decisions 1, 3, 4, 7, 8, 13 (the drawings' style and technique tags in the input). Check: unit tests for the
+  builder (limits, `tooMuch`, the tags of every chosen drawing), own-lines parsing (German and English labels,
+  narrator), merge (kept, replaced, inserted, removed), taken-from-background detection.
 
 ### T2 — Model slot
 - Paths: `lib/features/ai_access/domain/ai_request.dart`, `assets/ai_access/models.json`, AI settings l10n and widget
@@ -105,23 +122,32 @@ sequenceDiagram
 - Check: `flutter test test/features/ai_access`.
 
 ### T3 — LLM format and adapter
-- Decisions 2, 5. Paths: `lib/features/stories/writing/data/**`, providers in `writing/presentation/`, adapter tests
+- Decisions 2, 5, 13 (`look`), 15 (end steps). Paths: `lib/features/stories/writing/data/**`, providers in `writing/presentation/`, adapter tests
   with a fake gateway on recorded answers (copy the needed ones from `docs/evaluations/story-generation/` and
   `story-modifiers/` into `test/fixtures/stories/llm/`), ADR-0016 amendment.
-- Check: adapter tests (valid, cap retry, repair, `ownLinesLost`, unknown place, cost estimate = three sends).
+- Check: adapter tests (valid, cap retry, repair, `ownLinesLost`, unknown place, cost estimate = three sends, `look`
+  mapped to `StoryScript.style` with `paper` for a missing value, an `end` for rain mid-scene mapped to a
+  `StageEffectEnd` at that point, the instructions state the end-step rule).
 - Stop if: an answer field has no home in format v3 (report it; no silent drop: "never cut or drop AI output").
 
 ### T4 — C8 and B8
 - Decisions 9, 10. Paths: `test/architecture/stories_tables_test.dart`, `test/eval/**`, `tool/story_player*`.
 - Check: `flutter test test/architecture test/eval` (dry runs).
 
+### T4b — Look override (Decision 14)
+- Paths: the theater's stage settings (store, provider, the settings hub's stage section), where a show starts and
+  reads `StoryScript.style`, `lib/core/l10n/app_en.arb` and `app_de.arb`, widget tests at phone and tablet sizes
+  (portrait and landscape), the settings integration test's finders if they change.
+- Check: unit test of the effective style (automatic, paper, crayon over a paper and a crayon story); widget tests.
+
 ### T5 — Live check (paid)
-- Decision 11. Record the key's usage before and after and each story's validity in the execution notes; no answers
-  with real names are committed beyond what the story spike already committed.
+- Decision 11. Record the key's usage before and after, each story's validity, its `look` and the scenes where
+  something stops without an end step (Decision 15) in the execution notes; no answers with real names are committed
+  beyond what the story spike already committed.
 
 ### T6 — Docs and delivery
 - ADR-0016 amendment (B7), ADR-0005 note (the second AI port of `stories`), ADR-0018 amendment (`writing` built);
-  `stories.md` ("Writing (part)", level 2, tables test), `ai_access.md` (slot `story`), architecture §5 rows, §8 AI
+  `stories.md` ("Writing (part)", level 2, tables test), `theater.md` (the effects look setting), `ai_access.md` (slot `story`), architecture §5 rows, §8 AI
   access (cost per tap), §12 ("story request", "change round", "own lines"); `TASKS.md` lines; `docs/log.md`.
 - Batch pipeline: branch `feat/script-author`, `/code-review` medium, PR, CI green, merge, next branch
   `feat/speech-recognition`.
@@ -131,7 +157,9 @@ All gates of CLAUDE.md "Build & test"; the adapter and merge tests; the live che
 models; Android integration suite in CI (AI settings flow). Owner acceptance: none here (plan 7 shows stories).
 
 ## Authority
-Repository edits as listed, including `lib/features/ai_access` (slot only) and `assets/ai_access/models.json`; paid
+Repository edits as listed, including `lib/features/ai_access` (slot only), `assets/ai_access/models.json` and the
+theater's stage settings and show start (Decision 14 only); a narrow read of the drawings' tags in `drawings`' public
+entry if missing (Decision 13); paid
 requests within 0.40 USD on the owner's key. No new dependency. VCS writes as the batch pipeline describes. Blocking
 questions: none.
 
@@ -139,6 +167,9 @@ questions: none.
 Revision 1 — self-review; submitted for approval with the batch.
 Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
-Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+Revision 3 — the owner's answers of 2026-12-19 on the effects spike's looks and the rain bug (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): Decisions 13–15, T4b; listed under "Owner's answers (revision 3)".
+
+Approved by the owner 2026-12-19 (revision 2): "1. ok 2.picture is okay. I approve as proposed".
+Approved by the owner 2026-12-19 (revision 3; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 
 ## Execution notes (nonbinding)
