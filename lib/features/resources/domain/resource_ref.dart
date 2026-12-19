@@ -43,3 +43,8 @@ final class ResourceRef {
   @override
   String toString() => 'ResourceRef(${kind.name}, $id)';
 }
+
+/// Where a resource came from (ADR-0020, ADR-0022): made on this device ([madeHere]), imported
+/// from a shared file ([imported]), or one of the app's samples ([demo]). Stories record it first
+/// (storage format v2); drawings and recordings follow with their import.
+enum ResourceOrigin { madeHere, imported, demo }

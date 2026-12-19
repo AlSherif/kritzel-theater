@@ -33,8 +33,8 @@ final class SayStep extends TimelineStep {
   final Speaker speaker;
   final String text;
 
-  /// A recorded line that replaces the synthesized voice (later feature, null in v1).
-  final MediaRef? recording;
+  /// A recorded line that replaces the synthesized voice when the theater finds its clip.
+  final ClipRef? recording;
 }
 
 /// A role comes on stage [from] a side and walks to [to].
@@ -141,6 +141,155 @@ final class ScaleStep extends GestureStep {
   final double factor;
   @override
   final Duration duration;
+}
+
+/// A figure effect on a role on stage (effects spike): the figure turns, scales or jumps about its
+/// feet. [FigureEffectKind.keepsPose] kinds keep their end pose until [FigureEffectKind.rest],
+/// the role's next figure effect (which starts from that pose) or the scene's end; the others
+/// return to rest by themselves.
+final class FigureEffectStep extends GestureStep {
+  const FigureEffectStep(
+    this.role,
+    this.kind, {
+    this.strength = ScriptLimits.defaultEffectStrength,
+    this.direction,
+    Duration? duration,
+  }) : _duration = duration;
+
+  @override
+  final RoleId role;
+  final FigureEffectKind kind;
+
+  /// 0..1: how far it bends, stretches or jumps.
+  final double strength;
+
+  /// The side a bow, tilt or fall over goes to; null = where the figure looks.
+  final StageSide? direction;
+
+  final Duration? _duration;
+
+  /// How long it plays (default: the kind's own [FigureEffectKind.duration]).
+  @override
+  Duration get duration => _duration ?? kind.duration;
+}
+
+/// What a [FigureEffectStep] does.
+enum FigureEffectKind {
+  bow(Duration(milliseconds: 1300)),
+  stretch(Duration(milliseconds: 1100)),
+  squash(Duration(milliseconds: 1500)),
+  tilt(Duration(milliseconds: 600)),
+  shake(Duration(milliseconds: 800)),
+  wobble(Duration(milliseconds: 1300)),
+  hop(Duration(milliseconds: 750)),
+  fallOver(Duration(milliseconds: 900)),
+  grow(Duration(milliseconds: 800)),
+  shrink(Duration(milliseconds: 800)),
+
+  /// Back to rest (a fallen figure gets up, a tilted one stands straight).
+  rest(Duration(milliseconds: 400));
+
+  const FigureEffectKind(this.duration);
+
+  /// The kind's own length.
+  final Duration duration;
+
+  /// Whether the figure keeps the end pose (tilt, fall over, grow, shrink).
+  bool get keepsPose =>
+      this == tilt || this == fallOver || this == grow || this == shrink;
+}
+
+/// A role changes its figure (a transformed character): from now on in the scene it is played by
+/// [to], shown with the [look].
+final class TransformStep extends GestureStep {
+  const TransformStep(this.role, this.to,
+      {this.look = TransformLook.sparkle,
+      this.duration = TimingDefaults.transform});
+
+  @override
+  final RoleId role;
+
+  /// The figure that plays the role from now on in this scene.
+  final FigureRef to;
+  final TransformLook look;
+  @override
+  final Duration duration;
+}
+
+/// How a [TransformStep] looks: a sparkle burst around the figure ([sparkle]), a spin ([spin]),
+/// or none (the figure changes at once, [none]).
+enum TransformLook { sparkle, spin, none }
+
+/// A stage effect starts (effects spike): a light (night, day, a lamp), weather, or a sparkle
+/// burst.
+///
+/// The step lasts a sparkle's burst, or a lasting kind's fade-in ([TimingDefaults.effectFade]).
+/// A lasting kind ([StageEffectKind.lasting]) then plays on until a [StageEffectEnd] ends it, a
+/// new one replaces it (one light at a time, one of each weather kind) or the scene ends; with a
+/// [duration] it also ends after that long from its start.
+final class StageEffectStep extends TimelineStep {
+  const StageEffectStep(
+    this.kind, {
+    this.target,
+    this.intensity = ScriptLimits.defaultEffectStrength,
+    this.colour,
+    this.at,
+    this.direction,
+    this.duration,
+  });
+
+  final StageEffectKind kind;
+
+  /// A role on stage the sparkle plays around (only [StageEffectKind.sparkle]); null = the stage.
+  final RoleId? target;
+
+  /// 0..1 (soft ≈ 0.3, strong ≈ 0.9).
+  final double intensity;
+
+  /// Its main colour as ARGB; null = from the scene's drawing by the kind's rule.
+  final int? colour;
+
+  /// A lamp light's centre or a sparkle's centre; null = the kind's default.
+  final StagePoint? at;
+
+  /// Where wind and rain blow, in degrees clockwise from "to the right"; null = the kind's
+  /// default.
+  final double? direction;
+
+  /// A sparkle's burst, or how long a lasting kind plays; null = the sparkle's own length or
+  /// until ended.
+  final Duration? duration;
+
+  /// How long the step takes in the timeline.
+  Duration get stepDuration => kind.lasting
+      ? TimingDefaults.effectFade
+      : duration ?? TimingDefaults.sparkle;
+}
+
+/// Ends the lasting stage effect [kind] (null: every lasting effect); it fades out while the next
+/// steps play.
+final class StageEffectEnd extends TimelineStep {
+  const StageEffectEnd([this.kind]);
+
+  final StageEffectKind? kind;
+}
+
+/// What a [StageEffectStep] shows.
+enum StageEffectKind {
+  sparkle,
+  night,
+  day,
+  light,
+  rain,
+  wind,
+  clouds,
+  snow;
+
+  /// Whether it plays on until ended (lights and weather; a sparkle is a burst).
+  bool get lasting => this != sparkle;
+
+  /// Whether it is a light (one at a time).
+  bool get isLight => this == night || this == day || this == light;
 }
 
 /// Children start together; the group ends when all of them have ended. One level only, at most

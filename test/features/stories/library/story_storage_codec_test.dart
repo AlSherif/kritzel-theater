@@ -68,7 +68,7 @@ void main() {
       expect(narrator.recording, isNull);
       final fox = meadow.timeline[2] as SayStep;
       expect((fox.speaker as RoleSpeaker).role, const RoleId('fox'));
-      expect(fox.recording, const MediaRef('m-hello'));
+      expect(fox.recording, const ClipRef('m-hello'));
       final enter = meadow.timeline[1] as EnterStep;
       expect(enter.from, StageSide.right);
       expect(enter.duration, const Duration(milliseconds: 1500));

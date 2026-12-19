@@ -513,7 +513,7 @@ class _Decoder {
         return SayStep(speaker, text,
             recording: recording == null
                 ? null
-                : MediaRef(string(recording, o.at('recording'))));
+                : ClipRef(string(recording, o.at('recording'))));
       case 'enter':
         final r = role();
         final to = point(o['to'], o.at('to'));

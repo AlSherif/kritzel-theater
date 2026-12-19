@@ -153,3 +153,18 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- Start 2026-12-19 on `feat/script-format-change` (from `origin/main` 2619bf2, with plan 3's two close-out notes
+  commits); the worktree was clean (no foreign changes). Adapted to plans 1–3: the effect fields follow
+  `docs/evaluations/effects.md` ("Parameters for the format change"); `TheaterClips` sits next to plan 1's
+  `AudioPlayback`/`Clip`; the stage set parts are plan 2's `stories/stage_sets` and `stories/library`.
+- T1 done: `story_script` v2 model and validation. Decisions taken: the story's mood and style are
+  `StoryScript.mood` (`StoryMood`, default cheerful) and `StoryScript.style` (`StoryStyle`, default paper), because the
+  theater gets only the script (effects.md: "per story, not per step"); `StageEffectStep(kind, target?, intensity,
+  colour?, at?, direction?, duration?)` and `StageEffectEnd(kind?)` as the spike lists them (a step lasts a sparkle's
+  burst or a lasting kind's 1 s fade-in, `stepDuration`; an end takes no time); `FigureEffectStep` and `TransformStep`
+  are `GestureStep`s (one role, on stage, one child per role in a group), a figure effect's duration defaults to the
+  kind's own length; `TransformLook {sparkle, spin, none}` (sparkle default; spin and none are the cheap alternatives
+  from the spike's kinds); during a travel only the travellers are on stage (`travellerNotOnStage`, an arriving role
+  entered during the travel is `roleAlreadyOnStage`); new issue kinds `textTooLong`, `travellerNotOnStage`,
+  `effectTargetNotAllowed`; limits: scale 0.1–3, cast 6, lasting effect up to 60 s, texts 1,000/2,000/2,000 code
+  points. `MediaRef` renamed `ClipRef`; `ScreenRef` and `ScreenBackdrop` added. `ResourceOrigin` added to `resources`.

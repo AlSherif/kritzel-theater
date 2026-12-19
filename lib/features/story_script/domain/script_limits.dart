@@ -9,7 +9,9 @@ abstract final class ScriptLimits {
   /// Up to six scenes (Q8 changed by the owner on 2026-12-10: a wide stage set plays one scene
   /// per screen). A limit, not a format change.
   static const int maxScenes = 6;
-  static const int maxCharacters = 4;
+  /// Up to six characters (owner, 2026-12-18, decision 4 after the story spike; was 4). A limit,
+  /// not a format change: the format holds any number.
+  static const int maxCharacters = 6;
 
   /// Target length range of `estimateLength`: longer blocks, shorter only warns.
   static const Duration minLength = Duration(seconds: 30);
@@ -25,9 +27,22 @@ abstract final class ScriptLimits {
   /// Longest step or scene transition.
   static const Duration maxStepDuration = Duration(seconds: 10);
 
-  /// Range of `ScaleStep.factor`.
-  static const double minScale = 0.5;
-  static const double maxScale = 2.0;
+  /// Range of `ScaleStep.factor` and `Placement.scale` (the stage set's range, ADR-0022).
+  static const double minScale = 0.1;
+  static const double maxScale = 3.0;
+
+  /// Default intensity of a stage effect and strength of a figure effect (0..1).
+  static const double defaultEffectStrength = 0.6;
+
+  /// Longest lasting stage effect with a duration (a sparkle's burst: [maxStepDuration]).
+  static const Duration maxEffectDuration = Duration(seconds: 60);
+
+  /// Stored text limits, in Unicode code points (decision 8 after the story spike): a role's
+  /// name (and a story's title), a line, a scene's stage wish. A safe margin above what the
+  /// writer is asked for, so nothing the AI writes is cut.
+  static const int maxNameLength = 1000;
+  static const int maxLineLength = 2000;
+  static const int maxStageWishLength = 2000;
 
   /// Upper bounds of `BounceStep.times` and `SpinStep.turns` (lower bound 1).
   static const int maxBounces = 5;
@@ -56,6 +71,13 @@ abstract final class TimingDefaults {
   static const Duration fade = Duration(seconds: 1);
   static const Duration curtain = Duration(seconds: 2);
   static const Duration pan = Duration(seconds: 2);
+  static const Duration transform = Duration(milliseconds: 1200);
+
+  /// A sparkle's own burst.
+  static const Duration sparkle = Duration(milliseconds: 2400);
+
+  /// How long a lasting stage effect takes to fade in (its step's length).
+  static const Duration effectFade = Duration(seconds: 1);
 
   /// Default scroll time per tile repeat of a travel.
   static const Duration travelPerScreen = Duration(seconds: 3);

@@ -819,7 +819,7 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
       'fade' => const Fade(),
       'cut' => const Cut(),
       'pan' =>
-        Pan(toward: place?.way == 'left' ? StageSide.left : StageSide.right),
+        Pan(toward: place?.way == 'left' ? StageDirection.left : StageDirection.right),
       _ => const Curtain(),
     };
     Travel? travel;
