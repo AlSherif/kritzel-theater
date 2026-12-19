@@ -119,3 +119,22 @@ Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.
   the drawing before a cut-out's delete and clears it once the plate is painted; `PlateBackfill` repaints marked
   drawings (and clears marks of deleted ones). Decision: mark before the delete, not only on failure, so a refresh lost
   to the app's end is redone too. `figure_deleter_test.dart` 10 tests pass.
+- T3b done (a2e2498): `SearchField` in `lib/core/widgets/search_field.dart` (search icon; while it holds text a 48 px
+  "X", tooltip "Clear search" / "Suche löschen", that clears, calls `onChanged('')` and keeps the focus); the caller's
+  key stays on the widget (finders and `enterText` reach the field inside), the X is keyed `<key>-clear`. The model
+  picker uses it (key `aiModelSearch` unchanged, no finder changed). Tests: `test/core/widgets/search_field_test.dart`
+  (4 sizes × en/de + a caller's controller), `test/architecture/search_field_guard_test.dart` (an `InputDecoration`
+  with `Icons.search`, `SearchBar` or `SearchAnchor` outside the shared file fails; positive controls included);
+  `flutter test test/features/ai_access test/core test/architecture` 266 passed.
+- T3 done (ea982d8): U29 — 32 English strings say "picture" (tab "Pictures", "Scan a picture", "By picture",
+  "Picture 1 of 2", …), three German strings "Bild" instead of "Zeichnung"; `test/core/l10n_words_test.dart` (the key
+  `tagWordLineDrawing`, a drawing style the AI tags, is the one exception). U30 — `plateNamesOf` (Figures tab): a
+  plate without a name of its own reads "Background of <title or short date>", numbered from 2 among its picture's
+  plates with the automatic one first; the badge is an icon with "Background" as its tooltip (the kind only); the
+  automatic plate has `plateInfo-<id>` ("Goes with its picture", a tap shows why) where the others have their delete.
+  Decision: the short date ("Dec 18", same-day pictures numbered as the chips do: `drawingDateLabels`, split out of
+  `drawingChipLabels`), not "Picture from Dec 18", to keep the tile label short; a plate's label may take two lines.
+  Test finders updated in 10 files (one integration test: `stage_sets_from_image_test.dart`, "Picture 1/2 of 2").
+- T4 docs: `drawings.md` (structure, "Data access", plates and `FigureDeleter`, the tabs' words and plate names),
+  `ai_access.md` (the picker's search), architecture §8 (`SearchField`, the two new guards), §11 (A11 done), §12
+  (Drawing shown as "picture" / "Bild"); `TASKS.md` U29, U30, A11 (with B9), clear a search ticked; `docs/log.md`.
