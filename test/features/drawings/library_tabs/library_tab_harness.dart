@@ -15,6 +15,8 @@ import 'package:kritzel_theater/features/drawings/library/data/drawings_database
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/actor_free.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart'
+    show NormRect;
 import 'package:kritzel_theater/features/drawings/rendering/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
@@ -100,6 +102,18 @@ class FakeCutter implements FigureCutter {
     reads++;
     return Mask(4, 8, Uint8List(32)..fillRange(0, 32, 255));
   }
+
+  @override
+  Future<List<Mask?>> growWithInk(
+          ReviewImage image, List<Mask?> masks, List<NormRect> boxes) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> trimToInk(ReviewImage image, List<Mask> masks) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> fillHoles(List<Mask> masks) async => masks;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -233,6 +247,7 @@ class LibraryTabHarness {
         backdropRendererProvider.overrideWithValue(renderer),
         actorRemoverProvider.overrideWithValue(remover),
         figureCutterProvider.overrideWithValue(cutter),
+        figureModelProvider.overrideWithValue(noFigureModel),
       ];
 
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size].

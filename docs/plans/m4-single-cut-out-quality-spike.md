@@ -217,3 +217,8 @@ Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.
 - Pushed 85e1839 and opened PR #119 (https://github.com/AlSherif/kritzel-theater/pull/119); CI runs 50515459941 (CI),
   50515459980 (Platform), 50515460133 (CLA). Not merged by this session (the coordinator merges); the venv and the
   downloaded models are deleted; the worktree stays until the merge.
+- Merged as PR #119 (merge commit dc46f5b1dd241c4d67305e1e9ee641eae64d530a, 2026-12-19) after a rebase onto `main`
+  586420c (PR #116; `docs/log.md` conflict resolved keeping both entries), CI green at a9540d5; worktree
+  `../kritzel-theater-cutout` and the local branch removed.
+- Done: merged 2026-12-19; the owner's three decisions (region points, the before and after cut-outs, the
+  recommendation) are open in the evaluation. Not to be resumed.

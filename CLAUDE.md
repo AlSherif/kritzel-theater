@@ -183,7 +183,7 @@ Flutter 3.50 (stable), Python 3 for the repository checks. All of these run in C
 
 ```bash
 flutter pub get                                              # also generates l10n (lib/core/l10n, gitignored)
-python3 scripts/fetch_voices.py                              # the own voices (~150 MB, not in git; --check verifies only)
+python3 scripts/fetch_assets.py                              # own voices + cut-out model (~260 MB, not in git; --check verifies only)
 dart run build_runner build                                  # drift code (*.g.dart, committed; CI checks it is current)
 dart format --output=none --set-exit-if-changed lib test integration_test test_driver
 flutter analyze
@@ -227,7 +227,7 @@ Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulat
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
-- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `flutter_onnxruntime` + `audioplayers` (`audio`), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
+- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `audioplayers` (`audio`), `flutter_onnxruntime` (`audio`: the own voices; `drawings`: the cut-out model), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `resources`, `stories`, `theater`; planned: `editor` (created by plan record-in-place, ADR-0023).
 - **Allowed module dependencies:** `drawings → ai_access, resources`; `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater only through the `StoryStage` port the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts

@@ -58,7 +58,7 @@ void main() {
     report(
         'app voices: ${packs.map((p) => '${p.label} (${p.language})').join(', ')}');
     expect(packs.map((p) => p.language.substring(0, 2)), ['de', 'en'],
-        reason: 'the build carries both voice packs (scripts/fetch_voices.py)');
+        reason: 'the build carries both voice packs (scripts/fetch_assets.py)');
 
     // What the device offers (read before the screen, which brings its own engine).
     final voices = await VoiceCatalog(FlutterTts()).voices();
