@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart' hide Timer;
 import 'package:flame/game.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:kritzel_theater/app/demo/crayon.dart' show paintPaper;
@@ -42,6 +43,9 @@ const _autoDefine = String.fromEnvironment('LIGHTING_LAB_AUTO');
 /// `build/eval/lighting`); without it, `lighting/` in the app's documents folder.
 const _dirDefine = String.fromEnvironment('LIGHTING_DIR');
 
+/// Where the tour writes its pictures (see `_capture`).
+const _shotsDefine = String.fromEnvironment('LIGHTING_SHOTS');
+
 /// Only these tour parts (comma-separated prefixes), for a shorter run.
 const _onlyDefine = String.fromEnvironment('LIGHTING_TOUR_ONLY');
 
@@ -55,9 +59,9 @@ typedef _Backdrop = ({String label, String? demo, String? sheet});
 /// The lab's figures: three demo figures standing at a quarter, the middle and three quarters.
 const _figureIds = ['demo-fox', 'demo-owl', 'demo-hedgehog'];
 
-/// The lab's stage, bottom to top: a shaking root with the [StageGrade] (the old backdrop for a
-/// cross-fade, the backdrop, the scenery extras like the rainbow, the effects' back layer and
-/// the figures), the glows over it, the effects' front layer and the particles; the transition
+/// The lab's stage, bottom to top: a shaking root with the [StageGrade] (paper, the backdrop,
+/// the old backdrop fading out over it in a cross-fade, the scenery extras like the rainbow,
+/// the effects' back layer and the figures), the glows over it, the effects' front layer and the particles; the transition
 /// cover above all.
 class LightingLabGame extends FlameGame {
   LightingLabGame(this.effects)
@@ -69,10 +73,10 @@ class LightingLabGame extends FlameGame {
   final StageEffects effects;
   final PositionComponent root = PositionComponent();
   late final StageGrade grade = StageGrade();
-  final PositionComponent oldBackdrop = PositionComponent(priority: 0);
   final PositionComponent backdrop = PositionComponent(priority: 1);
-  final PositionComponent extras = PositionComponent(priority: 2);
-  final PositionComponent figures = PositionComponent(priority: 4);
+  final PositionComponent oldBackdrop = PositionComponent(priority: 2);
+  final PositionComponent extras = PositionComponent(priority: 3);
+  final PositionComponent figures = PositionComponent(priority: 5);
   final PositionComponent glows = PositionComponent(priority: 1);
   final PositionComponent particles = PositionComponent(priority: 3);
   final PositionComponent cover = PositionComponent(priority: 10);
@@ -90,8 +94,13 @@ class LightingLabGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
-    effects.back.priority = 3;
-    grade.addAll([oldBackdrop, backdrop, extras, effects.back, figures]);
+    effects.back.priority = 4;
+    // The stage's paper under the drawing (graded with it; a letterboxed sheet stands on it).
+    final paper = RectangleComponent(
+        size: Vector2(StageGeometry.width, StageGeometry.height),
+        paint: ui.Paint()..color = const ui.Color(0xFFFBF6EA),
+        priority: 0);
+    grade.addAll([paper, backdrop, oldBackdrop, extras, effects.back, figures]);
     effects.front.priority = 2;
     root.addAll([grade..priority = 0, glows, effects.front, particles]);
     world.addAll([root, cover]);
@@ -379,16 +388,73 @@ class _LightingLabState extends State<LightingLab> {
       ..hatch = _style == EffectStyle.crayon ? 1 : 0
       ..stageLevelTarget = _weather.stage;
     final sources = _sources;
+    // The speaker's light, or the focus's spotlight.
+    ui.Rect? shade;
+    var shadeDark = 0.0;
+    var softness = 0.5;
+    if (_speaker case final who?) {
+      final s = speakerShade(who < 0 ? ShadeCue.narrator : _cue, _strength);
+      shadeDark = s.darkness;
+      softness = s.softness;
+      shade =
+          who < 0 ? ui.Rect.zero : _ellipse(_game.figureBoxes[who], s.reach);
+      if (who >= 0 && _cue == ShadeCue.glow) {
+        final halo = FocusMarker(
+            target: _game.figureBoxes[who],
+            hint: FocusHint.glow,
+            strength: _strength,
+            style: _style,
+            colour: 0xFFFFD36B,
+            reduceMotion: _reduceMotion);
+        // Behind the speaker, so the halo doesn't wash out the figure's colours.
+        _game.extras.add(halo);
+        _lights.add(halo);
+      }
+    }
+    final focusTarget = switch (_focus) {
+      null => null,
+      -1 => sources.isEmpty
+          ? ui.Rect.fromCenter(
+              center: const ui.Offset(StageGeometry.width * 0.8, 200),
+              width: 160,
+              height: 160)
+          : _game.onStage(sources.first.box),
+      final i => _game.figureBoxes[i],
+    };
+    if (focusTarget != null) {
+      final marker = FocusMarker(
+          target: focusTarget,
+          hint: _hint,
+          strength: _strength,
+          style: _style,
+          reduceMotion: _reduceMotion);
+      // A glow behind a figure; every other hint over the stage.
+      (_hint == FocusHint.glow && _focus != -1 ? _game.extras : _game.glows)
+          .add(marker);
+      _lights.add(marker);
+      if (_hint == FocusHint.spotlight && shade == null) {
+        final s = speakerShade(ShadeCue.spotlight, _strength);
+        shade = _ellipse(focusTarget, s.reach);
+        shadeDark = s.darkness;
+        softness = s.softness;
+      }
+    }
     final pools = <LightPool>[];
     if (_glowsOn) {
       for (final (i, s) in sources.indexed) {
         final box = _game.onStage(s.box);
-        final look = glowFor(s.kind,
-            strength: _strength,
-            mood: _mood,
-            time: _time,
-            weather: _weather,
-            shining: s.shining);
+        // A light source outside the speaker's or focus's light darkens with the stage.
+        final lit = shade != null &&
+            shade != ui.Rect.zero &&
+            _inEllipse(shade, box.center);
+        final look = shadedGlow(
+            glowFor(s.kind,
+                strength: _strength,
+                mood: _mood,
+                time: _time,
+                weather: _weather,
+                shining: s.shining),
+            lit ? 0 : shadeDark);
         final glow = LightGlow(
           look: look,
           box: box,
@@ -435,54 +501,6 @@ class _LightingLabState extends State<LightingLab> {
         ));
       }
     }
-    // The speaker's light, or the focus's spotlight.
-    ui.Rect? shade;
-    var shadeDark = 0.0;
-    var softness = 0.5;
-    if (_speaker case final who?) {
-      final s = speakerShade(who < 0 ? ShadeCue.narrator : _cue, _strength);
-      shadeDark = s.darkness;
-      softness = s.softness;
-      shade =
-          who < 0 ? ui.Rect.zero : _ellipse(_game.figureBoxes[who], s.reach);
-      if (who >= 0 && _cue == ShadeCue.glow) {
-        final halo = FocusMarker(
-            target: _game.figureBoxes[who],
-            hint: FocusHint.glow,
-            strength: _strength,
-            style: _style,
-            colour: 0xFFFFD36B,
-            reduceMotion: _reduceMotion);
-        _game.glows.add(halo);
-        _lights.add(halo);
-      }
-    }
-    final focusTarget = switch (_focus) {
-      null => null,
-      -1 => sources.isEmpty
-          ? ui.Rect.fromCenter(
-              center: const ui.Offset(StageGeometry.width * 0.8, 200),
-              width: 160,
-              height: 160)
-          : _game.onStage(sources.first.box),
-      final i => _game.figureBoxes[i],
-    };
-    if (focusTarget != null) {
-      final marker = FocusMarker(
-          target: focusTarget,
-          hint: _hint,
-          strength: _strength,
-          style: _style,
-          reduceMotion: _reduceMotion);
-      _game.glows.add(marker);
-      _lights.add(marker);
-      if (_hint == FocusHint.spotlight && shade == null) {
-        final s = speakerShade(ShadeCue.spotlight, _strength);
-        shade = _ellipse(focusTarget, s.reach);
-        shadeDark = s.darkness;
-        softness = s.softness;
-      }
-    }
     grade
       ..shadeTarget = shade
       ..shadeDarknessTarget = shadeDark
@@ -515,6 +533,12 @@ class _LightingLabState extends State<LightingLab> {
       _rainbowComponent!.stop();
       _rainbowComponent = null;
     }
+  }
+
+  static bool _inEllipse(ui.Rect e, ui.Offset p) {
+    final dx = (p.dx - e.center.dx) / (e.width / 2);
+    final dy = (p.dy - e.center.dy) / (e.height / 2);
+    return dx * dx + dy * dy <= 1;
   }
 
   static ui.Rect _ellipse(ui.Rect box, double reach) => ui.Rect.fromCenter(
@@ -618,7 +642,8 @@ class _LightingLabState extends State<LightingLab> {
           reduceMotion: _reduceMotion),
       DirectedKind.smoke => DirectedParticles(
           kind: kind,
-          from: ui.Offset(boxes[2].right + 90, boxes[2].bottom - 10),
+          from: ui.Offset(
+              (boxes[1].right + boxes[2].left) / 2, boxes[2].bottom - 10),
           directionDeg: 0,
           strength: _strength,
           style: _style,
@@ -829,6 +854,29 @@ class _LightingLabState extends State<LightingLab> {
     print('LIGHTING_BENCH done');
   }
 
+  /// Writes the stage as it is now to `<LIGHTING_SHOTS>/<name>.png` (the folder of the
+  /// `LIGHTING_SHOTS` define, else `lighting-shots/` in the app's documents folder): the exact
+  /// frame, without the log's delay a host screenshot has.
+  Future<void> _capture(String name) async {
+    await SchedulerBinding.instance.endOfFrame;
+    final boundary = _shotKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return;
+    final image = await boundary.toImage(pixelRatio: 2);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    if (png == null) return;
+    final dir = _shotsDefine.isNotEmpty
+        ? Directory(_shotsDefine)
+        : Directory(
+            '${(await getApplicationDocumentsDirectory()).path}/lighting-shots');
+    final file = File(
+        '${dir.path}/${name.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '-')}.png');
+    await file.create(recursive: true);
+    await file.writeAsBytes(png.buffer.asUint8List());
+  }
+
+  final GlobalKey _shotKey = GlobalKey();
+
   /// Shows every look, pausing the stage for a screenshot.
   Future<void> _tour() async {
     await _wait(2.5);
@@ -836,9 +884,10 @@ class _LightingLabState extends State<LightingLab> {
     Future<void> hold(String name) async {
       if (only != null && !only.any(name.startsWith)) return;
       _game.pauseEngine();
+      await _capture(name);
       // ignore: avoid_print
       print('LIGHTING_TOUR $name');
-      await _wait(2.5);
+      await _wait(0.3);
       _game.resumeEngine();
     }
 
@@ -1103,7 +1152,8 @@ class _LightingLabState extends State<LightingLab> {
             rect: box,
             child: ClipRect(
                 key: const ValueKey('lightingStage'),
-                child: GameWidget(game: _game))),
+                child: RepaintBoundary(
+                    key: _shotKey, child: GameWidget(game: _game)))),
       ]);
     });
     if (_auto) {

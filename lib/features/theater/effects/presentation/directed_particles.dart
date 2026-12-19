@@ -139,8 +139,8 @@ class DirectedParticles extends PositionComponent {
           ? const [PaperShape.star, PaperShape.dot]
           : const [PaperShape.star, PaperShape.flake],
       DirectedKind.impact => style == EffectStyle.paper
-          ? const [PaperShape.scrap, PaperShape.dot, PaperShape.star]
-          : const [PaperShape.dash, PaperShape.dot],
+          ? const [PaperShape.star, PaperShape.scrap, PaperShape.dot]
+          : const [PaperShape.star, PaperShape.dash, PaperShape.dot],
       DirectedKind.smoke => const [PaperShape.cloud],
     };
     _atlas = PaperAtlas.build(
@@ -231,7 +231,8 @@ class DirectedParticles extends PositionComponent {
             _vx[slot] = _vy[slot] = 0;
             _size[slot] = 70 + 50 * s;
             _life[slot] = 0.35;
-            _cell[slot] = 0; // the first shape's cells: a star or a dash
+            _cell[slot] =
+                0; // the first shape, a star, in the first (palest) colour
             _spin[slot] = 0;
             _grow[slot] = 1.4;
           }

@@ -144,7 +144,16 @@ class FocusMarker extends PositionComponent with Fading {
               target.center + ui.Offset(math.cos(a) * rx, math.sin(a) * ry);
           final twinkle =
               reduceMotion ? 1.0 : 0.7 + 0.3 * math.sin(i * 1.7 + t * 4);
-          final size = 26 * twinkle;
+          final size = 64 * twinkle;
+          canvas.drawCircle(
+              at,
+              size * 0.45,
+              ui.Paint()
+                ..shader = ui.Gradient.radial(at, size * 0.45, [
+                  c.withValues(alpha: 0.45 * s * twinkle),
+                  c.withValues(alpha: 0),
+                ])
+                ..blendMode = ui.BlendMode.plus);
           canvas.drawImageRect(
               stars.image,
               stars.cell(PaperShape.star, i % 2, i),
@@ -158,6 +167,7 @@ class FocusMarker extends PositionComponent with Fading {
         canvas
           ..save()
           ..translate(target.center.dx, target.top - 14 + bob)
+          ..scale(1.8)
           ..saveLayer(
               null, ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, level))
           ..drawPicture(arrow)

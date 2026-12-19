@@ -64,7 +64,8 @@ void main() {
     float open = (1.0 - c) * (1.0 + s);
     a = smoothstep(open - s, open, r);
   } else {
-    float w = uv.x + (noise(vec2(0.0, p.y / 25.0)) - 0.5) * 0.04;
+    // A torn edge: paper fibres in both directions, so the edge frays instead of streaking.
+    float w = uv.x + (paper(p * vec2(0.5, 1.0)) - 0.5) * 0.08;
     float front = c * (1.0 + 2.0 * s) - s;
     a = 1.0 - smoothstep(front - s, front + s, w);
   }

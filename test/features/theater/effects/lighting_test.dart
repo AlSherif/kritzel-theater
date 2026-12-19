@@ -151,6 +151,17 @@ void main() {
       expect(narrator.reach, 0, reason: 'the whole stage, evenly');
       expect(narrator.darkness, lessThan(spot.darkness));
     });
+
+    test('a light source outside the speaker\'s light darkens with the stage',
+        () {
+      final sun = glowFor(LightSourceKind.sun, time: SkyTime.day);
+      final dark = speakerShade(ShadeCue.spotlight, LightStrength.strong);
+      final shaded = shadedGlow(sun, dark.darkness);
+      expect(
+          shaded.strength, closeTo(sun.strength * (1 - dark.darkness), 1e-9));
+      expect(shaded.reach, sun.reach);
+      expect(shadedGlow(sun, 0).strength, sun.strength);
+    });
   });
 
   group('transitions', () {
