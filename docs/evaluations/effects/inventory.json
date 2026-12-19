@@ -1,0 +1,4726 @@
+{
+ "about": "Effect requests and stage wishes of the story spike's answers (docs/evaluations/story-generation/raw/), mapped to effect kinds (plan effects-spike, T1; test/eval/story_effects_inventory.dart).",
+ "answers": 184,
+ "answersWithAStory": 179,
+ "evaluationCounts": {
+  "sparkle": 44,
+  "light": 16,
+  "weather": 16,
+  "other": 2,
+  "figure": 19,
+  "wishes": 65
+ },
+ "countsByTarget": {
+  "light": 16,
+  "wishes": 65,
+  "sparkle": 42,
+  "weather": 16,
+  "figure": 21,
+  "other": 2
+ },
+ "countDifferences": [
+  "anthropic-claude-sonnet-5.5-low/princess-heart-c.json: \"sparkle\" on herz, a cast role over the spike mapping's 4-role cap, counted as a stage effect",
+  "meta-muse-ember-1.1-high/meadow-storm-c.json: \"sparkle\" on sonne, a cast role over the spike mapping's 4-role cap, counted as a stage effect"
+ ],
+ "totals": {
+  "effect steps": 171,
+  "stage effect steps": 121,
+  "figure effect steps": 50,
+  "stage wishes": 141,
+  "unchecked effect texts": []
+ },
+ "stage effects by kind": {
+  "sparkle": 62,
+  "night": 21,
+  "rain": 17,
+  "wind": 10,
+  "day": 5,
+  "snow": 3,
+  "clouds": 3,
+  "thunder": 2,
+  "stage-shake": 1
+ },
+ "figure effects by kind": {
+  "sparkle": 34,
+  "figure-bow": 11,
+  "figure-stretch": 3,
+  "figure-shake": 1,
+  "figure-fall-over": 1
+ },
+ "stage wishes by kind": {
+  "day": 40,
+  "light": 33,
+  "sparkle": 29,
+  "night": 26,
+  "clouds": 17,
+  "rain": 17,
+  "rainbow": 12,
+  "prop": 10,
+  "snow": 9,
+  "wind": 7,
+  "motion": 6,
+  "other": 2,
+  "thunder": 2
+ },
+ "strength words": {
+  "soft": 53,
+  "warm": 41,
+  "little": 33,
+  "strong": 29
+ },
+ "timing words": {
+  "starts": 39,
+  "again": 19,
+  "then": 19,
+  "stops": 17,
+  "slowly": 10,
+  "at the end": 5,
+  "keeps": 4
+ },
+ "together with": {
+  "effect": 13,
+  "bounce": 4,
+  "say": 3,
+  "spin": 1,
+  "wiggle": 1,
+  "move": 1
+ },
+ "position in the scene": {
+  "end": 71,
+  "start": 58,
+  "middle": 42
+ },
+ "by language": {
+  "en": {
+   "stage effects": {
+    "sparkle": 17,
+    "night": 12,
+    "snow": 3,
+    "wind": 1
+   },
+   "figure effects": {
+    "figure-stretch": 2,
+    "sparkle": 2,
+    "figure-fall-over": 1
+   },
+   "stage wishes": {
+    "night": 18,
+    "light": 11,
+    "snow": 9,
+    "day": 8,
+    "sparkle": 7,
+    "prop": 3,
+    "rainbow": 2,
+    "motion": 1,
+    "wind": 1
+   }
+  },
+  "de": {
+   "stage effects": {
+    "sparkle": 45,
+    "rain": 17,
+    "wind": 9,
+    "night": 9,
+    "day": 5,
+    "clouds": 3,
+    "thunder": 2,
+    "stage-shake": 1
+   },
+   "figure effects": {
+    "sparkle": 32,
+    "figure-bow": 11,
+    "figure-stretch": 1,
+    "figure-shake": 1
+   },
+   "stage wishes": {
+    "day": 32,
+    "sparkle": 22,
+    "light": 22,
+    "clouds": 17,
+    "rain": 17,
+    "rainbow": 10,
+    "night": 8,
+    "prop": 7,
+    "wind": 6,
+    "motion": 5,
+    "other": 2,
+    "thunder": 2
+   }
+  }
+ },
+ "by model": {
+  "anthropic/claude-haiku-5.5@low": {
+   "stage effects": {
+    "sparkle": 13,
+    "night": 5,
+    "rain": 4,
+    "day": 2,
+    "wind": 2,
+    "snow": 1,
+    "thunder": 1,
+    "clouds": 1
+   },
+   "figure effects": {
+    "figure-stretch": 2,
+    "sparkle": 1
+   },
+   "stage wishes": {
+    "day": 12,
+    "light": 10,
+    "sparkle": 8,
+    "rainbow": 6,
+    "night": 5,
+    "clouds": 4,
+    "rain": 3,
+    "prop": 2,
+    "snow": 1
+   }
+  },
+  "anthropic/claude-haiku-5.5@medium": {
+   "stage effects": {
+    "sparkle": 3,
+    "clouds": 1,
+    "rain": 1,
+    "day": 1
+   },
+   "figure effects": {
+    "sparkle": 1
+   },
+   "stage wishes": {
+    "day": 2,
+    "clouds": 2,
+    "rain": 1,
+    "rainbow": 1,
+    "motion": 1,
+    "light": 1,
+    "sparkle": 1
+   }
+  },
+  "anthropic/claude-sonnet-5.5@low": {
+   "stage effects": {
+    "sparkle": 7,
+    "night": 3,
+    "clouds": 1,
+    "thunder": 1,
+    "rain": 1,
+    "day": 1,
+    "wind": 1
+   },
+   "figure effects": {
+    "sparkle": 5
+   },
+   "stage wishes": {
+    "light": 5,
+    "night": 4,
+    "day": 2,
+    "snow": 1,
+    "clouds": 1,
+    "rain": 1,
+    "prop": 1,
+    "sparkle": 1
+   }
+  },
+  "google/gemini-3.8-flash@low": {
+   "stage effects": {
+    "rain": 4,
+    "night": 4,
+    "sparkle": 3
+   },
+   "figure effects": {
+    "sparkle": 7,
+    "figure-bow": 5
+   },
+   "stage wishes": {
+    "sparkle": 7,
+    "day": 5,
+    "rain": 4,
+    "night": 4,
+    "motion": 3,
+    "prop": 2,
+    "clouds": 2,
+    "rainbow": 2,
+    "wind": 1,
+    "light": 1,
+    "snow": 1
+   }
+  },
+  "meta/muse-ember-1.1@high": {
+   "stage effects": {
+    "sparkle": 2,
+    "rain": 1
+   },
+   "figure effects": {
+    "sparkle": 2
+   },
+   "stage wishes": {
+    "day": 4,
+    "other": 2,
+    "prop": 1,
+    "rain": 1,
+    "clouds": 1,
+    "rainbow": 1
+   }
+  },
+  "meta/muse-ember-1.1@low": {
+   "stage effects": {
+    "sparkle": 16,
+    "rain": 4,
+    "night": 4,
+    "wind": 2,
+    "snow": 1
+   },
+   "figure effects": {
+    "sparkle": 13,
+    "figure-bow": 6,
+    "figure-shake": 1,
+    "figure-stretch": 1
+   },
+   "stage wishes": {
+    "light": 11,
+    "sparkle": 9,
+    "day": 9,
+    "night": 7,
+    "rain": 6,
+    "clouds": 5,
+    "wind": 4,
+    "prop": 3,
+    "snow": 2,
+    "thunder": 1,
+    "rainbow": 1
+   }
+  },
+  "openai/gpt-6-luna@low": {
+   "stage effects": {
+    "wind": 4,
+    "sparkle": 3,
+    "rain": 1,
+    "day": 1,
+    "night": 1
+   },
+   "figure effects": {
+    "sparkle": 2
+   },
+   "stage wishes": {
+    "night": 3,
+    "motion": 2,
+    "wind": 2,
+    "day": 2,
+    "snow": 1,
+    "light": 1,
+    "clouds": 1,
+    "rain": 1
+   }
+  },
+  "z-ai/glm-5.3:free@low": {
+   "stage effects": {
+    "sparkle": 15,
+    "night": 4,
+    "snow": 1,
+    "rain": 1,
+    "stage-shake": 1,
+    "wind": 1
+   },
+   "figure effects": {
+    "sparkle": 3,
+    "figure-fall-over": 1
+   },
+   "stage wishes": {
+    "light": 4,
+    "day": 4,
+    "night": 3,
+    "snow": 3,
+    "sparkle": 3,
+    "prop": 1,
+    "thunder": 1,
+    "clouds": 1,
+    "rainbow": 1
+   }
+  }
+ },
+ "effects": [
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 7,
+   "steps": 8,
+   "atSeconds": 26.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 7,
+   "atSeconds": 11.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "library-frog",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 7,
+   "atSeconds": 14.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 5,
+   "steps": 8,
+   "atSeconds": 19.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "snow starts falling softly",
+   "kinds": [
+    "snow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 14,
+   "atSeconds": 13.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "thunder",
+   "kinds": [
+    "thunder"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 7,
+   "steps": 14,
+   "atSeconds": 17.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 10,
+   "steps": 14,
+   "atSeconds": 25.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sun comes back",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "step": 0,
+   "steps": 6,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "dark clouds and rain starts",
+   "kinds": [
+    "clouds",
+    "rain"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "step": 0,
+   "steps": 4,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain stops, sun shines",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 15,
+   "atSeconds": 14.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 11,
+   "steps": 15,
+   "atSeconds": 29.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 8,
+   "steps": 19,
+   "atSeconds": 23.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 14,
+   "steps": 19,
+   "atSeconds": 38.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 1,
+   "steps": 9,
+   "atSeconds": 4.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind blows",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 7,
+   "steps": 9,
+   "atSeconds": 13.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 2,
+   "steps": 14,
+   "atSeconds": 5.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind blows",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 12,
+   "steps": 14,
+   "atSeconds": 20.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "path-invite",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "step": 2,
+   "steps": 6,
+   "atSeconds": 5.2,
+   "who": "eule",
+   "target": "figure",
+   "text": "wacht auf",
+   "kinds": [
+    "figure-stretch"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 3,
+   "steps": 8,
+   "atSeconds": 8.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "b",
+   "language": "de",
+   "scene": 0,
+   "step": 3,
+   "steps": 8,
+   "atSeconds": 6.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 3,
+   "steps": 7,
+   "atSeconds": 8.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "bounce kiste"
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 10,
+   "atSeconds": 10.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "bounce kiste"
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 5,
+   "steps": 7,
+   "atSeconds": 16.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 0,
+   "step": 1,
+   "steps": 9,
+   "atSeconds": 4.0,
+   "who": "girl",
+   "target": "figure",
+   "text": "stretch",
+   "kinds": [
+    "figure-stretch"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 0,
+   "step": 8,
+   "steps": 9,
+   "atSeconds": 23.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "lamp goes dark",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 0,
+   "steps": 10,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "effect bildschirm"
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 1,
+   "steps": 10,
+   "atSeconds": 0.0,
+   "who": "bildschirm",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "effect stage"
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 1,
+   "steps": 3,
+   "atSeconds": 5.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "step": 2,
+   "steps": 5,
+   "atSeconds": 10.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 2,
+   "steps": 4,
+   "atSeconds": 7.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 3,
+   "steps": 5,
+   "atSeconds": 11.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "animals-party",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 10,
+   "steps": 13,
+   "atSeconds": 28.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 9,
+   "atSeconds": 10.6,
+   "who": "quaki",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 0,
+   "steps": 5,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "clouds gather",
+   "kinds": [
+    "clouds"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 2,
+   "steps": 5,
+   "atSeconds": 3.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 0,
+   "steps": 5,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sun shines again",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "path-invite",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 4,
+   "steps": 6,
+   "atSeconds": 10.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 11,
+   "atSeconds": 12.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "animals-party",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 4,
+   "steps": 8,
+   "atSeconds": 12.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "cat-hearts",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 12,
+   "steps": 13,
+   "atSeconds": 28.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 6,
+   "atSeconds": 21.4,
+   "who": "quaki",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "meadow-dance",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 17,
+   "steps": 19,
+   "atSeconds": 25.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "spin tiny"
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 7,
+   "atSeconds": 10.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "dark clouds, soft thunder",
+   "kinds": [
+    "clouds",
+    "thunder"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 0,
+   "steps": 8,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 3,
+   "steps": 8,
+   "atSeconds": 7.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain stops, sun shines bright, sparkle",
+   "kinds": [
+    "day",
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "owl-branch",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 8,
+   "steps": 11,
+   "atSeconds": 32.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 1,
+   "steps": 10,
+   "atSeconds": 4.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "Wind weht",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 8,
+   "steps": 10,
+   "atSeconds": 19.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "princess-heart",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 8,
+   "steps": 13,
+   "atSeconds": 27.0,
+   "who": "herz",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "princess-tea",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "step": 6,
+   "steps": 8,
+   "atSeconds": 16.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "bounce tiny"
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 12,
+   "atSeconds": 13.4,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "bounce maedchen"
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 1,
+   "steps": 13,
+   "atSeconds": 5.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 11,
+   "steps": 13,
+   "atSeconds": 29.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 1,
+   "steps": 13,
+   "atSeconds": 6.0,
+   "who": "bildschirm",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "wiggle maedchen"
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 2,
+   "steps": 4,
+   "atSeconds": 10.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 3,
+   "steps": 4,
+   "atSeconds": 11.4,
+   "who": "girl",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 6,
+   "steps": 13,
+   "atSeconds": 11.5,
+   "who": "quaki",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "library-frog",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 6,
+   "steps": 13,
+   "atSeconds": 11.5,
+   "who": "quaki",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 14,
+   "atSeconds": 11.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 9,
+   "steps": 14,
+   "atSeconds": 18.1,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 8,
+   "atSeconds": 4.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "step": 0,
+   "steps": 7,
+   "atSeconds": 0.0,
+   "who": "sonne",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 16,
+   "atSeconds": 13.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 10,
+   "steps": 16,
+   "atSeconds": 23.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 8,
+   "steps": 19,
+   "atSeconds": 20.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 14,
+   "steps": 19,
+   "atSeconds": 30.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 13,
+   "steps": 17,
+   "atSeconds": 23.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 14,
+   "steps": 23,
+   "atSeconds": 23.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 18,
+   "steps": 23,
+   "atSeconds": 38.8,
+   "who": "pferdeschwanz",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect zopf"
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 19,
+   "steps": 23,
+   "atSeconds": 38.8,
+   "who": "zopf",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect pferdeschwanz"
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 20,
+   "steps": 23,
+   "atSeconds": 38.8,
+   "who": "tasche",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect zopf"
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 21,
+   "steps": 23,
+   "atSeconds": 38.8,
+   "who": "herz",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect tasche"
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 22,
+   "steps": 23,
+   "atSeconds": 38.8,
+   "who": "bild",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect herz"
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-box",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 6,
+   "steps": 10,
+   "atSeconds": 13.4,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-box",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "step": 3,
+   "steps": 10,
+   "atSeconds": 5.2,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 8,
+   "atSeconds": 1.0,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-box",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 8,
+   "atSeconds": 1.0,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 11,
+   "steps": 14,
+   "atSeconds": 21.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 0,
+   "step": 14,
+   "steps": 17,
+   "atSeconds": 26.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "animals-party",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 7,
+   "atSeconds": 18.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 0,
+   "steps": 7,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 0,
+   "steps": 7,
+   "atSeconds": 0.0,
+   "who": "sonne",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 6,
+   "steps": 10,
+   "atSeconds": 16.2,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 12,
+   "atSeconds": 1.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "animals-party",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "step": 8,
+   "steps": 10,
+   "atSeconds": 20.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "animals-party",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 7,
+   "steps": 9,
+   "atSeconds": 20.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "animals-party",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 6,
+   "steps": 13,
+   "atSeconds": 19.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 3,
+   "steps": 16,
+   "atSeconds": 12.0,
+   "who": "heartleft",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "cat-hearts",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 7,
+   "steps": 9,
+   "atSeconds": 18.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "cat-hearts",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 7,
+   "steps": 9,
+   "atSeconds": 17.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 7,
+   "steps": 11,
+   "atSeconds": 22.7,
+   "who": "quaki",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-frog",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 7,
+   "steps": 11,
+   "atSeconds": 26.3,
+   "who": "quaki",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-frog",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 7,
+   "atSeconds": 4.0,
+   "who": "quaki",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 1,
+   "steps": 5,
+   "atSeconds": 4.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "snow starts",
+   "kinds": [
+    "snow"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "step": 8,
+   "steps": 10,
+   "atSeconds": 19.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-dance",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "step": 16,
+   "steps": 19,
+   "atSeconds": 9.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 17,
+   "atSeconds": 5.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "step": 10,
+   "steps": 17,
+   "atSeconds": 22.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 9,
+   "atSeconds": 3.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "step": 1,
+   "steps": 11,
+   "atSeconds": 4.0,
+   "who": "sonne",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "move schwester"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 6,
+   "atSeconds": 4.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 1,
+   "steps": 7,
+   "atSeconds": 4.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 6,
+   "atSeconds": 4.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 2,
+   "step": 1,
+   "steps": 8,
+   "atSeconds": 4.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-branch",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 13,
+   "steps": 15,
+   "atSeconds": 46.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 10,
+   "atSeconds": 5.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind gusts",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 1,
+   "steps": 8,
+   "atSeconds": 4.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 10,
+   "atSeconds": 5.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind gusts",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 2,
+   "step": 1,
+   "steps": 16,
+   "atSeconds": 4.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "path-invite",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "step": 5,
+   "steps": 6,
+   "atSeconds": 16.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 4,
+   "steps": 11,
+   "atSeconds": 11.6,
+   "who": "herz",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 4,
+   "steps": 18,
+   "atSeconds": 11.6,
+   "who": "herz",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 12,
+   "steps": 18,
+   "atSeconds": 28.6,
+   "who": "tasche",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect zopf"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 13,
+   "steps": 18,
+   "atSeconds": 28.6,
+   "who": "zopf",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect tasche"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 14,
+   "steps": 18,
+   "atSeconds": 28.6,
+   "who": "pferd",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect zopf"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 15,
+   "steps": 18,
+   "atSeconds": 28.6,
+   "who": "klein",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect pferd"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 16,
+   "steps": 18,
+   "atSeconds": 28.6,
+   "who": "gesicht",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect klein"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 17,
+   "steps": 18,
+   "atSeconds": 28.6,
+   "who": "herz",
+   "target": "figure",
+   "text": "bow",
+   "kinds": [
+    "figure-bow"
+   ],
+   "together": "effect gesicht"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-tea",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "step": 2,
+   "steps": 6,
+   "atSeconds": 6.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "step": 6,
+   "steps": 8,
+   "atSeconds": 15.9,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 9,
+   "atSeconds": 4.4,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "step": 3,
+   "steps": 6,
+   "atSeconds": 4.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 0,
+   "steps": 9,
+   "atSeconds": 0.0,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 4,
+   "steps": 7,
+   "atSeconds": 9.2,
+   "who": "kiste",
+   "target": "figure",
+   "text": "shake",
+   "kinds": [
+    "figure-shake"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 0,
+   "steps": 8,
+   "atSeconds": 0.0,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 0,
+   "step": 0,
+   "steps": 7,
+   "atSeconds": 0.0,
+   "who": "girl",
+   "target": "figure",
+   "text": "stretch",
+   "kinds": [
+    "figure-stretch"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 2,
+   "step": 5,
+   "steps": 6,
+   "atSeconds": 13.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "lamp goes dark",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 1,
+   "steps": 12,
+   "atSeconds": 0.0,
+   "who": "bildschirm",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "say narrator"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 3,
+   "steps": 5,
+   "atSeconds": 10.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 2,
+   "steps": 9,
+   "atSeconds": 4.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "say schwester"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-home",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "step": 2,
+   "steps": 12,
+   "atSeconds": 4.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ],
+   "together": "say schwester"
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-home",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "step": 5,
+   "steps": 12,
+   "atSeconds": 12.8,
+   "who": "schwester",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 4,
+   "steps": 8,
+   "atSeconds": 12.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 8,
+   "atSeconds": 12.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind starts",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 0,
+   "steps": 7,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 2,
+   "steps": 7,
+   "atSeconds": 3.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain stops",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "owl-branch",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 5,
+   "steps": 10,
+   "atSeconds": 17.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "breeze",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 2,
+   "steps": 8,
+   "atSeconds": 5.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind starts",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 5,
+   "steps": 8,
+   "atSeconds": 9.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind stops",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 3,
+   "steps": 4,
+   "atSeconds": 8.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "path-lost",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "step": 4,
+   "steps": 5,
+   "atSeconds": 11.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 3,
+   "steps": 10,
+   "atSeconds": 5.8,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 0,
+   "steps": 10,
+   "atSeconds": 0.0,
+   "who": "bildschirm",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 4,
+   "steps": 6,
+   "atSeconds": 11.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "animals-lines",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 15,
+   "steps": 18,
+   "atSeconds": 30.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "animals-party",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 7,
+   "steps": 9,
+   "atSeconds": 15.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 13,
+   "steps": 16,
+   "atSeconds": 49.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "cat-hearts",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 6,
+   "steps": 8,
+   "atSeconds": 21.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 2,
+   "steps": 10,
+   "atSeconds": 6.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 0,
+   "steps": 3,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "snow starts falling",
+   "kinds": [
+    "snow"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "step": 7,
+   "steps": 9,
+   "atSeconds": 22.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "meadow-dance",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "step": 9,
+   "steps": 12,
+   "atSeconds": 15.8,
+   "who": "littlest",
+   "target": "figure",
+   "text": "fall over",
+   "kinds": [
+    "figure-fall-over"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "meadow-dance",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "step": 9,
+   "steps": 11,
+   "atSeconds": 20.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 14,
+   "atSeconds": 3.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "rain starts",
+   "kinds": [
+    "rain"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 2,
+   "steps": 14,
+   "atSeconds": 6.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "shake",
+   "kinds": [
+    "stage-shake"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 11,
+   "steps": 14,
+   "atSeconds": 23.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 3,
+   "steps": 20,
+   "atSeconds": 8.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "wind",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 15,
+   "steps": 20,
+   "atSeconds": 37.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "path-invite",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 6,
+   "steps": 9,
+   "atSeconds": 23.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "princess-heart",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 7,
+   "steps": 10,
+   "atSeconds": 22.6,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "princess-tea",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "step": 10,
+   "steps": 12,
+   "atSeconds": 34.2,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 1,
+   "steps": 7,
+   "atSeconds": 3.6,
+   "who": "kiste",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "step": 6,
+   "steps": 7,
+   "atSeconds": 21.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 1,
+   "steps": 12,
+   "atSeconds": 4.4,
+   "who": "bildschirm",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 7,
+   "steps": 12,
+   "atSeconds": 22.2,
+   "who": "maedchen",
+   "target": "figure",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "step": 6,
+   "steps": 7,
+   "atSeconds": 14.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "step": 5,
+   "steps": 12,
+   "atSeconds": 17.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "step": 0,
+   "steps": 7,
+   "atSeconds": 0.0,
+   "who": "stage",
+   "target": "stage",
+   "text": "night falls",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "step": 5,
+   "steps": 7,
+   "atSeconds": 9.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "step": 3,
+   "steps": 6,
+   "atSeconds": 12.4,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "step": 6,
+   "steps": 9,
+   "atSeconds": 17.8,
+   "who": "stage",
+   "target": "stage",
+   "text": "sparkle",
+   "kinds": [
+    "sparkle"
+   ]
+  }
+ ],
+ "wishes": [
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "animals-party",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein Weg führt von links zum Zaun.",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "animals-party",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "text": "Die Sonne strahlt hell über dem Fest.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The sky turns soft blue as night falls, with a few small stars above the cat.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein kleines Glitzern oder Leuchten um die Figur, während sie sich verwandelt.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "library-frog",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Viele glitzernde Funken und ein helles Leuchten um Quaki, während er sich verwandelt.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Soft white snowflakes falling over the branch and the autumn leaves.",
+   "kinds": [
+    "snow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "Dunkle Wolken ziehen auf, dann scheint die Sonne wieder hell über dem Regenbogen.",
+   "kinds": [
+    "day",
+    "clouds",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 0,
+   "text": "Warmes, helles Sonnenlicht auf der Wiese.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "text": "Dunkle Wolken und Regenschauer über der Wiese.",
+   "kinds": [
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "text": "Die Sonne scheint wieder hell und der Regenbogen leuchtet.",
+   "kinds": [
+    "day",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Wolke wird grau, es regnet, und danach strahlt die Sonne wieder hell am Himmel.",
+   "kinds": [
+    "day",
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Wolke wird grau, es regnet, und danach strahlt die Sonne wieder hell am Himmel.",
+   "kinds": [
+    "day",
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Himmel wird dunkel und Sterne erscheinen.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Himmel wird dunkel und Sterne erscheinen.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "path-invite",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "text": "Die bunten Herbstblätter leuchten am Ast.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "path-invite",
+   "flow": "change",
+   "language": "de",
+   "scene": 2,
+   "text": "Die bunten Herbstblätter leuchten am Ast.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "princess-tea",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Soft sunlight falls over the tea table.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "ein kleines Glöckchen erscheint in der offenen Kiste",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "b",
+   "language": "de",
+   "scene": 0,
+   "text": "Funkelndes Licht rund um die offene Kiste.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein warmes Glitzerlicht im Zimmer, wenn die Kiste aufspringt.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-box",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein warmes Glitzerlicht im Zimmer, wenn die Kiste aufspringt.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "A soft, dim light as night falls over the room.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 0,
+   "text": "The room slowly grows dim and soft as the lamp goes dark.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Das Licht im Zimmer wird heller, wenn der Bildschirm lacht.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "a bright sunny sky with a rainbow",
+   "kinds": [
+    "day",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Regenbogenwolke sollte bunt über der Wiese leuchten.",
+   "kinds": [
+    "sparkle",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "text": "Warmes Abendlicht fällt durch die Fenster in das Zimmer.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "text": "Die Lampe leuchtet warm.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Sonne oben rechts leuchtet golden und der Regenbogen schimmert.",
+   "kinds": [
+    "sparkle",
+    "day",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Warmes Lampenlicht im Zimmer, und die Sonne scheint noch durch das rechte Fenster.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Sonne oben rechts leuchtet golden und der Regenbogen schimmert.",
+   "kinds": [
+    "sparkle",
+    "day",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@low",
+   "prompt": "scan-home",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Eine Kiste steht auf dem Tisch, und warmes Lampenlicht scheint im Zimmer. Die Sonne scheint noch durch das rechte Fenster.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Sonne scheint hell und warm über der Wiese.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Der Himmel wird grau und dunkel, und Regen fällt.",
+   "kinds": [
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "text": "Die dunklen Wolken sind weg, die Sonne strahlt wieder und der Regenbogen leuchtet.",
+   "kinds": [
+    "day",
+    "clouds",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "path-invite",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Die Wiese zieht langsam am Stand vorbei.",
+   "kinds": [
+    "motion"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "path-invite",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "text": "Herbstlicht fällt auf die bunten Blätter.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5@medium",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein helles Glitzern kommt aus der Kiste.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The light grows soft and dim, as if evening is coming.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "library-frog",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Warmes, festliches Licht.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Snowflakes fall softly and the light is pale and wintry.",
+   "kinds": [
+    "light",
+    "snow"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Himmel wird langsam grau, die Sonne versteckt sich hinter Wolken.",
+   "kinds": [
+    "day",
+    "clouds"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Nach dem Regen wird es hell und die Sonne strahlt wieder.",
+   "kinds": [
+    "day",
+    "rain"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "owl-branch",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Soft warm autumn light.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Am Ende soll der Himmel dunkel werden, mit ein paar Sternen.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "path-lost",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "The light turns soft and golden.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "princess-tea",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "A cosy tea party on the paper.",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Warmes Licht und bunter Glitzer fliegt durchs Zimmer.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The room gets dim and dark, with only the little lamp glowing softly.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "anthropic/claude-sonnet-5.5@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The room gets a little dim and dreamy.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "animals-party",
+   "flow": "b",
+   "language": "de",
+   "scene": 0,
+   "text": "Bunte Wimpel oder Feststimmung auf der Wiese",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Gentle sparkles appear as the hearts float away.",
+   "kinds": [
+    "sparkle",
+    "motion"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "cat-hearts",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein sanftes Windpusten weht die Herzen davon.",
+   "kinds": [
+    "wind",
+    "motion"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "cat-hearts",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Kleine Funken glitzern um die zurückgekehrten Herzen.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "cat-hearts",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Herzen fliegen leicht wie Luftballons nach oben in den Himmel davon.",
+   "kinds": [
+    "motion"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "cat-hearts",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Kleine Funken glitzern um die zurückgekehrten Herzen.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "library-frog",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Goldenes Glitzern funkelt rings um Quaki bei der Verwandlung.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Gentle snowflakes drift across the frosty air.",
+   "kinds": [
+    "snow"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Himmel verdunkelt sich kurz für den Regen und strahlt dann wieder sonnig.",
+   "kinds": [
+    "day",
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 0,
+   "text": "Heller Sonnenschein über der grünen Wiese.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "text": "Der Himmel wird dunkler und es fängt leicht an zu regnen.",
+   "kinds": [
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "text": "Der Regenbogen erstrahlt in bunten Farben neben der warmen Sonne.",
+   "kinds": [
+    "day",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein kurzer Regenschauer zieht über die Wiese und macht Platz für Sonnenschein.",
+   "kinds": [
+    "day",
+    "rain"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Ein kurzer Regenschauer zieht über die Wiese und macht Platz für Sonnenschein und Regenbogen.",
+   "kinds": [
+    "day",
+    "rain",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Himmel färbt sich dunkelblau, wenn die Nacht hereinbricht.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Himmel färbt sich dunkelblau, wenn die Nacht hereinbricht.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-box",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "Kleine bunte Glitzersterne steigen aus der Kiste auf.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-box",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "text": "Kleine bunte Sternchen tanzen über der Kiste.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The room softly dims into gentle warm night light.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 0,
+   "text": "The lamp goes dark and the room softly dims into gentle warm night light.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Bildschirm flackert fröhlich auf, wenn er spricht.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "google/gemini-3.8-flash@low",
+   "prompt": "scan-home",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Eine kleine Kiste öffnet sich im Zimmer.",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "animals-party",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Eine bunte Girlande hängt am kleinen Häuschen.",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "animals-party",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "text": "Die Sonne scheint warm über der Wiese.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Sonne scheint warm über die grüne Wiese.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Dunkle Wolken und sanfter Regen, die Sonne ist hinter den Wolken versteckt.",
+   "kinds": [
+    "day",
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "text": "Die Sonne strahlt warm und ein bunter Regenbogen leuchtet über der Wiese.",
+   "kinds": [
+    "day",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "summary",
+   "kinds": [
+    "other"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@high",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "summary",
+   "kinds": [
+    "other"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "animals-party",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "Am Zaun sollen ein paar bunte Wimpel für das Fest hängen.",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Soft sleepy light falls gently over the grey line.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Soft snow falls and the light is pale and wintry.",
+   "kinds": [
+    "light",
+    "snow"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "A few autumn leaves rest on the branch and soft winter light shines.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "Gentle snow covers the meadow and the enclosure fence with a white blanket.",
+   "kinds": [
+    "snow",
+    "prop"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-dance",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "Warm sunshine sparkles gently over the meadow.",
+   "kinds": [
+    "sparkle",
+    "day"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Bühne soll eine Picknickdecke mit Brot und Äpfeln in der Mitte der Wiese zeigen.",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "text": "Am Anfang dunkle Gewitterwolken und Regen über der Wiese, am Ende wieder helle Sonne und ein bunter Regenbogen.",
+   "kinds": [
+    "day",
+    "rain",
+    "clouds",
+    "thunder",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "text": "Die Sonne verschwindet hinter dunklen Wolken, der Himmel wird grau und es fängt sanft an zu regnen.",
+   "kinds": [
+    "day",
+    "rain",
+    "clouds"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "text": "Die Wolken ziehen weg, die große Sonne scheint wieder hell und der Himmel wird wieder freundlich.",
+   "kinds": [
+    "day",
+    "clouds"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Der Himmel wird etwas dunkler, Wind bewegt die Wolken, und sanfter Regen beginnt.",
+   "kinds": [
+    "rain",
+    "wind",
+    "clouds"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "text": "Die Sonne scheint wieder hell und warm, der Regen ist vorbei.",
+   "kinds": [
+    "day",
+    "rain"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Der Himmel wird etwas dunkler, Wind bewegt die Wolken, und sanfter Regen beginnt.",
+   "kinds": [
+    "rain",
+    "wind",
+    "clouds"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "meadow-storm",
+   "flow": "change",
+   "language": "de",
+   "scene": 2,
+   "text": "Die Sonne scheint wieder hell und warm, der Regen ist vorbei.",
+   "kinds": [
+    "day",
+    "rain"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-branch",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Soft, cozy autumn light on the branch and leaves.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Ein sanfter Wind pustet über den Ast.",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 2,
+   "text": "Es wird dunkel und Sterne erscheinen.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Ein sanfter Wind pustet über den Ast.",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "owl-night",
+   "flow": "change",
+   "language": "de",
+   "scene": 2,
+   "text": "Es wird dunkel und Sterne erscheinen.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "path-invite",
+   "flow": "b",
+   "language": "de",
+   "scene": 0,
+   "text": "Die Sonne scheint freundlich über dem Gehege.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "path-invite",
+   "flow": "b",
+   "language": "de",
+   "scene": 2,
+   "text": "Warme Herbstfarben liegen über dem Ast.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "path-lost",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "Little red hearts sparkle gently above the cat.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "path-lost",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "Soft autumn light falls through the colourful leaves.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Das Herz leuchtet sanft, wenn es gefunden ist.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-heart",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Das Herz leuchtet sanft, wenn es gefunden ist.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "princess-tea",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "Soft warm sparkle lights make the tea party feel magical.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "b",
+   "language": "de",
+   "scene": 1,
+   "text": "Die Kiste soll offen gezeigt werden und etwas Glitzerndes darin schimmert.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Die kleine Kiste leuchtet ganz warm und es glitzert darin.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-box",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Die kleine Kiste leuchtet ganz warm und es glitzert darin.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "Soft moonlight glows through the windows for bedtime.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 1,
+   "text": "Soft moonlight glows through the windows for bedtime.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "room-goodnight",
+   "flow": "change",
+   "language": "en",
+   "scene": 2,
+   "text": "The big lamp goes dark at the end, leaving the room in soft moonlight.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The room light becomes soft and dim as evening comes.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "Bright sunshine sparkles over the meadow.",
+   "kinds": [
+    "sparkle",
+    "day"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "Soft morning light comes into the room again.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-home",
+   "flow": "a",
+   "language": "de",
+   "scene": 1,
+   "text": "Ein warmes, gemütliches Licht im Zimmer.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Warmes Licht im Zimmer.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "meta/muse-ember-1.1@low",
+   "prompt": "scan-home",
+   "flow": "change",
+   "language": "de",
+   "scene": 1,
+   "text": "Warmes Licht im Zimmer, eine kleine Kiste steht bei der großen Schwester und wird geöffnet.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "cat-hearts",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Die drei roten Herzen schweben sanft zur Seite.",
+   "kinds": [
+    "motion"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "cat-hearts",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Die drei kleinen Herzen schweben wieder dicht bei der Katze.",
+   "kinds": [
+    "motion"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Show a gentle winter breeze and a few soft snowflakes.",
+   "kinds": [
+    "wind",
+    "snow"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "Show a soft, cozy glow around the friends.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Dunkle Wolken ziehen über den sonnigen Himmel.",
+   "kinds": [
+    "day",
+    "clouds"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Der Regen hört auf, und das Licht der Sonne kehrt zurück.",
+   "kinds": [
+    "day",
+    "rain"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Zeige einen sanften Wind, der die Blätter fortweht.",
+   "kinds": [
+    "wind"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "owl-night",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Zeige, wie es langsam Nacht wird.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "room-goodnight",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The room grows softly dim and cosy.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "openai/gpt-6-luna@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Let the room grow soft and dreamy as the girl falls asleep.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "animals-lines",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The little house and the painted sun stay quietly in place; the friends hide around them.",
+   "kinds": [
+    "prop"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "cat-float",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The sky slowly turns soft and dusky, like gentle bedtime, with tiny stars appearing as night falls.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "Soft white snowflakes falling over the whole meadow.",
+   "kinds": [
+    "snow"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "Snow keeps falling softly while the friends play.",
+   "kinds": [
+    "snow"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "library-winter",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "Gentle falling snow and a soft warm glow around the friends.",
+   "kinds": [
+    "light",
+    "snow"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "meadow-dance",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "The sun's rays grow a little longer and warmer light spreads over the whole meadow.",
+   "kinds": [
+    "day"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "meadow-storm",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Für das Gewitter wird der Himmel kurz dunkel, danach wird es wieder hell und sonnig.",
+   "kinds": [
+    "day",
+    "thunder",
+    "clouds"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "princess-tea",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "A warm golden sparkle of light over the whole stage at the end.",
+   "kinds": [
+    "sparkle",
+    "light"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "room-box",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Die Deckenlampe und die kleine Lampe leuchten freundlich gelb, und ein goldiges Licht tanzt über der Kiste.",
+   "kinds": [
+    "light"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "room-screen",
+   "flow": "c",
+   "language": "de",
+   "scene": 0,
+   "text": "Der Bildschirm leuchtet hell und freundlich.",
+   "kinds": [
+    "sparkle"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 0,
+   "text": "The little lamp keeps a soft warm glow while the room grows dark for the night.",
+   "kinds": [
+    "night"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 1,
+   "text": "The big sun and the rainbow cloud glow extra bright and sprinkle sparkles over the meadow.",
+   "kinds": [
+    "sparkle",
+    "day",
+    "rainbow"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-dream",
+   "flow": "c",
+   "language": "en",
+   "scene": 2,
+   "text": "The night fades into a gentle morning light coming through the two windows.",
+   "kinds": [
+    "night",
+    "day"
+   ]
+  },
+  {
+   "model": "z-ai/glm-5.3:free@low",
+   "prompt": "scan-home",
+   "flow": "c",
+   "language": "de",
+   "scene": 1,
+   "text": "Die kleine Lampe soll am Ende gemütlich hell leuchten.",
+   "kinds": [
+    "light"
+   ]
+  }
+ ]
+}

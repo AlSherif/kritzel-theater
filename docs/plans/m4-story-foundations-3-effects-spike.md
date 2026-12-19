@@ -139,3 +139,5 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- Start 2026-12-19 in the worktree `kritzel-theater-next`, branch `feat/effects-spike` (from origin/main 2e0662b, 3 unpushed docs commits of plan 2's close kept); clean tree before the first edit. Adapted to plans 1 and 2: neither touched `theater/presentation` beyond voices, `stories` parts and `resources` are not involved; the developer player's import of the story codec now reads `stories/library/...` (plan 2 already changed it).
+- T1 done: `test/eval/story_effects_inventory.dart` + `_test.dart`, `docs/evaluations/effects/inventory.json` (184 answers, 202 effect steps, 141 wishes). The evaluation's counts reproduce from the stored needs (44/16/16/2/19/65); by target as written, 2 sparkles move from stage to figure (their role was over the spike mapping's 4-role cap): 42/16/16/2/21/65. Decision: the test checks the committed inventory is current and rewrites it only with `KRITZEL_EFFECTS_INVENTORY=1` (no file writes in CI).
