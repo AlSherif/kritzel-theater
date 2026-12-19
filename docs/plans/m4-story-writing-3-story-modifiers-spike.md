@@ -104,3 +104,24 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/story-modifiers-spike` from `origin/main` ea565c8 (plans 1 and 2
+  merged as PRs #116 and #120; PRs #117–#119 landed: docs, the eval's `stageEffectEndsOf`, the cut-out spike), with
+  plan 2's two notes commits on top; worktree clean before the first edit. Adjustments to what plans 1–2 delivered:
+  the eval already imports `stories/stories.dart` (the part `stories/script`); nothing in `lib/` changes, so the
+  `audio` module, the theater parts and the closure rule don't touch this spike. Key usage before: 0.0164 USD (the
+  cut-out spike's), limit 6.
+- T1 done: `test/eval/story_modifiers.dart` (7 tones, 8 genres, 10 seeds with ids, German and English labels and the
+  instruction text; the run kinds `base`, `again`, `blank`, `blankAgain`, `tones`, `genres`, `seeds`, `combos` and the
+  prompts each derives), `StoryModifier` and `StoryPrompt.tone/genre/seed` (an empty text = no prompt) in
+  `story_inputs.dart`, `describeWish` in `story_format.dart` (the modifiers go into the request text after the
+  prompt; the instructions stay the story spike's word for word, so base and modified requests differ only there),
+  `story_eval.dart` (prompt shards per model, each with its own client; tone/genre/seed in results and script tags),
+  `story_eval_test.dart` (env `KRITZEL_STORY_MODIFIER_RUNS`, `_TONES`, `_GENRES`, `_SEEDS`, `_INPUTS`, `_SHARDS`; out
+  `docs/evaluations/story-modifiers/`), `story_modifiers_signals.dart` with its opt-in test (signals.json, readable
+  texts for the rubric). Decisions: (1) one base prompt per input chosen without a tone of its own (`room-screen`,
+  `animals-party`, `cat-hearts`, `meadow-dance`, `owl-branch`, `princess-heart`, `path-lost`, `library-winter`,
+  `scan-home`; 5 German, 4 English), so a modifier isn't fighting the prompt; (2) the base is asked twice (`again`)
+  to measure how much two answers to the same request differ: a modifier counts only above that noise floor; (3)
+  seeds run without a prompt on six inputs, against a blank run (no prompt, no seed) asked twice; (4) the moods are
+  not told with a tone, so the runs show which `StoryMood` each tone gets unprompted (the mapping's evidence).
+  Checks: format, analyze clean; dry run 9 passed (4 new).
