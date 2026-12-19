@@ -20,6 +20,9 @@ class NoImages implements TheaterImages {
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => null;
 }
 
 const fox = RoleId('fox');
@@ -351,7 +354,8 @@ void main() {
       Scene(
           id: 'p',
           transition: const Pan(
-              toward: StageSide.right, duration: Duration(milliseconds: 400)),
+              toward: StageDirection.right,
+              duration: Duration(milliseconds: 400)),
           onStage: const [
             Placement(role: hedgehog, at: StagePoint(0.5, 0.8)),
           ]),

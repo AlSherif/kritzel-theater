@@ -4,9 +4,11 @@ import 'dart:async';
 
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
+import 'audio_playback.dart';
 import 'role_voices.dart';
 import 'spoken_line.dart';
 import 'stage_port.dart';
+import 'theater_clips.dart';
 import 'voice_source.dart';
 
 /// Plays a [ValidScript] through a [StagePort] and a [VoiceSource].
@@ -18,6 +20,11 @@ import 'voice_source.dart';
 /// step started. If the voice fails, the line's estimated length is waited on the stage clock
 /// instead, and every further line of the run does the same (captions without a voice).
 ///
+/// A line with a recording plays its clip ([TheaterClips], [AudioPlayback]) when one resolves,
+/// at most its duration plus [clipMargin] on the stage clock; a line whose clip doesn't resolve
+/// or can't play is spoken by the voice. Stage effects go to [StagePort.effect]; figure effects
+/// and transformations, like the other gestures, to [StagePort.animate].
+///
 /// Each role speaks with its effective voice ([roleVoices], applied once per show), so every
 /// synthesized voice gets the same pitch and speed for a role. At the start the voice gets all
 /// the show's lines in order ([VoiceSource.prepare]), so it can render them ahead.
@@ -28,12 +35,21 @@ class TimelineRunner {
     required StagePort stage,
     required VoiceSource voice,
     required String language,
+    TheaterClips? clips,
+    AudioPlayback? playback,
   })  : _stage = stage,
         _voice = voice,
-        _language = language;
+        _language = language,
+        _clips = clips,
+        _playback = playback;
+
+  /// How long past its duration a clip may play before the show goes on.
+  static const clipMargin = Duration(seconds: 1);
 
   final StagePort _stage;
   final VoiceSource _voice;
+  final TheaterClips? _clips;
+  final AudioPlayback? _playback;
 
   /// Language of the lines (BCP 47), passed to the voice source.
   final String _language;
@@ -82,6 +98,7 @@ class TimelineRunner {
     _cancelled = true;
     _cancelSignal.complete();
     _voice.stop().ignore();
+    _playback?.stop().ignore();
   }
 
   Future<void> _steps(List<TimelineStep> steps) async {
@@ -93,14 +110,16 @@ class TimelineRunner {
   Future<void> _step(TimelineStep step) async {
     _checkCancelled();
     switch (step) {
-      case SayStep(:final speaker, :final text):
-        await _say(speaker, text);
+      case SayStep(:final speaker, :final text, :final recording):
+        await _say(speaker, text, recording);
       case WaitStep(:final duration):
         await _guard(_stage.wait(duration));
       case TogetherStep(:final steps):
         await Future.wait([for (final child in steps) _step(child)]);
       case EnterStep() || ExitStep() || MoveStep() || GestureStep():
         await _guard(_stage.animate(step));
+      case StageEffectStep() || StageEffectEnd():
+        await _guard(_stage.effect(step));
     }
   }
 
@@ -136,13 +155,18 @@ class TimelineRunner {
         },
       );
 
-  Future<void> _say(Speaker speaker, String text) async {
+  Future<void> _say(Speaker speaker, String text, ClipRef? recording) async {
     final (name, role) = switch (speaker) {
       Narrator() => (null, null),
       RoleSpeaker(:final role) => (_cast[role]?.name ?? role.value, role),
     };
     final line = _line(speaker, text);
     _stage.showCaption(Caption(speakerName: name, text: text, role: role));
+    if (recording != null && await _playClip(recording)) {
+      _checkCancelled();
+      _stage.clearCaption();
+      return;
+    }
     if (!_voiceFailed) {
       try {
         await _guard(_voice.speak(line));
@@ -159,6 +183,35 @@ class TimelineRunner {
     }
     _checkCancelled();
     _stage.clearCaption();
+  }
+
+  /// Plays the clip of [recording]; false when there is none or it can't play (the voice speaks
+  /// the line then). Throws [_Cancelled] when the show was cancelled meanwhile.
+  Future<bool> _playClip(ClipRef recording) async {
+    final clips = _clips, playback = _playback;
+    if (clips == null || playback == null) return false;
+    Clip? clip;
+    try {
+      clip = await clips.clip(recording);
+    } on Object {
+      clip = null;
+    }
+    _checkCancelled();
+    if (clip == null) return false;
+    try {
+      var played = false;
+      final playing = playback.play(clip).then((_) => played = true);
+      await _guard(Future.any([
+        playing,
+        _stage.wait(clip.duration + clipMargin),
+      ]));
+      if (!played) playback.stop().ignore();
+      return true;
+    } on _Cancelled {
+      rethrow;
+    } on Object {
+      return false;
+    }
   }
 
   /// Waits for [work], or less if the show is cancelled meanwhile; throws [_Cancelled] when it was.

@@ -95,6 +95,11 @@ enum ScriptIssueKind {
   /// A cast member's name is blank.
   emptyRoleName,
 
+  /// A cast member's name, a line or a stage wish is longer than its stored limit
+  /// ([ScriptLimits.maxNameLength], [ScriptLimits.maxLineLength],
+  /// [ScriptLimits.maxStageWishLength]).
+  textTooLong,
+
   /// Voice pitch or speed outside [ScriptLimits.minVoice]..[ScriptLimits.maxVoice].
   voiceOutOfRange,
 
@@ -119,6 +124,12 @@ enum ScriptIssueKind {
   /// A role is placed twice in a scene's `onStage`.
   duplicatePlacement,
 
+  /// A travel's traveller isn't placed in the scene's `onStage`, or is named twice.
+  travellerNotOnStage,
+
+  /// A stage effect aimed at a role that isn't a sparkle (only a sparkle plays around a figure).
+  effectTargetNotAllowed,
+
   /// A stage point with x or y outside 0..1.
   positionOutOfRange,
 
@@ -134,11 +145,13 @@ enum ScriptIssueKind {
   /// A line whose text is blank.
   emptyLine,
 
-  /// A step or non-cut transition duration ≤ 0 or above [ScriptLimits.maxStepDuration], or a
-  /// travel duration ≤ 0 or above [ScriptLimits.maxTravelDuration].
+  /// A step or non-cut transition duration ≤ 0 or above [ScriptLimits.maxStepDuration], a
+  /// travel duration ≤ 0 or above [ScriptLimits.maxTravelDuration], or a lasting stage effect's
+  /// duration ≤ 0 or above [ScriptLimits.maxEffectDuration].
   durationOutOfRange,
 
-  /// A scale factor, bounce count, spin turns, item scale or travel screens out of range.
+  /// A scale factor or placement scale, bounce count, spin turns, item scale, travel screens, an
+  /// effect's intensity, strength, colour or direction out of range, or the end of a sparkle.
   parameterOutOfRange,
 
   /// A [TogetherStep] with fewer than two children.
@@ -229,6 +242,8 @@ class _Validator {
     forCast(ScriptIssueKind.duplicateRoleId, (i, _) => duplicates.contains(i));
     forCast(ScriptIssueKind.emptyRoleName,
         (_, member) => member.name.trim().isEmpty);
+    forCast(ScriptIssueKind.textTooLong,
+        (_, member) => _tooLong(member.name, ScriptLimits.maxNameLength));
     forCast(
       ScriptIssueKind.voiceOutOfRange,
       (_, member) =>
@@ -253,6 +268,9 @@ class _Validator {
     }
     if (scene.travel == null && scene.timeline.isEmpty) {
       add(ScriptIssueKind.emptyScene);
+    }
+    if (_tooLong(scene.stageWish, ScriptLimits.maxStageWishLength)) {
+      add(ScriptIssueKind.textTooLong);
     }
 
     final transition = scene.transition;
@@ -280,6 +298,10 @@ class _Validator {
       if (!_onStageArea(placement.at)) {
         report(ScriptIssueKind.positionOutOfRange);
       }
+      if (!_within(
+          placement.scale, ScriptLimits.minScale, ScriptLimits.maxScale)) {
+        report(ScriptIssueKind.parameterOutOfRange);
+      }
     }
 
     final travel = scene.travel;
@@ -294,7 +316,26 @@ class _Validator {
       if (!_validDuration(travel.duration, ScriptLimits.maxTravelDuration)) {
         add(ScriptIssueKind.durationOutOfRange, part: ScenePart.travel);
       }
+      // During the travel only the travellers are on stage; the others arrive with the backdrop.
+      final travelling = <RoleId>{};
+      for (final role in travel.travellers) {
+        if (!roles.contains(role)) {
+          add(ScriptIssueKind.unknownRole, part: ScenePart.travel, role: role);
+        } else if (!stage.contains(role) || !travelling.add(role)) {
+          add(ScriptIssueKind.travellerNotOnStage,
+              part: ScenePart.travel, role: role);
+        }
+      }
+      final arriving = stage.difference(travelling);
+      stage.retainAll(travelling);
       _checkSteps(s, ScenePart.travel, travel.during, stage);
+      // A role that arrives with the backdrop can't also have entered during the travel.
+      for (final role in arriving) {
+        if (!stage.add(role)) {
+          add(ScriptIssueKind.roleAlreadyOnStage,
+              part: ScenePart.travel, role: role);
+        }
+      }
     }
     _checkSteps(s, ScenePart.timeline, scene.timeline, stage);
   }
@@ -302,7 +343,7 @@ class _Validator {
   void _checkBackdrop(Backdrop backdrop,
       void Function(ScriptIssueKind kind, {int? index}) add) {
     switch (backdrop) {
-      case ImageBackdrop():
+      case ImageBackdrop() || ScreenBackdrop():
         return;
       case CanvasBackdrop(:final items):
         if (items.length > ScriptLimits.maxBackdropItems) {
@@ -379,6 +420,9 @@ class _Validator {
           }
         }
         if (text.trim().isEmpty) report(ScriptIssueKind.emptyLine);
+        if (_tooLong(text, ScriptLimits.maxLineLength)) {
+          report(ScriptIssueKind.textTooLong);
+        }
       case EnterStep(:final role, :final to, :final duration):
         if (!roles.contains(role)) {
           report(ScriptIssueKind.unknownRole, role: role);
@@ -405,9 +449,45 @@ class _Validator {
           SpinStep(:final turns) => _within(turns, 1, ScriptLimits.maxTurns),
           ScaleStep(:final factor) =>
             _within(factor, ScriptLimits.minScale, ScriptLimits.maxScale),
-          WiggleStep() || FlipStep() => true,
+          FigureEffectStep(:final strength) => _within(strength, 0, 1),
+          WiggleStep() || FlipStep() || TransformStep() => true,
         };
         if (!inRange) report(ScriptIssueKind.parameterOutOfRange);
+      case StageEffectStep(
+          :final kind,
+          :final target,
+          :final intensity,
+          :final colour,
+          :final at,
+          :final direction,
+          :final duration,
+        ):
+        if (target != null) {
+          if (kind != StageEffectKind.sparkle) {
+            report(ScriptIssueKind.effectTargetNotAllowed, role: target);
+          } else {
+            _checkOnStage(target, stage, report);
+          }
+        }
+        final colourInRange = colour == null || _within(colour, 0, 0xFFFFFFFF);
+        if (!_within(intensity, 0, 1) ||
+            !colourInRange ||
+            (direction != null && !direction.isFinite)) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
+        if (at != null) _checkPosition(at, report);
+        if (duration != null &&
+            !_validDuration(
+                duration,
+                kind.lasting
+                    ? ScriptLimits.maxEffectDuration
+                    : ScriptLimits.maxStepDuration)) {
+          report(ScriptIssueKind.durationOutOfRange);
+        }
+      case StageEffectEnd(:final kind):
+        if (kind == StageEffectKind.sparkle) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
       case TogetherStep():
         // Groups are checked by _checkTogether; nested groups only report nestedTogether.
         break;
@@ -448,7 +528,12 @@ class _Validator {
 /// The role a step acts with or speaks as, if any.
 RoleId? _roleOf(TimelineStep step) => switch (step) {
       SayStep(speaker: RoleSpeaker(:final role)) => role,
-      SayStep() || WaitStep() || TogetherStep() => null,
+      SayStep() ||
+      WaitStep() ||
+      TogetherStep() ||
+      StageEffectStep() ||
+      StageEffectEnd() =>
+        null,
       EnterStep(:final role) ||
       ExitStep(:final role) ||
       MoveStep(:final role) =>
@@ -458,6 +543,10 @@ RoleId? _roleOf(TimelineStep step) => switch (step) {
 
 /// Inclusive range check; NaN is out of range.
 bool _within(num value, num min, num max) => value >= min && value <= max;
+
+/// Whether [text] has more than [max] Unicode code points.
+bool _tooLong(String? text, int max) =>
+    text != null && text.length > max && text.runes.length > max;
 
 bool _onStageArea(StagePoint point) =>
     _within(point.x, 0, 1) && _within(point.y, 0, 1);

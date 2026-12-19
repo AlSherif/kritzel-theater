@@ -22,12 +22,15 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   most 20, sorted), `tagKey` (case-insensitive identity), `compareTags` (alphabetical, case-insensitive, a letter with
   a diacritic next to its base letter, ß as ss, ties by exact spelling), `countTags` with `TagCount` (tags in use and
   how many items carry them, under the spelling that sorts first).
-- Later, with their first users: `ResourceOrigin`, `ResourceInfo`, the ports `ResourceUsage` ("where used", answered
+- `ResourceOrigin` (`madeHere`, `imported`, `demo`): where a resource came from; stories record it first (story
+  storage format v2, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md)), drawings and recordings follow
+  with their import.
+- Later, with their first users: `ResourceInfo`, the ports `ResourceUsage` ("where used", answered
   by the using module) and `ResourceSearch` (per owner).
 
 **Depends on:** nothing (no module, no package).
 **Used by:** `drawings` (figure and saved backdrop tags, the tag editor, the library's tag counts), `stories` (stage set
-tags, the editor's tag suggestions); later `audio`.
+tags, the editor's tag suggestions, a story's origin); later `audio`.
 **Invariants:** the admission rule: only what is identical for at least two kinds; no kind-specific field, no storage,
 no Flutter, no dependencies. Shared widgets for these rules go to `lib/core`, parameterised, never here. Stored tags
 are text normalized by these rules; changing a rule that changes stored tags needs a migration in every owner.

@@ -58,6 +58,12 @@ class FigureEffectLayer extends PositionComponent {
   Completer<void>? _done;
   final Vector2 _base = Vector2.zero();
   var _baseSet = false;
+  EffectLook? _kept;
+  EffectLook? _toHold;
+
+  /// The last effect whose end pose the figure keeps (or is taking); null at rest or after a
+  /// one-shot. A figure that replaces this one holds it too ([hold]).
+  EffectLook? get kept => _kept;
 
   /// The pose now (rest = no effect).
   FigurePose get pose => _pose;
@@ -99,6 +105,24 @@ class FigureEffectLayer extends PositionComponent {
       _base.setFrom(position);
       _baseSet = true;
     }
+    if (_toHold case final look?) {
+      _toHold = null;
+      hold(look);
+    }
+  }
+
+  /// Takes the end pose of the keeping effect [look] at once (a transformed figure keeps the
+  /// pose of the one it replaces), at this layer's own size; applied on mount if not mounted.
+  void hold(EffectLook look) {
+    if (!look.kind.keepsPose) return;
+    if (!_baseSet) {
+      _toHold = look;
+      return;
+    }
+    _finish();
+    _look = null;
+    _kept = look;
+    _apply(_poseAt(look, 1));
   }
 
   /// Plays [look] (a figure kind); completes when it has ended.
@@ -107,6 +131,7 @@ class FigureEffectLayer extends PositionComponent {
       throw ArgumentError.value(look.kind, 'look', 'is not a figure effect');
     }
     _finish();
+    _kept = look.kind.keepsPose ? look : null;
     if (reduceMotion && !look.kind.keepsPose) return Future.value();
     _look = look;
     _from = _pose;
@@ -119,6 +144,8 @@ class FigureEffectLayer extends PositionComponent {
   /// Back to rest (a fallen figure gets up) in [seconds].
   Future<void> reset({double seconds = 0.4}) {
     _finish();
+    _kept = null;
+    _toHold = null;
     if (atRest) return Future.value();
     _look = null;
     _from = _pose;

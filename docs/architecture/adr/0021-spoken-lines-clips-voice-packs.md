@@ -60,3 +60,10 @@ synthesized voice (owner, 2026-12-18), never with a recording. The voices must b
   ships it without the own voice (`TASKS.md`).
 - Every synthesized voice (own voice, system voices, Personal Voice) gets each role's pitch and speed; whether iOS
   applies pitch to a Personal Voice is checked on the owner's device. Recordings keep their own sound.
+
+## Note: `TheaterClips` and `ClipRef` built (2026-12-19, plan script-format-change)
+`MediaRef` is now `ClipRef` (`story_script`; stored key `say.recording` unchanged) and `TheaterClips.clip(ClipRef)` is
+in `theater/domain`. The runner plays a line's clip through `AudioPlayback` when one resolves, raced against the stage
+clock (its duration plus 1 s), else the voice; `TheaterScreen(clips:)` is optional and nothing provides clips until
+"Record a line in place" ([ADR-0022](0022-story-script-format-v2.md), decision 11).
+

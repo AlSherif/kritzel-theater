@@ -33,8 +33,8 @@ import 'fixtures/real_photos.dart';
 /// real photo `girl-in-her-room.jpg` and a synthetic sheet are scanned, so each drawing gets its
 /// automatic background plate (ADR-0015). In the editor a stage set gets three screens: the
 /// room's plate with the room's largest figure (an actor), to the right the whole sheet, added
-/// through the "Add scene" dialog from its image, with the same figure, then to the right again the room's plate, reached over the sheet's plate as
-/// a repeating tile for two screens (screenshot `wide-stage-set-editor-<locale>`). Saved, it
+/// through the "Add scene" dialog from its image, with the same figure, then down the room's plate, reached over the sheet's plate as
+/// a repeating tile for two screens (a way down, format v2) (screenshot `wide-stage-set-editor-<locale>`). Saved, it
 /// shows "3 screens" in the Stage sets tab and plays through: the stage pans (screenshot
 /// `wide-stage-set-pan-<locale>`) and travels; the played script has the figure as one role in
 /// the first two scenes.
@@ -192,9 +192,9 @@ void main() {
       await waitFor(tester, find.byKey(const ValueKey('stageSetScreen-1')),
           limit: const Duration(minutes: 2));
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
-      // Screen 3, to the right over the sheet's plate repeating for two screens.
+      // Screen 3, down over the sheet's plate repeating for two screens (a way down, format v2).
       await tapKey(tester, 'stageSetAddScreen');
-      await tapKey(tester, 'addSceneRight');
+      await tapKey(tester, 'addScene-down');
       await tapKey(tester, 'addSceneSame');
       await tapBase(tester, roomPlate);
       await tapKey(tester, 'stageSetWay-2');
@@ -217,7 +217,7 @@ void main() {
       final [set] = await stageSets.stageSets();
       expect(set.screens, hasLength(3));
       expect([for (final s in set.screens) s.way?.toward],
-          [null, ScreenDirection.right, ScreenDirection.right]);
+          [null, ScreenDirection.right, ScreenDirection.down]);
       // Scene 2 stands on a plate of the sheet, made in the "Add scene" dialog.
       final sheetPlates = {
         for (final f
@@ -255,10 +255,15 @@ void main() {
           .singleWhere((m) => m.figure == FigureRef(traveller.id.value))
           .id;
       expect([for (final p in script.scenes[0].onStage) p.role], [mia]);
+      // Mia stands at her stage set size from the start (a placement scale, format v2).
+      expect(script.scenes[0].onStage.single.scale,
+          closeTo(set.screens[0].figures.single.scale, 1e-9));
+      expect(script.scenes[0].timeline.whereType<ScaleStep>(), isEmpty);
       expect([for (final p in script.scenes[1].onStage) p.role], [mia],
           reason: 'the same figure glides across the pan');
       expect(script.scenes[1].transition, isA<Pan>());
       expect(script.scenes[2].travel!.screens, 2);
+      expect(script.scenes[2].travel!.toward, StageDirection.down);
 
       TheaterProbe? probe;
       while (probe == null) {

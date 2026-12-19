@@ -4,22 +4,33 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
-const _fixtures = 'test/fixtures/stories/v1';
+const _fixtures = 'test/fixtures/stories';
 
-/// Good fixtures: valid storage documents in the encoder's canonical form.
-const goodFixtures = ['minimal.json', 'full.json', 'invalid_script.json'];
+/// Good fixtures of the current version (2): valid storage documents in the encoder's canonical
+/// form. `minimal`, `full` and `invalid_script` are the version 1 fixtures as the migration
+/// writes them; `every_feature` is [everyTypeStory].
+const goodFixtures = [
+  'minimal.json',
+  'full.json',
+  'invalid_script.json',
+  'every_feature.json',
+];
+
+/// Good fixtures of version 1: each migrates to the version 2 fixture of the same name.
+const v1GoodFixtures = ['minimal.json', 'full.json', 'invalid_script.json'];
 
 const _scene0 = r'$.story.content.script.scenes[0]';
 
-/// Bad fixtures, one defect each, with the problem and path [decodeStory] must report.
-const badFixtures = <String, (StoryFormatProblem, String)>{
+/// The bad fixtures both versions share, one defect each, with the problem and path
+/// [decodeStory] must report.
+const _sharedBad = <String, (StoryFormatProblem, String)>{
   'not_an_object.json': (StoryFormatProblem.notAStory, r'$'),
   'wrong_format.json': (StoryFormatProblem.notAStory, r'$.format'),
   'missing_version.json': (StoryFormatProblem.invalid, r'$.version'),
-  'newer_version.json': (StoryFormatProblem.newerVersion, r'$.version'),
   'unknown_content_type.json': (
     StoryFormatProblem.invalid,
     r'$.story.content.type'
@@ -50,11 +61,60 @@ const badFixtures = <String, (StoryFormatProblem, String)>{
   'null_list.json': (StoryFormatProblem.invalid, '$_scene0.timeline'),
 };
 
-/// The parsed JSON of a good fixture.
-Object? good(String name) => _read('$_fixtures/good/$name');
+/// Bad fixtures of the current version (2).
+const badFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  'newer_version.json': (StoryFormatProblem.newerVersion, r'$.version'),
+  'unknown_direction.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.transition.toward'
+  ),
+  'unknown_effect_kind.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].kind'
+  ),
+  'missing_travellers.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.travel.travellers'
+  ),
+  'bad_origin.json': (StoryFormatProblem.invalid, r'$.story.origin'),
+  'bad_placement_scale.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.onStage[0].scale'
+  ),
+};
 
-/// The parsed JSON of a bad fixture.
-Object? bad(String name) => _read('$_fixtures/bad/$name');
+/// Bad fixtures of version 1, read through the migration. Its `newer_version.json` (a version 1
+/// story claiming version 2) is now a broken version 2 document; the `v2_*` ones hold what only
+/// version 2 knows.
+const v1BadFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  'newer_version.json': (StoryFormatProblem.invalid, r'$.story.sources'),
+  'v2_key_in_v1.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.onStage[0].scale'
+  ),
+  'v2_direction_in_v1.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.transition.toward'
+  ),
+  'v2_step_in_v1.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].type'
+  ),
+  'v2_backdrop_in_v1.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.backdrop.type'
+  ),
+};
+
+/// The parsed JSON of a good fixture of [version].
+Object? good(String name, {int version = 2}) =>
+    _read('$_fixtures/v$version/good/$name');
+
+/// The parsed JSON of a bad fixture of [version].
+Object? bad(String name, {int version = 2}) =>
+    _read('$_fixtures/v$version/bad/$name');
 
 Object? _read(String path) => jsonDecode(File(path).readAsStringSync());
 
@@ -67,8 +127,12 @@ Story everyTypeStory() => Story(
       createdAt: DateTime.utc(2026, 12, 8, 9, 30, 15, 123, 456),
       updatedAt: DateTime.utc(2026, 12, 8, 10),
       tags: const ['a', 'b'],
+      sources: const [DrawingRef('d-1'), DrawingRef('d-2')],
+      origin: ResourceOrigin.imported,
       content: ScriptedStory(
         StoryScript(
+          mood: StoryMood.spookyButKind,
+          style: StoryStyle.crayon,
           cast: const [
             CastMember(
               id: RoleId('cat'),
@@ -84,16 +148,19 @@ Story everyTypeStory() => Story(
               id: 'one',
               transition: const Cut(),
               backdrop: const ImageBackdrop(DrawingRef('d-1')),
+              stageWish: 'A rainbow over the hill',
               onStage: const [
                 Placement(
                     role: RoleId('cat'),
                     at: StagePoint(0.25, 0.75),
-                    facing: Facing.left),
+                    facing: Facing.left,
+                    scale: 2.5,
+                    figure: FigureRef('f-kitten')),
               ],
               timeline: [
                 const SayStep(Narrator(), 'Once.'),
                 const SayStep(RoleSpeaker(RoleId('cat')), 'Meow.',
-                    recording: MediaRef('m-1')),
+                    recording: ClipRef('m-1')),
                 const EnterStep(RoleId('dog'), StagePoint(0.5, 1),
                     from: StageSide.right,
                     duration: Duration(milliseconds: 1200)),
@@ -115,6 +182,24 @@ Story everyTypeStory() => Story(
                     duration: Duration(milliseconds: 200)),
                 const ScaleStep(RoleId('cat'), 0.75,
                     duration: Duration(milliseconds: 600)),
+                const FigureEffectStep(RoleId('cat'), FigureEffectKind.fallOver,
+                    strength: 0.9,
+                    direction: StageSide.left,
+                    duration: Duration(milliseconds: 1000)),
+                const FigureEffectStep(RoleId('cat'), FigureEffectKind.rest),
+                const TransformStep(RoleId('cat'), FigureRef('f-tiger'),
+                    look: TransformLook.spin,
+                    duration: Duration(milliseconds: 1500)),
+                const StageEffectStep(StageEffectKind.sparkle,
+                    target: RoleId('cat'),
+                    intensity: 0.3,
+                    colour: 0xFFFFC94D,
+                    at: StagePoint(0.5, 0.25),
+                    direction: 82.5,
+                    duration: Duration(milliseconds: 2000)),
+                const StageEffectStep(StageEffectKind.rain),
+                const StageEffectEnd(StageEffectKind.rain),
+                const StageEffectEnd(),
               ],
             ),
             Scene(
@@ -128,7 +213,7 @@ Story everyTypeStory() => Story(
                       figure: FigureRef('f-tree'),
                       at: StagePoint(0.1, 0.9),
                       scale: 2,
-                      facing: Facing.left),
+                      facing: Facing.asDrawn),
                 ],
               ),
               timeline: const [WaitStep(Duration(seconds: 1))],
@@ -136,11 +221,16 @@ Story everyTypeStory() => Story(
             Scene(
               id: 'three',
               transition: const Curtain(duration: Duration(milliseconds: 2500)),
-              backdrop: CanvasBackdrop(fill: const SolidFill(0xFF102030)),
+              backdrop: const ScreenBackdrop(ScreenRef('set-1/screen-2')),
+              onStage: const [
+                Placement(role: RoleId('cat'), at: StagePoint(0.5, 0.8)),
+                Placement(role: RoleId('dog'), at: StagePoint(0.8, 0.8)),
+              ],
               travel: Travel(
                 tile: const ImageBackdrop(DrawingRef('d-tile')),
                 screens: 3,
-                toward: StageSide.left,
+                toward: StageDirection.up,
+                travellers: const [RoleId('cat')],
                 duration: const Duration(milliseconds: 7000),
                 during: const [WaitStep(Duration(milliseconds: 500))],
               ),
@@ -148,7 +238,7 @@ Story everyTypeStory() => Story(
             Scene(
               id: 'four',
               transition: const Pan(
-                  toward: StageSide.left,
+                  toward: StageDirection.down,
                   duration: Duration(milliseconds: 1800)),
               travel: Travel(
                 tile: CanvasBackdrop(

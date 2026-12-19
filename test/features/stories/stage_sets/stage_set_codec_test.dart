@@ -126,9 +126,15 @@ void main() {
         throwsFormatException);
   });
 
-  test('an up way or a second tile reads as an error until M4', () {
+  test('a way up or down reads (format v2); a second tile is an error', () {
+    for (final toward in ['up', 'down']) {
+      final screens = decodeScreens(
+          edited((s) => s.last['way']['toward'] = toward),
+          screensFormatVersion);
+      expect(screens.last.way!.toward.name, toward);
+    }
     expect(
-        () => decodeScreens(edited((s) => s.last['way']['toward'] = 'up'),
+        () => decodeScreens(edited((s) => s.last['way']['toward'] = 'sideways'),
             screensFormatVersion),
         throwsFormatException);
     expect(

@@ -243,47 +243,52 @@ void main() {
   });
 
   test(
-      'the mapping plays what today\'s format can\'t hold the nearest valid way',
-      () {
-    final input = inputsById(inputs)['animals-in-enclosures']!;
+      'the mapping plays format v2 (ADR-0022) and the rest the nearest valid '
+      'way', () {
+    // The library: figures from every photo, enough for a cast over the cap.
+    final input = inputsById(inputs)['library-prompt-only']!;
     final ids = [for (final f in input.figures) f.id];
+    expect(ids.length, greaterThanOrEqualTo(7));
     final draft = readStory({
       'title': 'Fest',
       'outline': [],
       'cast': [
-        for (final (i, id) in ids.take(5).indexed)
+        for (final (i, id) in ids.take(7).indexed)
           {'role': 'r$i', 'name': 'R$i', 'figure': id, 'voice': 'normal'},
       ],
       'scenes': [
         {
           'scene': 1,
-          'place': 's1',
+          'place': 'b1',
           'transition': 'curtain',
           'journey': true,
           'start': [
-            for (final (i, id) in ids.take(5).indexed)
+            for (final (i, id) in ids.take(7).indexed)
               {
                 'role': 'r$i',
                 'figure': id,
-                'x': 0.1 + i * 0.2,
+                'x': 0.1 + i * 0.12,
                 'y': 0.8,
                 'size': 1,
                 'looks': 'left'
               },
           ],
           'steps': [
-            for (var i = 0; i < 5; i++)
+            for (var i = 0; i < 7; i++)
               _step('say', who: 'r$i', text: 'Hallo $i'),
             _step('transform', who: 'r0', text: ids[1]),
             _step('effect', who: 'stage', text: 'night falls'),
+            _step('effect', who: 'stage', text: 'thunder rolls'),
+            _step('effect', who: 'r1', text: 'bows deeply'),
+            _step('effect', who: 'r2', text: 'sparkles with magic'),
             _step('exit', who: 'r1', side: 'top', x: 0.3),
           ],
           'stageWish': 'Es wird Nacht.',
         },
         {
           'scene': 2,
-          'place': 's1',
-          'transition': 'pan',
+          'place': 'b1',
+          'transition': 'fade',
           'journey': false,
           'start': [
             {
@@ -291,7 +296,7 @@ void main() {
               'figure': ids[2],
               'x': 0.5,
               'y': 0.8,
-              'size': 1,
+              'size': 2,
               'looks': 'right'
             },
           ],
@@ -302,24 +307,39 @@ void main() {
     });
     final mapped = mapStory(draft, input);
     expect(mapped.problems, isEmpty);
+    expect(validateScript(mapped.script), isA<ValidScript>());
     expect(mapped.script.cast, hasLength(ScriptLimits.maxCharacters));
+    // What format v2 holds is no longer a need; what it can't hold still is.
+    expect(mapped.needs.keys, {
+      'more than 6 roles',
+      'a stage effect (weather)',
+      'a way in or out up or down',
+    });
+    final [first, second] = mapped.script.scenes;
+    final steps = [
+      for (final step in first.timeline)
+        if (step is TogetherStep) ...step.steps else step,
+    ];
+    expect(steps.whereType<TransformStep>().single.to.id, ids[1]);
+    expect(steps.whereType<StageEffectStep>().map((e) => (e.kind, e.target)), [
+      (StageEffectKind.night, null),
+      (StageEffectKind.sparkle, const RoleId('r2'))
+    ]);
     expect(
-        mapped.needs.keys,
-        containsAll([
-          'more than 4 roles',
-          'a role played by another figure in a later scene',
-          'a figure change within a scene (transformation)',
-          'a stage effect (light: day, night)',
-          'a way in or out up or down',
-          'a journey (scrolling background)',
-          'a stage wish',
-        ]));
+        steps.whereType<FigureEffectStep>().single.kind, FigureEffectKind.bow);
+    // A journey: the roles that start the scene travel; the stage wish keeps the free text.
+    expect(first.travel!.travellers, [for (final p in first.onStage) p.role]);
+    expect(first.stageWish, 'Es wird Nacht. thunder rolls');
+    // Another figure in a later scene: the placement's figure, at its size.
+    expect(second.onStage.single.figure, FigureRef(ids[2]));
+    expect(second.onStage.single.scale,
+        closeTo(2 * (input.figure(ids[2])!.scale), 1e-9));
     // A dropped role's line is kept, as the narrator's.
     final lines = [
-      for (final step in mapped.script.scenes.first.timeline)
+      for (final step in steps)
         if (step case SayStep(:final text)) text,
     ];
-    expect(lines, hasLength(5));
+    expect(lines, hasLength(7));
     expect(lines.where((l) => l.contains(':')), hasLength(1));
     final unknown = mapStory(
         readStory({
@@ -367,7 +387,16 @@ void main() {
       expect(validateScript(script), isA<ValidScript>());
       expect(script.scenes.first.backdrop, isA<ImageBackdrop>());
     }
-    expect(byFlow[Flow.c]!.needs['a stage effect (sparkle, magic)'], 3);
+    // A sparkle on the stage is a stage effect step since format v2 (no longer a need).
+    expect(byFlow[Flow.c]!.needs,
+        isNot(contains('a stage effect (sparkle, magic)')));
+    final storyC = decodeStory(
+        jsonDecode(File(byFlow[Flow.c]!.scriptPath!).readAsStringSync()));
+    expect([
+      for (final scene in (storyC.content as ScriptedStory).script.scenes)
+        for (final step in scene.timeline)
+          if (step case StageEffectStep(:final kind)) kind,
+    ], List.filled(3, StageEffectKind.sparkle));
     expect(byFlow[Flow.c]!.lengths['dialogue line'], everyElement(15));
     final results =
         jsonDecode(File('${out.path}/results.json').readAsStringSync())

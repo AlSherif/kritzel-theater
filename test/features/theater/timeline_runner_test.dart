@@ -214,6 +214,7 @@ void main() {
           travel: Travel(
             tile: Backdrop.paper,
             screens: 1,
+            travellers: const [fox],
             during: [
               const SayStep(Narrator(), 'On the way'),
               const BounceStep(fox),

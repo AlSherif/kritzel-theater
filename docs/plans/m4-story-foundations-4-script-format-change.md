@@ -153,3 +153,96 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- Start 2026-12-19 on `feat/script-format-change` (from `origin/main` 2619bf2, with plan 3's two close-out notes
+  commits); the worktree was clean (no foreign changes). Adapted to plans 1–3: the effect fields follow
+  `docs/evaluations/effects.md` ("Parameters for the format change"); `TheaterClips` sits next to plan 1's
+  `AudioPlayback`/`Clip`; the stage set parts are plan 2's `stories/stage_sets` and `stories/library`.
+- T1 done: `story_script` v2 model and validation. Decisions taken: the story's mood and style are
+  `StoryScript.mood` (`StoryMood`, default cheerful) and `StoryScript.style` (`StoryStyle`, default paper), because the
+  theater gets only the script (effects.md: "per story, not per step"); `StageEffectStep(kind, target?, intensity,
+  colour?, at?, direction?, duration?)` and `StageEffectEnd(kind?)` as the spike lists them (a step lasts a sparkle's
+  burst or a lasting kind's 1 s fade-in, `stepDuration`; an end takes no time); `FigureEffectStep` and `TransformStep`
+  are `GestureStep`s (one role, on stage, one child per role in a group), a figure effect's duration defaults to the
+  kind's own length; `TransformLook {sparkle, spin, none}` (sparkle default; spin and none are the cheap alternatives
+  from the spike's kinds); during a travel only the travellers are on stage (`travellerNotOnStage`, an arriving role
+  entered during the travel is `roleAlreadyOnStage`); new issue kinds `textTooLong`, `travellerNotOnStage`,
+  `effectTargetNotAllowed`; limits: scale 0.1–3, cast 6, lasting effect up to 60 s, texts 1,000/2,000/2,000 code
+  points. `MediaRef` renamed `ClipRef`; `ScreenRef` and `ScreenBackdrop` added. `ResourceOrigin` added to `resources`.
+- T2 done: storage format v2 (`storyFormatVersion = 2`), `schema/story.v2.schema.json` (v1 kept), the migration
+  v1 → v2 (`_V1ToV2`, on a copy: `sources: []`, `origin: "madeHere"`, `mood: "cheerful"`, `style: "paper"`,
+  `stageWish: null`, `scale: 1.0`, `figure: null`, `travellers` = the scene's placed roles, once each); it rejects at
+  its path what only v2 knows in a v1 document (a v2 key, step type, backdrop type, `up`/`down`/`asDrawn`), as the v1
+  decoder did. Fixtures: `test/fixtures/stories/v2/good` (the three v1 fixtures as migrated plus `every_feature.json`
+  = `everyTypeStory()`), `v2/bad` (the v1 set in v2 shape plus five v2 defects), four new `v1/bad/v2_*` fixtures; v1's
+  `newer_version.json` (a v1 story claiming version 2) now reads as a broken v2 document (`$.story.sources`). Tests:
+  schema per version, round trip, migration of every v1 fixture to its v2 counterpart. `Story.sources` and
+  `Story.origin` added. The stories.md section follows in T7.
+- T3 done: `StagePort.effect(step)` (one new method for `StageEffectStep`/`StageEffectEnd`; a lasting kind's
+  step takes its 1 s fade-in, a sparkle its burst, an end none), figure effects and transformations through
+  `animate` (they are `GestureStep`s); `TheaterImages.palette`; `TheaterClips` + the runner's clip branch (resolve
+  → `AudioPlayback.play` raced against the stage clock's `wait(duration + 1 s)`, stopped on timeout; no clip,
+  an error or no playback → the voice); `TheaterScreen(clips:)` builds an `AudioPlayerPlayback` only with clips.
+  `TheaterGame(mood:, style:)`; effects layers: `StageEffects.back` behind the figures, `front` above, ended at each
+  scene change. Placement scale and figure kept per scene (an exit and a new entrance keep them); pans and travels
+  along x or y; travellers walk in place during a travel, the other placements arrive with the target backdrop;
+  `asDrawn` unturned until the first move (`drawnFacing` for flips and sides). Explicit figure-effect durations are
+  exact (the mood's pace is undone). The theater barrel exports `TheaterClips` but not `Clip`/`ClipFormat` (they
+  clash with Flutter's `Clip`; exported when something provides clips). Tests: `runner_effects_clips_test.dart`,
+  `format_v2_stage_test.dart`, `sprite_turn_test.dart` (as drawn), travel tests with travellers.
+- T4 done: `ScreenResolver` + `resolveScreens` (`library/domain/screen_resolution.dart`; a play-time copy, each
+  screen asked once, unresolvable or failing → paper, palettes by flat image) and `StageSetScreenResolver`
+  (`library/data`, over `StageSetLibrary` + `StageSetFlats` + `FigureCatalog`: the stored flat image, painted when
+  its recipe changed; a plate's drawing's measured colours, a paper fill's own); screen references
+  `<stageSetId>/<screenId>` (`screenRefOf`/`screenOfRef` in `stage_sets/domain/screen_refs.dart`, exported with
+  `StageSetFlats` and `FlatId` from the stage_sets barrel). No caller plays stored stories yet: the store (plan 5)
+  wires the resolver. "Try on stage" and "Play through" place figures at their scale (`placementScale`, no start
+  `ScaleStep`, same start sizes); a travel's travellers are the roles that stood on the screen before. Ways go all
+  four directions (`StageSetLimits.wayDirections`; the way sheet and the "Add scene" dialog already listed them);
+  live figures share the painted range 0.1–3 (they no longer clamp to 0.5–2 when going live); the cast hint and
+  cap say six. U22: `StageSetEditorScreen(showDescription:)` scrolls to the described fields after "Check the
+  results". U27: the editor's drawing chips name a drawing by its title (else its date) with a 48 px thumbnail
+  and leave out drawings without figures.
+- T5 (A10) done: stage set descriptions keep their tags as a `TagSet` (`SceneFigureText`, `StageSetAnalysis`,
+  `StageSetDescription`, `editDescription`); the description codec writes v2 (`{"words": {category: [...]},
+  "extra": {...}}`) and reads v1's `category:word` list (a v1 row is rewritten as v2 on its next store); `TagSet`
+  compares by its tags (`drawings`, for undo and equality). The stage_sets domain imports `TagSet` through the
+  `drawings` barrel (`show TagSet`): the barrel has no domain-only entry and the boundary check allows it (decision:
+  no new entry point for one type). Two older tests read up/down ways and the 0.1–3 range now (T4 follow-up).
+- T5 (A14) done: ADR-0017 note "the stage set title and setting are suggestions" (copied once into a draft, never
+  read back) and the glossary term "Suggested stage set title and setting".
+- T6 done: the prototype's mapping writes format v2 (`test/eval/story_format.dart`): placement scale and the figure
+  per scene, transform steps (an unknown target figure stays a spin and a need), stage effects by kind
+  (`stageEffectOf`; thunder, rainbows and a shaking stage go into the scene's `stageWish` with the answer's wish),
+  figure effects (`figureEffectOf`) and a sparkle on a role, ways up and down for pans, a journey's travellers (the
+  roles that start the scene), the cap six, the story's mood. The request keeps its shape (decision: the recorded
+  answers stay comparable) and gains a `mood` choice and the effect words in the instructions; screen references
+  stay the writer's (the eval has no stage set library, so places still map to plates). The bundle test maps the
+  recorded answers afresh (no request): 176 v2 stories (the committed v1 scripts: 178; two answers now cast a sixth
+  role that acts off stage and are invalid, the cap of four had dropped it). Needs of these stories, v1 → v2:
+  1,726 → 169 (left: a size when entering 126, a way in or out up or down 36, three sizes outside 0.1–3, four
+  effects without a kind). The overlay keeps only the stage wishes. Developer player on an Android emulator
+  (Pixel 7, API 37): `library-frog-c` (haiku, the frog turns into the princess), `room-goodnight-change` (haiku,
+  stretch, night falls with moon and stars at the end; overlay wishes off for this check) and `meadow-dance-c`
+  (glm, a dancer falls over, the stage sparkles before the last line) play as written; no errors in the log.
+  The stage set integration test now goes down for its third screen and checks the placement scale.
+- T7 done: ADR-0022 (accepted; decisions 1–15 as built, with the overwrite-or-copy rule), ADR-0006 amendment, ADR-0021
+  and ADR-0017 notes, ADR index; module pages `story_script`, `stories` ("Storage format v2" with screen resolution,
+  the description codec v2, the editor's U22/U27, ways in four directions, scale 0.1–3, cast six), `theater`
+  ("Effects" wired in; clips, palettes, vertical pans and travels, travellers, as drawn), `resources`
+  (`ResourceOrigin`); architecture §5 rows, §8 "Story format and stage sets", §9, glossary terms; `TASKS.md` (the
+  format change line, both "Part of" lines, U22 and U27 ticked; "Action effects", the story card's sources and the
+  per-field limits annotated; a new line for the two format needs left: an entering role's size and enter/exit up
+  or down); the effects evaluation's "How to watch" note; `docs/log.md`. OKF validator: conformant (the 2 known
+  warnings).
+- T8 checks (2026-12-19): format clean, `flutter analyze` clean, `flutter test` 2,118 passed (3 skipped: the opt-in
+  evals), boundary check 0, SPDX 0, licences OK, `build_runner` output current, OKF conformant. Android emulators
+  (Pixel 7 phone and Pixel Tablet, API 37): `wide_stage_sets_test` (way down, placement scale), `stage_preview_test`,
+  `stage_set_drafts_test`, `stage_sets_from_image_test`, `sample_show_test`, `speaker_cues_test` all passed on both
+  (on the phone `sample_show` and `wide_stage_sets` again after the review fixes). No local iOS run: no native file
+  changed (Dart only). `/code-review` medium on the branch: 4 findings, all confirmed and fixed with tests: the
+  sample show's fox didn't travel along (no `travellers`), a play-through's extras didn't travel into screen 2, a
+  role carried across a pan kept its old figure (a placement's figure or the cast figure after a transformation),
+  and a transformation dropped a kept pose and a walk in place; with the pan fix a kept pose now also ends at a pan
+  (it lasts until the scene end).
+- Push intent: `git push -u origin feat/script-format-change`, then the PR "feat: story script format v2" with the
+  body from pr-summary.

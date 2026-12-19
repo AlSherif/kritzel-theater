@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
@@ -47,6 +48,8 @@ void main() {
       expect(story.createdAt, DateTime.utc(2026, 12, 8, 10));
       expect(story.createdAt.isUtc, isTrue);
       expect(story.updatedAt, DateTime.utc(2026, 12, 8, 10, 5, 30, 250));
+      expect(story.sources, isEmpty);
+      expect(story.origin, ResourceOrigin.madeHere);
       expect(story.figures.toList(), const [
         FigureRef('f-fox'),
         FigureRef('f-hedgehog'),
@@ -68,14 +71,14 @@ void main() {
       expect(narrator.recording, isNull);
       final fox = meadow.timeline[2] as SayStep;
       expect((fox.speaker as RoleSpeaker).role, const RoleId('fox'));
-      expect(fox.recording, const MediaRef('m-hello'));
+      expect(fox.recording, const ClipRef('m-hello'));
       final enter = meadow.timeline[1] as EnterStep;
       expect(enter.from, StageSide.right);
       expect(enter.duration, const Duration(milliseconds: 1500));
       expect((meadow.timeline[3] as TogetherStep).steps, hasLength(2));
 
       final village = script.scenes[1];
-      expect((village.transition as Pan).toward, StageSide.left);
+      expect((village.transition as Pan).toward, StageDirection.left);
       final canvas = village.backdrop as CanvasBackdrop;
       final gradient = canvas.fill as GradientFill;
       expect(gradient.topArgb, 0xFF87CEEB);
@@ -84,6 +87,7 @@ void main() {
       expect((village.timeline[1] as ScaleStep).factor, 1.5);
 
       final travel = script.scenes[2].travel!;
+      expect(travel.travellers, const [RoleId('fox')]);
       expect(travel.screens, 2);
       expect(travel.duration, const Duration(seconds: 6));
       expect((travel.during[1] as BounceStep).times, 3);
@@ -103,6 +107,56 @@ void main() {
             ScriptIssueKind.unknownRole
           ]));
     });
+  });
+
+  group('version 1 (migration to version 2)', () {
+    for (final name in v1GoodFixtures) {
+      test('$name migrates to the version 2 fixture of the same name', () {
+        expect(encodeStory(decodeStory(good(name, version: 1))), good(name));
+      });
+    }
+
+    test('every placed role journeys; old values and texts stay', () {
+      final story = decodeStory(good('full.json', version: 1));
+      expect(story.sources, isEmpty);
+      expect(story.origin, ResourceOrigin.madeHere);
+      final script = _script(story);
+      expect(script.mood, StoryMood.cheerful);
+      expect(script.style, StoryStyle.paper);
+      for (final scene in script.scenes) {
+        expect(scene.stageWish, isNull);
+        for (final placement in scene.onStage) {
+          expect(placement.scale, 1.0);
+          expect(placement.figure, isNull);
+        }
+      }
+      expect(script.scenes[2].travel!.travellers, const [RoleId('fox')]);
+      expect(validateScript(script), isA<ValidScript>());
+    });
+
+    test('a role placed twice journeys once', () {
+      final json = good('full.json', version: 1) as Map<String, Object?>;
+      final woods = _objects(json).firstWhere((o) => o['id'] == 'woods');
+      final onStage = woods['onStage'] as List<Object?>;
+      onStage.add(onStage.first);
+      final travel = _script(decodeStory(json)).scenes[2].travel!;
+      expect(travel.travellers, const [RoleId('fox')]);
+    });
+
+    test('the migration leaves the given document as it is', () {
+      final json = good('full.json', version: 1);
+      final before = jsonEncode(json);
+      decodeStory(json);
+      expect(jsonEncode(json), before);
+    });
+
+    for (final MapEntry(key: name, value: (problem, path))
+        in v1BadFixtures.entries) {
+      test('$name is rejected: ${problem.name} at $path', () {
+        expect(() => decodeStory(bad(name, version: 1)),
+            throwsA(_formatError(problem, path)));
+      });
+    }
   });
 
   group('bad fixtures', () {
@@ -202,9 +256,20 @@ void main() {
       final scenes = _objects(json).where((o) => o.containsKey('timeline'));
       expect(scenes.map((s) => s['travel']),
           [isNull, isNull, isNotNull, isNotNull]);
+      expect(scenes.map((s) => s['stageWish']),
+          ['A rainbow over the hill', null, null, null]);
+      final effects =
+          _objects(json).where((o) => o['type'] == 'stageEffect').toList();
+      expect(effects.map((e) => e['colour']), ['#FFFFC94D', null]);
+      expect(effects.last['at'], isNull);
+      expect(effects.last['durationMs'], isNull);
+      expect(effects.last.length, 8);
       expect(scenes.every((s) => s.containsKey('travel')), isTrue);
       final says = _objects(json).where((o) => o['type'] == 'say').toList();
       expect(says.map((s) => s['recording']), [null, 'm-1']);
+      final story = json['story'] as Map<String, Object?>;
+      expect(story['sources'], ['d-1', 'd-2']);
+      expect(story['origin'], 'imported');
       expect(says.every((s) => s.containsKey('recording')), isTrue);
     });
 
@@ -216,7 +281,9 @@ void main() {
           if (o.containsKey('durationMs')) o['durationMs'],
       ];
       expect(durations, isNotEmpty);
-      expect(durations, everyElement(isA<int>()));
+      // A stage effect without its own duration writes null.
+      expect(durations.nonNulls, everyElement(isA<int>()));
+      expect(durations.where((d) => d == null), hasLength(1));
       for (final key in ['times', 'turns', 'screens']) {
         expect(objects.firstWhere((o) => o.containsKey(key))[key], isA<int>());
       }

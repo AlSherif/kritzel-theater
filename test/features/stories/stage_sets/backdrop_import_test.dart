@@ -130,7 +130,8 @@ void main() {
         (StageRole.fixed, false, 0.2));
     expect(
         (owl.role, owl.makesSounds, owl.name), (StageRole.actor, true, 'Owl'));
-    expect(owl.scale, 0.5, reason: 'live figures clamp into the script range');
+    expect(owl.scale, 0.2,
+        reason: 'live figures share the painted range (ADR-0022)');
     expect((mouse.role, mouse.makesSounds, mouse.facing),
         (StageRole.actor, false, Facing.left));
     expect((ball.role, ball.makesSounds), (StageRole.movable, false));

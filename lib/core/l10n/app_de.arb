@@ -252,7 +252,7 @@
   "stageSetMakesSounds": "Spricht / macht Geräusche",
   "stageSetFigureName": "Name in dieser Kulisse",
   "stageSetFigureDescription": "Beschreibung",
-  "stageSetCastHint": "Eine Vorstellung besetzt vier; die anderen stehen still.",
+  "stageSetCastHint": "Eine Vorstellung besetzt sechs; die anderen stehen still.",
   "stageSetMissingPlate": "Der Hintergrund ist nicht mehr in der Sammlung; Papier wird gezeigt.",
   "stageSetNone": "Noch keine Kulissen. Bau eine mit „Neue Kulisse“!",
   "stageSetNoFigures": "Noch keine Figuren. Schneide Figuren aus einem Bild aus.",

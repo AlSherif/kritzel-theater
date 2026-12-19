@@ -12,18 +12,22 @@ import 'package:kritzel_theater/features/story_script/story_script.dart';
 import '../domain/sprite_turn.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
+import 'effects/effect_look.dart';
+import 'effects/figure_effects.dart';
 import 'stage_geometry.dart';
 
 /// A role on stage: a paper puppet standing on its foot line.
 ///
 /// Its position is the foot point (bottom-center of the figure) in stage units; its scale is the
 /// figure's size factor (1.0 = [StageGeometry.figureHeight]), so scaling keeps the feet on the
-/// line. Inside, a hop layer lifts the figure (walk bob, bounce), a cue layer at the foot point
+/// line. Inside, a figure effect layer at the foot point bows, squashes, tilts or tips the figure
+/// about its feet ([FigureEffectLayer], effects spike), a hop layer lifts the figure (walk bob,
+/// bounce), a cue layer at the foot point
 /// carries the speaker cue (rock, breathing, hop), a heading layer at the figure's center holds the
 /// rotation of a sprite drawn from above (ADR-0012), and a turn layer inside it rotates the figure
 /// (wiggle, spin, which keep the heading) and mirrors it (facing, flip); the turn layer also holds
 /// the cue's glow behind the art and dims the art for a spotlight on another figure
-/// (`this → hop → cue → heading → turn → art`).
+/// (`this → effect → hop → cue → heading → turn → art`).
 ///
 /// How a [facing] is shown follows the display rule for the sprite's [orientation]
 /// ([spritePose]); a walk turns a side view to look along x and a top view to point along the
@@ -61,7 +65,8 @@ class FigureComponent extends PositionComponent {
     );
     _cue = PositionComponent(children: [_heading]);
     _hop = PositionComponent(children: [_cue]);
-    add(_hop);
+    _effect = FigureEffectLayer(artSize: artSize, children: [_hop]);
+    add(_effect);
   }
 
   final RoleId role;
@@ -72,6 +77,7 @@ class FigureComponent extends PositionComponent {
   /// Size of the figure at scale 1.0 (stage units).
   final Vector2 artSize;
 
+  late final FigureEffectLayer _effect;
   late final PositionComponent _hop;
   late final PositionComponent _cue;
   late final PositionComponent _heading;
@@ -82,8 +88,38 @@ class FigureComponent extends PositionComponent {
   Facing _facing;
   bool _mirrored = false;
 
-  /// The look on stage last set by a placement, a walk along x (side and top views) or a flip.
+  /// The look on stage last set by a placement, a walk along x (side and top views) or a flip
+  /// ([Facing.asDrawn] until the figure first turns).
   Facing get facing => _facing;
+
+  /// The look left or right: [facing], or for [Facing.asDrawn] the drawn look ([drawnFacing]).
+  Facing get look =>
+      _facing == Facing.asDrawn ? drawnFacing(orientation) : _facing;
+
+  /// The figure effect running or kept (null = none; see [FigureEffectLayer]).
+  EffectKind? get effectPlaying => _effect.playing;
+
+  /// Whether no figure effect moves or holds the figure.
+  bool get effectAtRest => _effect.atRest;
+
+  /// Whether figure effects run without motion (reduced motion).
+  set reduceMotion(bool reduce) => _effect.reduceMotion = reduce;
+
+  /// The figure's current bounds in stage units (a sparkle around it).
+  Rect get stageBounds {
+    final corners = [
+      for (final corner in [
+        Vector2.zero(),
+        Vector2(artSize.x, 0),
+        Vector2(0, artSize.y),
+        artSize,
+      ])
+        _art.absolutePositionOf(corner),
+    ];
+    final xs = corners.map((c) => c.x), ys = corners.map((c) => c.y);
+    return Rect.fromLTRB(xs.reduce(math.min), ys.reduce(math.min),
+        xs.reduce(math.max), ys.reduce(math.max));
+  }
 
   /// The size factor (1.0 = base size), kept until the next scale step.
   double get sizeFactor => scale.y;
@@ -309,7 +345,7 @@ class FigureComponent extends PositionComponent {
       () {
         position.setFrom(target);
         _walkClock = null;
-        _hop.position.y = 0;
+        if (_marchClock == null) _hop.position.y = 0;
         if (headingDeg != null) {
           _headingTurn = null;
           _heading.angle = _radians(headingDeg);
@@ -369,7 +405,7 @@ class FigureComponent extends PositionComponent {
   /// Turns to face the other way: the mirror factor runs through 0 in [duration]. A mirror for
   /// every view (a top view keeps its heading layer).
   Future<void> flip(Duration duration) {
-    final target = _facing == Facing.right ? Facing.left : Facing.right;
+    final target = look == Facing.right ? Facing.left : Facing.right;
     final mirrored = !_mirrored;
     final half = _seconds(duration) / 2;
     return _run(
@@ -388,6 +424,55 @@ class FigureComponent extends PositionComponent {
     );
   }
 
+  /// Plays the figure effect [look] (completes when it has ended; a kept pose stays).
+  Future<void> effect(EffectLook look) => _effect.play(look);
+
+  /// The figure effect whose end pose the figure keeps (null: none).
+  EffectLook? get keptEffect => _effect.kept;
+
+  /// Takes the kept pose of [look] at once (see [FigureEffectLayer.hold]).
+  void holdEffect(EffectLook look) => _effect.hold(look);
+
+  /// How long the walk in place still lasts (null: not walking in place).
+  Duration? get marchLeft {
+    final march = _marchClock;
+    if (march == null) return null;
+    final left = _marchSeconds - march;
+    return left <= 0
+        ? null
+        : Duration(
+            microseconds: (left * Duration.microsecondsPerSecond).round());
+  }
+
+  /// Brings the figure back to rest from a kept pose in [duration].
+  Future<void> rest(Duration duration) =>
+      _effect.reset(seconds: _seconds(duration));
+
+  /// Walks in place (the bob of a walk, no motion) for [duration]: a traveller while the
+  /// backgrounds move. Ends at once when the figure is removed.
+  Future<void> walkInPlace(Duration duration) {
+    _bob = bobsWhenWalking(orientation);
+    _marchClock = 0;
+    _marchSeconds = _seconds(duration);
+    final done = Completer<void>();
+    _marchDone = done;
+    _pending.add(done);
+    if (_marchSeconds <= 0) _endMarch();
+    return done.future;
+  }
+
+  double? _marchClock;
+  double _marchSeconds = 0;
+  Completer<void>? _marchDone;
+
+  void _endMarch() {
+    _marchClock = null;
+    if (_walkClock == null) _hop.position.y = 0;
+    final done = _marchDone;
+    _marchDone = null;
+    if (done != null && _pending.remove(done)) done.complete();
+  }
+
   /// Changes the size to [factor] × the base size in [duration].
   Future<void> scaleTo(double factor, Duration duration) => _run(
         duration,
@@ -400,6 +485,18 @@ class FigureComponent extends PositionComponent {
   @override
   void update(double dt) {
     super.update(dt);
+    final march = _marchClock;
+    if (march != null) {
+      _marchClock = march + dt;
+      if (_marchClock! >= _marchSeconds) {
+        _endMarch();
+      } else if (_walkClock == null && _bob) {
+        _hop.position.y =
+            -(math.sin(_marchClock! * math.pi * _walkStepsPerSecond)).abs() *
+                _walkBob /
+                sizeFactor;
+      }
+    }
     final clock = _walkClock;
     if (clock != null) {
       final next = clock + dt;

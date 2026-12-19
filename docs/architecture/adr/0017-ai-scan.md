@@ -255,3 +255,10 @@ AI's, leave a description a newer version wrote as it is and fail; a failed writ
 pager) is the part `ai_scan`; the scan's results, the scan and parts records and the rule whose value wins
 (`library/domain/apply_rules.dart`, pure functions the store calls in its transaction; review A2) are the part
 `library`; the cut assist is the part `review`. The decisions above are unchanged.
+
+## Note: the stage set title and setting are suggestions (2026-12-19, plan script-format-change, review A14)
+The scan's "stage set title" and "setting" are part of the drawing's description (`drawings`): what the AI suggests
+for a stage set made from this picture. `stories` copies them once into a stage set draft (and fills an empty or
+unchanged title and setting from a stage set description); after that the stage set's own title and setting are the
+only source of truth, and a later scan of the drawing never changes a stage set. Nobody reads them back from the
+drawing to show or play a stage set.

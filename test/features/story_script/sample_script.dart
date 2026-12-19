@@ -95,6 +95,7 @@ StoryScript sampleScript() => StoryScript(
               ],
             ),
             screens: 2,
+            travellers: const [fox],
             during: [
               SayStep(const Narrator(), words(5)),
               const BounceStep(fox),

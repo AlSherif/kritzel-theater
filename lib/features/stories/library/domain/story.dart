@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 /// Id of a story in the story library.
@@ -7,8 +8,8 @@ extension type const StoryId(String value) {}
 
 /// A story: metadata plus its content (ADR-0003).
 ///
-/// Immutable: the constructor copies [tags]. It knows no wire format; the storage format is a
-/// serializer in `stories/data` (ADR-0006).
+/// Immutable: the constructor copies [tags] and [sources]. It knows no wire format; the storage
+/// format is a serializer in `stories/data` (ADR-0006).
 class Story {
   Story({
     required this.id,
@@ -17,8 +18,11 @@ class Story {
     required this.createdAt,
     required this.updatedAt,
     List<String> tags = const [],
+    List<DrawingRef> sources = const [],
+    this.origin = ResourceOrigin.madeHere,
     required this.content,
-  }) : tags = List.unmodifiable(tags);
+  })  : tags = List.unmodifiable(tags),
+        sources = List.unmodifiable(sources);
 
   final StoryId id;
 
@@ -35,6 +39,12 @@ class Story {
 
   /// Tags for search.
   final List<String> tags;
+
+  /// The drawings the story was made from (for its card), in the family's order; may be empty.
+  final List<DrawingRef> sources;
+
+  /// Where the story came from (ADR-0022).
+  final ResourceOrigin origin;
 
   final StoryContent content;
 
@@ -60,8 +70,9 @@ final class ScriptedStory extends StoryContent {
 
   final StoryScript script;
 
-  /// Cast figures in cast order, then per scene the canvas items of its backdrop, then of its
-  /// travel tile.
+  /// Cast figures in cast order, then per scene: its placements' own figures, the canvas items
+  /// of its backdrop, then of its travel tile, then the figures its transformations turn roles
+  /// into (in step order).
   @override
   Set<FigureRef> get figures {
     final found = <FigureRef>{}; // insertion-ordered (LinkedHashSet)
@@ -69,16 +80,33 @@ final class ScriptedStory extends StoryContent {
       found.add(member.figure);
     }
     for (final scene in script.scenes) {
+      for (final placement in scene.onStage) {
+        if (placement.figure case final figure?) found.add(figure);
+      }
       _addItems(found, scene.backdrop);
       final travel = scene.travel;
       if (travel != null) _addItems(found, travel.tile);
+      _addTransforms(found, [...?travel?.during, ...scene.timeline]);
     }
     return Set.unmodifiable(found);
   }
 
+  static void _addTransforms(Set<FigureRef> found, List<TimelineStep> steps) {
+    for (final step in steps) {
+      switch (step) {
+        case TransformStep(:final to):
+          found.add(to);
+        case TogetherStep(:final steps):
+          _addTransforms(found, steps);
+        default:
+          break;
+      }
+    }
+  }
+
   static void _addItems(Set<FigureRef> found, Backdrop backdrop) {
     switch (backdrop) {
-      case ImageBackdrop():
+      case ImageBackdrop() || ScreenBackdrop():
         break;
       case CanvasBackdrop(:final items):
         for (final item in items) {

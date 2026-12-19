@@ -35,6 +35,9 @@ class CountingImages implements TheaterImages {
   Future<Uint8List?> drawing(DrawingRef drawing) =>
       _get('drawing:${drawing.id}');
 
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => null;
+
   Future<Uint8List?> _get(String key) {
     requests[key] = (requests[key] ?? 0) + 1;
     if (key.endsWith(':slow')) return Completer<Uint8List?>().future;

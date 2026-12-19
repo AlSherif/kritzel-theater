@@ -15,11 +15,13 @@ typedef SpritePose = ({bool mirrored, double rotationDeg});
 ///
 /// - side: mirrored iff the drawn look (heading 180 → left) differs from [wanted];
 /// - top: rotated by (wanted angle − heading), the wanted angle 0° for right and 180° for left;
-/// - front, none: mirrored iff [wanted] is left.
+/// - front, none: mirrored iff [wanted] is left;
+/// - [Facing.asDrawn], any view: as drawn (not mirrored, not rotated).
 ///
 /// `drawings` has the same rule for its previews; both are tested against one case table.
 SpritePose spritePose(SpriteOrientation orientation, Facing wanted) =>
     switch (orientation.view) {
+      _ when wanted == Facing.asDrawn => (mirrored: false, rotationDeg: 0),
       SpriteView.side => (
           mirrored: _drawnLook(orientation) != wanted,
           rotationDeg: 0
@@ -33,6 +35,14 @@ SpritePose spritePose(SpriteOrientation orientation, Facing wanted) =>
           mirrored: wanted == Facing.left,
           rotationDeg: 0
         ),
+    };
+
+/// The look (left or right) of a figure shown [Facing.asDrawn]: a side or top view's drawn look
+/// (left for a heading pointing left of the vertical), right for front and undirected figures.
+/// A flip or a figure effect's side starts from it.
+Facing drawnFacing(SpriteOrientation orientation) => switch (orientation.view) {
+      SpriteView.side || SpriteView.top => _drawnLook(orientation),
+      SpriteView.front || SpriteView.none => Facing.right,
     };
 
 /// A side view's look as drawn: left for a heading pointing left of the vertical.

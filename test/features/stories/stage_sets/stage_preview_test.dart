@@ -125,11 +125,12 @@ void main() {
       expect([for (final p in scene.onStage) p.role.value],
           ['figure-1', 'figure-2']);
       expect(scene.onStage.first.facing, Facing.left);
+      // In place at their size from the start (ADR-0022: placement scale, no scale step).
+      expect([for (final p in scene.onStage) p.scale], [1.6, 0.3]);
       final steps = flat(scene.timeline);
       expect([for (final e in steps.whereType<EnterStep>()) e.role.value],
           ['figure-3']);
-      final scales = steps.whereType<ScaleStep>().toList();
-      expect([for (final s in scales) s.factor], [1.6, ScriptLimits.minScale]);
+      expect(steps.whereType<ScaleStep>(), isEmpty);
       expect([for (final s in steps.whereType<SayStep>()) s.text],
           ['Welcome!', 'Hi, I am Mia!', 'The end.']);
       // The silent fox wiggles; the ball only stands; nobody bounces.
@@ -138,12 +139,12 @@ void main() {
       expect(steps.whereType<BounceStep>(), isEmpty);
     });
 
-    test('more than four figures are rejected', () {
+    test('more than six figures are rejected', () {
       expect(
           () => buildPreviewScript(
               backdrop: Backdrop.paper,
               figures: [
-                for (var i = 0; i < 5; i++) ShowFigure(figure: FigureRef('$i'))
+                for (var i = 0; i < 7; i++) ShowFigure(figure: FigureRef('$i'))
               ],
               texts: texts),
           throwsArgumentError);

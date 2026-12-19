@@ -147,4 +147,11 @@ final class _BundleImages implements TheaterImages {
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async =>
       _read((_index['plates'] as Map?)?[drawing.id] as String?);
+
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => [
+        for (final c
+            in ((_index['palettes'] as Map?)?[drawing.id] as List?) ?? const [])
+          ((c as Map)['argb'] as num).toInt(),
+      ];
 }

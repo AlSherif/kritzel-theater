@@ -140,6 +140,17 @@ void main() {
       expect(TagSet.fromPrefixed(tags.prefixed).prefixed, tags.prefixed);
     });
 
+    test('two sets are equal with the same tags in the same order', () {
+      final a = TagSet.fromPrefixed(const ['mood:calm', 'theme:x', 'odd']);
+      expect(a, TagSet.fromPrefixed(const ['theme:x', 'mood:calm', 'odd']));
+      expect(a.hashCode,
+          TagSet.fromPrefixed(const ['theme:x', 'mood:calm', 'odd']).hashCode);
+      expect(a, isNot(TagSet.fromPrefixed(const ['mood:calm', 'theme:x'])));
+      expect(TagSet.fromPrefixed(const ['mood:a', 'mood:b']),
+          isNot(TagSet.fromPrefixed(const ['mood:b', 'mood:a'])));
+      expect(TagSet.fromPrefixed(const []), TagSet.empty);
+    });
+
     test('the figure and drawing categories are as fixed by the evaluation',
         () {
       expect(TagCategory.figureCategories.map((c) => c.name),
