@@ -100,4 +100,6 @@ questions: none.
 Revision 1 — self-review; submitted for approval with the batch.
 Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
+Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+
 ## Execution notes (nonbinding)

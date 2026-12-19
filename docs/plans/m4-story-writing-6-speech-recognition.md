@@ -126,4 +126,6 @@ describes. AI budget: none. Blocking questions: none.
 Revision 1 — self-review; settled with `isaqb-software-architect` (planning mode); submitted for approval with the
 batch.
 
+Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+
 ## Execution notes (nonbinding)
