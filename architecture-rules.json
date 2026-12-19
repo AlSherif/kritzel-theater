@@ -37,12 +37,18 @@
       "library": ["script", "stage_sets"],
       "writing": ["script", "library", "stage_sets"],
       "sharing": ["script", "library", "stage_sets"]
+    },
+    "theater": {
+      "effects": [],
+      "stage": ["effects"],
+      "performance": ["stage", "effects"]
     }
   },
   "partDiagrams": {
     "audio": "docs/modules/audio.md",
     "drawings": "docs/modules/drawings.md",
-    "stories": "docs/modules/stories.md"
+    "stories": "docs/modules/stories.md",
+    "theater": "docs/modules/theater.md"
   },
   "shared": [{ "path": "lib/core" }],
   "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],

@@ -7,9 +7,10 @@
 /// See docs/modules/theater.md.
 library;
 
-export 'domain/theater_clips.dart' show TheaterClips;
-export 'domain/theater_images.dart'
+export 'stage/domain/theater_clips.dart' show TheaterClips;
+export 'stage/domain/theater_images.dart'
     show FigureImage, SpriteOrientation, SpriteView, TheaterImages;
-export 'presentation/stage_settings_screen.dart' show StageSettingsScreen;
-export 'presentation/theater_game.dart' show StageActivity;
-export 'presentation/theater_screen.dart' show TheaterProbe, TheaterScreen;
+export 'stage/presentation/stage_settings_screen.dart' show StageSettingsScreen;
+export 'stage/presentation/theater_game.dart' show StageActivity;
+export 'stage/presentation/theater_screen.dart'
+    show TheaterProbe, TheaterScreen;
