@@ -1727,7 +1727,8 @@ final class _BoxModel implements FigureModel {
   Future<bool> available() async => true;
 
   @override
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) async {
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+      {bool Function()? cancelled}) async {
     asked.add(boxes);
     return [
       for (final b in boxes)

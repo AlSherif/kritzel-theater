@@ -157,8 +157,9 @@ final class _SpyModel implements FigureModel {
   Future<bool> available() => _model.available();
 
   @override
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) async {
-    final masks = await _model.cutBoxes(image, boxes);
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+      {bool Function()? cancelled}) async {
+    final masks = await _model.cutBoxes(image, boxes, cancelled: cancelled);
     this.boxes.addAll(boxes);
     return masks;
   }

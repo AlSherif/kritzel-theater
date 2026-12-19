@@ -79,18 +79,27 @@ final class _Cutter implements FigureCutter {
 /// Serves [masks] per box (null: nothing), or fails, or never answers.
 final class _Model implements FigureModel {
   _Model(this.masks,
-      {this.isAvailable = true, this.fails = false, this.hangs = false});
+      {this.isAvailable = true,
+      this.fails = false,
+      this.hangs = false,
+      this.checkHangs = false});
 
   final Map<NormRect, Mask?> masks;
-  final bool isAvailable, fails, hangs;
+  final bool isAvailable, fails, hangs, checkHangs;
   final asked = <List<NormRect>>[];
+  bool Function()? cancelled;
 
   @override
-  Future<bool> available() async => isAvailable;
+  Future<bool> available() async {
+    if (checkHangs) return Completer<bool>().future;
+    return isAvailable;
+  }
 
   @override
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) {
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+      {bool Function()? cancelled}) {
     asked.add(boxes);
+    this.cancelled = cancelled;
     if (fails) return Future.error(StateError('model failed'));
     if (hangs) return Completer<List<Mask?>>().future;
     return Future.value([for (final b in boxes) masks[b]]);
@@ -222,20 +231,29 @@ void main() {
           reason: 'keys follow the figures shown besides');
     });
 
-    test('a background finding on a background element takes no part',
-        () async {
+    test(
+        'a background finding on a background element takes no part and '
+        'names it as without the model', () async {
       final ground = _box(NormRect(0.0, 0.8, 1.0, 1.0));
-      final model = _Model({});
+      final model = _Model({sunBox: _box(sunBox)});
       final result = await assistCut([
         ReviewFigure(key: 0, mask: ground, defaultRole: DefaultRole.fixed),
       ], [
         _finding(NormRect(0.4, 0.85, 0.6, 0.95), 'Wiese',
-            role: DefaultRole.fixed)
+            role: DefaultRole.fixed),
+        _finding(sunBox, 'Sonne', role: DefaultRole.movable),
       ], [
-        0
+        0,
+        1
       ], image: _image, cutter: _Cutter(), model: model);
-      expect(model.asked, isEmpty);
-      expect(result.single.mask, same(ground));
+      expect(model.asked, [
+        [sunBox]
+      ]);
+      final meadow = result.singleWhere((f) => f.key == 0);
+      expect(meadow.mask, same(ground));
+      expect(meadow.name, 'Wiese');
+      expect(meadow.ai?.finding, 0);
+      expect(result.singleWhere((f) => f.ai?.finding == 1).name, 'Sonne');
     });
   });
 
@@ -266,6 +284,27 @@ void main() {
         }
       });
     }
+
+    test('a timed-out model run is told to stop', () async {
+      final model = _Model({}, hangs: true);
+      await assistCut(local(), findings, [0, 1],
+          image: _image,
+          cutter: _Cutter(),
+          model: model,
+          modelTimeout: const Duration(milliseconds: 50));
+      expect(model.cancelled!(), isTrue);
+    });
+
+    test('a model whose check takes too long: as without one', () async {
+      final model = _Model({}, checkHangs: true);
+      final result = await assistCut(local(), findings, [0, 1],
+          image: _image,
+          cutter: _Cutter(),
+          model: model,
+          modelTimeout: const Duration(milliseconds: 50));
+      expect(describe(result), describe(await plain()));
+      expect(model.asked, isEmpty);
+    });
 
     test('noFigureModel is never available', () async {
       expect(await noFigureModel.available(), isFalse);
@@ -403,6 +442,7 @@ final class _WrongCount implements FigureModel {
   Future<bool> available() async => true;
 
   @override
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) async =>
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+          {bool Function()? cancelled}) async =>
       [for (final _ in boxes.skip(1)) null];
 }

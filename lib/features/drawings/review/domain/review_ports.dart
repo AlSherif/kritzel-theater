@@ -99,8 +99,11 @@ abstract interface class FigureModel {
   Future<bool> available();
 
   /// Masks of [image]'s size for [boxes] (0..1 of [image]), in order; null where the model
-  /// gives nothing. One encoder run per call; throws on failure (the caller falls back).
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes);
+  /// gives nothing. One encoder run per call; throws on failure (the caller falls back). Once
+  /// [cancelled] returns true (the caller stopped waiting), the run stops at its next step,
+  /// frees what it holds and throws.
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+      {bool Function()? cancelled});
 }
 
 /// A [FigureModel] that is never available: the default in widget tests and in builds without
@@ -114,6 +117,7 @@ final class _NoFigureModel implements FigureModel {
   Future<bool> available() async => false;
 
   @override
-  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes) =>
+  Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
+          {bool Function()? cancelled}) =>
       throw StateError('no cut-out model in this build');
 }

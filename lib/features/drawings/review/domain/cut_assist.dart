@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import '../../library/library_model.dart';
@@ -144,7 +145,8 @@ Future<List<ReviewFigure>> assistCut(
   final openList = open.toList();
   if (model != null) {
     try {
-      if (await model.available()) {
+      // Under the same time limit: the first check copies the model on Android.
+      if (await model.available().timeout(modelTimeout)) {
         final cut = await _modelCut(figures, findings, openList,
             image: image,
             cutter: cutter,
@@ -215,7 +217,18 @@ Future<List<ReviewFigure>?> _modelCut(
   final taking = _taking(figures, findings, open, others);
   if (taking.isEmpty) return null;
   final boxes = [for (final i in taking) findings[i].box!];
-  final raw = await model.cutBoxes(image, boxes).timeout(timeout);
+  // On the timeout the model's run is told to stop, so it doesn't hold its memory while the
+  // fallback runs.
+  var stopped = false;
+  final List<Mask?> raw;
+  try {
+    raw = await model
+        .cutBoxes(image, boxes, cancelled: () => stopped)
+        .timeout(timeout);
+  } on TimeoutException {
+    stopped = true;
+    rethrow;
+  }
   if (raw.length != boxes.length) {
     throw StateError('the model gave ${raw.length} masks for ${boxes.length}');
   }
@@ -263,7 +276,7 @@ Future<List<ReviewFigure>?> _modelCut(
         .withFinding(taking[k], findings[taking[k]], foundByAi: true));
   }
   final minArea = width * height * minKeptPartShare;
-  return [
+  final result = [
     for (final f in figures)
       if (!isNew(f) || f.mask.overlap(takenPixels) == 0)
         f
@@ -272,6 +285,18 @@ Future<List<ReviewFigure>?> _modelCut(
         f.copyWith(mask: rest),
     ...made,
   ];
+  // The open findings the model didn't take (a background finding on a background element, a
+  // finding without a box) match the local figures as without the model.
+  final takingSet = taking.toSet();
+  return withFindings(
+      result,
+      findings,
+      [
+        for (final i in open)
+          if (!takingSet.contains(i)) i
+      ],
+      width: width,
+      height: height);
 }
 
 /// [mask] opened by [r] pixels (eroded, then dilated, within [mask]): slivers thinner than about
