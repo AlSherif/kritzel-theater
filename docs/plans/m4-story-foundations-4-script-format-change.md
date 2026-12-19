@@ -208,3 +208,5 @@ folded in; submitted for approval with the batch.
   compares by its tags (`drawings`, for undo and equality). The stage_sets domain imports `TagSet` through the
   `drawings` barrel (`show TagSet`): the barrel has no domain-only entry and the boundary check allows it (decision:
   no new entry point for one type). Two older tests read up/down ways and the 0.1–3 range now (T4 follow-up).
+- T5 (A14) done: ADR-0017 note "the stage set title and setting are suggestions" (copied once into a draft, never
+  read back) and the glossary term "Suggested stage set title and setting".
