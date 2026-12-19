@@ -321,6 +321,40 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('leaving while a preview waits for its save is safe',
+      (tester) async {
+    // The app's own preview voice (no fake): made from audio's providers.
+    Completer<void>? hold;
+    final preferences = VoicePreferences(() async {
+      await hold?.future;
+      return SharedPreferences.getInstance();
+    });
+    Widget app(Widget home) => ProviderScope(
+          overrides: [voicePacksProvider.overrideWithValue(noVoicePacks)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: home,
+          ),
+        );
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(VoiceSettingsScreen(
+        catalog: FakeCatalog(const [samantha]), preferences: preferences)));
+    await tester.pumpAndSettle();
+
+    hold = Completer<void>();
+    await tester.ensureVisible(find.byKey(const ValueKey('preview-en')));
+    await tester.tap(tile('en', 'en.samantha'));
+    await tester.tap(find.byKey(const ValueKey('preview-en')));
+    await tester.pump();
+    await tester.pumpWidget(app(const SizedBox()));
+    hold.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('stops the preview when leaving', (tester) async {
     await pumpScreen(tester, size: const Size(390, 844));
     await tester.pumpWidget(const SizedBox());

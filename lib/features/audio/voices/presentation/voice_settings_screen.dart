@@ -8,6 +8,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/flutter_tts_voice.dart';
+import '../data/neural_voice.dart';
 import '../data/personal_voice_channel.dart';
 import '../data/routing_voice.dart';
 import '../data/voice_catalog.dart';
@@ -77,13 +78,16 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
       widget.catalog ?? VoiceCatalog(_tts, _personalVoice);
   late final VoicePreferences _preferences =
       widget.preferences ?? VoicePreferences();
-  late final VoicePacks _voicePacks = ref.read(voicePacksProvider);
+
+  /// Read once in [initState]: `ref` can't be used after an `await` once the screen is gone.
+  late final VoicePacks _voicePacks;
+  late final NeuralVoice? _ownVoice;
 
   /// The preview's voice, made on the first preview (nothing to stop before).
   VoiceSource? _previewVoice;
   VoiceSource get _preview => _previewVoice ??= widget.preview ??
       RoutingVoice(
-        neural: ref.read(ownVoiceProvider),
+        neural: _ownVoice!,
         system: FlutterTtsVoice(
             tts: _tts, preferences: _preferences, catalog: _catalog),
         preferences: _preferences,
@@ -111,6 +115,8 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _voicePacks = ref.read(voicePacksProvider);
+    _ownVoice = widget.preview == null ? ref.read(ownVoiceProvider) : null;
     _lifecycle =
         AppLifecycleListener(onResume: () => unawaited(_refreshPersonal()));
     unawaited(_load());
@@ -240,6 +246,7 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
     final unavailable = AppLocalizations.of(context).voiceUnavailable;
     final sample = lookupAppLocalizations(Locale(code)).voiceSample;
     await _saving;
+    if (!mounted) return;
     try {
       await _preview.speak(SpokenLine(
         text: sample,
