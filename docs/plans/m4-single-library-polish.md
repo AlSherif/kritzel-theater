@@ -99,3 +99,23 @@ Approved by the owner 2026-12-19 (revision 1): "1. ok 2.picture is okay. I appro
 Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-polish` from `origin/main` 51ab696 (baseline c6e61ec; the commits since
+  are plans 1–4 of the batch and the cut-out fix, none touches `drawings/library/data` or the plate tiles); branch
+  `feat/library-polish` (the coordinator's setup; the plan's T4 said `refactor/library-polish`, CLAUDE.md names
+  `feat/<plan_id>`). No pre-existing changes in the worktree.
+- T1 done (d7dcd9e): five accessors in `library/data` — `LibraryAccess` (drawings, figures, figure tags),
+  `MetadataAccess`, `ScanRecordAccess`, `PartsRecordAccess`, `BackdropHandoverAccess`; `DriftDrawingLibrary` 1,426 →
+  about 650 lines (ports, files, transactions, change stream; no query of its own). Adjustment: all accessors stay in
+  `library/data`, not in `ai_scan/data`: the scan and parts records' types and the `DrawingLibrary` port that serves
+  them are `library`'s, and `library` may use no other part (`parts.drawings`), so an accessor in `ai_scan` would make
+  a cycle; "every table keeps its owner" holds. The class ends at about 650, not 500, lines: what is left is the port
+  surface, files and transactions; splitting it further would split the class itself, which the plan doesn't ask.
+  `drawings_tables_test.dart` written here (plan script-author's C8 test is not on `main` yet). Checks:
+  `build_runner` clean (no change to `drawings_database.g.dart` or `drift_schemas/`), `flutter analyze` clean,
+  `flutter test test/features/drawings/library test/features/drawings/migration_test.dart
+  test/features/drawings/ai_scan` 500 passed.
+- T2 done (f4c53d3): `FigureDeleter` in `library/domain/figure_deleter.dart` with the port `PlateRefreshMarks`;
+  `FilePlateRefreshMarks` (`plates_to_repaint.txt` in the library's folder, one id per line; no schema change) marks
+  the drawing before a cut-out's delete and clears it once the plate is painted; `PlateBackfill` repaints marked
+  drawings (and clears marks of deleted ones). Decision: mark before the delete, not only on failure, so a refresh lost
+  to the app's end is redone too. `figure_deleter_test.dart` 10 tests pass.
