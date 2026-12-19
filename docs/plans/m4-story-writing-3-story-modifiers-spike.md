@@ -125,3 +125,24 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   seeds run without a prompt on six inputs, against a blank run (no prompt, no seed) asked twice; (4) the moods are
   not told with a tone, so the runs show which `StoryMood` each tone gets unprompted (the mapping's evidence).
   Checks: format, analyze clean; dry run 9 passed (4 new).
+- T2 slice 1 (base, again, blank, blankAgain, 7 tones; Muse Ember 1.1 `low` and Haiku 5.5 `low`; cap 0.40): 186
+  jobs, 171 valid first, 186 valid after the repair; runner's spend 0.3054 USD; key usage 0.0164 → 0.3298 (0.0080
+  from the parallel spikes). Decision: an 8th tone `serious` added after slice 1 (the owner's TASKS line names
+  "serious" next to funny and sad), run with the genres. The full `flutter test` that ran beside the slice failed
+  once in `opencv_metadata_test` (two `flutter test` processes rebuilt `libdartcv.dylib` at the same time); the file
+  passes alone (5 passed); 2229 passed / 5 skipped otherwise.
+- T2 slice 2 (8 genres and the tone `serious`; cap 0.40): 162 jobs, all valid after the repair; runner's spend
+  0.2972 USD; key usage 0.3298 → 0.6351 (0.0081 from the parallel spikes).
+- T2 slice 3 (10 seeds without a prompt on six inputs, 4 tone-and-genre and 2 seed-and-tone combinations on three;
+  cap 0.40): 156 jobs, all valid after the repair; runner's spend 0.2602 USD; key usage 0.6351 → 0.8929 (0.0025
+  from the parallel spikes).
+- T2 slice 4 (decision: a revised `exciting` instruction, because reading showed slice 1's changed mood and pace
+  every time but the plot only a little; run `revised`, cap 0.10): 18 jobs, all valid; 0.0335 USD; key usage
+  0.8929 → 0.9248. The revision is clearly stronger (marker gain 3.6 vs 2.6, rises in 94 % vs 83 % of pairs; read:
+  a real near-miss in the plot) and is the recommended text.
+- T2 done: 522 jobs (Muse Ember 1.1 `low` and Haiku 5.5 `low`, flow c), 522 valid after one repair (485 at the
+  first answer); spend by the runner 0.8963 USD of 1.20; key usage 0.0164 → 0.9248 (0.9084, of which 0.0121 from the
+  parallel spikes). Stopped there: the questions were answered, the rest stays unspent. Results in
+  `docs/evaluations/story-modifiers/` (`raw/`, `scripts/`, `results.json`, `signals.json`; text only, no images).
+  The developer player's bundle (`story_player_bundle_test.dart`) now also takes these answers under
+  `stories/modifiers/`, tagged with tone, genre and seed (the player's filter finds them by those words).
