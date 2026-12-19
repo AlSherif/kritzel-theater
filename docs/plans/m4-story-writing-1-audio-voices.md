@@ -220,3 +220,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Local Android (emulators Pixel 7 and Pixel Tablet, `run_integration_tests.sh`, head with both fixes): phone 19/19
   and tablet 19/19 passed without a retry.
 - PR #116 body updated with the fixes and the local iOS/Android results (links at cedab45). Head cedab45 is green (CI 50506126853, Platform 50506126893 after one Android rerun); the notes commits after it stay local (no notes-only push). Next: merge once the orchestrator confirms, then `feat/theater-performance` with these notes and the Done line.
+- Merge intent: PR #116 with a merge commit at head cedab45 (orchestrator's go).
