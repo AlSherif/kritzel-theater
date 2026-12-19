@@ -158,8 +158,10 @@ scene 0) and cancels the runner on close and on dispose.
 missing or broken sprite gets a `PlaceholderSprite` (a paper cut-out silhouette in a color hashed from the figure id,
 labelled with the role name; backdrop items unlabelled). Its `StagePort` behaviour:
 - `beginScene` performs the scene's transition and `scroll` the travel, as described under "Scenes" below.
-- `animate`: enter starts just outside the stage on `from` and walks to `to`; exit walks off toward `toward` and
-  removes the figure; move walks to `to`. How a figure turns depends on how its sprite is drawn (see "Orientation").
+- `animate`: enter starts just outside the stage toward `from` and walks to `to` at the step's `scale` (format v3):
+  from the left or right beyond that edge at the target's height, from above with its feet just above the top edge,
+  from below with its top just below the bottom edge, both at the target's x (a straight vertical walk); exit walks
+  off toward `toward` the same way from where it stands and removes the figure; move walks to `to`. How a figure turns depends on how its sprite is drawn (see "Orientation").
   Bounce jumps `times` times 10 % of the stage height; wiggle swings ±8°; spin turns about the figure's center; flip
   runs the mirror through 0 (for every view); scale changes the size factor and keeps it until the next scale step of the role in the scene. A
   figure effect plays on the figure's `FigureEffectLayer` (about the feet; a kept pose until `rest`, the next figure
@@ -174,8 +176,8 @@ labelled with the role name; backdrop items unlabelled). Its `StagePort` behavio
   listens to and start / end the speaker cue (see "Speaker cues").
 
 `FigureComponent` sits at the foot point; its scale is the size factor (base height 315 units, 35 % of the stage),
-starting at the placement's `scale` and kept while the role enters, exits, pans and travels in the scene, so scaling
-keeps the feet on the line. A placement's `figure` plays the role in this scene instead of the cast figure. Inside, back to front `this → hop → cue → heading → turn → art`: a hop layer lifts
+starting at the placement's `scale` (a role entering later: its enter step's `scale`) and kept while the role exits,
+pans and travels in the scene, until a scale step changes it, so scaling keeps the feet on the line. A placement's `figure` plays the role in this scene instead of the cast figure. Inside, back to front `this → hop → cue → heading → turn → art`: a hop layer lifts
 the figure (bob, bounce), a cue layer at the foot point carries the speaker cue, a heading layer at the figure's center
 holds the rotation of a sprite drawn from above, and a turn layer inside it rotates the figure (wiggle, spin; both
 reset only this layer, so the heading stays) and mirrors it, and holds the glow behind the art.
@@ -189,7 +191,8 @@ applies to placements, the pan carry-over and backdrop items. `Facing.asDrawn` s
 figure first moves (`drawnFacing` names the look it has then, for flips and sides). On moves: a side view turns to look along x and bobs; a
 top view turns the shortest way to point along the move (start to target, y up) over min(250 ms, a quarter of the
 move), keeps that rotation and glides without a bob; front and undirected figures never turn (they also enter as
-drawn) and bob. `CaptionOverlay` draws the bottom band in paper color with a
+drawn) and bob. Entering from above or below (`enterFacing`), a side or top view keeps its drawn look (a straight
+vertical walk doesn't turn a side view; a top view then points along the move, up or down). `CaptionOverlay` draws the bottom band in paper color with a
 font of 5 % of the stage box height, at most three lines: a role's name in bold before its line, the narrator in
 italics without a name; or the speech bubble (see "Speaker cues").
 

@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0022: Story script format v2"
-description: Accepted - one storage format bump (v2, with JSON Schema, fixtures and a v1 → v2 migration) for everything the story spike decided; placement scale 0.1–3 and a role's figure per scene, cast cap six, stage effects (eight kinds, lasting ones ended by an end step, a replacement or the scene end) and figure effects with the effects spike's parameters, ways up and down, transformations, journeys with travellers, an "as drawn" facing, a scene's stage set screen as an opaque ScreenRef that stories resolves before playing and never stores resolved, ClipRef with the TheaterClips port, a free-text stage wish, stored text limits, the story's mood and style, its source drawings and origin; the rules for editing and deleting stage sets that stories use.
+description: Accepted - one storage format bump (v2, with JSON Schema, fixtures and a v1 → v2 migration) for everything the story spike decided; placement scale 0.1–3 and a role's figure per scene, cast cap six, stage effects (eight kinds, lasting ones ended by an end step, a replacement or the scene end) and figure effects with the effects spike's parameters, ways up and down, transformations, journeys with travellers, an "as drawn" facing, a scene's stage set screen as an opaque ScreenRef that stories resolves before playing and never stores resolved, ClipRef with the TheaterClips port, a free-text stage wish, stored text limits, the story's mood and style, its source drawings and origin; the rules for editing and deleting stage sets that stories use. Amended for format v3 (2026-12-19) - entrances up, down and at a size, the story's brief, system marks and "based on", with a v2 → v3 migration that keeps stored stories playing as before.
 tags: [adr, story_script, stories, theater, format, migration, effects, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:00:00Z }
 ---
@@ -115,3 +115,42 @@ the batch "Story spike" asked that a scene can stand on a stage set's screen wit
 The script types of this format live in `stories/script` since plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md) (the former module `story_script`); stage effect
 lifetimes (`replacedBy`) and the particle caps (`ParticleBudget`) are pure rules in the theater's part `effects`
 (`effects/domain/effect_rules.dart`). The format is unchanged.
+
+## Amendment: format v3 (2026-12-19, plan [script-format-v3](../../plans/m4-story-writing-4-script-format-v3.md))
+Mapping the story spike's answers to v2 left two format needs the writer would hit at once (a size when a role enters:
+126 of 176 stories; a way in or out up or down: 36), and the owner's answers of 2026-12-19 asked that a saved story
+keep what it was written from, that drafts and samples be marked apart from tags, and that a story can be the basis of
+a new one. All of it is one storage bump, v2 → v3, before the writer maps to the format:
+1. **Entering size.** `EnterStep.scale` (default 1.0 = the figure's base size, 0.1–3 like `Placement.scale`,
+   `parameterOutOfRange` outside): the role enters at that size and keeps it until a `ScaleStep`. Decision 1's "a
+   figure keeps its scene scale while it enters" now holds through the step: a role that re-enters comes at its
+   step's size.
+2. **Ways in and out up and down.** `EnterStep.from` and `ExitStep.toward` are `StageDirection` (left, right, up,
+   down). Up enters from above the stage's top edge straight down to its point, down from below the bottom edge; an
+   exit up or down walks straight off at its x. A side view entering vertically keeps its drawn look (a straight
+   vertical walk doesn't turn it), a top view points along the move, front views never turn. `StageSide` stays for a
+   figure effect's side.
+3. **The brief.** `Story.brief: StoryBrief?` (prompt, own lines word for word, tone, genre and seed ids as plain
+   strings, the chosen stage sets and figures); null for imported, sample and older stories; stored text limits
+   (`StoryBriefLimits`: prompt and each line 2,000 code points, at most 100 lines) checked when it is saved. Kept on the
+   device; whether a `.story` export carries it is the sharing plan's decision (default then: not exported).
+4. **System marks.** `Story.marks`: a list of `SystemMark` (`resources`, [ADR-0020](0020-resources-share-a-vocabulary.md)
+   amendment), stored apart from `tags` (`"marks": ["draft"]`, sorted by name, each once; an unknown or repeated mark
+   is rejected at its path). Marks are never sent to the AI and don't count against the tag limit.
+5. **Based on.** `Story.basedOn: StoryId?` ("Make a new story from this"); version numbers are derived from the chain
+   (`versionOf`), never stored; deleting a story rebases the stories based on it onto its own base
+   (`rebaseAfterDelete`, applied by the store in the delete's transaction with the prompt screen plan).
+6. **Migration v2 → v3** (on a copy, after v1 → v2): `marks: []`, `basedOn: null`, `brief: null`; each enter gets the
+   size the v2 stage gave the role as it entered (its scene's placement scale or its last scale step in the scene
+   before, else 1.0), so every stored story plays as before; `"left"` and `"right"` stay as directions. A v2 document
+   with something only v3 knows (a v3 key, an enter or exit up or down) is rejected at its path. Schema
+   `story.v3.schema.json`; fixtures `test/fixtures/stories/v3/` (every v2 fixture's migration plus one with every v3
+   field), and every v1 and v2 fixture is tested to migrate to its v3 counterpart.
+
+Consequences: the format needs "a size when entering" and "a way in or out up or down" are gone from the prototype's
+mapping (`test/eval/story_format.dart`); the writer (plan [script-author](../../plans/m4-story-writing-5-script-author.md))
+maps to v3. The story store's schema is unchanged (the document carries the new fields); the store's handling of marks
+and the rebase come with plan [prompt-screen](../../plans/m4-story-writing-7-prompt-screen.md). Rejected: mapping
+entrances onto v2 (a visible grow step after entering, the owner's F2), prefixed free tags for drafts (they could be
+typed, renamed and sent to the AI), stored version numbers (they break when a story in the middle is deleted). The
+lighting spike's per-scene weather, glows and transitions will be their own bump (v4) on top.
