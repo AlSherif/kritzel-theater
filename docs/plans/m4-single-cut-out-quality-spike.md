@@ -156,3 +156,14 @@ doesn't run in `flutter test`).
 Approved by the owner 2026-12-19 (revision 1; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19: worktree `../kritzel-theater-cutout`, branch `feat/cut-out-quality-spike` from `origin/main`
+  d8d6711 (the plan's baseline e259f3c plus PRs that touch none of the files this plan relies on); no files changed
+  beforehand. The coordinator's instructions: budget 1.00 USD; images from the six photos may be committed (owner,
+  2026-12-19, "Images: yes use those six at will"); a model only if it clearly solves what the model-free repairs
+  don't (owner: "better of course if we can do without"). Commit b08a0e2 records the owner's answers on curtains,
+  images and a segmentation model (FIRST_DRAFT.md, lighting spike revision 2, TASKS.md), as the coordinator asked.
+- T1 done: `expected.json` version 2 with 54 region points (drafted from gridded crops of each actor, on the
+  figure's own strokes; overlays `build/eval/cut-out/regions/`), `parseTruth` reads versions 1 and 2,
+  `checkWholeFigure` with `WholeFigureRules`, README "Whole-figure check", `test/support/real_photos_test.dart`.
+  Decision 2 adjusted: the height slack adds the truth boxes' margin of 1 % of the sheet (without it the two red
+  birds, cut whole, failed "top": their margin alone is 8 % of their height). `flutter test test/support` green.
