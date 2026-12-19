@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Debug-only developer player of the story spike (plan story-generation-spike, Decision 8;
-// docs/evaluations/story-generation.md, "How to watch the stories"). It lives outside lib/, so
-// lib/main.dart never imports it and no release build contains it; it adds no assets. It lists
-// the generated stories of a bundle folder and plays the chosen one on the real stage
-// (`TheaterScreen`), with the figures and plates cut from the six real photos.
+// docs/evaluations/story-generation.md, "How to watch the stories") and the effects spike (plan
+// effects-spike, T3; docs/evaluations/effects.md, "How to watch the effects"). It lives outside
+// lib/, so lib/main.dart never imports it and no release build contains it; it adds no assets. It
+// lists the generated stories of a bundle folder and plays the chosen one on the real stage
+// (`TheaterScreen`), with the figures and plates cut from the six real photos and the story's
+// requested stage effects layered over it (story overlay); the effects lab (the flask in the app
+// bar) plays every effect on a demo drawing, paper or a bundle plate.
 //
 // Build the bundle first (local only; real photo derivatives are never committed):
 //
@@ -17,7 +20,9 @@
 //
 // Android emulator or phone, iPhone or iPad: without STORY_PLAYER_DIR it reads
 // `story-player/` in the app's documents folder; copy the bundle there (see the evaluation).
+// The lab works without a bundle (demo drawings and paper).
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -26,15 +31,21 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/library/domain/story.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/presentation/effects/effect_look.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
-const _dirDefine = String.fromEnvironment('STORY_PLAYER_DIR');
+import 'story_player/bundle.dart';
+import 'story_player/effects_lab.dart';
+import 'story_player/story_overlay.dart';
 
 /// Plays the first story whose file path contains this text at once (for checks without a tap,
 /// e.g. `room-box-c`).
 const _playDefine = String.fromEnvironment('STORY_PLAYER_PLAY');
+
+/// Opens the effects lab at once (`1`; also with EFFECTS_LAB_AUTO=bench or tour).
+const _labDefine = String.fromEnvironment('STORY_PLAYER_LAB');
+const _autoDefine = String.fromEnvironment('EFFECTS_LAB_AUTO');
 
 void main() {
   if (!kDebugMode) {
@@ -48,14 +59,15 @@ void main() {
   ));
 }
 
-/// The bundle folder: STORY_PLAYER_DIR, else `story-player/` in the app's documents folder.
-Future<Directory> _bundle() async => _dirDefine.isNotEmpty
-    ? Directory(_dirDefine)
-    : Directory(
-        '${(await getApplicationDocumentsDirectory()).path}/story-player');
-
 /// One story of the bundle's index.
-typedef _Entry = ({String file, String title, String language, String about});
+typedef _Entry = ({
+  String file,
+  String title,
+  String language,
+  String about,
+  int effects,
+  int wishes,
+});
 
 class _StoryList extends StatefulWidget {
   const _StoryList();
@@ -65,9 +77,11 @@ class _StoryList extends StatefulWidget {
 }
 
 class _StoryListState extends State<_StoryList> {
-  Directory? _dir;
-  Map<String, Object?>? _index;
+  Bundle? _bundle;
   String? _problem;
+  String _filter = '';
+  bool _withEffects = false;
+  OverlayOptions _options = const OverlayOptions();
 
   @override
   void initState() {
@@ -76,17 +90,17 @@ class _StoryListState extends State<_StoryList> {
   }
 
   Future<void> _load() async {
-    final dir = await _bundle();
-    final file = File('${dir.path}/index.json');
-    if (!file.existsSync()) {
+    if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
+    }
+    final (bundle, dir) = await Bundle.load();
+    if (bundle == null) {
       setState(() => _problem = 'No bundle in ${dir.path} (index.json missing). '
-          'See docs/evaluations/story-generation.md, "How to watch the stories".');
+          'See docs/evaluations/story-generation.md, "How to watch the stories". '
+          'The effects lab (flask above) works without one.');
       return;
     }
-    setState(() {
-      _dir = dir;
-      _index = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-    });
+    setState(() => _bundle = bundle);
     if (_playDefine.isNotEmpty) {
       final entry =
           _entries.where((e) => e.file.contains(_playDefine)).firstOrNull;
@@ -95,7 +109,8 @@ class _StoryListState extends State<_StoryList> {
   }
 
   List<_Entry> get _entries => [
-        for (final s in (_index?['stories'] as List? ?? const []).cast<Map>())
+        for (final s
+            in (_bundle?.index['stories'] as List? ?? const []).cast<Map>())
           (
             file: s['file'] as String,
             title: s['title'] as String,
@@ -103,13 +118,18 @@ class _StoryListState extends State<_StoryList> {
             about: (s['tags'] as List)
                 .map((t) => '$t'.split(':').skip(1).join(':'))
                 .join(' · '),
+            effects: (s['effects'] as int?) ?? 0,
+            wishes: (s['wishes'] as int?) ?? 0,
           ),
       ];
 
+  void _openLab() => unawaited(Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => EffectsLab(bundle: _bundle))));
+
   Future<void> _play(_Entry entry) async {
-    final dir = _dir!;
-    final story = decodeStory(
-        jsonDecode(File('${dir.path}/${entry.file}').readAsStringSync()));
+    final bundle = _bundle!;
+    final story = decodeStory(jsonDecode(
+        File('${bundle.dir.path}/${entry.file}').readAsStringSync()));
     final validation = validateScript((story.content as ScriptedStory).script);
     if (validation is! ValidScript) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -117,38 +137,88 @@ class _StoryListState extends State<_StoryList> {
       return;
     }
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => TheaterScreen(
-        script: validation,
-        language: entry.language == 'de' ? 'de-DE' : 'en-US',
-        images: _BundleImages(dir, _index!),
+      builder: (_) => StoryWithEffects(
+        bundle: bundle,
+        scenes: bundle.effects(entry.file),
+        options: _options,
+        theater: (onProbe) => TheaterScreen(
+          script: validation,
+          language: entry.language == 'de' ? 'de-DE' : 'en-US',
+          images: bundle.images,
+          onProbe: onProbe,
+        ),
       ),
     ));
   }
-
-  String _filter = '';
 
   @override
   Widget build(BuildContext context) {
     final words = _filter.toLowerCase().split(' ').where((w) => w.isNotEmpty);
     final entries = [
       for (final e in _entries)
-        if (words.every(
-            (w) => '${e.title} ${e.about} ${e.file}'.toLowerCase().contains(w)))
+        if (words.every((w) =>
+                '${e.title} ${e.about} ${e.file}'.toLowerCase().contains(w)) &&
+            (!_withEffects || e.effects + e.wishes > 0))
           e,
     ];
     return Scaffold(
-      appBar: AppBar(title: Text('Generated stories (${entries.length})')),
+      appBar: AppBar(
+        title: Text('Generated stories (${entries.length})'),
+        actions: [
+          IconButton(
+            key: const ValueKey('openLab'),
+            tooltip: 'Effects lab',
+            onPressed: _openLab,
+            icon: const Icon(Icons.science),
+          ),
+          PopupMenuButton<OverlayOptions>(
+            key: const ValueKey('overlayOptions'),
+            tooltip: 'Story overlay',
+            icon: const Icon(Icons.auto_awesome),
+            onSelected: (o) => setState(() => _options = o),
+            itemBuilder: (_) => [
+              for (final style in EffectStyle.values)
+                for (final mood in EffectMood.values)
+                  CheckedPopupMenuItem(
+                    value: OverlayOptions(
+                        style: style, mood: mood, wishes: _options.wishes),
+                    checked: _options.style == style && _options.mood == mood,
+                    child: Text('${style.name} · ${mood.name}'),
+                  ),
+              CheckedPopupMenuItem(
+                value: OverlayOptions(
+                    style: _options.style,
+                    mood: _options.mood,
+                    wishes: !_options.wishes),
+                checked: _options.wishes,
+                child: const Text('Play the stage wishes too'),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: _problem != null
           ? Padding(padding: const EdgeInsets.all(24), child: Text(_problem!))
           : Column(children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: TextField(
-                  key: const ValueKey('storyFilter'),
-                  decoration: const InputDecoration(
-                      labelText: 'Filter (model, flow, prompt, title)'),
-                  onChanged: (v) => setState(() => _filter = v),
-                ),
+                child: Row(children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('storyFilter'),
+                      decoration: const InputDecoration(
+                          labelText: 'Filter (model, flow, prompt, title)'),
+                      onChanged: (v) => setState(() => _filter = v),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    key: const ValueKey('withEffects'),
+                    label: const Text('With effects'),
+                    selected: _withEffects,
+                    onSelected: (v) => setState(() => _withEffects = v),
+                  ),
+                ]),
               ),
               Expanded(
                 child: ListView.builder(
@@ -156,7 +226,12 @@ class _StoryListState extends State<_StoryList> {
                   itemBuilder: (context, i) => ListTile(
                     key: ValueKey('story-${entries[i].file}'),
                     title: Text(entries[i].title),
-                    subtitle: Text(entries[i].about),
+                    subtitle: Text([
+                      entries[i].about,
+                      if (entries[i].effects > 0)
+                        '${entries[i].effects} effects',
+                      if (entries[i].wishes > 0) '${entries[i].wishes} wishes',
+                    ].join(' · ')),
                     trailing: const Icon(Icons.play_arrow),
                     onTap: () => _play(entries[i]),
                   ),
@@ -165,39 +240,4 @@ class _StoryListState extends State<_StoryList> {
             ]),
     );
   }
-}
-
-/// The bundle's cut-outs (by figure id) and plates (by drawing ref); missing ones read as null
-/// (the stage shows a placeholder).
-final class _BundleImages implements TheaterImages {
-  _BundleImages(this._dir, this._index);
-
-  final Directory _dir;
-  final Map<String, Object?> _index;
-
-  Uint8List? _read(String? file) {
-    if (file == null) return null;
-    final f = File('${_dir.path}/$file');
-    return f.existsSync() ? f.readAsBytesSync() : null;
-  }
-
-  @override
-  Future<FigureImage?> figure(FigureRef figure) async {
-    final entry = (_index['figures'] as Map?)?[figure.id] as Map?;
-    final bytes = _read(entry?['file'] as String?);
-    if (bytes == null) return null;
-    final view = SpriteView.values.byName(entry!['view'] as String);
-    final heading = entry['heading'] as int;
-    return FigureImage(bytes,
-        orientation: SpriteOrientation(
-            view,
-            switch (view) {
-              SpriteView.side || SpriteView.top => heading,
-              _ => null,
-            }));
-  }
-
-  @override
-  Future<Uint8List?> drawing(DrawingRef drawing) async =>
-      _read((_index['plates'] as Map?)?[drawing.id] as String?);
 }
