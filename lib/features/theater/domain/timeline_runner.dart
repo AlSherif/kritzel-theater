@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
+import 'role_voices.dart';
+import 'spoken_line.dart';
 import 'stage_port.dart';
 import 'voice_source.dart';
 
@@ -15,6 +17,10 @@ import 'voice_source.dart';
 /// ended. A line shows its caption, is spoken, and only then is the caption cleared and the next
 /// step started. If the voice fails, the line's estimated length is waited on the stage clock
 /// instead, and every further line of the run does the same (captions without a voice).
+///
+/// Each role speaks with its effective voice ([roleVoices], applied once per show), so every
+/// synthesized voice gets the same pitch and speed for a role. At the start the voice gets all
+/// the show's lines in order ([VoiceSource.prepare]), so it can render them ahead.
 ///
 /// A runner plays once. Errors of the stage propagate out of [play].
 class TimelineRunner {
@@ -37,6 +43,7 @@ class TimelineRunner {
   var _cancelled = false;
   var _voiceFailed = false;
   var _cast = <RoleId, CastMember>{};
+  var _voices = <RoleId, Voice>{};
 
   /// Plays [validScript]. Completes after the last step, or early (without error) after [cancel].
   ///
@@ -46,6 +53,8 @@ class TimelineRunner {
     _started = true;
     final script = validScript.script;
     _cast = {for (final member in script.cast) member.id: member};
+    _voices = roleVoices(script.cast);
+    _voice.prepare(_lines(script)).ignore();
     try {
       for (final (index, scene) in script.scenes.indexed) {
         _checkCancelled();
@@ -95,25 +104,48 @@ class TimelineRunner {
     }
   }
 
+  /// The show's lines in the order they are spoken (a travel's lines before its scene's).
+  List<SpokenLine> _lines(StoryScript script) {
+    final lines = <SpokenLine>[];
+    void walk(List<TimelineStep> steps) {
+      for (final step in steps) {
+        switch (step) {
+          case SayStep(:final speaker, :final text):
+            lines.add(_line(speaker, text));
+          case TogetherStep(:final steps):
+            walk(steps);
+          case _:
+        }
+      }
+    }
+
+    for (final scene in script.scenes) {
+      walk(scene.travel?.during ?? const []);
+      walk(scene.timeline);
+    }
+    return lines;
+  }
+
+  SpokenLine _line(Speaker speaker, String text) => SpokenLine(
+        text: text,
+        language: _language,
+        speaker: switch (speaker) {
+          Narrator() => const NarratorSpeaker(),
+          RoleSpeaker(:final role) =>
+            RoleLineSpeaker(role, _voices[role] ?? Voice.standard),
+        },
+      );
+
   Future<void> _say(Speaker speaker, String text) async {
-    final (name, role, voice) = switch (speaker) {
-      Narrator() => (null, null, Voice.standard),
-      RoleSpeaker(:final role) => (
-          _cast[role]?.name ?? role.value,
-          role,
-          _cast[role]?.voice ?? Voice.standard,
-        ),
+    final (name, role) = switch (speaker) {
+      Narrator() => (null, null),
+      RoleSpeaker(:final role) => (_cast[role]?.name ?? role.value, role),
     };
+    final line = _line(speaker, text);
     _stage.showCaption(Caption(speakerName: name, text: text, role: role));
     if (!_voiceFailed) {
       try {
-        await _guard(_voice.speak(
-          text,
-          language: _language,
-          pitch: voice.pitch,
-          speed: voice.speed,
-          narrator: speaker is Narrator,
-        ));
+        await _guard(_voice.speak(line));
       } on _Cancelled {
         rethrow;
       } on Object {
@@ -123,7 +155,7 @@ class TimelineRunner {
     }
     if (_voiceFailed) {
       _checkCancelled();
-      await _guard(_stage.wait(lineLength(text, voice.speed)));
+      await _guard(_stage.wait(lineLength(text, line.voice.speed)));
     }
     _checkCancelled();
     _stage.clearCaption();

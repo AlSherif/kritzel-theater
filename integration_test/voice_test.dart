@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/features/theater/data/flutter_tts_voice.dart';
+import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_source.dart';
 
 /// The text-to-speech voice source on a real device (iOS simulator, Android emulator).
@@ -34,8 +35,10 @@ void main() {
   testWidgets('speaks a line or reports VoiceUnavailable', (tester) async {
     final voice = FlutterTtsVoice();
     final outcome = await outcomeOf(
-      voice.speak('Hello from the theater.',
-          language: 'en-US', pitch: 1.0, speed: 1.0),
+      voice.speak(const SpokenLine(
+          text: 'Hello from the theater.',
+          language: 'en-US',
+          speaker: NarratorSpeaker())),
       const Duration(seconds: 30),
     );
     report('voice line (en-US): $outcome');
@@ -43,13 +46,12 @@ void main() {
 
   testWidgets('stop ends a long line at once', (tester) async {
     final voice = FlutterTtsVoice();
-    final line = voice.speak(
-      'Once upon a time a fox and a hedgehog walked through the woods, '
-      'talking and laughing all the way to the old owl in the big oak tree.',
+    final line = voice.speak(const SpokenLine(
+      text: 'Once upon a time a fox and a hedgehog walked through the woods, '
+          'talking and laughing all the way to the old owl in the big oak tree.',
       language: 'en-US',
-      pitch: 1.0,
-      speed: 1.0,
-    );
+      speaker: NarratorSpeaker(),
+    ));
     await Future<void>.delayed(const Duration(milliseconds: 500));
     await voice.stop();
     // A stopped line completes normally (or reports a missing engine) within a few seconds.

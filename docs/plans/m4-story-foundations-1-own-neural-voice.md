@@ -250,3 +250,14 @@ folded in; submitted for approval with the batch.
   voice files in all four platform jobs (cache keyed by the lock file, actions pinned by SHA; the cache pruning treats
   `voices-<os>` as one family); `CLAUDE.md` "Build & test" line. Decision: `ci.yml` fetches nothing (no build or device
   job there; unit and widget tests use fake packs), so the `checks` job doesn't download 150 MB.
+- T3–T5 done (one commit: the port change, the neural voice and the routing only compile together): `SpokenLine` with
+  `LineSpeaker`, `VoiceSource.prepare/speak/stop`, `roleVoices` (table as planned), `AudioPlayback`/`Clip`,
+  `VoicePacks`; `data/neural/` (normalizers, apptor and CMUdict/northlight G2P, Piper ids, PCM/WAV, `OnnxVoice`),
+  `NeuralVoice` (renders in `prepare` order, clip cache 50 MB LRU), `AudioPlayerPlayback`, `RoutingVoice` (the
+  theater's default voice), app voices in `chooseLineVoice` and the voice list with credit lines. Decisions: no own
+  worker isolate (Decision 9 adjusted): `flutter_onnxruntime` runs inference on a native background queue, so the UI
+  isolate only awaits; the CMUdict parse, the hash check and the WAV encoding run in `Isolate.run`; measured stage
+  frames during a show with the own voice on the emulator: median 4.0 ms, 0.6 % over 16.7 ms. Speed scales the length
+  scale, pitch is clamped 0.75–1.35 and applied by resampling after a compensated render. `registerVoiceLicences` lives
+  in `presentation/voice_licences.dart` (the boundary check forbids exporting `data/`). The stage section of the
+  settings screen moved to `stage_settings_section.dart` (file size). `flutter test`: 1948 passed, 3 skipped.

@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/theater/data/voice_catalog.dart';
 import 'package:kritzel_theater/features/theater/data/voice_preferences.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_choice.dart';
+import 'package:kritzel_theater/features/theater/domain/voice_packs.dart';
 import 'package:kritzel_theater/features/theater/presentation/stage_preview.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,7 +72,9 @@ void main() {
       {required Size size,
       List<VoiceOption> voices = const [anna, petra, deNetwork, samantha],
       Locale locale = const Locale('en'),
-      TargetPlatform platform = TargetPlatform.iOS}) async {
+      TargetPlatform platform = TargetPlatform.iOS,
+      VoicePacks? packs}) async {
+    final voicePacks = packs ?? noVoicePacks;
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -81,6 +84,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: VoiceSettingsScreen(
+        voicePacks: voicePacks,
         catalog: FakeCatalog(voices),
         preferences: VoicePreferences(),
         preview: preview,
@@ -131,6 +135,52 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final (size, label) in sizes) {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      testWidgets(
+          'lists the app voices first with their credits on a $label, '
+          '${locale.languageCode}', (tester) async {
+        await pumpScreen(tester,
+            size: size,
+            locale: locale,
+            packs: FakeVoicePacks(const [thorstenPack, coriPack]));
+        final l10n = lookupAppLocalizations(locale);
+        const thorsten = 'app:de-thorsten-medium';
+        const cori = 'app:en-hifi-tts-92-medium';
+
+        // "Automatic" picks the app voice; it is listed before every system voice.
+        expect(find.text(l10n.voiceAutomaticPick('Thorsten')), findsOneWidget);
+        expect(find.text(l10n.voiceAutomaticPick('Cori')), findsOneWidget);
+        await tester.ensureVisible(tile('de', 'de.petra'));
+        expect(tester.getTopLeft(tile('de', thorsten)).dy,
+            lessThan(tester.getTopLeft(tile('de', 'de.petra')).dy));
+        expect(tester.getTopLeft(tile('en', cori)).dy,
+            lessThan(tester.getTopLeft(tile('en', 'en.samantha')).dy));
+        expect(find.text('${l10n.voiceAppLabel} · ${thorstenPack.credits}'),
+            findsOneWidget);
+        expect(find.text('${l10n.voiceAppLabel} · ${coriPack.credits}'),
+            findsOneWidget);
+        // The app voice is good enough: no install hint.
+        expect(find.byKey(const ValueKey('voiceHint-de')), findsNothing);
+        expect(find.byKey(const ValueKey('voiceHint-en')), findsNothing);
+
+        // Choosing a system voice is still possible and saved.
+        await tester.ensureVisible(tile('de', 'de.anna'));
+        await tester.tap(tile('de', 'de.anna'));
+        await tester.pumpAndSettle();
+        expect(await VoicePreferences().voiceFor('de-DE'), 'de.anna');
+        expect(tester.getSize(tile('de', thorsten)).height,
+            greaterThanOrEqualTo(48));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('without the voice files no app voice is listed', (tester) async {
+    await pumpScreen(tester, size: const Size(390, 844));
+    expect(find.textContaining('App voice'), findsNothing);
+  });
 
   testWidgets('is German for a German device, German voices first',
       (tester) async {
@@ -217,6 +267,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: VoiceSettingsScreen(
+        voicePacks: noVoicePacks,
         catalog: FakeCatalog(const [samantha]),
         preferences: VoicePreferences(),
         preview: recording,
@@ -320,6 +371,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: VoiceSettingsScreen(
+          voicePacks: noVoicePacks,
           catalog: _SilentCatalog(),
           preferences: VoicePreferences(),
           preview: preview,
@@ -444,12 +496,11 @@ class _SavedVoiceRecorder implements VoiceSource {
   final List<String?> savedWhenSpoken = [];
 
   @override
-  Future<void> speak(String text,
-      {required String language,
-      required double pitch,
-      required double speed,
-      bool narrator = false}) async {
-    savedWhenSpoken.add(await VoicePreferences().voiceFor(language));
+  Future<void> prepare(Iterable<SpokenLine> lines) async {}
+
+  @override
+  Future<void> speak(SpokenLine line) async {
+    savedWhenSpoken.add(await VoicePreferences().voiceFor(line.language));
   }
 
   @override
