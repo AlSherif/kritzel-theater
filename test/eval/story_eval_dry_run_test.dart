@@ -354,9 +354,20 @@ void main() {
       scene('c', [
         const SayStep(Narrator(), 'Nothing happens.'),
       ]),
+      // The rain of an earlier scene is not playing here: no end needed.
+      scene('d', [
+        const StageEffectStep(StageEffectKind.day),
+        const SayStep(Narrator(), 'Der Regen hört auf.'),
+      ]),
+      // A new day doesn't stop the rain.
+      scene('e', [
+        const StageEffectStep(StageEffectKind.rain),
+        const SayStep(Narrator(), 'Der Regen hört auf.'),
+        const StageEffectStep(StageEffectKind.day),
+      ]),
     ]);
     final checks = sceneChecks(script);
-    expect(checks.endsMissing, [2]);
+    expect(checks.endsMissing, [2, 5]);
     expect(checks.noWeather, [3]);
   });
 

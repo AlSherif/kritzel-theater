@@ -74,8 +74,12 @@ final class WriterPrompt {
   final List<({String at, String request})> changes;
 
   WriterPrompt copyWith(
-          {String? id, String? language, List<String>? ownLines}) =>
-      WriterPrompt(id ?? this.id, input, language ?? this.language, text,
+          {String? id,
+          String? language,
+          String? text,
+          List<String>? ownLines}) =>
+      WriterPrompt(
+          id ?? this.id, input, language ?? this.language, text ?? this.text,
           ownLines: ownLines ?? this.ownLines,
           tone: tone,
           genre: genre,
@@ -290,23 +294,37 @@ Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
   }
 }
 
-/// Per [script]: the scenes (1-based) whose lines say that weather stops without an end step
-/// for it (Decision 15), and the scenes without a weather or light step (Decision 17).
+/// Per [script]: the scenes (1-based) whose lines say that weather playing in the scene stops
+/// without an end step for it afterwards (Decision 15), and the scenes without a weather or
+/// light step (Decision 17).
 ({List<int> endsMissing, List<int> noWeather}) sceneChecks(StoryScript script) {
   final endsMissing = <int>[], noWeather = <int>[];
   for (final (i, scene) in script.scenes.indexed) {
     final steps = _flat([...?scene.travel?.during, ...scene.timeline]).toList();
-    final ended = {
-      for (final s in steps)
-        if (s case StageEffectEnd(:final kind)) kind,
-    };
-    final said = [
-      for (final s in steps)
-        if (s case SayStep(:final text)) ...stageEffectEndsOf(text).ends,
-    ];
-    if (said.any((e) => !ended.contains(e.kind) && !ended.contains(null))) {
-      endsMissing.add(i + 1);
+    // A kind is playing from its step until an end for it (or for all).
+    final playing = <StageEffectKind>{};
+    var missing = false;
+    for (final s in steps) {
+      switch (s) {
+        case StageEffectStep(:final kind, target: null):
+          playing.add(kind);
+        case StageEffectEnd(:final kind):
+          kind == null ? playing.clear() : playing.remove(kind);
+        case SayStep(:final text):
+          for (final end in stageEffectEndsOf(text).ends) {
+            if (!playing.contains(end.kind)) continue;
+            // An end step for it must follow before the scene ends.
+            final rest = steps.skip(steps.indexOf(s) + 1);
+            if (!rest.any((r) =>
+                r is StageEffectEnd &&
+                (r.kind == null || r.kind == end.kind))) {
+              missing = true;
+            }
+          }
+        default:
+      }
     }
+    if (missing) endsMissing.add(i + 1);
     if (!steps
         .any((s) => s is StageEffectStep && _weatherKinds.contains(s.kind))) {
       noWeather.add(i + 1);
