@@ -22,7 +22,9 @@ import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
     show FigureField;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_controller.dart';
+import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,7 +45,10 @@ import '../test/support/synthetic_photo.dart';
 /// way; the library keeps it. (c) The cut
 /// assist (plan ai-cut-assist): the AI sees one figure as two, the review splits it on the
 /// device and marks both "found by the AI"; after one of them is deleted, the image's menu
-/// offers to cut out the figure the AI found, in a "Cut more" round with only that. Screenshots
+/// offers to cut out the figure the AI found, in a "Cut more" round with only that. (c) runs
+/// the cut assist without the cut-out model (`noFigureModel`): the split it tests is the
+/// fallback's (plan cut-out-fix, Decision 13; with the model every finding is cut by its box,
+/// `cut_out_model_test.dart`); (a) and (b) run with the model the build carries. Screenshots
 /// `ai-scan-notice-<locale>`, `ai-scan-progress-<locale>`, `ai-scan-review-<locale>`,
 /// `ai-results-<locale>`, `ai-cut-assist-review-en` and `ai-cut-assist-more-en`.
 void main() {
@@ -105,7 +110,7 @@ void main() {
 
   Future<(DriftDrawingLibrary, _SeeingAnalyzer)> startApp(
       WidgetTester tester, Locale locale, List<Uint8List> photos,
-      {bool seesFirstAsTwo = false}) async {
+      {bool seesFirstAsTwo = false, FigureModel? model}) async {
     tester.platformDispatcher.localesTestValue = [locale];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     // The parent's consent, as given before.
@@ -129,6 +134,7 @@ void main() {
         photoSourceProvider
             .overrideWithValue(_Source([for (final p in photos) _Photo(p)])),
         drawingAnalyzerProvider.overrideWithValue(analyzer),
+        if (model != null) figureModelProvider.overrideWithValue(model),
       ],
       child: const KritzelTheaterApp(),
     ));
@@ -372,7 +378,7 @@ void main() {
     final l10n = lookupAppLocalizations(locale);
     final (library, analyzer) = await startApp(
         tester, locale, (await photos(tester)).take(1).toList(),
-        seesFirstAsTwo: true);
+        seesFirstAsTwo: true, model: noFigureModel);
     await scanAll(tester, 1);
     await tapKey(tester, 'scanAnalyze');
     for (var i = 0; i < 100 && analyzer.sent < 1; i++) {
