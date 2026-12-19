@@ -1204,6 +1204,8 @@ The owner's follow-up the same day, verbatim:
   neutral), for families who want fewer effects; read at play time like the look override. It lands with format v4
   and the per-scene weather looks (lighting spike, revision 3): today's rain, snow or wind are events the story's
   text names, not a scene's weather, so switching them off now would contradict the lines.
+  Owner, 2026-12-19, verbatim: "only the tints, rain and snow stay." "Off" removes only the weather tints (the
+  per-scene greying, fog and sunny looks); rain and snow stay, since the lines name them.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
