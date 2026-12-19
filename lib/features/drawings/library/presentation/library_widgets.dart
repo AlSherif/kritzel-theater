@@ -47,8 +47,9 @@ class LibraryFocusNotifier extends Notifier<DrawingId?> {
 }
 
 /// How the Figures or the Stage sets tab lists its items: all in one grid, grouped by source
-/// drawing, or grouped by the family's tags. A view, not storage.
-enum LibraryView { all, byDrawing, byTag }
+/// drawing, grouped by the family's tags, or (Figures only) grouped by the stories that use
+/// them. A view, not storage.
+enum LibraryView { all, byDrawing, byTag, byStory }
 
 /// The chosen view of one tab, kept while the app runs.
 class LibraryViewNotifier extends Notifier<LibraryView> {
@@ -96,9 +97,13 @@ void showFiguresOf(WidgetRef ref, DrawingId drawing) {
 /// the contents shown before. Kept alive while the tab is off screen, so switching tabs
 /// neither loads again nor loses the scroll position.
 class LibraryLoader<T> extends ConsumerStatefulWidget {
-  const LibraryLoader({super.key, required this.load, required this.builder});
+  const LibraryLoader(
+      {super.key, required this.load, required this.builder, this.alsoOn});
 
   final Future<T> Function(DrawingLibrary library) load;
+
+  /// Changes elsewhere that reload too (e.g. where the figures are used).
+  final Stream<void>? alsoOn;
   final Widget Function(BuildContext context, T contents) builder;
 
   @override
@@ -109,6 +114,7 @@ class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>>
     with AutomaticKeepAliveClientMixin {
   late final DrawingLibrary _library = ref.read(drawingLibraryProvider);
   StreamSubscription<void>? _changes;
+  StreamSubscription<void>? _alsoOn;
   // Only the newest load's result is shown.
   var _generation = 0;
   ({T contents})? _loaded;
@@ -121,6 +127,7 @@ class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>>
   void initState() {
     super.initState();
     _changes = _library.changes.listen((_) => _reload());
+    _alsoOn = widget.alsoOn?.listen((_) => _reload());
     _reload();
   }
 
@@ -139,6 +146,7 @@ class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>>
   @override
   void dispose() {
     _changes?.cancel();
+    _alsoOn?.cancel();
     super.dispose();
   }
 
@@ -196,14 +204,21 @@ Widget libraryActionTile(
       onTap: () => Navigator.of(context).pop(key),
     );
 
-/// The "All | By drawing | By tag" control of a tab (keys `libraryView-<tab>` and
-/// `libraryView-<tab>-<all|drawing|tag>`).
+/// The "All | By drawing | By tag (| By story)" control of a tab (keys `libraryView-<tab>` and
+/// `libraryView-<tab>-<all|drawing|tag|story>`).
 class LibraryViewChooser extends ConsumerWidget {
   const LibraryViewChooser(
-      {super.key, required this.tab, required this.provider});
+      {super.key,
+      required this.tab,
+      required this.provider,
+      this.byStory = false});
 
   final String tab;
   final NotifierProvider<LibraryViewNotifier, LibraryView> provider;
+
+  /// Offers "By story" too (key `libraryView-<tab>-story`): the Figures tab, once stories use
+  /// figures. Without it a chosen "By story" shows as "All".
+  final bool byStory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -227,8 +242,16 @@ class LibraryViewChooser extends ConsumerWidget {
         segment(LibraryView.byDrawing, 'drawing', Icons.photo_library,
             l10n.libraryViewByDrawing),
         segment(LibraryView.byTag, 'tag', Icons.sell, l10n.libraryViewByTag),
+        if (byStory)
+          segment(LibraryView.byStory, 'story', Icons.auto_stories,
+              l10n.libraryViewByStory),
       ],
-      selected: {ref.watch(provider)},
+      selected: {
+        switch (ref.watch(provider)) {
+          LibraryView.byStory when !byStory => LibraryView.all,
+          final view => view,
+        }
+      },
       onSelectionChanged: (views) =>
           ref.read(provider.notifier).choose(views.single),
     );

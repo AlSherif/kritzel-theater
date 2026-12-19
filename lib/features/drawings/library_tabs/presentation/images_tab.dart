@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import '../../ai_scan/ai_scan.dart';
 import 'analyze_drawing.dart';
@@ -210,6 +212,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     // Read before waiting: the tab may be gone once the sheet closes.
     final library = ref.read(drawingLibraryProvider);
     final analyzer = ref.read(drawingAnalyzerProvider);
+    final usage = ref.read(resourceUsageProvider);
     // The AI's findings no figure shows yet (plan ai-cut-assist).
     final toCut = await aiFoundToCut(library, drawing);
     if (!context.mounted) return;
@@ -289,8 +292,19 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
       case 'drawingMakeStageSet':
         onMakeStageSet?.call(context, [drawing.id]);
       case 'drawingDelete':
+        // Its figures and plates go with it: their users are named too.
+        final uses = await usesOfAll(usage, [
+          ResourceRef(ResourceKind.drawing, drawing.id.value),
+          for (final f
+              in await library.figures(drawing: drawing.id, withPlates: true))
+            ResourceRef(f.isPlate ? ResourceKind.plate : ResourceKind.figure,
+                f.id.value),
+        ]);
+        if (!context.mounted) return;
         if (await confirmByParent(context,
-            action: l10n.deleteDrawingQuestion)) {
+            action: l10n.deleteDrawingQuestion,
+            detail:
+                usedInText(l10n, [for (final u in uses) useName(l10n, u)]))) {
           await library.deleteDrawing(drawing.id);
         }
     }
