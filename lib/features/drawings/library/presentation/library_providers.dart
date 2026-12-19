@@ -14,6 +14,7 @@ import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/figure_catalog.dart';
 import '../domain/ids.dart';
 
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
@@ -45,6 +46,11 @@ final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   });
   return library;
 });
+
+/// What other modules read of the library ([FigureCatalog], ADR-0018): the library itself, so a
+/// test that overrides [drawingLibraryProvider] overrides this too.
+final figureCatalogProvider =
+    Provider<FigureCatalog>((ref) => ref.watch(drawingLibraryProvider));
 
 /// Paints figures out of a drawing for background plates (tests override it with a fake).
 final actorRemoverProvider =

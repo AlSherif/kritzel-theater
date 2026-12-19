@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/drawings/library/data/drawings_database
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/data/plate_backfill.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_library.dart';
 
 import 'actor_free_test.dart' show CountingRemover, fakeInspect;
 import 'legacy_rows.dart';
@@ -183,6 +184,21 @@ void main() {
       final whole = (await plates.makePlate(drawing.id, const {}))!;
       expect(whole.plate, ChosenRemoved(const []));
       expect(whole.isPlate, isTrue);
+    });
+
+    test('deletePlate deletes only a plate made on request', () async {
+      final drawing = await scanned();
+      final [a, _] =
+          await library.saveFigures(drawing.id, [draft(x: 10), draft(x: 40)]);
+      final chosen = (await plates.makePlate(drawing.id, {a.id}))!;
+      final automatic = (await plates.refresh(drawing.id))!;
+      await expectLater(plates.deletePlate(automatic.id), throwsArgumentError);
+      await expectLater(plates.deletePlate(a.id), throwsArgumentError);
+      await plates.deletePlate(const FigureId('nope'));
+      await plates.deletePlate(chosen.id);
+      expect(await library.figure(chosen.id), isNull);
+      expect(await library.figure(automatic.id), isNotNull);
+      expect(await library.figure(a.id), isNotNull);
     });
   });
 

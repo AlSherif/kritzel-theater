@@ -4,8 +4,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/drawings/library/domain/tags.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/tag_editor.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/services.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/removable_chip.dart';
-import '../domain/tags.dart';
 
 /// Most suggestions shown at once.
 const _maxSuggestions = 12;

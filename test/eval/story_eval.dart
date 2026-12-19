@@ -11,8 +11,8 @@ import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
-import 'package:kritzel_theater/features/stories/data/story_storage_codec.dart';
-import 'package:kritzel_theater/features/stories/domain/story.dart';
+import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import 'ai_scan_eval.dart'

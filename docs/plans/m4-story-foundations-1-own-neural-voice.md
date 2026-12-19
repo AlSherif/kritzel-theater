@@ -303,3 +303,11 @@ folded in; submitted for approval with the batch.
   (0.9 → 35.8 MB). Before the store, App Store thinning and compression make the download smaller.
 - Final gates on the head: `flutter test` 1955 passed, 3 skipped; analyze, boundaries, SPDX clean. Intent: push
   `feat/own-neural-voice` and open the PR (T10).
+- Pushed `feat/own-neural-voice` at 39977f4; PR #107 https://github.com/AlSherif/kritzel-theater/pull/107; runs: CI
+  50432136332, Platform 50432136344, CLA 50432136338 (completed). This note stays local (no notes-only push); waiting
+  for CI, then merge and the hand-over to `feat/stories-parts`.
+- Merged PR #107 (CI green at 39977f4: checks, platform, all six Android shards, android-build, cla) with merge commit
+  af87e8c; next plan's branch `feat/stories-parts` created from main with these notes.
+- Done: own voices bundled and speaking by default on Android and iOS, role voices for every synthesized voice,
+  language setting and licences, iOS minimum 16.0; PR #107 merged as af87e8c; owner device checks pending (PR #107).
+  Not to be resumed.
