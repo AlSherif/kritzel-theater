@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
+import '../domain/story.dart';
 import '../domain/story_library.dart';
 import 'story_play.dart';
 import 'story_providers.dart';
@@ -39,6 +40,8 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   var _generation = 0;
   List<StorySummary>? _stories;
   var _failed = false;
+  // A play is starting or running: further taps wait for it (no second theater on a double tap).
+  var _playing = false;
 
   @override
   bool get wantKeepAlive => true;
@@ -65,6 +68,16 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     } catch (_) {
       if (!mounted || generation != _generation) return;
       setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _play(StoryId id) async {
+    if (_playing) return;
+    _playing = true;
+    try {
+      await playStoredStory(context, ref, id, voice: widget.voice);
+    } finally {
+      _playing = false;
     }
   }
 
@@ -116,8 +129,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
             itemCount: stories.length,
             itemBuilder: (context, index) => _StoryCard(
               story: stories[index],
-              onPlay: () => playStoredStory(context, ref, stories[index].id,
-                  voice: widget.voice),
+              onPlay: () => _play(stories[index].id),
               onDelete: () => _delete(stories[index]),
             ),
           ),
