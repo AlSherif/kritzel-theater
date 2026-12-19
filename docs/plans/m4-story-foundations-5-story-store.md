@@ -253,3 +253,5 @@ folded in; submitted for approval with the batch.
 - Pushed `feat/story-store` (head 7c1a8c4) and opened PR #111
   (https://github.com/AlSherif/kritzel-theater/pull/111); runs: CI 50471164934, Platform 50471164904, CLA
   50471164869. Next: CI green → merge (merge commit), then the batch close-out on `docs/close-story-foundations`.
+- Done: merged as PR #111 (18f905b), 2026-12-19; the batch "Story foundations" is closed on
+  `docs/close-story-foundations`. Not to be resumed.
