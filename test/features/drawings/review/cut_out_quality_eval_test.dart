@@ -119,6 +119,21 @@ void main() {
             put('(a) $label${m == 0 ? '' : ', ${model.label}'}', a,
                 figure == null ? null : repair(figure));
           }
+          if (m == 0 && a is TruthItem && a.name == 'house' && _details) {
+            // The owner's "tiny house, half cut" (F5): items have no region points, so look.
+            final repair =
+                repairs(run, findings, j, assisted, all: false).firstOrNull?.$2;
+            cutOutStrip(
+                run,
+                [
+                  ('today', figure?.mask),
+                  (
+                    'repaired',
+                    figure == null || repair == null ? null : repair(figure)
+                  ),
+                ],
+                '$cutOutBuildDir/cut-outs/${truth.name}__house.jpg');
+          }
           if (m != 0 || a is TruthItem) continue;
           // The default model's sprite, at the drawing's full size (checked there, not shown).
           final sprite = figure == null ? null : run.sprite(figure.mask);
@@ -285,6 +300,10 @@ void main() {
       '',
       perActorTable(truths, ordered),
       '',
+      '## Items (height and clean only)',
+      '',
+      itemTable(itemPaths),
+      '',
       '## Default model: where the pixels go',
       '',
       '| Photo | Actor | Finding | AI box (grown) | Figure made by | Assist figure | Sprite | Lost region points are in |',
@@ -371,6 +390,28 @@ String perActorTable(List<TruthPhoto> truths, List<MeasuredPath> paths) {
     }
   }
   return rows.join('\n');
+}
+
+/// Per item and path (the paths with items), pass or the reason.
+String itemTable(Map<String, Map<String, WholeFigure>> items) {
+  // The default model's paths only (the others are in the summary).
+  final paths = items.keys
+      .where((p) => !['free', 'Haiku', 'hints'].any(p.contains))
+      .toList();
+  final keys = {for (final p in items.values) ...p.keys}.toList()..sort();
+  return [
+    '| Item | ${paths.join(' | ')} |',
+    '| --- |${' --- |' * paths.length}',
+    for (final k in keys)
+      '| $k | ${[
+        for (final p in paths)
+          switch (items[p]![k]) {
+            null => '–',
+            final c when c.height && c.clean => '✓',
+            final c => c.reason,
+          }
+      ].join(' | ')} |',
+  ].join('\n');
 }
 
 /// A [w] × [h] mask set inside [box] (0..1; [grown] by the cut assist's growth).
