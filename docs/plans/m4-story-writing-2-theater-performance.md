@@ -1,0 +1,174 @@
+---
+type: Plan
+title: "M4 · Story writing · 2/10 · The theater performs, stories keep the formats"
+description: "Second half of the module restructuring the owner agreed on 2026-12-19: story_script becomes the enforced part stories/script; theater gets the parts stage, effects and performance and depends on stories, drawings and audio; the Play, Try on stage and Play through screens move from stories to theater/performance, and stories reaches them through a StoryStage port wired in lib/app, so stories no longer depends on theater; stories exposes a narrow StageSetCatalog and the playable story; review C7 (domain purity of the import closure, TagSet into resources) and C11 (docs drift); ADR-0023 records the whole target including the editor module (created by plan 8). No behaviour change."
+tags: [plan, theater, stories, story_script, architecture, restructuring, boundaries, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
+contract_version: 3
+plan_id: theater-performance
+milestone: M4
+batch: "Story writing"
+revision: 1
+mode: detailed
+baseline: c6e61ec
+---
+# M4 · Story writing · 2/10 · The theater performs, stories keep the formats
+
+Ticket: none. TASKS.md, M4: "Module structure, part 2: `theater` as the performance, `story_script` as `stories/script`"
+(owner, 2026-12-19, FIRST_DRAFT.md "Review of \"Story foundations\", the module structure and speech recognition":
+"if theater is the player then it should know the audio, the drawings and the story and then play everything";
+"\"Play\", \"Try on stage\", \"Play through\" are all obviously theater to me"; "stage sets and scripts belong to
+stories"). With review C7 and C11 ([review](../evaluations/architecture-review-story-foundations.md)); C2 is replaced by
+this plan. Batch plan 2 of 10, after plan 1 (audio-voices) is merged. Mode **detailed**: a module stops existing, a
+dependency flips, a new module is decided, public interfaces move; no runtime behaviour may change.
+
+## Outcome and scope
+- **Outcome:** `lib/features/story_script/` is gone; its files live in `lib/features/stories/script/` (domain only).
+  `theater` has the parts `stage`, `effects`, `performance` and uses `stories`, `drawings`, `audio` (and `resources`
+  where needed); `stories` uses `drawings`, `audio`, `ai_access`, `resources` and no longer `theater`. The Play, Try on
+  stage and Play through screens are `theater/performance`'s; `stories`' screens open them through the `StoryStage`
+  port that `lib/app` wires. The boundary check also checks each `domain/` file's import closure (C7).
+- **Acceptance:** every widget and integration test passes with import changes and the wiring override only; the
+  sample show, a stored story, a stage set play-through and "Try on stage" play as before; boundary check 0 with the
+  new map; the level-1 and the three level-2 diagrams (`stories`, `theater`, `audio`, `drawings` unchanged) match.
+- **Non-goals:** no `editor` folder (plan 8 creates it; this plan records its decision and draws it dashed); no
+  behaviour, data or format change; the stage set editor stays in `stories/stage_sets`; no store voice delivery; no
+  A11/B9 (`drawings`' library store).
+
+## Repository and architecture
+- `story_script` (7 files, 1,434 lines) is imported by about 107 files (`grep -rl "story_script/" lib test
+  integration_test tool`): `theater` (17 files), `stories` (26), `lib/app` (3), tests, `tool/`.
+- `stories` uses `theater` in: `stage_sets/presentation/try_on_stage_screen.dart` (`TryOnStageScreen`,
+  `buildPreviewScript`, `resolveBackdrop`), `stage_set_play.dart` (`stageSetShowImages`, `playStageSet`, `openShow`
+  with `TheaterScreen`), `stage_theater_images.dart` (`StageTheaterImages implements TheaterImages`, on
+  `FigureCatalog` and `StageSetLibrary`), `preview_backdrops.dart` (`ShowChoice`, `resolveBackdrop`),
+  `library/presentation/story_play.dart` (`playStoredStory`: `resolveScreens` with `StageSetScreenResolver`,
+  `validateScript`, `TheaterScreen`), `stories_tab.dart` (play), `stage_sets_tab.dart:302` and
+  `stage_set_editor_screen.dart:865` (play through), and the plan-1 `VoiceSource` test parameters. Pure show builders:
+  `stage_sets/domain/stage_set_show.dart` (`stageSetCasting` (also used by the editor, line 999), `buildStageSetShow`,
+  `ShowFigure`) and `stage_preview.dart` (`buildPreviewScript`).
+- `lib/app`: `app.dart` (sample show → `TheaterScreen`), `library_home_screen.dart` (`TryOnStageScreen` with
+  `ImageShow`/`StageSetShow`, callbacks `TryOnStage`, `TryStageSet`), `usage_wiring.dart` (the provider-override
+  pattern this plan copies), `demo/` (`DemoImages implements TheaterImages`).
+- `theater` after plan 1: `domain/` (runner, stage port, sprite turn, stage style, theater images, theater clips, role
+  voices), `data/stage_preferences.dart`, `presentation/` (game, components, captions, screen, probe, stage settings,
+  preview, geometry) and `presentation/effects/` (7 files; `effect_look.dart`, `effect_palette.dart` are pure rules,
+  the lifetimes and caps live in `stage_effects.dart`).
+- Checker: `scripts/check_boundaries.py` checks direct imports; `domainForbidden` lists the packages; diagrams are
+  compared (an allowed arrow without code is fine, a block without code is ignored).
+
+```mermaid
+%% Level 1 after this plan (changed: story_script gone, theater -> stories/drawings/audio, stories -/-> theater; dashed: editor, created by plan 8)
+flowchart LR
+  subgraph app_[Kritzel-Theater app]
+    shell["app shell (lib/app)"]
+    editor["editor (plan 8)"]
+    theater[theater]
+    stories[stories]
+    drawings[drawings]
+    audio[audio]
+    resources[resources]
+    ai_access[ai_access]
+  end
+  shell -- "routes, wiring (StoryStage, usage), settings" --> theater
+  editor -.-> theater
+  editor -.-> stories
+  theater -- "story to play, stage sets, script model, validate" --> stories
+  theater -- "figures, pictures, palettes" --> drawings
+  theater -- "voices, playback" --> audio
+  stories -- "FigureCatalog, plates, flat images" --> drawings
+  stories -- "AI: write, describe" --> ai_access
+  stories -- "refs, tags, usage" --> resources
+  drawings -- "refs, tags, usage" --> resources
+  audio -- "refs, tags" --> resources
+  drawings -- "AI scan" --> ai_access
+```
+
+```mermaid
+%% Level 2: stories (changed: script added at the bottom) and theater (new parts)
+flowchart LR
+  subgraph stories_[stories]
+    library --> stage_sets --> script
+    library --> script
+    writing["writing (later)"] -.-> library
+    sharing["sharing (later)"] -.-> library
+  end
+  subgraph theater_[theater]
+    performance["performance: Play, Try on stage, Play through, TheaterImages from drawings + stories"] --> stage["stage: runner, Flame game, figures, captions, lines via audio"]
+    stage --> effects["effects: looks, palettes, lifetimes (domain) + Flame effects"]
+    performance --> effects
+  end
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. `stories/script` | `git mv lib/features/story_script/domain → lib/features/stories/script/domain`, entry `stories/script/script.dart` (the old barrel's `show` list); `stories.dart` re-exports it whole (the script model, `validateScript`, `ValidScript`, limits); part map `script: []`, `stage_sets: [script]`, `library: [script, stage_sets]`, `writing: [script, library, stage_sets]`, `sharing: [script, library, stage_sets]`; `story_script` leaves `allowedDependencies`; tests move to `test/features/stories/script/` | Owner: "stage sets and scripts belong to stories"; the cycle that kept it apart is gone. Rejected: a second public entry for the script (one barrel per module, CLAUDE.md) | owner |
+| 2. Module map | `ai_access: []`, `resources: []`, `audio: [resources]`, `drawings: [ai_access, resources]`, `stories: [drawings, audio, ai_access, resources]`, `theater: [stories, drawings, audio, resources]`, `editor: [theater, stories, drawings, audio, resources]` (added to the config here only if the checker accepts a module without a folder; otherwise by plan 8) | Owner's level 1, 2026-12-19 | owner |
+| 3. Parts of `theater` | `effects: []`, `stage: [effects]`, `performance: [stage, effects]`; `effect_look.dart`, `effect_palette.dart` and the effect lifetimes and particle caps (ADR-0022) into `effects/domain`, the Flame components in `effects/presentation`; `stage` = runner, `StagePort`, `TheaterImages`, `TheaterClips`, sprite turn, stage style, role voices, stage preferences and settings, game, components, captions, `TheaterScreen`, probe; `performance` = the screens below and the adapters that feed the stage. `partDiagrams.theater` → `docs/modules/theater.md` | Review C2's split, plus the performance the owner named | review, owner |
+| 4. What moves into `performance` | `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`), `resolveBackdrop`, `playStageSet`, `openShow`, `playStoredStory`, `StageTheaterImages`, `buildStageSetShow` and `buildPreviewScript` (pure, into `performance/domain`). Stays in `stories`: `stageSetCasting` and `ShowFigure` (stage set rules the editor uses), `stageSetShowImages` (painting flats is stage set work; exported for the theater), `resolveScreens` and `StageSetScreenResolver` (ADR-0022: `stories` resolves screens) | "Play", "Try on stage", "Play through" are theater (owner); the rules about stage sets stay with their owner | owner, ADR-0022 |
+| 5. Reading stories from the theater | `stories` exports two narrow things, no `data/`: a read port `StageSetCatalog` (stage set by id, its screens, a flat image's bytes, a screen's palette: what `StageTheaterImages` and Try on stage read today) with `stageSetCatalogProvider`; and `playableStory(ref or library, StoryId)` / `playableOf(Story)` returning `PlayableStory` (the `Story`, the resolved play-time script, palettes, voice language: today's body of `playStoredStory` up to `validateScript`). The theater validates (`validateScript` from `stories`) and plays | Mirrors `FigureCatalog` (ADR-0018); keeps screen resolution in `stories` (ADR-0022) | isaqb |
+| 6. `StoryStage` port | `stories/stage_sets/presentation/story_stage.dart`: `abstract interface class StoryStage { Future<void> playStory(BuildContext, StoryId); Future<void> playStageSet(BuildContext, StageSet, {List<ShowFigure> extras, bool stored}); Future<void> tryOnStage(BuildContext, {StageSetId? stageSet}); }`, `storyStageProvider` (default `UnwiredStoryStage`, which throws `StateError('StoryStage not wired')`); `theater/performance` implements it (`TheaterStoryStage`); `lib/app/stage_wiring.dart` (`stageOverrides()`) wires it, applied by `lib/main.dart` and the integration tests that play, like `usageOverrides()`. `stage_sets` is the lowest part with a presentation layer, so `library` and later `writing` (plan 7 adds `playDraft`) reach the same port | Owner: stories' screens reach the theater "by navigation wired in lib/app". A provider override (the `resourceUsageProvider` pattern) instead of constructor callbacks, because Play through sits two screens deep (tab → editor) and plan 7's review is a third caller; the library's existing tab callbacks (`TryStageSet`) stay | owner, isaqb |
+| 7. Domain purity of the closure (C7) | `check_boundaries.py`: a `domain/` file's transitive imports inside `lib/` must not reach a `domainForbidden` package (with a `--self-test` case). Meet it with pure entries: `TagSet` moves into `resources` (identical for drawing and stage set descriptions, ADR-0020's admission rule); a part whose entry exports widgets gets a pure model entry for other parts' domain code (e.g. `stage_sets/stage_sets_model.dart`, `drawings/library/library_model.dart`), or the domain gets its own type. The module page invariant "stage sets' domain uses no `drawings` types" becomes true | Review C7 | review |
+| 8. Docs drift (C11) | §2 and `CLAUDE.md` "Stack" (`flutter_onnxruntime`, `audioplayers`; on-device speech-to-text "planned" with the setting), §4 subdomain table (script model now `stories`, `resources` shared kernel, speech synthesis generic in `audio`), level-1 labels, §9 order (0019–0023), §11 sizes (`stories` with `script`, `theater` after the split), `TASKS.md` per-field limits line (no 500-character rule since scan-follow-ups), `theater.md` effects section | Review C11 | review |
+| 9. ADR-0023 | "Module structure: the theater performs, stories keep the formats, an editor composes" (accepted): the seven modules and their arrows, `story_script` → `stories/script`, the theater's parts and screens, `StoryStage`, the `editor` module (one editor, owns no stories, every rule and the basic edit operations in `stories/script`, session only; no registry until a second editor; contributed editors are modules here under the CLA), interfaces stay with their owners, `resources` stays a vocabulary. Amendments: ADR-0003 (the script model lives in `stories/script`; the theater depends on `stories`, not on the script alone; the theater still plays only `ValidScript`), ADR-0018 (the part `script`; Play screens left), ADR-0002 note (module list), ADR-0021/0022 notes (`TheaterClips` and screen resolution unchanged in meaning) | Each decision outlives the plan as an ADR | isaqb |
+
+## Tasks
+### T1 — `stories/script`
+- Decision 1. Paths: `lib/features/stories/script/**`, every importer (`lib/`, `test/`, `integration_test/`,
+  `tool/`, `test/eval/`), `lib/features/stories/stories.dart`, `stories/*/…` part entries, `architecture-rules.json`.
+- Check: format, analyze, `flutter test` (same count), boundary check 0.
+
+### T2 — Theater parts
+- Decision 3; `git mv`; `parts.theater`, the level-2 diagram on `docs/modules/theater.md` (`%% arch:level-2 theater`).
+- Check: as T1; `test/features/theater/` mirrors the parts where it is a plain move.
+
+### T3 — Flip: performance and `StoryStage`
+- Decisions 4–6. Paths: `lib/features/theater/performance/**`, `lib/features/stories/**` (the moved screens' callers
+  call `StoryStage`; `stage_sets_tab.dart`, `stage_set_editor_screen.dart`, `stories_tab.dart`; `StageSetCatalog`,
+  `PlayableStory`), `lib/features/stories/stories.dart`, `lib/features/theater/theater.dart`, `lib/app/**`
+  (`stage_wiring.dart`, `library_home_screen.dart` imports `TryOnStageScreen`/`ShowChoice` from `theater`, `app.dart`,
+  `main.dart`), tests that move with their code (try on stage, stage set play, story play), `integration_test/**`
+  (apply `stageOverrides()` where `usageOverrides()` is applied), `architecture-rules.json` (Decision 2).
+- New tests: `StoryStage` wiring is applied (like `test/app/usage_wiring_test.dart`); `UnwiredStoryStage` throws.
+- Check: as T1; `grep -rn "features/theater" lib/features/stories` empty.
+- Stop if: a `stories` screen needs a theater type in a public signature (report it; the port must use stories types).
+
+### T4 — C7
+- Decision 7. Paths: `scripts/check_boundaries.py` (+ self-test), `lib/features/resources/**` (`TagSet`),
+  `drawings`, `stories` users, new model entries, `architecture-rules.json` if the checker needs a setting.
+- Check: checker self-test; boundary check 0; a planted closure violation (a `domain/` file importing a part entry
+  that exports a widget) is reported, then reverted.
+
+### T5 — Docs (Decisions 8, 9)
+- ADR-0023 (new, accepted), ADR-0003/0018 amendments, ADR-0002/0021/0022 notes, ADR index; architecture §2, §4, §5
+  (level-1 as above without the plan marking, rows: `stories` with `script`, `theater` as the performance, `editor`
+  planned), §8 (Story format: "the theater plays only scripts validated by `stories/script`"), §9, §11, §12 (script,
+  story, stage, performance, editor); `docs/modules/stories.md` (part `script`, level 2), `theater.md` (parts, level 2,
+  depends on), `story_script.md` content merged into `stories.md` ("Script (part)") and the page removed (index and
+  links updated), `docs/modules/index.md`; `CLAUDE.md` "Project specifics" (modules: `ai_access`, `audio`, `drawings`,
+  `editor` (planned), `resources`, `stories`, `theater`; allowed dependencies; parts of `stories`, `theater`, `audio`;
+  commit scopes; non-negotiable "the theater plays only scripts validated by `stories/script`") and the "Hard rules"
+  line on the story model (ADR-0003: "Dart types in `stories` (the part `script` and `Story`)"); `TASKS.md`;
+  `docs/log.md`.
+- Check: OKF validator conformant; boundary check 0 with every diagram compared.
+
+### T6 — Delivery
+- Batch pipeline: branch `feat/theater-performance`, `/code-review` medium, PR, CI green, merge, next plan's branch
+  `feat/story-modifiers-spike` with the `Done` line. No local iOS run (no native change).
+
+## Verification
+All gates of CLAUDE.md "Build & test"; boundary check with planted bad imports (`stories` importing `theater`;
+`stage` importing `performance`; a domain closure reaching Flutter), then reverted; full Android integration suite in
+CI. No owner acceptance needed (no behaviour change).
+
+## Authority
+Repository edits as listed, including `scripts/check_boundaries.py`, `architecture-rules.json` and `CLAUDE.md`
+("Project specifics" and the story-model hard rule's module names, wording only). No new package dependency. VCS
+writes as the batch pipeline describes. AI budget: none. Blocking questions: none.
+
+## Review
+Revision 1 — self-review; structure settled with `isaqb-software-architect` (planning mode); submitted for approval
+with the batch.
+
+## Execution notes (nonbinding)
