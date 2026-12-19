@@ -263,3 +263,6 @@ Revision 1 — self-review and an architecture check with `isaqb-software-archit
 pinned-asset helper in `lib/core` (technical, two users, one delivery path for the beta), no run-time network (the
 guard stays), the build-time source added to §4 and §11 rather than the context view (no run-time external system),
 `flutter_onnxruntime` banned from domain code. Submitted for the owner's approval.
+
+## Execution notes (nonbinding)
+- Approved by the owner 2026-12-19 ("yes i approve"), revision 1, with the release `cut-out-model-v1` and the throwaway venv for quantization.
