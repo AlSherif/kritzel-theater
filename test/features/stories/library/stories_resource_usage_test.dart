@@ -118,6 +118,15 @@ void main() {
         [_story('a', 'Dragon trip')]);
   });
 
+  test('an untitled story is a user without a title (the asker names it)',
+      () async {
+    await stories.save(story('c', title: '  ', figure: 'f-owl'));
+    expect(await usage.usesOf(_ref(ResourceKind.figure, 'f-owl')), [
+      ResourceUse(_ref(ResourceKind.story, 'c'), null),
+      _story('b', 'Bedtime'),
+    ]);
+  });
+
   test('NoResourceUsage knows no users', () async {
     const none = NoResourceUsage();
     expect(await none.usesOf(_ref(ResourceKind.figure, 'f-fox')), isEmpty);

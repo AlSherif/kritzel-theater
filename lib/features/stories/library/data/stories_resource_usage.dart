@@ -83,9 +83,15 @@ final class StoriesResourceUsage implements ResourceUsage {
         _ => [kind],
       };
 
-  static ResourceUse _stageSetUse(StageSet set) =>
-      ResourceUse(ResourceRef(ResourceKind.stageSet, set.id.value), set.title);
+  static ResourceUse _stageSetUse(StageSet set) => ResourceUse(
+      ResourceRef(ResourceKind.stageSet, set.id.value),
+      _titleOrNull(set.title));
 
-  static ResourceUse _storyUse(StoryTitle story) =>
-      ResourceUse(ResourceRef(ResourceKind.story, story.id.value), story.title);
+  static ResourceUse _storyUse(StoryTitle story) => ResourceUse(
+      ResourceRef(ResourceKind.story, story.id.value),
+      _titleOrNull(story.title));
+
+  /// An empty or blank title is no title: the asking side shows its "untitled" label.
+  static String? _titleOrNull(String? title) =>
+      title == null || title.trim().isEmpty ? null : title;
 }
