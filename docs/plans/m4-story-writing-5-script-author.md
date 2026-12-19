@@ -308,3 +308,18 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   light does not stop rain …", "the first step of every scene is one effect step …, weather
   from an earlier scene does not carry over". Run 2 (the three prompts again, both models):
   6 of 6 valid, no missing end, no scene without weather (Haiku now ends the rain); 0.0108 USD.
+- T5 runs 3–6 (each new modifier once per model on room-box; the 11 new seeds without a prompt,
+  as a family that gave none; own lines; a German story from English inputs): 32 of 32 valid,
+  no retry, no repair. Read as intended: `unbearablyBoring` (both: flat, repetitive, "Wie
+  langweilig", mood calm), `dreamy` (both: soft magic, a glowing star, calm), `ballad` (both
+  rhyme in couplets), rescue, fightTheDragon (a friendly dragon, mood exciting), thatsMine
+  (both quarrel and share), defense (the wind), attack (kind: pillow and tickle attack),
+  spellGoesWrong (the box grows, said backwards), swapped, treasureMap, somethingEscapes,
+  bigSecret, unexpectedVisitor; the kids' rules held in every one. Own lines
+  ("Lina: Was ist denn in der Kiste?", "Erzähler: Und dann wurde es ganz still.") kept word for
+  word and in order by both. owl-branch (English inputs) asked in German: both wrote German.
+  Left: 3 of 38 scenes in runs 2–6 without a weather step (Muse ballad scene 4, Haiku rescue
+  scene 2) and one missing end (Haiku defense, "the wind is gone"); not tightened again (the
+  plan's one tightening is used; the theater ends every effect at the next scene).
+- T5 spend: key usage 0.9431 → 1.0477 USD = 0.105 USD of the 0.70 USD cap (runs 0.0529 +
+  0.0108 + 0.0097 + 0.0303 + 0.0029 + 0.0024).
