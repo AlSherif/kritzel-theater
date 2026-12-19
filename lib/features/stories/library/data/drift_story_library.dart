@@ -12,6 +12,7 @@ import '../domain/story.dart';
 import '../domain/story_library.dart';
 import '../domain/story_uses.dart';
 import 'story_storage_codec.dart';
+import 'story_store_access.dart';
 
 /// [StoryLibrary] on the tables `stories` and `story_uses` of `stories.sqlite` (plan story-store,
 /// Decision 1): a story is its storage document ([encodeStory], ADR-0006) plus copies of its
@@ -24,13 +25,17 @@ class DriftStoryLibrary implements StoryLibrary {
   /// [closeDatabase]: whether [close] closes the database too (false when it is shared with the
   /// stage set library, whose provider owns it).
   DriftStoryLibrary(
-    this._db, {
+    StoriesDatabase db, {
     DateTime Function() clock = DateTime.now,
     bool closeDatabase = true,
-  })  : _clock = clock,
+  })  : _db = StoryStoreAccess(db),
+        _database = db,
+        _clock = clock,
         _closeDatabase = closeDatabase;
 
-  final StoriesDatabase _db;
+  /// The part's own tables (only these are queried here).
+  final StoryStoreAccess _db;
+  final StoriesDatabase _database;
   final DateTime Function() _clock;
   final bool _closeDatabase;
   final _changes = StreamController<void>.broadcast();
@@ -45,7 +50,7 @@ class DriftStoryLibrary implements StoryLibrary {
   /// Closes the [changes] stream (and the database if it owns it).
   Future<void> close() async {
     await _changes.close();
-    if (_closeDatabase) await _db.close();
+    if (_closeDatabase) await _database.close();
   }
 
   @override
