@@ -9,19 +9,19 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 
 # theater
 **Responsibility:** Performs a story script as a paper-puppet show on a Flame stage, with captions and voices kept in sync.
-**Owns data:** the family's theater settings in `shared_preferences` (keys prefixed `theater.`: preferred voice per language, narrator voice per language, tempo, speaker cue style `theater.cue`, caption style `theater.caption`); the per-role voice settings travel inside the script's cast; the own voices' packs (bundled assets `assets/voices/<pack>/`; on Android unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and the rendered clips (`<app cache>/theater/voice-clips/`, at most 50 MB) ([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)).
-**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?, clips: TheaterClips?)` (null clips = no recorded lines; null voice = `RoutingVoice.device()`: the own voice or the device's text-to-speech as the family chose; null styles = the stage settings), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `speakerCue`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` → `FigureImage` (sprite PNG bytes + `SpriteOrientation`: `SpriteView` side/top/front/none and heading, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `drawing(DrawingRef)` whole cropped drawing, null = not found; `palette(DrawingRef)` the drawing's main colours as ARGB for the effects, null = none); `TheaterClips` (port: `clip(ClipRef)` → `Clip?`, a recorded line, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md)); `VoiceSource` (`prepare`, `speak(SpokenLine)`, `stop`), `SpokenLine` with `LineSpeaker` (`NarratorSpeaker`, `RoleLineSpeaker`) and `VoiceUnavailable`; `registerVoiceLicences()` (the own voices' credits on the licence page); `VoiceSettingsScreen()` (the "Theater settings": stage styles with a live preview, voice picker, preview and tempo; for tests only `catalog`, `preferences`, `preview`, `stagePreferences`, `personalVoice`, `voicePacks` and `livePreview`).
-**Depends on:** `story_script`; voices through its own `VoiceSource` port (the own voices and device text-to-speech now, recorded lines later); `flutter_onnxruntime` and `audioplayers` in `data/` (ADR-0021).
-**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a voice that needs the network or isn't installed is never chosen or listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)); a speaker cue lives exactly as long as its caption and always leaves the figure at rest; a show doesn't change its styles mid-run.
-**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`; `effect` for stage effects), `theater_clips.dart` (`TheaterClips`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`), `VoiceSource` (preparing and speaking a `SpokenLine`, `VoiceUnavailable`), `spoken_line.dart`, `role_voices.dart` (`roleVoices`, `defaultRoleVoices`), `audio_playback.dart` (`Clip`, `ClipFormat`, `AudioPlayback`, `PlaybackUnavailable`), `voice_packs.dart` (`VoicePack`, `VoicePackFiles`, `VoicePacks`), `TheaterImages` with `FigureImage` and `SpriteOrientation`, `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`), `voice_choice.dart` (`VoiceOption`, `VoiceQuality`, `Tempo`, `applyTempo`, `localVoicesFor`, `chooseVoice`, `chooseLineVoice`, `preferredVoiceFor`), `personal_voice.dart` (`PersonalVoicePort`, `PersonalVoiceAccess`, `NoPersonalVoice`); `data/` `RoutingVoice` (the theater's `VoiceSource`), `NeuralVoice` (the own voices), `neural/` (normalizers, G2P, Piper config and ids, PCM and WAV, `OnnxVoice` over `flutter_onnxruntime`), `BundledVoicePacks`, `ClipCache`, `AudioPlayerPlayback`, `FlutterTtsVoice`, the `flutter_tts` adapter of `VoiceSource`, `VoiceCatalog` (the device's voices from `getVoices` plus the Personal Voices), `PersonalVoiceChannel` (the iOS runner's method channel, `devicePersonalVoice()`), `VoicePreferences` and `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen`, `VoiceSettingsScreen` with `StageSettingsSection` and its `PersonalVoiceCard` (with `TheaterProbe` in its part file `theater_probe.dart`), `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `StageGeometry`. `presentation/effects/` holds the effect prototypes (see "Effects (prototypes)"), not exported and not used by the show yet.
+**Owns data:** the family's stage settings in `shared_preferences` (speaker cue style `theater.cue`, caption style `theater.caption`); the per-role voice settings travel inside the script's cast. The voice choices (`theater.voice.*`, `theater.narratorVoice.*`, `theater.tempo`), the own voices' packs and the clip cache moved to [`audio`](audio.md) with their keys and paths unchanged (plan [audio-voices](../plans/m4-story-writing-1-audio-voices.md), [ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)).
+**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?, clips: TheaterClips?)` (a Riverpod consumer: it needs a `ProviderScope`; null clips = no recorded lines; null voice = `audio`'s `deviceVoiceProvider`: the own voice or the device's text-to-speech as the family chose; null styles = the stage settings), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `speakerCue`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` → `FigureImage` (sprite PNG bytes + `SpriteOrientation`: `SpriteView` side/top/front/none and heading, [ADR-0012](../architecture/adr/0012-figure-orientation.md)), `drawing(DrawingRef)` whole cropped drawing, null = not found; `palette(DrawingRef)` the drawing's main colours as ARGB for the effects, null = none); `TheaterClips` (port: `clip(ClipRef)` → `audio`'s `Clip?`, a recorded line, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md)); `StageSettingsScreen()` ("Stage" in the settings hub: speaker cue and caption style with a live preview; for tests only `stagePreferences` and `livePreview`).
+**Depends on:** `story_script` (the script it plays) and `audio` (`VoiceSource` with `SpokenLine`, `deviceVoiceProvider`, `AudioPlayback`, `Clip`, `DevicePlayback`); Flame and Riverpod in `presentation/`.
+**Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a speaker cue lives exactly as long as its caption and always leaves the figure at rest; a show doesn't change its styles mid-run.
+**Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`; `effect` for stage effects), `theater_clips.dart` (`TheaterClips`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`), `role_voices.dart` (`roleVoices`, `defaultRoleVoices`), `TheaterImages` with `FigureImage` and `SpriteOrientation`, `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`); `timeline_runner.dart` also holds `voiceShapeOf` and `lineLength`; `data/` `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `StageSettingsScreen` with `StageSettingsSection`, `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `StageGeometry`. `presentation/effects/` holds the effect prototypes (see "Effects (prototypes)"), not exported and not used by the show yet.
 
 ## Playing a script
 `TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
 into the scene; if the scene has a travel, its scroll (`StagePort.scroll`) and its `during` steps start together and
 the travel ends when both have ended; then the timeline steps play one after another. A `TogetherStep` starts all its
 children and ends when the last one has ended. A line shows its caption (`speakerName` null for the narrator, else the
-cast name), is spoken by the `VoiceSource` with the speaker's voice (narrator: `Voice.standard`, marked `narrator: true`
-so the family's narrator voice can speak it) and the show language,
+cast name), is spoken by `audio`'s `VoiceSource` as a `SpokenLine` with the speaker's voice shape (narrator:
+`NarratorSpeaker`, so the family's narrator voice can speak it) and the show language,
 and only then is the caption cleared and the next step started. `WaitStep` waits on the stage clock
 (`StagePort.wait`); enter, exit, move and gesture steps (figure effects and transformations included) go to
 `StagePort.animate`; `StageEffectStep` and `StageEffectEnd` go to `StagePort.effect`, which completes after the
@@ -37,19 +37,15 @@ completes at once without error. A runner plays once; errors of the stage propag
 plus 1 s, then it is stopped); no clips port, no clip, no playback or an error: the voice speaks the line. There is no
 pause yet.
 
-`FlutterTtsVoice` sets language, voice, pitch and rate per line (rate = 0.5 × speed × tempo, the plugin's normal rate
-on both platforms; see "Voices" below) and completes a line itself on stop and on engine errors, because the plugin doesn't on every platform (a stop
-during the line's setup ends it at once); an unavailable language, a failed line or an engine that doesn't answer
-within 10 s throws `VoiceUnavailable`, and the next line tries the engine setup again. On iOS it
-sets the playback audio category (audible with the silent switch on); the Android manifest declares the `TTS_SERVICE`
-query (Android 11+).
+How the voices set language, voice, pitch and rate, and how they fail, is `audio`'s ([audio](audio.md), "The system
+voice's adapter"); the runner only needs `speak` to complete or throw.
 
 ```mermaid
 sequenceDiagram
   participant R as TimelineRunner
   participant S as StagePort
   participant V as VoiceSource
-  Note over V: FlutterTtsVoice in theater/data
+  Note over V: audio (RoutingVoice: own voice or device text-to-speech)
   R->>S: beginScene(i, scene)
   S-->>R: transition done
   par travel
@@ -59,123 +55,22 @@ sequenceDiagram
     R->>V: speak(line)
   end
   R->>S: showCaption(name, text)
-  R->>V: speak(text, language, pitch, speed)
+  R->>V: speak(SpokenLine: text, language, speaker with shape)
   V-->>R: spoken (or throws, then S.wait(estimate))
   R->>S: clearCaption()
   R->>S: animate(step) for enter, exit, move, gestures
 ```
 
-## Voices
-**Spoken lines** ([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)). The runner builds a
-`SpokenLine` per `SayStep` (text, language, `NarratorSpeaker` or `RoleLineSpeaker` with the role's effective voice) and
-gives the voice all of a show's lines in order at the start (`prepare`). **Role voices** (owner, 2026-12-18):
-`roleVoices` (`domain/role_voices.dart`) gives each role whose script voice is the standard (1.0/1.0) a distinct
-default from a fixed table in cast order (pitch 1.0, 1.2, 0.85, 1.3, 0.78, 1.1; speeds 0.9–1.1); a script voice of its
-own wins; the narrator stays standard. Every synthesized voice gets these values: the system voices and the Personal
-Voice through `setPitch`/`setSpeechRate`, the own voice by its length scale and resampling. iOS applies the pitch to
-a Personal Voice, lightly (the owner's iPhone, 2026-12-19; it renders no buffer for Personal Voices, so there is no
-other way). A clip (a rendered line, later a recording) plays unchanged.
-
-**Routing.** `RoutingVoice` (`data/`) sends each line to the own voice (`NeuralVoice`) or to `FlutterTtsVoice`, as
-`chooseLineVoice` decides over the app voices (`VoiceOption.app`, id `app:<pack id>`) and, only when the family picked a
-system voice or "Narrator only", the device's voices. App voices are listed first in their language and chosen
-automatically while their pack is present. After an own-voice failure the rest of the show speaks with the system
-voice; the runner's timed captions remain the last fallback. `RoutingVoice.onRoute` reports which voice spoke (tests).
-
-**The own voices.** `BundledVoicePacks` (`VoicePacks` port) knows two packs: German `de-thorsten-medium` ("Thorsten":
-rhasspy Piper Thorsten medium with apptor-g2p-de) and English `en-hifi-tts-92-medium` ("Cori": Piper hi-fi TTS 92 with
-CMUdict and the northlight G2P). Their files are fetched at build time by `scripts/fetch_voices.py` (pinned revisions and
-SHA-256 in `assets/voices/voices.lock.json`; not in git); a build without them has no packs and speaks with the system
-voice. ONNX Runtime opens models by path: on iOS they are used where they lie in the app bundle, on Android copied
-once per pack version, checked against the lock, older versions deleted. `NeuralVoice` loads a pack on the first line
-of its language (models stay loaded while the app runs, `NeuralVoice.shared`) and renders lines one after another in
-the order `prepare` got them: `normalizeGerman`/`normalizeEnglish` (numbers, times, ordinals, abbreviations),
-`textPieces` (words and the pauses `, . ! ? ; :`), G2P per word (German: apptor's exception and English lists, compound
-suffixes, the CTC model; English: CMUdict, northlight for unknown words, the US convention map), Piper ids, the VITS model
-(`OnnxVoice` over `flutter_onnxruntime`), PCM resampled by the pitch (clamped 0.75–1.35) after rendering at the
-compensated length scale (`pcm.dart`), a 16-bit WAV in the `ClipCache` (named by a hash of pack, version, phonemes,
-length scale and pitch). No word is ever dropped: a word the model reads as nothing is spelled letter by letter.
-`AudioPlayerPlayback` (`audioplayers`) plays the clip and completes at its end (or at the latest 2 s after its length).
-Credits: each pack's `credits.txt` and licence texts go on Flutter's licence page (`registerVoiceLicences`, the
-settings hub's "Licences"), the voice list shows one credit line per app voice.
-
-**System voices.** Per line `FlutterTtsVoice` sets the language, then the voice `chooseLineVoice` picks for that language from the device's
-voices (`VoiceCatalog`, read once per adapter, and once more when the family's choice isn't in that list, e.g. a
-Personal Voice allowed meanwhile) and the family's preferred voice (`VoicePreferences`, read per line). A narrator line
-takes the family's narrator voice while it is there ("Narrator only", see "Personal Voice" below); otherwise every line
-follows `chooseVoice`:
-1. the preferred voice for the line's language, if it is still installed and local;
-2. otherwise the best local voice for the exact locale (`de-DE`), then for the same language (`de-*`), by quality
-   premium > enhanced > normal > compact, ties by name; character voices (iOS novelty and Eloquence voices) and
-   Personal Voices are never picked automatically;
-3. otherwise none: only the language is set and the platform's default voice speaks.
-
-The voice is set after the language (iOS `setLanguage` clears it), by name and locale plus the iOS identifier; if the
-engine refuses it, the default voice speaks. Network voices and voices whose data isn't installed are never chosen or
-listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)). The family tempo (slower 0.8, normal 1.0,
-faster 1.2) multiplies the role's speed, kept within `ScriptLimits.minVoice`..`maxVoice` (`applyTempo`).
-
-`VoiceCatalog` maps the plugin's string values: iOS quality `default` → normal, `enhanced`, `premium`; Android `very
-high` → premium, `high` → enhanced, `normal`/`unknown` → normal, `low`/`very low` → compact; Android `network_required`
-or the `networkTts` feature mark a network voice, the `notInstalled` feature a voice still to download.
-`VoicePreferences` stores `theater.voice.<language code>` (absent = automatic), `theater.narratorVoice.<language code>`
-(absent = the narrator speaks with the voice of every part) and `theater.tempo`; reads fall back to the defaults when
-the store is unavailable.
-
-`VoiceSettingsScreen` (titled "Theater settings"; opened from the gear button on the start screen, behind the parent
-gate) shows the "Stage" section on top (see "Speaker cues" below), then the tempo choice, an always-shown one-line hint
-that premium and enhanced system voices are free ("How?" expands the platform's install steps) and, per app language with the app's own first, the local voices: "Automatic: best voice" (with the
-voice it picks now) and every voice with its quality label and locale. A choice is saved at once; "Listen" speaks a
-sample sentence in that language with the saved choice (through `RoutingVoice`, so the app voice speaks when chosen).
-The app voices come first in their language, labelled "App voice, offline" with their credit line; "Automatic" names
-the voice it picks (the app voice while its pack is present). When the automatic pick is below "enhanced" or there is none,
-the full hint card explains how to install better free voices (iOS: Spoken Content voices; Android: the engine's voice data).
-The screen builds one `FlutterTts` for the list and the preview, because each `FlutterTts` takes over the plugin's
-callbacks.
-
-### Personal Voice (iOS 17+)
-The parent's own Apple Personal Voice can speak in the theater on their devices; it is never shipped or sent (it stays
-on the device, where iOS keeps it) and speaks through the same local `flutter_tts` path as every voice (ADR-0009).
-`PersonalVoicePort` (`theater/domain`) answers the access (`unsupported`, `notDetermined`, `denied`, `authorized`),
-asks for it and lists the Personal Voices; `PersonalVoiceChannel` (`theater/data`) implements it over the method
-channel `kritzel/theater/personal_voice` that `ios/Runner/TheaterPersonalVoiceChannel.swift` registers (native code
-home rule, ADR-0021) (`status`, `request`, `voices`: the
-voices of `AVSpeechSynthesisVoice.speechVoices()` with `voiceTraits.isPersonalVoice`, only once authorized); Android,
-other platforms and tests get `NoPersonalVoice`. `VoiceCatalog` marks a voice of `getVoices` the port lists
-(`VoiceOption.personal`) and adds one `getVoices` misses; `localVoicesFor` lists Personal Voices first in their
-language. Speaking sets the voice by its identifier (flutter_tts: `AVSpeechSynthesisVoice(identifier:)`).
-
-In `VoiceSettingsScreen` the `PersonalVoiceCard` shows, below the voice hint: nothing when unsupported; "Use my
-Personal Voice" when not asked yet (asks iOS only when tapped, the system's own one-time prompt); how to allow it in
-the iOS Settings when denied; "No Personal Voice on this device" with how to create one; or a note that it is listed.
-The screen checks the access again when the app returns to the foreground (e.g. from the iOS Settings). A Personal
-Voice is listed first in its language, labelled "Personal Voice". Chosen in the list it speaks every part (pitch and
-speed per role still apply); the switch "Narrator only" (with its own preview) makes it speak only the narrator, and
-the figures keep the voice chosen in the list. The two exclude each other: turning "Narrator only" on while the
-Personal Voice is chosen for every part sets every part back to "Automatic", and choosing it for every part turns
-"Narrator only" off. The simulator can't create a Personal Voice: widget tests use a fake port, the integration test
-checks that the runner's channel answers, and the real voice is checked on the owner's device.
-
-```mermaid
-flowchart LR
-  app["lib/app start screen: settings button"] --> screen["VoiceSettingsScreen"]
-  screen --> prefs["VoicePreferences (shared_preferences)"]
-  screen --> stage["StagePreferences (shared_preferences)"]
-  screen --> preview["StagePreview (TheaterGame demo)"]
-  screen --> catalog["VoiceCatalog (flutter_tts getVoices)"]
-  screen --> personal["PersonalVoicePort (domain)"]
-  catalog --> personal
-  personal --> channel["PersonalVoiceChannel: ios/Runner method channel kritzel/theater/personal_voice"]
-  screen --> route["RoutingVoice (preview)"]
-  runner["TimelineRunner: prepare, speak(SpokenLine)"] --> route
-  route --> choose["chooseLineVoice (domain)"]
-  route --> neural["NeuralVoice: G2P, ONNX Runtime, ClipCache"]
-  route --> tts["FlutterTtsVoice"]
-  neural --> packs["BundledVoicePacks (VoicePacks port)"]
-  neural --> playback["AudioPlayerPlayback (AudioPlayback port)"]
-  tts --> prefs
-  tts --> catalog
-```
+## Lines and voices
+The theater speaks through `audio` ([audio](audio.md), "Voices"): `TheaterScreen` takes `audio`'s
+`deviceVoiceProvider` (the own voice or the device's text-to-speech, as the family chose in "Voices") unless a test
+passes a `VoiceSource`, and plays recorded lines with `audio`'s `DevicePlayback`. The runner maps each `SayStep` to an
+audio `SpokenLine` without script types: the narrator is `NarratorSpeaker`; a role is `RoleLineSpeaker(role id,
+voiceShapeOf(effective voice))`. **Role voices** (owner, 2026-12-18) are the theater's rule: `roleVoices`
+(`domain/role_voices.dart`) gives each role whose script voice is the standard (1.0/1.0) a distinct default from a
+fixed table in cast order (pitch 1.0, 1.2, 0.85, 1.3, 0.78, 1.1; speeds 0.9–1.1); a script voice of its own wins; the
+narrator stays standard. `audio`'s `VoiceLimits` agree with `ScriptLimits.minVoice`/`maxVoice`
+(`test/features/theater/audio_mapping_test.dart`).
 
 ## The stage
 `TheaterScreen` lays out the largest 16:9 box that fits the screen, centered on a dark letterbox, with the
@@ -183,7 +78,7 @@ flowchart LR
 app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous
 preference). An iPad with multitasking ignores the landscape lock, so in portrait the band below the stage says "Turn
 the device for a big stage." (`turnDevice`, usability review U15); requiring full screen in `Info.plist` would lock it
-but turns off Split View for the whole app, so it stays a hint. It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? FlutterTtsVoice(),
+but turns off Split View for the whole app, so it stays a hint. It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? audio's deviceVoiceProvider,
 language)`, starts `play` once the game has loaded, shows a replay button when `play` completes (a new runner from
 scene 0) and cancels the runner on close and on dispose.
 
@@ -282,7 +177,7 @@ clamped sideways inside the stage box and below the head when there is no room a
 off-stage speaker and a speaker that just left use the band. `TheaterScreen` reads both settings once when it opens
 (`StagePreferences`, reads never fail); the constructor's `cueStyle` / `captionStyle` override them.
 
-The "Stage" section of the settings shows six cue tiles and two caption tiles (saved at once; their labels are
+`StageSettingsScreen` ("Stage" in the settings hub, behind the parent gate) shows six cue tiles and two caption tiles (saved at once; their labels are
 `TileLabel`s from `lib/core/widgets/tile_label.dart`: a single word shrinks to one line instead of breaking, usability
 review U14) and `StagePreview`, a
 small 16:9 `TheaterGame` with two placeholder figures that take turns speaking a localized line every 2.5 s with the
@@ -299,7 +194,7 @@ flowchart LR
   box --> captions["caption overlay"]
   screen --> runner["TimelineRunner"]
   runner --> game
-  runner --> voice["VoiceSource: FlutterTtsVoice"]
+  runner --> voice["VoiceSource (audio: deviceVoiceProvider)"]
   game --> figures["FigureComponent + placeholder"]
 ```
 

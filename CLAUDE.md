@@ -220,18 +220,20 @@ Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulat
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
-- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts, `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
-- **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `drawings`, `resources`, `stories`, `story_script`, `theater`.
-- **Allowed module dependencies:** `drawings → ai_access, resources`; `theater → story_script`; `stories → story_script, drawings, theater, ai_access, resources`; `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
+- **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `flutter_onnxruntime` + `audioplayers` (`audio`), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); planned: on-device speech-to-text (M4 prompt screen), go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
+- **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `resources`, `stories`, `story_script`, `theater`.
+- **Allowed module dependencies:** `drawings → ai_access, resources`; `theater → story_script, audio`; `stories → story_script, drawings, theater, ai_access, resources, audio`; `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
   too (`stage_sets`, the bottom part with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `stage_sets`; later
   `writing` and `sharing` → both, created by their first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018).
+  `audio` has enforced parts too (`playback`; `voices` → `playback`; later `recordings` → `playback` and `dictation`,
+  created by their first file) along `parts.audio`; see `docs/modules/audio.md`, "Structure (level 2)" (ADR-0019).
 - **Domain code:** `domain/` inside a module (pure Dart: no Flutter, plugins, drift, HTTP or `lib/core`); `data/` is private; `presentation/` holds widgets and Riverpod providers.
 - **Outside the modules:** `lib/main.dart` + `lib/app/` = composition root (shell, settings hub, wiring; a router later); `lib/core/` = technical helpers without business rules, imports no module.
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
 - **API contracts:** none provided across a process boundary. OpenRouter is consumed through a hand-written client in `ai_access/data` (ADR-0005, deviation approved by the owner). Story formats are serializers in `stories/data`: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram with the code).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
-- **Commit scopes:** the module names (`resources` included) plus `app`, `core`, `docs`, `ci`, `deps`.
+- **Commit scopes:** the module names (`resources` and `audio` included) plus `app`, `core`, `docs`, `ci`, `deps`.
 - **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `story_script`; domains reach AI only through their own ports.
 <!-- /arch:project-specifics -->
