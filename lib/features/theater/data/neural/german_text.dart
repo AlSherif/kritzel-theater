@@ -8,7 +8,7 @@
 String normalizeGerman(String text) {
   var out = text;
   for (final MapEntry(:key, :value) in _abbreviations.entries) {
-    out = out.replaceAll(key, value);
+    out = out.replaceAll(_abbreviation(key), value);
   }
   out = out.replaceAllMapped(RegExp(r'\b(\d{1,2}):(\d{2})(\s*Uhr)?\b'), (m) {
     final hours = int.parse(m[1]!);
@@ -125,6 +125,14 @@ const _months = {
 };
 
 /// Abbreviations and symbols, longest first where one contains another.
+/// [key] as a pattern: an abbreviation that starts with a letter only at the start of a word
+/// ("Jessica." keeps its "ca.", "Uhr." its "Hr."); symbols anywhere.
+Pattern _abbreviation(String key) => RegExp(
+    key.startsWith(RegExp(r'\p{L}', unicode: true))
+        ? '(?<![\\p{L}\\p{N}])${RegExp.escape(key)}'
+        : RegExp.escape(key),
+    unicode: true);
+
 const _abbreviations = {
   'z. B.': 'zum Beispiel',
   'z.B.': 'zum Beispiel',

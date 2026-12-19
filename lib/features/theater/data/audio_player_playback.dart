@@ -23,6 +23,9 @@ class AudioPlayerPlayback implements AudioPlayback {
   AudioPlayer? _player;
   StreamSubscription<void>? _completions;
   Completer<void>? _clip;
+  // When the current clip may report its end at the earliest: a completion event before that
+  // is a late one of an earlier clip.
+  DateTime _endsNotBefore = DateTime(0);
 
   @override
   Future<void> play(Clip clip) async {
@@ -34,7 +37,14 @@ class AudioPlayerPlayback implements AudioPlayback {
     final player = _player ??= _create();
     try {
       await player.stop();
+      if (playing.isCompleted) return; // stopped while starting
+      _endsNotBefore = DateTime.now().add(clip.duration - _earlyEnd);
       await player.play(DeviceFileSource(clip.path));
+      if (playing.isCompleted) {
+        // Stopped while starting: the clip must not go on after the stop.
+        await player.stop();
+        return;
+      }
     } on Object catch (error) {
       _finish(playing);
       throw PlaybackUnavailable('playing failed: $error');
@@ -77,9 +87,15 @@ class AudioPlayerPlayback implements AudioPlayback {
           ),
         ))
         .ignore();
-    _completions = player.onPlayerComplete.listen((_) => _finish(_clip));
+    _completions = player.onPlayerComplete.listen((_) {
+      if (DateTime.now().isBefore(_endsNotBefore)) return;
+      _finish(_clip);
+    });
     return player;
   }
+
+  /// How much earlier than its duration a clip's real end may be reported.
+  static const _earlyEnd = Duration(milliseconds: 300);
 
   void _finish(Completer<void>? clip) {
     if (clip == null || clip.isCompleted) return;

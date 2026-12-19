@@ -85,5 +85,12 @@ void main() {
       expect(normalizeGerman('um 7:30 Uhr'), 'um sieben Uhr dreißig');
       expect(normalizeGerman('um 1:00'), 'um ein Uhr');
     });
+
+    test('abbreviations only at the start of a word', () {
+      expect(normalizeGerman('Das ist Jessica.'), 'Das ist Jessica.');
+      expect(normalizeGerman('Es ist drei Uhr.'), 'Es ist drei Uhr.');
+      expect(normalizeGerman('Dr. Igel kommt ca. um drei, z.B. heute.'),
+          'Doktor Igel kommt circa um drei, zum Beispiel heute.');
+    });
   });
 }

@@ -109,8 +109,13 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  NeuralVoice voice({NeuralEngine? using, Tempo tempo = Tempo.normal}) =>
+  NeuralVoice voice(
+          {NeuralEngine? using,
+          Tempo tempo = Tempo.normal,
+          Future<Tempo> Function()? tempos,
+          Duration renderLimit = const Duration(seconds: 15)}) =>
       NeuralVoice(
+        renderLimit: renderLimit,
         packs: OpenPacks(const [thorstenPack]),
         playback: playback,
         cache: () async => ClipCache(dir),
@@ -118,7 +123,7 @@ void main() {
           loads++;
           return using ?? engine;
         },
-        tempo: () async => tempo,
+        tempo: tempos ?? () async => tempo,
         encode: (samples, pitch, rate) async =>
             wavBytes(resample(samples, pitch), rate),
       );
@@ -210,5 +215,25 @@ void main() {
         throwsA(isA<VoiceUnavailable>()));
     await expectLater(voice().speak(line('x', language: 'fr-FR')),
         throwsA(isA<VoiceUnavailable>()));
+  });
+
+  test('a new family tempo renders the line again', () async {
+    var tempo = Tempo.normal;
+    final neural = voice(tempos: () async => tempo);
+    await neural.speak(line('one'));
+    tempo = Tempo.slower;
+    await neural.speak(line('one'));
+    expect(log.where((l) => l.startsWith('render')), [
+      'render p:one x1.0',
+      'render p:one x${1.0 / Tempo.slower.factor}',
+    ]);
+  });
+
+  test('a clip that takes too long is VoiceUnavailable', () async {
+    final neural = voice(renderLimit: const Duration(milliseconds: 50));
+    engine.gate = Completer<void>();
+    await expectLater(
+        neural.speak(line('one')), throwsA(isA<VoiceUnavailable>()));
+    engine.gate!.complete();
   });
 }

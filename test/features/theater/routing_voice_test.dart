@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -46,7 +47,10 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  RoutingVoice routing({bool packs = true, bool failing = false}) =>
+  RoutingVoice routing(
+          {bool packs = true,
+          bool failing = false,
+          Future<List<VoiceOption>> Function()? systemVoices}) =>
       RoutingVoice(
         neural: NeuralVoice(
           packs: packs ? OpenPacks(const [thorstenPack]) : noVoicePacks,
@@ -58,7 +62,7 @@ void main() {
         ),
         system: system,
         preferences: VoicePreferences(),
-        systemVoices: () async => const [anna, mine],
+        systemVoices: systemVoices ?? () async => const [anna, mine],
       );
 
   SpokenLine say(String text, {bool narrator = false}) => SpokenLine(
@@ -121,5 +125,47 @@ void main() {
   test('stop stops both voices', () async {
     await routing().stop();
     expect(system.stops, 1);
+  });
+
+  test('a chosen system voice speaks while the device list reads empty',
+      () async {
+    await VoicePreferences().setVoiceFor('de-DE', 'de.anna');
+    var reads = 0;
+    final voice = routing(systemVoices: () async {
+      reads++;
+      return reads == 1 ? const <VoiceOption>[] : const [anna];
+    });
+    await voice.speak(say('one'));
+    await voice.speak(say('two'));
+    expect(routes, [VoiceRoute.system, VoiceRoute.system]);
+    expect(reads, 2, reason: 'an empty list is read again');
+  });
+
+  test('a chosen voice missing from the list is looked for once more',
+      () async {
+    await VoicePreferences().setVoiceFor('de-DE', 'de.mine');
+    var reads = 0;
+    final voice = routing(systemVoices: () async {
+      reads++;
+      return reads == 1 ? const [anna] : const [anna, mine];
+    });
+    await voice.speak(say('one'));
+    expect(routes, [VoiceRoute.system]);
+    expect(reads, 2);
+  });
+
+  test('a stop while a line is being routed speaks nothing', () async {
+    await VoicePreferences().setVoiceFor('de-DE', 'de.anna');
+    final list = Completer<List<VoiceOption>>();
+    final voice = routing(systemVoices: () => list.future);
+    final speaking = voice.speak(say('one'));
+    final preparing = voice.prepare([say('one')]);
+    await pumpEventQueue();
+    await voice.stop();
+    list.complete(const [anna]);
+    await speaking;
+    await preparing;
+    expect(routes, isEmpty);
+    expect(system.lines, isEmpty);
   });
 }

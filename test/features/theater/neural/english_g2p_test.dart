@@ -120,4 +120,10 @@ void main() {
     expect(normalizeEnglish('1234'), 'one thousand two hundred thirty four');
     expect(normalizeEnglish('123456'), 'one two three four five six');
   });
+
+  test('abbreviations only at the start of a word', () {
+    expect(normalizeEnglish('Hi, Thomas.'), 'Hi, Thomas.');
+    expect(normalizeEnglish('Mr. Fox met Dr. Owl, e.g. at 5 & 6.'),
+        'mister Fox met doctor Owl, for example at five and six.');
+  });
 }
