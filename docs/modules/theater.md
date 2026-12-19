@@ -15,6 +15,34 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 **Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a speaker cue lives exactly as long as its caption and always leaves the figure at rest; a show doesn't change its styles mid-run.
 **Internal layout:** `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`; `effect` for stage effects), `theater_clips.dart` (`TheaterClips`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`), `role_voices.dart` (`roleVoices`, `defaultRoleVoices`), `TheaterImages` with `FigureImage` and `SpriteOrientation`, `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`); `timeline_runner.dart` also holds `voiceShapeOf` and `lineLength`; `data/` `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `StageSettingsScreen` with `StageSettingsSection`, `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `StageGeometry`. `presentation/effects/` holds the effect prototypes (see "Effects (prototypes)"), not exported and not used by the show yet.
 
+## Structure (level 2)
+Refines the `theater` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
+`theater` is one module with one public entry (`theater.dart`), split into **parts** ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
+plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md), 2026-12-19), as `stories`, `drawings`
+and `audio` are: each part is a folder `lib/features/theater/<part>/` with its own `domain/` (pure), `data/` (private)
+and `presentation/` as it needs, and an entry `<part>/<part>.dart` (exports with `show`) that the other parts use;
+`theater.dart` exports from the parts' files directly. `python3 scripts/check_boundaries.py` enforces them (config
+`parts.theater` in `architecture-rules.json`) and compares this diagram with the code.
+
+```mermaid
+%% arch:level-2 theater
+flowchart LR
+  subgraph theater_["theater (level-1 block; public entry theater.dart)"]
+    performance["performance<br/>Play, Try on stage, Play through<br/>TheaterStoryStage, StageTheaterImages<br/>show builders (domain)"]
+    stage["stage<br/>TimelineRunner, StagePort, TheaterImages, TheaterClips<br/>TheaterGame, figures, captions, TheaterScreen<br/>stage settings"]
+    effects["effects<br/>looks, palettes, replacedBy, ParticleBudget (domain)<br/>stage and figure effects, StageGeometry"]
+  end
+  performance --> stage
+  performance --> effects
+  stage --> effects
+```
+
+| Part | Holds | Uses |
+| --- | --- | --- |
+| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022); `presentation/`: `StageEffects`, `StageLight`, `PaperParticles`, `PaperShapes`, `FigureEffectLayer`, `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
+| `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages`, `TheaterClips`, sprite turn, stage style, role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, the components, `CaptionOverlay`, `StageSettingsScreen`, `StagePreview` | `effects` |
+| `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `effects` |
+
 ## Playing a script
 `TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
 into the scene; if the scene has a travel, its scroll (`StagePort.scroll`) and its `during` steps start together and

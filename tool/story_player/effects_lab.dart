@@ -14,11 +14,11 @@ import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart'
     show measureDrawingInBackground;
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/effect_look.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/effect_palette.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/figure_effects.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/stage_effects.dart';
-import 'package:kritzel_theater/features/theater/presentation/stage_geometry.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bundle.dart';
