@@ -169,3 +169,27 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   playback part exports a small `DevicePlayback` (play, stop, dispose over the private `AudioPlayerPlayback`) instead
   of widening the port with `dispose`. Checks: analyze clean, boundaries 0 and self-test, theater and architecture tests
   pass.
+- T2–T4 done together (one code commit: the old Voices screen hosted the stage section, and the channel guard fails
+  while a `kritzel/theater/…` channel sits in `audio`, so no step compiles and passes alone). T2: `voices` moved with
+  `git mv` (domain, data, `neural/`, presentation, tests); `SpokenLine` without script types (`RoleLineSpeaker(role,
+  VoiceShape)`, `VoiceLimits`); the runner maps with `voiceShapeOf`; `flutter_tts_voice.dart` comment updated.
+  Decisions: `VoicePacks` gains `registerLicences()` so the licence page takes the one instance
+  (`registerVoiceLicences(VoicePacks)`, called in `main.dart` from a `ProviderContainer`); `NeuralVoice.shared` gave way
+  to `NeuralVoice.device(packs:, playback:)` behind `ownVoiceProvider`; `deviceVoiceProvider` is a provider of a
+  factory (each show gets its own `RoutingVoice` over the one own voice, as before); `TheaterScreen` became a
+  `ConsumerStatefulWidget` to read it, so its tests and the developer player (`tool/story_player_main.dart`) got a
+  `ProviderScope`. `grep -rn "BundledVoicePacks(" lib` shows the constructor declaration plus exactly one call
+  (`voice_providers.dart`); `grep -rn story_script lib/features/audio` empty. Shared test fakes moved to
+  `test/features/audio/voices/voice_fakes.dart` (re-exported by `theater_fakes.dart`). T3: `StageSettingsScreen` in the
+  theater ("Stage", key `stageSettingsList`), `VoiceSettingsScreen` without the stage section ("Voices"); the hub's
+  entries `settingsStage` and `settingsVoices` replace `settingsTheater`; the screens' own "Stage" and "Voice and
+  tempo" headings dropped (the app bar now names them). T4: `AudioPersonalVoiceChannel.swift`,
+  `kritzel/audio/personal_voice`; decision: the channel guard accepts a part's `data/`
+  (`lib/features/<module>/<part>/data/`), as the plan's home rule implies for parts. Open for plan 2 (C7): `theater`'s
+  domain imports the `audio` barrel, whose export closure includes Flutter widgets; plan 2's purity rule settles it.
+  Checks: format (0 changed), analyze clean, `flutter test` 2206 passed / 3 skipped, boundaries 0 (planted
+  `audio → story_script` and `playback → voices` imports found, 5 violations incl. cycle and both diagrams, reverted),
+  SPDX, licences.
+- T5 done: ADR-0019 (accepted), ADR-0021 amendment, ADR-0009/0010 notes, ADR index; `audio.md` (voices sections moved),
+  `theater.md`, modules index; architecture §2, §4, §5, §8, §9, §11, §12; `CLAUDE.md` "Project specifics"; `TASKS.md`
+  ticked; `docs/log.md`. OKF validator conformant (2 known warnings), boundaries 0 with both diagrams.
