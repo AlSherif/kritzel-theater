@@ -160,7 +160,8 @@ labelled with the role name; backdrop items unlabelled). Its `StagePort` behavio
 - `beginScene` performs the scene's transition and `scroll` the travel, as described under "Scenes" below.
 - `animate`: enter starts just outside the stage toward `from` and walks to `to` at the step's `scale` (format v3):
   from the left or right beyond that edge at the target's height, from above with its feet just above the top edge,
-  from below with its top just below the bottom edge, both at the target's x (a straight vertical walk); exit walks
+  from below with its top just below the bottom edge (a top view, which turns upright along the move, by its
+  half-diagonal), both at the target's x (a straight vertical walk); exit walks
   off toward `toward` the same way from where it stands and removes the figure; move walks to `to`. How a figure turns depends on how its sprite is drawn (see "Orientation").
   Bounce jumps `times` times 10 % of the stage height; wiggle swings ±8°; spin turns about the figure's center; flip
   runs the mirror through 0 (for every view); scale changes the size factor and keeps it until the next scale step of the role in the scene. A
