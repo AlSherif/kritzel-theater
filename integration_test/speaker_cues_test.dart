@@ -11,8 +11,8 @@ import 'package:kritzel_theater/features/theater/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Speaker cues on a real device (iOS simulator, Android emulator), in English: open the theater
-/// settings through the parent gate, pick glow + speech bubble, play the sample show and freeze it
+/// Speaker cues on a real device (iOS simulator, Android emulator), in English: open the stage
+/// settings ("Stage") through the parent gate, pick glow + speech bubble, play the sample show and freeze it
 /// on a role line (screenshot `cue-glow-bubble-en`) and on a narrator line (`cue-narrator-en`);
 /// then pick spotlight + band and freeze the next show on a role line with two figures on stage
 /// (`cue-spotlight-en`). The settings are reset to the defaults afterwards.
@@ -69,15 +69,16 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await hold.up();
-      // The settings hub, then the theater settings.
+      // The settings hub, then the stage settings.
       await waitFor('settings hub',
-          () => shows(find.byKey(const ValueKey('settingsTheater'))),
+          () => shows(find.byKey(const ValueKey('settingsStage'))),
           limit: const Duration(seconds: 10));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('settingsTheater')));
-      await waitFor('theater settings',
-          () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
+      await tester.tap(find.byKey(const ValueKey('settingsStage')));
+      await waitFor('stage settings',
+          () => shows(find.byKey(const ValueKey('stageSettingsList'))),
           limit: const Duration(seconds: 30));
+      expect(find.text(l10n.settingsStage), findsWidgets);
     }
 
     Future<void> pick(SpeakerCueStyle cue, CaptionStyle caption) async {
@@ -96,10 +97,10 @@ void main() {
     }
 
     Future<void> backToStart() async {
-      // Theater settings → settings hub → start screen.
+      // Stage settings → settings hub → start screen.
       await tester.pageBack();
       await waitFor('settings hub',
-          () => !shows(find.byKey(const ValueKey('voiceSettingsList'))),
+          () => !shows(find.byKey(const ValueKey('stageSettingsList'))),
           limit: const Duration(seconds: 10));
       await tester.pumpAndSettle();
       await tester.pageBack();

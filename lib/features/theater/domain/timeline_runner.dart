@@ -6,10 +6,8 @@ import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import 'role_voices.dart';
-import 'spoken_line.dart';
 import 'stage_port.dart';
 import 'theater_clips.dart';
-import 'voice_source.dart';
 
 /// Plays a [ValidScript] through a [StagePort] and a [VoiceSource].
 ///
@@ -151,7 +149,7 @@ class TimelineRunner {
         speaker: switch (speaker) {
           Narrator() => const NarratorSpeaker(),
           RoleSpeaker(:final role) =>
-            RoleLineSpeaker(role, _voices[role] ?? Voice.standard),
+            RoleLineSpeaker(role.value, voiceShapeOf(_voices[role])),
         },
       );
 
@@ -179,7 +177,7 @@ class TimelineRunner {
     }
     if (_voiceFailed) {
       _checkCancelled();
-      await _guard(_stage.wait(lineLength(text, line.voice.speed)));
+      await _guard(_stage.wait(lineLength(text, line.shape.speed)));
     }
     _checkCancelled();
     _stage.clearCaption();
@@ -224,6 +222,12 @@ class TimelineRunner {
     if (_cancelled) throw const _Cancelled();
   }
 }
+
+/// The shape a script [voice] gives the audio voices (the standard shape for none): the same
+/// pitch and speed, within the same bounds ([VoiceLimits] agree with [ScriptLimits]).
+VoiceShape voiceShapeOf(Voice? voice) => voice == null
+    ? VoiceShape.standard
+    : VoiceShape(pitch: voice.pitch, speed: voice.speed);
 
 /// Estimated speaking time of [text] at the voice [speed]: its word count at
 /// [ScriptLimits.wordsPerMinute] × [speed]. The same formula as `estimateLength` in

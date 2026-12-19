@@ -2,13 +2,13 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/features/theater/data/bundled_voice_packs.dart';
-import 'package:kritzel_theater/features/theater/data/neural/onnx_voice.dart';
-import 'package:kritzel_theater/features/theater/data/neural/pcm.dart';
-import 'package:kritzel_theater/features/theater/data/neural_voice.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show DevicePlayback;
+import 'package:kritzel_theater/features/audio/voices/data/bundled_voice_packs.dart';
+import 'package:kritzel_theater/features/audio/voices/data/neural/onnx_voice.dart';
+import 'package:kritzel_theater/features/audio/voices/data/neural/pcm.dart';
+import 'package:kritzel_theater/features/audio/voices/data/neural_voice.dart';
+import 'package:kritzel_theater/features/audio/voices/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/role_voices.dart';
-import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
-import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import 'support/voice_reference.dart';
 
@@ -108,11 +108,12 @@ void main() {
   }
 
   testWidgets('the own voice speaks a line to its end', (tester) async {
-    final voice = NeuralVoice.shared;
+    final voice = NeuralVoice.device(
+        packs: BundledVoicePacks(), playback: DevicePlayback());
     const line = SpokenLine(
       text: 'Hallo, ich bin Lotta, der kleine Drache.',
       language: 'de-DE',
-      speaker: RoleLineSpeaker(RoleId('lotta'), Voice(pitch: 1.2, speed: 1.0)),
+      speaker: RoleLineSpeaker('lotta', VoiceShape(pitch: 1.2, speed: 1.0)),
     );
     final clock = Stopwatch()..start();
     await voice.prepare(const [line]);

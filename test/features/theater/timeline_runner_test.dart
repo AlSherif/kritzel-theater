@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/domain/role_voices.dart';
-import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
+import 'package:kritzel_theater/features/audio/voices/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/domain/timeline_runner.dart';
 
@@ -126,17 +126,18 @@ void main() {
     )));
 
     expect(voice.prepared, hasLength(1));
-    expect(voice.prepared.single, const [
-      SpokenLine(
+    expect(voice.prepared.single, [
+      const SpokenLine(
           text: 'On the way', language: 'de-DE', speaker: NarratorSpeaker()),
       SpokenLine(
           text: 'Hi',
           language: 'de-DE',
-          speaker: RoleLineSpeaker(fox, Voice.standard)),
+          speaker: RoleLineSpeaker(fox.value, VoiceShape.standard)),
       SpokenLine(
           text: 'Me too',
           language: 'de-DE',
-          speaker: RoleLineSpeaker(hedgehog, Voice(pitch: 0.8, speed: 0.5))),
+          speaker: RoleLineSpeaker(
+              hedgehog.value, const VoiceShape(pitch: 0.8, speed: 0.5))),
     ]);
   });
 
