@@ -81,7 +81,8 @@ void main() {
       keyStoreProvider.overrideWithValue(keys),
       inAppBrowserProvider.overrideWithValue(browser),
       modelSettingsProvider.overrideWithValue(ModelSettings(
-          defaults: () async => '{"vision": "google/gemini-3.1-flash-lite"}')),
+          defaults: () async => '{"vision": "google/gemini-3.1-flash-lite", '
+              '"story": "google/gemini-3.1-flash-lite"}')),
     ]);
     addTearDown(container.dispose);
     return container;

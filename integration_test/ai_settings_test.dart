@@ -141,7 +141,15 @@ void main() {
       // The bundled default: Muse Ember 1.1 (owner, 2026-12-16), with its price.
       await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
       await tester.pumpAndSettle();
-      expect(find.text('Meta: Muse Ember 1.1'), findsOneWidget);
+      Finder inSlot(String slot, Finder finder) => find.descendant(
+          of: find.byKey(ValueKey('aiSlot-$slot')), matching: finder);
+      expect(
+          inSlot('vision', find.text('Meta: Muse Ember 1.1')), findsOneWidget);
+      // The story slot's bundled default too (plan script-author, Decision 6).
+      await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-story')));
+      await tester.pumpAndSettle();
+      expect(
+          inSlot('story', find.text('Meta: Muse Ember 1.1')), findsOneWidget);
 
       final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
       await tester.ensureVisible(choose);
