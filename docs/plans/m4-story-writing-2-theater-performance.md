@@ -178,3 +178,15 @@ with the batch.
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/theater-performance` from `origin/main` 586420c (plan 1 merged as
+  PR #116; PRs #117 and #118 landed since the baseline: docs, the developer player's `playEffects`, `test/tool/`,
+  the eval's `stageEffectEndsOf`), with plan 1's two notes commits on top; worktree clean before the first edit.
+  `flutter test` before any change: 2212 passed, 3 skipped.
+- T1 done: `lib/features/story_script/` moved with `git mv` to `lib/features/stories/script/` (entry `script.dart`, the
+  old barrel's `show` list), tests to `test/features/stories/script/`; `stories.dart` re-exports it whole; importers
+  outside `stories` use `stories.dart`, the parts `stories/script/script.dart`; duplicate imports the move created
+  removed; `parts.stories` with `script` and the final module map of Decision 2 (with `editor`: the checker accepts a
+  module without a folder). Checks: format 0 changed, analyze clean, `flutter test` 2212 passed / 3 skipped (same
+  count); boundaries: only the expected `stories → theater` edges, the cycle and the diagrams (T3, T5) and the
+  closure findings (T4) remain. The checker's closure rule (T4) and the ADR-0023 draft (T5) are written but
+  committed with their tasks.
