@@ -219,3 +219,17 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   as its own `AuthorAiProblem`, mapped to `AiProblem` outside the domain, as `stage_sets` does); the brief is plan 4's
   `StoryBrief` (stage sets, figures, own lines, modifier ids). The lighting spike (PR #124) brings weather looks with
   format v4; until then the writer's rule is Decision 17 as written.
+- T1 done (66aea2b): `lib/features/stories/writing/` with `writing.dart` and `domain/`: `ScriptAuthor`,
+  `AuthoredStory`, `AuthorProblem` (sealed: `AuthorAiFailed(AuthorAiProblem)`, `AuthorInvalid(issues, problems)`,
+  `AuthorOwnLinesLost`), `ChangeRequest`, `OutlineEntry`; `StoryRequest` with `buildStoryRequest` (`StoryRequestReady`
+  / `StoryRequestTooMuch`), `FigureFacts`, `StoryPlace` (`p1` …), `StoryFigure` (`f1` …), the input text and its
+  narrowed form, `suggestedLook`, `figuresTakenFromBackground`; `parseOwnLines`/`lostOwnLines`; the modifier list
+  (8 tones, 7 genres, 21 seeds, `toneMoods`); `mergeChangedScenes`/`rolesOf`. Decisions: (1) `estimateCostUsd` is
+  async and nullable (`Future<double?>`), as the gateway's estimate is; (2) `change` takes an optional `title` so the
+  writer can keep the story's title; (3) the request's ids are opaque aliases (`p1`, `f1`) mapped back by the request,
+  shorter and safer for the model than 32-hex ids, and never library ids; (4) the builder takes the brief
+  (`StoryBrief`, plan 4) plus the stage sets and `FigureFacts` (pure; the catalog read is in `data/`); (5) no
+  character link in the input: `FigureFinding.sameAs` is reserved and unfilled, nothing to send yet; (6) the modifier
+  labels are data next to their instructions (as the plan's check asks); plan 7 shows them; (7) `PlacedFigureId` added
+  to the `stage_sets` entry's exports (the domain names it). Module page level-2 diagram: `writing` solid. Checks:
+  writing tests 23 passed, analyze clean, boundaries 0 (4 parts in `stories`), SPDX.
