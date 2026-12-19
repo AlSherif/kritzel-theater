@@ -303,3 +303,6 @@ folded in; submitted for approval with the batch.
   (0.9 → 35.8 MB). Before the store, App Store thinning and compression make the download smaller.
 - Final gates on the head: `flutter test` 1955 passed, 3 skipped; analyze, boundaries, SPDX clean. Intent: push
   `feat/own-neural-voice` and open the PR (T10).
+- Pushed `feat/own-neural-voice` at 39977f4; PR #107 https://github.com/AlSherif/kritzel-theater/pull/107; runs: CI
+  50432136332, Platform 50432136344, CLA 50432136338 (completed). This note stays local (no notes-only push); waiting
+  for CI, then merge and the hand-over to `feat/stories-parts`.
