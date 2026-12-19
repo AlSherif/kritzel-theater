@@ -131,12 +131,16 @@ plate; a drawing without cut-outs gets its image), `preview(drawing, removed)` (
 nothing stored if none of `removed` would be painted out); concurrent calls for the same drawing and figures share one
 run; figures that change while painting are read again, and a run checks them once more *after* storing and paints and
 stores again if they changed (at most 3 attempts), so the plate stored last always matches the cut-outs, also when the
-backfill's instance stored an older one meanwhile. The review calls `refresh` after every save that changed something,
+backfill's instance stored an older one meanwhile. A call that joins a run is covered by a check made after it (a run
+checks once more when a call came during its check), and a call after a run's last check starts a new run (code
+review of plan library-polish). The review calls `refresh` after every save that changed something,
 without waiting (a failure is left to the backfill). Deleting a cut-out (`FigureDeleter`, `library/domain`, architecture
 review B9) first marks its drawing in `PlateRefreshMarks` (`FilePlateRefreshMarks`: `plates_to_repaint.txt` in the
 library's folder, one drawing id per line; no schema change), deletes, then calls `refresh` without waiting and clears
-the mark once it ran; a refresh that failed or didn't finish (the app ended) leaves the mark, and the backfill paints
-that plate again at the next start. A plate keeps its
+the mark after the last refresh it runs for that drawing; a refresh that failed marks it again, and one that didn't
+finish (the app ended) leaves the mark, so the backfill paints that plate again at the next start. The mark is a help,
+never a condition: a delete goes on when it can't be written, a damaged marks file gives the ids it can, and the
+backfill makes the missing plates when the marks can't be read. A plate keeps its
 default role, "makes sounds" and view: `updateFigure` changes only its name;
 `PlateBackfill` (started by `drawingLibraryProvider` after the actor-free cleanup and before the metadata backfill) makes the automatic plate of every
 scanned drawing that has none and paints again every marked drawing's plate (clearing the mark, and the marks of

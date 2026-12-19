@@ -40,13 +40,8 @@ class PlateBackfill {
         for (final figure in await _library.figures(withPlates: true))
           if (figure.isAutomaticPlate) figure.drawing,
       };
-      marked = await _marks.marked();
       final drawings = await _library.drawings();
-      // A marked drawing deleted since needs no plate.
-      final known = {for (final drawing in drawings) drawing.id};
-      for (final gone in marked.difference(known)) {
-        await _marks.clear(gone);
-      }
+      marked = await _marked({for (final drawing in drawings) drawing.id});
       missing = [
         for (final drawing in drawings.reversed)
           if (drawing.origin is Scanned &&
@@ -61,12 +56,26 @@ class PlateBackfill {
       try {
         // A review save may have made it meanwhile: refresh then just repaints it once.
         final painted = await _plates.refresh(drawing.id);
-        if (marked.contains(drawing.id)) await _marks.clear(drawing.id);
         if (painted != null) done++;
+        if (marked.contains(drawing.id)) await _marks.clear(drawing.id);
       } on Object {
         // Unreadable files or a closed library: skipped, tried again on the next start.
       }
     }
     return done;
+  }
+
+  /// The marked drawings among [known]; the marks of drawings deleted since are cleared. None
+  /// if the marks can't be read: the missing plates are made all the same (code review).
+  Future<Set<DrawingId>> _marked(Set<DrawingId> known) async {
+    try {
+      final marked = await _marks.marked();
+      for (final gone in marked.difference(known)) {
+        await _marks.clear(gone);
+      }
+      return marked.intersection(known);
+    } on Object {
+      return const {};
+    }
   }
 }
