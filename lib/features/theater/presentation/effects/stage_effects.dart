@@ -164,11 +164,27 @@ class StageEffects {
                 seed: seed,
               ));
       }
-      _lasting[look.kind] = added;
+      _keep(look, added);
       return added;
     }
-    if (look.kind.isLight) _lasting[look.kind] = added;
+    if (look.kind.isLight) _keep(look, added);
     return added;
+  }
+
+  /// Keeps a lasting effect until [stop], or until its [EffectLook.duration] has run (then it
+  /// stops as a whole: particles, tint, light and sky cut-outs).
+  void _keep(EffectLook look, List<Component> added) {
+    _lasting[look.kind] = added;
+    final duration = look.duration;
+    if (duration == null) return;
+    front.add(TimerComponent(
+      period: duration.inMicroseconds / 1e6,
+      removeOnFinish: true,
+      onTick: () {
+        // Not when it was replaced or stopped in the meantime.
+        if (identical(_lasting[look.kind], added)) stop(look.kind);
+      },
+    ));
   }
 
   /// Stops [kind]: it fades out and removes itself.
