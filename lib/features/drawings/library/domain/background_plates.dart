@@ -63,13 +63,19 @@ const plateAttempts = 3;
 /// while a plate is painted or stored (the review saves) are read again and the plate painted
 /// and stored again, at most [plateAttempts] times: a run checks the figures *after* storing, so
 /// the last plate stored always matches the figures, also when another run (another instance,
-/// the backfill) stored an older one meanwhile.
+/// the backfill) stored an older one meanwhile. A call that joins a run is covered by a check
+/// made after it (the run checks once more if a call came during its check), and once a run
+/// has passed its last check, a new call starts a new run, so a caller that changed the figures
+/// before calling never gets an older plate (code review of plan library-polish).
 final class BackgroundPlates {
   BackgroundPlates(this._library, this._remover);
 
   final DrawingLibrary _library;
   final ActorRemover _remover;
   final _pending = <String, Future<Object?>>{};
+
+  /// The calls per pending run's key, to see one that came during a check.
+  final _calls = <String, int>{};
 
   /// The drawing's automatic plate, made or re-rendered now: the drawing with every cut-out that
   /// has a mask painted out; a drawing without cut-outs gets a plate equal to its image. Null if
@@ -103,7 +109,8 @@ final class BackgroundPlates {
     final keepAll = removed.isEmpty;
     return _shared(
         'make ${_key(drawing, removed)}',
-        () => _store(drawing, removed, (painted) {
+        () => _store('make ${_key(drawing, removed)}', drawing, removed,
+                (painted) {
               if (painted.isEmpty && !keepAll) return null;
               return ChosenRemoved(painted);
             }));
@@ -123,11 +130,23 @@ final class BackgroundPlates {
   }
 
   Future<T> _shared<T>(String key, Future<T> Function() run) {
-    // A block body: whenComplete would wait for a returned future, here the run itself.
-    final future = _pending[key] ??= run().whenComplete(() {
-      _pending.remove(key);
-    });
+    _calls[key] = (_calls[key] ?? 0) + 1;
+    var future = _pending[key];
+    if (future == null) {
+      late final Future<Object?> started;
+      // A block body: whenComplete would wait for a returned future, here the run itself.
+      started = run().whenComplete(() {
+        if (identical(_pending[key], started)) _closed(key);
+      });
+      _pending[key] = future = started;
+    }
     return future.then((value) => value as T);
+  }
+
+  /// Ends the sharing of [key]'s run: a later call starts a new one.
+  void _closed(String key) {
+    _pending.remove(key);
+    _calls.remove(key);
   }
 
   static String _key(DrawingId drawing, Set<FigureId> removed) {
@@ -135,14 +154,17 @@ final class BackgroundPlates {
     return '${drawing.value} ${ids.join(',')}';
   }
 
-  Future<Figure?> _refresh(DrawingId drawing) =>
-      _store(drawing, null, (_) => const AllCutOutsRemoved());
+  Future<Figure?> _refresh(DrawingId drawing) => _store(
+      'refresh ${drawing.value}',
+      drawing,
+      null,
+      (_) => const AllCutOutsRemoved());
 
   /// Paints the cut-outs of [drawing] in [removed] (null: all) out and stores the plate with the
   /// recipe [recipeOf] gives for the ids painted out (null: nothing stored); paints and stores
   /// again while the cut-outs changed meanwhile (checked after storing; a replaced plate keeps
   /// its id). The plate stored last, or null.
-  Future<Figure?> _store(DrawingId drawing, Set<FigureId>? removed,
+  Future<Figure?> _store(String key, DrawingId drawing, Set<FigureId>? removed,
       PlateRecipe? Function(Set<FigureId> painted) recipeOf) async {
     final source = await _source(drawing);
     if (source == null) return null;
@@ -154,8 +176,15 @@ final class BackgroundPlates {
       if (recipe == null) return null;
       stored = await _library.storePlate(drawing, painted.jpeg, recipe,
           replace: recipe is ChosenRemoved ? stored?.id : null);
-      if (_same(painted.cutouts, await _cutouts(drawing, removed))) {
-        return stored;
+      while (true) {
+        final calls = _calls[key];
+        if (!_same(painted.cutouts, await _cutouts(drawing, removed))) break;
+        // A call that came during the check may have changed the figures just before: check
+        // again for it. Otherwise done, and no later call joins this run (synchronously here).
+        if (_calls[key] == calls) {
+          _closed(key);
+          return stored;
+        }
       }
     }
     return null;

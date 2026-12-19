@@ -44,6 +44,9 @@ class FigureDeleter {
   final BackgroundPlates _plates;
   final PlateRefreshMarks _marks;
 
+  /// The refreshes this deleter still runs, per drawing: the mark is cleared after the last.
+  final _running = <DrawingId, int>{};
+
   /// Deletes [figure] (its record, files, tags, metadata and parts record) and, for a cut-out,
   /// paints its drawing's automatic plate again in the background: one cut-out fewer is painted
   /// out, so its area shows the drawing again. A refresh that fails (or doesn't finish) is
@@ -69,18 +72,45 @@ class FigureDeleter {
   Future<void> _deleting(Figure figure, Future<void> Function() delete) async {
     if (figure.isPlate) return delete();
     // Marked first: a refresh lost to a failure or the app's end is redone at the next start.
-    await _marks.mark(figure.drawing);
+    // The mark is a help, never a condition: a delete goes on without it (code review).
+    await _mark(figure.drawing);
     await delete();
     unawaited(_refresh(figure.drawing));
   }
 
-  /// Paints [drawing]'s automatic plate again and clears its mark; on a failure the mark stays.
+  Future<void> _mark(DrawingId drawing) async {
+    try {
+      await _marks.mark(drawing);
+    } on Object {
+      // Unmarked: only a failed refresh is then not redone.
+    }
+  }
+
+  /// Paints [drawing]'s automatic plate again and clears its mark after the last refresh this
+  /// deleter runs for it; a failed one marks it again (the plate backfill may have cleared the
+  /// mark meanwhile).
   Future<void> _refresh(DrawingId drawing) async {
+    _running[drawing] = (_running[drawing] ?? 0) + 1;
+    var failed = false;
     try {
       await _plates.refresh(drawing);
-      await _marks.clear(drawing);
     } on Object {
-      // Still marked: the plate backfill paints it at the next start.
+      failed = true;
+    }
+    final left = _running[drawing]! - 1;
+    if (left == 0) {
+      _running.remove(drawing);
+    } else {
+      _running[drawing] = left;
+    }
+    try {
+      if (failed) {
+        await _marks.mark(drawing);
+      } else if (left == 0) {
+        await _marks.clear(drawing);
+      }
+    } on Object {
+      // A mark that can't be written: the plate stays as it is (failed) or is marked once more.
     }
   }
 }

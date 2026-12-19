@@ -33,6 +33,36 @@ class _SwitchRemover implements ActorRemover {
   }
 }
 
+/// Marks that can't be read or written.
+class _BrokenMarks implements PlateRefreshMarks {
+  @override
+  Future<void> mark(DrawingId drawing) async =>
+      throw const FileSystemException('full');
+
+  @override
+  Future<void> clear(DrawingId drawing) async =>
+      throw const FileSystemException('full');
+
+  @override
+  Future<Set<DrawingId>> marked() async => throw const FormatException('bad');
+}
+
+/// A library that runs [after] once, right after the [at]th read of a cut-out's mask.
+class _HookLibrary extends DriftDrawingLibrary {
+  _HookLibrary(super.db, super.files, {super.inspect, super.clock});
+
+  int reads = 0;
+  int at = -1;
+  Future<void> Function()? after;
+
+  @override
+  Future<Uint8List?> maskBytes(FigureId id) async {
+    final mask = await super.maskBytes(id);
+    if (++reads == at) await after!();
+    return mask;
+  }
+}
+
 void main() {
   late Directory temp;
   late DriftDrawingLibrary library;
@@ -146,6 +176,58 @@ void main() {
     expect(await marked(), isEmpty);
   });
 
+  test('a delete goes on when the marks can\'t be written', () async {
+    final (_, figures, _) = await drawingWithPlate();
+    final broken = FigureDeleter(library, plates, _BrokenMarks());
+    await broken.delete(figures.first);
+    expect(await library.figure(figures.first.id), isNull);
+    await until(() async => remover.calls == 2);
+  });
+
+  test('the backfill makes missing plates when the marks can\'t be read',
+      () async {
+    final drawing =
+        await library.addDrawing(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0]));
+    final backfill = PlateBackfill(library, plates, marks: _BrokenMarks());
+    expect(await backfill.run(), 1);
+    expect(
+        (await library.figures(drawing: drawing.id, withPlates: true))
+            .where((f) => f.isAutomaticPlate),
+        hasLength(1));
+  });
+
+  test(
+      'a refresh joined after its run read the cut-outs for the last check '
+      'is checked once more and painted again', () async {
+    final hooked = _HookLibrary(
+      DrawingsDatabase(NativeDatabase.memory()),
+      DrawingFiles(() async => Directory('${temp.path}/hooked')),
+      inspect: fakeInspect,
+      clock: () => DateTime.utc(2026, 12, 20).add(Duration(seconds: tick++)),
+    );
+    addTearDown(hooked.close);
+    final hookedPlates = BackgroundPlates(hooked, remover);
+    final drawing =
+        await hooked.addDrawing(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0]));
+    final cut = await hooked.saveFigures(drawing.id, [draft(10), draft(40)]);
+    Future<Figure?>? joined;
+    // Two cut-outs: mask reads 1–4 are the paint's, 5 and 6 the check after storing. The
+    // delete lands just after the check read them, and the caller joins the run.
+    hooked
+      ..reads = 0
+      ..at = 6
+      ..after = () async {
+        await hooked.deleteFigure(cut.first.id);
+        joined = hookedPlates.refresh(drawing.id);
+      };
+    await hookedPlates.refresh(drawing.id);
+    await joined;
+    expect(remover.calls, 2, reason: 'painted again without the deleted one');
+    final plate = (await hooked.figures(drawing: drawing.id, withPlates: true))
+        .singleWhere((f) => f.isAutomaticPlate);
+    expect(await hooked.spriteBytes(plate.id), [0xFF, 0xD8, 0xFF, 2]);
+  });
+
   group('FilePlateRefreshMarks', () {
     test('keeps marks in a file across instances', () async {
       final files =
@@ -163,6 +245,17 @@ void main() {
       expect(await first.marked(), {const DrawingId('b')});
       await second.clear(const DrawingId('b'));
       expect(await (await files.plateRefreshMarks()).exists(), isFalse);
+    });
+
+    test('a damaged file still gives its ids', () async {
+      final files = DrawingFiles(() async => Directory('${temp.path}/damaged'));
+      final file = await files.plateRefreshMarks();
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes([...'a\n'.codeUnits, 0xFF, 0xFE, 10]);
+      final marks = FilePlateRefreshMarks(files);
+      expect(await marks.marked(), contains(const DrawingId('a')));
+      await marks.clear(const DrawingId('a'));
+      expect(await marks.marked(), isNot(contains(const DrawingId('a'))));
     });
 
     test('a failed write fails only its own call', () async {

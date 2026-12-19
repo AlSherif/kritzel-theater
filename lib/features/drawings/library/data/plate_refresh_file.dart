@@ -32,7 +32,9 @@ final class FilePlateRefreshMarks implements PlateRefreshMarks {
     final bytes = await _files.read(await _files.plateRefreshMarks());
     if (bytes == null) return {};
     return {
-      for (final line in const LineSplitter().convert(utf8.decode(bytes)))
+      // A damaged file still gives the ids it can.
+      for (final line in const LineSplitter()
+          .convert(utf8.decode(bytes, allowMalformed: true)))
         if (line.trim().isNotEmpty) line.trim(),
     };
   }
