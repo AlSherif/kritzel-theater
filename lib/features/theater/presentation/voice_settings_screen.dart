@@ -4,20 +4,26 @@ import 'dart:async';
 
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/core/widgets/tile_label.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:kritzel_theater/features/story_script/story_script.dart';
+
+import '../data/bundled_voice_packs.dart';
 import '../data/flutter_tts_voice.dart';
+import '../data/neural_voice.dart';
 import '../data/personal_voice_channel.dart';
+import '../data/routing_voice.dart';
 import '../data/stage_preferences.dart';
 import '../data/voice_catalog.dart';
 import '../data/voice_preferences.dart';
 import '../domain/personal_voice.dart';
+import '../domain/spoken_line.dart';
 import '../domain/stage_style.dart';
 import '../domain/voice_choice.dart';
+import '../domain/voice_packs.dart';
 import '../domain/voice_source.dart';
 import 'personal_voice_card.dart';
-import 'stage_preview.dart';
+import 'stage_settings_section.dart';
 
 /// The family's theater settings ("Theater settings").
 ///
@@ -27,9 +33,10 @@ import 'stage_preview.dart';
 ///
 /// *Voice*: the speaking tempo, an always-shown short hint on installing premium or enhanced
 /// system voices ("How?" expands the steps) and, per app language (German, English), the voice
-/// ("Automatic: best voice" or one of the device's local voices, with quality labels), a preview
-/// of the choice, and the full install hint card when the best installed voice is below
-/// "enhanced". Network voices are never listed (ADR-0009). Choices are saved at once.
+/// ("Automatic" naming the voice it picks, the app's own voice first with its credit line
+/// (ADR-0021), then the device's local voices with quality labels), a preview of the choice, and
+/// the full install hint card when the best voice is below "enhanced". Network voices are never
+/// listed (ADR-0009). Choices are saved at once.
 ///
 /// *Personal Voice* (iOS 17+, [PersonalVoiceCard]): the row "Use my Personal Voice" asks iOS once
 /// (only when tapped); once allowed, the parent's Personal Voices are listed first in their
@@ -43,8 +50,13 @@ class VoiceSettingsScreen extends StatefulWidget {
     this.preview,
     this.stagePreferences,
     this.personalVoice,
+    this.voicePacks,
     this.livePreview = true,
   });
+
+  /// The app's own voices; null = the ones bundled in this build (tests pass a fake).
+  @visibleForTesting
+  final VoicePacks? voicePacks;
 
   /// The parent's Personal Voice; null = this device's (iOS) or none (tests pass a fake).
   @visibleForTesting
@@ -66,7 +78,7 @@ class VoiceSettingsScreen extends StatefulWidget {
   @visibleForTesting
   final VoicePreferences? preferences;
 
-  /// Speaks the preview; null = the device's text-to-speech with the saved choices.
+  /// Speaks the preview; null = the theater's voice with the saved choices (own or system).
   @visibleForTesting
   final VoiceSource? preview;
 
@@ -86,14 +98,25 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       widget.catalog ?? VoiceCatalog(_tts, _personalVoice);
   late final VoicePreferences _preferences =
       widget.preferences ?? VoicePreferences();
+  late final VoicePacks _voicePacks = widget.voicePacks ?? BundledVoicePacks();
   late final VoiceSource _preview = widget.preview ??
-      FlutterTtsVoice(tts: _tts, preferences: _preferences, catalog: _catalog);
+      RoutingVoice(
+        neural: NeuralVoice.shared,
+        system: FlutterTtsVoice(
+            tts: _tts, preferences: _preferences, catalog: _catalog),
+        preferences: _preferences,
+        systemVoices: _catalog.voices,
+      );
 
   /// Checks the Personal Voice again when the family comes back from the iOS Settings.
   late final AppLifecycleListener _lifecycle;
   late final StagePreferences _stagePreferences =
       widget.stagePreferences ?? StagePreferences();
 
+  /// The app voices' credit lines by voice id.
+  final Map<String, String> _credits = {};
+
+  /// The app's own voices (first) and the device's voices.
   List<VoiceOption>? _voices;
   final Map<String, String?> _preferred = {};
 
@@ -127,7 +150,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
       _stageLoaded = true;
     });
     final access = await _personalVoice.access();
-    final voices = await _catalog.voices();
+    final voices = await _allVoices();
     final tempo = await _preferences.tempo();
     final preferred = {
       for (final (code, tag) in _languages)
@@ -168,8 +191,27 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     }
   }
 
+  /// The app voices of the packs in this build, then the device's voices.
+  Future<List<VoiceOption>> _allVoices() async {
+    final List<VoicePack> packs;
+    try {
+      packs = await _voicePacks.packs();
+    } on Object {
+      return _catalog.voices();
+    }
+    for (final pack in packs) {
+      _credits['${VoiceOption.appVoicePrefix}${pack.id}'] = pack.credits;
+    }
+    return [
+      for (final pack in packs)
+        VoiceOption.app(
+            packId: pack.id, name: pack.label, locale: pack.language),
+      ...await _catalog.voices(),
+    ];
+  }
+
   Future<void> _reloadVoices() async {
-    final voices = await _catalog.voices();
+    final voices = await _allVoices();
     if (!mounted) return;
     setState(() => _voices = voices);
   }
@@ -241,8 +283,13 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
     final sample = lookupAppLocalizations(Locale(code)).voiceSample;
     await _saving;
     try {
-      await _preview.speak(sample,
-          language: tag, pitch: 1.0, speed: 1.0, narrator: narrator);
+      await _preview.speak(SpokenLine(
+        text: sample,
+        language: tag,
+        speaker: narrator
+            ? const NarratorSpeaker()
+            : const RoleLineSpeaker(RoleId('preview'), Voice.standard),
+      ));
     } on VoiceUnavailable {
       messenger.showSnackBar(SnackBar(content: Text(unavailable)));
     }
@@ -274,7 +321,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // The stage part doesn't wait for the device's voice list.
-                        _StageSection(
+                        StageSettingsSection(
                           cueStyle: _cueStyle,
                           captionStyle: _captionStyle,
                           livePreview: widget.livePreview,
@@ -317,6 +364,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                                   automatic: chooseVoice(voices, tag),
                                   preferredId: _preferred[code],
                                   narratorId: _narrator[code],
+                                  credits: _credits,
                                   onChanged: (id) =>
                                       _chooseVoice(code, tag, id),
                                   onNarrator: (id) =>
@@ -387,6 +435,7 @@ class _LanguageVoices extends StatelessWidget {
     required this.automatic,
     required this.preferredId,
     required this.narratorId,
+    required this.credits,
     required this.onChanged,
     required this.onNarrator,
     required this.onPreview,
@@ -406,6 +455,9 @@ class _LanguageVoices extends StatelessWidget {
 
   /// The narrator's own voice ("Narrator only"); null = the voice of every part.
   final String? narratorId;
+
+  /// The app voices' credit lines by voice id.
+  final Map<String, String> credits;
 
   final ValueChanged<String?> onChanged;
 
@@ -482,8 +534,9 @@ class _LanguageVoices extends StatelessWidget {
                       key: ValueKey('voice-$code-${voice.id}'),
                       value: voice.id,
                       title: Text(voice.name),
-                      subtitle:
-                          Text('${_label(l10n, voice)} · ${voice.locale}'),
+                      subtitle: Text(voice.app
+                          ? '${l10n.voiceAppLabel} · ${credits[voice.id] ?? ''}'
+                          : '${_label(l10n, voice)} · ${voice.locale}'),
                     ),
                 ],
               ),
@@ -562,189 +615,6 @@ class _InstallHint extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The stage part: the cue and caption choices and the live preview.
-class _StageSection extends StatelessWidget {
-  const _StageSection({
-    required this.cueStyle,
-    required this.captionStyle,
-    required this.livePreview,
-    required this.onCue,
-    required this.onCaption,
-  });
-
-  final SpeakerCueStyle cueStyle;
-  final CaptionStyle captionStyle;
-  final bool livePreview;
-  final ValueChanged<SpeakerCueStyle> onCue;
-  final ValueChanged<CaptionStyle> onCaption;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final choices = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.speakerCueTitle, style: textTheme.titleLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final style in SpeakerCueStyle.values)
-              _ChoiceTile(
-                key: ValueKey('cue-${style.name}'),
-                icon: _cueIcon(style),
-                label: _cueLabel(l10n, style),
-                selected: style == cueStyle,
-                onTap: () => onCue(style),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(l10n.captionStyleTitle, style: textTheme.titleLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (style, icon, label) in [
-              (CaptionStyle.band, Icons.subtitles_outlined, l10n.captionBand),
-              (
-                CaptionStyle.bubble,
-                Icons.chat_bubble_outline,
-                l10n.captionBubble
-              ),
-            ])
-              _ChoiceTile(
-                key: ValueKey('caption-${style.name}'),
-                icon: icon,
-                label: label,
-                selected: style == captionStyle,
-                onTap: () => onCaption(style),
-                wide: true,
-              ),
-          ],
-        ),
-      ],
-    );
-    final preview = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.stagePreview, style: textTheme.titleLarge),
-        const SizedBox(height: 8),
-        StagePreview(
-          cueStyle: cueStyle,
-          captionStyle: captionStyle,
-          animate: livePreview,
-        ),
-      ],
-    );
-    return Column(
-      key: const ValueKey('stageSection'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.stageSection, style: textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) => constraints.maxWidth >= 640
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: choices),
-                    const SizedBox(width: 16),
-                    Expanded(child: preview),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [choices, const SizedBox(height: 16), preview],
-                ),
-        ),
-      ],
-    );
-  }
-
-  static IconData _cueIcon(SpeakerCueStyle style) => switch (style) {
-        SpeakerCueStyle.none => Icons.block,
-        SpeakerCueStyle.glow => Icons.auto_awesome,
-        SpeakerCueStyle.wiggle => Icons.vibration,
-        SpeakerCueStyle.spotlight => Icons.highlight,
-        SpeakerCueStyle.breathe => Icons.air,
-        SpeakerCueStyle.hop => Icons.arrow_upward,
-      };
-
-  static String _cueLabel(AppLocalizations l10n, SpeakerCueStyle style) =>
-      switch (style) {
-        SpeakerCueStyle.none => l10n.cueNone,
-        SpeakerCueStyle.glow => l10n.cueGlow,
-        SpeakerCueStyle.wiggle => l10n.cueWiggle,
-        SpeakerCueStyle.spotlight => l10n.cueSpotlight,
-        SpeakerCueStyle.breathe => l10n.cueBreathe,
-        SpeakerCueStyle.hop => l10n.cueHop,
-      };
-}
-
-/// A big choice tile: icon above the label, highlighted when selected.
-class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.wide = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool wide;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: SizedBox(
-        width: wide ? 156 : 96,
-        height: 88,
-        child: Material(
-          color: selected ? scheme.primaryContainer : scheme.surfaceContainer,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-                color: selected ? scheme.primary : scheme.outlineVariant,
-                width: selected ? 3 : 1),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon,
-                      size: 32,
-                      color: selected
-                          ? scheme.onPrimaryContainer
-                          : scheme.onSurface),
-                  const SizedBox(height: 4),
-                  TileLabel(label,
-                      style: Theme.of(context).textTheme.labelLarge),
-                ],
-              ),
-            ),
-          ),
         ),
       ),
     );

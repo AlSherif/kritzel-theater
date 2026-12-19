@@ -582,5 +582,13 @@
   "findPartsConfirm": "Teile finden",
   "findPartsRunning": "Teile finden",
   "findPartsFound": "{count, plural, =0{Keine Teile gefunden} =1{1 Teil: {labels}} other{{count} Teile: {labels}}}",
-  "findPartsErrorImage": "Diese Figur ließ sich nicht zum Senden vorbereiten. Nichts wurde gesendet."
+  "findPartsErrorImage": "Diese Figur ließ sich nicht zum Senden vorbereiten. Nichts wurde gesendet.",
+  "settingsLanguage": "Sprache",
+  "settingsLanguageHint": "Die Sprache der App. „Gerät“ folgt diesem Handy oder Tablet.",
+  "settingsLanguageDevice": "Gerät",
+  "settingsLanguageGerman": "Deutsch",
+  "settingsLanguageEnglish": "English",
+  "settingsLicences": "Lizenzen",
+  "settingsLicencesHint": "Open-Source-Teile und Stimmen-Nachweise",
+  "voiceAppLabel": "App-Stimme, offline"
 }

@@ -226,4 +226,48 @@ void main() {
     expect(languageOf('EN_us'), 'en');
     expect(languageOf('fr'), 'fr');
   });
+
+  group('the app\'s own voice (ADR-0021)', () {
+    const thorsten = VoiceOption.app(
+        packId: 'de-thorsten-medium', name: 'Thorsten', locale: 'de-DE');
+    const petra = VoiceOption(
+        id: 'de.petra',
+        name: 'Petra',
+        locale: 'de-DE',
+        quality: VoiceQuality.premium);
+    const mine = VoiceOption(
+        id: 'de.mine',
+        name: 'Me',
+        locale: 'de-DE',
+        quality: VoiceQuality.premium,
+        personal: true);
+
+    test('is listed first and chosen automatically', () {
+      expect(localVoicesFor(const [petra, mine, thorsten], 'de-DE'),
+          const [thorsten, mine, petra]);
+      expect(chooseVoice(const [petra, thorsten], 'de-DE'), thorsten);
+      expect(thorsten.id, 'app:de-thorsten-medium');
+      expect(thorsten.packId, 'de-thorsten-medium');
+      expect(petra.packId, isNull);
+    });
+
+    test('a system voice the family chose still wins', () {
+      expect(
+          chooseVoice(const [petra, thorsten], 'de-DE',
+              preferredId: 'de.petra'),
+          petra);
+      expect(
+          chooseLineVoice(const [mine, thorsten], 'de-DE',
+              narrator: true, narratorVoiceId: 'de.mine'),
+          mine);
+      expect(
+          chooseLineVoice(const [mine, thorsten], 'de-DE',
+              narrator: false, narratorVoiceId: 'de.mine'),
+          thorsten);
+    });
+
+    test('only for its own language', () {
+      expect(chooseVoice(const [thorsten], 'en-US'), isNull);
+    });
+  });
 }

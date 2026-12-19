@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// Speaks the lines of a show (port of the timeline runner; text-to-speech today, recorded lines
-/// later).
+import 'spoken_line.dart';
+
+/// Speaks the lines of a show (port of the timeline runner, ADR-0021): the app's own voices, the
+/// device's text-to-speech, later recorded lines.
 abstract interface class VoiceSource {
-  /// Speaks [text] in [language] (BCP 47, e.g. "de-DE") with the given [pitch] and [speed]
-  /// multipliers (1.0 = device default); [narrator] marks the narrator's lines (the family may
-  /// give the narrator its own voice).
+  /// Gets ready for a show's [lines], in the order they will be spoken (e.g. renders them in the
+  /// background). Called once at the start of a show; a source that needs no preparation does
+  /// nothing. Never throws: a line that can't be prepared fails in [speak].
+  Future<void> prepare(Iterable<SpokenLine> lines);
+
+  /// Speaks [line] with its speaker's pitch and speed (the family's tempo applied by the source).
   ///
   /// Completes when the line has been spoken, or at once after [stop]. Throws [VoiceUnavailable]
   /// when it can't speak at all (no engine, language not available).
-  Future<void> speak(
-    String text, {
-    required String language,
-    required double pitch,
-    required double speed,
-    bool narrator = false,
-  });
+  Future<void> speak(SpokenLine line);
 
-  /// Ends the current line at once; a pending [speak] completes normally.
+  /// Ends the current line at once; a pending [speak] completes normally. Pending preparation
+  /// is dropped.
   Future<void> stop();
 }
 

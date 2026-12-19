@@ -106,6 +106,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: VoiceSettingsScreen(
+        voicePacks: noVoicePacks,
         catalog: PortCatalog(port),
         preferences: VoicePreferences(),
         preview: preview,

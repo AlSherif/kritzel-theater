@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/theater/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/theater/domain/stage_port.dart';
+import 'package:kritzel_theater/features/theater/domain/voice_packs.dart';
 import 'package:kritzel_theater/features/theater/domain/voice_source.dart';
 
 /// Shared log of port calls, in call order, from [FakeStage] and [FakeVoice].
@@ -85,8 +87,8 @@ class FakeStage implements StagePort {
 }
 
 /// One [FakeVoice.speak] call.
-class SpokenLine {
-  SpokenLine(this.text, this.language, this.pitch, this.speed,
+class HeardLine {
+  HeardLine(this.text, this.language, this.pitch, this.speed,
       {this.narrator = false});
 
   final String text;
@@ -105,19 +107,24 @@ class FakeVoice implements VoiceSource {
   final CallLog log;
   final bool manual;
   final bool failing;
-  final List<SpokenLine> lines = [];
+  final List<HeardLine> lines = [];
+
+  /// The lines of each [prepare] call.
+  final List<List<SpokenLine>> prepared = [];
   var stops = 0;
 
   @override
-  Future<void> speak(
-    String text, {
-    required String language,
-    required double pitch,
-    required double speed,
-    bool narrator = false,
-  }) {
+  Future<void> prepare(Iterable<SpokenLine> lines) async {
+    prepared.add(lines.toList());
+  }
+
+  @override
+  Future<void> speak(SpokenLine spoken) {
+    final text = spoken.text;
     log.add('speak $text');
-    final line = SpokenLine(text, language, pitch, speed, narrator: narrator);
+    final line = HeardLine(
+        text, spoken.language, spoken.voice.pitch, spoken.voice.speed,
+        narrator: spoken.narrator);
     lines.add(line);
     if (failing) return Future.error(const VoiceUnavailable('no engine'));
     if (!manual) line.done.complete();
@@ -133,3 +140,35 @@ class FakeVoice implements VoiceSource {
     }
   }
 }
+
+/// The app's own voices of a test device: [present] packs, whose files can't be opened.
+class FakeVoicePacks implements VoicePacks {
+  FakeVoicePacks([this.present = const []]);
+
+  final List<VoicePack> present;
+
+  @override
+  Future<List<VoicePack>> packs() async => present;
+
+  @override
+  Future<VoicePackFiles?> files(VoicePack pack) async => null;
+}
+
+/// A build without the own voices (the tests of the system voice list).
+final noVoicePacks = FakeVoicePacks();
+
+/// The German and English own voices as bundled.
+const thorstenPack = VoicePack(
+  id: 'de-thorsten-medium',
+  language: 'de-DE',
+  label: 'Thorsten',
+  credits: 'Thorsten-Voice (CC0) · Piper',
+  version: 1,
+);
+const coriPack = VoicePack(
+  id: 'en-hifi-tts-92-medium',
+  language: 'en-US',
+  label: 'Cori',
+  credits: 'Cori Samuel, Hi-Fi TTS (NVIDIA, CC BY 4.0) · Piper',
+  version: 1,
+);
