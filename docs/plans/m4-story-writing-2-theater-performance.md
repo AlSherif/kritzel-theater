@@ -247,3 +247,9 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   `docs/log.md`. Checks: OKF validator conformant (2 tolerated warnings, as before), boundary check 0 with every
   diagram compared. The validator ran from the owner checkout's skill folder (read only) with a scratch venv: this
   worktree has no `.claude/skills`.
+- Gates: format, analyze, `flutter test` (2218 passed / 3 skipped), boundaries 0 + self-test, SPDX, licences
+  (permissive only), build_runner current (no diff). `/code-review` medium on the branch: 1 finding, confirmed and
+  fixed: `tool/marionette_main.dart` builds its own `ProviderScope` without `stageOverrides()`, so a story card or
+  Play through would hit `UnwiredStoryStage`; it now applies `usageOverrides()` and `stageOverrides()` like
+  `lib/main.dart` (the missing `usageOverrides()` predates this plan; added since it is the same wiring). Every other
+  app-level `ProviderScope` that plays (`stories_test`, `wide_stage_sets_test`) already applies the wiring.
