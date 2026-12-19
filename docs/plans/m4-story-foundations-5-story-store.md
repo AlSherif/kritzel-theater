@@ -173,3 +173,23 @@ folded in; submitted for approval with the batch.
   plan 2's shared `stage_sets/data/stories_database.dart`; the play path uses plan 4's `resolveScreens` +
   `StageSetScreenResolver` (its first caller) and `StageTheaterImages(palettes:)`; `Story.sources`/`language` as
   plan 4 left them.
+- T1 done: schema 3 (`Stories`, `StoryUses` with index `story_uses_by_ref`, cascade), dump `drift_schema_v3.json`,
+  `generated/schema_v3.dart`, migration tests v2 → v3 (and every upgrade path); `StoryLibrary` port
+  (`library/domain/story_library.dart`: `StorySummary` with `problem` newer/damaged, `StoryNotSaved`,
+  `StoryUnreadable`, `usersOf`/`allUses`), `storyUses` (Decision 3) and `storyVoiceLanguage` (Decision 7) in
+  `library/domain`; `DriftStoryLibrary` (`library/data`); 13 store tests, uses and language tests. Decisions:
+  (a) `save` runs `validateScript` on the story's own script, **without resolving screens first**: validation
+  accepts a `ScreenBackdrop` whatever it names, so the resolved copy validates the same, and resolving at save would
+  paint flat images as a side effect (resolution stays at play, plan 4's rule); (b) one shared `StoriesDatabase`
+  (`storiesDatabaseProvider` in `stage_sets`, `StoriesDatabase.onDevice()`): two drift instances on one file would
+  race the schema migration; both libraries take `closeDatabase: false` from it; (c) `stories()` reads `sources`
+  by decoding each document (no extra column); a newer row shows with its row's title, language and dates.
+- T2 done: `ResourceUsage`, `ResourceUse`, `NoResourceUsage` in `resources` (with a `changes` stream, so the
+  Figures tab's view by story reloads when stories change); `StoriesResourceUsage` (`library/data`: stage sets
+  first via `usedFigures`, then stories; a plate is a figure of `drawings`, so both kinds find both);
+  `storyLibraryProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides()` (stage_sets'
+  `stageSetUsageProvider` → the stories' answer); `drawings`' `resourceUsageProvider` (default no users);
+  `lib/app/usage_wiring.dart` `usageOverrides()` applied in `lib/main.dart`. Decision: the stories barrel exports
+  the provider `storiesResourceUsageProvider` instead of the class (the composition root needs "the same
+  instance", which a provider gives; nobody constructs the class outside). Tests: 7 usage tests, 2 wiring tests;
+  boundary check 0.
