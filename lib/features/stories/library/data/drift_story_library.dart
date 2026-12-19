@@ -138,8 +138,11 @@ class DriftStoryLibrary implements StoryLibrary {
         createdAt: previous?.createdAt.toUtc() ?? story.createdAt.toUtc(),
         updatedAt: now,
         tags: story.tags,
+        marks: story.marks,
         sources: story.sources,
         origin: story.origin,
+        basedOn: story.basedOn,
+        brief: story.brief,
         content: content,
       );
       await _db.into(_db.stories).insertOnConflictUpdate(StoriesCompanion(

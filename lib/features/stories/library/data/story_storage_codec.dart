@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// The versioned storage format of a [Story] (ADR-0006, ADR-0022): the JSON of saved stories and
-/// of the story inside a `.story` bundle. Schemas: `schema/story.v2.schema.json` (written now),
-/// `schema/story.v1.schema.json` (read through the migration v1 → v2).
+/// of the story inside a `.story` bundle. Schemas: `schema/story.v3.schema.json` (written now),
+/// `schema/story.v2.schema.json` and `schema/story.v1.schema.json` (read through the migrations
+/// v1 → v2 → v3).
 ///
 /// Rules: every key is written and required on read (nullable ones as `null`), unknown keys are
 /// rejected, no model defaults are filled in. Decoding checks shape and types only; script rules
@@ -14,13 +15,14 @@ import 'dart:convert';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
+import '../../stage_sets/stage_sets.dart' show StageSetId;
 import '../domain/story.dart';
 
 /// Value of the envelope's `format` key.
 const storyFormatId = 'kritzel-theater.story';
 
 /// The version [encodeStory] writes and the newest one [decodeStory] reads.
-const storyFormatVersion = 2;
+const storyFormatVersion = 3;
 
 /// Why [decodeStory] rejected a document.
 enum StoryFormatProblem {
@@ -92,6 +94,7 @@ Story decodeStory(Object? json) {
 Map<String, Object?> _migrate(Map<String, Object?> document, int version) {
   var migrated = document;
   if (version < 2) migrated = _V1ToV2().document(migrated);
+  if (version < 3) migrated = _V2ToV3().document(migrated);
   return migrated;
 }
 
@@ -122,9 +125,25 @@ class _Encoder {
         'createdAt': story.createdAt.toUtc().toIso8601String(),
         'updatedAt': story.updatedAt.toUtc().toIso8601String(),
         'tags': [...story.tags],
+        'marks': [for (final mark in SystemMark.sorted(story.marks)) mark.name],
         'sources': [for (final source in story.sources) source.id],
         'origin': story.origin.name,
+        'basedOn': story.basedOn?.value,
+        'brief': switch (story.brief) {
+          null => null,
+          final brief => this.brief(brief),
+        },
         'content': content(story.content, '$path.content'),
+      };
+
+  Map<String, Object?> brief(StoryBrief brief) => {
+        'prompt': brief.prompt,
+        'ownLines': [...brief.ownLines],
+        'tone': brief.tone,
+        'genre': brief.genre,
+        'seed': brief.seed,
+        'stageSets': [for (final set in brief.stageSets) set.value],
+        'figures': [for (final figure in brief.figures) figure.id],
       };
 
   Map<String, Object?> content(StoryContent content, String path) =>
@@ -258,11 +277,19 @@ class _Encoder {
             'text': text,
             'recording': recording?.id,
           },
-        EnterStep(:final role, :final to, :final from, :final duration) => {
+        EnterStep(
+          :final role,
+          :final to,
+          :final from,
+          :final scale,
+          :final duration
+        ) =>
+          {
             'type': 'enter',
             'role': role.value,
             'to': point(to, '$path.to'),
             'from': from.name,
+            'scale': number(scale, '$path.scale'),
             'durationMs': duration.inMilliseconds,
           },
         ExitStep(:final role, :final toward, :final duration) => {
@@ -383,7 +410,7 @@ class _Encoder {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Decoder (version 2)
+// Decoder (version 3)
 
 Never _invalid(String path, String message) =>
     throw StoryFormatException(StoryFormatProblem.invalid, path, message);
@@ -409,8 +436,11 @@ class _Decoder {
       'createdAt',
       'updatedAt',
       'tags',
+      'marks',
       'sources',
       'origin',
+      'basedOn',
+      'brief',
       'content',
     ]);
     return Story(
@@ -420,10 +450,47 @@ class _Decoder {
       createdAt: date(o['createdAt'], o.at('createdAt')),
       updatedAt: date(o['updatedAt'], o.at('updatedAt')),
       tags: list(o['tags'], o.at('tags'), string),
+      marks: marks(o['marks'], o.at('marks')),
       sources: list(o['sources'], o.at('sources'),
           (json, path) => DrawingRef(string(json, path))),
       origin: enumValue(ResourceOrigin.values, o['origin'], o.at('origin')),
+      basedOn: nullable(o['basedOn'], o.at('basedOn'),
+          (json, path) => StoryId(string(json, path))),
+      brief: nullable(o['brief'], o.at('brief'), brief),
       content: content(o['content'], o.at('content')),
+    );
+  }
+
+  /// The story's system marks: each a known mark, each once.
+  List<SystemMark> marks(Object? json, String path) {
+    final seen = <SystemMark>{};
+    return list(json, path, (json, path) {
+      final mark = enumValue(SystemMark.values, json, path);
+      if (!seen.add(mark)) _invalid(path, 'duplicate mark');
+      return mark;
+    });
+  }
+
+  StoryBrief brief(Object? json, String path) {
+    final o = object(json, path, const [
+      'prompt',
+      'ownLines',
+      'tone',
+      'genre',
+      'seed',
+      'stageSets',
+      'figures',
+    ]);
+    return StoryBrief(
+      prompt: nullable(o['prompt'], o.at('prompt'), string),
+      ownLines: list(o['ownLines'], o.at('ownLines'), string),
+      tone: nullable(o['tone'], o.at('tone'), string),
+      genre: nullable(o['genre'], o.at('genre'), string),
+      seed: nullable(o['seed'], o.at('seed'), string),
+      stageSets: list(o['stageSets'], o.at('stageSets'),
+          (json, path) => StageSetId(string(json, path))),
+      figures: list(o['figures'], o.at('figures'),
+          (json, path) => FigureRef(string(json, path))),
     );
   }
 
@@ -578,7 +645,7 @@ class _Decoder {
   TimelineStep step(Object? json, String path) {
     final (type, o) = variant(json, path, const {
       'say': ['speaker', 'text', 'recording'],
-      'enter': ['role', 'to', 'from', 'durationMs'],
+      'enter': ['role', 'to', 'from', 'scale', 'durationMs'],
       'exit': ['role', 'toward', 'durationMs'],
       'move': ['role', 'to', 'durationMs'],
       'wait': ['durationMs'],
@@ -616,11 +683,13 @@ class _Decoder {
         final r = role();
         final to = point(o['to'], o.at('to'));
         return EnterStep(r, to,
-            from: side(o['from'], o.at('from')), duration: ms());
+            from: direction(o['from'], o.at('from')),
+            scale: number(o['scale'], o.at('scale')),
+            duration: ms());
       case 'exit':
         final r = role();
         return ExitStep(r,
-            toward: side(o['toward'], o.at('toward')), duration: ms());
+            toward: direction(o['toward'], o.at('toward')), duration: ms());
       case 'move':
         final r = role();
         return MoveStep(r, point(o['to'], o.at('to')), duration: ms());
@@ -884,42 +953,113 @@ final class _V1ToV2 {
         }
         if (type == 'together') _steps(step, 'steps', '$path.steps');
       }, path);
-
-  /// Copies the objects of the list [parent][key] in place and calls [each] on each copy.
-  void _list(
-    Map<String, Object?> parent,
-    String key,
-    void Function(Map<String, Object?> item, String path) each,
-    String path,
-  ) {
-    final items = parent[key];
-    if (items is! List<Object?>) return;
-    final copied = [
-      for (final item in items) _copy(item) ?? item,
-    ];
-    parent[key] = copied;
-    for (final (i, item) in copied.indexed) {
-      if (item is Map<String, Object?>) each(item, '$path[$i]');
-    }
-  }
-
-  /// Adds the [keys] version 2 needs; a version 1 document that has one already had an unknown
-  /// key there.
-  static void _add(
-      Map<String, Object?> object, String path, Map<String, Object?> keys) {
-    for (final key in keys.keys) {
-      if (object.containsKey(key)) _invalid('$path.$key', 'unknown key');
-    }
-    object.addAll(keys);
-  }
-
-  /// A value version 2 widened (a facing, a direction): version 1 held only left and right.
-  static void _side(Object? value, String path) {
-    if (value is String && value != 'left' && value != 'right') {
-      _invalid(path, 'expected "left" or "right"');
-    }
-  }
-
-  static Map<String, Object?>? _copy(Object? json) =>
-      json is Map<String, Object?> ? {...json} : null;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Migration v2 → v3
+
+/// Turns a version 2 document into a version 3 one (ADR-0022, amendment "v3"), on a copy:
+/// - the story gets `marks: []`, `basedOn: null` and `brief: null`;
+/// - each enter step gets `scale`: the size the version 2 stage gave the role as it entered (its
+///   scene's placement scale or its last scale step in the scene before, else 1.0), so the
+///   story plays as before;
+/// - enter and exit keep `"left"` and `"right"`, now as directions; every other value stays.
+///
+/// What version 2 couldn't hold is rejected at its path as the version 2 decoder rejected it: a
+/// key only version 3 knows, or an enter or exit up or down. Anything else that is wrong is left
+/// as it is for the decoder to report.
+final class _V2ToV3 {
+  Map<String, Object?> document(Map<String, Object?> json) {
+    final doc = {...json, 'version': 3};
+    final story = _copy(doc['story']);
+    if (story == null) return doc;
+    doc['story'] = story;
+    _add(story, r'$.story',
+        {'marks': <Object?>[], 'basedOn': null, 'brief': null});
+    final content = _copy(story['content']);
+    if (content == null || content['type'] != 'scripted') return doc;
+    story['content'] = content;
+    const scriptPath = r'$.story.content.script';
+    final script = _copy(content['script']);
+    if (script == null) return doc;
+    content['script'] = script;
+    _list(script, 'scenes', _scene, '$scriptPath.scenes');
+    return doc;
+  }
+
+  void _scene(Map<String, Object?> scene, String path) {
+    // The size of each role as the version 2 stage kept it through the scene.
+    final sizes = <Object?, Object?>{};
+    final onStage = scene['onStage'];
+    if (onStage is List<Object?>) {
+      for (final placement in onStage) {
+        if (placement is Map<String, Object?> && placement['scale'] is num) {
+          sizes[placement['role']] = placement['scale'];
+        }
+      }
+    }
+    final travel = _copy(scene['travel']);
+    if (travel != null) {
+      scene['travel'] = travel;
+      _steps(travel, 'during', '$path.travel.during', sizes);
+    }
+    _steps(scene, 'timeline', '$path.timeline', sizes);
+  }
+
+  void _steps(Map<String, Object?> parent, String key, String path,
+          Map<Object?, Object?> sizes) =>
+      _list(parent, key, (step, path) {
+        switch (step['type']) {
+          case 'enter':
+            _add(step, path, {'scale': sizes[step['role']] ?? 1.0});
+            _side(step['from'], '$path.from');
+          case 'exit':
+            _side(step['toward'], '$path.toward');
+          case 'scale' when step['factor'] is num:
+            sizes[step['role']] = step['factor'];
+          case 'together':
+            _steps(step, 'steps', '$path.steps', sizes);
+        }
+      }, path);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Migration helpers
+
+/// Copies the objects of the list [parent][key] in place and calls [each] on each copy.
+void _list(
+  Map<String, Object?> parent,
+  String key,
+  void Function(Map<String, Object?> item, String path) each,
+  String path,
+) {
+  final items = parent[key];
+  if (items is! List<Object?>) return;
+  final copied = [
+    for (final item in items) _copy(item) ?? item,
+  ];
+  parent[key] = copied;
+  for (final (i, item) in copied.indexed) {
+    if (item is Map<String, Object?>) each(item, '$path[$i]');
+  }
+}
+
+/// Adds the [keys] the next version needs; an older document that has one already had an
+/// unknown key there.
+void _add(Map<String, Object?> object, String path, Map<String, Object?> keys) {
+  for (final key in keys.keys) {
+    if (object.containsKey(key)) _invalid('$path.$key', 'unknown key');
+  }
+  object.addAll(keys);
+}
+
+/// A value a later version widened (a facing, a direction, a way in or out): the older version
+/// held only left and right.
+void _side(Object? value, String path) {
+  if (value is String && value != 'left' && value != 'right') {
+    _invalid(path, 'expected "left" or "right"');
+  }
+}
+
+Map<String, Object?>? _copy(Object? json) =>
+    json is Map<String, Object?> ? {...json} : null;

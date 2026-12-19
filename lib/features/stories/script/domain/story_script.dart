@@ -129,7 +129,8 @@ class Placement {
   final Facing facing;
 
   /// Size relative to the figure's base size ([ScriptLimits.minScale]..[ScriptLimits.maxScale]).
-  /// The figure keeps it while it enters, pans and travels, until a `ScaleStep` changes it.
+  /// The figure keeps it while it pans and travels, until a `ScaleStep` changes it (a role that
+  /// enters later comes at its `EnterStep.scale`).
   final double scale;
 
   /// The role's figure in this scene (a transformed character); null = its cast figure.
@@ -157,10 +158,11 @@ class StagePoint {
 /// right (ADR-0022).
 enum Facing { left, right, asDrawn }
 
-/// A side of the stage (where a role enters from or exits to).
+/// A side of the stage (the side a figure effect such as a bow or a fall goes to).
 enum StageSide { left, right }
 
-/// A direction the camera pans or a travel goes: the figures appear to move toward it.
+/// A direction the camera pans or a travel goes (the figures appear to move toward it), or the
+/// way a role enters from or exits toward (format v3).
 enum StageDirection { left, right, up, down }
 
 /// Id of a role inside one script.

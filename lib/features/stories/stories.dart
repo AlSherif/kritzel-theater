@@ -28,7 +28,13 @@ library;
 export 'script/script.dart';
 export 'library/domain/playable_story.dart' show PlayableStories, PlayableStory;
 export 'library/domain/story.dart'
-    show ScriptedStory, Story, StoryContent, StoryId;
+    show
+        ScriptedStory,
+        Story,
+        StoryBrief,
+        StoryBriefLimits,
+        StoryContent,
+        StoryId;
 export 'library/presentation/stories_tab.dart' show StoriesTab;
 export 'library/presentation/story_providers.dart'
     show

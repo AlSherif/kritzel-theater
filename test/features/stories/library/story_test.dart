@@ -155,4 +155,57 @@ void main() {
       expect(() => story.tags.add('owl'), throwsUnsupportedError);
     });
   });
+
+  group('Story: marks, based on, brief (format v3)', () {
+    test('defaults: no marks, a first version, no brief', () {
+      final story = _story(StoryScript(cast: const [], scenes: const []));
+      expect(story.marks, isEmpty);
+      expect(story.basedOn, isNull);
+      expect(story.brief, isNull);
+    });
+
+    test('marks are kept by name, each once, and can\'t be changed', () {
+      final story = Story(
+        id: const StoryId('s'),
+        title: 't',
+        language: 'en',
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        marks: const [SystemMark.sample, SystemMark.draft, SystemMark.draft],
+        content: ScriptedStory(StoryScript(cast: const [], scenes: const [])),
+      );
+      expect(story.marks, [SystemMark.draft, SystemMark.sample]);
+      expect(() => story.marks.clear(), throwsUnsupportedError);
+    });
+
+    test('a brief copies its lists', () {
+      final lines = ['Fox: Hello.'];
+      final brief = StoryBrief(ownLines: lines);
+      lines.add('Fox: Bye.');
+      expect(brief.ownLines, ['Fox: Hello.']);
+      expect(() => brief.ownLines.add('x'), throwsUnsupportedError);
+      expect((brief.prompt, brief.tone, brief.genre, brief.seed),
+          (null, null, null, null));
+      expect(brief.stageSets, isEmpty);
+      expect(brief.figures, isEmpty);
+    });
+
+    test('brief limits: prompt and each line 2,000 code points, 100 lines', () {
+      final longest = '🐉' * StoryBriefLimits.maxPromptLength;
+      expect(StoryBrief(prompt: longest).withinLimits, isTrue);
+      expect(StoryBrief(prompt: '${longest}a').withinLimits, isFalse);
+      final line = 'a' * StoryBriefLimits.maxLineLength;
+      expect(StoryBrief(ownLines: [line]).withinLimits, isTrue);
+      expect(StoryBrief(ownLines: ['${line}a']).withinLimits, isFalse);
+      expect(
+          StoryBrief(ownLines: List.filled(StoryBriefLimits.maxOwnLines, 'x'))
+              .withinLimits,
+          isTrue);
+      expect(
+          StoryBrief(
+                  ownLines: List.filled(StoryBriefLimits.maxOwnLines + 1, 'x'))
+              .withinLimits,
+          isFalse);
+    });
+  });
 }
