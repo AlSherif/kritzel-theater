@@ -495,13 +495,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final figures = _figures;
     final now = DateTime.now().toUtc();
     // Placed figures whose library figure is gone are dropped (the note told how many).
-    final screens = [
-      for (final screen in _screens)
-        screen.withChanges(figures: [
+    StageScreen living(StageScreen screen) => screen.withChanges(figures: [
           for (final f in screen.figures)
             if (figures.containsKey(FigureId(f.figure.id))) f
-        ]),
-    ];
+        ]);
+    final screens = [for (final screen in _screens) living(screen)];
     final StageSet saved;
     try {
       final id = _source?.id ?? StageSetId(newStageSetId());
@@ -518,7 +516,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         updatedAt: now,
       );
       if (_editing && stored != null) {
-        switch (await _askUsed(stored, edited)) {
+        switch (await _askUsed(stored, edited, living)) {
           case null:
             if (!mounted) {
               // Left while asking: as if left unsaved.
@@ -572,14 +570,17 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   /// When stories play a screen of [stored] that [edited] changes or drops: "Overwrite (N stories
   /// play the change)" or "Save as a new copy" with a new name (null: cancelled). Without such
-  /// stories (or for a change of only the title or setting) it doesn't ask: overwrite.
-  Future<_UsedChoice?> _askUsed(StageSet stored, StageSet edited) async {
+  /// stories (or for a change of only the title or setting) it doesn't ask: overwrite. The stored
+  /// screens are compared after [living] (the figures still in the library), as the edited ones
+  /// were saved: a figure deleted in the library is no change the family made here.
+  Future<_UsedChoice?> _askUsed(StageSet stored, StageSet edited,
+      StageScreen Function(StageScreen) living) async {
     final now = {
       for (final s in edited.screens) s.id: encodeScreens([s])
     };
     final changed = [
       for (final s in stored.screens)
-        if (now[s.id] != encodeScreens([s]))
+        if (now[s.id] != encodeScreens([living(s)]))
           ResourceRef(ResourceKind.screen, screenRefOf(stored.id, s.id).id),
     ];
     if (changed.isEmpty) return const _UsedChoice();
