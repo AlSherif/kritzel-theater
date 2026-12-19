@@ -3,7 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:kritzel_theater/features/story_script/story_script.dart'
+import 'package:kritzel_theater/features/stories/stories.dart'
     show ScriptLimits;
 
 import 'story_eval.dart' show storyOut;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/story_script/story_script.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 
 /// The built-in sample show: a hand-written story that uses every step kind and every kind of
 /// scenery, so the theater can be watched before there are drawings or AI stories.

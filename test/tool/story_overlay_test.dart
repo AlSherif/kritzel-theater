@@ -2,7 +2,7 @@
 
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/effect_look.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 
 import '../../tool/story_player/bundle.dart';

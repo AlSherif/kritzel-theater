@@ -3,7 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/drawings/drawings.dart'
+import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory, TagSet;
 
 import '../../domain/stage_set.dart';

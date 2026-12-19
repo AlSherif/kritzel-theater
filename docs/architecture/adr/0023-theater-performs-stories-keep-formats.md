@@ -1,0 +1,99 @@
+---
+type: Decision
+title: "ADR-0023: Module structure: the theater performs, stories keep the formats, an editor composes"
+description: Accepted - seven top-level modules; story_script becomes the part stories/script; the theater has the parts stage, effects and performance, depends on stories, drawings and audio and owns the Play, Try on stage and Play through screens, which stories reaches through the StoryStage port wired in lib/app; stories exposes a narrow StageSetCatalog and the playable story; a new editor module (created by plan record-in-place) composes one story editor and owns no stories; interfaces stay with their owners; domain purity is checked over the import closure.
+tags: [adr, structure, modules, theater, stories, editor, boundaries, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:30:00Z }
+---
+
+# ADR-0023: Module structure: the theater performs, stories keep the formats, an editor composes
+Status: **accepted**: agreed by the owner on 2026-12-19 (FIRST_DRAFT.md, "Review of \"Story foundations\", the module
+structure and speech recognition": "if theater is the player then it should know the audio, the drawings and the story
+and then play everything"; "\"Play\", \"Try on stage\", \"Play through\" are all obviously theater to me"; "stage sets
+and scripts belong to stories"; "yes, editor module as described"), planned in the batch "Story writing" (approved
+2026-12-19) and built by plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md) (the
+`editor` folder comes with plan [record-in-place](../../plans/m4-story-writing-8-record-in-place.md)). Amends
+[ADR-0003](0003-story-model-first.md) and [ADR-0018](0018-parts-of-stories.md); notes on
+[ADR-0002](0002-module-layout.md), [ADR-0021](0021-spoken-lines-clips-voice-packs.md) and
+[ADR-0022](0022-story-script-format-v2.md). Replaces review C2 of the
+[architecture review of "Story foundations"](../../evaluations/architecture-review-story-foundations.md) and settles C7.
+
+## Context
+Until this decision the script model was a module of its own (`story_script`) only to break a cycle: `stories` played
+stories in the `theater`, and the `theater` needed the script. The `theater` had grown into one block of stage,
+effects and (until [ADR-0019](0019-sounds-and-voices-live-in-audio.md)) voices without inner boundaries, while the
+screens that start a show (Try on stage, a stage set's Play through, playing a stored story) lived in `stories`. The
+owner sees the theater as the place where everything comes together (the script, the stage set, the figures and
+pictures, the voices) and `stories` as the owner of the formats and the stored stories. The batch "Story writing" adds
+a writer, a review that plays a draft, and a story editor that edits lines and records them.
+
+## Decision
+- **Seven top-level modules** and their arrows (the app shell uses all; no cycles):
+  `ai_access: []`, `resources: []`, `audio: [resources]`, `drawings: [ai_access, resources]`,
+  `stories: [drawings, audio, ai_access, resources]`, `theater: [stories, drawings, audio, resources]`,
+  `editor: [theater, stories, drawings, audio, resources]`. `story_script` is gone.
+- **`stories/script`:** the script model, its validation and limits (and later the basic edit operations every editor
+  uses) are the bottom part `script` of `stories` (domain only). Its entry `script/script.dart` is used by the other
+  parts; `stories.dart` re-exports it whole, so other modules reach the script through the module's one public entry.
+  Part map: `script: []`, `stage_sets: [script]`, `library: [script, stage_sets]`, `writing` and `sharing`:
+  `[script, library, stage_sets]`.
+- **`theater` performs,** in three enforced parts: `effects` (the bottom: the pure looks, palettes, lifetimes and
+  particle caps in `domain/`, the Flame effect components and the stage geometry in `presentation/`), `stage` (the
+  runner and its ports `StagePort`, `TheaterImages`, `TheaterClips`, the sprite turn, the stage style and role voices,
+  the stage preferences and settings, the Flame game and its components, the captions, `TheaterScreen`) and
+  `performance` (the screens Play, Try on stage and Play through and the adapters that feed the stage from `stories`,
+  `drawings` and `audio`; the pure show builders `buildPreviewScript` and `buildStageSetShow`).
+  `performance → stage, effects`, `stage → effects`. The theater still plays only a `ValidScript`.
+- **`stories` keeps formats and stories,** and reaches the theater only through a port the app shell wires: the
+  `stage_sets` part declares `ShowStage` (`playStageSet`, `tryOnStage`) with `showStageProvider`, the `library` part
+  `StoryStage implements ShowStage` (`playStory`) with `storyStageProvider`; both default to `UnwiredStoryStage`, which
+  throws `StateError('StoryStage not wired')`. `storyStageOverrides(StoryStage)` wires both to one instance; the
+  theater implements it (`TheaterStoryStage`) and `lib/app/stage_wiring.dart` (`stageOverrides()`) applies it in
+  `lib/main.dart`, as `usageOverrides()` does for "where is this used" ([ADR-0020](0020-resources-share-a-vocabulary.md)).
+  The port uses only `stories` and script types. The library's tab callbacks (`TryStageSet`, the images' Try on stage)
+  stay with the shell.
+- **What the theater reads from `stories`** is narrow, like `FigureCatalog` of `drawings`
+  ([ADR-0018](0018-parts-of-stories.md)): the read port `StageSetCatalog` (`stageSetCatalogProvider`: the stage sets,
+  a stage set by id, a stored flat image's bytes, the images of a play-through) and the playable story
+  (`playableStoriesProvider`: `PlayableStories.byId` / `of` give a `PlayableStory` with the story, its play-time script
+  with the screens resolved, the flat images' palettes and the voice language). Screen resolution stays in `stories`
+  ([ADR-0022](0022-story-script-format-v2.md)); the stage set rules the editor uses (`stageSetCasting`, `ShowFigure`)
+  stay with the stage sets.
+- **`editor`, a top-level module** (created by plan record-in-place): one story editor, composed of the theater's
+  stage, the editing parts of `drawings` and the recorder of `audio`. It owns no stories: it loads and saves through
+  `stories`, and every rule of a valid story and the basic edit operations are pure functions in `stories/script`; the
+  editor holds only the session (selection, undo and redo, view). No editor registry or plug-ins until a second editor
+  exists; contributed editors would be modules in this repository under the CLA, never downloaded code. The stage set
+  editor stays in `stories/stage_sets`.
+- **Interfaces stay with their owners** (`FigureCatalog` in `drawings`, the story library and `StageSetCatalog` in
+  `stories`, voices and recordings in `audio`); `resources` stays a vocabulary (shared terms and the ports where a call
+  must go upward), never a common-interfaces module. No data changes owner.
+- **Domain purity covers the import closure** (review C7): `scripts/check_boundaries.py` follows each `domain/` file's
+  imports through the project's files and reports any reach of a `domainForbidden` library. The chain follows `show`
+  lists, so a domain file may name pure types of a barrel that also exports widgets (one public entry per module, see
+  below); a part whose entry exports widgets gets a pure model entry `<part>/<part>_model.dart` for other parts'
+  domain code (so far `drawings/library/library_model.dart`; `stories`' domain names what it takes from `stage_sets`).
+  `TagSet` and `TagCategory` (identical for drawing and stage set descriptions) moved into `resources`.
+
+## Alternatives
+- *Keep `story_script` a module:* it existed only to break the cycle the new direction removes; two owners of the
+  formats. Rejected by the owner.
+- *Constructor callbacks instead of a port:* Play through sits two screens deep (tab, editor) and the review of plan 7
+  is a third caller; a callback would be threaded through every screen in between. Rejected for the provider override.
+- *One `StoryStage` port in `stage_sets`:* `playStory` needs `StoryId`, which belongs to `library`, above
+  `stage_sets`. Split into `ShowStage` (stage sets) and `StoryStage` (library), one instance wired to both.
+- *A second, pure public entry per module for domain code (e.g. `stories_model.dart`):* would keep the full compile
+  closure of domain code pure (and let it run under plain `dart test`), but breaks "one public entry per module" (the
+  rejected second entry of the script). The checker follows `show` lists instead; revisit if domain code must run
+  under plain `dart test`.
+- *An editor registry now:* no second editor exists. Rejected until one does.
+
+## Consequences
+- Level 1: `story_script` disappears; `theater → stories`, `theater → drawings` replace `stories → theater`; `editor`
+  is drawn dashed until plan 8 creates it.
+- The theater's public entry grows by the performance (`TryOnStageScreen`, `ShowChoice`, `TheaterStoryStage`); the
+  shell opens Try on stage from the theater.
+- Tests that play from a `stories` screen apply the wiring (`stageOverrides()` or `storyStageOverrides(…)`), as tests
+  that need "where is this used" apply `usageOverrides()`.
+- A `domain/` file that imports another module's barrel names what it uses (`show`); the checker tells which chain
+  reaches Flutter otherwise.

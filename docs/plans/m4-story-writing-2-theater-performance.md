@@ -178,3 +178,82 @@ with the batch.
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/theater-performance` from `origin/main` 586420c (plan 1 merged as
+  PR #116; PRs #117 and #118 landed since the baseline: docs, the developer player's `playEffects`, `test/tool/`,
+  the eval's `stageEffectEndsOf`), with plan 1's two notes commits on top; worktree clean before the first edit.
+  `flutter test` before any change: 2212 passed, 3 skipped.
+- T1 done: `lib/features/story_script/` moved with `git mv` to `lib/features/stories/script/` (entry `script.dart`, the
+  old barrel's `show` list), tests to `test/features/stories/script/`; `stories.dart` re-exports it whole; importers
+  outside `stories` use `stories.dart`, the parts `stories/script/script.dart`; duplicate imports the move created
+  removed; `parts.stories` with `script` and the final module map of Decision 2 (with `editor`: the checker accepts a
+  module without a folder). Checks: format 0 changed, analyze clean, `flutter test` 2212 passed / 3 skipped (same
+  count); boundaries: only the expected `stories → theater` edges, the cycle and the diagrams (T3, T5) and the
+  closure findings (T4) remain. The checker's closure rule (T4) and the ADR-0023 draft (T5) are written but
+  committed with their tasks.
+- T2 done: `theater` split with `git mv` into `effects` (`domain/`: `effect_look.dart`, `effect_palette.dart` and the
+  new `effect_rules.dart` with `replacedBy` and `ParticleBudget`, moved out of `stage_effects.dart` and
+  `paper_particles.dart`; `presentation/`: the Flame effects) and `stage` (runner, ports, game, captions, screen,
+  settings, preferences); entries `effects/effects.dart` and `stage/stage.dart`; `parts.theater`, `partDiagrams.theater`
+  and the level-2 section on `docs/modules/theater.md`; tests mirror the parts (`test/features/theater/stage/`,
+  `effects/`), with a new test of `replacedBy` and the budget. Decision: `StageGeometry` sits in
+  `effects/presentation` (effects draw on the same 1600 × 900 stage, and `effects` is the bottom part: `stage → effects`
+  only). Checks: analyze clean, theater, tool, eval, app and architecture tests 343 passed / 3 skipped; boundaries:
+  the theater parts clean (the remaining findings are T3, T4, T5's).
+- T3 done: the flip. `theater/performance` holds `TryOnStageScreen`, `ShowChoice` with `resolveBackdrop` and
+  `showFigure` (`show_choice.dart`, was `preview_backdrops.dart`), `playStageSet`/`openShow`, `playStoredStory`,
+  `StageTheaterImages` (moved with `git mv`) and, pure in `performance/domain`, `buildPreviewScript` and
+  `buildStageSetShow`; `TheaterStoryStage` implements the port; `lib/app/stage_wiring.dart` (`stageOverrides()`) is
+  applied in `lib/main.dart`. `stories` keeps `stageSetCasting` and `ShowFigure` (now in `stage_set_show.dart`),
+  gains `StageSetCatalog` with `LibraryStageSetCatalog` and `stageSetShowImages` (moved from the presentation, so the
+  theater paints through the port) and `PlayableStories`/`PlayableStory`; `grep -rn "features/theater"
+  lib/features/stories` is empty. Decisions: (1) the port is split: `ShowStage` (Play through, Try on stage) in
+  `stage_sets` and `StoryStage implements ShowStage` (`playStory`) in `library`, because `StoryId` lives in `library`,
+  above `stage_sets`; `storyStageOverrides(stage)` wires both providers to one instance (the `storiesUsageOverrides`
+  pattern), unwired both throw `StateError('StoryStage not wired')`. (2) `playStageSet` keeps its `available` filter
+  in the port (the tab and the editor know which library figures they loaded; behaviour unchanged). (3)
+  `StageSetCatalog` has no palette call: a stored story's palettes come with `PlayableStory`, a stage set show's from
+  the drawings' measured colours as before. (4) The theater's functions take the `ProviderContainer` of the caller's
+  scope (`ProviderScope.containerOf`), so the port needs only a `BuildContext`. (5) The test voice moved from
+  `StoriesTab(voice:)` to `TheaterStoryStage(voice:)` in the test's overrides. (6) `stage_set_show_test.dart` split:
+  the flats' tests stay in `stories` (`stage_set_flats_test.dart`), the show builders' tests moved to
+  `test/features/theater/performance/` with `stage_preview_test.dart` and `try_on_stage_screen_test.dart`. New tests:
+  `test/app/stage_wiring_test.dart`, `test/features/stories/library/story_stage_test.dart` (unwired throws, overrides
+  share one stage). Integration tests that play from a `stories` screen apply `stageOverrides()` (`stories_test`,
+  `wide_stage_sets_test`). Checks: format and analyze clean; `flutter test` 2218 passed / 3 skipped after one widget
+  test got the wiring; boundaries: no `stories → theater`, only T4's closure findings and T5's diagrams remain.
+- T4 done (C7): `scripts/check_boundaries.py` follows each `domain/` file's import closure through the project's files
+  and reports the chain to a `domainForbidden` library; it follows `show` lists (an export reached through a named
+  import counts only when it exports a named type) and knows model entries `<part>/<part>_model.dart` (kind "model",
+  may export only `domain/`); self-test cases for both. Fixes: the theater's `stage/domain` and
+  `performance/domain` name what they take from `stories.dart` and `audio.dart`; `drawings/library/library_model.dart`
+  for the other drawings parts' domain files (7); `TagSet` and `TagCategory` moved into
+  `resources/domain/tag_set.dart` (about 30 users updated, `drawings.dart`/`library.dart` no longer export them).
+  Decisions: (1) closure with `show` lists rather than the strict compile closure, because one public entry per module
+  (Decision 1) makes the theater import the script through `stories.dart`, which also exports widgets; recorded as an
+  alternative in ADR-0023. (2) No `stage_sets_model.dart`: `library/domain/story_uses.dart` takes only `screenOfRef`
+  by `show`, which is pure (YAGNI). Checks: self-test passed; boundary check 0; planted `stories → theater` import,
+  `stage → performance` import and a review domain file back on `library.dart` reported (module cycle, part rule,
+  diagrams, closure chains: 12), then reverted, 0 again; analyze clean; `flutter test` 2218 passed / 3 skipped.
+- T5 done: ADR-0023 (accepted) with the split port, the catalog and playable story, the closure rule and `TagSet`'s
+  move; amendments to ADR-0003 and ADR-0018, notes on ADR-0002, ADR-0021, ADR-0022, the ADR index; architecture §4
+  (the theater performs; subdomain table with `resources` and `editor`), §5 (level 1 without `story_script`, with
+  `theater → stories, drawings, audio` and a dashed `editor`; rows; the shell's `stage_wiring.dart`; parts and the
+  closure rule), §8, §9 (0020 put in order, 0023), §11 (sizes of `stories` and `theater`), §12 (script, story, stage,
+  performance, editor); `stories.md` (the former `story_script.md` as "Script (part)", level 2 with `script`,
+  "Playing through the theater"), `theater.md` (performance with Try on stage moved in, effects part, depends on,
+  interface), `drawings.md` (model entry, `TagSet` from `resources`), `resources.md` (`TagSet`), module index,
+  glossary; `story_script.md` removed and the log's links pointed at "Script (part)"; `CLAUDE.md` "Project specifics"
+  and the story-model hard rule; `TASKS.md` (task ticked, the per-field limits and the timeline-steps lines);
+  `docs/log.md`. Checks: OKF validator conformant (2 tolerated warnings, as before), boundary check 0 with every
+  diagram compared. The validator ran from the owner checkout's skill folder (read only) with a scratch venv: this
+  worktree has no `.claude/skills`.
+- Gates: format, analyze, `flutter test` (2218 passed / 3 skipped), boundaries 0 + self-test, SPDX, licences
+  (permissive only), build_runner current (no diff). `/code-review` medium on the branch: 1 finding, confirmed and
+  fixed: `tool/marionette_main.dart` builds its own `ProviderScope` without `stageOverrides()`, so a story card or
+  Play through would hit `UnwiredStoryStage`; it now applies `usageOverrides()` and `stageOverrides()` like
+  `lib/main.dart` (the missing `usageOverrides()` predates this plan; added since it is the same wiring). Every other
+  app-level `ProviderScope` that plays (`stories_test`, `wide_stage_sets_test`) already applies the wiring.
+- Rebased on `origin/main` dc46f5b (PR #119 merged; one `docs/log.md` conflict, both entries kept, this plan's on
+  top): analyze, format, boundaries 0, SPDX clean, `flutter test` 2230 passed / 4 skipped (#119's tests included).
+  No local Android or iOS integration run: no native change (the plan says no local iOS run); CI runs the Android
+  suite. Intent: push `feat/theater-performance` to `origin` and open the PR.

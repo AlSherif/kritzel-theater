@@ -2,7 +2,7 @@
 
 import 'dart:typed_data';
 
-import '../../library/library.dart';
+import '../../library/library_model.dart';
 
 /// Width of a flattened backdrop image, in pixels (16:9; the theater decodes drawings at
 /// ≤ 2048 px, ADR-0007).

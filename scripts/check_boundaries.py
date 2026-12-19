@@ -13,6 +13,15 @@ private layer (data/) only, its data entry "<part>/<part>_data.dart" ("partDataE
 that layer). Files of the module outside a part, other than its public entry, are an error, and so are
 part cycles. "partDiagrams": {"<module>": "<file or folder>"} compares a Mermaid block marked
 "%% arch:level-2 <module>" with the part graph, as the level-1 diagram is compared with the modules.
+A part may also have a model entry "<part>/<part>_model.dart" ("partModelEntry"): it exports only the
+part's domain/ files, so other parts' domain code can use the part's model without its widgets.
+
+Domain purity of the import closure: a domain/ file must not reach a "domainForbidden" library through
+any chain of imports inside the project either (a barrel that also exports widgets, a part entry, …).
+The chain follows `show` lists: importing `x.dart show A` follows only those of x.dart's exports that
+can carry A (an export with a `show` list naming A, or one without a list), and every import of a file
+it reaches. So a domain file may use a barrel's pure names by naming them; an import without `show`
+follows everything the barrel exports.
 
 Self-test:  python3 check_boundaries.py --self-test
 """
@@ -29,10 +38,23 @@ DART_DIRECTIVE = re.compile(r"^[ \t]*(import|export|part)[ \t]+(?!of\b)((?:['\"]
 DART_URI = re.compile(r"['\"]([^'\"]+)['\"]")
 
 
+DART_SHOW = re.compile(r"\bshow\b(.*?)(?:\bhide\b|$)", re.S)
+
+
 class DartDirective:
-    """One import/export/part URI in a Dart file (conditional imports yield one per URI)."""
-    def __init__(self, kind, uri, lineno):
-        self.kind, self.uri, self.lineno = kind, uri, lineno
+    """One import/export/part URI in a Dart file (conditional imports yield one per URI). [show] is
+    the frozenset of names of its `show` list, or None (no list: everything)."""
+    def __init__(self, kind, uri, lineno, show=None):
+        self.kind, self.uri, self.lineno, self.show = kind, uri, lineno, show
+
+
+def show_names(text):
+    """The names of a directive's `show` list (frozenset), or None if it has none."""
+    rest = DART_URI.sub(" ", text)
+    m = DART_SHOW.search(rest)
+    if not m:
+        return None
+    return frozenset(n for n in re.split(r"[\s,]+", m.group(1)) if n)
 
 
 def find_cycles(graph):
@@ -145,6 +167,8 @@ class Checker:
         self.parts = cfg.get("parts", {})
         self.part_entry = cfg.get("partEntry", "{part}.dart")
         self.part_data_entry = cfg.get("partDataEntry", "{part}_data.dart")
+        self.part_model_entry = cfg.get("partModelEntry", "{part}_model.dart")
+        self._directives = {}
         self.part_diagrams = cfg.get("partDiagrams", {})
         self.violations = []
         self.group_graph, self.module_graph = {}, {}
@@ -183,12 +207,14 @@ class Checker:
         return rest[0] if len(rest) > 1 and rest[0] in parts else None
 
     def part_entry_kind(self, loc, part):
-        """'main' or 'data' if loc is that part's entry or data entry, else None."""
+        """'main', 'model' or 'data' if loc is that part's entry, model entry or data entry, else None."""
         rest = loc["rest"]
         if len(rest) != 2 or rest[0] != part:
             return None
         if rest[1] == self.part_entry.replace("{part}", part):
             return "main"
+        if rest[1] == self.part_model_entry.replace("{part}", part):
+            return "model"
         if rest[1] == self.part_data_entry.replace("{part}", part):
             return "data"
         return None
@@ -226,14 +252,48 @@ class Checker:
         return out
 
     def dart_directives(self, f):
+        if f in self._directives:
+            return self._directives[f]
         text = f.read_text(errors="ignore")
         code = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
         code = re.sub(r"//[^\n]*", "", code)
         out = []
         for m in DART_DIRECTIVE.finditer(code):
             line = code.count("\n", 0, m.start(2)) + 1
-            out += [DartDirective(m.group(1), u, line) for u in DART_URI.findall(m.group(2))]
+            show = show_names(m.group(2))
+            out += [DartDirective(m.group(1), u, line, show) for u in DART_URI.findall(m.group(2))]
+        self._directives[f] = out
         return out
+
+    def forbidden_chain(self, f):
+        """For a domain file: the shortest chain of project files (with `show` lists followed) from
+        [f] to a forbidden library it reaches only indirectly, as [file, ..., library]; or None."""
+        start = (f, None)
+        seen, queue = {start}, [(f, None, [])]
+        while queue:
+            path, names, chain = queue.pop(0)
+            for d in self.dart_directives(path):
+                if d.kind == "export":
+                    want = d.show if names is None else (names if d.show is None else names & d.show)
+                    if names is not None and not want:
+                        continue
+                elif d.kind == "part":
+                    want = None
+                else:
+                    want = d.show
+                target, raw = self.resolve_dart(path, d)
+                if target is None:
+                    if chain and any(p.search(raw) for p in self.forbidden):
+                        return chain + [raw]
+                    continue
+                nxt = self.root / target
+                if nxt.suffix != ".dart" or "lib" != target.parts[0]:
+                    continue
+                key = (nxt, want)
+                if key not in seen:
+                    seen.add(key)
+                    queue.append((nxt, want, chain + [target.as_posix()]))
+        return None
 
     def resolve_dart(self, src_file, d):
         """(target path relative to root or None, raw uri) for a Dart directive."""
@@ -299,6 +359,11 @@ class Checker:
                 if not src or not tgt:
                     continue
                 self.check_edge(where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp)
+        if self.lang == "dart" and src_layer and src_layer == self.inner and self.forbidden:
+            chain = self.forbidden_chain(f)
+            if chain:
+                self.report(rel, f"{self.inner}/ reaches technical library '{chain[-1]}' through "
+                                 f"{' -> '.join(chain[:-1])}; import pure files or name what it uses (show)")
 
     def check_edge(self, where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp):
         rest = tgt["rest"]
@@ -379,6 +444,9 @@ class Checker:
             elif src_entry == "data" and tgt_layer not in self.private and node.kind == "export":
                 self.report(where, f"data entry of part '{sp}' exports {tgt_layer or 'non-layer'} file "
                                    f"{'/'.join(tgt['rest'][1:])}; it exports only {', '.join(sorted(self.private))}/")
+            elif src_entry == "model" and tgt_layer != self.inner and node.kind == "export":
+                self.report(where, f"model entry of part '{sp}' exports {tgt_layer or 'non-layer'} file "
+                                   f"{'/'.join(tgt['rest'][1:])}; it exports only {self.inner}/")
             return
         self.part_graph[key].setdefault(sp, set()).add(tp)
         if src_entry:
@@ -491,7 +559,7 @@ def _self_test():
         "docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n --> m\n```\n",
     }
     cfg = {"language": "dart", "modulesRoot": "lib/features", "layers": ["domain", "data", "presentation"],
-           "privateLayers": ["data"], "allowedDependencies": {"m": [], "n": ["m"]},
+           "privateLayers": ["data"], "domainForbidden": ["^package:flutter/", "^dart:ui$"], "allowedDependencies": {"m": [], "n": ["m"]},
            "parts": {"m": {"a": [], "b": ["a"]}}, "partDiagrams": {"m": "docs/parts.md"}, "diagram": "docs/arch.md"}
 
     def run(changes=None, cfg_changes=None):
@@ -552,6 +620,30 @@ def _self_test():
            "diagram shows a -> b, parts.m doesn't allow it")
     expect("config cycle and unknown part", run(cfg_changes={"parts": {"m": {"a": ["b", "c"], "b": ["a"]}}}),
            "parts.m.a: unknown part 'c'", "allowed part dependencies form a cycle")
+    expect("domain closure through a barrel that exports a widget",
+           run({"lib/features/m/b/presentation/w.dart": "import 'package:flutter/widgets.dart';\nclass W {}\n",
+                "lib/features/m/b/b.dart": "export 'presentation/w.dart' show W;\nexport 'domain/u.dart' show U;\n",
+                "lib/features/n/domain/x.dart": "import '../../m/m.dart';\nclass X {}\n",
+                "lib/features/m/m.dart": "export 'b/b.dart';\n"}),
+           "lib/features/n/domain/x.dart: domain/ reaches technical library 'package:flutter/widgets.dart' "
+           "through lib/features/m/m.dart -> lib/features/m/b/b.dart -> lib/features/m/b/presentation/w.dart")
+    expect("a show list keeps the closure pure",
+           run({"lib/features/m/b/presentation/w.dart": "import 'package:flutter/widgets.dart';\nclass W {}\n",
+                "lib/features/m/b/b.dart": "export 'presentation/w.dart' show W;\nexport 'domain/u.dart' show U;\n",
+                "lib/features/n/domain/x.dart": "import '../../m/m.dart' show U;\nclass X {}\n",
+                "lib/features/m/m.dart": "export 'b/b.dart';\n",
+                "lib/features/n/n.dart": "import 'package:demo/features/m/m.dart' show U;\nU? u;\n"}))
+    expect("model entry for other parts' domain code",
+           run({"lib/features/m/a/presentation/v.dart": "import 'package:flutter/widgets.dart';\nclass V {}\n",
+                "lib/features/m/a/a.dart": "export 'domain/t.dart' show T;\nexport 'presentation/v.dart' show V;\n",
+                "lib/features/m/a/a_model.dart": "export 'domain/t.dart' show T;\n",
+                "lib/features/m/b/domain/u.dart": "import '../../a/a_model.dart';\nclass U { T? t; }\n"}))
+    expect("model entry exports only domain",
+           run({"lib/features/m/a/a_model.dart": "export 'data/d.dart' show d;\n"}),
+           "model entry of part 'a' exports data file data/d.dart")
+    expect("a direct forbidden import is reported once, by the direct rule",
+           run({"lib/features/m/a/domain/t.dart": "import 'package:flutter/widgets.dart';\nclass T {}\n"}),
+           "domain/ imports technical library 'package:flutter/widgets.dart'")
     expect("modules without parts are unchanged",
            run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
            "imports internals of 'm' (a/domain/t.dart)")

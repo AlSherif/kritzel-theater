@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/audio/voices/data/neural/onnx_voice.dar
 import 'package:kritzel_theater/features/audio/voices/data/neural/pcm.dart';
 import 'package:kritzel_theater/features/audio/voices/data/neural_voice.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/spoken_line.dart';
-import 'package:kritzel_theater/features/theater/domain/role_voices.dart';
+import 'package:kritzel_theater/features/theater/stage/domain/role_voices.dart';
 
 import 'support/voice_reference.dart';
 

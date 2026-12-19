@@ -2,7 +2,7 @@
 
 import 'dart:typed_data';
 
-import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
+import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import 'stage_set.dart';
 

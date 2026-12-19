@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 
-import 'package:kritzel_theater/features/drawings/drawings.dart'
+import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory, TagSet;
 
 import '../domain/stage_set_analysis.dart';

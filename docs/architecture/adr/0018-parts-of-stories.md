@@ -100,3 +100,10 @@ and a module for `.story` sharing. The architecture review of the batch "AI scan
   and the story store use it without closing it (two drift instances on one file would race the migration).
 - The usage across parts is wired as decided: `stage_sets` reads `stageSetUsageProvider` (no users by default),
   `library`'s `storiesUsageOverrides()` points it at `StoriesResourceUsage`, and the composition root applies it.
+
+## Amendment (2026-12-19, [ADR-0023](0023-theater-performs-stories-keep-formats.md))
+`stories` gets a bottom part `script` (the former module `story_script`); the part map is `script: []`,
+`stage_sets: [script]`, `library: [script, stage_sets]`, `writing` and `sharing`: `[script, library, stage_sets]`.
+Playing moved to the theater: `stage_sets` declares the `ShowStage` port and the read port `StageSetCatalog`, `library`
+the `StoryStage` port and `PlayableStories`; Try on stage and the show builders left `stage_sets` for the theater's
+part `performance`. `stories` no longer depends on `theater`. Built by plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md).

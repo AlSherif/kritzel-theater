@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 
 /// The AI scan's domain types (plan ai-scan-contract, T1).
 void main() {

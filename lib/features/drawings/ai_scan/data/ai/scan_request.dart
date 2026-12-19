@@ -3,6 +3,8 @@
 import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory;
 
 import '../../../library/library.dart';
 import 'answer_reading.dart';

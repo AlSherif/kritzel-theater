@@ -2,7 +2,7 @@
 
 import 'dart:typed_data';
 
-import '../../library/library.dart';
+import '../../library/library_model.dart';
 import 'mask.dart';
 import 'mask_ops.dart';
 import 'review.dart';

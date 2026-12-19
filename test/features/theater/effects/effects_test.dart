@@ -7,13 +7,14 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/effect_look.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/effect_palette.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/figure_effects.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/paper_particles.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/stage_effects.dart';
-import 'package:kritzel_theater/features/theater/presentation/effects/stage_light.dart';
-import 'package:kritzel_theater/features/theater/presentation/stage_geometry.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_light.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 
 const _stage =
     ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
@@ -248,6 +249,37 @@ void main() {
       expect(dark(1, EffectMood.calm), greaterThan(dark(0.2, EffectMood.calm)));
       expect(dark(0.6, EffectMood.spookyButKind),
           greaterThan(dark(0.6, EffectMood.cheerful)));
+    });
+  });
+
+  group('rules', () {
+    test(
+        'a light replaces every light, weather its own kind, a sparkle nothing',
+        () {
+      const lights = {EffectKind.night, EffectKind.day, EffectKind.light};
+      for (final light in lights) {
+        expect(replacedBy(light), lights);
+      }
+      for (final weather in [
+        EffectKind.rain,
+        EffectKind.wind,
+        EffectKind.clouds,
+        EffectKind.snow,
+      ]) {
+        expect(replacedBy(weather), {weather});
+      }
+      expect(replacedBy(EffectKind.sparkle), isEmpty);
+      expect(() => replacedBy(EffectKind.bow), throwsArgumentError);
+    });
+
+    test('the budget lends up to its total and takes back what is given', () {
+      final budget = ParticleBudget(total: 2);
+      expect(
+          [budget.take(), budget.take(), budget.take()], [true, true, false]);
+      budget.give(5);
+      expect(budget.used, 0);
+      expect(ParticleBudget.defaultTotal, 300);
+      expect(ParticleBudget.perEffect, 150);
     });
   });
 

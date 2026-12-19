@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/app_localizations.dart';
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
+import '../features/theater/theater.dart'
+    show ImageShow, StageSetShow, TryOnStageScreen;
 
 /// The library's tabs, in their order on screen.
 enum LibraryTab { stories, figures, stageSets, images, sounds }
@@ -34,7 +36,7 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
       this.onMakeStageSet = _makeStageSet,
       this.onMakeStageSetDrafts = makeStageSetDrafts});
 
-  /// Plays a show on a drawing (the stories module's try-on-stage screen by default).
+  /// Plays a show on a drawing (the theater's try-on-stage screen by default).
   final TryOnStage onTryOnStage;
 
   /// Plays a show with a stage set (the try-on-stage screen by default).

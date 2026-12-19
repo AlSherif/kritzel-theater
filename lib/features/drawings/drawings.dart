@@ -26,8 +26,7 @@ export 'library/domain/backdrop_handover.dart'
         LegacyPaper;
 export 'library/domain/background_plates.dart'
     show AllCutOutsRemoved, BackgroundPlates, ChosenRemoved, PlateRecipe;
-export 'library/domain/description_vocabulary.dart'
-    show SizeClass, TagCategory, TagSet;
+export 'library/domain/description_vocabulary.dart' show SizeClass;
 export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'library/domain/figure_catalog.dart' show FigureCatalog;

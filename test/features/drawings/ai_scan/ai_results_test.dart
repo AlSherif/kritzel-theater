@@ -21,6 +21,8 @@ import 'package:kritzel_theater/features/drawings/library/presentation/library_p
 import 'package:kritzel_theater/features/drawings/library_tabs/presentation/figure_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 
 import 'fake_analyzer.dart';
 import '../library_tabs/library_tab_harness.dart';

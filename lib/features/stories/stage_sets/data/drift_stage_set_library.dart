@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
-import 'package:kritzel_theater/features/drawings/drawings.dart' show TagSet;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:path_provider/path_provider.dart';
 
