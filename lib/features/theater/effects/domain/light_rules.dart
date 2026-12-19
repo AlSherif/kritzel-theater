@@ -169,18 +169,19 @@ GlowLook shadedGlow(GlowLook look, double shadeDarkness) => GlowLook(
 /// What the stage adds to the sky (Decision 5, the owner's rule of 2026-12-19): a small paper
 /// sun in a top corner by day and a small moon by night, each only when the drawing has none of
 /// its own marked; stars at night always (a few). By day the added sun stands in the top left
-/// corner, by night the moon in the top right (the other corner when a drawn light source sits
-/// there: [busyRight]).
+/// corner, by night the moon in the top right, each in the other top corner when a drawn light
+/// source sits in its own ([busyLeft], [busyRight]).
 ({bool sun, bool moon, int stars, bool right}) cornerSky({
   required SkyTime time,
   required Set<LightSourceKind> drawn,
   LightStrength strength = LightStrength.normal,
+  bool busyLeft = false,
   bool busyRight = false,
 }) {
   final sun = time == SkyTime.day && !drawn.contains(LightSourceKind.sun);
   final moon = time == SkyTime.night && !drawn.contains(LightSourceKind.moon);
   final stars = time == SkyTime.night ? (3 + 4 * strength.value).round() : 0;
-  final right = sun ? busyRight : !busyRight;
+  final right = sun ? busyLeft : !busyRight;
   return (sun: sun, moon: moon, stars: stars, right: right);
 }
 

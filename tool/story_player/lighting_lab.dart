@@ -123,18 +123,19 @@ class LightingLabGame extends FlameGame {
     }
   }
 
-  /// Shows [image] contained on the stage (paper behind it); the old one stays in
-  /// [oldBackdrop] when [keepOld] (for a cross-fade).
-  void setBackdrop(ui.Image image, {bool keepOld = false}) {
+  /// Moves the backdrop shown now behind into [oldBackdrop] for a cross-fade (at once, before
+  /// the new image has loaded, so the fade always has it).
+  void keepOldBackdrop() {
     oldBackdrop.removeAll(oldBackdrop.children);
-    if (keepOld) {
-      for (final c in [...backdrop.children]) {
-        c.removeFromParent();
-        oldBackdrop.add(c);
-      }
-    } else {
-      backdrop.removeAll(backdrop.children);
+    for (final c in [...backdrop.children]) {
+      c.removeFromParent();
+      oldBackdrop.add(c);
     }
+  }
+
+  /// Shows [image] contained on the stage (paper behind it).
+  void setBackdrop(ui.Image image) {
+    backdrop.removeAll(backdrop.children);
     final fit = math.min(
         StageGeometry.width / image.width, StageGeometry.height / image.height);
     final size = Vector2(image.width * fit, image.height * fit);
@@ -144,6 +145,12 @@ class LightingLabGame extends FlameGame {
     backdropRect = ui.Rect.fromLTWH(at.x, at.y, size.x, size.y);
     backdrop
         .add(SpriteComponent(sprite: Sprite(image), size: size, position: at));
+  }
+
+  /// Drops the transitions playing now and what a cross-fade left behind.
+  void dropTransitions() {
+    cover.removeAll(cover.children);
+    oldBackdrop.removeAll(oldBackdrop.children);
   }
 
   /// The old backdrop's opacity during a cross-fade.
@@ -230,6 +237,7 @@ class _LightingLabState extends State<LightingLab> {
   TransitionSoftness _softness = TransitionSoftness.soft;
 
   final List<Component> _lights = [];
+  int _lightsGeneration = 0;
   PaperRainbow? _rainbowComponent;
   final List<ui.FrameTiming> _timings = [];
   String _status = '';
@@ -364,9 +372,9 @@ class _LightingLabState extends State<LightingLab> {
         .toImage(StageGeometry.width.toInt(), StageGeometry.height.toInt());
   }
 
-  Future<void> _applyBackdrop({bool keepOld = false}) async {
+  Future<void> _applyBackdrop() async {
     final image = await _backdropImage(_backdrop);
-    _game.setBackdrop(image, keepOld: keepOld);
+    _game.setBackdrop(image);
     await _applyLights();
     if (mounted) setState(() {});
   }
@@ -389,6 +397,20 @@ class _LightingLabState extends State<LightingLab> {
   /// Rebuilds every light: the grade (night, weather, pools, speaker, focus), the glows, the
   /// corner sky, the focus marker, the directed light and the rainbow.
   Future<void> _applyLights() async {
+    // The masks first (the only wait): a newer call that started meanwhile wins, and this one
+    // changes nothing.
+    final generation = ++_lightsGeneration;
+    final sources = _sources;
+    final masks = <ui.Image?>[
+      for (final s in sources)
+        _glowsOn && _maskGlow ? await _inkMask(s.box) : null,
+    ];
+    if (generation != _lightsGeneration) {
+      for (final m in masks) {
+        m?.dispose();
+      }
+      return;
+    }
     final grade = _game.grade;
     for (final c in _lights) {
       if (c is LightGlow) {
@@ -415,7 +437,6 @@ class _LightingLabState extends State<LightingLab> {
       ..contrastTarget = _airLook.contrast
       ..tint = _airLook.tint
       ..tintTarget = _airLook.tintAmount;
-    final sources = _sources;
     // The speaker's light, or the focus's spotlight.
     ui.Rect? shade;
     var shadeDark = 0.0;
@@ -486,7 +507,7 @@ class _LightingLabState extends State<LightingLab> {
         final glow = LightGlow(
           look: look,
           box: box,
-          mask: _maskGlow ? await _inkMask(s.box) : null,
+          mask: masks[i],
           style: _style,
           reduceMotion: _reduceMotion,
           seed: i,
@@ -508,6 +529,8 @@ class _LightingLabState extends State<LightingLab> {
         time: _time,
         drawn: {for (final s in sources) s.kind},
         strength: _strength,
+        busyLeft:
+            sources.any((s) => s.box.center.dx < 0.25 && s.box.center.dy < 0.3),
         busyRight:
             sources.any((s) => s.box.center.dx > 0.75 && s.box.center.dy < 0.3),
       );
@@ -677,7 +700,8 @@ class _LightingLabState extends State<LightingLab> {
       style: _style,
       reduceMotion: _reduceMotion,
       bolt: const ui.Offset(StageGeometry.width * 0.62, 40),
-      onShake: (dx) => _game.grade.position.x = dx,
+      // The whole stage shakes: the graded scenery and its glows, effects and particles.
+      onShake: (dx) => _game.root.position.x = dx,
     ));
   }
 
@@ -720,7 +744,7 @@ class _LightingLabState extends State<LightingLab> {
   /// Plays a transition: the show's start (from dark), a scene change (to the next backdrop),
   /// or the end (to dark; tap "Start" to come back).
   void _playTransition(TransitionPhase phase, {TransitionKind? kind}) {
-    _game.cover.removeAll(_game.cover.children);
+    _game.dropTransitions();
     final look = (
       kind: kind ?? _transition,
       pace: _pace,
@@ -749,7 +773,8 @@ class _LightingLabState extends State<LightingLab> {
       onMiddle: () {
         final i = _backdrops.indexOf(_backdrop);
         _backdrop = _backdrops[(i + 1) % _backdrops.length];
-        unawaited(_applyBackdrop(keepOld: kindNow == TransitionKind.crossFade));
+        if (kindNow == TransitionKind.crossFade) _game.keepOldBackdrop();
+        unawaited(_applyBackdrop());
       },
       onCrossFade: (o) => _game.oldOpacity = o,
     ));
@@ -782,7 +807,7 @@ class _LightingLabState extends State<LightingLab> {
 
   /// Resets the lab to the plain stage: day-neutral, no weather, no speaker, focus or light.
   Future<void> _reset() async {
-    _game.cover.removeAll(_game.cover.children);
+    _game.dropTransitions();
     _effects.stopAll();
     _time = SkyTime.neutral;
     _air = SceneWeather.clear;
@@ -1252,7 +1277,7 @@ class _LightingLabState extends State<LightingLab> {
           await _wait(_pace.seconds + 0.6);
         }
       }
-      _game.cover.removeAll(_game.cover.children);
+      _game.dropTransitions();
       await _setBackdrop('Demo meadow');
     }
     if (wanted('looks')) {

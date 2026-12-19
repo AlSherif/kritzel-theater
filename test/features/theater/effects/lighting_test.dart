@@ -121,6 +121,14 @@ void main() {
           cornerSky(time: SkyTime.night, drawn: const {}, busyRight: true)
               .right,
           isFalse);
+      // By day the sun stands top left and moves only away from a drawn light there.
+      expect(cornerSky(time: SkyTime.day, drawn: const {}).right, isFalse);
+      expect(
+          cornerSky(time: SkyTime.day, drawn: const {}, busyRight: true).right,
+          isFalse);
+      expect(
+          cornerSky(time: SkyTime.day, drawn: const {}, busyLeft: true).right,
+          isTrue);
     });
   });
 
@@ -531,7 +539,9 @@ void main() {
       await run(game, defaultEnd.pace.seconds + 0.1);
       expect(t.isMounted, isTrue);
       expect(t.cover, 1);
-      expect(done, greaterThan(0));
+      await run(game, 1);
+      expect(t.cover, 1);
+      expect(done, 1, reason: 'done once, not every frame after');
     });
   });
 }

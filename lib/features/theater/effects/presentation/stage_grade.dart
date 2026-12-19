@@ -125,7 +125,11 @@ class StageGrade extends PositionComponent {
     _shadeDarkness = _toward(
         _shadeDarkness, target == null ? 0 : shadeDarknessTarget, shadeStep);
     if (target != null) {
-      _shadeRect = _shadeRect == ui.Rect.zero && _shadeDarkness <= shadeStep
+      // Between the whole stage (the narrator, an empty rect) and an ellipse the light jumps
+      // and only the darkness eases: easing the rect would slide the ellipse to the corner.
+      final jump = _shadeRect.isEmpty != target.isEmpty ||
+          (_shadeRect.isEmpty && _shadeDarkness <= shadeStep);
+      _shadeRect = jump
           ? target
           : ui.Rect.lerp(
               _shadeRect, target, math.min(1, dt / shadeSeconds * 2))!;

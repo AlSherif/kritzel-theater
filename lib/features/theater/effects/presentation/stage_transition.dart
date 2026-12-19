@@ -59,6 +59,7 @@ class StageTransition extends PositionComponent {
   ui.FragmentShader? _shader;
   double _t = 0;
   bool _middleDone = false;
+  bool _done = false;
 
   /// The cover now, 0 (open) .. 1 (closed).
   double get cover => look.kind == TransitionKind.crossFade
@@ -76,6 +77,8 @@ class StageTransition extends PositionComponent {
 
   @override
   void update(double dt) {
+    // The show's end stays on stage, closed, after it is done: nothing more to do.
+    if (_done) return;
     _t += dt;
     final d = seconds;
     if (phase == TransitionPhase.between && !_middleDone) {
@@ -90,6 +93,7 @@ class StageTransition extends PositionComponent {
       onCrossFade?.call(1 - x * x * (3 - 2 * x));
     }
     if (_t >= d) {
+      _done = true;
       // The show's end stays dark; the others open and go.
       if (phase != TransitionPhase.end) {
         onCrossFade?.call(0);
