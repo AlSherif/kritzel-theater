@@ -281,3 +281,16 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   player needs no change (it loads the storage format). Checks: `flutter test
   test/features/stories/writing test/eval test/architecture` passed (65, 5 skipped live runs),
   analyze clean.
+- T4b done: `EffectsLook {automatic, paper, crayon}` with `styleFor(story)` in
+  `theater/stage/domain/stage_style.dart`; `StagePreferences.effectsLook()/setEffectsLook`
+  (`theater.effectsLook`, default automatic, reads never fail); the stage settings show a third
+  choice group "How do the effects look?" / "Wie sehen die Effekte aus?" (as the story says,
+  paper cut-outs, crayon; l10n de/en); `TheaterScreen` reads it with the cue and caption (a
+  constructor override for tests) and, once the stage has loaded and before the show starts,
+  calls `TheaterGame.useStyle` (loads the crayon light shader when needed, drops it for paper);
+  the story is never changed. `TheaterProbe.effectsStyle` (tests only). Tests: preferences
+  (default, stored, unknown, unavailable), the effective style over both story styles, the
+  settings at phone and tablet sizes portrait and landscape (en, de) with the look tiles, the
+  saved look shown, the theater screen with four story/look combinations; the speaker cues
+  integration test picks "Crayon" and waits for crayon effects on the sample show. Checks:
+  `flutter test test/features/theater/stage` 209 passed, analyze clean.
