@@ -37,6 +37,25 @@ void main() {
       expect(StartSize.values.map((s) => s.name),
           SizeClass.values.map((s) => s.name));
     });
+
+    test('a size class maps to the start size of its name', () {
+      for (final size in SizeClass.values) {
+        expect(startSizeOf(size.name)!.name, size.name);
+      }
+      expect(startSizeOf(null), isNull);
+      expect(startSizeOf('gigantic'), isNull, reason: 'a newer name');
+    });
+
+    test('a plate starts at 1, any other figure at its size class', () {
+      double placed({required bool plate, String? size, bool live = true}) =>
+          placedStartScale(
+              plate: plate, sizeClass: size, baseHeightShare: 0.35, live: live);
+      expect(placed(plate: true, size: 'huge', live: false), 1);
+      expect(placed(plate: false, size: 'large'), closeTo(0.55 / 0.35, 1e-9));
+      expect(placed(plate: false), 1);
+      expect(placed(plate: false, size: 'huge', live: false),
+          closeTo(0.8 / 0.35, 1e-9));
+    });
   });
 
   final h = LibraryTabHarness.install();

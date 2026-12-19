@@ -27,3 +27,21 @@ double startScale(StartSize? size,
   final (min, max) = PlacedFigure.scaleRange(live);
   return (startHeightShares[size]! / baseHeightShare).clamp(min, max);
 }
+
+/// The [StartSize] of the AI scan's size class named [sizeClass] (`drawings`' `SizeClass` has the
+/// same five names; a test checks it); null without one or for a name this version doesn't know.
+StartSize? startSizeOf(String? sizeClass) =>
+    sizeClass == null ? null : StartSize.values.asNameMap()[sizeClass];
+
+/// The scale a figure placed from the figure chooser starts at (plan stage-set-drafts, Decision
+/// 3): a background [plate] at 1, any other figure at its size class's start scale
+/// ([startSizeOf], [startScale]; 1 without one).
+double placedStartScale(
+        {required bool plate,
+        required String? sizeClass,
+        required double baseHeightShare,
+        required bool live}) =>
+    plate
+        ? 1
+        : startScale(startSizeOf(sizeClass),
+            baseHeightShare: baseHeightShare, live: live);

@@ -190,3 +190,10 @@ folded in; submitted for approval with the batch.
   file importing `library/library.dart` (part dependency and diagram violations) and a `stories` file importing
   `drawings`' `drawing_library.dart` (internals violation). Full `flutter test`: 1956 passed, 3 skipped (baseline 1955
   plus T2's `deletePlate` test).
+- T4 done: `stage_sets/domain/stage_set_drafts.dart` (`DraftHint<F>`, `DraftCutOut<F>`, `draftHintOf`, `draftRun`,
+  `draftTitleAndSetting`; generic in the figure id so the domain stays free of `drawings` types) and
+  `start_size.dart` (`startSizeOf` by the size class's name, `placedStartScale` with the plate rule);
+  `makeStageSetFromImages`, `draftHints` and `startScaleOf` only read inputs, call them and navigate. Decision: the
+  `SizeClass` → `StartSize` mapping goes by name (the domain can't see `SizeClass`; the existing test that the five
+  names agree guards it, plus a new one). New unit tests: 7 in `stage_set_draft_rules_test.dart`, 2 in
+  `start_size_test.dart`; widget tests unchanged and green.

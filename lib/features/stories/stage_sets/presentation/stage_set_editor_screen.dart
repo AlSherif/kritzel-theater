@@ -75,26 +75,25 @@ enum PaperPreset {
           );
 
 /// The scale [figure] starts at when placed from the figure chooser (plan stage-set-drafts,
-/// Decision 3): from its size class ([startScale]); 1 without one or when its description can't
-/// be read.
+/// Decision 3): [placedStartScale] with its size class; 1 without one or when its description
+/// can't be read.
 Future<double> startScaleOf(FigureCatalog library, Figure figure,
     {required bool live}) async {
-  if (figure.plate != null) return 1;
-  SizeClass? size;
-  try {
-    size = (await library.figureMetadata(figure.id))?.description?.sizeClass;
-  } on Object {
-    size = null;
+  final plate = figure.plate != null;
+  String? size;
+  if (!plate) {
+    try {
+      size = (await library.figureMetadata(figure.id))
+          ?.description
+          ?.sizeClass
+          ?.name;
+    } on Object {
+      size = null;
+    }
   }
-  return startScale(
-      switch (size) {
-        SizeClass.tiny => StartSize.tiny,
-        SizeClass.small => StartSize.small,
-        SizeClass.medium => StartSize.medium,
-        SizeClass.large => StartSize.large,
-        SizeClass.huge => StartSize.huge,
-        null => null,
-      },
+  return placedStartScale(
+      plate: plate,
+      sizeClass: size,
       baseHeightShare: StageFrame.figureHeightShare,
       live: live);
 }
