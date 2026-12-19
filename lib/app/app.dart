@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart' show makeStageSetDrafts;
 import '../features/story_script/story_script.dart';
 import '../features/theater/theater.dart';
+import 'app_language.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
 import 'library_home_screen.dart';
@@ -17,15 +19,16 @@ import 'settings_screen.dart';
 /// (home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
 ///
 /// A start screen that plays the sample show, scans drawings, opens the library (tabs for
-/// stories, figures, stage sets, images and sounds) and the settings hub (theater and AI,
-/// behind the parent gate). Planned: a router (when deep links or many routes need it) and an
-/// about screen (M5).
-class KritzelTheaterApp extends StatelessWidget {
+/// stories, figures, stage sets, images and sounds) and the settings hub (language, theater, AI,
+/// licences; behind the parent gate). The app's language follows [appLanguageProvider]. Planned:
+/// a router (when deep links or many routes need it) and an about screen (M5).
+class KritzelTheaterApp extends ConsumerWidget {
   const KritzelTheaterApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
+      locale: ref.watch(appLanguageProvider).locale,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

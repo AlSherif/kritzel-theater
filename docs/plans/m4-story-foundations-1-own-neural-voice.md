@@ -261,3 +261,8 @@ folded in; submitted for approval with the batch.
   scale, pitch is clamped 0.75–1.35 and applied by resampling after a compensated render. `registerVoiceLicences` lives
   in `presentation/voice_licences.dart` (the boundary check forbids exporting `data/`). The stage section of the
   settings screen moved to `stage_settings_section.dart` (file size). `flutter test`: 1948 passed, 3 skipped.
+- T6 done: `lib/app/app_language.dart` (`AppLanguage {device, de, en}`, `app.language`, read in `main` before the first
+  frame and given to the `ProviderScope`), `MaterialApp.locale` from it, the settings hub's "Language" segmented choice
+  on top and "Licences" (Flutter's licence page with the packs' credits and licence texts) at the end; ARB strings de/en
+  (in the previous commit). Widget tests at four sizes: switches at once, survives a restart, the licences page opens;
+  the voice list with and without packs (theater tests). `KritzelTheaterApp` now needs a `ProviderScope` in tests.
