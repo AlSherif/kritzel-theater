@@ -1,20 +1,21 @@
 ---
 type: Plan
-title: "M4 · Single plan · Library polish: the drawings store, the figure delete, one word for a drawing, plates told apart"
-description: "A small plan alongside the batch 'Story writing' (owner, 2026-12-19), in its own worktree after the batch's plan 2 is merged: review B9 (FigureDeleter moves to drawings/library/domain; a failed plate refresh is retried by the plate backfill), review A11 (DriftDrawingLibrary split into drift accessors per part over the one drawings.sqlite, no data moves), exploration U29 (one English word for a drawing everywhere, German 'Bild') and U30 (two background plates of one picture told apart; the automatic plate says why it has no delete button; the badge doesn't repeat the name). No data or format change."
+title: "M4 · Single plan · Library polish: the drawings store, the figure delete, one word for a drawing, plates told apart, clearing a search"
+description: "A small plan alongside the batch 'Story writing' (owner, 2026-12-19), in its own worktree after the batch's plan 2 is merged: review B9 (FigureDeleter moves to drawings/library/domain; a failed plate refresh is retried by the plate backfill), review A11 (DriftDrawingLibrary split into drift accessors per part over the one drawings.sqlite, no data moves), exploration U29 (one English word for a drawing everywhere, German 'Bild') and U30 (two background plates of one picture told apart; the automatic plate says why it has no delete button; the badge doesn't repeat the name). Revision 2 (owner, 2026-12-19): an X that clears the text of every search and filter field in the app, one shared search field in lib/core/widgets with widget tests at phone and tablet sizes and a guard test. No data or format change."
 tags: [plan, drawings, refactor, ux, l10n, m4]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:50:00Z }
 contract_version: 3
 plan_id: library-polish
 milestone: M4
 batch: "Single plan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: c6e61ec
 ---
-# M4 · Single plan · Library polish: the drawings store, the figure delete, one word for a drawing, plates told apart
+# M4 · Single plan · Library polish: the drawings store, the figure delete, one word for a drawing, plates told apart, clearing a search
 
-Ticket: none. TASKS.md, M4: "Review A11", the B9 note of the "Story spike" review, "Exploration U29", "Exploration U30"
+Ticket: none. TASKS.md, M4: "Review A11", the B9 note of the "Story spike" review, "Exploration U29", "Exploration U30",
+"Clear a search" (revision 2)
 (owner, 2026-12-19: a small side plan alongside the batch "Story writing";
 [AI scan review](../evaluations/architecture-review-ai-scan.md) A11,
 [Story spike review](../evaluations/architecture-review-story-spike.md) B9,
@@ -34,10 +35,13 @@ merged in parallel (CLAUDE.local.md).
   provider stays in `presentation`); a plate refresh that fails is marked and redone by the plate backfill. In English the
   UI names a drawing with one word everywhere (Decision 3), in German "Bild"; the glossary says which. Plates of one
   picture read "Background of <picture>" (or "Background 2 of <picture>"), the automatic plate's tile explains in one
-  line why it can't be deleted on its own, and the badge doesn't repeat the name.
+  line why it can't be deleted on its own, and the badge doesn't repeat the name. Every search and text filter field
+  in the app is the one shared `SearchField` (`lib/core/widgets/search_field.dart`) with an "X" that clears its text.
 - **Acceptance:** boundary check 0; `flutter test` count unchanged plus the new tests; the drawings migration tests
   unchanged (no schema change); no English string in `app_en.arb` uses the two rejected words for a drawing (a test reads
-  the file); widget tests of the Figures tab show the two plates told apart (phone and tablet).
+  the file); widget tests of the Figures tab show the two plates told apart (phone and tablet); `SearchField`'s widget
+  tests (phone and tablet, portrait and landscape): the X appears only with text, one tap clears the text, tells the
+  screen (the list shows everything again) and keeps the focus; a guard test finds no search field built outside it.
 - **Non-goals:** no data or schema change, no new part, no change to how plates are painted.
 
 ## Decisions
@@ -47,6 +51,7 @@ merged in parallel (CLAUDE.local.md).
 | 2. B9 | `FigureDeleter` uses only the `DrawingLibrary` and `BackgroundPlates` ports, so it moves to `library/domain`; the `unawaited` refresh becomes a recorded refresh: on failure the drawing is marked (an existing field or the backfill's own record; no schema change) and `plate_backfill.dart` repaints it at the next start | Review B9 | review |
 | 3. U29 | English: **"picture"** everywhere a drawing is meant (tab "Pictures", "Scan a picture", "By picture", "Picture 1 of 2"), German "Bild" as today; code and docs keep the domain term "drawing" (glossary: "Drawing — shown as 'picture' in the English UI, 'Bild' in German"). Alternative: "drawing" everywhere (the glossary's word, today the most used: 92 against 49 "picture" and 67 "image" in `app_en.arb`) | The owner's own word in the decisions ("a story from pictures") and the German "Bild"; the exploration asked for one word, either; confirmed by the owner on 2026-12-19 ("picture is okay") | owner |
 | 4. U30 | Plate names "Background of <picture title or date>", numbered when a picture has several; the automatic plate's tile: "Goes with its picture" with an info button; the badge shows only the kind (no name) | Exploration U30 | exploration |
+| 5. Clear a search (revision 2) | One shared widget `SearchField` in `lib/core/widgets/search_field.dart` (next to `field_row.dart`, `removable_chip.dart`: the app's shared widgets live there; no business rule): a text field with the search icon and, while it holds text, an "X" button (at least 48 dp, tooltip and semantics label "Clear search" / "Suche löschen" from the l10n files) that clears the text, calls `onChanged('')` and keeps the focus; it keeps the caller's `key`. Today the app has one text search, the model picker's (`aiModelSearch` in `ai_settings_screen.dart`): it uses `SearchField`; every later search or text filter (the Stories tab's in plan 7, the pickers) uses it too, written down in architecture §8 and guarded by `test/architecture/search_field_guard_test.dart` (no `Icons.search` in an `InputDecoration` outside `search_field.dart`). The chip filters ("All", by picture, by tag, by role) hold no text and keep their "All" chip as the reset | Owner, 2026-12-19: "there should be an "X" to delete all text in any search or filter in the app, to reset the current search"; one widget instead of a fix per screen (reuse rule); the guard keeps later screens in line | owner |
 
 ## Tasks
 ### T1 — A11 accessors
@@ -63,9 +68,17 @@ merged in parallel (CLAUDE.local.md).
   plate tiles in `drawings/library_tabs`, widget tests at phone and tablet sizes (portrait and landscape), integration
   tests that find texts (update their finders), `test/core/l10n_words_test.dart` (new: the rejected words).
 
+### T3b — Clear a search (Decision 5, revision 2)
+- Paths: `lib/core/widgets/search_field.dart` (new), `lib/features/ai_access/presentation/ai_settings_screen.dart` (the
+  model picker's search), `lib/core/l10n/app_en.arb` and `app_de.arb`, `test/core/widgets/search_field_test.dart`
+  (phone and tablet, portrait and landscape, de and en), `test/architecture/search_field_guard_test.dart`, the AI
+  settings widget and integration tests if a finder changes (the key `aiModelSearch` stays).
+- Check: the new tests; `flutter test test/features/ai_access test/core test/architecture`.
+
 ### T4 — Docs and delivery
-- `drawings.md` (accessors, `FigureDeleter`), architecture §11 ("`drawings` grows": A11 done), §12 glossary;
-  `TASKS.md` lines ticked (A11, B9 note, U29, U30); `docs/log.md`.
+- `drawings.md` (accessors, `FigureDeleter`), architecture §8 (one `SearchField` for every search and text filter),
+  §11 ("`drawings` grows": A11 done), §12 glossary; `TASKS.md` lines ticked (A11, B9 note, U29, U30, clear a search);
+  `docs/log.md`.
 - Branch `refactor/library-polish` in the worktree; `/code-review` medium; PR; CI green; merge; remove the worktree; the
   `Done` line on this plan in the PR branch before merging (single plan, no next branch).
 
@@ -74,12 +87,15 @@ All gates of CLAUDE.md "Build & test"; the new architecture and l10n tests; Andr
 change (no local iOS run). Owner acceptance (optional): the Pictures tab and the plates on the phone.
 
 ## Authority
-Repository edits as listed; no new dependency; no schema or format change. VCS writes: its own branch and PR. AI budget:
+Repository edits as listed (with revision 2: `lib/core/widgets`, the model picker in `ai_access/presentation`); no new dependency; no schema or format change. VCS writes: its own branch and PR. AI budget:
 none. Blocking questions: none (Decision 3 confirmed by the owner on 2026-12-19).
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch "Story writing".
 
-Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+Revision 2 — the owner's idea of 2026-12-19 (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): an "X" clears every search and filter field (Decision 5, T3b). Reason for `lib/core/widgets`: a technical widget without business rules, used by several modules, is the stack idiom there (`field_row.dart`, `removable_chip.dart`). Reason for leaving the chip filters as they are: they hold no text and their "All" chip already resets them.
+
+Approved by the owner 2026-12-19 (revision 1): "1. ok 2.picture is okay. I approve as proposed".
+Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 
 ## Execution notes (nonbinding)
