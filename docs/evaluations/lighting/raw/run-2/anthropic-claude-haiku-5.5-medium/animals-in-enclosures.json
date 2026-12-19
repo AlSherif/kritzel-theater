@@ -1,0 +1,381 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "animals-in-enclosures",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 13470,
+  "costUsd": 0.0020979,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Anthropic",
+  "finishReason": "stop",
+  "inputTokens": 5729,
+  "outputTokens": 3050,
+  "reasoningTokens": 1086,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Sonne oben links",
+        "box": [
+          0.03,
+          0.0,
+          0.1,
+          0.085
+        ],
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne oben links im Bild, rund und hell.",
+        "tags": {
+          "kind": [
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "sun",
+        "shining": true
+      },
+      {
+        "what": "weißer Hase mit Ohren",
+        "box": [
+          0.205,
+          0.243,
+          0.286,
+          0.351
+        ],
+        "name": "Hoppel",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white"
+        ],
+        "summary": "Ein weißer Hase mit langen Ohren sitzt hinter einem rosa Kästchen und schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "animal",
+            "rabbit"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "gentle"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "grünes Tier mit großen Augen",
+        "box": [
+          0.345,
+          0.255,
+          0.438,
+          0.443
+        ],
+        "name": "Grünchen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein grünes Tier mit großen runden Augen sitzt aufrecht und lächelt.",
+        "tags": {
+          "kind": [
+            "animal",
+            "frog"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "friendly"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Figur mit brauner Kapuze",
+        "box": [
+          0.501,
+          0.232,
+          0.628,
+          0.447
+        ],
+        "name": "Kapuzenkind",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Eine Figur mit weißem Gesicht und brauner Kapuze mit spitzen Ohren steht vorne.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "curious"
+          ],
+          "character": [
+            "shy"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "rotes Vögelchen links",
+        "box": [
+          0.754,
+          0.458,
+          0.809,
+          0.582
+        ],
+        "name": "Rotchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rundes rotes Vögelchen mit großen Augen und einem kleinen Schopf.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "cheeky"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "rotes Vögelchen rechts",
+        "box": [
+          0.872,
+          0.467,
+          0.92,
+          0.597
+        ],
+        "name": "Piep",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein kleines rotes Vögelchen mit großen Augen und einem Schopf auf dem Kopf.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "curious"
+          ],
+          "character": [
+            "lively"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "kleines Haus mit spitzem Dach",
+        "box": [
+          0.816,
+          0.435,
+          0.874,
+          0.586
+        ],
+        "name": "Häuschen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "Ein kleines Haus mit spitzem Dach und einer Tür steht auf der Wiese.",
+        "tags": {
+          "kind": [
+            "building",
+            "house"
+          ],
+          "form": [
+            "pointed"
+          ],
+          "mood": [
+            "cosy"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "große Zaunlinie als Oval",
+        "box": [
+          0.16,
+          0.345,
+          0.682,
+          0.52
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine ovale Zaunlinie mit kleinen Querstrichen umrandet die Tiere.",
+        "tags": {
+          "kind": [
+            "fence"
+          ],
+          "form": [
+            "curved"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "kleiner Zaun rechts",
+        "box": [
+          0.724,
+          0.537,
+          0.956,
+          0.633
+        ],
+        "name": "",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine ovale Zaunlinie mit kleinen Querstrichen umrandet das Häuschen und die Vögel.",
+        "tags": {
+          "kind": [
+            "fence"
+          ],
+          "form": [
+            "curved"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Tiere auf der Wiese",
+      "summary": "Ein Hase, ein grünes Tier und eine Figur mit Kapuze stehen auf einer Wiese. Rechts sind zwei rote Vögel bei einem kleinen Haus. Oben links scheint eine gelbe Sonne.",
+      "tags": {
+        "theme": [
+          "animals",
+          "friendship"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "simple",
+          "cute"
+        ],
+        "mood": [
+          "cheerful",
+          "friendly"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Tiere auf der bunten Wiese",
+      "setting": "eine sonnige Wiese mit einem kleinen Haus"
+    }
+  }
+}

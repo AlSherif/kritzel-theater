@@ -1,0 +1,186 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "cat-by-tree-sideways",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 1873,
+  "costUsd": 0.000259544,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 2941,
+  "outputTokens": 723,
+  "reasoningTokens": 159,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "drawing": {
+      "setting": "ein heller Platz mit einer kleinen Katze",
+      "stageSetTitle": "Die kleine Katze mit den Herzen",
+      "summary": "Auf der rechten Seite sitzt eine kleine Katze mit großen Augen und Streifen. Um ihren Kopf sind drei kleine rote Herzen gezeichnet. Darunter liegt ein grauer Strich als Boden.",
+      "tags": {
+        "mood": [
+          "sleepy",
+          "cute",
+          "calm"
+        ],
+        "setting": [
+          "plain"
+        ],
+        "style": [],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "cat",
+          "love"
+        ]
+      },
+      "title": "Kleine Katze mit Herzen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.593,
+          0.21,
+          0.835,
+          0.628
+        ],
+        "colours": [
+          "white",
+          "black",
+          "red"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": true,
+        "name": "die kleine Katze",
+        "role": "actor",
+        "shining": false,
+        "sizeClass": "small",
+        "summary": "Die Katze sitzt und schaut nach vorne. Sie hat große Augen, rote Wangen, Streifen und einen dünnen Schwanz.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "mood": [
+            "sleepy",
+            "cute"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "kleine Katze"
+      },
+      {
+        "box": [
+          0.65,
+          0.168,
+          0.682,
+          0.198
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": false,
+        "name": "das Herz",
+        "role": "movable",
+        "shining": false,
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz über dem Kopf der Katze.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "kind": [
+            "heart"
+          ],
+          "mood": [
+            "sleepy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "rotes Herz"
+      },
+      {
+        "box": [
+          0.536,
+          0.28,
+          0.56,
+          0.314
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": false,
+        "name": "das Herz",
+        "role": "movable",
+        "shining": false,
+        "sizeClass": "tiny",
+        "summary": "Ein kleine rotes Herz links neben dem Kopf der Katze.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "kind": [
+            "heart"
+          ],
+          "mood": [
+            "sleepy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "rotes Herz"
+      },
+      {
+        "box": [
+          0.802,
+          0.273,
+          0.824,
+          0.31
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "light": "none",
+        "makesSounds": false,
+        "name": "das Herz",
+        "role": "movable",
+        "shining": false,
+        "sizeClass": "tiny",
+        "summary": "Ein kleines rotes Herz rechts neben dem Kopf der Katze.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "kind": [
+            "heart"
+          ],
+          "mood": [
+            "sleepy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "rotes Herz"
+      }
+    ]
+  }
+}

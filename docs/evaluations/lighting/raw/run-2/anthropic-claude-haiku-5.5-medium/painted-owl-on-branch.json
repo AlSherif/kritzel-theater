@@ -1,0 +1,225 @@
+{
+  "model": "anthropic/claude-haiku-5.5@medium",
+  "photo": "painted-owl-on-branch",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 9791,
+  "costUsd": 0.0016897,
+  "answeredBy": "anthropic/claude-haiku-5.5",
+  "provider": "Anthropic",
+  "finishReason": "stop",
+  "inputTokens": 6157,
+  "outputTokens": 2148,
+  "reasoningTokens": 973,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Eule mit geschlossenen Augen",
+        "box": [
+          0.02,
+          0.035,
+          0.97,
+          0.92
+        ],
+        "name": "Eule",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Eine braune Eule mit breiten Flügeln steht da. Ihre Augen sind geschlossen und sie lächelt sanft.",
+        "tags": {
+          "kind": [
+            "animal",
+            "owl"
+          ],
+          "form": [
+            "round",
+            "wide"
+          ],
+          "mood": [
+            "calm",
+            "sleepy"
+          ],
+          "character": [
+            "gentle",
+            "sleepy"
+          ],
+          "pose": [
+            "standing",
+            "wings_spread"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "dicker Ast am Boden",
+        "box": [
+          0.0,
+          0.83,
+          0.97,
+          0.99
+        ],
+        "name": "Ast",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein langer, schwarzer Ast zieht sich quer über das untere Bild.",
+        "tags": {
+          "kind": [
+            "plant",
+            "branch"
+          ],
+          "form": [
+            "long"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "rotes Blatt oben links",
+        "box": [
+          0.08,
+          0.11,
+          0.31,
+          0.27
+        ],
+        "name": "Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Herbstblatt mit einem schwarzen Strich darauf.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "großes rotes Blatt oben rechts",
+        "box": [
+          0.69,
+          0.0,
+          1.0,
+          0.31
+        ],
+        "name": "großes Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "orange"
+        ],
+        "summary": "Ein großes, rotes Herbstblatt in der oberen rechten Ecke.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "rotes Blatt unten links",
+        "box": [
+          0.1,
+          0.74,
+          0.3,
+          0.89
+        ],
+        "name": "Blatt",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein rotes Blatt liegt unten links auf dem Ast.",
+        "tags": {
+          "kind": [
+            "plant",
+            "leaf"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Die schlafende Eule",
+      "summary": "Eine braune Eule mit weit ausgebreiteten Flügeln sitzt zwischen bunten Herbstblättern. Ihre Augen sind geschlossen und sie scheint zu schlafen. Unten liegt ein langer Ast.",
+      "tags": {
+        "theme": [
+          "owl",
+          "autumn",
+          "sleeping"
+        ],
+        "setting": [
+          "forest",
+          "autumn forest"
+        ],
+        "style": [
+          "simple",
+          "painterly"
+        ],
+        "mood": [
+          "calm",
+          "cosy",
+          "sleepy"
+        ],
+        "technique": [
+          "paint"
+        ]
+      },
+      "stageSetTitle": "Eule im Herbstwald",
+      "setting": "ein stiller Wald im Herbst, wo eine Eule schläft"
+    }
+  }
+}

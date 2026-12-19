@@ -1,0 +1,335 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "family-on-meadow-sideways",
+  "request": "scan with light and shining (lightRequest)",
+  "latencyMs": 3903,
+  "costUsd": 0.00079919,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Meta",
+  "finishReason": "stop",
+  "inputTokens": 3652,
+  "outputTokens": 1553,
+  "reasoningTokens": 211,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Mädchen in Kleid mit Pferdeschwanz",
+        "box": [
+          0.025,
+          0.16,
+          0.19,
+          0.63
+        ],
+        "name": "Lena",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit Pferdeschwanz und lächelndem Gesicht trägt ein rosafarbenes Kleid und steht ganz links.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Person mit blauem Oberteil",
+        "box": [
+          0.205,
+          0.14,
+          0.38,
+          0.55
+        ],
+        "name": "Ben",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "grey",
+          "black"
+        ],
+        "summary": "Eine Person mit Haarknoten lächelt, trägt ein blaues Oberteil und helle lange Hosen.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Mädchen mit langem Pferdeschwanz",
+        "box": [
+          0.4,
+          0.13,
+          0.545,
+          0.515
+        ],
+        "name": "Mia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit hohem Pferdeschwanz steht in der Mitte, trägt dunkle clothes und Schuhe mit Zacken.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Kleineres Mädchen mit Pferdeschwanz",
+        "box": [
+          0.56,
+          0.2,
+          0.66,
+          0.49
+        ],
+        "name": "Sofia",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "summary": "Ein kleineres Mädchen mit Pferdeschwanz trägt ein rosafarbenes Kleid und steht rechts neben der mittleren Person.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Ganz kleines Mädchen mit Pferdeschwanz",
+        "box": [
+          0.67,
+          0.26,
+          0.76,
+          0.5
+        ],
+        "name": "Emma",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "black"
+        ],
+        "summary": "Das kleinste Mädchen mit Pferdeschwanz trägt ein rosafarbenes Kleid und lächelt.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [
+            "angular"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "light": "none",
+        "shining": false
+      },
+      {
+        "what": "Sonne mit Strahlen",
+        "box": [
+          0.71,
+          0.005,
+          1.0,
+          0.41
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Oben rechts ist eine große gelbe Sonne mit langen spitzen Strahlen gemalt.",
+        "tags": {
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "form": [
+            "round",
+            "pointed"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "sun",
+        "shining": true
+      },
+      {
+        "what": "Wolke mit Regenbogen",
+        "box": [
+          0.28,
+          0.01,
+          0.47,
+          0.2
+        ],
+        "name": "der Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "summary": "Oben in der Mitte ist eine weiße Wolke mit einem bunten Regenbogen darüber.",
+        "tags": {
+          "kind": [
+            "nature",
+            "rainbow",
+            "cloud"
+          ],
+          "form": [
+            "curved",
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": []
+        },
+        "light": "none",
+        "shining": false
+      }
+    ],
+    "drawing": {
+      "title": "Fünf Freunde unter der Sonne",
+      "summary": "Fünf fröhliche Personen stehen nebeneinander auf grünem Boden. Oben scheinen eine gelbe Sonne und ein Regenbogen über einer Wolke.",
+      "tags": {
+        "theme": [
+          "family",
+          "friendship"
+        ],
+        "setting": [
+          "meadow",
+          "outdoors"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful",
+          "scribbly"
+        ],
+        "mood": [
+          "cheerful",
+          "bright",
+          "cute"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Fünf Freunde im Sonnenschein",
+      "setting": "eine grüne Wiese unter Sonne und Regenbogen"
+    }
+  }
+}
