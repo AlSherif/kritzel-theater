@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/drawings/library/data/drawings_database
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/data/row_codec.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 
 /// A stand-in for the image codec: every "JPEG" is a 400 × 300 image.
 Future<InspectedDrawing> fakeInspect(Uint8List encoded) async {
@@ -269,6 +270,7 @@ void main() {
 
       expect(await library.spriteBytes(fox.id), [1, 1]);
       expect(await library.maskBytes(fox.id), [1, 0]);
+      expect(await library.hasMask(fox.id), isTrue);
       expect(await fileCount(), 2 + 2, reason: 'no staged files left');
     });
 
@@ -342,6 +344,7 @@ void main() {
       expect(await library.drawingBytes(derived), isNull);
       expect(await library.spriteBytes(tree.id), isNull);
       expect(await library.maskBytes(bush.id), isNull);
+      expect(await library.hasMask(bush.id), isFalse);
       expect(await fileCount(), 2 + 2,
           reason: 'only the other drawing is left');
 

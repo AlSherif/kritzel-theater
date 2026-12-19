@@ -23,8 +23,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/stories/data/story_storage_codec.dart';
-import 'package:kritzel_theater/features/stories/domain/story.dart';
+import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story.dart';
 import 'package:kritzel_theater/features/story_script/story_script.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';

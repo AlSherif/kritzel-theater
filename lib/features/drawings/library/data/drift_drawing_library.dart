@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/apply_rules.dart';
@@ -22,7 +23,6 @@ import '../domain/metadata.dart';
 import '../domain/saved_backdrop.dart';
 import '../domain/stage_layout.dart';
 import '../domain/stored_analysis.dart';
-import '../domain/tags.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';
@@ -684,6 +684,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   @override
   Future<Uint8List?> maskBytes(FigureId id) async =>
       _files.read(await _files.mask(id));
+
+  @override
+  Future<bool> hasMask(FigureId id) async => await maskBytes(id) != null;
 
   @override
   Future<Figure> updateFigure(FigureId id,

@@ -2,28 +2,28 @@
 
 import 'dart:typed_data';
 
+import 'package:kritzel_theater/features/resources/resources.dart';
+
 import 'background_plates.dart';
 import 'drawing.dart';
 import 'drawing_analysis.dart';
 import 'figure.dart';
+import 'figure_catalog.dart';
 import 'figure_orientation.dart';
 import 'ids.dart';
 import 'metadata.dart';
 import 'stored_analysis.dart';
-import 'tags.dart';
 
 /// The family's library: drawings and the figures cut out of them (background plates
 /// included), kept on the device. Implemented in `data/` (drift database plus files); screens and tests reach it through
-/// `drawingLibraryProvider`.
+/// `drawingLibraryProvider`. Its reads are the [FigureCatalog] other modules get; the writes
+/// stay inside `drawings`.
 ///
 /// Bytes of a record whose file is missing read as null (show a placeholder), never as an error.
 /// Invalid input (an unknown id, a box outside its drawing) throws an [ArgumentError]. A
 /// figure's default role never limits where it is used: any figure may be placed in a stage set,
 /// where it starts with that role (ADR-0015 as amended 2026-12-11).
-abstract interface class DrawingLibrary {
-  /// Emits after every write, so screens can reload.
-  Stream<void> get changes;
-
+abstract interface class DrawingLibrary implements FigureCatalog {
   // Drawings.
 
   /// Stores a cropped drawing ([jpeg], as captured), its thumbnail and, where measuring is set
@@ -32,14 +32,6 @@ abstract interface class DrawingLibrary {
   /// (only M2.5 had those).
   Future<Drawing> addDrawing(Uint8List jpeg,
       {DrawingOrigin origin = const Scanned()});
-
-  /// All drawings, newest first.
-  Future<List<Drawing>> drawings();
-
-  Future<Drawing?> drawing(DrawingId id);
-
-  /// The drawing as stored (JPEG).
-  Future<Uint8List?> drawingBytes(DrawingId id);
 
   /// A small version of the drawing (long side at most 512 px) for lists and story cards.
   Future<Uint8List?> thumbnailBytes(DrawingId id);
@@ -81,16 +73,6 @@ abstract interface class DrawingLibrary {
       DrawingId drawing, Uint8List jpeg, PlateRecipe recipe,
       {FigureId? replace});
 
-  /// Figures, optionally only of one [drawing], in the order they were saved. Background plates
-  /// are listed only [withPlates].
-  Future<List<Figure>> figures({DrawingId? drawing, bool withPlates = false});
-
-  Future<Figure?> figure(FigureId id);
-
-  /// The figure's sprite: an RGBA PNG of its box size, or an opaque JPEG for a background
-  /// plate.
-  Future<Uint8List?> spriteBytes(FigureId id);
-
   /// The figure's mask (8-bit alpha PNG of its box size); null for a background plate.
   Future<Uint8List?> maskBytes(FigureId id);
 
@@ -126,20 +108,9 @@ abstract interface class DrawingLibrary {
   /// [ArgumentError] for an unknown id.
   Future<Figure> setFigureTags(FigureId id, List<String> tags);
 
-  /// Every tag in use on figures, with how many figures carry it ([countTags]): for
-  /// suggestions.
-  Future<List<TagCount>> allTags();
-
   // Metadata (ADR-0014): describes, never acted on. The measured look is written only by the
   // library itself (at save, at add and in the background); descriptions by the AI scan and the
   // family.
-
-  /// The figure's metadata, or null until something is stored for it (or for an unknown id).
-  Future<FigureMetadata?> figureMetadata(FigureId id);
-
-  /// The drawing's metadata, or null until something is stored for it (or for an unknown id).
-  /// A legacy saved backdrop's flat image has none.
-  Future<DrawingMetadata?> drawingMetadata(DrawingId id);
 
   /// Stores the figure's [description]. [byFamily] (the family's edit) marks every field whose
   /// value changes as the family's ([FigureDescription.editedByFamily]); otherwise (the AI)

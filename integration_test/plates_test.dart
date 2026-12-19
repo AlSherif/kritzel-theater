@@ -13,6 +13,8 @@ import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dar
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_controller.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';

@@ -4,9 +4,11 @@
 /// figure sprites, masks, names, background plates), and paints flat images for the stage sets
 /// of `stories` (ADR-0015).
 ///
-/// Public entry point of the module: other modules import only this file. The library is the
-/// `DrawingLibrary` port, reached through `drawingLibraryProvider`; its ids are this module's own
-/// (`stories` maps them to `FigureRef`/`DrawingRef` with the same string).
+/// Public entry point of the module: other modules import only this file. Other modules read the
+/// library through the narrow `FigureCatalog` port (`figureCatalogProvider`, ADR-0018); its
+/// writes stay inside the module, except the plates (`BackgroundPlates`) and flat images
+/// (`FlatImages`) `stories` asks for. Its ids are this module's own (`stories` maps them to
+/// `FigureRef`/`DrawingRef` with the same string). The family's tag rules come from `resources`.
 ///
 /// Inside, the module has parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`,
 /// `library_tabs`), each a folder with its own layers and an entry `<part>/<part>.dart` that the
@@ -28,7 +30,7 @@ export 'library/domain/description_vocabulary.dart'
     show SizeClass, TagCategory, TagSet;
 export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
-export 'library/domain/drawing_library.dart' show DrawingLibrary;
+export 'library/domain/figure_catalog.dart' show FigureCatalog;
 export 'rendering/domain/contact_sheets.dart' show ContactSheets;
 export 'rendering/domain/flat_images.dart' show FlatImageItem, FlatImages;
 export 'library/domain/figure.dart'
@@ -68,12 +70,12 @@ export 'scanning/domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'library/domain/tags.dart'
-    show LibrarySection, TagCount, TagLimits, groupByDrawing, groupByTag;
+    show LibrarySection, groupByDrawing, groupByTag;
 export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,
         backgroundPlatesProvider,
-        drawingLibraryProvider;
+        figureCatalogProvider;
 export 'scanning/presentation/scanning_providers.dart'
     show paperScannerProvider, photoSourceProvider;
 export 'review/presentation/review_providers.dart' show segmenterProvider;

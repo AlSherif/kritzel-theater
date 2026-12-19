@@ -16,6 +16,7 @@ import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_lib
 import 'package:kritzel_theater/features/drawings/library/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/figure.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/stored_analysis.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/mask_ops.dart';

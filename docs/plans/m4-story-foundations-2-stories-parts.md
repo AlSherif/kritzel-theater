@@ -160,3 +160,57 @@ folded in; submitted for approval with the batch.
 
 ## Execution notes (nonbinding)
 - Approved by the owner 2026-12-18 with the recommendations; plan 1 at revision 2 for role voices on every synthesized voice.
+- Started 2026-12-19 on `feat/stories-parts` (from main af87e8c plus plan 1's three notes commits); tree clean before
+  the first edit. Plan 1 touched `stories` only in its own files and none of the files this plan moves; nothing to adapt.
+- T1 done: module `resources` (`ResourceKind`, `ResourceRef`, the tag rules), `drawings` and `stories` import it, the
+  `stories` copy `stage_set_tags.dart` and its agreement test are gone; level-1 diagram and rules gained `resources`
+  already here (the boundary check compares the diagram, so it stays 0 per commit). Decision: `countTags` and
+  `TagCount` moved to `resources` too (the plan called them library-only, but `stories` had a copy,
+  `countStageSetTags`, checked by the same agreement test; identical for two kinds, so admitted by ADR-0020's rule);
+  `groupByTag`, `groupByDrawing`, `LibrarySection` stay in `drawings`. The `drawings` barrel no longer exports
+  `TagLimits` or `TagCount`.
+- T2 done: `FigureCatalog` (`drawings/library/domain/figure_catalog.dart`; `DrawingLibrary implements FigureCatalog`,
+  the read members moved there), `DriftDrawingLibrary.hasMask`, `figureCatalogProvider` (watches
+  `drawingLibraryProvider`, so tests that override the library still work), `BackgroundPlates.deletePlate` (only a
+  `ChosenRemoved` plate; unknown ids ignored, anything else an `ArgumentError`); the barrel exports `FigureCatalog` and
+  `figureCatalogProvider` instead of `DrawingLibrary`/`drawingLibraryProvider`; `LibraryPlateStore` takes the catalog
+  and `BackgroundPlates`. The `save` at `stage_set_from_images.dart:176` is the stage set library's, not `drawings`'
+  (no other write). Tests and integration tests import `DrawingLibrary`/`drawingLibraryProvider` from the internals
+  (imports only); new tests for `deletePlate` and `hasMask`. `flutter test test/features/drawings test/features/stories
+  test/app`: 1281 passed. Baseline full `flutter test` at the start: 1955 passed, 3 skipped.
+- T3 done: `stories` moved with `git mv` into `stage_sets/` (everything stage set, the database with its generated
+  files, the providers, renamed `stage_sets_providers.dart`) and `library/` (`story.dart`, the storage codec with
+  `schema/`, `stories_tab.dart`); part entries `stage_sets/stage_sets.dart`, `stage_sets/stage_sets_data.dart` (the
+  database, Decision 2) and `library/library.dart`; the module barrel keeps exactly its names; `build.yaml` names the
+  new database path; `build_runner` gives no other diff, `drift_schemas/stories/` and `test/features/stories/generated/`
+  unchanged; tests moved to `test/features/stories/{stage_sets,library}/` (imports only, plus the schema path in
+  `story_schema_test.dart`). `parts.stories` holds the full map: the checker ignores a listed part without a folder, so
+  no checker change was needed; the level-2 diagram (with `writing` and `sharing` dashed) and the table owners are on
+  the module page, committed here because the checker compares it. Bad imports planted and reverted: a `stage_sets`
+  file importing `library/library.dart` (part dependency and diagram violations) and a `stories` file importing
+  `drawings`' `drawing_library.dart` (internals violation). Full `flutter test`: 1956 passed, 3 skipped (baseline 1955
+  plus T2's `deletePlate` test).
+- T4 done: `stage_sets/domain/stage_set_drafts.dart` (`DraftHint<F>`, `DraftCutOut<F>`, `draftHintOf`, `draftRun`,
+  `draftTitleAndSetting`; generic in the figure id so the domain stays free of `drawings` types) and
+  `start_size.dart` (`startSizeOf` by the size class's name, `placedStartScale` with the plate rule);
+  `makeStageSetFromImages`, `draftHints` and `startScaleOf` only read inputs, call them and navigate. Decision: the
+  `SizeClass` → `StartSize` mapping goes by name (the domain can't see `SizeClass`; the existing test that the five
+  names agree guards it, plus a new one). New unit tests: 7 in `stage_set_draft_rules_test.dart`, 2 in
+  `start_size_test.dart`; widget tests unchanged and green.
+- T5 done: ADR-0020 written as accepted (`ResourceInfo`, `ResourceOrigin`, `ResourceUsage`, `ResourceSearch` arrive
+  with their first users), ADR-0018 amended (part map, database placement, complete `FigureCatalog`, `ResourceUsage`
+  in place of `StageSetUsage`, built; context numbers corrected), ADR index; `docs/modules/resources.md` and the
+  modules index; `stories.md` (internal layout per part, "Structure (level 2)" with the checked diagram and the table
+  owners, paths); `drawings.md` (`FigureCatalog`, `deletePlate`, tags from `resources`); architecture §5 (rows of
+  `drawings`, `stories`, `ai_access` (B11: `ensureAiSend`, `PortableSchema`/`checkPortableSchema`, `AnswerReader`,
+  `AiProblem`, the cost gate's setting and spend) and the new `resources`; the parts sentence; the theater row was
+  already current from plan 1), §9, §11 (8,440 lines, 88 %), §12 (resource, resource reference, part of a module,
+  cost gate, portable schema, narrator voice, Personal Voice; tag); `CLAUDE.md` "Project specifics"; `TASKS.md` line
+  ticked; `docs/log.md`. OKF validator conformant (2 known warnings), boundary check 0, SPDX 0, licences ok.
+- Checks on the final state: full `flutter test` 1965 passed, 3 skipped (baseline 1955 + 1 `deletePlate` + 7 draft
+  rule + 2 start size tests); format, analyze, boundary check (0, `--self-test` passed), SPDX, licences, `build_runner`
+  (no diff), OKF validator (conformant, 2 known warnings) clean. Integration tests of the affected flows
+  (`stage_sets_from_image`, `stage_set_drafts`, `stage_preview`, `wide_stage_sets`, `library_views`, `plates`, `app`)
+  passed locally on an Android phone emulator (Pixel 7, API 34) and a tablet emulator (Pixel Tablet, API 34,
+  2560×1600), no retries; no iOS run (no native change). `/code-review` medium on the branch: no findings.
+- Intent: push `feat/stories-parts` with `-u` and open the PR (T6).

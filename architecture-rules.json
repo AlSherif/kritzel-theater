@@ -10,9 +10,10 @@
   "allowedDependencies": {
     "ai_access": [],
     "story_script": [],
-    "drawings": ["ai_access"],
+    "resources": [],
+    "drawings": ["ai_access", "resources"],
     "theater": ["story_script"],
-    "stories": ["story_script", "drawings", "theater", "ai_access"]
+    "stories": ["story_script", "drawings", "theater", "ai_access", "resources"]
   },
   "parts": {
     "drawings": {
@@ -22,9 +23,18 @@
       "review": ["library", "ai_scan"],
       "scanning": ["library", "ai_scan", "review"],
       "library_tabs": ["library", "ai_scan", "review", "scanning"]
+    },
+    "stories": {
+      "stage_sets": [],
+      "library": ["stage_sets"],
+      "writing": ["library", "stage_sets"],
+      "sharing": ["library", "stage_sets"]
     }
   },
-  "partDiagrams": { "drawings": "docs/modules/drawings.md" },
+  "partDiagrams": {
+    "drawings": "docs/modules/drawings.md",
+    "stories": "docs/modules/stories.md"
+  },
   "shared": [{ "path": "lib/core" }],
   "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],
   "diagram": "docs/architecture/architecture.md"
