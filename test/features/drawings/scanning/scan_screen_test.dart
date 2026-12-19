@@ -129,6 +129,18 @@ class _NoFigures implements Segmenter, FigureCutter {
 
   @override
   Future<Mask?> cutInBox(ReviewImage image, NormRect box) async => null;
+
+  @override
+  Future<List<Mask?>> growWithInk(
+          ReviewImage image, List<Mask?> masks, List<NormRect> boxes) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> trimToInk(ReviewImage image, List<Mask> masks) async =>
+      masks;
+
+  @override
+  Future<List<Mask>> fillHoles(List<Mask> masks) async => masks;
 }
 
 const _sizes = [
@@ -176,6 +188,7 @@ void main() {
         photoSourceProvider.overrideWithValue(_FakeSource(photos)),
         segmenterProvider.overrideWithValue(_NoFigures()),
         figureCutterProvider.overrideWithValue(_NoFigures()),
+        figureModelProvider.overrideWithValue(noFigureModel),
         drawingAnalyzerProvider
             .overrideWithValue(analyzer ?? FakeAnalyzer(const [])),
       ],

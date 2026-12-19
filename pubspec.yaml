@@ -47,11 +47,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/ai_access/models.json
-    # The app's own voices (ADR-0021): fetched by scripts/fetch_voices.py, not committed; only credits.txt is in git,
-    # so a build without the files still works (the packs read as missing).
+    # The app's own voices (ADR-0021) and the cut-out model (ADR-0025): fetched by scripts/fetch_assets.py, not
+    # committed; only credits.txt is in git, so a build without the files still works (the packs read as missing).
     - assets/voices/voices.lock.json
     - assets/voices/de-thorsten-medium/
     - assets/voices/en-hifi-tts-92-medium/
+    - assets/cut_out/cut_out.lock.json
+    - assets/cut_out/efficientsam-s/
   # The effects spike's light shader (plan effects-spike, Decision 3): crayon-hatched night.
   shaders:
     - shaders/paper_light.frag

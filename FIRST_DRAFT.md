@@ -1158,6 +1158,35 @@ The owner's answers on curtains, images and a segmentation model (2026-12-19), v
 - **A segmentation model in the app:** only if it clearly solves the cut-out check where the model-free repairs
   don't; the model-free option is preferred when it passes (cut-out quality spike).
 
+#### Cut-out model (owner, 2026-12-19): **DECIDED, single plan cut-out-fix**
+The owner's answers to the cut-out quality spike's three questions ([evaluation](docs/evaluations/cut-out-quality.md),
+"Owner decisions": 1 the region points, 2 the before and after cut-outs, 3 the recommendation), verbatim:
+
+> "1. yes they look quite good, except for the owl where I can't see the bottom one. 2. the repaired ones all have a lot
+> of background in them, the 3rd pics (repaired + sam-s?) is by far superior. it's almost perfect in all cases. only in
+> case of the owl it skips the feet and keeps the hearts, but even there it looks good. Can we use this model at all?
+> maybe as extra download or something? or does the licence make it impossible? 3. let's see about the model first, can
+> we do it?"
+
+(The third picture is EfficientSAM-S alone, prompted with the AI's box.) Then, on the licence, the delivery and the
+hosting, verbatim:
+
+> "1. yes 2. optional download, before the beta. for now we can add it into the app, or download if we can do it now.
+> 3. sure that's fine"
+
+- **Region points:** confirmed, except the owl's lower point, which the owner couldn't see: the fix plan checks it and
+  re-renders the overlays.
+- **The model:** EfficientSAM-S, prompted by each AI box and grown with the ink pieces it touches, cuts the AI's
+  findings in the cut assist; the model-free repair stays as the fallback (no model in the build, a failure, a timeout).
+- **Licence (answer 1):** EfficientSAM-S is used under Apache-2.0 although it was fine-tuned on SA-1B, whose terms say
+  "research purposes only" (Meta ships SAM and SAM 2 weights trained on SA-1B under Apache-2.0; the full SA-1B licence
+  text could only be read from a mirror). Recorded in an ADR and on the app's licence page.
+- **Delivery (answer 2):** an optional download before the beta; for now the model is bundled in the app (fetched at
+  build time, like the voices), with the download planned together with the voices' store-ready delivery.
+- **Hosting (answer 3):** a GitHub release in the public repository `AlSherif/kritzel-theater` hosts the model files.
+- **Plan:** [cut-out-fix](docs/plans/m4-single-cut-out-fix.md) (single plan alongside the batch "Story writing", before
+  plan 11 and the one-tap story); int8 only if it still keeps all 18 actors whole.
+
 ### Story modifiers (owner, 2026-12-19): **DECIDED; the list stays open**
 The owner's answer to the [story modifiers spike](docs/evaluations/story-modifiers.md) (its two open questions:
 `serious` or `dreamy` as the sixth tone, and whether slapstick stays), verbatim:

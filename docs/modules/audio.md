@@ -97,10 +97,13 @@ voice; the runner's timed captions remain the last fallback. `RoutingVoice.onRou
 
 **The own voices.** `BundledVoicePacks` (`VoicePacks` port) knows two packs: German `de-thorsten-medium` ("Thorsten":
 rhasspy Piper Thorsten medium with apptor-g2p-de) and English `en-hifi-tts-92-medium` ("Cori": Piper hi-fi TTS 92 with
-CMUdict and the northlight G2P). Their files are fetched at build time by `scripts/fetch_voices.py` (pinned revisions and
-SHA-256 in `assets/voices/voices.lock.json`; not in git); a build without them has no packs and speaks with the system
-voice. ONNX Runtime opens models by path: on iOS they are used where they lie in the app bundle, on Android copied
-once per pack version, checked against the lock, older versions deleted. `NeuralVoice` loads a pack on the first line
+CMUdict and the northlight G2P). Their files are fetched at build time by `scripts/fetch_assets.py` (pinned revisions and
+SHA-256 in `assets/voices/voices.lock.json`; not in git; the same script fetches the cut-out model of `drawings`); a
+build without them has no packs and speaks with the system voice. ONNX Runtime opens models by path: on iOS they are
+used where they lie in the app bundle, on Android copied once per pack version, checked against the lock, older
+versions deleted. The lock reading, the copy and the licence texts are the shared technical helper
+`lib/core/pinned_assets.dart` (`PinnedAssets`), which `drawings`' cut-out model uses too (plan cut-out-fix,
+[ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md)). `NeuralVoice` loads a pack on the first line
 of its language (models stay loaded while the app runs: the app keeps one `NeuralVoice`, `ownVoiceProvider`) and renders lines one after another in
 the order `prepare` got them: `normalizeGerman`/`normalizeEnglish` (numbers, times, ordinals, abbreviations),
 `textPieces` (words and the pauses `, . ! ? ; :`), G2P per word (German: apptor's exception and English lists, compound

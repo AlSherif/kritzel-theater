@@ -7,6 +7,11 @@
 // (`build/eval/cut-out/sam/`, skipped when missing). The table goes to
 // `build/eval/cut-out/check.md` and, by hand, into `docs/evaluations/cut-out-quality.md`.
 //
+// The cut-out fix (plan cut-out-fix) asserts the app's own `assistCut` with the default answers:
+// the model path with the bundled model's recorded masks (`test/fixtures/drawings/real/
+// model-masks/`, every actor whole) and the fallback (the boxes with the repair, at least 17 of
+// 18), each on the working mask and on the sprite.
+//
 // `KRITZEL_EVAL_DETAILS=1` also writes the working images, the prompts for the model
 // (`build/eval/cut-out/prompts.json`), overlays of the region points and of each path's masks.
 
@@ -26,6 +31,7 @@ import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import '../../../eval/cut_out/cut_out_paths.dart';
 import '../../../eval/cut_out/hints.dart';
 import '../../../eval/cut_out/overlays.dart';
+import '../../../eval/cut_out/recorded_model.dart';
 import '../../../eval/cut_out/repair.dart';
 import '../../../eval/cut_out/sam_masks.dart';
 import '../../../support/real_photos.dart';
@@ -36,6 +42,12 @@ final _details = Platform.environment['KRITZEL_EVAL_DETAILS'] == '1';
 /// otherwise (`flutter test`, CI) today's paths with the default model and the recommended
 /// repair, to keep the suite fast.
 final _all = _details || Platform.environment['KRITZEL_CUT_OUT_ALL'] == '1';
+
+/// The cut-out fix's fallback (plan cut-out-fix): the cut assist with the boxes and the repair.
+const fallbackPath = '(f) fallback: boxes and repair';
+
+/// The cut-out fix's model path with recorded model masks (plan cut-out-fix).
+const modelPath = '(m) model path';
 
 /// One measured path: a label and per actor (`photo/actor`) the check.
 typedef MeasuredPath = ({String label, Map<String, WholeFigure> results});
@@ -55,6 +67,13 @@ void main() {
     final spill = <String, Map<String, ({double area, double outside})>>{};
     final trace = <String>[];
     final prompts = <String, Object?>{};
+    // Per path and photo: the figures without a finding the review shows (plan cut-out-fix).
+    final leftovers = <String, Map<String, int>>{};
+    // The items whose seed an actor's figure holds (default answers).
+    final itemsHeld = <String>[];
+    // Per photo: the working size and every finding's box (the default answers), for
+    // `scripts/cut_out_sam.py --findings`.
+    final findingBoxes = <String, Object?>{};
 
     for (final truth in truths) {
       final run = SheetRun.of(truth);
@@ -64,6 +83,13 @@ void main() {
           ..createSync(recursive: true)
           ..writeAsBytesSync(run.image.bytes);
         regionOverlay(run, '$cutOutBuildDir/regions/${truth.name}.jpg');
+        for (final a in truth.actors) {
+          // The owls' lower points, enlarged (owner, 2026-12-19: "I can't see the bottom one").
+          if (a.name == 'owl') {
+            regionZoom(
+                run, a, '$cutOutBuildDir/regions/${truth.name}__owl-lower.jpg');
+          }
+        }
       }
       final others = truth.actors;
       final everyone = [...truth.actors, ...truth.items];
@@ -100,66 +126,112 @@ void main() {
         }
       }
       // (iii) The cut assist with each model's recorded answers: the figure matched to the
-      // actor's finding (what the review names and saves), and (iv) its saved sprite.
+      // actor's finding (what the review names and saves), and (iv) its saved sprite. Before the
+      // cut-out fix (no repair), the fix's fallback (the boxes with the repair) and, for the
+      // default answers, the fix's model path with each recorded model (plan cut-out-fix).
       for (final (m, model) in recordedModels.indexed) {
         if (m != 0 && !_all) continue;
         final analysis = recordedScan(model.dir, truth.name);
         if (analysis == null) continue;
-        final assisted = await run.assisted(analysis);
+        final assisted = await run.assisted(analysis, repair: false);
+        final fallback = await run.assisted(analysis);
         final findings = analysis.figures;
+        final modelRuns = <String, List<ReviewFigure>>{};
+        if (m == 0) {
+          for (final (label, dir) in modelMaskDirs()) {
+            final recorded = RecordedFigureModel(dir, truth.name, findings);
+            if (!await recorded.available()) continue;
+            modelRuns[label] = await run.assisted(analysis, model: recorded);
+            if (recorded.asked.isEmpty) {
+              fail('$label: the model path did not run on ${truth.name}');
+            }
+            (leftovers[label] ??= {})[truth.name] =
+                modelRuns[label]!.where((f) => f.ai == null).length;
+          }
+          (leftovers[fallbackPath] ??= {})[truth.name] =
+              fallback.where((f) => f.ai == null).length;
+          if (_details) {
+            findingBoxes[truth.name] = {
+              'size': [w, h],
+              'boxes': [for (final f in findings) f.box?.toList()],
+            };
+          }
+        }
+        ReviewFigure? of(List<ReviewFigure> figures, int? j) => j == null
+            ? null
+            : figures.where((f) => f.ai?.finding == j).firstOrNull;
         for (final a in everyone) {
           final j = findingFor(a, findings);
-          final figure = j == null
-              ? null
-              : assisted.where((f) => f.ai?.finding == j).firstOrNull;
+          final figure = of(assisted, j);
+          final fixed = of(fallback, j);
           put('(iii) assist, ${model.label}', a, figure?.mask);
-          // (a) Repairs on each model's figure (Decision 5).
-          for (final (label, repair)
-              in repairs(run, findings, j, assisted, all: _all)) {
+          put('$fallbackPath${m == 0 ? '' : ', ${model.label}'}', a,
+              fixed?.mask);
+          for (final MapEntry(key: label, value: figures)
+              in modelRuns.entries) {
+            put('$modelPath, $label', a, of(figures, j)?.mask);
+          }
+          final chosen = modelRuns[chosenModel];
+          if (a is! TruthItem) {
+            // The items an actor's figure holds (the owner: the owl "keeps the hearts").
+            for (final (path, figures) in [
+              ('(iii) before the fix', assisted),
+              (fallbackPath, fallback),
+              if (chosen != null) ('$modelPath, $chosenModel', chosen),
+            ]) {
+              final mask = of(figures, j)?.mask;
+              final held = [
+                for (final i in truth.items)
+                  if (mask != null && holdsNear(mask, i.seed)) i.name
+              ];
+              if (m == 0 && held.isNotEmpty) {
+                itemsHeld.add(
+                    '| $path | ${truth.name}/${a.name} | ${held.join(', ')} |');
+              }
+            }
+          }
+          // (a) The spike's repair prototypes on each model's figure (Decision 5), reported.
+          for (final (label, repair) in _all
+              ? repairs(run, findings, j, assisted)
+              : const <Repair>[]) {
             put('(a) $label${m == 0 ? '' : ', ${model.label}'}', a,
                 figure == null ? null : repair(figure));
           }
           if (m == 0 && a is TruthItem && a.name == 'house' && _details) {
             // The owner's "tiny house, half cut" (F5): items have no region points, so look.
-            final repair =
-                repairs(run, findings, j, assisted, all: false).firstOrNull?.$2;
             cutOutStrip(
                 run,
                 [
                   ('today', figure?.mask),
-                  (
-                    'repaired',
-                    figure == null || repair == null ? null : repair(figure)
-                  ),
+                  ('fallback', fixed?.mask),
+                  if (chosen != null) ('model', of(chosen, j)?.mask),
                 ],
                 '$cutOutBuildDir/cut-outs/${truth.name}__house.jpg');
           }
           if (m != 0 || a is TruthItem) continue;
-          // The default model's sprite, at the drawing's full size (checked there, not shown).
+          // The default model's sprites, at the drawing's full size (checked there, not shown).
           final sprite = figure == null ? null : run.sprite(figure.mask);
           final spriteCheck = checkWholeFigure(a, others, sprite);
           (paths['(iv) sprite, ${model.label}'] ??=
               {})['${truth.name}/${a.name}'] = spriteCheck;
-          // The recommended repair's sprite (what the stage would show after the fix).
-          final repair =
-              repairs(run, findings, j, assisted, all: false).firstOrNull?.$2;
-          final repaired =
-              figure == null || repair == null ? null : repair(figure);
-          (paths['(iv) sprite, recommended repair, ${model.label}'] ??=
+          (paths['(iv) sprite, $fallbackPath'] ??=
                   {})['${truth.name}/${a.name}'] =
               checkWholeFigure(
-                  a, others, repaired == null ? null : run.sprite(repaired));
+                  a, others, fixed == null ? null : run.sprite(fixed.mask));
+          final modelFigure = chosen == null ? null : of(chosen, j);
+          if (chosen != null) {
+            (paths['(iv) sprite, $modelPath, $chosenModel'] ??=
+                    {})['${truth.name}/${a.name}'] =
+                checkWholeFigure(a, others,
+                    modelFigure == null ? null : run.sprite(modelFigure.mask));
+          }
           if (_details) {
-            final sam = samMasks(truth, a, w, h)
-                .where((v) => v.$1 == 'effsam-s-box')
-                .firstOrNull
-                ?.$2;
             cutOutStrip(
                 run,
                 [
-                  ('today', figure?.mask),
-                  ('repaired', repaired),
-                  if (sam != null) ('EfficientSAM-S', sam),
+                  ('before the fix', figure?.mask),
+                  ('fallback', fixed?.mask),
+                  if (chosen != null) ('EfficientSAM-S', modelFigure?.mask),
                 ],
                 '$cutOutBuildDir/cut-outs/${truth.name}__${truth.actors.indexOf(a)}.jpg');
           }
@@ -258,6 +330,10 @@ void main() {
       }
     }
     if (_details) {
+      File('$cutOutBuildDir/findings.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+            const JsonEncoder.withIndent(' ').convert(findingBoxes));
       File('$cutOutBuildDir/prompts.json')
         ..createSync(recursive: true)
         ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(prompts));
@@ -304,6 +380,19 @@ void main() {
       '',
       itemTable(itemPaths),
       '',
+      '## Figures without a finding (default answers)',
+      '',
+      '| Path | ${truths.map((t) => t.name).join(' | ')} |',
+      '| --- |${' --- |' * truths.length}',
+      for (final MapEntry(key: path, value: byPhoto) in leftovers.entries)
+        '| $path | ${truths.map((t) => byPhoto[t.name] ?? '–').join(' | ')} |',
+      '',
+      '## Items an actor\'s figure holds (default answers)',
+      '',
+      '| Path | Actor | Items |',
+      '| --- | --- | --- |',
+      ...itemsHeld,
+      '',
       '## Default model: where the pixels go',
       '',
       '| Photo | Actor | Finding | AI box (grown) | Figure made by | Assist figure | Sprite | Lost region points are in |',
@@ -320,6 +409,17 @@ void main() {
     for (final p in ordered) {
       expect(p.results, hasLength(actors), reason: p.label);
     }
+    // The cut-out fix's acceptance (plan cut-out-fix) with the default answers, on the working
+    // mask and on the sprite `cutOut` saves.
+    int passes(String path) => paths[path]!.values.where((c) => c.pass).length;
+    expect(passes(fallbackPath), greaterThanOrEqualTo(17),
+        reason: 'the fallback: measured 17 of 18');
+    expect(passes('(iv) sprite, $fallbackPath'), greaterThanOrEqualTo(17),
+        reason: 'the fallback\'s sprites: measured 17 of 18');
+    expect(passes('$modelPath, $chosenModel'), actors,
+        reason: 'the model path: every actor whole');
+    expect(passes('(iv) sprite, $modelPath, $chosenModel'), actors,
+        reason: 'the model path\'s sprites: every actor whole');
   },
       skip: defaultMissing
           ? 'the default model\'s recorded answers are missing ($recordedDir)'

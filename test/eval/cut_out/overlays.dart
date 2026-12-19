@@ -21,13 +21,17 @@ final _yellow = cv.Scalar(0, 210, 255),
     _grey = cv.Scalar(150, 150, 150);
 
 /// The working image of [run] with each actor's box (yellow, numbered), seed (small grey dot) and
-/// region points: head red, middle green, lower blue, each with the finger radius the check
-/// allows. Written as a JPEG to [path].
-void regionOverlay(SheetRun run, String path, {int quality = 80}) {
+/// region points: head red, middle green, lower blue. Each point is a large, high-contrast marker
+/// (a white ring around the colour's ring, the finger radius the check allows, a dot at the
+/// point) with a labelled tag (`H0`, `M0`, `L0`: region and actor) on a white background, so the
+/// points stay visible on dark paint and thin strokes (owner, 2026-12-19: "I can't see the bottom
+/// one"). Written as a JPEG to [path].
+void regionOverlay(SheetRun run, String path, {int quality = 85}) {
   final picture = cv.imdecode(run.image.bytes, cv.IMREAD_COLOR);
   final w = picture.cols, h = picture.rows;
   final radius = (WholeFigureRules.regionRadius * (w > h ? w : h)).round();
   cv.Point at(NormPoint p) => cv.Point((p.x * w).round(), (p.y * h).round());
+  final white = cv.Scalar.all(255), black = cv.Scalar.all(0);
   for (final (i, a) in run.truth.actors.indexed) {
     cv.rectangle(
         picture,
@@ -47,18 +51,34 @@ void regionOverlay(SheetRun run, String path, {int quality = 80}) {
         _yellow,
         thickness: 2);
     cv.circle(picture, at(a.seed), 3, _grey, thickness: -1);
-    if (a.regions case final r?) {
-      for (final (p, colour, letter) in [
-        (r.head, _red, 'H'),
-        (r.middle, _green, 'M'),
-        (r.lower, _blue, 'L'),
-      ]) {
-        cv.circle(picture, at(p), radius, colour, thickness: 1);
-        cv.circle(picture, at(p), 3, colour, thickness: -1);
-        cv.putText(picture, letter, cv.Point(at(p).x + 5, at(p).y - 5),
-            cv.FONT_HERSHEY_SIMPLEX, 0.45, colour,
-            thickness: 1);
-      }
+  }
+  // The points after every box, so no box line covers a marker.
+  for (final (i, a) in run.truth.actors.indexed) {
+    final r = a.regions;
+    if (r == null) continue;
+    for (final (p, colour, letter) in [
+      (r.head, _red, 'H'),
+      (r.middle, _green, 'M'),
+      (r.lower, _blue, 'L'),
+    ]) {
+      final c = at(p);
+      final ring = radius < 8 ? 8 : radius;
+      cv.circle(picture, c, ring + 2, white, thickness: 3);
+      cv.circle(picture, c, ring, colour, thickness: 2);
+      cv.circle(picture, c, 3, white, thickness: -1);
+      cv.circle(picture, c, 2, colour, thickness: -1);
+      final label = '$letter$i';
+      final tx = (c.x + ring + 4).clamp(0, w - 30),
+          ty = (c.y - ring - 4).clamp(16, h - 2);
+      cv.rectangle(
+          picture, cv.Rect(tx - 2, ty - 15, 12 * label.length + 6, 19), white,
+          thickness: -1);
+      cv.rectangle(
+          picture, cv.Rect(tx - 2, ty - 15, 12 * label.length + 6, 19), black,
+          thickness: 1);
+      cv.putText(picture, label, cv.Point(tx, ty), cv.FONT_HERSHEY_SIMPLEX,
+          0.55, colour,
+          thickness: 2);
     }
   }
   _write(picture, path, quality);
@@ -107,6 +127,32 @@ void actorsOverlay(SheetRun run, Map<TruthActor, Mask?> masks, String path,
     }
   }
   _write(picture, path, quality);
+}
+
+/// A crop of [run]'s working image around [actor]'s lower region point, enlarged [scale] times
+/// without smoothing, with the point marked as in [regionOverlay] (a thin ring, so the stroke
+/// under it stays visible): to judge by eye whether the point lies on the figure's own stroke.
+void regionZoom(SheetRun run, TruthActor actor, String path,
+    {int half = 50, int scale = 5, int quality = 90}) {
+  final picture = cv.imdecode(run.image.bytes, cv.IMREAD_COLOR);
+  final w = picture.cols, h = picture.rows;
+  final p = actor.regions!.lower;
+  final cx = (p.x * w).round(), cy = (p.y * h).round();
+  final x0 = math.max(0, cx - half), y0 = math.max(0, cy - half);
+  final x1 = math.min(w, cx + half), y1 = math.min(h, cy + half);
+  final crop = picture.region(cv.Rect(x0, y0, x1 - x0, y1 - y0));
+  final big = cv.resize(crop, ((x1 - x0) * scale, (y1 - y0) * scale),
+      interpolation: cv.INTER_NEAREST);
+  final c =
+      cv.Point((cx - x0) * scale + scale ~/ 2, (cy - y0) * scale + scale ~/ 2);
+  final ring = (WholeFigureRules.regionRadius * math.max(w, h) * scale).round();
+  cv.circle(big, c, ring + 2, cv.Scalar.all(255), thickness: 2);
+  cv.circle(big, c, ring, _blue, thickness: 2);
+  cv.circle(big, c, 4, cv.Scalar.all(255), thickness: -1);
+  cv.circle(big, c, 3, _blue, thickness: -1);
+  crop.dispose();
+  picture.dispose();
+  _write(big, path, quality);
 }
 
 void _write(cv.Mat picture, String path, int quality) {
