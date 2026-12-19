@@ -223,6 +223,19 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   taken in 0.2 s.
 - The developer story player (`tool/story_player_main.dart`, debug-only) has an effects lab and plays the story
   spike's answers mapped to format v2 (see the evaluation, "How to watch the effects").
+- **Lighting prototypes (not wired in yet)** from the lighting spike ([evaluation](../evaluations/lighting.md), plan
+  [lighting-spike](../plans/m4-single-lighting-spike.md), 2026-12-19), for format v4: `effects/domain/light_rules.dart`
+  (pure: `LightSourceKind`, `LightStrength`, `SkyTime`, `StageWeather`, `glowFor` per kind, strength, mood, time and
+  weather, `cornerSky` (no corner sun or moon when the drawing has its own), `nightFactor` (lighter colours darken
+  more), `speakerShade` per `ShadeCue`, `FocusHint`, the transitions (`TransitionKind`, `TransitionPace`,
+  `TransitionColour`, `TransitionSoftness`, `coverAt`, the defaults) and `ThunderRules`), `effects/domain/scene_weather.dart` (pure: `SceneWeather` with `neutral`, `airFor` per weather, time of day and mood, the setting "Weather looks", `moodLook` per story mood) and, in
+  `effects/presentation/` (not exported by `effects.dart`): `StageGrade` (the image-filter shader
+  `shaders/stage_grade.frag` over the scenery and the figures: night by brightness, light pools, crayon hatching, the
+  stage darkened around the speaker or a focus, the scene weather's saturation, contrast and tint; a multiply and colour-matrix fallback without Impeller), `LightGlow` and
+  `CornerSky`, `DirectedLight`, `DirectedParticles` (magic, impact, smoke, from the shared `ParticleBudget`),
+  `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
+  cross-fade, paper dissolve, iris, paper wipe). The developer player's lighting lab (`tool/story_player/lighting_lab.dart`)
+  shows them on the demo meadow, paper or the six real sheets.
 
 ## Speaker cues
 While a line plays, the stage shows who speaks (plan [speaker-cues](../plans/m2.5-figure-model-library-1-speaker-cues.md)). The runner puts the
