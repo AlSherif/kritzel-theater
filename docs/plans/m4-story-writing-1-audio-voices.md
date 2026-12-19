@@ -210,3 +210,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   259 passed.
 - Push intent: the chip fix (CI run 50502843566 had two Android shards fail on a Maven Central download, infrastructure).
 - Pushed cedab45; runs CI 50506126853, Platform 50506126893, CLA 50506124870.
+- Platform 50506126893: all Android shards passed but phone 2/3 (Maven Central download failure, infrastructure); rerun of the failed job started.
