@@ -6,4 +6,5 @@
 /// docs/modules/stories.md, "Structure (level 2)").
 library;
 
-export 'data/stories_database.dart' show StoriesDatabase;
+export 'data/stories_database.dart'
+    show StoriesCompanion, StoriesDatabase, StoryRow, StoryUsesCompanion;

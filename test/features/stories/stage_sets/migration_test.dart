@@ -9,15 +9,20 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
+import 'package:kritzel_theater/features/story_script/story_script.dart';
 
 import '../generated/schema.dart';
 import '../generated/schema_v1.dart' as v1;
 import '../generated/schema_v2.dart' as v2;
+import '../generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -116,6 +121,67 @@ void main() {
       expect(stored.description.summary, 'Knights');
       expect(
           (await library.stageSet(const StageSetId('s1')))!.tags, ['knights']);
+    });
+  });
+
+  group('v2 → v3 (plan story-store: stories and their uses)', () {
+    final screens = encodeScreens([
+      StageScreen(id: const ScreenId('sc1'), base: const PaperScreenBase())
+    ]);
+    final stageSet = v2.StageSetsData(
+        id: 's1',
+        title: 'Castle',
+        setting: null,
+        screensJson: screens,
+        screensVersion: 1,
+        createdAt: '2026-12-11T10:00:00.000Z',
+        updatedAt: '2026-12-11T10:00:00.000Z');
+
+    test('keeps every stage set; no stories yet', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 2,
+        newVersion: 3,
+        createOld: v2.DatabaseAtV2.new,
+        createNew: v3.DatabaseAtV3.new,
+        openTestedDatabase: StoriesDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.stageSets, [stageSet]);
+          batch.insertAll(oldDb.stageSetTags,
+              [const v2.StageSetTagsData(stageSetId: 's1', tag: 'knights')]);
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.stageSets).get(), hasLength(1));
+          expect(await newDb.select(newDb.stageSetTags).get(), hasLength(1));
+          expect(await newDb.select(newDb.stories).get(), isEmpty);
+          expect(await newDb.select(newDb.storyUses).get(), isEmpty);
+        },
+      );
+    });
+
+    test('a migrated database stores and finds stories', () async {
+      final schema = await verifier.schemaAt(2);
+      final old = v2.DatabaseAtV2(schema.newConnection());
+      await old.batch((batch) => batch.insertAll(old.stageSets, [stageSet]));
+      await old.close();
+      final library =
+          DriftStoryLibrary(StoriesDatabase(schema.newConnection()));
+      addTearDown(library.close);
+      await library.save(Story(
+        id: const StoryId('st1'),
+        title: 'In the castle',
+        language: 'en',
+        createdAt: DateTime.utc(2026, 12, 19),
+        updatedAt: DateTime.utc(2026, 12, 19),
+        content: ScriptedStory(StoryScript(cast: const [], scenes: [
+          Scene(
+              id: 'one',
+              backdrop: const ScreenBackdrop(ScreenRef('s1/sc1')),
+              timeline: const [SayStep(Narrator(), 'Once.')]),
+        ])),
+      ));
+      expect(
+          await library.usersOf(const ResourceRef(ResourceKind.stageSet, 's1')),
+          [(id: const StoryId('st1'), title: 'In the castle')]);
     });
   });
 }
