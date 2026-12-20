@@ -304,3 +304,4 @@ Approved by the owner on 2026-12-20 ("I approve the plan "device-tests-build-onc
 - Adjustment (PR #140): the runner and its self-test are unchanged since the baseline; only `platform.yml` comments
   and the matrix changed, so T4 and T5 apply as written (reason: checked with `git diff afed470 origin/main`).
 - T1 done: `integration_test/support/suite_selection.dart`, `.github/scripts/write_test_entry.sh` (25 files), `.gitignore`; format clean (the generated entry as written), analyze 0 issues, SPDX ok.
+- T2 done: `test_driver/select_test_file.dart`, `test_driver/integration_test.dart`, `vm_service: ^15.4.0` in dev_dependencies (lock: only `transitive` → `direct dev`, 15.4.0 kept); analyze 0 issues, licences pass.
