@@ -18,8 +18,8 @@ sealed class RecordSheetResult {
   const RecordSheetResult();
 }
 
-/// The line plays recording [id]: a new one ([isNew], just kept in the family's sounds) or the
-/// one it had (its trim may have changed).
+/// The line plays recording [id]: a new one ([isNew], just kept in the family's sounds: a new
+/// take, or a copy of the line's recording with a changed trim) or the one it had, unchanged.
 final class RecordingKept extends RecordSheetResult {
   const RecordingKept(this.id, {required this.isNew});
 
@@ -91,6 +91,9 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
   var _loading = true;
   var _busy = false;
   _Sound? _sound;
+
+  /// The line's recording as loaded (null for a new line or a recording that is gone).
+  _Stored? _stored;
   RangeValues? _trim;
 
   // While recording.
@@ -99,6 +102,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
   Timer? _ticker;
   double _level = 0;
   StreamSubscription<double>? _levels;
+  StreamSubscription<void>? _interruptions;
 
   var _listening = false;
   RecorderProblem? _problem;
@@ -119,12 +123,8 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
         final recording = await _library.recording(id);
         final clip = await _library.clipOf(id);
         if (recording != null && clip != null) {
-          _sound = _Stored(recording, clip.path);
-          _trim = RangeValues(
-              recording.trimStart.inMilliseconds.toDouble(),
-              (recording.trimEnd ?? recording.duration)
-                  .inMilliseconds
-                  .toDouble());
+          _sound = _stored = _Stored(recording, clip.path);
+          _trim = _trimOf(recording);
         } else {
           _missing = true;
         }
@@ -134,6 +134,10 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     }
     if (mounted) setState(() => _loading = false);
   }
+
+  static RangeValues _trimOf(Recording recording) => RangeValues(
+      recording.trimStart.inMilliseconds.toDouble(),
+      (recording.trimEnd ?? recording.duration).inMilliseconds.toDouble());
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -149,6 +153,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _levels?.cancel();
+    _interruptions?.cancel().ignore();
     final recording = _recordingTo != null;
     final take = _sound is _Take ? (_sound as _Take).path : null;
     // A take that wasn't kept goes (a kept one has moved out of the takes folder already).
@@ -192,6 +197,10 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     _levels = _recorder.levels.listen((level) {
       if (mounted) setState(() => _level = level);
     });
+    // The system ended the take (a call): it ends here, with the length recorded so far.
+    _interruptions = _recorder.interrupted.listen((_) {
+      if (mounted) _stopRecording();
+    });
     _clock
       ..reset()
       ..start();
@@ -218,6 +227,8 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     // Not awaited: the level stream may be one of another zone, and nothing waits on it.
     _levels?.cancel().ignore();
     _levels = null;
+    _interruptions?.cancel().ignore();
+    _interruptions = null;
     final elapsed = _clock.elapsed > RecordingLimits.maxLength
         ? RecordingLimits.maxLength
         : _clock.elapsed;
@@ -275,14 +286,18 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     await _stopListening();
     final sound = _sound;
     if (sound is _Take) {
+      // A take is thrown away; the line's recording (if any) shows again.
       await _library.discardTake(sound.path);
       if (!mounted) return;
+      final stored = _stored;
       setState(() {
-        _sound = null;
-        _trim = null;
+        _sound = stored;
+        _trim = stored == null ? null : _trimOf(stored.recording);
+        _missing = stored == null && widget.recording != null;
       });
+      return;
     }
-    // The line had a recording: it has none any more.
+    // The line's recording (or the one that is gone): the line has none any more.
     if (widget.recording != null && mounted) {
       Navigator.of(context).pop(const RecordingRemoved());
     }
@@ -308,12 +323,14 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
         case _Stored(:final recording):
           if (trim.start != recording.trimStart ||
               trim.end != recording.trimEnd) {
-            await _library.update(recording.withChanges(
-                trimStart: trim.start,
-                trimEnd: trim.end,
-                untrimmedEnd: trim.end == null));
+            // A new trim is a new recording (the file copied): the line's change can be undone
+            // or discarded, and other stories that use the recording keep it as it was.
+            final copy = await _library.duplicate(recording.id,
+                trimStart: trim.start, trimEnd: trim.end);
+            result = RecordingKept(copy.id, isNew: true);
+          } else {
+            result = RecordingKept(recording.id, isNew: false);
           }
-          result = RecordingKept(recording.id, isNew: false);
       }
       if (mounted) Navigator.of(context).pop(result);
     } catch (_) {

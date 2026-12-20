@@ -45,7 +45,24 @@ final recordingPlaybackProvider =
 /// Who uses a recording (ADR-0020): unwired, nothing is used; the composition root wires the
 /// stories' answer (`lib/app/usage_wiring.dart`).
 final recordingUsageProvider =
-    Provider<ResourceUsage>((ref) => const NoResourceUsage());
+    Provider<ResourceUsage>((ref) => const _UnwiredUsage());
+
+/// Unwired, "where is this used" can't be answered: the Sounds tab names no users and the
+/// tidier keeps every recording (an empty answer would let it delete used ones).
+final class _UnwiredUsage implements ResourceUsage {
+  const _UnwiredUsage();
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  Future<List<ResourceUse>> usesOf(ResourceRef resource) =>
+      Future.error(StateError('recordingUsageProvider not wired'));
+
+  @override
+  Future<Map<ResourceRef, List<ResourceUse>>> allUses(ResourceKind kind) =>
+      Future.error(StateError('recordingUsageProvider not wired'));
+}
 
 /// Deletes the recordings an editor made that nothing uses (the story editor, after saving or
 /// leaving).

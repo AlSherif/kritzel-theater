@@ -17,6 +17,10 @@ abstract interface class Recorder {
   /// The input level while recording, 0 (silence) to 1, a few times a second.
   Stream<double> get levels;
 
+  /// Fires when the system ended the take by itself (a call, another app took the microphone);
+  /// the file is complete then, as after [stop].
+  Stream<void> get interrupted;
+
   /// Frees the recorder.
   Future<void> dispose();
 }

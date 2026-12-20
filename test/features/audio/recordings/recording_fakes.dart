@@ -16,12 +16,22 @@ class FakeRecorder implements Recorder {
   RecorderProblem? problem;
   String? recordingTo;
   final levelsController = StreamController<double>.broadcast();
+  final interruptions = StreamController<void>.broadcast();
   var starts = 0;
   var cancels = 0;
   var disposed = false;
 
   @override
   Stream<double> get levels => levelsController.stream;
+
+  @override
+  Stream<void> get interrupted => interruptions.stream;
+
+  /// The system ends the take (a call): the file is written, as [stop] does.
+  Future<void> interrupt() async {
+    await stop();
+    interruptions.add(null);
+  }
 
   @override
   Future<void> start(String path) async {
@@ -47,6 +57,7 @@ class FakeRecorder implements Recorder {
   Future<void> dispose() async {
     disposed = true;
     await levelsController.close();
+    await interruptions.close();
   }
 }
 
@@ -107,6 +118,28 @@ class FakeRecordingLibrary implements RecordingLibrary {
     recordingsById[id] = r;
     _changes.add(null);
     return r;
+  }
+
+  @override
+  Future<Recording> duplicate(RecordingId id,
+      {required Duration trimStart, Duration? trimEnd}) async {
+    final from = recordingsById[id];
+    if (from == null || !files.contains('/audio/${id.value}.m4a')) {
+      throw StateError('gone');
+    }
+    final copy = Recording(
+        id: RecordingId('rec${_next++}'),
+        name: from.name,
+        tags: from.tags,
+        kind: from.kind,
+        duration: from.duration,
+        trimStart: trimStart,
+        trimEnd: trimEnd,
+        createdAt: _clock = _clock.add(const Duration(minutes: 1)));
+    recordingsById[copy.id] = copy;
+    files.add('/audio/${copy.id.value}.m4a');
+    _changes.add(null);
+    return copy;
   }
 
   @override
