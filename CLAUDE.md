@@ -220,8 +220,11 @@ and still passes it. Pull requests (native changes included), pushes to `main` a
 updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
 When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see
 "Targets") and list the results in the pull request. `cache-cleanup.yml` deletes a pull request's caches when it closes and, after each Platform run on main and every
-morning, main's outdated caches (all but the newest of each cache family; 10 GB budget). Gradle retries
-failed downloads (`android/gradle.properties`), and the Android build steps retry once.
+morning, main's outdated caches (all but the newest of each cache family; 10 GB budget). The Android
+jobs keep Gradle's cache themselves (`gradle-caches-…`, keyed by the Gradle files, the Flutter version and
+`pubspec.lock`; `android-build` saves it when its build had to go online) and build offline from it first
+(`.github/scripts/android_build.sh`), online only when it lacks something; Gradle retries failed downloads
+(`android/gradle.properties`), and a failed online build is tried once more.
 All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
 `checks`): the iOS tablet suite runs in two shards (`ios-test (tablet 1/2)`, `(tablet 2/2)`), the Android phone and
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
