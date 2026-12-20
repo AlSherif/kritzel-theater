@@ -204,3 +204,10 @@ spike to evaluate them. As far as i know you said the models are free to use jus
   fresh worktree hung after the package fetch until `flutter build ios --config-only`; LaMa fp16 weights: about 2.0 s
   per crop (max 4.0 s per plate, the animals' two crops), load 3.1 s, peak RSS 1,451 MB (bench start 503 MB), every
   crop equal to the host (mean difference 0.0); MI-GAN: 0.2 s per crop, peak 1,327 MB, equal to the host.
+- T4 Android done: own AVD `Inpaint_bench` (API 34 google_apis arm64, 4 cores, 4 GB; created for this run), the debug
+  APK of the bench, data copied with `run-as` into `app_flutter/inpainting-bench/`; LaMa fp16 weights 3.7 s per crop,
+  max 7.3 s per plate, load 4.3 s, peak 1,331 MB (start 390 MB); MI-GAN 0.4 s per crop, peak 1,263 MB; every crop equal
+  to the host (0.0). Decision 10's limits met.
+- T5 done: `docs/evaluations/inpainting-models.md` (+ 12 sheets, 1.1 MB), index, log, TASKS.md (ticked, follow-up line
+  for LaMa since it is recommended), the pointer in the background clean-up report; sheets also copied to the
+  coordinator's scratchpad (`inpaint/`, full sheets in `inpaint/full/`).
