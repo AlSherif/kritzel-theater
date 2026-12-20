@@ -377,3 +377,6 @@ with the answers above (revision 1).
   offers the AI for pictures never sent (not reproducible in the app today, since the step is rebuilt after "More
   photos"; kept as a guard with a regression test). New tests: use case (2), screen (2), scan screen (1); 648 passed
   in the affected folders.
+- After the rebase on origin/main 0b42cfb (PRs #150, #152; no conflicts): `flutter test` 3,058 passed (12 skipped),
+  `one_tap_story_test` 7/7 on the phone emulator; my emulator stopped and its AVDs deleted.
+- Intent: push `feat/one-tap-story` and open the PR (2026-12-21).
