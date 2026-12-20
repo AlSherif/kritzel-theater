@@ -306,4 +306,63 @@ void main() {
     expect(game(tester).views.single.backdrop, isA<ImageBackdrop>());
     expect(game(tester).figures.keys, unorderedEquals([fox, owl]));
   });
+
+  testWidgets(
+      'a drag beside the figures moves nothing, even with a role '
+      'chosen', (tester) async {
+    await pump(tester, const Size(1366, 1024));
+    await tester.tapAt(roleCenter(tester, owl));
+    await tester.pumpAndSettle();
+    log.clear();
+    final corner = view(tester).topLeft + const Offset(40, 40);
+    await tester.dragFrom(corner, const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(log, isEmpty);
+    expect(placed(owl).at.x, 0.8);
+  });
+
+  testWidgets(
+      'lifting a finger of a pinch and dragging on moves by the drag '
+      'only', (tester) async {
+    await pump(tester, const Size(1366, 1024));
+    final center = roleCenter(tester, fox);
+    final a =
+        await tester.startGesture(center - const Offset(30, 0), pointer: 1);
+    final b =
+        await tester.startGesture(center + const Offset(30, 0), pointer: 2);
+    await tester.pump();
+    for (var i = 1; i <= 4; i++) {
+      await a.moveTo(center - Offset(30.0 + 5 * i, 0));
+      await b.moveTo(center + Offset(30.0 + 5 * i, 0));
+      await tester.pump();
+    }
+    await b.up();
+    await tester.pump();
+    // The remaining finger drags on: 40 px in small steps.
+    for (var i = 1; i <= 8; i++) {
+      await a.moveTo(center - const Offset(50, 0) + Offset(5.0 * i, 0));
+      await tester.pump();
+    }
+    await a.up();
+    await tester.pumpAndSettle();
+    expect(log.where((e) => e.startsWith('scale fox')), hasLength(1));
+    final width = view(tester).width;
+    // The drag was recognised after the touch slop: at most 40 px of it count, never the
+    // fingers' earlier spread.
+    final moved = (placed(fox).at.x - 0.4) * width;
+    expect(moved, inInclusiveRange(0, 40.5));
+    expect(placed(fox).scale, greaterThan(1));
+  });
+
+  testWidgets('a scene changed while the stage loads shows as changed',
+      (tester) async {
+    await pump(tester, const Size(820, 1180));
+    final state = harness.currentState!;
+    state.edit(swapRoleFigure(state.script, fox, const FigureRef('f-cub')));
+    await tester.pump();
+    state.edit(moveStart(state.script, 's', fox, const StagePoint(0.1, 0.9)));
+    await tester.pumpAndSettle();
+    expect(game(tester).figures[fox]!.position.x,
+        closeTo(0.1 * StageGeometry.width, 1e-6));
+  });
 }
