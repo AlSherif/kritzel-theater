@@ -2,12 +2,12 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_drafts.dart';
+import '../domain/stage_set_from_pictures_use_case.dart';
 import 'stage_set_editor_screen.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_sets_providers.dart';
@@ -37,6 +37,7 @@ Future<StageSet?> makeStageSetFromImages(
   final navigator = Navigator.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final tidier = container.read(plateTidierProvider);
+  final fromPictures = container.read(stageSetFromPicturesProvider);
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   final (:run, :capped) = draftRun(images, onePerPhoto: onePerPhoto);
@@ -82,25 +83,12 @@ Future<StageSet?> makeStageSetFromImages(
     i++;
   }
   if (choices.isEmpty) return null;
-  final now = DateTime.now().toUtc();
-  StageScreen screenOf(PlateChoice choice, {required bool first}) =>
-      StageScreen(
-        base: PlateScreenBase(FigureRef(choice.plate.id.value)),
-        figures: choice.parts,
-        way: first ? null : ScreenWay(toward: ScreenDirection.right),
-      );
+  final drafts = fromPictures.draft(choices,
+      hints: [for (final id in run.take(choices.length)) hints[id]],
+      onePerPhoto: onePerPhoto,
+      now: DateTime.now().toUtc());
   if (onePerPhoto) {
-    final saved = await _saveEach(container, [
-      for (final (i, choice) in choices.indexed)
-        StageSet(
-          id: StageSetId(newStageSetId()),
-          title: hints[run[i]]?.title,
-          setting: hints[run[i]]?.setting,
-          screens: [screenOf(choice, first: true)],
-          createdAt: now,
-          updatedAt: now,
-        ),
-    ]);
+    final saved = await _saveEach(fromPictures, drafts);
     // The plates of stage sets that couldn't be saved are not used.
     await tidy([
       for (final (i, choice) in choices.indexed)
@@ -114,19 +102,7 @@ Future<StageSet?> makeStageSetFromImages(
             : l10n.actionFailed)));
     return null;
   }
-  final (:title, :setting) =
-      draftTitleAndSetting([for (final id in run) hints[id]]);
-  final draft = StageSet(
-    id: StageSetId(newStageSetId()),
-    title: title,
-    setting: setting,
-    screens: [
-      for (final (i, choice) in choices.indexed)
-        screenOf(choice, first: i == 0),
-    ],
-    createdAt: now,
-    updatedAt: now,
-  );
+  final draft = drafts.single;
   // The editor pops with the saved stage set (null: left without saving).
   final saved = await navigator.push<StageSet>(MaterialPageRoute(
     builder: (_) => StageSetEditorScreen.fromImage(
@@ -162,27 +138,14 @@ Future<StageSet?> makeStageSetFromImages(
 /// Saves each of [sets] and paints its flat images (as the editor's save does); per set whether
 /// it was saved. A flat image that fails is painted again on first use.
 Future<List<bool>> _saveEach(
-    ProviderContainer container, List<StageSet> sets) async {
-  final library = container.read(stageSetLibraryProvider);
-  final flats = container.read(stageSetFlatsProvider);
+    StageSetFromPictures fromPictures, List<StageSet> sets) async {
   final saved = <bool>[];
   for (final set in sets) {
-    final StageSet stored;
     try {
-      stored = await library.save(set);
+      await fromPictures.save(set);
+      saved.add(true);
     } on Object {
       saved.add(false);
-      continue;
-    }
-    saved.add(true);
-    for (final screen in stored.screens) {
-      for (final paint in [flats.flatOf, flats.tileFlatOf]) {
-        try {
-          await paint(stored.id, screen);
-        } on Object {
-          // Painted again on first use.
-        }
-      }
     }
   }
   return saved;

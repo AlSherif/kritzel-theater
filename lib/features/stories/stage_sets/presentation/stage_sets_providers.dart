@@ -20,6 +20,7 @@ import '../domain/stage_set.dart';
 import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_catalog.dart';
+import '../domain/stage_set_from_pictures_use_case.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/stage_set_plates.dart';
 
@@ -59,6 +60,15 @@ final sampleStageSetsProvider = Provider<SampleStageSets>(
 final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
     ref.watch(stageSetLibraryProvider),
     LibraryFlatPainter(ref.watch(flatImagesProvider))));
+
+/// The core of "Make a stage set from pictures" as a use case: plates, drafts, the save with
+/// its flat images.
+final stageSetFromPicturesProvider = Provider<StageSetFromPictures>((ref) =>
+    StageSetFromPictures(
+        figures: ref.watch(figureCatalogProvider),
+        plates: ref.watch(backgroundPlatesProvider),
+        stageSets: ref.watch(stageSetLibraryProvider),
+        flats: ref.watch(stageSetFlatsProvider)));
 
 /// What the theater reads of the stage sets (ADR-0023): the store and the flat images behind
 /// the narrow [StageSetCatalog].

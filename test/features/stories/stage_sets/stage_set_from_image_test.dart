@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_plates.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
+    show takenOutFigures;
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_from_image_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
