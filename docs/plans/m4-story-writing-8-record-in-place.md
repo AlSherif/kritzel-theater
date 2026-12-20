@@ -209,3 +209,5 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   usage let the tidier delete used recordings (unwired now can't answer, so it keeps). The first iOS phone run found
   the editor squeezed by the closing keyboard (`resizeToAvoidBottomInset: false`, focus dropped when the line sheet
   closes).
+- `record_in_place_test.dart` passes on an iPhone 18 Pro simulator clone (iOS 27.2). Intent: push `feat/record-in-place`
+  and open the PR; then the full iOS suite locally on an iPhone and an iPad simulator clone.
