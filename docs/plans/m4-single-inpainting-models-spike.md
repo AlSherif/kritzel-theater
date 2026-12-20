@@ -173,3 +173,12 @@ are kept, plan 10's licence findings and its v2 and run-2 answers as columns; sc
 
 Approved by the owner 2026-12-20 (revision 1): "uh okay, why didn't you include the local models? anyway let's add a
 spike to evaluate them. As far as i know you said the models are free to use just the training data is questionable."
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-inpaint`, branch `feat/inpainting-models-spike` from `origin/main`
+  `0be339e`; no uncommitted changes before the first edit. The coordinator relays: `torch` is not installed until the
+  owner decides (only candidates with a ready ONNX file are measured; torch-only ones are listed as pending the owner's
+  decision); copies of the comparison sheets also go to the coordinator's scratchpad.
+- T1 done: plan 10's 272 files copied read-only from the evaldata folder (into gitignored `build/eval/background-plan10/`,
+  then the missing files into `build/eval/background/`); the regenerated `drawing.png`, `hole.png` and `app.png` of all
+  twelve cases equal plan 10's bit for bit; the AI answers (GPT Image 2.6 flare v1/v2, Nano Banana 3 v1/v2/run 2) are present.
