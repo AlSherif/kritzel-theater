@@ -210,3 +210,9 @@ accounts (if possible) 2. paid solution: users buy credits or subscribe and get 
 our own ai solution to provide answers, either via openrouter (ideally some better more cost efficient plan) or host
 our own specialized model. If the monetizing spike is after the beta we need a smaller spike with that focus before
 the beta so that people can even use the story generation."
+
+## Execution notes (nonbinding)
+- 2026-12-20: started in worktree `../kritzel-theater-access`, branch `feat/easy-ai-access-spike` from `origin/main`
+  223e2c2 (baseline a19cc60; newer commits add the inputs this plan waits for: `free-models.md`, PR #148). Clean tree
+  before the first edit. The coordinator's launch: implement, push and open the PR, **do not merge** (narrower than
+  T9's "merge once green"; the merge and the worktree removal stay with the coordinator).
