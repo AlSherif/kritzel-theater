@@ -221,10 +221,21 @@ void main() {
     final change = find.byKey(const ValueKey('reviewSceneChange-scene_2'));
     await tester.ensureVisible(change);
     await tester.enterText(change, 'The ball is in the pond.');
-    await tester.pump();
+    // The keyboard closes first (on a tablet it moves the button while the tap aims).
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester);
+    expect(
+        tester
+            .widget<FilledButton>(
+                find.byKey(const ValueKey('reviewSendChanges')))
+            .onPressed,
+        isNotNull,
+        reason: 'the change is typed');
+    await binding.takeScreenshot('make-story-change');
     await tapKey(tester, 'reviewSendChanges');
-    await waitFor(tester, find.textContaining('in the pond!'));
+    expect(find.byKey(const ValueKey('writingProblem')), findsNothing);
     expect(gateway.changes, 1);
+    await waitFor(tester, find.textContaining('in the pond!'));
     expect(find.textContaining('Where is my ball?'), findsOneWidget);
 
     await tapKey(tester, 'reviewDone');
