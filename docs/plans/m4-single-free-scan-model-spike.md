@@ -204,3 +204,13 @@ it."
   pass's `results.json` copied to `free/writer-results-<n>.json`. Key at 06:10 UTC: free requests used 7 of 1,000
   (429s don't count); usage 3.022327 → 3.028883 USD (+0.0066) although every response of this spike reported cost 0
   and only `:free` slugs were sent: the key is shared with other sessions' runs; to be checked at the end.
+- Probe passes 4 and 5 (07:32–11:14 UTC): both Gemmas' **text** probes answered under deny, but in a Markdown code
+  fence (```json … ```), which the app's client rejects (`AiInvalidOutput`); their image probes stayed rate-limited
+  upstream. GLM 5.3 text answered, valid. Writer retry 4 (11:23 UTC): `~z-ai/glm-latest:free` 3/3 valid with one send
+  each; Flint 3/3 `providerUnavailable` again.
+- Deviation (in scope, eval only): the transport can take a whole-answer Markdown fence off before the app's client
+  reads it (`KRITZEL_FREE_UNFENCE=1`; the recorded shape stays `fenced`, so "as the app reads today" stays countable).
+  Reason: without it a fenced Gemma answer fails on format alone and the run says nothing about its boxes, roles and
+  parts; stripping a fence is the one adapter step plan C would add. The Gemma scan runs with it. Content of a
+  non-JSON answer is kept up to 60,000 characters (a fenced scan answer is longer than the earlier 6,000). Driver
+  restarted as `free/driver3.zsh` (image probes of the Gemmas every 30 min, then scan run 1 with the fence step).
