@@ -7,14 +7,16 @@ Local only, never run in CI. Needs numpy and opencv-contrib-python (a throwaway 
 the repository); run it with `python -I`:
 
     python -I scripts/background_clean_up.py build/eval/background [--sheets <dir>] \
-        [--skip-methods] [--compact docs/evaluations/background-clean-up]
+        [--skip-methods] [--compact docs/evaluations/background-clean-up] \
+        [--learned-compact docs/evaluations/inpainting-models]
 
 Per case folder (`drawing.png`, `hole.png` dilated as the app's remover sees it, `app.png` the
 app's fill, `telea.png`, `truth.png` for the synthetic cases, `ai-<model>[-pasted].png` from the
-AI run) it writes the classical methods (`ns.png`, `fsr-fast.png`, `shiftmap.png`), the paler
+AI run, `learned-<model>.png` from `scripts/inpainting_models.py`) it writes the classical methods (`ns.png`, `fsr-fast.png`, `shiftmap.png`), the paler
 fades of the app's fill (`fade-25.png`, `fade-15.png`, `fade-0.png`), `metrics.json` (with the
 guard for every raw AI answer of a photo case: `guard()`, `flagged()`) and a sheet
-`<sheets>/<case>.jpg`.
+`<sheets>/<case>.jpg`. `--learned-compact` writes the inpainting spike's small sheets: the app's
+fill, each learned model, GPT Image 2.6 flare and Nano Banana 3.
 """
 
 import argparse
@@ -105,9 +107,15 @@ def matched_paste(drawing, answer, holes, feather=4.0):
     filled = cv2.inpaint(shifted, small_holes, 9, cv2.INPAINT_TELEA).astype(np.float32) - 128
     correction = cv2.resize(cv2.GaussianBlur(filled, (0, 0), 2.5), (w, h), interpolation=cv2.INTER_CUBIC)
     corrected = np.clip(answer.astype(np.float32) + correction, 0, 255)
+    return blend_paste(drawing, corrected, holes, feather)
+
+
+def blend_paste(drawing, filled, holes, feather=4.0):
+    """[filled] pasted into the holes of [drawing], blended over `feather` px at the rim
+    (the paste of the AI answers; the inpainting spike pastes the learned fills with it)."""
     dist = cv2.distanceTransform(holes, cv2.DIST_L2, 5)
     a = np.minimum(1.0, dist / feather)[..., None]
-    out = a * corrected + (1 - a) * drawing.astype(np.float32)
+    out = a * filled.astype(np.float32) + (1 - a) * drawing.astype(np.float32)
     return np.where(holes[..., None] > 0, np.round(out), drawing).astype(np.uint8)
 
 
@@ -328,12 +336,37 @@ def sheet(tiles, holes, path, tile_width=360, columns=4, quality=78):
     cv2.imwrite(str(path), np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, quality])
 
 
+def learned_sheet(tiles, results, holes, group, path):
+    """The inpainting spike's committed sheet (plan inpainting-models-spike, Decision 6): the
+    hole, the app's fill at 35 % (the owner's baseline), each learned model, and the owner's two
+    AI favourites from the clean-up spike: GPT Image 2.6 flare raw and pasted (instruction v2
+    where it ran, else v1) and Nano Banana 3 raw (v2 where it ran, else run 2, else v1)."""
+    small = [(n, img) for n, img in tiles if n in {'before', 'truth', 'app 35 %'}]
+    small += [(n.replace('learned ', ''), img) for n, img in results.items() if n.startswith('learned ')]
+    gpt = 'openai-gpt-image-2.6-flare'
+    for stem in (f'{gpt}-v2', gpt):
+        if f'AI {stem} raw' in results:
+            tag = ' v2' if stem.endswith('-v2') else ''
+            small.append((f'GPT Image 2.6{tag} raw', results[f'AI {stem} raw']))
+            small.append((f'GPT Image 2.6{tag} pasted', results[f'AI {stem} pasted']))
+            break
+    nb = 'google-gemini-nano-banana-3'
+    for stem, tag in ((f'{nb}-v2', ' v2'), (f'{nb}-run2', ' run 2'), (nb, '')):
+        if f'AI {stem} raw' in results:
+            small.append((f'Nano Banana 3{tag} raw', results[f'AI {stem} raw']))
+            break
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sheet(small, holes, path, tile_width=300, columns=4, quality=70)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('root')
     parser.add_argument('--sheets')
     parser.add_argument('--skip-methods', action='store_true')
     parser.add_argument('--compact', help='also write small sheets (to commit) to this folder')
+    parser.add_argument('--learned-compact',
+                        help="also write the inpainting spike's small sheets (to commit) to this folder")
     args = parser.parse_args()
     root = pathlib.Path(args.root)
     sheets = pathlib.Path(args.sheets) if args.sheets else root / 'sheets'
@@ -367,6 +400,8 @@ def main():
             results[name] = run()
             times[name] = int(1000 * (time.perf_counter() - start))
             cv2.imwrite(str(target), results[name])
+        for p in sorted(folder.glob('learned-*.png')):
+            results['learned ' + p.stem[len('learned-'):]] = cv2.imread(str(p))
         for p in sorted(folder.glob('ai-*.png')):
             stem = p.stem[3:]
             name = ('AI ' + stem.replace('-pasted', '') + (' pasted' if stem.endswith('-pasted') else ' raw'))
@@ -391,7 +426,9 @@ def main():
         tiles = [('before', outline(drawing, holes))]
         if truth is not None:
             tiles.append(('truth', truth))
-        tiles += [(n, results[n]) for n in order[1:] if n in results]
+        tiles += [(n, results[n]) for n in order[1:2] if n in results]
+        tiles += [(n, img) for n, img in results.items() if n.startswith('learned ')]
+        tiles += [(n, results[n]) for n in order[2:] if n in results]
         tiles += [(n, img) for n, img in results.items() if n.startswith('AI ') and n.endswith(' raw')]
         tiles += [(n, img) for n, img in results.items() if n.startswith('AI ') and n.endswith(' pasted')]
         tiles += [(n, img) for n, img in results.items() if n.startswith('AI ') and n.endswith(' matched')]
@@ -423,6 +460,8 @@ def main():
             pathlib.Path(args.compact).mkdir(parents=True, exist_ok=True)
             sheet(small, holes, pathlib.Path(args.compact) / f"{info['name']}.jpg",
                   tile_width=300, columns=4, quality=70)
+        if args.learned_compact:
+            learned_sheet(tiles, results, holes, group, pathlib.Path(args.learned_compact) / f"{info['name']}.jpg")
         print(info['name'], 'done', file=sys.stderr)
     (root / 'metrics.json').write_text(json.dumps(summary, indent=2))
 
