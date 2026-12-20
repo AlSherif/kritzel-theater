@@ -35,6 +35,7 @@ export 'recordings/domain/recorder.dart'
 export 'recordings/domain/recording.dart'
     show Recording, RecordingId, RecordingKind, RecordingLimits;
 export 'recordings/domain/recording_catalog.dart' show RecordingCatalog;
+export 'recordings/domain/recording_tidier.dart' show RecordingTidier;
 export 'recordings/presentation/record_sheet.dart'
     show
         RecordSheet,
@@ -48,6 +49,7 @@ export 'recordings/presentation/recording_providers.dart'
         recorderProvider,
         recordingCatalogProvider,
         recordingPlaybackProvider,
+        recordingTidierProvider,
         recordingUsageProvider;
 export 'recordings/presentation/sounds_tab.dart' show SoundsTab;
 export 'voices/domain/spoken_line.dart'
