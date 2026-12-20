@@ -63,6 +63,17 @@ case "$name" in
     echo "[  +70 ms] All tests passed."
     exit 0 ;;
   hang_test) exec sleep 300 ;;
+  no_answer_once_test) # the driver's selection got no answer from the app, once
+    if [ "$n" -eq 1 ]; then
+      echo 'Could not select the integration test file "no_answer_once_test" (KRITZEL_TEST_FILE) in the app: TimeoutException: no ext.kritzel.selectTestFile within 120s (no answer from the app)' >&2
+      exit 1
+    fi
+    shot
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
+  select_error_test) # the app answered: an unknown file
+    echo 'Could not select the integration test file "select_error_test" (KRITZEL_TEST_FILE) in the app: Invalid params: Unknown test file' >&2
+    exit 1 ;;
   rebuild_test) # with --use-application-binary flutter drive should never build
     echo "[ +100 ms] Running Gradle task 'assembleDebug'..."
     shot
@@ -187,6 +198,11 @@ case "$args" in
   *"--use-application-binary=app-debug.apk "*"--target=integration_test/suite_entry.dart "*) ;;
   *) fail "prebuilt: flutter drive got '$args'" ;;
 esac
+
+run_case prebuilt_selection 1 1 no_answer_once_test select_error_test -- "$reset" "$prebuilt"
+expect_line prebuilt_selection '^no selection \(the app did not answer the driver.s test file selection\): integration_test/no_answer_once_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line prebuilt_selection '^passed integration_test/no_answer_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_line prebuilt_selection '^failed integration_test/select_error_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
 
 run_case prebuilt_launch_hang 1 1 launch_hang_test -- "$reset" "$prebuilt" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=1
 expect_line prebuilt_launch_hang '^not retrying integration_test/launch_hang_test\.dart: retries for this kind of hang used up$'

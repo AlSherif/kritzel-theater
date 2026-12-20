@@ -32,13 +32,18 @@ Future<void> selectTestFile(String vmServiceUrl, String file,
   final service =
       await vmServiceConnectUri(_webSocketUrl(vmServiceUrl)).timeout(left());
   try {
-    // The root isolate, once it exists and is runnable (pause event other than none).
+    // The root isolate, once it exists and is runnable (a pause event other than none).
     late Isolate isolate;
     while (true) {
-      final isolates = (await service.getVM().timeout(left())).isolates ?? [];
+      final isolates = [
+        for (final ref in (await service.getVM().timeout(left())).isolates ??
+            const <IsolateRef>[])
+          if (ref.isSystemIsolate != true) ref,
+      ];
       if (isolates.isNotEmpty) {
         isolate = await service.getIsolate(isolates.first.id!).timeout(left());
-        if (isolate.pauseEvent?.kind != EventKind.kNone) break;
+        final kind = isolate.pauseEvent?.kind;
+        if (kind != null && kind != EventKind.kNone) break;
       }
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
@@ -73,16 +78,22 @@ Future<void> selectTestFile(String vmServiceUrl, String file,
   }
 }
 
-/// [selectTestFile], ending the driver with one line on stderr and exit code 1 if it fails (the
-/// test file then counts as failed, not as hung).
+/// Ends a line of [selectTestFileOrExit] when the app never answered (no connection, no runnable
+/// isolate or no extension in time): `.github/scripts/run_integration_tests.sh` retries such an
+/// attempt after a device reset, like a hang.
+const noAnswerMarker = '(no answer from the app)';
+
+/// [selectTestFile], ending the driver with one line on stderr and exit code 1 if it fails. If
+/// the app answered with an error (e.g. an unknown file), the test file counts as failed; if it
+/// never answered, the line ends with [noAnswerMarker].
 Future<void> selectTestFileOrExit(String vmServiceUrl, String file) async {
   try {
     await selectTestFile(vmServiceUrl, file);
   } catch (error) {
     // The app's answer (e.g. the known file names) is in an RPC error's details.
-    final reason = error is RPCError && error.details != null
-        ? '${error.message}: ${error.details}'
-        : '$error';
+    final reason = error is RPCError
+        ? '${error.message}${error.details == null ? '' : ': ${error.details}'}'
+        : '$error $noAnswerMarker';
     stderr.writeln('Could not select the integration test file "$file" '
         '(KRITZEL_TEST_FILE) in the app: $reason');
     await stderr.flush();
