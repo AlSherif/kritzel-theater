@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -143,5 +145,78 @@ void main() {
     expect(ink[10 * c.width + 1], 255);
     expect(ink[10 * c.width + 25], 255);
     expect(ink[10 * c.width + 300], 0);
+  });
+
+  group('the paid run (a fake transport)', () {
+    late Directory dir;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('background-clean-up');
+      for (final c in synthetic) {
+        Directory('${dir.path}/${c.name}').createSync();
+      }
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    test('an answer it can\'t read is recorded and the run goes on', () async {
+      var calls = 0;
+      final runs = await runAi(
+        apiKey: 'test',
+        models: const ['some/image-model'],
+        cases: synthetic,
+        budgetUsd: 1,
+        estimateUsd: const {'some/image-model': 0.1},
+        dir: dir.path,
+        httpClient: MockClient((request) async {
+          calls++;
+          return http.Response(
+              jsonEncode({
+                'provider': {'name': 'not a string'},
+                'usage': {'cost': 0.01},
+                'choices': [
+                  {
+                    'message': {
+                      'images': [
+                        {
+                          'image_url': {'url': 'data:image/png;base64,AAAA'}
+                        }
+                      ]
+                    }
+                  }
+                ],
+              }),
+              200);
+        }),
+      );
+      expect(calls, synthetic.length);
+      expect(runs.every((r) => r.error != null), isTrue);
+      expect(runs.fold(0.0, (a, r) => a + r.costUsd), closeTo(0.03, 1e-9));
+    });
+
+    test('a request without a known cost counts its estimate against the cap',
+        () async {
+      File('${dir.path}/ai-runs.json').writeAsStringSync(jsonEncode([
+        {'model': 'earlier', 'case': 'x', 'costUsd': 0.5}
+      ]));
+      var calls = 0;
+      final runs = await runAi(
+        apiKey: 'test',
+        models: const ['some/image-model'],
+        cases: synthetic,
+        budgetUsd: 0.75,
+        estimateUsd: const {'some/image-model': 0.2},
+        dir: dir.path,
+        httpClient: MockClient((request) async {
+          calls++;
+          return http.Response('{}', 200); // no usage, no image
+        }),
+      );
+      // 0.5 earlier + 0.2 estimated for the first request; the second could pass 0.75.
+      expect(calls, 1);
+      expect(runs.single.costEstimated, isTrue);
+      final saved =
+          jsonDecode(File('${dir.path}/ai-runs.json').readAsStringSync())
+              as List;
+      expect(saved, hasLength(2));
+    });
   });
 }

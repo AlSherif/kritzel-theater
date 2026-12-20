@@ -29,7 +29,8 @@ import 'background_clean_up_eval.dart';
 ///      flutter test test/eval/background_clean_up_eval_test.dart
 ///    ```
 ///
-///    Optional: `KRITZEL_EVAL_BUDGET_USD` (default 2.00, the plan's cap for this run),
+///    Optional: `KRITZEL_EVAL_BUDGET_USD` (default 2.00, the plan's cap; it counts every request
+///    already in `build/eval/background/ai-runs.json`),
 ///    `KRITZEL_EVAL_CASES` (comma-separated case names), `KRITZEL_EVAL_ESTIMATE_USD` (kept free
 ///    before each request, default 0.25), `KRITZEL_EVAL_TAG` (a repeat run's suffix for its
 ///    answer files, e.g. `run2`).

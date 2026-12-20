@@ -437,11 +437,12 @@ Uint8List? imageOfAnswer(Map<String, Object?> body) {
   }
   final choices = body['choices'];
   if (choices is! List || choices.isEmpty) return null;
-  final message = (choices.first as Map?)?['message'];
+  final first = choices.first;
+  final message = first is Map ? first['message'] : null;
   final images = message is Map ? message['images'] : null;
   if (images is! List || images.isEmpty) return null;
-  final first = images.first;
-  final imageUrl = first is Map ? first['image_url'] : null;
+  final image = images.first;
+  final imageUrl = image is Map ? image['image_url'] : null;
   final url = imageUrl is Map ? imageUrl['url'] : null;
   if (url is! String) return null;
   final comma = url.indexOf(',');
@@ -518,6 +519,9 @@ final class AiRun {
   final String model, caseName;
   int status = 0;
   double costUsd = 0;
+
+  /// The cost is the request's estimate (no cost came back).
+  bool costEstimated = false;
   int ms = 0;
   String? error;
   String? provider;
@@ -529,6 +533,7 @@ final class AiRun {
         'case': caseName,
         'status': status,
         'costUsd': costUsd,
+        if (costEstimated) 'costEstimated': true,
         'ms': ms,
         if (provider != null) 'provider': provider,
         if (error != null) 'error': error,
@@ -542,9 +547,13 @@ String slugOf(String model) =>
     model.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '-');
 
 /// Sends every case of [cases] to every model of [models], one request each, until the spend
-/// would pass [budgetUsd] ([estimateUsd] per request is kept free before each one). Writes
-/// `ai-<model>[-<tag>].png` (the answer scaled to the drawing; [tag] tells a repeat run apart) and `ai-<model>-pasted.png` (pasted into
-/// the hole only) to each case's folder, and `ai-runs.json` (cost, time, status per request).
+/// would pass [budgetUsd] ([estimateUsd] per request is kept free before each one). The spend
+/// counts every request recorded in [dir]'s `ai-runs.json` (the cap holds across runs), and a
+/// request whose cost is unknown (no answer, or an answer without `usage.cost`) counts with its
+/// estimate; only a refused request (4xx) counts nothing. Writes `ai-<model>[-<tag>].png` (the
+/// answer scaled to the drawing; [tag] tells a repeat run apart) and `ai-<model>[-<tag>]-pasted.png`
+/// (pasted into the hole only) to each case's folder, and `ai-runs.json` (cost, time, status per
+/// request). An answer that can't be read is recorded as an error; the run goes on.
 Future<List<AiRun>> runAi({
   required String apiKey,
   required List<String> models,
@@ -559,12 +568,13 @@ Future<List<AiRun>> runAi({
   final transport = httpClient ?? http.Client();
   final client = OpenRouterClient(http: transport);
   final runs = <AiRun>[];
-  var spent = 0.0;
   final file = File('$dir/ai-runs.json');
   final previous = file.existsSync()
       ? (jsonDecode(file.readAsStringSync()) as List)
           .cast<Map<String, Object?>>()
       : <Map<String, Object?>>[];
+  var spent = previous.fold(
+      0.0, (sum, r) => sum + ((r['costUsd'] as num?)?.toDouble() ?? 0));
   void save() => file
     ..createSync(recursive: true)
     ..writeAsStringSync(const JsonEncoder.withIndent('  ')
@@ -601,7 +611,12 @@ Future<List<AiRun>> runAi({
                   body: jsonEncode(body))
               .timeout(const Duration(minutes: 4));
         } on Exception catch (e) {
-          run.error = e.runtimeType.toString();
+          // It may still be billed: count the estimate.
+          run
+            ..error = e.runtimeType.toString()
+            ..costUsd = estimate
+            ..costEstimated = true;
+          spent += estimate;
           save();
           continue;
         }
@@ -615,35 +630,50 @@ Future<List<AiRun>> runAi({
           answer = null;
         }
         final usage = answer?['usage'];
-        run.costUsd = usage is Map && usage['cost'] is num
-            ? (usage['cost'] as num).toDouble()
-            : 0;
+        final refused = run.status >= 400 && run.status < 500;
+        if (usage is Map && usage['cost'] is num) {
+          run.costUsd = (usage['cost'] as num).toDouble();
+        } else if (!refused) {
+          run
+            ..costUsd = estimate
+            ..costEstimated = true;
+        }
         spent += run.costUsd;
-        run.provider = answer?['provider'] as String?;
+        final provider = answer?['provider'];
+        if (provider is String) run.provider = provider;
         final error = answer?['error'];
         if (error is Map) {
           run.error = '${error['code'] ?? ''} ${error['message'] ?? ''}'.trim();
         }
-        final image = answer == null ? null : imageOfAnswer(answer);
+        Uint8List? image;
+        try {
+          image = answer == null ? null : imageOfAnswer(answer);
+        } on Object catch (e) {
+          run.error ??= 'unreadable answer (${e.runtimeType})';
+        }
         if (image == null) {
           run.error ??= 'no image in the answer';
         } else {
-          final decoded = cv.imdecode(image, cv.IMREAD_COLOR);
-          run.width = decoded.cols;
-          run.height = decoded.rows;
-          decoded.dispose();
-          final fill = fitted(image, c.width, c.height);
-          final hole = c.dilatedHole();
-          run.changedOutside =
-              changedOutside(fill, c.bgr, hole, c.width, c.height, 8);
-          final slug =
-              '${slugOf(modelIdOf(model))}${tag.isEmpty ? '' : '-$tag'}';
-          File('$dir/${c.name}/ai-$slug.png')
-              .writeAsBytesSync(_png(fill, c.width, c.height));
-          File('$dir/${c.name}/ai-$slug-pasted.png').writeAsBytesSync(_png(
-              pasteInHole(c.bgr, fill, hole, c.width, c.height),
-              c.width,
-              c.height));
+          try {
+            final decoded = cv.imdecode(image, cv.IMREAD_COLOR);
+            run.width = decoded.cols;
+            run.height = decoded.rows;
+            decoded.dispose();
+            final fill = fitted(image, c.width, c.height);
+            final hole = c.dilatedHole();
+            run.changedOutside =
+                changedOutside(fill, c.bgr, hole, c.width, c.height, 8);
+            final slug =
+                '${slugOf(modelIdOf(model))}${tag.isEmpty ? '' : '-$tag'}';
+            File('$dir/${c.name}/ai-$slug.png')
+                .writeAsBytesSync(_png(fill, c.width, c.height));
+            File('$dir/${c.name}/ai-$slug-pasted.png').writeAsBytesSync(_png(
+                pasteInHole(c.bgr, fill, hole, c.width, c.height),
+                c.width,
+                c.height));
+          } on Object catch (e) {
+            run.error = 'unreadable image (${e.runtimeType})';
+          }
         }
         progress?.call('${c.name} · $model: ${run.status} '
             '\$${run.costUsd.toStringAsFixed(4)} ${run.ms} ms'
