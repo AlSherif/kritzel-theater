@@ -98,9 +98,9 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
   }
 
   Future<void> _find({required bool useAi}) async {
-    final run = _run;
-    // The AI first, unless it already ran here (failed pictures keep their "try again").
-    if (useAi && !(run?.started ?? false)) {
+    // The AI first for the pictures it hasn't seen (failed ones keep their "try again" row and
+    // go along with the new ones).
+    if (useAi) {
       final started = _runOf(context);
       if (!await ensureAiSend(context,
               slot: AiModelSlot.vision,
@@ -121,10 +121,10 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
     final run = _run?..include(widget.drawings);
     final remaining = run == null ? widget.drawings.length : run.remaining;
     final analysing = run?.running ?? false;
-    final useAi = connected &&
-        (_withAi ?? true) &&
-        remaining > 0 &&
-        !(run?.started ?? false);
+    // Pictures the AI hasn't been asked about (all of them before the run, then the photos
+    // scanned later).
+    final unsent = run == null ? widget.drawings.length : run.waiting;
+    final useAi = connected && (_withAi ?? true) && unsent > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -135,7 +135,7 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
           )
         else if (widget.preview case final preview?)
           preview,
-        if (connected && remaining > 0 && !(run?.started ?? false)) ...[
+        if (connected && unsent > 0) ...[
           const SizedBox(height: 24),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
