@@ -177,3 +177,6 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   allowlisted (no dependency change). Intent: push `feat/speech-recognition` to origin and open the PR against `main`.
 - Pushed 3216ce2 to `origin/feat/speech-recognition`; PR #129 (https://github.com/AlSherif/kritzel-theater/pull/129) against `main`; runs: CI 50562838301, Platform 50562838264, CLA 50562838438 (passed). Local iOS suite still running; this note stays unpushed (no notes-only push).
 - Platform 50562838264: android-test (tablet 2/3) failed on a Maven Central download (infrastructure, 'Could not HEAD … kotlin.android.gradle.plugin-2.4.20'); rerun with --failed. CI 50562838301 success.
+- Local iOS suite done (2026-12-20): iPhone 18 Pro clone 21/21 passed, iPad Pro 13 clone 21/21 passed, all at the first
+  attempt; the iOS channel answered `de-DE` and `en-US` onDevice on both. The simulator clones are deleted. Platform
+  50562838264 attempt 2 green; PR #129 body updated with the iOS results. Not merged (the orchestrator merges).
