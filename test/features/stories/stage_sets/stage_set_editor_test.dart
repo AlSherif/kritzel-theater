@@ -225,6 +225,62 @@ void main() {
         minScale: 0.35);
   });
 
+  // On a phone in portrait the open keyboard leaves less height than width: turning to the wide
+  // layout then would rebuild the field being typed into, take its focus and close the keyboard
+  // again (an iPhone 18 Pro's sizes, as measured on the simulator). While typing only the panel
+  // shows, so the field has room above the keyboard on a small phone and at text scale 2.0.
+  for (final (size, padding, keyboard, scale, label) in [
+    (const Size(402, 874), 62.0, 328.0, 1.0, 'iPhone 18 Pro'),
+    (const Size(402, 874), 62.0, 328.0, 2.0, 'iPhone 18 Pro, text scale 2.0'),
+    (const Size(375, 667), 20.0, 260.0, 1.0, 'iPhone SE'),
+  ]) {
+    testWidgets('the keyboard keeps a phone in its portrait layout ($label)',
+        (tester) async {
+      tester.view.padding = FakeViewPadding(top: padding);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewInsets);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      await h.tapKey(tester, 'stageSetAdd-${h.figures['Tree']!.id.value}');
+      for (final key in [
+        'stageSetFigureName',
+        'stageSetTitle',
+        'stageSetSetting'
+      ]) {
+        final field = find.byKey(ValueKey(key));
+        await tester.ensureVisible(field);
+        await tester.pumpAndSettle();
+        await tester.showKeyboard(field);
+        final element = field.evaluate().single;
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await tester.pumpAndSettle();
+        expect(field.evaluate().single, same(element), reason: key);
+        expect(
+            tester
+                .state<EditableTextState>(find.descendant(
+                    of: field, matching: find.byType(EditableText)))
+                .widget
+                .focusNode
+                .hasFocus,
+            isTrue,
+            reason: key);
+        expect(find.byKey(const ValueKey('stageSetCanvas')), findsNothing,
+            reason: 'only the panel shows while typing');
+        expect(
+            tester.getSize(find.byKey(const ValueKey('stageSetPanel'))).height,
+            greaterThan(150),
+            reason: key);
+        expect(tester.takeException(), isNull, reason: key);
+        FocusManager.instance.primaryFocus?.unfocus();
+        tester.view.resetViewInsets();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('stageSetCanvas')), findsOneWidget);
+      }
+    });
+  }
+
   testWidgets('discarding a changed title leaves without saving',
       (tester) async {
     await h.fill(tester);
