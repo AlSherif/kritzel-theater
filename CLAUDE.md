@@ -75,6 +75,9 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   Two more single-plan spikes alongside, approved by the owner 2026-12-20 (FIRST_DRAFT.md, "Free and local models"),
   each in its own worktree with 0 USD: the free scan model spike (`docs/plans/m4-single-free-scan-model-spike.md`) now,
   and the on-device inpainting models spike (`docs/plans/m4-single-inpainting-models-spike.md`), also now (PR #128 merged).
+  A research spike alongside, approved by the owner 2026-12-20 (FIRST_DRAFT.md, "Easy AI access for the beta"), 0 USD,
+  no accounts: easy AI access for the beta (`docs/plans/m4-single-easy-ai-access-spike.md`), after the free scan model
+  spike reports; its implementation is its own batch before the beta.
   Budget on the owner's key (about 5.96 USD): 4.00 USD for the batch (1.20 + 0.40 + 2.00 + 0.40) plus 1.20 USD for
   the spikes (cut-out quality 1.00, lighting 0.20) = 5.20 USD, plus 0.05 USD for plan 7's check. Next: the
   architecture review of that batch, then the M4 batch "Lighting & looks" (approved by the owner 2026-12-20: "The rest
