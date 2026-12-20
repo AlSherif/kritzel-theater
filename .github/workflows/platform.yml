@@ -6,7 +6,10 @@
 # 1/2) and (phone 2/2)): in one job it no longer fitted into its time budget (nightly runs 50458849908 and
 # 50596372635 skipped 4 and 9 of 22 files, issue #68). The Android phone and tablet suites run as three parallel
 # shards each (android-test (phone 1/3) … (tablet 3/3); owner, 2026-12-16), so a pull request waits about half as
-# long for the same tests.
+# long for the same tests. Each test job builds the app once (plan device-tests-build-once): its warm step builds the
+# generated entry integration_test/suite_entry.dart (.github/scripts/write_test_entry.sh), and every test file of the
+# shard runs on that binary (`flutter drive --use-application-binary`, the file selected by the driver through
+# KRITZEL_TEST_FILE), with a fresh install, its own result and retries as before.
 # The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
 # owner decisions 2026-12-08 and 2026-12-14, to spare the scarce macOS runners):
 # - pull request, docs only: nothing; `platform` still passes;
@@ -146,12 +149,15 @@ jobs:
         run: |
           xcrun simctl boot "${{ steps.sim.outputs.udid }}"
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
-      # Builds once outside the bounded test attempts (CocoaPods, native Xcode build), so `flutter drive` only
-      # rebuilds incrementally and an attempt's time goes to install, launch and the test.
+      # One entry that imports every test file (gitignored, generated here so new test files need no step).
+      - name: Write the test entry
+        run: .github/scripts/write_test_entry.sh
+      # Builds the binary every test file of this shard runs on (CocoaPods, native Xcode build), outside the bounded
+      # test attempts, so an attempt's time goes to install, launch and the test.
       - name: Warm the iOS build
         id: warm
         timeout-minutes: 60
-        run: flutter build ios --simulator --debug
+        run: flutter build ios --simulator --debug --target integration_test/suite_entry.dart
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -170,6 +176,7 @@ jobs:
         id: tests
         timeout-minutes: 70
         env:
+          APP_BINARY: build/ios/iphonesimulator/Runner.app
           ATTEMPT_TIMEOUT: 720
           LAUNCH_TIMEOUT: 120
           TIME_BUDGET: 3900
@@ -308,15 +315,20 @@ jobs:
           # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
           # input hash (target, toolchain, sources) no longer matches.
           restore-keys: native-android-x64-
-      # Builds the app (and OpenCV for the emulator's x86_64) once outside the bounded test attempts.
+      # One entry that imports every test file (gitignored, generated here so new test files need no step).
+      - name: Write the test entry
+        run: .github/scripts/write_test_entry.sh
+      # Builds the APK every test file of this shard runs on (and OpenCV for the emulator's x86_64), outside the
+      # bounded test attempts.
       - name: Warm the Android build
         id: warm
         timeout-minutes: 45
-        # Offline from the Gradle cache first, online only if that lacks something, then one more try. After an
-        # offline success the test step's `flutter drive` builds (same app, same target platform) stay offline too.
+        # Offline from the Gradle cache first, online only if that lacks something, then one more try. KEEP_OFFLINE
+        # keeps later Gradle builds of the job offline too; with APP_BINARY the test step has none (kept for the
+        # rollback to per-file builds).
         env:
           KEEP_OFFLINE: true
-        run: .github/scripts/android_build.sh --debug --target-platform android-x64
+        run: .github/scripts/android_build.sh --debug --target-platform android-x64 --target integration_test/suite_entry.dart
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -336,6 +348,7 @@ jobs:
         id: tests
         timeout-minutes: 70
         env:
+          APP_BINARY: build/app/outputs/flutter-apk/app-debug.apk
           ATTEMPT_TIMEOUT: 600
           TIME_BUDGET: 3500
           EMULATOR_SERIAL: emulator-5554 # the device the script line below names
