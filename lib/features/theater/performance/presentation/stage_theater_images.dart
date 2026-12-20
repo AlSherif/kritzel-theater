@@ -2,6 +2,8 @@
 
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
@@ -52,6 +54,13 @@ final class StageTheaterImages implements TheaterImages {
       _palettes[drawing] ??
       await drawingColours(_library, DrawingId(drawing.id));
 }
+
+/// The stage's images from the family's library ([StageTheaterImages] on `drawings`' figure
+/// catalog and `stories`' stage set catalog): what the story editor's [SceneStartView] shows
+/// (plan manual-adjustment).
+final theaterImagesProvider = Provider<TheaterImages>((ref) =>
+    StageTheaterImages(
+        ref.watch(figureCatalogProvider), ref.watch(stageSetCatalogProvider)));
 
 /// The main colours (ARGB, most important first) the drawings library measured for [drawing];
 /// null when it has none.
