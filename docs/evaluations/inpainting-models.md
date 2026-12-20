@@ -1,15 +1,16 @@
 ---
 type: Evaluation
 title: "On-device inpainting models against the app's fill and the AI step"
-description: "The M4 spike on learned on-device inpainters (plan inpainting-models-spike, alongside the batch 'Story writing', after the background clean-up spike): LaMa big-lama (fp32, fp16 weights made here, the OpenCV zoo's int8), MI-GAN 512 and Qualcomm's LaMa-Dilated (a CelebA-HQ face model) as ready ONNX files on the clean-up spike's twelve cases and holes, against the app's fill at 35 %, GPT Image 2.6 flare and Nano Banana 3 (that spike's recorded answers; 0 USD). LaMa is at least as good as the app's fill on all nine photo cases and better on eight (synthetic error 3.9/11.6/2.5 against 6.9/44.1/2.4), short of the AI step; with fp16 weights it is 106 MB and equal to fp32; about 2.0 s per 512 px crop on the iPhone simulator and 3.7 s on an Android emulator (at most 7.3 s per plate, peak 1.33 GB in the debug bench), device outputs equal to the host's. MI-GAN leaves ghost outlines, the int8 LaMa greys the owl, LaMa-Dilated paints a face. Licences of code and weights permissive; the training data (Places) non-commercial, the owner's call. Recommended: LaMa with fp16 weights as the offline fill, delivered with the optional model download, after the owner's training-data decision; torch-only candidates pending the owner's torch decision."
-tags: [evaluation, drawings, background-plate, inpainting, lama, mi-gan, onnx, m4]
+description: "The M4 spike on learned on-device inpainters (plan inpainting-models-spike, alongside the batch 'Story writing', after the background clean-up spike): LaMa big-lama (fp32, fp16 weights made here, the OpenCV zoo's int8), MI-GAN 512 and Qualcomm's LaMa-Dilated (a CelebA-HQ face model) as ready ONNX files on the clean-up spike's twelve cases and holes, against the app's fill at 35 %, GPT Image 2.6 flare and Nano Banana 3 (that spike's recorded answers; 0 USD). LaMa is at least as good as the app's fill on all nine photo cases and better on eight (synthetic error 3.9/11.6/2.5 against 6.9/44.1/2.4), short of the AI step; with fp16 weights it is 106 MB and equal to fp32; about 2.0 s per 512 px crop on the iPhone simulator and 3.7 s on an Android emulator (at most 7.3 s per plate, peak 1.33 GB in the debug bench), device outputs equal to the host's. MI-GAN leaves ghost outlines, the int8 LaMa greys the owl, LaMa-Dilated paints a face. Licences of code and weights permissive; the training data (Places) non-commercial, accepted by the owner. After the owner allowed torch for the export, the PyTorch-only candidates too: the anime/manga fine-tune of big-lama (104 MB with fp16 weights) is about as good as big-lama but leaves faint tinted patches on plain paper, AOT-GAN smears the owl into blocks, MI-GAN 256 invents an orange shape on the owl. Recommended and decided by the owner (2026-12-20): big-lama with fp16 weights as the local fill for every cut figure, delivered with the optional model download before the beta."
+tags: [evaluation, drawings, background-plate, inpainting, lama, mi-gan, aot-gan, onnx, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T05:00:00Z }
 ---
 
 # On-device inpainting models against the app's fill and the AI step
 Status: measured 2026-12-20 with plan [inpainting-models-spike](../plans/m4-single-inpainting-models-spike.md)
 (alongside the batch "Story writing"). No app code changed; **0 USD** spent: no AI request, the AI columns are the
-recorded answers of the [background clean-up](background-clean-up.md) spike (plan 10). The owner decides below.
+recorded answers of the [background clean-up](background-clean-up.md) spike (plan 10). The owner's decisions of the
+same day are below; the three PyTorch-only candidates were exported and measured after them.
 
 ## In short
 - **LaMa (big-lama) is the one worth having.** On the nine photo cases it is by eye at least as good as the app's fill
@@ -33,10 +34,17 @@ recorded answers of the [background clean-up](background-clean-up.md) spike (pla
   allowlist. The open point is again the training data: big-lama learned from Places (Places-Challenge, scene photos whose
   copyright stays with their owners; the dataset is offered for non-commercial research and education),
   as SA-1B was for EfficientSAM. Not excluding (the owner, 2026-12-20), but the owner's call before shipping.
+- **The PyTorch-only candidates** (exported to ONNX here with `torch` in the throwaway venv, the owner's decision 4):
+  the **anime/manga fine-tune of big-lama** (dreMaz, 104 MB with fp16 weights) does **not** beat big-lama: equal on
+  most photo cases, cleaner on the girl, but it leaves faint tinted patches where the paper is plain (the synthetic
+  plain paper 3.7 against 2.5, the cat, the animals' pale sun) and its rims are a little harder on every photo case;
+  **AOT-GAN** (Places2, 61 MB) is clean on the pencil cases but turns the owl's hole into a blocky grey-green
+  patchwork; **MI-GAN 256** (25 MB, the fastest) invents an orange shape in the owl and smears the hatching (35.0).
 - **Recommendation:** **ship LaMa big-lama with fp16 weights (106 MB) as the offline fill** where the app now
   copies and fades texture: the local fill for every cut figure becomes LaMa when the model is there, the 35 % fill stays
   the fallback, the optional AI step stays on top. Delivered with the optional model download before the beta (like the
-  cut-out model), and only after the owner accepts the training-data terms. MI-GAN, the int8 LaMa and LaMa-Dilated: no.
+  cut-out model). The owner decided exactly that on 2026-12-20 and accepted the training-data terms (below). MI-GAN
+  (512 and 256), AOT-GAN, the int8 LaMa, LaMa-Dilated and the anime/manga fine-tune: no.
 
 ## Method
 - **Cases and holes (Decision 4):** plan 10's twelve cases, unchanged: the six real photos with every expected actor
@@ -67,7 +75,19 @@ recorded answers of the [background clean-up](background-clean-up.md) spike (pla
   (`build/eval/inpainting-bench/`); on the device each crop runs once to warm up and three times measured; the
   mean absolute difference to the host's output inside the hole checks that the device computes the same.
   Devices: an own iPhone 18 Pro simulator (iOS 27.2) and an own Android emulator (API 34, arm64, 4 cores, 4 GB RAM)
-  on the same Apple silicon host, debug builds; LaMa with fp16 weights (the candidate) and MI-GAN (for scale).
+  on the same Apple silicon host, debug builds; LaMa with fp16 weights (the candidate) and MI-GAN (for scale). The
+  three exported candidates ran later the same way on a second own simulator and emulator of the same kind (created
+  for that run and deleted after it), each model in its own launch.
+- **The PyTorch-only candidates (after the owner's decision 4):** `torch` in the throwaway venv only (never in the
+  repository or the app); each checkpoint in its own empty folder, its SHA-256 recorded, loaded only with
+  `torch.load(weights_only=True)`; the model code fetched at pinned commits from the authors' repositories (licences
+  checked first) into a folder of its own; `scripts/inpainting_export.py` exports each with the interface the ready
+  files have (LaMa's: image 0..1, mask 1 = hole, output 0..255; MI-GAN's: uint8, 255 = known) and checks PyTorch
+  against ONNX Runtime (largest difference 0.0005 of 255 for the manga LaMa, 0.31 for AOT-GAN, 1 for MI-GAN 256's
+  rounding). LaMa's Fourier units use `torch.fft`, which the ONNX exporter can't write: the script computes the same
+  transform as matrix products (largest difference to `torch.fft` 0.0001 of 255). MI-GAN 256 takes 256 × 256: its
+  crops (the same squares) are scaled to 256 px. The manga LaMa's fp16-weight file was made with `--halve` as for
+  big-lama.
 
 ## Candidates and licences
 Read on 2026-12-20 from the projects' own pages (licence files through the GitHub API).
@@ -78,9 +98,9 @@ Read on 2026-12-20 from the projects' own pages (licence files through the GitHu
 | LaMa big-lama, int8 weights | as above | as above (OpenCV model zoo: "All files in this directory are licensed under Apache License") | as above | 92.6 MB | [opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/inpainting_lama) @ `966be4c`, `inpainting_lama_2025jan.onnx`, SHA-256 `7df918ac…cf74fdf2` (weight-only int8, opset 21) | **measured** |
 | **MI-GAN** 512 Places2 (Picsart, ICCV 2023) | MIT ([Picsart-AI-Research/MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) @ `2b793c5`) | MIT (`LICENSE-WEIGHTS`, "Copyright (c) 2024 Picsart AI Research (PAIR)") | Places2 (the 512 model); distilled from a Co-Mod-GAN teacher the authors trained on the same data (Co-Mod-GAN's own code: BSD-style) | 28.1 MB | [andraniksargsyan/migan](https://huggingface.co/andraniksargsyan/migan) (the first author) @ `406830d`, `migan_pipeline_v2.onnx` (crop, resize, blend inside), SHA-256 `6f1f3530…8a48c40b`; MIT tag | **measured** |
 | LaMa-Dilated (Qualcomm AI Hub) | Apache-2.0 (LaMa's) | Apache-2.0 (model card) | **CelebA-HQ** (faces; checkpoint "Dilated CelebAHQ"); CelebA: "available for non-commercial research purposes only" | 183.6 MB (graph 1.0 MB + weights 182.6 MB) | [qualcomm/LaMa-Dilated](https://huggingface.co/qualcomm/LaMa-Dilated), release v0.70.0 `lama_dilated-onnx-float.zip`, SHA-256 `10a77d5e…33013ee3` | **measured** (the only other ready ONNX with permissive weights) |
-| MI-GAN 256 Places2 / FFHQ | MIT | MIT | Places2; FFHQ (faces, the dataset CC BY-NC-SA 4.0) | smaller than the 512 model (not downloaded) | PyTorch `.pt` only (Google Drive); ONNX through the authors' export script | pending the owner's `torch` decision |
-| AOT-GAN (Microsoft Research Asia) | Apache-2.0 | no separate terms (published with the repository) | Places2; CelebA-HQ | not downloaded | PyTorch only (Google Drive); no ONNX export found | pending the owner's `torch` decision |
-| LaMa anime/manga fine-tune ([dreMaz/AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting)) | Apache-2.0 (LaMa's) | MIT tag on the model card | big-lama fine-tuned on anime and manga images (sources not stated) | big-lama's size (not downloaded) | pickle checkpoint only (would need `torch`; never unpickled here) | pending the owner's `torch` decision |
+| **LaMa anime/manga fine-tune** ([dreMaz/AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting) @ `2953a4e`) | Apache-2.0 (LaMa's generator, `ffc.py` from advimman/lama @ `786f593`) | MIT (the model card's licence) | big-lama (Places) "finetuned … on 300k manga and anime style data" (the card; the images' sources not stated) | 205.7 MB fp32; **103.8 MB with fp16 weights** (made here) | `lama_large_512px.ckpt` (204.5 MB), SHA-256 `11d30fbb…31f2c935`; loads with `weights_only=True` (only `gen_state_dict`, big-lama's layout); exported here (`lama_manga_fp32.onnx` `64656ef9…a4bfdc25`, fp16 weights `1b379432…197db526`) | **measured** |
+| **AOT-GAN** Places2 (Microsoft Research Asia, TVCG 2022) | Apache-2.0 ([researchmm/AOT-GAN-for-Inpainting](https://github.com/researchmm/AOT-GAN-for-Inpainting) @ `2cd1afd`, `src/model/aotgan.py`) | no separate terms (published with the repository) | Places2 (a CelebA-HQ model too, not used) | 61.0 MB fp32 | the authors' `G0000000.pt` (Google Drive, 60.8 MB, SHA-256 `9c30e3b9…e75d9e8e`) is a pre-1.6 PyTorch file and **refuses `weights_only=True`: not loaded**. Loaded instead: the mirror [NimaBoscarino/aot-gan-places2](https://huggingface.co/NimaBoscarino/aot-gan-places2) @ `efa1011`, `pytorch_model.bin` (SHA-256 `bccbee30…542e8843`), which loads with `weights_only=True`; all of its 108 tensors occur byte for byte in the authors' file (a search of the raw bytes, nothing unpickled), so it holds the same weights (its `config.json` names "aot-gan-celebahq", a leftover). Exported here (`aotgan_places2.onnx` `5a0e713a…120c002e`) | **measured** |
+| **MI-GAN 256** Places2 | MIT (`lib/model_zoo/migan_inference.py` @ `2b793c5`) | MIT (`LICENSE-WEIGHTS`) | Places2 (an FFHQ model too, faces, the dataset CC BY-NC-SA 4.0: not used) | 24.8 MB | the authors' `migan_256_places2.pt` (Google Drive, 25.2 MB, SHA-256 `8b82b2e8…7788097f`), loads with `weights_only=True`; exported here at 256 × 256 (`migan_256_places2.onnx` `840449d7…d0a07c72`) | **measured** |
 | ZITS (Fudan) | Apache-2.0 | not stated | Places2, an indoor set | several networks (wireframe detector, transformer, LaMa-like) | PyTorch only | listed: weight terms unknown |
 | MAT (CVPR 2022) | CC BY-NC 4.0 | "for research purposes only" | Places365, CelebA-HQ, FFHQ | – | – | **excluded** (non-commercial) |
 | FcF (SHI Labs) | Apache-2.0 except its StyleGAN2-ADA parts (NVIDIA Source Code License: "non-commercially … for research or evaluation purposes only") | not stated; pickle files | Places2, CelebA-HQ | – | – | **excluded** (non-commercial parts, pickle) |
@@ -102,8 +122,9 @@ allowlist. As with SA-1B for EfficientSAM (ADR-0025), a shipped model would reco
 
 ## Results
 Side by side per case, cropped to the holes: the drawing with the hole outlined in magenta (and the truth for the
-synthetic cases), the app's fill (35 %), the learned models (LaMa with fp16 weights first; fp32 looks the same), then
-GPT Image 2.6 flare raw and pasted and Nano Banana 3 raw:
+synthetic cases), the app's fill (35 %), the learned models (LaMa with fp16 weights first, then the anime/manga
+fine-tune with fp16 weights, AOT-GAN, MI-GAN 512 and 256, the int8 LaMa and LaMa-Dilated; the fp32 files look the same
+as their fp16-weight files and are left off), then GPT Image 2.6 flare raw and pasted and Nano Banana 3 raw:
 
 | | |
 | --- | --- |
@@ -129,6 +150,20 @@ The full sheets (every method of plan 10 plus the learned columns) are local: `b
 | animals (5) | 5 % | fences broken, faint leftovers | **fences continued**, a few coloured specks where the owl sat | fences partly continued, the owl's outline | fences closed |
 | animals' pale sun | 0.5 % | clean | clean | clean | clean |
 
+The three exported candidates on the same cases:
+
+| Case | Manga LaMa (fp16 weights) | AOT-GAN | MI-GAN 256 |
+| --- | --- | --- | --- |
+| family | like LaMa: sky scribble continued, a faint outline | sky partly continued, faint smudges | faint figure silhouettes |
+| family's sun | clean | clean | faint smudges |
+| cat | **a faint grey patch in the cat's shape** | clean but a small pink speck | thin ghost lines |
+| girl in her room | **clean** (no speck) | a soft grey shade | a light figure-shaped smudge |
+| owl | a whiter centre, a brown stain along the right wing's edge | **a blocky grey-green patchwork** | **an invented orange shape** |
+| owl's star | the heart's top fades to pale pink with a thin line (like LaMa) | the same fade | a grey wedge cut into the heart |
+| princesses | clean paper, creases continued | clean | clean |
+| animals | fences continued | fences continued | fences continued, dark specks along them |
+| animals' pale sun | **a faint yellow disc left** | clean | clean |
+
 ### Rubric per method (photo cases)
 | Method | Figure gone | No ghost lines | Paper texture | Colours | Style continued | Nothing invented |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -137,28 +172,34 @@ The full sheets (every method of plan 10 plus the learned columns) are local: `b
 | LaMa int8 (OpenCV zoo) | yes | mostly | yes | **no** (owl grey-blue) | partly | yes |
 | MI-GAN 512 | yes | **no** (figure outlines) | yes | partly (owl smear) | partly | partly |
 | LaMa-Dilated (CelebA-HQ) | yes | mostly | partly (soft) | partly | no | **no** (a face) |
+| Manga LaMa (fp32 and fp16 weights) | yes | mostly | yes | partly (tinted patches on plain paper, the owl's stain) | partly (fences, sky scribble) | yes |
+| AOT-GAN (Places2) | yes | mostly | partly (owl: blocks) | partly (owl: grey-green) | partly (fences) | yes |
+| MI-GAN 256 | yes | **no** (outlines, specks) | partly (soft at 256 px) | partly | partly | **no** (owl: an orange shape) |
 | GPT Image 2.6 flare raw (plan 10) | mostly | yes | yes | yes | **yes** | yes with v2 |
 
 ### Numbers
 `scripts/inpainting_models.py --table` from `metrics.json` (the AI columns: plan 10's raw answers):
 
-| Case | value | app 35 % | MI-GAN | LaMa | LaMa fp16w | LaMa int8 | LaMa-Dilated | GPT 2.6 v2 | GPT 2.6 v1 | NB3 run 2 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| synthetic colour boundary | errorToTruth | 6.9 | 5.2 | **3.9** | **3.9** | 3.9 | 17.8 | – | – | – |
-| synthetic hatching | errorToTruth | 44.1 | 25.8 | **11.6** | **11.6** | 11.8 | 41.5 | – | – | – |
-| synthetic plain paper | errorToTruth | 2.4 | 2.2 | 2.5 | 2.5 | 2.5 | 2.7 | – | – | – |
-| owl | inkInHole | 0.298 | 0.250 | 0.139 | 0.139 | 0.698 | 0.231 | 0.231 | 0.413 | 0.062 |
-| owl | rimStep | 10.7 | 3.7 | 3.6 | 3.6 | 3.6 | 4.4 | 3.8 | 3.0 | 2.1 |
-| girl | inkInHole | 0.037 | 0.085 | 0.014 | 0.014 | 0.027 | 0.002 | 0.020 | 0.003 | 0.002 |
-| family | inkInHole | 0.023 | 0.096 | 0.051 | 0.051 | 0.054 | 0.039 | 0.253 | 0.121 | 0.051 |
-| family | rimStep | 7.0 | 6.9 | 6.1 | 6.1 | 6.1 | 6.2 | 5.1 | 3.5 | 3.1 |
-| cat | rimStep | 4.5 | 3.7 | 3.6 | 3.6 | 3.6 | 3.8 | 2.8 | 2.7 | 2.5 |
-| princesses | rimStep | 4.2 | 3.2 | 3.1 | 3.1 | 3.1 | 3.2 | 1.6 | 1.7 | 1.4 |
-| family's sun / animals' sun / owl's star | warmInHole | 0.0 / 0.0 / 0.006 | 0.0 / 0.0 / 0.008 | 0.0 / 0.0 / 0.012 | same | 0.0 / 0.0 / 0.009 | 0.0 / 0.0 / 0.019 | 0.0 / 0.0 / 0.075 | 0.0 / 0.0 / 0.044 | 0.0 / 0.0 / 0.034 |
+| Case | value | app 35 % | MI-GAN | LaMa | LaMa fp16w | LaMa int8 | LaMa-Dilated | Manga LaMa (fp32 = fp16w) | AOT-GAN | MI-GAN 256 | GPT 2.6 v2 | GPT 2.6 v1 | NB3 run 2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| synthetic colour boundary | errorToTruth | 6.9 | 5.2 | 3.9 | 3.9 | 3.9 | 17.8 | **3.7** | 4.8 | 5.0 | – | – | – |
+| synthetic hatching | errorToTruth | 44.1 | 25.8 | 11.6 | 11.6 | 11.8 | 41.5 | **10.8** | 13.1 | 35.0 | – | – | – |
+| synthetic plain paper | errorToTruth | 2.4 | 2.2 | 2.5 | 2.5 | 2.5 | 2.7 | 3.7 | 2.5 | 2.2 | – | – | – |
+| owl | inkInHole | 0.298 | 0.250 | 0.139 | 0.139 | 0.698 | 0.231 | 0.222 | 0.354 | 0.310 | 0.231 | 0.413 | 0.062 |
+| owl | rimStep | 10.7 | 3.7 | 3.6 | 3.6 | 3.6 | 4.4 | 4.1 | 3.5 | 5.2 | 3.8 | 3.0 | 2.1 |
+| girl | inkInHole | 0.037 | 0.085 | 0.014 | 0.014 | 0.027 | 0.002 | 0.016 | 0.005 | 0.037 | 0.020 | 0.003 | 0.002 |
+| family | inkInHole | 0.023 | 0.096 | 0.051 | 0.051 | 0.054 | 0.039 | 0.059 | 0.037 | 0.056 | 0.253 | 0.121 | 0.051 |
+| family | rimStep | 7.0 | 6.9 | 6.1 | 6.1 | 6.1 | 6.2 | 6.5 | 6.0 | 6.5 | 5.1 | 3.5 | 3.1 |
+| cat | rimStep | 4.5 | 3.7 | 3.6 | 3.6 | 3.6 | 3.8 | 3.7 | 3.6 | 3.8 | 2.8 | 2.7 | 2.5 |
+| princesses | rimStep | 4.2 | 3.2 | 3.1 | 3.1 | 3.1 | 3.2 | 3.4 | 3.1 | 3.2 | 1.6 | 1.7 | 1.4 |
+| family's sun / animals' sun / owl's star | warmInHole | 0.0 / 0.0 / 0.006 | 0.0 / 0.0 / 0.008 | 0.0 / 0.0 / 0.012 | same | 0.0 / 0.0 / 0.009 | 0.0 / 0.0 / 0.019 | 0.0 / 0.0 / 0.043 | 0.0 / 0.0 / 0.030 | 0.0 / 0.0 / 0.024 | 0.0 / 0.0 / 0.075 | 0.0 / 0.0 / 0.044 | 0.0 / 0.0 / 0.034 |
 
 The plain-paper difference (2.5 against 2.4) is within the paper's grain; LaMa's higher `inkInHole` on the family and
 the princesses is the continued sky scribble and paper creases (by eye), not leftovers. Every learned model lowers the
-rim step against the app's fill; the AI answers, which redraw the whole area, lower it most.
+rim step against the app's fill; the AI answers, which redraw the whole area, lower it most. The manga fine-tune is
+slightly better than big-lama where the truth is stripes or a colour edge (10.8 and 3.7) and worse on plain paper (3.7:
+the faint disc seen by eye); its rim step is higher than big-lama's on every photo case (by 0.1–0.5). AOT-GAN's low
+numbers on the owl's rim hide the blocks inside the hole.
 
 ### Times, memory and size
 | Model | File | MB | Host: ms per crop (median) | Host: max ms per plate | iPhone simulator: ms per crop / max per plate / peak MB | Android emulator: ms per crop / max per plate / peak MB |
@@ -186,7 +227,8 @@ rim step against the app's fill; the AI answers, which redraw the whole area, lo
 size), MI-GAN 28 MB. ONNX Runtime ships already (ADR-0021, ADR-0025), so no new native library.
 
 ## Recommendation
-**Recommended to ship (the plan's Decision 10 is met):** LaMa big-lama with **fp16 weights (106 MB)**.
+**Recommended to ship (the plan's Decision 10 is met), and decided by the owner on 2026-12-20:** LaMa big-lama with
+**fp16 weights (106 MB)**.
 
 - **Why:** by eye at least as good as the app's fill at 35 % on all nine photo cases and better on eight; no worse on
   the synthetic numbers (3.9 / 11.6 / 2.5 against 6.9 / 44.1 / 2.4; the plain paper's 0.1 is the paper's grain); 3.7 s
@@ -201,17 +243,21 @@ size), MI-GAN 28 MB. ONNX Runtime ships already (ADR-0021, ADR-0025), so no new 
   200 MB base limit (review C3). So **with the optional model download before the beta** (`TASKS.md`, M5, the cut-out
   model's line): pinned like the cut-out model (release asset, SHA-256 lock, `scripts/fetch_assets.py`), bundled for
   development until that download exists if the owner wants it sooner, as with the cut-out model.
-- **First the owner's training-data decision:** big-lama learned from Places-Challenge (images whose copyright stays
-  with their owners, offered for non-commercial research and education). As with SA-1B for EfficientSAM, the NOTICE
-  would record it; whether to ship on that basis is the owner's call, not a licence check.
+- **Training data:** big-lama learned from Places-Challenge (images whose copyright stays with their owners, offered
+  for non-commercial research and education). The owner accepted these terms (and the others' Places terms) as for
+  SA-1B; the shipped model's NOTICE records them.
 - **Not recommended:** MI-GAN (ghost outlines on most photo cases, hatching error 25.8; fast and small, but it fails
   the rubric), the int8 LaMa (the owl's hole grey-blue: not the same model), LaMa-Dilated (a face model: a face in the
   owl's star hole). The fp32 LaMa equals the fp16-weight file at twice the size.
-- **What could still beat it:** the anime and manga fine-tune of big-lama (drawn images instead of photos) and AOT-GAN
-  publish only PyTorch checkpoints; measuring them needs `torch` in the throwaway venv (the owner's pending decision).
+- **The manga fine-tune does not beat it:** about as good on most photo cases and on the stripes, but faint tinted
+  patches where the paper is plain (the cat, the animals' pale sun, the plain-paper case) and slightly harder rims on
+  every photo case; same size (103.8 MB with fp16 weights), MIT weights, and its fine-tuning images (300k anime and
+  manga images, sources not stated) would add a second training-data question on top of Places. So big-lama stays
+  the recommendation. AOT-GAN (61 MB, owl in blocks) and MI-GAN 256 (25 MB, an invented shape, hatching 35.0) are
+  smaller but fail the rubric.
 
 ## The owner's decisions
-Open (2026-12-20):
+Asked on 2026-12-20:
 
 1. Ship LaMa with fp16 weights as the offline fill (the 35 % fill as the fallback, the AI step on top)? Recommended:
    yes.
@@ -220,6 +266,22 @@ Open (2026-12-20):
 4. `torch` in the throwaway venv to export and measure the PyTorch-only candidates (the anime/manga LaMa fine-tune,
    AOT-GAN, MI-GAN 256; checkpoints loaded with `weights_only=True`, nothing else unpickled)? Recommended: yes for the
    anime/manga fine-tune before the follow-up plan, since it was trained on drawn images; 0 USD.
+
+The owner's answer (2026-12-20), verbatim: "1. yes 2. yes 3. optional download before the beta 4. yes". So:
+
+1. **LaMa big-lama with fp16 weights (106 MB) is the local fill for every cut figure**, the 35 % fill the fallback,
+   the AI step on top. The measurement of the three PyTorch-only candidates (answer 4) confirmed big-lama, so it stays
+   the model.
+2. **The training-data terms are accepted:** Places (and the others' training data) as for SA-1B; the NOTICE records
+   them.
+3. **Delivered with the optional model download before the beta**, not bundled now (`TASKS.md`, M5: "LaMa local fill
+   as an optional download before the beta", next to the cut-out model's line).
+4. **`torch` was allowed** in the throwaway venv only (outside the repository, never in the app), to export the
+   PyTorch-only candidates, with the download rules kept (own empty folder, `python -I`, `weights_only=True` only,
+   SHA-256 per file, licences of code and weights checked first). Done above: two checkpoints loaded, the authors'
+   AOT-GAN file refused and was not loaded (its verified mirror was).
+
+Recorded in `FIRST_DRAFT.md`, "Free and local models (owner, 2026-12-20)".
 
 ## Reproduce
 1. `KRITZEL_EVAL_BACKGROUND=1 flutter test test/eval/background_clean_up_eval_test.dart` (the inputs); copy plan 10's
@@ -231,6 +293,12 @@ Open (2026-12-20):
    --model mi-gan-512=<…>/migan_pipeline_v2.onnx --model lama=<…>/lama_fp32.onnx --model lama-fp16w=<…>/lama_fp16w.onnx
    --model lama-int8=<…>/inpainting_lama_2025jan.onnx --model lama-dilated-celebahq=<…>/lama_dilated.onnx`
    (writes `learned-<model>.png` per case, `build/eval/inpainting/<model>.json` with the times, and the bench inputs).
+   The PyTorch-only candidates: `torch` added to the venv; each checkpoint into its own empty folder; the model code
+   fetched as `scripts/inpainting_export.py` describes; `python -I scripts/inpainting_export.py --vendor <code folder>
+   lama <lama_large_512px.ckpt> <lama_manga_fp32.onnx>` (then `--halve` for `lama_manga_fp16w.onnx`), `… aotgan
+   <pytorch_model.bin> <aotgan_places2.onnx>`, `… migan <migan_256_places2.pt> <migan_256_places2.onnx> --size 256`;
+   then step 3 with `--model lama-manga=… --model lama-manga-fp16w=… --model aot-gan=… --model mi-gan-256=…` (a later
+   run adds its models to `bench.json`).
 4. `python -I scripts/background_clean_up.py build/eval/background --skip-methods --learned-compact
    docs/evaluations/inpainting-models` (sheets and `metrics.json`); `python -I scripts/inpainting_models.py
    build/eval/background --table build/eval/background/metrics.json` (the tables).
