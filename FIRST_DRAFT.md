@@ -1497,6 +1497,24 @@ and, after the proposal of a spike in the offline batch:
   check open; 0 USD. *Goal:* an offline and free option next to the paid models, not a replacement. *When:* it waits
   for the offline batch (not now).
 
+The free scan model spike's report ([free-models](docs/evaluations/free-models.md), 2026-12-20) found no free model
+that passes for the scan and the parts (the Nvidia vision models refuse deny; Google AI Studio rate-limited every
+Gemma image probe for 17 hours) and only GLM 5.3 :free borderline for the writer (valid, but 128–203 s and often busy
+upstream). Its two questions: 1. is the plan "free models as a preferred choice" worth doing now (recommended:
+postpone it until a free model passes, move the reusable parts into the easy AI access batch, recheck the free models
+before the beta), and 2. which quality rule applies to free models nobody measured. The owner's answer the same day:
+
+> "your questions: 1. as recommended 2. add a setting, which enables display of unknown or unmeasured free models, with
+> an explicit warning."
+
+- **Free models as a preferred choice** (decided: *postponed*): until a free model passes a 0 USD recheck before the
+  beta (`TASKS.md`, M5). The review's D3 (`ai_access` picks each model's output mode and runs the answer check and one
+  repair) and the "free model busy, try later or use the paid model" message for a provider's 429 move into the easy
+  AI access batch. *Why:* today it would offer nothing for the scan and the parts and at most a slow writer.
+- **Unmeasured free models** (decided): the picker offers only measured models (from `models.json`) by default; a new
+  parent-gated setting also shows unknown or unmeasured free models, with an explicit warning. It comes with the picker
+  work of whichever plan builds it first (the free models' plan or the easy AI access batch).
+
 ### Easy AI access for the beta (owner, 2026-12-20): **DECIDED; a spike alongside the batch "Story writing"**
 The owner, verbatim:
 

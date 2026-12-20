@@ -221,6 +221,13 @@ vision model passes, the scan and parts slots would show no free choice.
   default is used, with a note;
 - the paid default stays the fallback per slot.
 
+**Owner's answers (2026-12-20):** "your questions: 1. as recommended 2. add a setting, which enables display of unknown
+or unmeasured free models, with an explicit warning." So the plan "free models as a preferred choice" waits until a
+free model passes a 0 USD recheck before the beta; D3 (the output mode and the check-and-repair round in `ai_access`)
+and the "free model busy" message go into the easy AI access batch; and the picker shows only measured models by
+default, with a parent-gated setting that also shows unknown or unmeasured free models with an explicit warning
+(`TASKS.md`, FIRST_DRAFT.md "Free and local models (owner, 2026-12-20)").
+
 **For the beta (FIRST_DRAFT.md, "Easy AI access for the beta"):** free models through an account the project provides
 would meet the same upstream limits as here, shared by every family using that account; on 2026-12-20 that would
 have meant no scan at all and stories only after hours. A free model is not a reliable way to give every family the
