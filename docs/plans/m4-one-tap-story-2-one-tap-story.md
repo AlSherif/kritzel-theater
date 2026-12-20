@@ -342,3 +342,38 @@ with the answers above (revision 1).
   `appOverrides()` (the one-tap provider is built from wired ones). Tests: use case with a fake chain on real stores
   (9), screen and chooser at the four sizes (en/de alternating, 19), home order and doors, Stories tab play button;
   `flutter test test/features/stories test/features/ai_access test/app` 1,119 passed.
+- T4c done (f8fa3ab): `scanUnknownsOf` (`ai_scan/domain/scan_unknowns.dart`: the answer's, the picture's and each
+  figure's extras and unknown tag categories) and the note on a picture's AI results (`aiResultsUnknowns`, a dialog
+  with the list); the integration `ai_scan_test` checks it with an extra field. Boundary fix 54a50b8 (the model entry).
+- T5 done (4e4e24a): C9 measured (`stage_set_usage_size_test.dart`, 300 stage sets × 3 screens × 6 figures, 300
+  stories, host debug JIT, medians): stage set 0.15 ms, screen 0.21 ms, figure 18.6 ms, plate 17.7 ms, `allUses`
+  25.7 ms; all under 100 ms, so no `stage_set_uses` index (Decision 9); numbers in `stories.md`, TASKS line kept.
+  Deviation: `flutter test` has no release mode, so only debug numbers.
+- T6 done (0fcf70f, 74b5fba): `test/eval/one_tap_eval.dart` + dry run + live test (skipped without a key). Live, the
+  app's defaults (`meta/muse-ember-1.1`, vision minimal, story low), German, six real photos, with a prompt naming one
+  figure: 6/6 stories, the name in the scan and the cast 6/6, actors whole 16/18 (host fallback path), 0.0101 USD;
+  without a prompt: 6/6 stories, 16/18, 0.0106 USD. Total 0.0207 USD (cap 0.10). Deviation: the cut runs the fallback
+  path (the on-device model doesn't run on the host); results in `ai-scan.md`, "The one-tap chain".
+- T7 docs done (76508e6): ADR-0017 amendment, ADR-0016 note, architecture §6 runtime view + glossary + `writing` size,
+  `drawings.md`, `stories.md` (Create a story, one tap, play button, C9), `ai_access.md`, FIRST_DRAFT.md (the home),
+  TASKS.md (batch line ticked, C9 numbers), log; OKF validator conformant.
+- T4 integration (`integration_test/one_tap_story_test.dart`, en/de walk, stop, failed scans, crop step, play and
+  chooser; `make_story_test` through the chooser; the sample tests scroll to the sample): first run on my own Android
+  phone emulator hung in `pumpAndSettle` inside the theater (Flame never settles); fixed by tapping play without
+  settling and closing the theater as `make_story_test` does.
+  Then 7/7 passed on the phone emulator (`one_tap_story_test`), and `make_story_test` (3), `sample_show_test` and
+  `sample_stories_test` passed there too (commit 14a536f). Not run on a tablet emulator or an iOS simulator (no
+  native change; CI runs Android phone and tablet).
+- Checks before review: `dart format` clean, `flutter analyze` clean, `flutter test` 3,053 passed (12 skipped),
+  `check_boundaries` 0 violations (fixed one: `scan_unknowns.dart` imported `library`'s internals), `check_spdx`,
+  `check_licenses` passed, OKF validator conformant, no drift change (build_runner not needed).
+- `/code-review` medium on the branch: 7 findings, fixed in 7a743e0 and 495343d: (1) the one-tap notice said "only
+  text" although the pictures go to the scan: now `AiSendNotice.estimated` with the pictures, estimated again when the
+  prompt or the language changes; (2) "Try again" after a story that couldn't be stored now stores it again without
+  the writer (`OneTapStory.keep`, no cost gate; the card offers it only there, `retryNotSaved`); (3) while "Try again"
+  writes, the failure card and its buttons are gone and the writing row runs; (4) "Make the story" can't start two
+  runs (busy while the gate is asked); (5) after a skipped crop step the screen goes back to straightening until every
+  photo is done; (6) a story that arrives after "Stop" and fails to store gets a second try; (7) the end of a scan
+  offers the AI for pictures never sent (not reproducible in the app today, since the step is rebuilt after "More
+  photos"; kept as a guard with a regression test). New tests: use case (2), screen (2), scan screen (1); 648 passed
+  in the affected folders.
