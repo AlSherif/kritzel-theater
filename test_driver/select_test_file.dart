@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter_driver/flutter_driver.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
 
@@ -10,95 +11,224 @@ import 'package:vm_service/vm_service_io.dart';
 /// (`integration_test/support/suite_selection.dart`).
 const _selectExtension = 'ext.kritzel.selectTestFile';
 
-/// Selects the integration test [file] (its name without `.dart`, e.g. `app_test`) in the app
-/// built from `integration_test/suite_entry.dart`, before `integrationDriver` connects.
-///
-/// Connects to [vmServiceUrl] (`VM_SERVICE_URL`, as `flutter drive` gives it to the driver),
-/// lets the app run (`flutter drive` starts it paused; like `FlutterDriver.connect` it first
-/// clears `pause_isolates_on_start`, so the app's worker isolates don't start paused), waits up
-/// to [timeout] for the selection extension and calls it. Throws on any failure.
-Future<void> selectTestFile(String vmServiceUrl, String file,
-    {Duration timeout = const Duration(seconds: 120)}) async {
-  final deadline = DateTime.now().add(timeout);
-  Duration left() {
-    final rest = deadline.difference(DateTime.now());
-    if (rest <= Duration.zero) {
-      throw TimeoutException(
-          'no $_selectExtension within ${timeout.inSeconds}s');
-    }
-    return rest;
-  }
-
-  final service =
-      await vmServiceConnectUri(_webSocketUrl(vmServiceUrl)).timeout(left());
-  try {
-    // The root isolate, once it exists and is runnable (a pause event other than none).
-    late Isolate isolate;
-    while (true) {
-      final isolates = [
-        for (final ref in (await service.getVM().timeout(left())).isolates ??
-            const <IsolateRef>[])
-          if (ref.isSystemIsolate != true) ref,
-      ];
-      if (isolates.isNotEmpty) {
-        isolate = await service.getIsolate(isolates.first.id!).timeout(left());
-        final kind = isolate.pauseEvent?.kind;
-        if (kind != null && kind != EventKind.kNone) break;
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    }
-    final id = isolate.id!;
-    // Listening before the resume, so the extension's registration can't be missed.
-    final added = Completer<void>();
-    final subscription = service.onIsolateEvent.listen((event) {
-      if (event.kind == EventKind.kServiceExtensionAdded &&
-          event.isolate?.id == id &&
-          event.extensionRPC == _selectExtension &&
-          !added.isCompleted) {
-        added.complete();
-      }
-    });
-    try {
-      await service.streamListen(EventStreams.kIsolate).timeout(left());
-      if (isolate.pauseEvent?.kind == EventKind.kPauseStart) {
-        await service.setFlag('pause_isolates_on_start', 'false');
-        await service.resume(id).timeout(left());
-      }
-      final current = await service.getIsolate(id).timeout(left());
-      if (!(current.extensionRPCs ?? const []).contains(_selectExtension)) {
-        await added.future.timeout(left());
-      }
-    } finally {
-      await subscription.cancel();
-    }
-    await service.callServiceExtension(_selectExtension,
-        isolateId: id, args: {'file': file}).timeout(left());
-  } finally {
-    await service.dispose();
-  }
-}
-
-/// Ends a line of [selectTestFileOrExit] when the app never answered (no connection, no runnable
+/// Ends the driver's line when the app never answered the selection (no connection, no runnable
 /// isolate or no extension in time): `.github/scripts/run_integration_tests.sh` retries such an
 /// attempt after a device reset, like a hang.
 const noAnswerMarker = '(no answer from the app)';
 
-/// [selectTestFile], ending the driver with one line on stderr and exit code 1 if it fails. If
-/// the app answered with an error (e.g. an unknown file), the test file counts as failed; if it
-/// never answered, the line ends with [noAnswerMarker].
-Future<void> selectTestFileOrExit(String vmServiceUrl, String file) async {
+/// Ends the driver's line when the app restarted after the file was selected:
+/// `.github/scripts/run_integration_tests.sh` retries such an attempt after a device reset.
+const restartMarker = '(app restarted)';
+
+/// Selects the integration test file [file] (its name without `.dart`, e.g. `app_test`) in the
+/// app built from `integration_test/suite_entry.dart` (see [TestFileSelection]) and returns a
+/// [FlutterDriver] connected to the isolate that runs it, for `integrationDriver`.
+///
+/// Ends the driver with one line on stderr and exit code 1 if the selection fails or the app
+/// restarts after it. If the app answered with an error (e.g. an unknown file), the test file
+/// counts as failed; if it never answered, the line ends with [noAnswerMarker]; after a restart
+/// with [restartMarker]. The file can't run again in the process the app restarted in: the
+/// `integration_test` plugin keeps the old activity's screenshot state (a static "surface
+/// converted to an image" flag), so the new run's first screenshot would wait forever. A new
+/// attempt gets a new process.
+Future<FlutterDriver> selectTestFileOrExit(
+    String vmServiceUrl, String file) async {
+  final TestFileSelection selection;
   try {
-    await selectTestFile(vmServiceUrl, file);
+    selection = await TestFileSelection.start(vmServiceUrl, file);
   } catch (error) {
-    // The app's answer (e.g. the known file names) is in an RPC error's details.
-    final reason = error is RPCError
-        ? '${error.message}${error.details == null ? '' : ': ${error.details}'}'
-        : '$error $noAnswerMarker';
-    stderr.writeln('Could not select the integration test file "$file" '
-        '(KRITZEL_TEST_FILE) in the app: $reason');
-    await stderr.flush();
-    exit(1);
+    final reason =
+        error is SelectionRefused ? '$error' : '$error $noAnswerMarker';
+    return _exit(
+        'Could not select the integration test file "$file" (KRITZEL_TEST_FILE) in the '
+        'app: $reason');
   }
+  final isolate = selection.current;
+  unawaited(selection.exitOf(isolate.id!).then((closed) => _exit('The app '
+      '${closed ? 'closed its connection' : 'restarted (isolate ${isolate.number} exited)'} '
+      'while running the integration test file "$file"; a new attempt runs it in a new process '
+      '$restartMarker')));
+  return FlutterDriver.connect(
+      dartVmServiceUrl: vmServiceUrl,
+      isolateNumber: int.parse(isolate.number!));
+}
+
+Future<Never> _exit(String line) async {
+  stderr.writeln(line);
+  await stderr.flush();
+  exit(1);
+}
+
+/// Selects the integration test file [file] in the app and watches the isolate that runs it.
+///
+/// Connects to the app's VM service (`VM_SERVICE_URL`, as `flutter drive` gives it to the driver)
+/// and lets the app run (`flutter drive` starts it paused; like `FlutterDriver.connect` it clears
+/// `pause_isolates_on_start`, so later isolates such as the app's workers don't start paused).
+/// Then it calls the selection extension in the first isolate that registers it and still runs,
+/// not just the first isolate there was: on Android the activity can be recreated while the app
+/// starts (seen on cold CI emulators after a configuration change MainActivity doesn't handle),
+/// and the new activity's Flutter engine runs `main` again in a new isolate of the same process.
+class TestFileSelection {
+  TestFileSelection._(this._service, this.file);
+
+  final VmService _service;
+
+  /// The selected test file.
+  final String file;
+
+  IsolateRef? _current;
+  final _handled = <String>{};
+  final _exited = <String>{};
+  final _changes = StreamController<void>.broadcast();
+  final _subscriptions = <StreamSubscription<Event>>[];
+  SelectionRefused? _refused;
+  var _closed = false;
+
+  /// Connects and waits up to [timeout] until the file is selected in the app. Throws
+  /// [SelectionRefused] if the app answered with an error, anything else if it never answered.
+  static Future<TestFileSelection> start(String vmServiceUrl, String file,
+      {Duration timeout = const Duration(seconds: 120)}) async {
+    final deadline = DateTime.now().add(timeout);
+    final service = await vmServiceConnectUri(_webSocketUrl(vmServiceUrl))
+        .timeout(timeout, onTimeout: () => throw _noAnswer(timeout));
+    final selection = TestFileSelection._(service, file);
+    try {
+      await selection._begin().timeout(_left(deadline, timeout),
+          onTimeout: () => throw _noAnswer(timeout));
+      await selection._selected(deadline, timeout);
+    } catch (_) {
+      await selection._dispose();
+      rethrow;
+    }
+    return selection;
+  }
+
+  Future<void> _begin() async {
+    unawaited(_service.onDone.then((_) => _changed(() => _closed = true)));
+    _subscriptions
+      ..add(_service.onIsolateEvent.listen(_onEvent))
+      ..add(_service.onDebugEvent.listen(_onEvent));
+    await _service.streamListen(EventStreams.kIsolate);
+    await _service.streamListen(EventStreams.kDebug);
+    await _service.setFlag('pause_isolates_on_start', 'false');
+    for (final ref
+        in (await _service.getVM()).isolates ?? const <IsolateRef>[]) {
+      if (ref.isSystemIsolate != true) unawaited(_inspect(ref));
+    }
+  }
+
+  void _onEvent(Event event) {
+    final ref = event.isolate;
+    if (ref == null || ref.isSystemIsolate == true) return;
+    switch (event.kind) {
+      case EventKind.kIsolateStart || EventKind.kIsolateRunnable:
+        unawaited(_inspect(ref));
+      case EventKind.kPauseStart:
+        unawaited(_resume(ref));
+      case EventKind.kServiceExtensionAdded:
+        if (event.extensionRPC == _selectExtension) unawaited(_select(ref));
+      case EventKind.kIsolateExit:
+        _changed(() => _exited.add(ref.id!));
+    }
+  }
+
+  /// An isolate from the VM's list or an isolate event: resumed if it waits at its start, and
+  /// the file selected in it if it has the extension already.
+  Future<void> _inspect(IsolateRef ref) async {
+    try {
+      final isolate = await _service.getIsolate(ref.id!);
+      if (isolate.pauseEvent?.kind == EventKind.kPauseStart) await _resume(ref);
+      if ((isolate.extensionRPCs ?? const []).contains(_selectExtension)) {
+        await _select(ref);
+      }
+    } on Object {
+      // Gone already (an RPC error or a sentinel); a new isolate brings its own events.
+    }
+  }
+
+  Future<void> _resume(IsolateRef ref) async {
+    try {
+      await _service.resume(ref.id!);
+    } on Object {
+      // Running already (resumed through another event) or gone.
+    }
+  }
+
+  /// Selects the file in [ref], unless it runs in another isolate already: a `main` that starts
+  /// after that is an app restart, which [exitOf] reports.
+  Future<void> _select(IsolateRef ref) async {
+    if (_current != null || !_handled.add(ref.id!)) return;
+    try {
+      await _service.callServiceExtension(_selectExtension,
+          isolateId: ref.id, args: {'file': file});
+      _changed(() => _current ??= ref);
+    } on RPCError catch (error) {
+      // The app's own answers: invalid params (an unknown file) or an extension error.
+      final answered = error.code == RPCErrorKind.kInvalidParams.code ||
+          (error.code <= -32000 && error.code >= -32099);
+      if (answered && !_exited.contains(ref.id)) {
+        // The app's answer (e.g. the known file names) is in the details.
+        _changed(() => _refused ??= SelectionRefused(
+            '${error.message}${error.details == null ? '' : ': ${error.details}'}'));
+      }
+    } on Object {
+      // Gone before it answered.
+    }
+  }
+
+  void _changed(void Function() update) {
+    update();
+    if (!_changes.isClosed) _changes.add(null);
+  }
+
+  /// The isolate the file runs in (once [start] has returned).
+  IsolateRef get current => _current!;
+
+  Future<void> _selected(DateTime deadline, Duration timeout) async {
+    while (true) {
+      if (_refused != null) throw _refused!;
+      if (_current != null) return;
+      if (_closed) throw StateError('the connection to the app closed');
+      await _changes.stream.first.timeout(_left(deadline, timeout),
+          onTimeout: () => throw _noAnswer(timeout));
+    }
+  }
+
+  /// Completes when the isolate [isolateId] exits (with `false`) or the connection to the app
+  /// closes (with `true`).
+  Future<bool> exitOf(String isolateId) async {
+    while (!_exited.contains(isolateId) && !_closed) {
+      await _changes.stream.first;
+    }
+    return !_exited.contains(isolateId);
+  }
+
+  Future<void> _dispose() async {
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    await _service.dispose();
+    await _changes.close();
+  }
+}
+
+/// The app answered the selection with an error (e.g. an unknown file name).
+class SelectionRefused implements Exception {
+  SelectionRefused(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+TimeoutException _noAnswer(Duration timeout) => TimeoutException(
+    'no answer to $_selectExtension within ${timeout.inSeconds}s');
+
+Duration _left(DateTime deadline, Duration timeout) {
+  final rest = deadline.difference(DateTime.now());
+  if (rest <= Duration.zero) throw _noAnswer(timeout);
+  return rest;
 }
 
 /// `http://host:port/<auth-code>/` → `ws://host:port/<auth-code>/ws`, as `FlutterDriver.connect`

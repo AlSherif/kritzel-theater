@@ -14,16 +14,18 @@ import 'select_test_file.dart';
 /// With `KRITZEL_TEST_FILE` set (e.g. `app_test`), the app is the one built from
 /// `integration_test/suite_entry.dart` (CI builds it once per job and runs every file on it with
 /// `flutter drive --use-application-binary`): the driver first selects that test file in the app
-/// (`select_test_file.dart`). Without it the app is the test file itself, as with
+/// and keeps it selected if the app restarts during the drive, reading the results from the run
+/// that completes (`select_test_file.dart`). Without it the app is the test file itself, as with
 /// `flutter drive --target=integration_test/<file>`.
 Future<void> main() async {
   final dir = Platform.environment['SCREENSHOT_DIR'] ?? 'build/screenshots';
   final testFile = Platform.environment['KRITZEL_TEST_FILE'] ?? '';
-  if (testFile.isNotEmpty) {
-    await selectTestFileOrExit(
-        Platform.environment['VM_SERVICE_URL'] ?? '', testFile);
-  }
+  final driver = testFile.isEmpty
+      ? null
+      : await selectTestFileOrExit(
+          Platform.environment['VM_SERVICE_URL'] ?? '', testFile);
   await integrationDriver(
+    driver: driver,
     onScreenshot: (name, bytes, [args]) async {
       final file = File('$dir/$name.png');
       await file.create(recursive: true);
