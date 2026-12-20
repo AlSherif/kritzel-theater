@@ -48,7 +48,7 @@ import 'theater_clips.dart';
 /// instead, and every further line of the run does the same (captions without a voice).
 ///
 /// A line with a recording plays its clip ([TheaterClips], [AudioPlayback]) when one resolves,
-/// at most its duration plus [clipMargin] on the stage clock; a line whose clip doesn't resolve
+/// at most its played length (a recording's trim) plus [clipMargin] on the stage clock; a line whose clip doesn't resolve
 /// or can't play is spoken by the voice. Stage effects go to [StagePort.effect]; figure effects
 /// and transformations, like the other gestures, to [StagePort.animate].
 ///
@@ -230,7 +230,7 @@ class TimelineRunner {
       final playing = playback.play(clip).then((_) => played = true);
       await _guard(Future.any([
         playing,
-        _stage.wait(clip.duration + clipMargin),
+        _stage.wait(clip.playedLength + clipMargin),
       ]));
       if (!played) playback.stop().ignore();
       return true;
