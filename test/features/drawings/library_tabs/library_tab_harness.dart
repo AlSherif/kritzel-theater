@@ -27,6 +27,8 @@ import 'package:kritzel_theater/features/stories/library/presentation/story_prov
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show NoResourceUsage, ResourceUsage;
 import 'package:material_ui/material_ui.dart';
 
 import '../../audio/recordings/recording_fakes.dart';
@@ -254,15 +256,22 @@ class LibraryTabHarness {
         ...recordingOverrides(FakeRecordingLibrary()),
       ];
 
-  /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size].
+  /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size]. The usage
+  /// ports fail safe when unwired (review D6), so a tab gets "used nowhere"
+  /// unless a test passes its own [figureUsage] or [stageSetUsage].
   Future<void> pump(WidgetTester tester, Size size, Widget tab,
-      {String? locale, List<Override> extra = const []}) async {
+      {String? locale,
+      List<Override> extra = const [],
+      ResourceUsage figureUsage = const NoResourceUsage(),
+      ResourceUsage stageSetUsage = const NoResourceUsage()}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
         ...overrides,
+        resourceUsageProvider.overrideWithValue(figureUsage),
+        stageSetUsageProvider.overrideWithValue(stageSetUsage),
         ...extra,
       ],
       child: MaterialApp(

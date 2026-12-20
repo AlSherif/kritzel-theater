@@ -53,7 +53,7 @@ void main() {
         });
         await h.pump(tester, size, const FiguresTab(),
             locale: locale,
-            extra: [resourceUsageProvider.overrideWithValue(usage)]);
+            figureUsage: usage);
 
         // The fox's sheet: its stage sets and stories (an untitled one by its label).
         await h.tapKey(tester, 'figure-${h.figures['Fox']!.id.value}');
@@ -125,7 +125,7 @@ void main() {
       figure('Fox'): [stageSet('meadow', 'Meadow')],
     });
     await h.pump(tester, const Size(1024, 1366), const FiguresTab(),
-        extra: [resourceUsageProvider.overrideWithValue(usage)]);
+        figureUsage: usage);
     expect(
         find.byKey(const ValueKey('libraryView-figures-story')), findsNothing);
 
@@ -152,7 +152,7 @@ void main() {
     await h.fillForViews(tester);
     final usage = FakeUsage({});
     await h.pump(tester, const Size(390, 844), const FiguresTab(),
-        extra: [resourceUsageProvider.overrideWithValue(usage)]);
+        figureUsage: usage);
     await h.tapKey(tester, 'deleteFigure-${h.figures['Ball']!.id.value}');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     expect(find.byKey(const ValueKey('parentGateDetail')), findsNothing);
@@ -172,7 +172,7 @@ void main() {
       });
       await h.pump(tester, size, const ImagesTab(),
           locale: 'en',
-          extra: [resourceUsageProvider.overrideWithValue(usage)]);
+          figureUsage: usage);
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
       await h.tapKey(tester, 'drawingDelete');
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);

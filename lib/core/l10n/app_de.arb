@@ -194,6 +194,7 @@
   "showHelloUnnamed": "Hallo, hier bin ich!",
   "showEnding": "Ende. Danke fürs Zuschauen!",
   "actionFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+  "usageUnknown": "Ich konnte nicht prüfen, wo das verwendet wird, deshalb wurde nichts gelöscht. Bitte versuch es noch einmal.",
   "speakerCueTitle": "Wer spricht gerade?",
   "cueNone": "Nichts",
   "cueGlow": "Leuchten",

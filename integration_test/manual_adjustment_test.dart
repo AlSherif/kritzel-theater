@@ -13,8 +13,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
-import 'package:kritzel_theater/app/editor_wiring.dart';
-import 'package:kritzel_theater/app/usage_wiring.dart';
+import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
@@ -194,9 +193,7 @@ void main() {
         drawingLibraryProvider.overrideWithValue(library),
         stageSetLibraryProvider.overrideWithValue(stageSets),
         storyLibraryProvider.overrideWithValue(stories),
-        ...usageOverrides(),
-        ...storyStageOverrides(TheaterStoryStage(voice: voice)),
-        ...editorOverrides(),
+        ...appOverrides(stage: TheaterStoryStage(voice: voice)),
       ],
       child: const KritzelTheaterApp(),
     ));
