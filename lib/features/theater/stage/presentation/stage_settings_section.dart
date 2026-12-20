@@ -7,15 +7,17 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/stage_style.dart';
 import 'stage_preview.dart';
 
-/// The stage settings' body: the cue and caption choices and the live preview.
+/// The stage settings' body: the cue, caption and effects look choices and the live preview.
 class StageSettingsSection extends StatelessWidget {
   const StageSettingsSection({
     super.key,
     required this.cueStyle,
     required this.captionStyle,
+    required this.effectsLook,
     required this.livePreview,
     required this.onCue,
     required this.onCaption,
+    required this.onEffectsLook,
   });
 
   final SpeakerCueStyle cueStyle;
@@ -23,6 +25,11 @@ class StageSettingsSection extends StatelessWidget {
   final bool livePreview;
   final ValueChanged<SpeakerCueStyle> onCue;
   final ValueChanged<CaptionStyle> onCaption;
+
+  /// How the effects are drawn: as the story says, or always paper or crayon (Decision 14 of
+  /// plan script-author).
+  final EffectsLook effectsLook;
+  final ValueChanged<EffectsLook> onEffectsLook;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +75,32 @@ class StageSettingsSection extends StatelessWidget {
                 label: label,
                 selected: style == captionStyle,
                 onTap: () => onCaption(style),
+                wide: true,
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.effectsLookTitle, style: textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (look, icon, label) in [
+              (
+                EffectsLook.automatic,
+                Icons.auto_stories_outlined,
+                l10n.effectsLookAutomatic
+              ),
+              (EffectsLook.paper, Icons.content_cut, l10n.effectsLookPaper),
+              (EffectsLook.crayon, Icons.draw_outlined, l10n.effectsLookCrayon),
+            ])
+              ChoiceTile(
+                key: ValueKey('effectsLook-${look.name}'),
+                icon: icon,
+                label: label,
+                selected: look == effectsLook,
+                onTap: () => onEffectsLook(look),
                 wide: true,
               ),
           ],

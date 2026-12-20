@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/stories/stories.dart' show StoryStyle;
+
 /// How the stage shows who is speaking while a line plays (an app setting, "Theater settings").
 enum SpeakerCueStyle {
   /// No cue.
@@ -39,4 +41,21 @@ enum CaptionStyle {
 
   /// A speech bubble above the speaking figure, its tail pointing at the figure's head.
   bubble,
+}
+
+/// How the stage draws its effects (plan script-author, Decision 14): as each story says
+/// ([automatic], the story's `StoryStyle` the writer picked from the drawings), or always as
+/// [paper] cut-outs or always in [crayon]. Read when a show starts; the story itself never
+/// changes, so a shared story keeps its author's choice.
+enum EffectsLook {
+  automatic,
+  paper,
+  crayon;
+
+  /// The style a story written in [story] plays in with this look.
+  StoryStyle styleFor(StoryStyle story) => switch (this) {
+        automatic => story,
+        paper => StoryStyle.paper,
+        crayon => StoryStyle.crayon,
+      };
 }

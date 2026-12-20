@@ -75,7 +75,7 @@ class TheaterGame extends FlameGame implements StagePort {
   final List<Scene> _scenes;
   final TheaterImages _images;
   final EffectMood _mood;
-  final EffectStyle _style;
+  EffectStyle _style;
 
   /// The stage effects: lights, weather and sparkles (effects spike).
   final StageEffects effects = StageEffects();
@@ -191,6 +191,31 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The index of the scene last begun; null before the first.
   int? get sceneIndex => _sceneIndex;
 
+  /// Plays the effects in [style] from now on (the stage setting "Effects look", plan
+  /// script-author Decision 14, applied before the show starts): the crayon light shader is
+  /// loaded when needed, paper drops it.
+  Future<void> useStyle(StoryStyle style) async {
+    final next = EffectStyle.values.byName(style.name);
+    if (next == _style) return;
+    _style = next;
+    if (next == EffectStyle.crayon) {
+      await _loadCrayonLight();
+    } else {
+      effects.program = null;
+    }
+  }
+
+  /// The style the effects play in.
+  StoryStyle get style => StoryStyle.values.byName(_style.name);
+
+  Future<void> _loadCrayonLight() async {
+    effects
+      ..program = await loadLightShader()
+      ..devicePixelRatio =
+          ui.PlatformDispatcher.instance.views.firstOrNull?.devicePixelRatio ??
+              1;
+  }
+
   @override
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
@@ -199,13 +224,7 @@ class TheaterGame extends FlameGame implements StagePort {
     effects.reduceMotion = _reduceMotion;
     world.addAll(
         [_scenery, effects.back, effects.front, vignette, _curtain, _veil]);
-    if (_style == EffectStyle.crayon) {
-      effects
-        ..program = await loadLightShader()
-        ..devicePixelRatio = ui.PlatformDispatcher.instance.views.firstOrNull
-                ?.devicePixelRatio ??
-            1;
-    }
+    if (_style == EffectStyle.crayon) await _loadCrayonLight();
     // The roles' sprites (cast, scene and transformation figures), the scene drawings' colours
     // and the first scene's images before the show starts; the second scene's images are
     // decoded while the first one plays.

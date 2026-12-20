@@ -15,7 +15,8 @@ import 'package:material_ui/material_ui.dart';
 /// settings ("Stage") through the parent gate, pick glow + speech bubble, play the sample show and freeze it
 /// on a role line (screenshot `cue-glow-bubble-en`) and on a narrator line (`cue-narrator-en`);
 /// then pick spotlight + band and freeze the next show on a role line with two figures on stage
-/// (`cue-spotlight-en`). The settings are reset to the defaults afterwards.
+/// (`cue-spotlight-en`), with the effects look "Crayon" over the sample show's paper style (plan
+/// script-author, Decision 14). The settings are reset to the defaults afterwards.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // The Flame stages (show and settings preview) animate continuously: show every frame.
@@ -38,6 +39,8 @@ void main() {
       await StagePreferences().setCueStyle(StagePreferences.defaultCueStyle);
       await StagePreferences()
           .setCaptionStyle(StagePreferences.defaultCaptionStyle);
+      await StagePreferences()
+          .setEffectsLook(StagePreferences.defaultEffectsLook);
     });
 
     // Android can only capture the Flutter surface after converting it to an image; once per
@@ -81,8 +84,13 @@ void main() {
       expect(find.text(l10n.settingsStage), findsWidgets);
     }
 
-    Future<void> pick(SpeakerCueStyle cue, CaptionStyle caption) async {
-      for (final key in ['cue-${cue.name}', 'caption-${caption.name}']) {
+    Future<void> pick(SpeakerCueStyle cue, CaptionStyle caption,
+        {EffectsLook? look}) async {
+      for (final key in [
+        'cue-${cue.name}',
+        'caption-${caption.name}',
+        if (look != null) 'effectsLook-${look.name}',
+      ]) {
         final tile = find.byKey(ValueKey(key));
         await tester.ensureVisible(tile);
         await tester.pump(const Duration(milliseconds: 300));
@@ -93,7 +101,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(await StagePreferences().cueStyle(), cue);
       expect(await StagePreferences().captionStyle(), caption);
-      report('picked ${cue.name} + ${caption.name}');
+      if (look != null) expect(await StagePreferences().effectsLook(), look);
+      report('picked ${cue.name} + ${caption.name}'
+          '${look == null ? '' : ' + ${look.name}'}');
     }
 
     Future<void> backToStart() async {
@@ -184,9 +194,14 @@ void main() {
 
     // Spotlight + band: the fox's invitation, with the hedgehog on the meadow.
     await openSettings();
-    await pick(SpeakerCueStyle.spotlight, CaptionStyle.band);
+    await pick(SpeakerCueStyle.spotlight, CaptionStyle.band,
+        look: EffectsLook.crayon);
     await backToStart();
     game = await playSampleShow();
+    final shownGame = game;
+    await waitFor(
+        'crayon effects', () => shownGame.effectsStyle == StoryStyle.crayon,
+        limit: const Duration(seconds: 10));
     final spotlight = await freezeOn(
         game,
         'cue-spotlight',

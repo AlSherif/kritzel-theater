@@ -597,20 +597,26 @@ class _PasteKeyDialogState extends ConsumerState<_PasteKeyDialog> {
 /// The price of a typical picture request with [model], when its prices are known.
 /// The price of a typical picture request with [model] ("about USD 0.0015 per picture"), or
 /// "free, with a daily limit" for a model without any price (OpenRouter's free models).
-String _pricePerPicture(
-    AppLocalizations l10n, AiModelInfo model, String language) {
-  final price = estimateCost(typicalVisionRequest, model).maxUsd;
-  return price == 0
-      ? l10n.aiPriceFree
-      : l10n.aiPricePerPicture(formatUsd(price, language));
+/// The price of [slot]'s typical request with [model]: per picture, per story.
+String _typicalPrice(AppLocalizations l10n, AiModelInfo model, String language,
+    AiModelSlot slot) {
+  final price = estimateCost(typicalRequestOf(slot), model).maxUsd;
+  if (price == 0) return l10n.aiPriceFree;
+  final amount = formatUsd(price, language);
+  return switch (slot) {
+    AiModelSlot.vision => l10n.aiPricePerPicture(amount),
+    AiModelSlot.story => l10n.aiPricePerStory(amount),
+  };
 }
 
 String _slotTitle(AppLocalizations l10n, AiModelSlot slot) => switch (slot) {
       AiModelSlot.vision => l10n.aiSlotVision,
+      AiModelSlot.story => l10n.aiSlotStory,
     };
 
 String _slotHint(AppLocalizations l10n, AiModelSlot slot) => switch (slot) {
       AiModelSlot.vision => l10n.aiSlotVisionHint,
+      AiModelSlot.story => l10n.aiSlotStoryHint,
     };
 
 /// One slot: its model, the default mark, the price per picture, and "Choose a model".
@@ -656,7 +662,7 @@ class _SlotTile extends ConsumerWidget {
                 ],
               ),
               if (info != null)
-                Text(_pricePerPicture(l10n, info, language))
+                Text(_typicalPrice(l10n, info, language, slot))
               else if (models.hasError)
                 Text(l10n.aiModelsOffline),
             ],
@@ -683,7 +689,7 @@ class _SlotTile extends ConsumerWidget {
 
 /// The recommended models first, in [recommended]'s order, then the others cheapest first.
 int Function(AiModelInfo, AiModelInfo) _byRecommendation(
-        List<String> recommended) =>
+        List<String> recommended, AiModelSlot slot) =>
     (a, b) {
       int rank(AiModelInfo model) {
         final index = recommended.indexOf(model.id);
@@ -692,9 +698,10 @@ int Function(AiModelInfo, AiModelInfo) _byRecommendation(
 
       final byRank = rank(a).compareTo(rank(b));
       if (byRank != 0) return byRank;
-      return estimateCost(typicalVisionRequest, a)
+      final typical = typicalRequestOf(slot);
+      return estimateCost(typical, a)
           .maxUsd
-          .compareTo(estimateCost(typicalVisionRequest, b).maxUsd);
+          .compareTo(estimateCost(typical, b).maxUsd);
     };
 
 /// The mark of [model] in the picker: "Default", else "Recommended", else none.
@@ -765,7 +772,7 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
                                     model.name.toLowerCase().contains(query)))
                               model,
                         ]..sort(_byRecommendation(
-                            current?.recommended ?? const []));
+                            current?.recommended ?? const [], widget.slot));
                         if (fitting.isEmpty) {
                           return Center(child: Text(l10n.aiNoModels));
                         }
@@ -784,7 +791,7 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
                                   : Icons.radio_button_unchecked),
                               title: Text(model.name),
                               subtitle: Text(
-                                  '${model.id}\n${_pricePerPicture(l10n, model, language)}'),
+                                  '${model.id}\n${_typicalPrice(l10n, model, language, widget.slot)}'),
                               isThreeLine: true,
                               trailing: _marks(l10n, model.id, current),
                               onTap: () => _choose(model.id),

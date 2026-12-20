@@ -169,3 +169,9 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   or exited up or down; `_offstage` now hides a top view by its half-diagonal vertically; two tests fail on the old
   code and pass now. Theater tests 41 passed, analyze clean.
 - Push intent: `git push -u origin feat/script-format-v3` (no rebase needed: `origin/main` is still c7a8b3c) and a PR to `main`.
+- Pushed `feat/script-format-v3` at 0b56362; PR #122 (https://github.com/AlSherif/kritzel-theater/pull/122); runs on
+  the head: CI 50542634876, Platform 50542634877, CLA 50542635029. This notes commit stays local (no notes-only push);
+  next: CI green, merge, `feat/script-author` with the `Done` line.
+- Merge intent: PR #122 with a merge commit at head 0b56362 (orchestrator's go, all checks green).
+- Merged as PR #122 (merge commit 681cfd1, head 0b56362) on 2026-12-19; the remote branch was deleted on merge; next plan's branch `feat/script-author` from `main`.
+- Done: 2026-12-19, merged as PR #122 (681cfd1). Not to be resumed.

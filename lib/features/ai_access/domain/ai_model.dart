@@ -43,6 +43,7 @@ final class AiModelInfo {
   /// Whether the model can serve [slot].
   bool fits(AiModelSlot slot) => switch (slot) {
         AiModelSlot.vision => takesImages && structuredOutputs,
+        AiModelSlot.story => structuredOutputs,
       };
 }
 
@@ -93,3 +94,22 @@ final typicalVisionRequest = AiRequest(
   jsonSchema: PortableSchema.object(const {}),
   maxOutputTokens: 2000,
 );
+
+/// A typical story request for the price shown next to a model, sized like the story modifiers
+/// spike's stories (docs/evaluations/story-modifiers.md: instructions and input of about 12,000
+/// characters, a median of 2,800–3,600 output tokens with the reasoning): text only, 12,000
+/// characters and 3,500 output tokens.
+final typicalStoryRequest = AiRequest(
+  slot: AiModelSlot.story,
+  instructions: 'x' * 12000,
+  parts: const [],
+  schemaName: 'typical',
+  jsonSchema: PortableSchema.object(const {}),
+  maxOutputTokens: 3500,
+);
+
+/// The typical request of [slot], for the prices the AI settings show.
+AiRequest typicalRequestOf(AiModelSlot slot) => switch (slot) {
+      AiModelSlot.vision => typicalVisionRequest,
+      AiModelSlot.story => typicalStoryRequest,
+    };

@@ -271,8 +271,8 @@ void main() {
         overrides: [
           consentStoreProvider.overrideWithValue(
               ConsentStore(provider: openRouterBaseUrl.toString())),
-          modelSettingsProvider.overrideWithValue(
-              ModelSettings(defaults: () async => '{"vision": "$model"}')),
+          modelSettingsProvider.overrideWithValue(ModelSettings(
+              defaults: () async => '{"vision": "$model", "story": "$model"}')),
         ],
         child: MaterialApp(
           locale: locale,
@@ -368,8 +368,9 @@ void main() {
           aiModelsProvider.overrideWith((ref) async => const <AiModelInfo>[]),
           consentStoreProvider.overrideWithValue(
               ConsentStore(provider: openRouterBaseUrl.toString())),
-          modelSettingsProvider.overrideWithValue(
-              ModelSettings(defaults: () async => '{"vision": "paid/model"}')),
+          modelSettingsProvider.overrideWithValue(ModelSettings(
+              defaults: () async =>
+                  '{"vision": "paid/model", "story": "paid/model"}')),
         ],
         child: MaterialApp(
           locale: locale,
