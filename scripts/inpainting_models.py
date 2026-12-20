@@ -21,7 +21,7 @@ How a model is applied (the plan's Decision 5): the holes are grouped (holes clo
 `PAD` px are one group); per group a square crop of the holes' box grown by `PAD` px on each
 side, at least the model's input size (as MI-GAN's own pipeline crops), padded by reflection
 where it leaves the sheet, scaled to the model's input (512 px), filled, scaled back, and only
-its hole pixels kept; the groups run one after another on the updated sheet. A hole covering
+its own group's hole pixels kept; the groups run one after another on the updated sheet. A hole covering
 most of the sheet (the owl) so runs on the whole sheet at the input size.
 
 `<runs>/runs.json` gets the host times (model load, per case and per crop inference) and each
@@ -97,15 +97,18 @@ class Model:
 
 
 def groups(holes):
-    """The hole groups: boxes (x0, y0, x1, y1) of holes closer than PAD px to each other."""
+    """The hole groups (holes closer than PAD px to each other): per group its box
+    (x0, y0, x1, y1) and its holes (0/255), top to bottom."""
     joined = cv2.dilate(holes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (PAD + 1, PAD + 1)))
     n, labels = cv2.connectedComponents(joined)
-    boxes = []
+    found = []
     for label in range(1, n):
-        ys, xs = np.nonzero((labels == label) & (holes > 0))
+        own = (labels == label) & (holes > 0)
+        ys, xs = np.nonzero(own)
         if len(xs):
-            boxes.append((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-    return sorted(boxes, key=lambda b: (b[1], b[0]))
+            box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+            found.append((box, np.where(own, 255, 0).astype(np.uint8)))
+    return sorted(found, key=lambda g: (g[0][1], g[0][0]))
 
 
 def square(box, w, h):
@@ -138,15 +141,20 @@ def fill(model, drawing, holes, bench=None, case=''):
     work = drawing.copy()
     left = holes.copy()  # holes not filled yet
     times = []
-    for n, box in enumerate(groups(holes)):
+    for n, (box, own) in enumerate(groups(holes)):
         sx, sy, side = square(box, w, h)
         crop = take(work, sx, sy, side)
+        # The model sees every hole not filled yet as unknown (another group's holes are no
+        # context), but only this group's holes are taken from its answer: another group's
+        # holes get their own crop with their own context.
         mask = take(left, sx, sy, side)
         scale = SIZE / side
         rgb = cv2.cvtColor(cv2.resize(crop, (SIZE, SIZE), interpolation=cv2.INTER_AREA)
                            if scale < 1 else crop, cv2.COLOR_BGR2RGB)
         small = cv2.resize(mask, (SIZE, SIZE), interpolation=cv2.INTER_AREA) if scale < 1 else mask
         small = np.where(small > 0, 255, 0).astype(np.uint8)
+        if not small.any():
+            continue  # nothing of this group left (no crop here has this, kept for safety)
         out, ms = model.run(rgb, small)
         times.append(round(ms))
         if bench is not None:
@@ -154,11 +162,11 @@ def fill(model, drawing, holes, bench=None, case=''):
         back = cv2.cvtColor(out, cv2.COLOR_RGB2BGR)
         if scale < 1:
             back = cv2.resize(back, (side, side), interpolation=cv2.INTER_CUBIC)
-        # Back into the sheet: only the pixels inside it and inside a hole not filled yet.
+        # Back into the sheet: only this group's holes (all inside the crop).
         x0, y0 = max(0, sx), max(0, sy)
         x1, y1 = min(w, sx + side), min(h, sy + side)
         part = back[y0 - sy:y1 - sy, x0 - sx:x1 - sx]
-        sel = left[y0:y1, x0:x1] > 0
+        sel = own[y0:y1, x0:x1] > 0
         work[y0:y1, x0:x1][sel] = part[sel]
         left[y0:y1, x0:x1][sel] = 0
     return blend_paste(drawing, work, holes), times
