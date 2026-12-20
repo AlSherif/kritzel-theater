@@ -198,3 +198,14 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   (microphone), §4, §5 level 1 (`editor` solid, `editor → stories`, `editor → audio`; `audio → resources` "refs, tags,
   usage") and rows, §8 (recordings' privacy; `audio.sqlite`), §9, §11, §12; `CLAUDE.md` "Project specifics"; `TASKS.md`;
   `docs/log.md`. Docs validator conformant (the 2 known warnings).
+- T8 checks: all gates local (format, analyze, `build_runner` no diff, full `flutter test` 2753 passed / 9 skipped
+  before the review fixes, boundaries and SPDX 0, docs validator conformant). `/code-review` medium on the branch:
+  6 findings, all confirmed and fixed with tests: an interrupted take kept counting (the `Recorder` port gained
+  `interrupted`); the review's change round was cleared when the editor closed without saving (reloads only when
+  `updatedAt` changed); a changed trim wrote the shared recording at once (now a copy, `RecordingLibrary.duplicate`,
+  `isNew: true`, so undo, "Discard" and other stories are safe); a second save returned while one was in flight and
+  the tidier could delete a new recording before it (save waits and saves again; close waits); "Delete" after
+  "Record again" removed the line's recording (it now throws the take away and shows the recording again); unwired
+  usage let the tidier delete used recordings (unwired now can't answer, so it keeps). The first iOS phone run found
+  the editor squeezed by the closing keyboard (`resizeToAvoidBottomInset: false`, focus dropped when the line sheet
+  closes).
