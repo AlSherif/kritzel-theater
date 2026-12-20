@@ -226,7 +226,7 @@ jobs keep Gradle's cache themselves (`gradle-caches-…`, keyed by the Gradle fi
 (`.github/scripts/android_build.sh`), online only when it lacks something; Gradle retries failed downloads
 (`android/gradle.properties`), and a failed online build is tried once more.
 All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
-`checks`): the iOS tablet suite runs in two shards (`ios-test (tablet 1/2)`, `(tablet 2/2)`), the Android phone and
+`checks`): the iOS phone and tablet suites run in two shards each (`ios-test (phone 1/2)` … `(tablet 2/2)`), the Android phone and
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
 device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries.
