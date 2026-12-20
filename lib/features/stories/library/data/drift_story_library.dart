@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/stories/script/script.dart';
 import '../../stage_sets/stage_sets_data.dart';
 import '../domain/story.dart';
 import '../domain/story_library.dart';
+import '../domain/story_versions.dart';
 import '../domain/story_uses.dart';
 import 'story_storage_codec.dart';
 import 'story_store_access.dart';
@@ -70,13 +71,20 @@ class DriftStoryLibrary implements StoryLibrary {
               language: story.language,
               createdAt: story.createdAt,
               updatedAt: story.updatedAt,
-              sources: story.sources),
+              sources: story.sources,
+              marks: story.marks,
+              basedOn: story.basedOn),
           (story: null, :final problem) => StorySummary(
               id: StoryId(row.id),
               title: row.title,
               language: row.language,
               createdAt: row.createdAt.toUtc(),
               updatedAt: row.updatedAt.toUtc(),
+              marks: marksOf(row.marks),
+              basedOn: switch (row.basedOn) {
+                final id? => StoryId(id),
+                null => null,
+              },
               problem: problem),
         },
     ];
@@ -117,6 +125,10 @@ class DriftStoryLibrary implements StoryLibrary {
 
   @override
   Future<Story> save(Story story) async {
+    if (story.brief case final brief? when !brief.withinLimits) {
+      throw ArgumentError.value(
+          story.id.value, 'story', 'Its brief is over StoryBriefLimits');
+    }
     final content = story.content;
     switch (content) {
       case ScriptedStory(:final script):
@@ -145,15 +157,7 @@ class DriftStoryLibrary implements StoryLibrary {
         brief: story.brief,
         content: content,
       );
-      await _db.into(_db.stories).insertOnConflictUpdate(StoriesCompanion(
-            id: Value(kept.id.value),
-            title: Value(kept.title),
-            language: Value(kept.language),
-            createdAt: Value(kept.createdAt),
-            updatedAt: Value(kept.updatedAt),
-            documentJson: Value(jsonEncode(encodeStory(kept))),
-            formatVersion: const Value(storyFormatVersion),
-          ));
+      await _write(kept);
       await (_db.delete(_db.storyUses)
             ..where((t) => t.storyId.equals(kept.id.value)))
           .go();
@@ -168,12 +172,59 @@ class DriftStoryLibrary implements StoryLibrary {
     return stored;
   }
 
+  /// Writes [story]'s row: its document and the copies for the list.
+  Future<void> _write(Story story) =>
+      _db.into(_db.stories).insertOnConflictUpdate(StoriesCompanion(
+            id: Value(story.id.value),
+            title: Value(story.title),
+            language: Value(story.language),
+            createdAt: Value(story.createdAt),
+            updatedAt: Value(story.updatedAt),
+            documentJson: Value(jsonEncode(encodeStory(story))),
+            formatVersion: const Value(storyFormatVersion),
+            marks: Value(marksText(story.marks)),
+            basedOn: Value(story.basedOn?.value),
+          ));
+
   @override
   Future<void> delete(StoryId id) async {
-    // The uses go by cascade.
-    final deleted = await (_db.delete(_db.stories)
-          ..where((t) => t.id.equals(id.value)))
-        .go();
+    final deleted = await _db.transaction(() async {
+      final links = {
+        for (final row in await (_db.selectOnly(_db.stories)
+              ..addColumns([_db.stories.id, _db.stories.basedOn]))
+            .get())
+          StoryId(row.read(_db.stories.id)!): switch (
+              row.read(_db.stories.basedOn)) {
+            final id? => StoryId(id),
+            null => null,
+          },
+      };
+      final now = _clock().toUtc();
+      for (final MapEntry(key: child, value: parent)
+          in rebaseAfterDelete(links, id).entries) {
+        final row = await _row(child);
+        // One that can't be read here (newer or damaged) is never rewritten: it keeps its link.
+        final story = row == null ? null : _read(row).story;
+        if (story == null) continue;
+        await _write(Story(
+          id: story.id,
+          title: story.title,
+          language: story.language,
+          createdAt: story.createdAt,
+          updatedAt: now,
+          tags: story.tags,
+          marks: story.marks,
+          sources: story.sources,
+          origin: story.origin,
+          basedOn: parent,
+          brief: story.brief,
+          content: story.content,
+        ));
+      }
+      // The uses go by cascade.
+      return (_db.delete(_db.stories)..where((t) => t.id.equals(id.value)))
+          .go();
+    });
     if (deleted > 0) _changed();
   }
 
@@ -221,3 +272,15 @@ class DriftStoryLibrary implements StoryLibrary {
           OrderingTerm.desc(_db.stories.rowId),
         ]));
 }
+
+/// [marks] as the `marks` column stores them: the names, sorted, comma-separated; empty for none.
+String marksText(Iterable<SystemMark> marks) =>
+    SystemMark.sorted(marks).map((m) => m.name).join(',');
+
+/// The marks in a `marks` column's [text]; a name this version doesn't know is left out.
+List<SystemMark> marksOf(String text) => [
+      for (final name in text.split(','))
+        if (SystemMark.values.where((m) => m.name == name).firstOrNull
+            case final mark?)
+          mark,
+    ];
