@@ -113,21 +113,24 @@ def matched_paste(drawing, answer, holes, feather=4.0):
 
 def align(drawing, answer, work=800):
     """The affine warp that lays [answer] (already scaled to the drawing's size) onto the
-    drawing (ECC on a grey copy with a long side of `work`), as a 2 x 3 matrix at full size; the
-    identity when ECC doesn't converge. Image models re-render the sheet a little shifted."""
+    drawing (ECC on a grey copy with a long side of `work`), as a 2 x 3 matrix at full size, and
+    whether ECC converged (the identity otherwise). Image models re-render the sheet a little
+    shifted."""
     h, w = drawing.shape[:2]
     f = work / max(w, h)
     small = lambda img: cv2.GaussianBlur(cv2.cvtColor(
         cv2.resize(img, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY), (0, 0), 1.5)
     warp = np.eye(2, 3, dtype=np.float32)
+    converged = True
     try:
         _, warp = cv2.findTransformECC(small(drawing), small(answer), warp, cv2.MOTION_AFFINE,
                                        (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), None, 5)
     except cv2.error:
         warp = np.eye(2, 3, dtype=np.float32)
+        converged = False
     warp = warp.copy()
     warp[:, 2] /= f
-    return warp
+    return warp, converged
 
 
 def guard(drawing, answer, holes):
@@ -142,7 +145,7 @@ def guard(drawing, answer, holes):
     still unchanged inside the holes (`edgesLeft`: a figure the answer kept) and the
     alignment's shift and scale."""
     h, w = holes.shape
-    warp = align(drawing, answer)
+    warp, converged = align(drawing, answer)
     aligned = cv2.warpAffine(answer, warp, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
                              borderMode=cv2.BORDER_REPLICATE)
     long = max(w, h)
@@ -165,7 +168,11 @@ def guard(drawing, answer, holes):
 
     # The rim of the left-out zone: a piece touching it continues a removed figure's strokes past
     # its mask (feet, a held rope) and is a wanted removal; a piece apart from it is not.
-    rim = cv2.dilate((~outside).astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool) & outside
+    grown = ~outside
+    grown[:margin, :] = grown[-margin:, :] = False
+    grown[:, :margin] = grown[:, -margin:] = False
+    grown |= cv2.dilate(holes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1, 2 * grow + 1))) > 0
+    rim = cv2.dilate(grown.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool) & outside
 
     def largest(mask, apart=False):
         # Pieces closer than 15 px count as one (a hut's strokes).
@@ -192,7 +199,8 @@ def guard(drawing, answer, holes):
 
     edge_d, edge_a = edges(drawing), cv2.dilate(edges(aligned), np.ones((5, 5), np.uint8))
     if inside.any():
-        strong = inside & (edge_d >= np.percentile(edge_d[inside], 90))
+        # At least a visible edge (a flat paper or paint area has none).
+        strong = inside & (edge_d >= max(8.0, float(np.percentile(edge_d[inside], 90))))
     else:
         strong = inside
     kept = cv2.morphologyEx((strong & (edge_a >= 0.5 * edge_d)).astype(np.uint8),
@@ -210,6 +218,8 @@ def guard(drawing, answer, holes):
         'largestAdded': round(100 * largest(added), 3),
         'shift': [round(float(warp[0, 2]), 1), round(float(warp[1, 2]), 1)],
         'scale': round(scale, 4),
+        'aligned': bool(converged and abs(warp[0, 2]) <= 40 and abs(warp[1, 2]) <= 40
+                        and abs(scale - 1) <= 0.03),
     }
 
 
@@ -220,10 +230,17 @@ def flagged(g):
     gone; it left a thing it should remove when at least 8 % of the strongest edges in the
     holes are still there and their largest piece covers at least 0.03 % of the sheet. Added
     strokes are not checked: the ones seen were a continued scribble or a re-rendered shadow.
-    The app then tries the other model and, if that is flagged too, keeps the local fill."""
-    removed = g['largestLostApart'] >= 0.015 or g['lostShare'] >= 0.03
-    left = g['edgesLeft'] >= 0.08 and g['largestLeft'] >= 0.03
-    return removed or left
+    The app then tries the other model and, if that is flagged too, keeps the local fill.
+    Returns 'ok', 'removed', 'left' or 'unaligned' (ECC didn't converge, or a shift over 40 px or
+    a scale off by over 3 %: the answer can't be checked, and as a raw plate it would move the
+    drawing; the app treats it like a flag)."""
+    if not g['aligned']:
+        return 'unaligned'
+    if g['largestLostApart'] >= 0.015 or g['lostShare'] >= 0.03:
+        return 'removed'
+    if g['edgesLeft'] >= 0.08 and g['largestLeft'] >= 0.03:
+        return 'left'
+    return 'ok'
 
 
 def ink(img, paper_level):
@@ -364,7 +381,7 @@ def main():
             for name, img in results.items():
                 if name.startswith('AI ') and name.endswith(' raw'):
                     g = guard(drawing, img, holes)
-                    g['flagged'] = flagged(g)
+                    g['verdict'] = flagged(g)
                     case_metrics[name]['guard'] = g
         summary[info['name']] = {'group': group, 'holeShare': round(info['holeShare'], 4),
                                  'maskSource': info['maskSource'], 'ms': times, 'metrics': case_metrics}
@@ -396,13 +413,13 @@ def main():
                          .replace('-v2', ' v2').replace('-run2', ' run 2'))
                 g = case_metrics[name].get('guard')
                 if g is not None:
-                    label += ' - guard: ' + ('FLAG' if g['flagged'] else 'ok')
+                    label += ' - guard: ' + g['verdict']
                 small.append((label, results[name]))
             if group == 'synthetic':
                 small += [(n.replace('AI black-forest-labs-flux-3-image-klein', 'AI FLUX klein')
                            .replace('AI google-gemini-nano-banana-3', 'AI Nano Banana 3'), img)
                           for n, img in tiles if n.startswith('AI ') and n.endswith(' raw')
-                          and 'nano' not in n]
+                          and 'flux' in n]
             pathlib.Path(args.compact).mkdir(parents=True, exist_ok=True)
             sheet(small, holes, pathlib.Path(args.compact) / f"{info['name']}.jpg",
                   tile_width=300, columns=4, quality=70)
