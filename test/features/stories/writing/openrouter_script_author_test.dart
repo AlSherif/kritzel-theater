@@ -180,6 +180,17 @@ void main() {
         await author.estimateCostUsd(meadowRequest()), closeTo(0.012, 1e-12));
   });
 
+  test(
+      'the one-tap bound: the largest input, three sends, within the limits '
+      '(plan one-tap-story)', () async {
+    final gateway = _FakeGateway([]);
+    final author = OpenRouterScriptAuthor(gateway);
+    for (final language in ['de', 'en']) {
+      expect(await author.maxCostUsd(language), closeTo(0.012, 1e-12));
+    }
+    expect(gateway.requests, isEmpty, reason: 'only estimated');
+  });
+
   test('without a look the effects are paper; a tone sets the mood', () async {
     final story =
         await OpenRouterScriptAuthor(_FakeGateway([_answer('write_no_look')]))

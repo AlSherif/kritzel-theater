@@ -340,14 +340,8 @@ class StoryMakerController extends ChangeNotifier {
     return false;
   }
 
-  static MakerProblem _problemOf(AuthorProblem problem) => switch (problem) {
-        AuthorAiFailed(problem: final p, :final dailyLimitResetsAt) =>
-          MakerAiFailed(AiProblem.values.byName(p.name),
-              dailyLimitResetsAt: dailyLimitResetsAt),
-        AuthorInvalid() => const MakerInvalid(),
-        AuthorOwnLinesLost(:final lost, :final story) =>
-          MakerOwnLinesLost(lost, story),
-      };
+  static MakerProblem _problemOf(AuthorProblem problem) =>
+      makerProblemOf(problem);
 
   /// Stops waiting for the writer: the session goes back to the inputs. A story that still
   /// arrives is stored as a draft (it is paid for; owner: never drop AI output).
@@ -586,3 +580,13 @@ Future<Story?> makeNewVersion(StoryLibrary library, Story story,
     return null;
   }
 }
+
+/// The problem the writing screens show for the writer's [problem].
+MakerProblem makerProblemOf(AuthorProblem problem) => switch (problem) {
+      AuthorAiFailed(problem: final p, :final dailyLimitResetsAt) =>
+        MakerAiFailed(AiProblem.values.byName(p.name),
+            dailyLimitResetsAt: dailyLimitResetsAt),
+      AuthorInvalid() => const MakerInvalid(),
+      AuthorOwnLinesLost(:final lost, :final story) =>
+        MakerOwnLinesLost(lost, story),
+    };

@@ -158,7 +158,7 @@ class WritingProblemCard extends StatelessWidget {
                   key: const ValueKey('writingSettings'),
                   style:
                       OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => _settings(context),
+                  onPressed: () => openWritingAiSettings(context),
                   icon: const Icon(Icons.settings),
                   label: Text(l10n.aiScanOpenSettings),
                 ),
@@ -168,16 +168,17 @@ class WritingProblemCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  static Future<void> _settings(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    if (!await confirmByParent(context, action: l10n.aiScanSettingsGate) ||
-        !context.mounted) {
-      return;
-    }
-    await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
+/// Opens the AI settings behind the parent gate (the writing screens' "AI settings").
+Future<void> openWritingAiSettings(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  if (!await confirmByParent(context, action: l10n.aiScanSettingsGate) ||
+      !context.mounted) {
+    return;
   }
+  await Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
 }
 
 /// The send notice for a story send: text only, the writer's estimate as the upper bound (the

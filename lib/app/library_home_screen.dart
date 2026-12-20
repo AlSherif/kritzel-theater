@@ -28,8 +28,9 @@ final libraryTabProvider =
 
 /// The family's library, opened from the home: one tab per kind of thing (stories, figures,
 /// stage sets, images, sounds). The modules provide the tab bodies (Sounds: `audio`'s
-/// recordings, plan record-in-place). "Make a story" from the Stories tab, a stage set, picked
-/// figures or a picture opens the stories module's writer (plan prompt-screen).
+/// recordings, plan record-in-place). "Create a story" on the Stories tab opens the stories
+/// module's chooser (plan one-tap-story); "Make a story" from a stage set, picked figures or a
+/// picture opens its writer (plan prompt-screen).
 class LibraryHomeScreen extends ConsumerStatefulWidget {
   const LibraryHomeScreen(
       {super.key,
@@ -54,8 +55,9 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
 }
 
-// The writer's doors (plan prompt-screen, Decision 1): the tabs don't use the writer.
-void _makeStory(BuildContext context) => openStoryMaker(context);
+// The writer's doors (plan prompt-screen, Decision 1): the tabs don't use the writer. The
+// Stories tab's "Create a story" opens the same chooser as the home (plan one-tap-story).
+void _makeStory(BuildContext context) => openCreateStory(context);
 
 void _makeStoryOn(BuildContext context, StageSetId stageSet) =>
     openStoryMaker(context, stageSets: [stageSet]);

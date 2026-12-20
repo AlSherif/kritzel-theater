@@ -20,7 +20,8 @@
 /// story made ready to play ([playableStoriesProvider]), the stage sets through the narrow
 /// [StageSetCatalog] ([stageSetCatalogProvider]), who plays in a stage set's show
 /// ([stageSetCasting], [ShowFigure]) and the stage set canvas for its chooser. The writer's
-/// doors ([openStoryMaker], [openStoryDraft], [makeNewStoryFrom], plan prompt-screen) are
+/// doors ([openStoryMaker], [openStoryDraft], [makeNewStoryFrom], plan prompt-screen; "Create a
+/// story", [openCreateStory], plan one-tap-story) are
 /// passed by the composition root to the library's tabs, which don't use the writer.
 ///
 /// Inside, the module has parts (ADR-0018): `script` (the script model and its validation),
@@ -96,6 +97,7 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
         TryStageSet,
         showStageSetsOf,
         stageSetsFocusProvider;
+export 'writing/presentation/create_story_screen.dart' show openCreateStory;
 export 'writing/presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'writing/presentation/story_maker_screen.dart' show StoryMakerScreen;
