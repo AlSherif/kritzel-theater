@@ -182,3 +182,21 @@ spike to evaluate them. As far as i know you said the models are free to use jus
 - T1 done: plan 10's 272 files copied read-only from the evaldata folder (into gitignored `build/eval/background-plan10/`,
   then the missing files into `build/eval/background/`); the regenerated `drawing.png`, `hole.png` and `app.png` of all
   twelve cases equal plan 10's bit for bit; the AI answers (GPT Image 2.6 flare v1/v2, Nano Banana 3 v1/v2/run 2) are present.
+- T2 done (licence table to go into the report): measured (ready ONNX, permissive code and weights): MI-GAN 512 Places2
+  (official `migan_pipeline_v2.onnx`, Hugging Face `andraniksargsyan/migan` @ `406830d`, MIT, 28.1 MB), LaMa big-lama
+  (`Carve/LaMa-ONNX` @ `c3c0c9e` `lama_fp32.onnx`, Apache-2.0, 208.0 MB; the source opencv_zoo names), its weight-only
+  int8 copy in opencv_zoo @ `966be4c` (92.6 MB), an fp16-weight copy made here with `--halve` (106.2 MB), and Qualcomm
+  AI Hub's LaMa-Dilated (CelebA-HQ checkpoint, Apache-2.0, 183.6 MB, release v0.70.0). Torch-only, pending the owner's
+  torch decision: MI-GAN 256, AOT-GAN (Apache-2.0), the anime/manga LaMa fine-tune `dreMaz/AnimeMangaInpainting`
+  (MIT tag, pickle checkpoint); excluded by licence: MAT (CC BY-NC 4.0), FcF (StyleGAN2-ADA parts under NVIDIA's
+  non-commercial licence, pickle weights), MangaInpainting (CUHK licence with written notice); ZITS (Apache-2.0 code,
+  weight licence unstated, several networks) listed; SD inpainting listed only (size, OpenRAIL-M).
+- Decision 5's crop rule as applied: holes closer than 128 px form a group, one square crop per group (box + 128 px,
+  at least 512, reflection padding outside the sheet), groups filled one after another (reason: the plan's "a crop around
+  the case's holes" read per group so far-apart figures, e.g. the animals, keep their resolution; MI-GAN's own pipeline
+  crops the same way). Paste: the clean-up spike's 4 px blend without tone match (the fills already match the paper).
+- T3 done: `scripts/inpainting_models.py` (new) and `scripts/background_clean_up.py` (learned columns, `blend_paste`,
+  `--learned-compact`); all five variants on all twelve cases; LaMa clearly best of the learned ones (synthetic errors
+  3.9/11.6/2.5 vs the app's 6.9/44.1/2.4), fp16 weights equal to fp32 (mean difference in the holes 0.05–0.71), the
+  int8 copy turns the owl's hole grey (not equal), MI-GAN leaves ghost outlines, LaMa-Dilated (a face model) paints a
+  face into the owl's star hole. Host: LaMa 2.0–2.3 s per 512 crop, MI-GAN 0.2 s.
