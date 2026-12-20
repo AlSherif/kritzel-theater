@@ -203,4 +203,164 @@ void main() {
       expect(() => scriptFromScene(script, 3), throwsRangeError);
     });
   });
+
+  group('start places and sizes', () {
+    test('moveStart moves only that role\'s start in that scene', () {
+      final script = sampleScript();
+      final after = edited(
+          moveStart(script, 'village', hedgehog, const StagePoint(0.6, 0.7)));
+      final village = after.scenes[1];
+      final moved = village.onStage.singleWhere((p) => p.role == hedgehog);
+      expect((moved.at.x, moved.at.y), (0.6, 0.7));
+      expect(moved.facing, Facing.left);
+      expect(moved.scale, 1.0);
+      final fox0 = village.onStage.singleWhere((p) => p.role == fox);
+      expect(fox0, same(script.scenes[1].onStage[0]));
+      expect(after.scenes[0], same(script.scenes[0]));
+      expect(after.scenes[2], same(script.scenes[2]));
+      expect(village.timeline, script.scenes[1].timeline);
+      expect(village.backdrop, same(script.scenes[1].backdrop));
+      expect(village.transition, same(script.scenes[1].transition));
+      expect(valid(after), isTrue);
+      // The original is unchanged.
+      expect(script.scenes[1].onStage[1].at, right);
+      // The stage's edges are on it.
+      edited(moveStart(script, 'meadow', fox, const StagePoint(0, 1)));
+      edited(moveStart(script, 'meadow', fox, const StagePoint(1, 0)));
+    });
+
+    test('scaleStart sets the size within 0.1–3 and keeps the rest', () {
+      final script = sampleScript();
+      for (final scale in [ScriptLimits.minScale, 1.7, ScriptLimits.maxScale]) {
+        final after = edited(scaleStart(script, 'meadow', fox, scale));
+        final p = after.scenes[0].onStage.single;
+        expect(p.scale, scale);
+        expect(p.at, left);
+        expect(valid(after), isTrue);
+      }
+    });
+
+    test(
+        'refuses a place off the stage, a size out of range, an unknown '
+        'scene or role and a role that enters later', () {
+      final script = sampleScript();
+      for (final at in const [
+        StagePoint(-0.01, 0.5),
+        StagePoint(0.5, 1.01),
+        StagePoint(double.nan, 0.5),
+      ]) {
+        expect(refused(moveStart(script, 'meadow', fox, at)),
+            EditRefusal.offStage);
+      }
+      for (final scale in [0.09, 3.01, double.nan, double.infinity]) {
+        expect(refused(scaleStart(script, 'meadow', fox, scale)),
+            EditRefusal.scaleOutOfRange);
+      }
+      expect(refused(moveStart(script, 'nowhere', fox, middle)),
+          EditRefusal.noSuchScene);
+      expect(refused(moveStart(script, 'meadow', ghost, middle)),
+          EditRefusal.noSuchRole);
+      // The hedgehog enters the meadow later: no start place there.
+      expect(refused(moveStart(script, 'meadow', hedgehog, middle)),
+          EditRefusal.notPlaced);
+      expect(refused(scaleStart(script, 'meadow', hedgehog, 2)),
+          EditRefusal.notPlaced);
+    });
+
+    test('a story already breaking a rule stays movable', () {
+      final long = oneScene(timeline: [SayStep(const Narrator(), words(240))]);
+      expect(valid(long), isFalse);
+      final after = edited(moveStart(long, 's', fox, middle));
+      expect(after.scenes.single.onStage.single.at, middle);
+    });
+  });
+
+  group('swaps', () {
+    test(
+        'swapRoleFigure changes the cast figure, keeps name, voice and the '
+        'scenes', () {
+      final script = sampleScript();
+      final after =
+          edited(swapRoleFigure(script, hedgehog, const FigureRef('f-new')));
+      final member = after.cast.singleWhere((c) => c.id == hedgehog);
+      expect(member.figure, const FigureRef('f-new'));
+      expect(member.name, 'Hedgehog');
+      expect(member.voice, same(hedgehogMember.voice));
+      expect(after.cast[0], same(script.cast[0]));
+      expect(after.scenes, script.scenes);
+      expect(valid(after), isTrue);
+      expect(script.cast[1].figure, const FigureRef('f-hedgehog'));
+    });
+
+    test(
+        'swapRoleFigure allows a figure another role plays; refuses an '
+        'unknown role', () {
+      final script = sampleScript();
+      final after =
+          edited(swapRoleFigure(script, owl, const FigureRef('f-fox')));
+      expect(after.cast[2].figure, after.cast[0].figure);
+      expect(valid(after), isTrue);
+      expect(refused(swapRoleFigure(script, ghost, const FigureRef('x'))),
+          EditRefusal.noSuchRole);
+    });
+
+    test(
+        'swapSceneFigure sets the scene\'s figure; null or the cast figure '
+        'plays the cast figure again', () {
+      final script = sampleScript();
+      final swapped = edited(
+          swapSceneFigure(script, 'village', fox, const FigureRef('f-cub')));
+      final p = swapped.scenes[1].onStage.singleWhere((p) => p.role == fox);
+      expect(p.figure, const FigureRef('f-cub'));
+      expect(p.at, left);
+      expect(swapped.scenes[0].onStage.single.figure, isNull);
+      expect(swapped.cast, script.cast);
+      expect(valid(swapped), isTrue);
+      final back = edited(swapSceneFigure(swapped, 'village', fox, null));
+      expect(back.scenes[1].onStage[0].figure, isNull);
+      final cast = edited(
+          swapSceneFigure(swapped, 'village', fox, const FigureRef('f-fox')));
+      expect(cast.scenes[1].onStage[0].figure, isNull);
+    });
+
+    test(
+        'swapSceneFigure refuses an unknown scene or role and a role that '
+        'enters later', () {
+      final script = sampleScript();
+      const f = FigureRef('f');
+      expect(refused(swapSceneFigure(script, 'x', fox, f)),
+          EditRefusal.noSuchScene);
+      expect(refused(swapSceneFigure(script, 'meadow', ghost, f)),
+          EditRefusal.noSuchRole);
+      expect(refused(swapSceneFigure(script, 'meadow', owl, f)),
+          EditRefusal.notPlaced);
+    });
+
+    test('swapBackdrop sets the scene\'s backdrop and keeps a travel\'s tile',
+        () {
+      final script = sampleScript();
+      const screen = ScreenBackdrop(ScreenRef('set/screen'));
+      final after = edited(swapBackdrop(script, 'woods', screen));
+      expect(after.scenes[2].backdrop, same(screen));
+      expect(after.scenes[2].travel, same(script.scenes[2].travel));
+      expect(after.scenes[2].onStage, script.scenes[2].onStage);
+      expect(after.scenes[0], same(script.scenes[0]));
+      expect(valid(after), isTrue);
+      final paper = edited(swapBackdrop(after, 'woods', Backdrop.paper));
+      expect(paper.scenes[2].backdrop, isA<CanvasBackdrop>());
+      expect(
+          refused(swapBackdrop(script, 'x', screen)), EditRefusal.noSuchScene);
+    });
+
+    test('swapBackdrop refuses a canvas that breaks a rule', () {
+      final crowded = CanvasBackdrop(items: [
+        for (var i = 0; i <= ScriptLimits.maxBackdropItems; i++)
+          const BackdropItem(figure: FigureRef('f-tree'), at: middle),
+      ]);
+      final result = swapBackdrop(sampleScript(), 'meadow', crowded);
+      expect(refused(result), EditRefusal.breaksRule);
+      expect((result as EditRefused).issues.map((i) => i.kind),
+          [ScriptIssueKind.tooManyBackdropItems]);
+    });
+  });
 }
