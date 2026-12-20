@@ -45,6 +45,24 @@ final class StoryMaterial {
         language: language, stageSets: sets, facts: facts);
   }
 
+  /// The drawings behind [stageSets]' screens (their plates' drawings), in order, each once:
+  /// with the picked pictures, a story's `sources` (its card's picture). A gone stage set or
+  /// plate is left out.
+  Future<List<DrawingRef>> drawingsOf(List<StageSetId> stageSets) async {
+    final found = <DrawingRef>{};
+    for (final id in stageSets) {
+      final set = await _stageSets.stageSet(id);
+      for (final screen in set?.screens ?? const <StageScreen>[]) {
+        if (screen.base case PlateScreenBase(:final plate)) {
+          if (await _catalog.figure(FigureId(plate.id)) case final figure?) {
+            found.add(DrawingRef(figure.drawing.value));
+          }
+        }
+      }
+    }
+    return [...found];
+  }
+
   /// The facts of the figure [ref] names; null when it is gone. [drawings] caches what was read
   /// of each drawing.
   Future<FigureFacts?> factsOf(
