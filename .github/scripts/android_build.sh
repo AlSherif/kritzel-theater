@@ -13,7 +13,8 @@
 #   android/gradle.properties shouldn't fail the job; a real build error fails twice).
 # Writes offline=true|false to $GITHUB_OUTPUT (true: the restored cache was complete, nothing to save) and prints
 # how many files Gradle added to its dependency cache. With KEEP_OFFLINE=true the init script stays after an offline
-# success, so the job's later Gradle builds of the same app (android-test: one per `flutter drive`) stay offline too.
+# success, so the job's later Gradle builds of the same app stay offline too (android-test: none since it runs every
+# file on the warm build's APK, APP_BINARY; one per `flutter drive` after a rollback to per-file builds).
 # Usage: android_build.sh <flutter build apk arguments>
 set -uo pipefail
 

@@ -3,24 +3,35 @@
 # Self-test for run_integration_tests.sh (plan ci-hardening, T2): runs the runner against a fake `flutter` on PATH
 # that, per target file name, passes, fails, hangs after printing a result line, hangs without output (always or
 # only on the first attempt) or hangs before the VM Service URL; checks the runner's exit status, results.txt and
-# how often the fake $DEVICE_RESET ran; and the $SHARD selection. Short timeouts, about half a minute in all.
+# how often the fake $DEVICE_RESET ran; the $SHARD selection; the build-once mode ($APP_BINARY: the fake takes the
+# file from $KRITZEL_TEST_FILE) and the entry generator write_test_entry.sh. Short timeouts, about a minute in all.
 # Runs under macOS bash 3.2 and Linux bash 5 (the `checks` job in ci.yml).
 # Usage: .github/scripts/test_run_integration_tests.sh (from anywhere)
 set -euo pipefail
 runner="$(cd "$(dirname "$0")" && pwd)/run_integration_tests.sh"
+generator="$(cd "$(dirname "$0")" && pwd)/write_test_entry.sh"
 work="$(mktemp -d "${TMPDIR:-/tmp}/runner-selftest.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/bin"
 cat > "$work/bin/flutter" <<'FAKE'
 #!/usr/bin/env bash
-# Fake `flutter drive`: the behaviour comes from the target file's name.
+# Fake `flutter drive`: the behaviour comes from the target file's name, or with --use-application-binary from
+# $KRITZEL_TEST_FILE (the arguments are then kept in $FAKE_STATE/<name>.args).
 set -u
-target=""
+target="" prebuilt=""
 for arg in "$@"; do
-  case "$arg" in --target=*) target="${arg#--target=}" ;; esac
+  case "$arg" in
+    --target=*) target="${arg#--target=}" ;;
+    --use-application-binary=*) prebuilt=yes ;;
+  esac
 done
-name="$(basename "$target" .dart)"
+if [ -n "$prebuilt" ]; then
+  name="${KRITZEL_TEST_FILE:?fake flutter: --use-application-binary without KRITZEL_TEST_FILE}"
+  echo "$*" > "$FAKE_STATE/$name.args"
+else
+  name="$(basename "$target" .dart)"
+fi
 calls="$FAKE_STATE/$name.calls"
 n=$(($(cat "$calls" 2>/dev/null || echo 0) + 1))
 echo "$n" > "$calls"
@@ -52,6 +63,22 @@ case "$name" in
     echo "[  +70 ms] All tests passed."
     exit 0 ;;
   hang_test) exec sleep 300 ;;
+  no_answer_once_test) # the driver's selection got no answer from the app, once
+    if [ "$n" -eq 1 ]; then
+      echo 'Could not select the integration test file "no_answer_once_test" (KRITZEL_TEST_FILE) in the app: TimeoutException: no ext.kritzel.selectTestFile within 120s (no answer from the app)' >&2
+      exit 1
+    fi
+    shot
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
+  select_error_test) # the app answered: an unknown file
+    echo 'Could not select the integration test file "select_error_test" (KRITZEL_TEST_FILE) in the app: Invalid params: Unknown test file' >&2
+    exit 1 ;;
+  rebuild_test) # with --use-application-binary flutter drive should never build
+    echo "[ +100 ms] Running Gradle task 'assembleDebug'..."
+    shot
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
 esac
 echo "fake flutter: unknown target $target" >&2
 exit 3
@@ -71,6 +98,9 @@ run_case() {
   shift 3
   local dir="$work/$case_name"
   mkdir -p "$dir/integration_test" "$dir/state"
+  # For the build-once cases (APP_BINARY=app-debug.apk); not a *_test.dart file, so no test file.
+  : > "$dir/app-debug.apk"
+  : > "$dir/integration_test/suite_entry.dart"
   while [ "$#" -gt 0 ] && [ "$1" != -- ]; do
     : > "$dir/integration_test/$1.dart"
     shift
@@ -81,7 +111,7 @@ run_case() {
     cd "$dir"
     export PATH="$work/bin:$PATH" FAKE_STATE="$dir/state" ATTEMPT_TIMEOUT=4 RESULT_GRACE=2 RESULT_POLL=1 \
       LAUNCH_POLL=1
-    unset DEVICE_RESET LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR
+    unset DEVICE_RESET LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
     for assignment in "$@"; do export "${assignment?}"; done
     "$BASH" "$runner" fake-device "$dir/shots" # the same bash as this test (3.2 on macOS)
   ) > "$dir/out.txt" 2>&1 || rc=$?
@@ -151,6 +181,78 @@ expect_line shard_1of1 '^passed integration_test/pass_a_test\.dart '
 expect_line shard_1of1 '^passed integration_test/pass_b_test\.dart '
 
 run_case shard_invalid 2 0 pass_a_test -- SHARD=3/2
+
+# Build once: every file on the prebuilt app, picked through KRITZEL_TEST_FILE; failures and retries as before.
+prebuilt="APP_BINARY=app-debug.apk"
+run_case prebuilt 1 1 fail_test hang_once_test pass_test -- "$reset" "$prebuilt"
+if [ "$(head -n 1 "$results_file")" != "app built once: app-debug.apk" ]; then
+  fail "prebuilt: first line of results.txt is '$(head -n 1 "$results_file")'"
+fi
+expect_line prebuilt '^passed integration_test/pass_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line prebuilt '^failed integration_test/fail_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line prebuilt '^device reset, retrying integration_test/hang_once_test\.dart \(attempt 2\)$'
+expect_line prebuilt '^passed integration_test/hang_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_no_line prebuilt 'rebuilt'
+args="$(cat "$work/prebuilt/state/pass_test.args" 2>/dev/null || true)"
+case "$args" in
+  *"--use-application-binary=app-debug.apk "*"--target=integration_test/suite_entry.dart "*) ;;
+  *) fail "prebuilt: flutter drive got '$args'" ;;
+esac
+
+run_case prebuilt_selection 1 1 no_answer_once_test select_error_test -- "$reset" "$prebuilt"
+expect_line prebuilt_selection '^no selection \(the app did not answer the driver.s test file selection\): integration_test/no_answer_once_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line prebuilt_selection '^passed integration_test/no_answer_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_line prebuilt_selection '^failed integration_test/select_error_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+
+run_case prebuilt_launch_hang 1 1 launch_hang_test -- "$reset" "$prebuilt" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=1
+expect_line prebuilt_launch_hang '^not retrying integration_test/launch_hang_test\.dart: retries for this kind of hang used up$'
+
+run_case prebuilt_rebuild 0 0 rebuild_test -- "$prebuilt"
+expect_line prebuilt_rebuild '^  app rebuilt despite APP_BINARY: integration_test/rebuild_test\.dart \(attempt 1\)$'
+expect_line prebuilt_rebuild '^passed integration_test/rebuild_test\.dart '
+
+run_case prebuilt_missing 2 0 pass_test -- "$reset" APP_BINARY=missing.apk
+if [ -e "$work/prebuilt_missing/state/pass_test.calls" ]; then fail "prebuilt_missing: flutter drive ran"; fi
+
+run_case prebuilt_no_entry 2 0 pass_test -- "$reset" "$prebuilt" TEST_ENTRY=integration_test/missing.dart
+if [ -e "$work/prebuilt_no_entry/state/pass_test.calls" ]; then fail "prebuilt_no_entry: flutter drive ran"; fi
+
+# The entry generator: every *_test.dart (sorted), nothing else; no test file → exit 1.
+gen="$work/generator"
+mkdir -p "$gen/integration_test/support"
+: > "$gen/integration_test/b_test.dart"
+: > "$gen/integration_test/a_test.dart"
+: > "$gen/integration_test/helper.dart"
+: > "$gen/integration_test/support/typing.dart"
+gen_rc=0
+(cd "$gen" && "$BASH" "$generator") > "$gen/out.txt" 2>&1 || gen_rc=$?
+entry="$gen/integration_test/suite_entry.dart"
+if [ "$gen_rc" -ne 0 ]; then fail "generator: exit $gen_rc"; fi
+expected_entry="$(cat <<'DART'
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Generated by .github/scripts/write_test_entry.sh; do not edit.
+
+import 'support/suite_selection.dart';
+
+import 'a_test.dart' as a_test;
+import 'b_test.dart' as b_test;
+
+void main() => runSelectedTestFile(const {
+      'a_test': a_test.main,
+      'b_test': b_test.main,
+    });
+DART
+)"
+if [ "$(cat "$entry" 2>/dev/null)" != "$expected_entry" ]; then
+  fail "generator: unexpected entry:"
+  cat "$entry" 2>/dev/null || true
+fi
+echo "--- generator (exit $gen_rc): $(cat "$gen/out.txt")"
+rm -f "$gen"/integration_test/*_test.dart "$entry"
+gen_rc=0
+(cd "$gen" && "$BASH" "$generator") > "$gen/out.txt" 2>&1 || gen_rc=$?
+if [ "$gen_rc" -ne 1 ]; then fail "generator without test files: exit $gen_rc, expected 1"; fi
+if [ -e "$entry" ]; then fail "generator without test files: wrote $entry"; fi
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures check(s) failed; runner output in the cases' out.txt:"

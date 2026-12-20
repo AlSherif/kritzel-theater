@@ -269,7 +269,9 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   runs Android only; the iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
   macOS runner capacity), and a change that needs an iOS check runs the integration tests locally on an iPhone and an
   iPad simulator and reports them in its pull request; the iOS tablet suite runs in two parallel shards
-  ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Tests outside `theater` observe the stage
+  ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated
+  entry that imports every test file, and runs each file of its shard on that binary, the host driver selecting the
+  file at run time ([plan](../plans/m4-single-device-tests-build-once.md)). Tests outside `theater` observe the stage
   only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or

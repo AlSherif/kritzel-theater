@@ -42,6 +42,7 @@ dev_dependencies:
   json_schema: ^5.2.2
   marionette_flutter: ^1.0.0
   marionette_material: ^1.0.0
+  vm_service: ^15.4.0
 
 flutter:
   generate: true

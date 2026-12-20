@@ -25,3 +25,5 @@ CLAUDE.local.md
 !/assets/voices/*/credits.txt
 /assets/cut_out/*/*
 !/assets/cut_out/*/credits.txt
+# The one entry the platform jobs build every integration test file into: written by .github/scripts/write_test_entry.sh
+/integration_test/suite_entry.dart
