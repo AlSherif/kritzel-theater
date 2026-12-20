@@ -112,3 +112,13 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
   `EditorSession` holds only the session: the script now, undo and redo (50 steps), unsaved changes, the scene shown
   and the recordings made.
 
+
+## Note: the stage view as the editor's composition point (2026-12-20, plan [manual-adjustment](../../plans/m4-story-writing-9-manual-adjustment.md))
+- The editor is composed of the theater's stage: `theater` exports `SceneStartView` (part `stage`; a `TheaterGame`
+  showing a scene's start as the show's first frame after a cut, with tap, drag and pinch callbacks) and
+  `theaterImagesProvider` (the library's images); the view never edits a script. `editor → theater` and
+  `editor → drawings` (the figure chooser `DrawingFigureChooser`) are drawn solid on level 1; no new allowed
+  dependency.
+- The rules stay in `stories/script`: `moveStart`, `scaleStart`, `swapRoleFigure`, `swapSceneFigure`, `swapBackdrop`
+  return `Edited` or `EditRefused` like the line edits, so a second editor can't break a story. The background chooser
+  (`showScreenChooser`) is `stories`', which owns the stage sets and their screen references.
