@@ -235,8 +235,7 @@ void main() {
         (tester) async {
       await saveCastle(tester);
       await h.pump(tester, size, const StageSetsTab(),
-          locale: 'de',
-          stageSetUsage: usage);
+          locale: 'de', stageSetUsage: usage);
       await h.tapKey(tester, 'stageSet-castle');
       await h.tapKey(tester, 'stageSetDelete');
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
