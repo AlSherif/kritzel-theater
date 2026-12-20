@@ -44,7 +44,9 @@ a change of the writer's instruction texts.
     and keeps the signals (valid, distinct from the base, the tone's mood); a new idea joins the list when it passes the
     same bar; the maker's chips and "Surprise me" take them (ARB labels, widget tests).
   - **Report:** `docs/evaluations/story-modifiers.md`, a new section "Round 2" (method, numbers, examples, what changed,
-    cost); stories playable in the developer player as round 1's.
+    cost) with a subsection "Chosen texts" for the owner: every applied text in full (each idea and tone whose text
+    changed, round 1's text beside it, and every new idea with its German and English labels), each with the numbers
+    that chose it, and the texts kept from round 1 named; stories playable in the developer player as round 1's.
 - **Acceptance:** the dry-run test passes in CI; the report lists per idea and tone round 1 against round 2 with the
   rubric and signals; every applied change is backed by its numbers; the modifier list's unit tests and the maker's
   widget tests (the chips at the four sizes in both languages) pass; the spend stays within 0.40 USD.
@@ -67,7 +69,7 @@ No diagram: an evaluation plus a text change in one file; no flow changes.
 | 1. What is measured | All 21 ideas and 8 tones, round 1 against round 2, plus up to six new ideas; genres only as round 1's texts (a combination check with two genres) | The owner asked for refined texts per idea and per mood; genres measured clearly already | owner |
 | 2. Design | Per idea and per tone: 2 inputs of round 1's nine × 2 models × both rounds; new ideas: 2 inputs × 2 models; about 230 stories at round 1's 0.0017 USD each | Fits the cap with room for one tightening round | spike |
 | 3. "Surprising and compelling" | A reading rubric (twist, stakes, memorable moment, fit, child-friendly; 0–2 each) scored by the session on every story, blind to the round where the harness can hide it; the signals stay the gate | A count alone can't see a twist; the first round read stories too | spike |
-| 4. Apply what is better | Round 2 replaces round 1 per text only where it is clearly better in the rubric and keeps the signals; new ideas that pass join the list with labels in both languages | The owner: "spice it up and stay open to add more"; open decision 1 | owner (open) |
+| 4. Apply what is better | Round 2 replaces round 1 per text only where it is clearly better in the rubric and keeps the signals; new ideas that pass join the list with labels in both languages | The owner: "spice it up and stay open to add more"; the owner, 2026-12-20: "do it your way, then report on the chosen texts" | owner |
 | 5. Budget | At most **0.40 USD** on the owner's key, usage before and after in the execution notes; stop at the cap and report what was measured | The key has little left | owner |
 | 6. Docs | `docs/evaluations/story-modifiers.md` "Round 2", `stories.md` (the list), glossary unchanged unless a term changes, `TASKS.md` (the line ticked), `docs/log.md` | Evaluations keep the evidence | rule |
 
@@ -87,8 +89,8 @@ No diagram: an evaluation plus a text change in one file; no flow changes.
 - Check: `flutter test test/features/stories/writing`.
 
 ### T4 — Docs and delivery
-- Decision 6. Batch pipeline: branch `feat/modifiers-round-2`, `/code-review` medium, PR (the applied changes with their
-  numbers, the spend), CI green, merge, next branch `feat/tablet-effects`.
+- Decision 6. Batch pipeline: branch `feat/modifiers-round-2`, `/code-review` medium, PR (the chosen texts for the
+  owner, each with its numbers and linked to the report's "Chosen texts", the spend), CI green, merge, next branch `feat/tablet-effects`.
 
 ## Verification
 All gates of `CLAUDE.md` "Build & test"; the dry run; the unit and widget tests; the report's numbers. Owner acceptance
@@ -101,10 +103,11 @@ story_modifiers.dart`, the maker's labels, tests, docs). Agreed extension: paid 
 **0.40 USD** on the owner's key. No new dependency, no format change. VCS writes as the batch pipeline describes.
 Blocking questions: none.
 
-## Open decisions (owner)
-1. **Applying the results.** Default: the session applies round-2 texts that measure better and adds new ideas that
-   pass (the owner can remove any later). Alternative: the session only reports; the owner picks texts and ideas, and a
-   small follow-up applies them.
+## Owner answers (2026-12-20)
+Owner answers (2026-12-20): question 13: "do it your way, then report on the chosen texts".
+
+1. **Applying the results:** the session applies round-2 texts that measure better and adds new ideas that pass
+   (Decision 4); the report's "Chosen texts" and the PR list them for the owner, who can remove any later.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 6 (writer-looks) puts defaults per tone (looks, weather, season, time of day) next to the tone texts this plan
@@ -114,4 +117,6 @@ may revise: it reads the tones from `story_modifiers.dart` as they are after thi
 
 ## Review
 Revision 1 — self-review (2026-12-20); no structural change (eval code in `test/eval`, texts in `writing`'s domain), so
-the `isaqb-software-architect` check found nothing to decide. Awaiting the owner's approval with the batch.
+the `isaqb-software-architect` check found nothing to decide. Revised the same day after the owner's answer (still
+revision 1, not yet approved): the session applies what measures better and reports the chosen texts. Awaiting the
+owner's approval with the batch.

@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "M4 · One-tap story · 4/9 · Stories with things from the library (story types b and c)"
-description: "Story type b (the family's picks plus figures and stage sets the AI may add from the library) and type c (a prompt only; the AI builds the story from the library): the maker gets a switch 'Let the AI add things from the library' (remembered on the device), and with nothing picked it uses the library on its own; a pure local pre-selection in stories/writing/domain scores figures and stage sets by their text metadata against the prompt (names, what, descriptions, tags and the translated labels of the fixed tag words, titles, settings) and fills the request's remaining room; the writer gets them as optional candidates and casts what fits; only text metadata leaves the device, as today. FigureCatalog gains one bulk metadata read. No story format change. Live check within 0.10 USD."
+description: "Story type b (the family's picks plus figures and stage sets the AI may add from the library) and type c (a prompt only; the AI builds the story from the library): the maker gets a switch 'Let the AI add things from the library' (remembered on the device), and with nothing picked it uses the library on its own, reached also as 'From an idea' in plan 2's 'Create a story' chooser; a pure local pre-selection in stories/writing/domain scores figures and stage sets by their text metadata against the prompt (names, what, descriptions, tags and the translated labels of the fixed tag words, titles, settings) and fills the request's remaining room; the writer gets them as optional candidates and casts what fits; only text metadata leaves the device, as today. FigureCatalog gains one bulk metadata read. No story format change. Live check within 0.10 USD."
 tags: [plan, stories, writing, drawings, ai, library, story-types, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
 contract_version: 3
@@ -31,6 +31,11 @@ requests.
     shown when something is picked; its last state is remembered on the device (default on). With nothing picked, the
     maker shows "The AI picks from your library" and writes from the library (type c); with an empty library it says
     to scan a picture first. The one-tap flow (plan 2) stays type a (its own picture only).
+  - **"Create a story" chooser** (plan 2's `create_story_screen.dart`): a third entry "From an idea" ("Aus einer
+    Idee": say or type an idea, the AI picks from your library; key `createFromIdea`) between "From a picture" and
+    "Make a story"; it opens the maker with nothing picked (type c) and the prompt field ready; with an empty library
+    the entry is shown disabled with the line "Scan a picture first" (the maker's own empty-library message). The
+    chooser's hint (plan 3, `createStory`) gets a sentence for it.
   - **Pre-selection** (`stories/writing/domain/library_candidates.dart`, pure): input: the prompt (may be empty), the
     story language, the picks, the library's entries (figures with their facts; stage sets with title, setting,
     description, tags and screens), the labels of the fixed tag words in the story language (passed in as data by the
@@ -51,8 +56,9 @@ requests.
   tagged `kind:knight` and `mood:dark` above unrelated ones; the request stays under the gateway's limit with the
   largest test library; a recorded answer casting a candidate maps to a valid script whose cast uses that figure; an
   answer that ignores every candidate is valid too. Widget tests: the switch and the "picks from your library" state at
-  the four sizes in both languages. Integration test: with a library of the six real photos' figures (fixtures),
-  nothing picked, prompt only → a story (fake gateway) that casts library figures. The live check: candidates used,
+  the four sizes in both languages; the chooser with its third entry (enabled and with an empty library) at the four
+  sizes in both languages. Integration test: with a library of the six real photos' figures (fixtures), home →
+  "Create a story" → "From an idea", prompt only → a story (fake gateway) that casts library figures. The live check: candidates used,
   stories valid, the story fits the prompt (read).
 - **Non-goals:** no audio items as candidates (recordings have no transcripts or metadata yet, and the script has no
   sound steps; the TASKS line "Audio items with metadata" keeps them); no AI in the pre-selection (no paid ranking
@@ -107,8 +113,9 @@ flowchart LR
 
 ### T3 — Maker
 - Paths: `writing/domain/story_session.dart` (`canWrite` with nothing picked), `writing/presentation/
-  story_maker_controller.dart`, `story_maker_screen.dart`, the switch's device setting, l10n, widget tests (four sizes,
-  both languages), `integration_test/make_story_test.dart` (a prompt-only case).
+  story_maker_controller.dart`, `story_maker_screen.dart` (opened in the type c state), the switch's device setting,
+  `create_story_screen.dart` (the "From an idea" entry), the chooser hint's text (plan 3), l10n, widget tests (four
+  sizes, both languages), `integration_test/make_story_test.dart` (a prompt-only case).
 - Check: `flutter test test/features/stories/writing`; the integration file on an Android emulator or in CI.
 
 ### T4 — Live check (paid)
@@ -130,6 +137,10 @@ tests, `test/eval/**`, docs). Agreed extension: paid OpenRouter requests, text o
 key. No new dependency, no format change. VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Open decisions (owner)
+Owner answers (2026-12-20): question 5 (the home, plan 2): "b) should let you choose from the possible options of
+creating a story.", so type c gets its own entry "From an idea" in plan 2's "Create a story" chooser. Question 8 below
+is still open (the owner asked "What was b) and c), and a)?"); the plan keeps its default until it is answered.
+
 1. **Where "may add from the library" is kept.** Default: a device setting of the maker (the last choice), not in the
    story; a draft reopened for "Write again" uses the current setting. Alternative: stored in the story's brief, which
    needs a story format change; then the batch "Lighting & looks" adds it with format v4 (its plan 3).
@@ -143,5 +154,6 @@ test with the largest library must still pass); candidates carry their light and
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the pre-selection is
 pure domain code in `writing` (the owner of the request), `drawings` gains one read on its existing port, no
-`ResourceSearch` in `resources` (no screen searches across kinds yet), privacy unchanged in kind. Awaiting the owner's
-approval with the batch.
+`ResourceSearch` in `resources` (no screen searches across kinds yet), privacy unchanged in kind. Revised the same day after the owner's
+answers (still revision 1, not yet approved): the "From an idea" entry in the "Create a story" chooser. Awaiting the
+owner's approval with the batch.
