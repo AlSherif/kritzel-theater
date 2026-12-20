@@ -64,7 +64,8 @@ The app offers no API to other processes. Its only file format crossing devices 
 ## 4. Solution strategy
 - **One Flutter app, a modular monolith** (ADR-0001): no backend; the deployable is the app on Android and iOS.
 - **Feature modules by domain, Flutter's layers inside** (ADR-0002): `lib/features/<module>/` with `domain/` (pure Dart),
-  `data/` (repositories, drift, plugins, HTTP; private) and `presentation/` (widgets, Riverpod providers). One barrel file
+  `data/` (repositories, drift, plugins, HTTP; private) and `presentation/` (widgets, Riverpod providers). Processes run as **use cases** in the owning module's `domain/` (pure Dart, ports in, no
+  `BuildContext`), called by thin controllers; no central application layer (ADR-0002, amendment 2026-12-20). One barrel file
   `<module>.dart` per module is its public API. Riverpod for state and wiring; navigation with plain `Navigator` routes for now, `go_router` planned for when the app needs deep links or many routes (cheap to change, no ADR).
 - **The story model comes first** (ADR-0003): `stories` owns the formats: the script model and its validation (the pure
   part `stories/script`, ADR-0023) and `Story` (metadata plus a sealed `StoryContent`, v1 only `ScriptedStory`). Every
