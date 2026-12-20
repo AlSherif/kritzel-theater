@@ -6,6 +6,8 @@
 # (the key without its trailing content hash) only the newest entry stays. Older dependency states of the
 # native OpenCV builds took about 4 GB, pushed the total over the budget, and GitHub then evicted caches the jobs
 # still need, such as the Gradle downloads (owner, 2026-12-17: fewer Maven Central downloads).
+# Retired families (setup-java's Gradle caches, replaced by platform.yml's own on 2026-12-20) are deleted entirely
+# (.github/scripts/prune_caches.py).
 name: Cache cleanup
 
 on:
