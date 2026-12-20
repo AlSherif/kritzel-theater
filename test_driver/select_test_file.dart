@@ -79,8 +79,12 @@ Future<void> selectTestFileOrExit(String vmServiceUrl, String file) async {
   try {
     await selectTestFile(vmServiceUrl, file);
   } catch (error) {
+    // The app's answer (e.g. the known file names) is in an RPC error's details.
+    final reason = error is RPCError && error.details != null
+        ? '${error.message}: ${error.details}'
+        : '$error';
     stderr.writeln('Could not select the integration test file "$file" '
-        '(KRITZEL_TEST_FILE) in the app: $error');
+        '(KRITZEL_TEST_FILE) in the app: $reason');
     await stderr.flush();
     exit(1);
   }
