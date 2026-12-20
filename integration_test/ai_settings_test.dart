@@ -104,6 +104,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
+      // The connection is read from the secure storage first.
+      await waitFor(tester, find.text(l10n.aiNotConnected),
+          '"not connected" when the AI settings open');
       expect(find.text(l10n.aiNotConnected), findsOneWidget);
       await binding.takeScreenshot('ai-settings-disconnected-$language');
 
@@ -195,7 +198,10 @@ void main() {
       await tester.tap(disconnect);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('aiDisconnectConfirm')));
-      await tester.pumpAndSettle();
+      // The state changes once the device's secure storage has deleted the key, which may be
+      // after the dialog has closed (nightly iOS tablet run 50596372635).
+      await waitFor(tester, find.text(l10n.aiNotConnected),
+          '"not connected" after disconnecting');
       expect(find.text(l10n.aiNotConnected), findsOneWidget);
       expect(await keys.read(), isNull);
       // Only the key check and the model list were asked; nothing else left the app.

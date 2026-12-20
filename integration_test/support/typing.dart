@@ -13,10 +13,19 @@ import 'package:material_ui/material_ui.dart';
 /// text back (PR #86: a cleared stage set title saved as before; PR #80 and #86: a placed
 /// figure's typed name back to the figure's). So the field is focused and the keyboard given
 /// time to settle before and after the text goes in, then the keyboard is closed (no later
-/// sync reaches the field) and the text is checked once more; a lost text is typed again.
+/// sync reaches the field) and the text is checked once more; a lost text is typed again. The
+/// same on the iPhone simulator (nightly runs: a figure's typed name back to the AI's).
+///
+/// With [submit] the keyboard's action button (e.g. done) is pressed instead of only closing
+/// the keyboard, once the field holds [text], so a field that saves when submitted saves it.
 Future<void> typeInto(WidgetTester tester, Finder finder, String text,
-    {Duration limit = const Duration(seconds: 30)}) async {
-  final field = finder.first;
+    {Duration limit = const Duration(seconds: 30),
+    TextInputAction? submit}) async {
+  // Resolved once: a finder that depends on the layout (e.g. `hitTestable`) may find nothing
+  // while the keyboard moves things.
+  final element = finder.evaluate().first;
+  final field = find.byElementPredicate((e) => identical(e, element),
+      description: '$finder');
   String current() => tester
       .state<EditableTextState>(find.descendant(
           of: field, matching: find.byType(EditableText), matchRoot: true))
@@ -30,6 +39,11 @@ Future<void> typeInto(WidgetTester tester, Finder finder, String text,
     await settleKeyboard(tester);
     await tester.enterText(field, text);
     await settleKeyboard(tester);
+    if (current() != text) continue;
+    if (submit != null) {
+      await tester.testTextInput.receiveAction(submit);
+      await tester.pump();
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     await settleKeyboard(tester);
     if (current() == text) return;
