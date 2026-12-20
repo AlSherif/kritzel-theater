@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'backdrop.dart';
+import 'json_extras.dart';
 import 'script_limits.dart';
 import 'timeline_step.dart';
 
@@ -15,6 +16,7 @@ class StoryScript {
     required List<Scene> scenes,
     this.mood = StoryMood.cheerful,
     this.style = StoryStyle.paper,
+    this.extras = JsonExtras.empty,
   })  : cast = List.unmodifiable(cast),
         scenes = List.unmodifiable(scenes);
 
@@ -29,6 +31,9 @@ class StoryScript {
 
   /// How its effects are drawn (ADR-0022).
   final StoryStyle style;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// How a story feels; sets the speed, easing and darkness of its stage and figure effects
@@ -47,6 +52,7 @@ class CastMember {
     required this.name,
     required this.figure,
     this.voice = Voice.standard,
+    this.extras = JsonExtras.empty,
   });
 
   /// Id of the role inside this script (e.g. "dragon"); steps refer to the role by it.
@@ -59,12 +65,16 @@ class CastMember {
   final FigureRef figure;
 
   final Voice voice;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// Voice settings of a role, relative to the device default. The theater maps them to its voice
 /// source.
 class Voice {
-  const Voice({this.pitch = 1.0, this.speed = 1.0});
+  const Voice(
+      {this.pitch = 1.0, this.speed = 1.0, this.extras = JsonExtras.empty});
 
   static const standard = Voice();
 
@@ -73,6 +83,9 @@ class Voice {
 
   /// Speaking-rate multiplier (1.0 = device default).
   final double speed;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// One scene of the story.
@@ -88,6 +101,7 @@ class Scene {
     this.travel,
     List<TimelineStep> timeline = const [],
     this.stageWish,
+    this.extras = JsonExtras.empty,
   })  : backdrop = backdrop ?? Backdrop.paper,
         onStage = List.unmodifiable(onStage),
         timeline = List.unmodifiable(timeline);
@@ -112,6 +126,9 @@ class Scene {
   /// What the writer wished the stage showed that the format can't express (thunder, a rainbow,
   /// props the drawing should show): free text, kept with the story, never played.
   final String? stageWish;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// Where a role stands when a scene starts, at which size and with which figure.
@@ -122,6 +139,7 @@ class Placement {
     this.facing = Facing.right,
     this.scale = 1.0,
     this.figure,
+    this.extras = JsonExtras.empty,
   });
 
   final RoleId role;
@@ -135,17 +153,23 @@ class Placement {
 
   /// The role's figure in this scene (a transformed character); null = its cast figure.
   final FigureRef? figure;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// A point on the fixed-aspect stage, normalized: both coordinates 0..1 inclusive.
 class StagePoint {
-  const StagePoint(this.x, this.y);
+  const StagePoint(this.x, this.y, {this.extras = JsonExtras.empty});
 
   /// Horizontal centre of the figure; 0 = left edge, 1 = right edge.
   final double x;
 
   /// Foot line of the figure; 0 = top, 1 = bottom.
   final double y;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// The way a figure looks on stage ("looks left/right"), however its sprite is drawn: the theater

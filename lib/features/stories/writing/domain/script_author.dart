@@ -206,6 +206,7 @@ StoryScript mergeChangedScenes(
     scenes: scenes,
     mood: mood,
     style: style,
+    extras: current.extras,
   );
 }
 

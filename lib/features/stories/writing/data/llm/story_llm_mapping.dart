@@ -628,9 +628,13 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           'who': 'stage',
           'text': kind?.name ?? 'all',
         },
+      OpaqueStep() => throw ArgumentError.value(step, 'step', 'not sent'),
       TogetherStep(:final steps) => {
           'action': togetherAction,
-          'parts': [for (final s in steps) stepOf(s, place, figureIn)],
+          'parts': [
+            for (final s in steps)
+              if (s is! OpaqueStep) stepOf(s, place, figureIn),
+          ],
         },
     };
   }
@@ -693,8 +697,10 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
                 },
             ],
             'steps': [
+              // A step this app can't show isn't sent (ADR-0026); an unchanged scene
+              // keeps it (mergeChangedScenes).
               for (final s in [...?scene.travel?.during, ...scene.timeline])
-                stepOf(s, place, figureIn),
+                if (s is! OpaqueStep) stepOf(s, place, figureIn),
             ],
             if (scene.stageWish case final wish?) 'stageWish': wish,
           };

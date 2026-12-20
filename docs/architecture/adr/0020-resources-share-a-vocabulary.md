@@ -75,3 +75,12 @@ with the app, origin demo). It is here by the admission rule: one mechanism for 
 only stories store marks today. Marks are kept apart from the family's tags: stored in their own list, never typed,
 renamed or sent to the AI, and not counted against `TagLimits`. A new mark (e.g. `favourite`) is added by a format bump
 of each kind that stores it. `SystemMark.sorted` gives the stored order (by name, each once).
+
+## Amendment: system marks are open (2026-12-20, plan [chain-use-cases](../../plans/m4-one-tap-story-1-chain-use-cases.md), [ADR-0026](0026-robustness-and-extensibility.md))
+`SystemMark` is no longer a closed set but an open, well-formed word (`extension type SystemMark(String name)`:
+lower-case letters and digits in words joined by single hyphens, starting with a letter, at most 40 characters;
+`SystemMark.isWellFormed`, `maxCount` 16). `SystemMark.draft` and `SystemMark.sample` are the known marks
+(`SystemMark.known`, `isKnown`); a mark this version doesn't know is read, kept and written back, and features react
+only to the known ones (the Stories tab shows chips for those only). A new mark needs no format change. It stays in
+`resources` as a rule identical for every kind (the review's D7 proposal to move it into `stories` is withdrawn): the
+rule is the shared vocabulary, even while only stories store marks.
