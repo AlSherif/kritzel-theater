@@ -8,9 +8,11 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../../stage_sets/stage_sets.dart';
 import '../data/drift_story_library.dart';
+import '../data/pack_sample_stories.dart';
 import '../data/stage_set_screen_resolver.dart';
 import '../data/stories_resource_usage.dart';
 import '../domain/playable_story.dart';
+import '../domain/sample_stories.dart';
 import '../domain/story_library.dart';
 
 /// The family's stories on this device (tables in the shared `stories.sqlite`). Tests override
@@ -21,6 +23,12 @@ final storyLibraryProvider = Provider<StoryLibrary>((ref) {
   ref.onDispose(library.close);
   return library;
 });
+
+/// Installs `stories`' part of the app's sample pack (plan sample-stories): the stage sets
+/// through the stage set part, then the stories into the [storyLibraryProvider].
+final sampleStoriesProvider = Provider<SampleStories>((ref) =>
+    PackSampleStories(
+        ref.watch(sampleStageSetsProvider), ref.watch(storyLibraryProvider)));
 
 /// The stored stories made ready to play, with their screens resolved over the stage sets as
 /// they are now: what the theater reads of a story (ADR-0023).

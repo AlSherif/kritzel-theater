@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../data/drift_drawing_library.dart';
 import '../data/metadata_backfill.dart';
+import '../data/pack_sample_drawings.dart';
 import '../data/plate_backfill.dart';
 import '../data/thumbnail_backfill.dart';
 import '../data/imaging/opencv_actor_remover.dart';
@@ -17,6 +18,7 @@ import '../domain/drawing_library.dart';
 import '../domain/figure_deleter.dart';
 import '../domain/figure_catalog.dart';
 import '../domain/ids.dart';
+import '../domain/sample_drawings.dart';
 
 /// The family's drawing library on this device. Tests override it (e.g. with a library on an
 /// in-memory database and a temporary folder).
@@ -95,6 +97,23 @@ class _NoHandover implements BackdropHandover {
 
   @override
   Future<void> finish(BackdropId id) async {}
+}
+
+/// Installs `drawings`' part of the app's sample pack (plan sample-stories): on the library
+/// itself, or nothing (no drawing installed) for a test's fake library.
+final sampleDrawingsProvider = Provider<SampleDrawings>(
+    (ref) => switch (ref.watch(drawingLibraryProvider)) {
+          final DriftDrawingLibrary library =>
+            PackSampleDrawings(library, ref.watch(backgroundPlatesProvider)),
+          _ => const _NoSampleDrawings(),
+        });
+
+class _NoSampleDrawings implements SampleDrawings {
+  const _NoSampleDrawings();
+
+  @override
+  Future<Set<String>> install(SampleFiles files, Iterable<String> ids) async =>
+      const {};
 }
 
 /// Where the library's figures, plates and drawings are used (plan story-store, Decision 4):

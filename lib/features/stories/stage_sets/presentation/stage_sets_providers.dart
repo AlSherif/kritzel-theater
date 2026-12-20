@@ -13,7 +13,9 @@ import '../data/backdrop_import.dart';
 import '../data/drift_stage_set_library.dart';
 import '../data/library_flat_painter.dart';
 import '../data/library_plate_store.dart';
+import '../data/pack_sample_stage_sets.dart';
 import '../data/stories_database.dart';
+import '../domain/sample_stage_sets.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_analysis.dart';
@@ -48,6 +50,10 @@ final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
   });
   return library;
 });
+
+/// Installs the sample pack's stage sets (plan sample-stories) into the stage set store.
+final sampleStageSetsProvider = Provider<SampleStageSets>(
+    (ref) => PackSampleStageSets(ref.watch(stageSetLibraryProvider)));
 
 /// Flat images of the stage sets' screens, painted with the drawings module's flat images.
 final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(

@@ -124,3 +124,24 @@ Revision 2 — created with the owner's answers of 2026-12-19; self-review; subm
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20 in the worktree `kritzel-theater-next`, branch `feat/sample-stories` (2 notes commits on
+  `origin/main` ffa70c4, plan 9's close-out); working tree clean before the first edit. Baseline c6e61ec → ffa70c4:
+  plans 1–10 delivered what the plan relies on (writer, format v3 with marks, store v4, `script_edits.dart`, the cut-out
+  fix with the bundled EfficientSAM-S and its recorded host masks, the app's 35 % fill; the AI clean-up step is not
+  built).
+- T1 done: `SampleFiles` (resources, the pack reader both owners share); `drawings`: `SampleDrawings` port,
+  `SampleDrawing` (fixed ids; cut-outs as the review's drafts with their finding; plates, one that paints out every
+  cut-out being the automatic plate), `sample_drawing_codec.dart` (JSON format 1, strict), `DriftDrawingLibrary.installSample`
+  (one transaction, files first: drawing, scan record applied, cut-outs saved and matched with `applyTo`, plates),
+  `PackSampleDrawings` (paints the automatic plate at once unless the pack brings it), `sampleDrawingsProvider`;
+  `stories`: `SampleStageSets` (stage set part, `sample_stage_set_codec.dart`), `SampleStories` (library part; a story
+  must carry `sample` and origin demo and pass the store), providers; `lib/app/sample_install.dart` (manifest,
+  `SampleMemory` in `shared_preferences`, `installSamples`, `runSampleInstall` after the first frame from `main`,
+  `homeSampleStory`); the home plays the manifest's story in the app language if the library holds it, else
+  `sampleShow`. Decisions: drawings record no `ResourceOrigin` yet (the enum's doc: drawings follow with their
+  import; a schema bump only for that is not worth it now), the samples are known by their fixed ids; an id is
+  remembered once it is in the library, so a failed one is retried at the next start; the manifest is read with
+  `cache: false` (a widget test's cached asset future never completes in the next test). Tests: test pack builder
+  `test/fixtures/samples/test_pack.dart`, `test/app/sample_install_test.dart` (8), the two codec tests (4);
+  `app_test` waits for the home's lookup. Checks: analyze clean, boundaries 0, `flutter test test/app
+  test/features/drawings/library test/features/stories` 1043 passed.
