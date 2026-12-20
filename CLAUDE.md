@@ -59,35 +59,28 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current: the M4 batch "Story writing" (approved by the owner 2026-12-19: "1. ok 2.picture is okay. I
-  approve as proposed"; plans at revision 2, `docs/plans/m4-story-writing-*`, 11 plans): audio-voices →
-  theater-performance → story-modifiers-spike → script-format-v3 → script-author → speech-recognition → prompt-screen
-  → record-in-place → manual-adjustment → sample-stories (with the batch close-out), with background-clean-up-spike
-  (plan 10) and the single plan library-polish (`docs/plans/m4-single-library-polish.md`, revision 2 since
-  2026-12-19: an "X" clears every search) alongside in their own worktrees after plan 2; plans 1–5 are merged (plan 5,
-  script-author, at revision 4, as PR #125), plan 6 (speech-recognition) is executing. Two single-plan spikes alongside, approved by
-  the owner 2026-12-19 (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): the cut-out quality spike
-  (`docs/plans/m4-single-cut-out-quality-spike.md`) now, in its own worktree, drawings code, eval tests and docs only;
-  its recommended fix lands before plan 11; the lighting spike (`docs/plans/m4-single-lighting-spike.md`) after plan
-  2. Both spikes merged (cut-out quality, PR #119; lighting, PR #124), and the cut-out fix the first recommended
-  (`docs/plans/m4-single-cut-out-fix.md`, PR #123); library-polish (PR #126) and plan 10 are in progress. Plan 7
-  (prompt-screen) is at revision 3 (owner, 2026-12-20: "Unbearably boring" sarcastically funny, a 0.05 USD check).
-  Two more single-plan spikes alongside, approved by the owner 2026-12-20 (FIRST_DRAFT.md, "Free and local models"),
-  each in its own worktree with 0 USD: the free scan model spike (`docs/plans/m4-single-free-scan-model-spike.md`) now,
-  and the on-device inpainting models spike (`docs/plans/m4-single-inpainting-models-spike.md`), also now (PR #128 merged).
-  A research spike alongside, approved by the owner 2026-12-20 (FIRST_DRAFT.md, "Easy AI access for the beta"), 0 USD,
-  no accounts: easy AI access for the beta (`docs/plans/m4-single-easy-ai-access-spike.md`), after the free scan model
-  spike reports; its implementation is its own batch before the beta.
-  Budget on the owner's key (about 5.96 USD): 4.00 USD for the batch (1.20 + 0.40 + 2.00 + 0.40) plus 1.20 USD for
-  the spikes (cut-out quality 1.00, lighting 0.20) = 5.20 USD, plus 0.05 USD for plan 7's check. Next: the
-  architecture review of that batch, then the M4 batch "Lighting & looks" (approved by the owner 2026-12-20: "The rest
-  you got right, go ahead, make the plans and implement as planned."; revision 1 of each plan,
+- **Batches:** current: none. Next: the architecture review of the M4 batch "Story writing", then the batch "One-tap
+  story" (owner, 2026-12-20: "okay you can move the one-tap story before "Lighting & looks""; plans to be written: the
+  one-tap story from a picture → spoken screen hints → story types b and c → grouping versions and "Translate this
+  story" → mouths → "Edit a figure and ask the AI again" → story modifiers round 2 → the remaining effects follow-ups),
+  its architecture review, then the M4 batch "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
+  right, go ahead, make the plans and implement as planned."; plans written, revision 1 each,
   `docs/plans/m4-lighting-looks-*`, 6 plans: looks-spike → glow-tags → script-format-v4 → scene-looks →
   lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40), its architecture
-  review, then the batch "One-tap story" (the one-tap story from a picture → spoken screen hints → story types b and c
-  → grouping versions and "Translate this story" → mouths → "Edit a figure and ask the AI again" → story modifiers
-  round 2 → the remaining effects follow-ups), then the extensibility spike; the offline batch and `.story` sharing
-  before the beta. The M4 batch "Story foundations" (approved by the owner
+  review, then the extensibility spike; the offline batch and `.story` sharing before the beta. The UI design
+  exploration (with a logo idea and app icon sketches) starts right after "Story writing" closes (owner, 2026-12-20).
+  Single-plan spikes alongside, approved by the owner 2026-12-20, each in its own worktree with 0 USD: the free scan
+  model spike (`docs/plans/m4-single-free-scan-model-spike.md`), the on-device inpainting models spike
+  (`docs/plans/m4-single-inpainting-models-spike.md`) and, after the free scan model spike reports, easy AI access for
+  the beta (`docs/plans/m4-single-easy-ai-access-spike.md`, no accounts; its implementation is its own batch before the
+  beta). The M4 batch "Story writing" (approved by the owner 2026-12-19: "1. ok 2.picture is okay. I approve as
+  proposed"; plans at revision 2, plan 5 at revision 4, plan 7 at revision 3, `docs/plans/m4-story-writing-*`, 11
+  plans: audio-voices → theater-performance → story-modifiers-spike → script-format-v3 → script-author →
+  speech-recognition → prompt-screen → record-in-place → manual-adjustment → sample-stories, with
+  background-clean-up-spike as plan 10 alongside) is done, merged as PRs #116, #120, #121, #122, #125, #129, #133,
+  #134, #135 and #137, plan 10 as #128, with its close-out PR (the owner's device checks are open, among them a sample
+  story on a phone and a tablet); alongside it the single plans library-polish (PR #126), the cut-out quality spike
+  (PR #119), the lighting spike (PR #124) and the cut-out fix (PR #123). The M4 batch "Story foundations" (approved by the owner
   2026-12-18 with the recommended answers; plan 1 at revision 2 (role voices for every synthesized voice), plans 2–5 at
   revision 1: own-neural-voice → stories-parts → effects-spike → script-format-change → story-store,
   `docs/plans/m4-story-foundations-*`) is done, merged as PRs #107, #108, #109, #110 and #111 (with its close-out PR;
