@@ -64,6 +64,9 @@ void main() {
     expect(start, findsOneWidget);
     await screenshot('start');
 
+    // At the bottom of the home (plan one-tap-story).
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
     await tester.tap(start);
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
