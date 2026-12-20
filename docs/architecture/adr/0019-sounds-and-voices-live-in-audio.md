@@ -70,7 +70,8 @@ only performs. The engine was about 4,000 lines of `theater`, built behind ports
   Play Services) behind `audio`'s own `Recorder` port, only in `recordings/data`; no own channel. Recording stops when
   the app leaves the foreground.
 - **Trim** points are stored with the recording and honoured by playback (`Clip.start`/`end`, `playedLength`); the file
-  is never re-encoded.
+  is never re-encoded. A changed trim of a line's recording keeps a copy (`duplicate`), so a story editor can undo or
+  discard it and other stories keep the recording as it was.
 - **Read and write:** `RecordingCatalog` (read: recordings, one recording, its clip) is what the theater reads;
   `RecordingLibrary` adds, changes and deletes. The record sheet (`showRecordSheet`: record, listen, re-record, trim
   with two handles, delete) and the Sounds tab body (`SoundsTab`: list, play, name, tags, "Used in", delete behind the
