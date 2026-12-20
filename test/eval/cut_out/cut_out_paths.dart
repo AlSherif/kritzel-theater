@@ -122,8 +122,13 @@ final class SheetRun {
 }
 
 /// The recorded scan answer of [dir] for [photo], or null if it is missing or failed.
-DrawingAnalysis? recordedScan(String dir, String photo) {
-  final file = File('$recordedDir/$dir/$photo.json');
+DrawingAnalysis? recordedScan(String dir, String photo) =>
+    recordedScanIn('$recordedDir/$dir', photo);
+
+/// The recorded scan answer in [folder] (any folder of `<photo>.json` files with the answer as
+/// `raw`, e.g. a free model's run of plan free-scan-model-spike) for [photo], or null.
+DrawingAnalysis? recordedScanIn(String folder, String photo) {
+  final file = File('$folder/$photo.json');
   if (!file.existsSync()) return null;
   final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
   final raw = json['raw'];

@@ -43,6 +43,15 @@ final _details = Platform.environment['KRITZEL_EVAL_DETAILS'] == '1';
 /// repair, to keep the suite fast.
 final _all = _details || Platform.environment['KRITZEL_CUT_OUT_ALL'] == '1';
 
+/// Another answer set instead of the recorded models (plan free-scan-model-spike, Decision 9):
+/// a folder of `<photo>.json` scan answers (e.g. `docs/evaluations/free-models/raw/<model>/run-1`).
+/// With `KRITZEL_EVAL_DETAILS=1` its findings go to `findings.json` for `scripts/cut_out_sam.py
+/// --findings`; the model path then uses only the masks in `KRITZEL_CUT_OUT_MASKS` (that
+/// script's out-dir for these answers), since the committed masks belong to the default answers.
+/// The default answers' acceptance is not asserted in this mode.
+final _answers = Platform.environment['KRITZEL_CUT_OUT_ANSWERS'];
+final _answerMasks = Platform.environment['KRITZEL_CUT_OUT_MASKS'];
+
 /// The cut-out fix's fallback (plan cut-out-fix): the cut assist with the boxes and the repair.
 const fallbackPath = '(f) fallback: boxes and repair';
 
@@ -129,16 +138,24 @@ void main() {
       // actor's finding (what the review names and saves), and (iv) its saved sprite. Before the
       // cut-out fix (no repair), the fix's fallback (the boxes with the repair) and, for the
       // default answers, the fix's model path with each recorded model (plan cut-out-fix).
-      for (final (m, model) in recordedModels.indexed) {
+      final answers = _answers, answerMasks = _answerMasks;
+      final List<({String dir, String label})> models = answers == null
+          ? recordedModels
+          : [(dir: answers, label: 'answers $answers')];
+      for (final (m, model) in models.indexed) {
         if (m != 0 && !_all) continue;
-        final analysis = recordedScan(model.dir, truth.name);
+        final analysis = answers == null
+            ? recordedScan(model.dir, truth.name)
+            : recordedScanIn(model.dir, truth.name);
         if (analysis == null) continue;
         final assisted = await run.assisted(analysis, repair: false);
         final fallback = await run.assisted(analysis);
         final findings = analysis.figures;
         final modelRuns = <String, List<ReviewFigure>>{};
         if (m == 0) {
-          for (final (label, dir) in modelMaskDirs()) {
+          for (final (label, dir) in answers == null
+              ? modelMaskDirs()
+              : [if (answerMasks != null) ('host masks', answerMasks)]) {
             final recorded = RecordedFigureModel(dir, truth.name, findings);
             if (!await recorded.available()) continue;
             modelRuns[label] = await run.assisted(analysis, model: recorded);
@@ -357,7 +374,9 @@ void main() {
       ),
     ]) {
       for (final MapEntry(key: path, value: byKey) in results.entries) {
-        if (!path.startsWith('(a)')) continue;
+        // Another answer set may lack a photo's answer (an invalid scan): its actors count as
+        // not found.
+        if (!path.startsWith('(a)') && _answers == null) continue;
         for (final k in keys) {
           byKey.putIfAbsent(k, WholeFigure.missing);
         }
@@ -409,6 +428,7 @@ void main() {
     for (final p in ordered) {
       expect(p.results, hasLength(actors), reason: p.label);
     }
+    if (_answers != null) return; // another answer set: measured, not asserted
     // The cut-out fix's acceptance (plan cut-out-fix) with the default answers, on the working
     // mask and on the sprite `cutOut` saves.
     int passes(String path) => paths[path]!.values.where((c) => c.pass).length;
@@ -421,7 +441,7 @@ void main() {
     expect(passes('(iv) sprite, $modelPath, $chosenModel'), actors,
         reason: 'the model path\'s sprites: every actor whole');
   },
-      skip: defaultMissing
+      skip: defaultMissing && _answers == null
           ? 'the default model\'s recorded answers are missing ($recordedDir)'
           : false,
       timeout: const Timeout(Duration(minutes: 5)));
