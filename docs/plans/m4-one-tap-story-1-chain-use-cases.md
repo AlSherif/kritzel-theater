@@ -297,3 +297,27 @@ answers above (revision 1).
   references the caller passes). Tests: fakes for each port plus one real photo with the recorded scan answer and the
   recorded model masks (model path and fallback equal the eval's `assistCut`). `flutter test
   test/features/drawings/review` 293 passed (the cut-out eval's 18/18 model, ≥17/18 fallback assertions included).
+- T3 done (3b77056): `StageSetFromPictures` (`choose`, `draft`, `save`) in `stories/stage_sets/domain/
+  stage_set_from_pictures_use_case.dart` with `PlateChoice`, `startingRole`, `takenOutFigures` and `PlateNotMade` moved
+  there, and `stageSetsShowing` (`picture_stage_sets.dart`); the from-image screen, `makeStageSetFromImages` and the
+  editor's save call it. The editor screen split into `presentation/editor/` (layout, toolbar, tools, figure panel,
+  pickers, fields, dialogs, `PaperPreset`): 1,545 → about 1,070 lines; #144's keyboard layout kept (the layout gets the
+  screen's own `viewInsets`). Decision: the editor's save now stores, then paints the flats, then tidies the plates
+  (before: store, tidy, paint), because `save` paints with the stored stage set; the tidy step stays in the screen.
+  `flutter test test/features/stories` 681 passed.
+- T4 done (c349f4e): `appOverrides({stage})` in `lib/app/app_overrides.dart` used by `main.dart` and the integration
+  tests that build the app (make_story, stories, sample_stories, manual_adjustment, record_in_place, wide_stage_sets;
+  the last also gets an in-memory story library so its stage set deletes stay hermetic); `UnwiredResourceUsage` and
+  `UsageUnknown` in `resources`, `usesOfAll(failOnUnknown:)`; the figures, images and stage sets tabs stop a delete with
+  "Couldn't check where this is used" (`showUsageUnknown`, l10n `usageUnknown`). The old `stage_wiring_test` and
+  `usage_wiring_test` became `test/app/app_overrides_test.dart` (every port wired, unwired ones fail safe,
+  `recordingUsageProvider` included). The library tab harness passes "used nowhere" by default (`figureUsage`,
+  `stageSetUsage`). Decision: the Sounds tab (`audio`) is outside the plan's paths and keeps its delete; follow-up in
+  `TASKS.md`. Full suite before the harness fix: 5 delete tests failed as expected; after it `flutter test
+  test/features/drawings/library_tabs test/features/stories/stage_sets test/app test/features/resources` 444 passed.
+- T5 done (f8d2091): `domainForbidden` + self-test cases (the four packages against the repository's own list),
+  ADR-0017 amendment, ADR-0015 note, architecture §4/§11 (sizes measured with `wc -l` without generated files: stories
+  18,440, theater 10,650, audio 6,690, drawings 25,450), CLAUDE.md parts line, module pages, log, TASKS follow-up.
+  `check_boundaries` 0 violations, `--self-test` passed, OKF validator conformant (2 known warnings).
+- T6 done (0d51ed1): ADR-0026 with the owner's messages quoted, ADR index, architecture §4/§8/§9, CLAUDE.md principle
+  line, log.
