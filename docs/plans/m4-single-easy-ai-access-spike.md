@@ -237,3 +237,4 @@ the beta so that people can even use the story generation."
   Art. 8 and IP addresses from general knowledge, marked unverified, for the lawyer.
 - T8 report written: `docs/evaluations/easy-ai-access.md`; isaqb check (planning mode) done inline, findings I1–I8 in the report.
 - T8 done: index, TASKS.md (spike and the demo exploration ticked, the batch placeholder linked to the plan lines), log; OKF validator conformant (2 known warnings), boundaries 0, SPDX 0. No code changed, so no /code-review (coordinator: only if code changed).
+- T9: intent: push `feat/easy-ai-access-spike` to origin (github.com/AlSherif/kritzel-theater) and open a docs-only PR to `main`; no merge (coordinator).
