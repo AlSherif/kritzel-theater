@@ -51,6 +51,28 @@ Story paperStory(String id, String title, String language,
       ])),
     );
 
+/// Records the stories it was asked to play.
+final class _Stage implements StoryStage {
+  final played = <String>[];
+
+  @override
+  Future<void> playStory(BuildContext context, StoryId story) async =>
+      played.add(story.value);
+
+  @override
+  Future<void> playDraft(BuildContext context, Story story) async =>
+      played.add(story.id.value);
+
+  @override
+  Future<void> playStageSet(BuildContext context, StageSet set,
+      {required bool Function(FigureRef figure) available,
+      List<ShowFigure> extras = const [],
+      bool stored = true}) async {}
+
+  @override
+  Future<void> tryOnStage(BuildContext context, {StageSetId? stageSet}) async {}
+}
+
 /// Records the stories it was asked to edit.
 final class _Editing implements StoryEditing {
   final edited = <String>[];
@@ -232,6 +254,10 @@ void main() {
         findsOneWidget);
     expect(find.byKey(const ValueKey('storyMark-s-newer-favourite')),
         findsNothing);
+    // A story that can't be read has no play button (plan one-tap-story).
+    expect(find.byKey(const ValueKey('playStoryButton-future')), findsNothing);
+    expect(
+        find.byKey(const ValueKey('playStoryButton-s-newer')), findsOneWidget);
     await h.tapKey(tester, 'playStory-future');
     expect(find.byType(TheaterScreen), findsNothing);
     await h.tapKey(tester, 'playStory-s-invalid');
@@ -304,6 +330,45 @@ void main() {
     });
   }
 
+  // A real round "Play" button on every playable card (plan one-tap-story, Decision 13).
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    testWidgets(
+        'every playable story has a big play button; a draft keeps its edit '
+        'mark ($label, $locale)', (tester) async {
+      await seedMarks(tester);
+      final stage = _Stage();
+      final handle = tester.ensureSemantics();
+      await h.pump(tester, size,
+          StoriesTab(onMakeStory: (_) {}, onOpenDraft: (_, id) async {}),
+          locale: locale, extra: storyStageOverrides(stage));
+      for (final id in ['de', 'en', 'sample']) {
+        final button = find.byKey(ValueKey('playStoryButton-$id'));
+        await tester.ensureVisible(button);
+        await tester.pump();
+        final box = tester.getSize(button);
+        expect(box.width, greaterThanOrEqualTo(64), reason: id);
+        expect(box.height, greaterThanOrEqualTo(64), reason: id);
+        // Inside its card.
+        final card = tester.getRect(find.byKey(ValueKey('story-$id')));
+        expect(card.contains(tester.getCenter(button)), isTrue, reason: id);
+      }
+      expect(find.byKey(const ValueKey('playStoryButton-draft')), findsNothing);
+      expect(
+          find.bySemanticsLabel(locale == 'en'
+              ? 'Play "Drachenreise"'
+              : '„Drachenreise“ abspielen'),
+          findsOneWidget);
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('playStoryButton-de')));
+      await tester.pump();
+      await h.tapKey(tester, 'playStoryButton-de');
+      expect(stage.played, ['de']);
+      handle.dispose();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final (size, label) in librarySizes) {
     testWidgets('every readable card opens the story editor ($label)',
         (tester) async {
@@ -327,7 +392,7 @@ void main() {
     await h.pump(
         tester, const Size(390, 844), StoriesTab(onMakeStory: (_) => made++),
         locale: 'de');
-    expect(find.text('Geschichte machen'), findsOneWidget);
+    expect(find.text('Geschichte erstellen'), findsOneWidget);
     await h.tapKey(tester, 'storiesMakeStory');
     expect(made, 1);
     await seed(tester);

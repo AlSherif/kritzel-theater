@@ -1,0 +1,458 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/audio/audio.dart'
+    show DictationButton, dictationLanguageFor;
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../../stage_sets/stage_sets.dart' show StageSetLimits;
+import '../domain/one_tap_session.dart';
+import '../domain/one_tap_story_use_case.dart';
+import '../domain/story_session.dart' show maxMakerPromptLength;
+import 'one_tap_controller.dart';
+import 'story_doors.dart' show openStoryMaker;
+import 'story_maker_controller.dart';
+import 'story_review_screen.dart';
+import 'writing_providers.dart';
+import 'writing_widgets.dart';
+
+/// "One picture, one tap" (plan one-tap-story): an optional prompt (typed or said; it may name
+/// the figures and their roles), the story's language, and "Take a photo" / "Choose photos"
+/// (1 to [StageSetLimits.maxScreens], one screen each). Each photo is straightened at once (the
+/// crop step only when its paper isn't found); then one consent and cost question for every
+/// send, and the run shows one row per step and picture with "Stop". At the end the story's
+/// review replaces this screen. Without a connected AI account it says so and offers the AI
+/// settings (behind the parent gate).
+class OneTapScreen extends ConsumerStatefulWidget {
+  const OneTapScreen({super.key, required this.language});
+
+  /// The story's language at the start (the app's).
+  final String language;
+
+  @override
+  ConsumerState<OneTapScreen> createState() => _OneTapScreenState();
+}
+
+class _OneTapScreenState extends ConsumerState<OneTapScreen> {
+  late final OneTapController _c = OneTapController(
+    story: ref.read(oneTapStoryProvider),
+    findFigures: ref.read(findFiguresProvider),
+    language: widget.language,
+  )..addListener(_changed);
+  final _prompt = TextEditingController();
+  final _noticeKey = Object();
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _c
+      ..removeListener(_changed)
+      ..dispose();
+    _prompt.dispose();
+    super.dispose();
+  }
+
+  /// Takes or picks the photos, straightens each (the crop step when its paper isn't found),
+  /// then starts.
+  Future<void> _photos({required bool camera}) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final source = ref.read(photoSourceProvider);
+    final List<PickedPhoto> photos;
+    try {
+      if (camera) {
+        final photo = await source.takePhoto();
+        photos = [if (photo != null) photo];
+      } else {
+        photos = await source.pickPhotos(limit: StageSetLimits.maxScreens);
+      }
+    } on Object {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      return;
+    }
+    if (photos.isEmpty || !mounted) return;
+    _c.straightening(true);
+    var unreadable = false;
+    try {
+      for (final (i, photo) in photos.indexed) {
+        if (!mounted || !_c.canAddPicture) break;
+        final drawing = await _straighten(photo, i, photos.length);
+        if (drawing == null) {
+          unreadable = true;
+        } else if (drawing case final Drawing d) {
+          _c.addPicture(d);
+        }
+      }
+    } finally {
+      for (final photo in photos) {
+        unawaited(photo.discard());
+      }
+      _c.straightening(false);
+    }
+    if (!mounted) return;
+    if (unreadable) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.scanUnreadable)));
+    }
+    if (_c.pictures.isNotEmpty) await _go();
+  }
+
+  /// One photo straightened and stored; null when unreadable, [_skipped] when the family
+  /// skipped its crop step.
+  Future<Object?> _straighten(PickedPhoto photo, int index, int count) async {
+    final StraightenOutcome? outcome;
+    try {
+      final bytes = await photo.readBytes();
+      outcome = await _c.straighten(bytes);
+      switch (outcome) {
+        case Straightened(:final drawing):
+          return drawing;
+        case PaperNotFound(:final detection):
+          if (!mounted) return _skipped;
+          _c.straightening(false);
+          final corners = await askPaperCorners(context, detection,
+              progress: count > 1
+                  ? AppLocalizations.of(context).scanStep(index + 1, count)
+                  : null);
+          if (corners == null || !mounted) return _skipped;
+          _c.straightening(true);
+          return switch (await _c.straighten(bytes, corners: corners)) {
+            Straightened(:final drawing) => drawing,
+            _ => null,
+          };
+        case PhotoUnreadable() || null:
+          return null;
+      }
+    } on Object {
+      return null;
+    }
+  }
+
+  static const _skipped = Object();
+
+  /// One consent and cost question for every send, then the run; at the end the review.
+  Future<void> _go() async {
+    if (!await ensureAiSend(context,
+            slot: AiModelSlot.vision,
+            alsoSlots: const {AiModelSlot.story},
+            maxCostUsd: _c.estimate) ||
+        !mounted) {
+      return;
+    }
+    _done(await _c.start());
+  }
+
+  Future<void> _writeAgain() async {
+    if (!await ensureAiSend(context,
+            slot: AiModelSlot.story,
+            maxCostUsd: () =>
+                ref.read(scriptAuthorProvider).maxCostUsd(_c.language)) ||
+        !mounted) {
+      return;
+    }
+    final end = await _c.writeAgain();
+    if (end != null) _done(end);
+  }
+
+  void _done(OneTapEnd end) {
+    if (!mounted) return;
+    if (end case OneTapDone(:final story)) {
+      unawaited(Navigator.of(context)
+          .pushReplacement(storyReviewRoute(context, story)));
+    }
+  }
+
+  Future<void> _toMaker(OneTapWriteFailed failed) async {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    await openStoryMaker(navigator.context, stageSets: [failed.stageSet.id]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final connected = ref.watch(aiAccountConnectedProvider);
+    final body = switch (_c.phase) {
+      OneTapPhase.choosing => switch (connected) {
+          AsyncData(value: false) => _noAccount(context),
+          AsyncData() => _choosing(context),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      OneTapPhase.straightening => Center(
+          key: const ValueKey('oneTapStraightening'),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(l10n.oneTapStraightening),
+          ]),
+        ),
+      OneTapPhase.running || OneTapPhase.ended => _progress(context),
+    };
+    return PopScope(
+      canPop: _c.phase != OneTapPhase.running,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.createFromPicture),
+          automaticallyImplyLeading: _c.phase != OneTapPhase.running,
+        ),
+        body: SafeArea(child: body),
+      ),
+    );
+  }
+
+  Widget _noAccount(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return writingColumn(ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Text(l10n.oneTapNoAccount,
+            key: const ValueKey('oneTapNoAccount'),
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const ValueKey('oneTapSettings'),
+            style: FilledButton.styleFrom(
+                minimumSize: const Size(0, writingButtonHeight)),
+            onPressed: () => openWritingAiSettings(context),
+            icon: const Icon(Icons.settings),
+            label: Text(l10n.aiScanOpenSettings),
+          ),
+        ),
+      ],
+    ));
+  }
+
+  Widget _choosing(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void append(String text) {
+      final joined = _prompt.text.trim().isEmpty
+          ? text
+          : '${_prompt.text.trimRight()} $text';
+      final runes = joined.runes;
+      _prompt.text = runes.length <= maxMakerPromptLength
+          ? joined
+          : String.fromCharCodes(runes.take(maxMakerPromptLength));
+      _c.setPrompt(_prompt.text);
+    }
+
+    final pictures = _c.pictures;
+    return writingColumn(ListView(
+      key: const ValueKey('oneTapChoosing'),
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: TextField(
+              key: const ValueKey('oneTapPrompt'),
+              controller: _prompt,
+              minLines: 2,
+              maxLines: 6,
+              maxLength: maxMakerPromptLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.oneTapPromptLabel,
+                hintText: l10n.oneTapPromptHint,
+                border: const OutlineInputBorder(),
+                alignLabelWithHint: true,
+              ),
+              onChanged: _c.setPrompt,
+            ),
+          ),
+          const SizedBox(width: 12),
+          DictationButton(
+            language: dictationLanguageFor(_c.language),
+            onText: append,
+          ),
+        ]),
+        writingHeading(context, l10n.makerLanguage),
+        SegmentedButton<String>(
+          key: const ValueKey('oneTapLanguage'),
+          segments: [
+            ButtonSegment(
+                value: 'de',
+                label: Text(l10n.storyLanguageGerman,
+                    key: const ValueKey('oneTapLanguage-de'))),
+            ButtonSegment(
+                value: 'en',
+                label: Text(l10n.storyLanguageEnglish,
+                    key: const ValueKey('oneTapLanguage-en'))),
+          ],
+          selected: {_c.language},
+          style: SegmentedButton.styleFrom(
+              minimumSize: const Size(0, writingButtonHeight)),
+          onSelectionChanged: (s) => _c.setLanguage(s.first),
+        ),
+        const SizedBox(height: 24),
+        if (pictures.isEmpty) ...[
+          FilledButton.icon(
+            key: const ValueKey('oneTapTakePhoto'),
+            style:
+                FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
+            onPressed: () => _photos(camera: true),
+            icon: const Icon(Icons.photo_camera, size: 32),
+            label: Text(l10n.scanTakePhoto),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const ValueKey('oneTapPickPhotos'),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(64)),
+            onPressed: () => _photos(camera: false),
+            icon: const Icon(Icons.photo_library, size: 32),
+            label: Text(l10n.scanPickPhotos),
+          ),
+        ] else ...[
+          Text(l10n.oneTapPictures(pictures.length),
+              key: const ValueKey('oneTapPictures'),
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 96,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              for (final p in pictures)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child:
+                      SizedBox(width: 96, child: DrawingThumbnail(drawing: p)),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          storySendNotice(_c.estimate, _noticeKey),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('oneTapGo'),
+            style:
+                FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
+            onPressed: _go,
+            icon: const Icon(Icons.auto_stories, size: 32),
+            label: Text(l10n.oneTapGo),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            key: const ValueKey('oneTapStartOver'),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, writingButtonHeight)),
+            onPressed: _c.clearPictures,
+            child: Text(l10n.oneTapStartOver),
+          ),
+        ],
+      ],
+    ));
+  }
+
+  Widget _progress(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final session = _c.run?.session;
+    final end = _c.end;
+    final rows = session?.rows ?? const <OneTapRow>[];
+    return writingColumn(ListView(
+      key: const ValueKey('oneTapProgress'),
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final row in rows) _row(context, row),
+        const SizedBox(height: 16),
+        if (_c.phase == OneTapPhase.running && (session?.canStop ?? false))
+          OutlinedButton.icon(
+            key: const ValueKey('oneTapStop'),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, writingButtonHeight)),
+            onPressed: _c.stop,
+            icon: const Icon(Icons.stop),
+            label: Text(l10n.aiScanStop),
+          ),
+        ...switch (end) {
+          OneTapStopped() => [
+              Text(l10n.oneTapStoppedNote,
+                  key: const ValueKey('oneTapStopped')),
+              const SizedBox(height: 12),
+              _close(context),
+            ],
+          OneTapFailed() => [
+              Text(l10n.oneTapFailedNote, key: const ValueKey('oneTapFailed')),
+              const SizedBox(height: 12),
+              _close(context),
+            ],
+          final OneTapWriteFailed failed => [
+              WritingProblemCard(
+                problem: switch (failed.failure) {
+                  OneTapWriteFailure.author => makerProblemOf(failed.problem!),
+                  OneTapWriteFailure.tooMuch => const MakerTooMuch(),
+                  OneTapWriteFailure.notSaved => const MakerNotSaved(),
+                  OneTapWriteFailure.failed => const MakerFailed(),
+                },
+                onRetry: _writeAgain,
+              ),
+              const SizedBox(height: 12),
+              Wrap(spacing: 12, runSpacing: 12, children: [
+                OutlinedButton.icon(
+                  key: const ValueKey('oneTapToMaker'),
+                  style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, writingButtonHeight)),
+                  onPressed: () => _toMaker(failed),
+                  icon: const Icon(Icons.edit_note),
+                  label: Text(l10n.createFromLibrary),
+                ),
+                _close(context),
+              ]),
+            ],
+          OneTapDone() || null => const [],
+        },
+      ],
+    ));
+  }
+
+  Widget _close(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: FilledButton(
+          key: const ValueKey('oneTapClose'),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size(0, writingButtonHeight)),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(AppLocalizations.of(context).scanDone),
+        ),
+      );
+
+  Widget _row(BuildContext context, OneTapRow row) {
+    final l10n = AppLocalizations.of(context);
+    final number = (row.picture ?? 0) + 1;
+    final title = switch (row.step) {
+      OneTapStep.looking => l10n.oneTapRowLooking(number),
+      OneTapStep.cutting => l10n.oneTapRowCutting(number),
+      OneTapStep.stageSet => l10n.oneTapRowStageSet,
+      OneTapStep.writing => l10n.oneTapRowWriting,
+    };
+    final colors = Theme.of(context).colorScheme;
+    final leading = switch (row.state) {
+      OneTapState.waiting =>
+        Icon(Icons.radio_button_unchecked, color: colors.outline),
+      OneTapState.running => const SizedBox.square(
+          dimension: 24, child: CircularProgressIndicator(strokeWidth: 3)),
+      OneTapState.done => Icon(Icons.check_circle, color: colors.primary),
+      OneTapState.failedOn => Icon(Icons.info_outline, color: colors.tertiary),
+      OneTapState.failed => Icon(Icons.error_outline, color: colors.error),
+      OneTapState.stopped => Icon(Icons.stop_circle, color: colors.outline),
+    };
+    final subtitle = switch (row.state) {
+      OneTapState.failedOn => l10n.oneTapRowFailedOn,
+      OneTapState.stopped => l10n.oneTapRowStopped,
+      _ => null,
+    };
+    return ListTile(
+      key: ValueKey('oneTapRow-${row.step.name}-${row.picture ?? 'all'}'),
+      leading: SizedBox(width: 32, child: Center(child: leading)),
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      minTileHeight: 56,
+    );
+  }
+}

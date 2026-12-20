@@ -25,11 +25,11 @@ typedef OpenStory = Future<void> Function(BuildContext context, StoryId story);
 /// Which stories the Stories tab shows (plan prompt-screen, Decision 14).
 enum StoriesFilter { all, drafts, samples }
 
-/// The library's Stories tab (a body without a Scaffold; the app shell hosts it): "Make a
+/// The library's Stories tab (a body without a Scaffold; the app shell hosts it): "Create a
 /// story" ([onMakeStory]), a filter row (all, drafts, and samples once there are any), then the
 /// stored stories as cards (the first source picture, or paper, the title, the language, the
-/// marks as chips and the date), newest first. Tapping a story plays it in its own language (in
-/// the theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
+/// marks as chips and the date), newest first. Tapping a story or its round "Play" button
+/// plays it in its own language (in the theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
 /// Every card offers "Edit" (the story editor, through [StoryEditing]; plan record-in-place) and
 /// "Make a new story from this" ([onMakeNewFrom]); deleting is behind the
 /// parent gate, which says how many stories were made from it (they are rebased). A story of a
@@ -39,7 +39,7 @@ class StoriesTab extends ConsumerStatefulWidget {
   const StoriesTab(
       {super.key, this.onMakeStory, this.onOpenDraft, this.onMakeNewFrom});
 
-  /// Null: no "Make a story" button.
+  /// Null: no "Create a story" button.
   final void Function(BuildContext context)? onMakeStory;
 
   /// Null: a draft plays like any story.
@@ -139,7 +139,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
           style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
           onPressed: () => make!(context),
           icon: const Icon(Icons.auto_stories, size: 32),
-          label: Text(l10n.makeStory),
+          label: Text(l10n.createStory),
         );
     if (stories.isEmpty) {
       return Center(
@@ -279,6 +279,7 @@ class _StoryCard extends StatelessWidget {
     };
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(story.createdAt.toLocal());
+    final title = story.title.isEmpty ? l10n.storyUnnamed : story.title;
     return Card(
       key: ValueKey('story-$id'),
       clipBehavior: Clip.antiAlias,
@@ -325,19 +326,34 @@ class _StoryCard extends StatelessWidget {
                   Positioned(
                     right: 8,
                     bottom: 8,
-                    child: Tooltip(
-                      message: story.isDraft
-                          ? l10n.storyReviewTitle
-                          : l10n.playStory,
-                      child: CircleAvatar(
-                        radius: 24,
-                        backgroundColor: theme.colorScheme.primary,
-                        child: Icon(
-                            story.isDraft ? Icons.edit : Icons.play_arrow,
-                            size: 32,
-                            color: theme.colorScheme.onPrimary),
-                      ),
-                    ),
+                    child: story.isDraft
+                        // A draft opens its review: its mark is the card's.
+                        ? Tooltip(
+                            message: l10n.storyReviewTitle,
+                            child: CircleAvatar(
+                              radius: 24,
+                              backgroundColor: theme.colorScheme.primary,
+                              child: Icon(Icons.edit,
+                                  size: 32, color: theme.colorScheme.onPrimary),
+                            ),
+                          )
+                        // A real round "Play" button (plan one-tap-story): at least 64 dp.
+                        : Semantics(
+                            // Its own node: the card's tap merges the rest.
+                            container: true,
+                            label: l10n.playStoryNamed(title),
+                            button: true,
+                            excludeSemantics: true,
+                            child: IconButton.filled(
+                              key: ValueKey('playStoryButton-$id'),
+                              tooltip: l10n.playStory,
+                              iconSize: 40,
+                              constraints: const BoxConstraints(
+                                  minWidth: 64, minHeight: 64),
+                              onPressed: onOpen,
+                              icon: const Icon(Icons.play_arrow),
+                            ),
+                          ),
                   ),
               ]),
             ),
@@ -349,10 +365,7 @@ class _StoryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      TileLabel(
-                          story.title.isEmpty ? l10n.storyUnnamed : story.title,
-                          maxLines: 1,
-                          textAlign: TextAlign.start),
+                      TileLabel(title, maxLines: 1, textAlign: TextAlign.start),
                       Text(
                           problem ??
                               (story.madeByNewerVersion

@@ -67,6 +67,22 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     return estimate == null ? null : 3 * estimate.maxUsd;
   }
 
+  @override
+  Future<double?> maxCostUsd(String language) async {
+    // The largest input the writer takes, in the language's letters (the instructions are the
+    // same in every language).
+    final filler = language == 'de' ? 'ä' : 'a';
+    final CostEstimate? estimate;
+    try {
+      estimate = await _gateway.estimate(storyAiRequest(
+          storyInstructions(task: writeTask),
+          filler * maxStoryInputCharacters));
+    } on ArgumentError {
+      return null;
+    }
+    return estimate == null ? null : 3 * estimate.maxUsd;
+  }
+
   Future<AuthoredStory> _author(
     StoryRequest request,
     AiRequest first, {
