@@ -74,7 +74,8 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
-      # Exit status and results.txt of the platform runner for pass, fail, hangs and shards (fake `flutter`).
+      # Exit status and results.txt of the platform runner for pass, fail, hangs, shards and the build-once mode (fake
+      # `flutter`), and the test entry generator.
       - name: Integration test runner self-test
         run: bash .github/scripts/test_run_integration_tests.sh
       - name: Cache pruning self-test
