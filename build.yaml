@@ -10,6 +10,7 @@ targets:
           # ISO-8601 text keeps sub-second precision and sorts correctly.
           store_date_time_values_as_text: true
           databases:
+            audio: lib/features/audio/recordings/data/audio_database.dart
             drawings: lib/features/drawings/library/data/drawings_database.dart
             stories: lib/features/stories/stage_sets/data/stories_database.dart
           schema_dir: drift_schemas/
