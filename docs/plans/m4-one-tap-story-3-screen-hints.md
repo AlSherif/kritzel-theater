@@ -1,0 +1,178 @@
+---
+type: Plan
+title: "M4 · One-tap story · 3/8 · Spoken screen hints"
+description: "Every screen the family uses explains in one or two sentences, spoken in the narrator's voice, what to do there (the owner, 2026-12-19); German and English; a hint plays by itself the first time a screen opens on the device, a small speaker button replays it, a setting turns hints off and one plays them all again. audio gets a new part hints (the ScreenHint widget, the 'heard once' memory, the setting) and a sound focus in playback so a hint stops when dictation, a recording or a show starts; the arrow drawings → audio is added (review D2, approved in ADR-0002's amendment) to architecture-rules.json, the level-1 diagram and CLAUDE.md; the hints setting and the dictation switch move with the voices into one 'Sound and speech' page the settings hub composes, so voices stops importing dictation. No AI, no format change."
+tags: [plan, audio, drawings, stories, editor, theater, app, ui, hints, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
+contract_version: 3
+plan_id: screen-hints
+milestone: M4
+batch: "One-tap story"
+revision: 1
+mode: detailed
+baseline: fe5f95c
+---
+# M4 · One-tap story · 3/8 · Spoken screen hints
+
+Ticket: none. TASKS.md, M4, "Batch "One-tap story", second". Inputs: the owner, 2026-12-19 (FIRST_DRAFT.md, "Effects,
+lighting and cut-outs"): "Story generation, cut out screen, etc. all user facing screens should have a spoken sentence
+in the narrator voice to explain what to do on the screen, just 1-2 Sentences, not detailed instructions for now.";
+"2.yes" (plays the first time, a speaker button replays, a setting turns them off); the
+[review](../evaluations/architecture-review-story-writing.md) D2; [ADR-0002](../architecture/adr/0002-module-layout.md)'s
+amendment (the arrow `drawings → audio` allowed, the hint mechanism in `audio`, added when the first `drawings` file
+imports `audio`); [ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md), ADR-0021. Plans 1 and 2 are
+done before it; plan 1's "Rules for every plan of this batch" apply. Batch plan 3 of 8. Mode **detailed**: a new module
+arrow, a new part, a settings restructure and audio that must never talk over the microphone.
+
+## Outcome and scope
+- **Outcome:**
+  - `audio/hints` (new part, `parts.audio.hints: ["voices", "playback"]`): `domain/hint_memory.dart` (port: whether a
+    hint id was heard, mark it, forget all; hints on or off), `data/prefs_hint_memory.dart` (shared_preferences),
+    `presentation/screen_hint.dart` (`ScreenHint(id:, text:)`: a speaker `IconButton` (at least 48 dp, tooltip "Hear the
+    hint again"), plays `text` once by itself after the screen's first frame when hints are on and the id wasn't heard,
+    replays on tap, stops when its route is covered or disposed and when the sound focus goes elsewhere),
+    `presentation/hint_voice.dart` (one hint at a time through `deviceVoiceProvider`, the narrator speaker, the app's
+    language), `presentation/hint_setting_card.dart` ("Spoken hints" on/off, "Play all hints again").
+  - `audio/playback/domain/sound_focus.dart`: who holds the speaker and the microphone (a hint, dictation, a recording,
+    a show); claiming it stops a running hint. `dictation` (new part arrow `dictation → playback`), `recordings` and the
+    hint voice claim it; the theater's show start claims it through `audio.dart`'s export.
+  - Hints on these screens (id, gist; the texts are written in T3):
+    `home` (play a story, create a story; the scan, the library and the sample show below), `createStory` (the
+    chooser from plan 2: the ways to create a story), `oneTap` (say or type an idea, then take a photo), `scan.pick` (take a photo of the drawing or pick some), `scan.adjust` (drag the corners to the paper's edge),
+    `scan.done` (find the figures), `review` (check the cut-outs, tap one to fix it, save), `aiResults` (check what the
+    AI says about the picture and the figures), `findParts`, `library` (the tabs: stories, figures, stage sets, pictures,
+    sounds), one per tab (`library.stories`, `library.figures`, `library.stageSets`, `library.images`, `library.sounds`),
+    `stageSetFromImage` (tap figures to take them out of the picture), `stageSetEditor`, `maker` (pick, say an idea,
+    write), `storyReview` (listen, change a scene, done), `storyEditor`, `tryOnStage`, the record sheet (`record`).
+    Not on: the settings hub and its pages, the parent gate and the consent (grown-ups' screens), the theater while a
+    show plays (it speaks itself).
+  - "Sound and speech" (`lib/app/sound_and_speech_screen.dart`, the hub's tile replacing "Voices"): the voices section
+    (`voices` exports its body as a section widget; `VoiceSettingsScreen` stays for its other callers or is replaced),
+    the dictation card (`dictation`), the hints card (`hints`), composed by the shell; `voices` no longer imports
+    `dictation` (`parts.audio.voices: ["playback"]`).
+  - Rules and docs: `architecture-rules.json` (`drawings: [ai_access, audio, resources]`; `parts.audio` as above), the
+    level-1 diagram (`drawings → audio`), `audio.md`'s level-2 diagram, `CLAUDE.md` "Allowed module dependencies" and
+    "Parts inside a module" (audio), ADR-0019 amendment.
+- **Acceptance:** on a fresh install the home's hint is spoken once (a fake voice in the test records the line and its
+  language); opening the scan speaks its hint; going back and in again doesn't; the speaker button replays; "Spoken
+  hints" off: nothing plays by itself, the button still works; "Play all hints again" makes each play once more; a hint
+  stops when the family taps the dictation button, opens the record sheet or starts a show, and when the screen is left;
+  German and English texts in the app language; every listed screen shows the button (widget tests at phone and
+  tablet, portrait and landscape); `python3 scripts/check_boundaries.py` 0 violations with the new arrow and parts.
+- **Non-goals:** no hint in the parent's settings; no recorded or AI-written hints (synthesized from ARB text); no
+  per-screen setting; no visual tour; no hint while a show plays.
+
+## Repository and architecture
+- `audio` today: parts `playback`, `voices → playback, dictation`, `recordings → playback`, `dictation`;
+  `deviceVoiceProvider` (a `VoiceSource` per show: `RoutingVoice` over the own neural voice or the device's TTS);
+  `SpokenLine(text, language, NarratorSpeaker())`; `voices/presentation/voice_settings_screen.dart` (622 lines, imports
+  `dictation/presentation/dictation_setting_card.dart`); `dictation/presentation/dictation_button.dart`;
+  `recordings/presentation/record_sheet.dart`.
+- Screens: see the list above (`lib/app/app.dart` home, `library_home_screen.dart`, the "Create a story" chooser
+  (`writing/presentation/create_story_screen.dart`, plan 2; its hint names the entries there at the time, plan 4 adds
+  one), `drawings` scan, review, AI results,
+  find parts and its tabs, `stories` stage sets, maker, review, one-tap, `editor`'s story editor, `theater`'s try on
+  stage). `lib/core` may not import a module, so the shell's home uses `audio.dart` directly (allowed for `lib/app`).
+- The theater plays shows with its own `VoiceSource` from `deviceVoiceProvider`; a show screen covers the route, so
+  `ScreenHint` stops; the show start also claims the sound focus (belt and braces).
+
+```mermaid
+flowchart LR
+  subgraph audio
+    H["hints (new part): ScreenHint, memory, setting"] --> V["voices: deviceVoiceProvider"]
+    H --> P["playback: SoundFocus (new)"]
+    D["dictation (changed: claims focus)"] --> P
+    R["recordings (claims focus)"] --> P
+    V --> P
+  end
+  DR["drawings screens"] -->|"ScreenHint (new arrow drawings → audio)"| H
+  ST["stories, editor, theater screens"] -->|"ScreenHint"| H
+  APP["lib/app: home, Sound and speech page (new)"] --> H
+  APP --> V
+  APP --> D
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. The arrow | `drawings → audio`, only for `ScreenHint` (and later a figure's sounds); `audio` depends only on `resources`, no cycle | Approved by the owner in ADR-0002's amendment; rejected: a hint port in `lib/core` (a speaking port in the technical layer) | owner, review D2 |
+| 2. A part of its own | `audio/hints → voices, playback`; not inside `voices` (the voice engine) | One cohesive concern with its own memory and setting; keeps `voices` from growing a third responsibility | isaqb |
+| 3. Sound focus | `SoundFocus` in `playback` (the bottom part, pure domain with a stream); hint, dictation, recording and the show claim it; a hint stops on any other claim; a hint never starts while another owner holds it | A hint must never be recorded by the microphone or talk over a show; the bottom part avoids a cycle (`hints → voices → …`) | isaqb |
+| 4. When a hint plays | By itself once per screen id per device, after the first frame, when hints are on and no other sound owns the focus; marked heard when it starts; the button replays always | The owner's "2.yes"; per device, not per language (owner, 2026-12-20, as recommended) | owner |
+| 5. Voice and language | The narrator's voice as the family chose it (own voice or the device's), the app's language (`de-DE`, `en-US` as the voices map them), normal tempo; a voice that can't speak shows the button disabled with a tooltip, no error | "in the narrator voice" | owner |
+| 6. Which screens | Every screen the family uses (list above); not the settings, parent gate, consent or a running show | Grown-ups' screens need no spoken hint | owner (2026-12-20, as recommended) |
+| 7. Settings | One "Sound and speech" page in `lib/app` composing the voices section, the dictation card and the hints card; the hub's "Voices" tile becomes it; `voices` stops importing `dictation` | Review D2's second point; the composition root composes | review D2 |
+| 8. Tests stay quiet | Hints default to "heard" in widget and integration tests through a test override of the memory (a fake that reports every id heard), except the hint tests; a fake `VoiceSource` records lines | Existing tests must not depend on a voice; real engines aren't in widget tests | rule |
+| 9. Texts | One or two short sentences for listening (no UI labels in quotes, no "tap the blue button"), German and English, in the ARB files as `hint…` keys with descriptions; the PR lists all texts for the owner | "just 1-2 Sentences, not detailed instructions" | owner |
+| 10. Docs | ADR-0019 amendment (hints part, sound focus), `audio.md` (part and level-2 diagram), architecture §5 (level-1 arrow, the rows), `CLAUDE.md` (allowed dependencies, audio's parts), glossary ("screen hint", "sound focus"), `TASKS.md`, `docs/log.md` | Keep docs in step | rule |
+
+## Tasks
+### T1 — Sound focus and the hints part
+- Paths: `lib/features/audio/playback/domain/sound_focus.dart` (new), `playback/playback.dart`,
+  `lib/features/audio/hints/**` (new), `audio.dart` (exports with `show`), `dictation/presentation/dictation_button.dart`,
+  `recordings/presentation/record_sheet.dart` (claim the focus), `architecture-rules.json` (`parts.audio`), unit and
+  widget tests in `test/features/audio/hints/` and `playback/` (plays once, replays, off, play all again, stops on cover,
+  dispose and a focus claim, never starts while the focus is held).
+- Check: `flutter test test/features/audio`; `python3 scripts/check_boundaries.py`.
+
+### T2 — Sound and speech page
+- Paths: `lib/app/sound_and_speech_screen.dart` (new), `lib/app/settings_screen.dart`,
+  `voices/presentation/voice_settings_screen.dart` (its body as an exported section; no `dictation` import),
+  `dictation/presentation/dictation_setting_card.dart` (exported), `audio.dart`, `architecture-rules.json`
+  (`voices: ["playback"]`), widget tests at the four sizes, `integration_test/voice_settings_test.dart` and
+  `dictation_test.dart` adjusted to the new page.
+- Check: `flutter test test/app test/features/audio`.
+
+### T3 — Hints on every screen
+- Paths: the screens listed in the outcome (`lib/app/**`, `lib/features/drawings/**/presentation/**`,
+  `lib/features/stories/**/presentation/**`, `lib/features/editor/presentation/**`,
+  `lib/features/theater/performance/presentation/try_on_stage_screen.dart`, `audio`'s Sounds tab and record sheet),
+  `architecture-rules.json` (`drawings: ["ai_access", "audio", "resources"]`), `CLAUDE.md`, l10n (`hint…` keys in
+  `app_en.arb` and `app_de.arb`), the theater's show start claiming the focus, the test override of Decision 8 in the
+  test support and the integration tests' setup; widget tests per screen that the button is there (four sizes, both
+  languages).
+- Check: `flutter test`; `python3 scripts/check_boundaries.py` (also compares the level-1 diagram).
+
+### T4 — Integration test
+- Paths: `integration_test/screen_hints_test.dart` (new: fresh memory, a fake voice; home, scan, back, again, button,
+  off, play all again, dictation stops a hint; phone and tablet, German and English).
+- Check: the file on an Android phone and tablet emulator locally; CI runs it.
+
+### T5 — Docs and delivery
+- Decision 10. Batch pipeline: branch `feat/screen-hints`, `/code-review` medium, PR (with every hint text in both
+  languages), CI green, merge, next branch `feat/story-types-b-c`. No local iOS run (no native change; the voices'
+  plugins are unchanged).
+
+## Verification
+All gates of `CLAUDE.md` "Build & test"; the hints' unit and widget tests; every listed screen's widget test; the new and
+adjusted integration tests on Android in CI; the boundary check with the new arrow and parts. Owner acceptance (pending,
+listed in the PR): listen to the hints on the phone and the tablet in both languages with the own voice and the device
+voice; the texts read well aloud.
+
+## Authority
+Repository edits as listed, including `architecture-rules.json`, `CLAUDE.md` (allowed dependencies and audio's parts:
+the owner approved the arrow in ADR-0002's amendment), `lib/app`, every listed screen, l10n, tests and docs. No new
+dependency (shared_preferences is already one). No AI. VCS writes as the batch pipeline describes. Blocking questions:
+none.
+
+## Owner answers (2026-12-20)
+Owner answers (2026-12-20): questions 6 and 7 as recommended; question 5 (the home, plan 2) changes the `home` hint's
+gist and adds the `createStory` hint; question 8 ("a, b, and c should not be in settings at all, they are just choices
+you make during story creation"): the `createStory` hint names the ways as choices (two when this plan runs; plan 4
+adds a sentence for "One idea, one tap").
+
+1. **"Heard once" per device**, with "Play all hints again", as recommended.
+2. **Which screens:** the family's screens, not the settings, the parent gate, the consent or a running show, as
+   recommended.
+3. **Robustness:** On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan: the hints' memory and setting keep screen ids they don't know (a hint
+   removed in a later version, or a newer app's) and ignore them (ADR-0026); the memory is a plain set of ids with no
+   fields or version, so rule (2) has nothing more to keep there.
+
+Approved by the owner 2026-12-20 with the answers above.
+
+## Review
+Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the hints are their own
+part of `audio` (`hints → voices, playback`), the sound focus sits in the bottom part to avoid a cycle with `dictation`,
+the arrow `drawings → audio` is the owner's approved one, the settings page is composed in `lib/app`. Revised the same
+day after the owner's answers: the home's hint and the chooser's hint; the robustness rule for the hints' memory.
+Approved by the owner 2026-12-20 with the answers above (revision 1).
