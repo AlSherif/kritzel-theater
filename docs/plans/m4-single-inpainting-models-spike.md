@@ -173,3 +173,78 @@ are kept, plan 10's licence findings and its v2 and run-2 answers as columns; sc
 
 Approved by the owner 2026-12-20 (revision 1): "uh okay, why didn't you include the local models? anyway let's add a
 spike to evaluate them. As far as i know you said the models are free to use just the training data is questionable."
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-inpaint`, branch `feat/inpainting-models-spike` from `origin/main`
+  `0be339e`; no uncommitted changes before the first edit. The coordinator relays: `torch` is not installed until the
+  owner decides (only candidates with a ready ONNX file are measured; torch-only ones are listed as pending the owner's
+  decision); copies of the comparison sheets also go to the coordinator's scratchpad.
+- T1 done: plan 10's 272 files copied read-only from the evaldata folder (into gitignored `build/eval/background-plan10/`,
+  then the missing files into `build/eval/background/`); the regenerated `drawing.png`, `hole.png` and `app.png` of all
+  twelve cases equal plan 10's bit for bit; the AI answers (GPT Image 2.6 flare v1/v2, Nano Banana 3 v1/v2/run 2) are present.
+- T2 done (licence table to go into the report): measured (ready ONNX, permissive code and weights): MI-GAN 512 Places2
+  (official `migan_pipeline_v2.onnx`, Hugging Face `andraniksargsyan/migan` @ `406830d`, MIT, 28.1 MB), LaMa big-lama
+  (`Carve/LaMa-ONNX` @ `c3c0c9e` `lama_fp32.onnx`, Apache-2.0, 208.0 MB; the source opencv_zoo names), its weight-only
+  int8 copy in opencv_zoo @ `966be4c` (92.6 MB), an fp16-weight copy made here with `--halve` (106.2 MB), and Qualcomm
+  AI Hub's LaMa-Dilated (CelebA-HQ checkpoint, Apache-2.0, 183.6 MB, release v0.70.0). Torch-only, pending the owner's
+  torch decision: MI-GAN 256, AOT-GAN (Apache-2.0), the anime/manga LaMa fine-tune `dreMaz/AnimeMangaInpainting`
+  (MIT tag, pickle checkpoint); excluded by licence: MAT (CC BY-NC 4.0), FcF (StyleGAN2-ADA parts under NVIDIA's
+  non-commercial licence, pickle weights), MangaInpainting (CUHK licence with written notice); ZITS (Apache-2.0 code,
+  weight licence unstated, several networks) listed; SD inpainting listed only (size, OpenRAIL-M).
+- Decision 5's crop rule as applied: holes closer than 128 px form a group, one square crop per group (box + 128 px,
+  at least 512, reflection padding outside the sheet), groups filled one after another (reason: the plan's "a crop around
+  the case's holes" read per group so far-apart figures, e.g. the animals, keep their resolution; MI-GAN's own pipeline
+  crops the same way). Paste: the clean-up spike's 4 px blend without tone match (the fills already match the paper).
+- T3 done: `scripts/inpainting_models.py` (new) and `scripts/background_clean_up.py` (learned columns, `blend_paste`,
+  `--learned-compact`); all five variants on all twelve cases; LaMa clearly best of the learned ones (synthetic errors
+  3.9/11.6/2.5 vs the app's 6.9/44.1/2.4), fp16 weights equal to fp32 (mean difference in the holes 0.05–0.71), the
+  int8 copy turns the owl's hole grey (not equal), MI-GAN leaves ghost outlines, LaMa-Dilated (a face model) paints a
+  face into the owl's star hole. Host: LaMa 2.0–2.3 s per 512 crop, MI-GAN 0.2 s.
+- T4 iOS done: own simulator clone "Inpaint bench iPhone 18 Pro" (iOS 27.2, created for this run); a first build in the
+  fresh worktree hung after the package fetch until `flutter build ios --config-only`; LaMa fp16 weights: about 2.0 s
+  per crop (max 4.0 s per plate, the animals' two crops), load 3.1 s, peak RSS 1,451 MB (bench start 503 MB), every
+  crop equal to the host (mean difference 0.0); MI-GAN: 0.2 s per crop, peak 1,327 MB, equal to the host.
+- T4 Android done: own AVD `Inpaint_bench` (API 34 google_apis arm64, 4 cores, 4 GB; created for this run), the debug
+  APK of the bench, data copied with `run-as` into `app_flutter/inpainting-bench/`; LaMa fp16 weights 3.7 s per crop,
+  max 7.3 s per plate, load 4.3 s, peak 1,331 MB (start 390 MB); MI-GAN 0.4 s per crop, peak 1,263 MB; every crop equal
+  to the host (0.0). Decision 10's limits met.
+- T5 done: `docs/evaluations/inpainting-models.md` (+ 12 sheets, 1.1 MB), index, log, TASKS.md (ticked, follow-up line
+  for LaMa since it is recommended), the pointer in the background clean-up report; sheets also copied to the
+  coordinator's scratchpad (`inpaint/`, full sheets in `inpaint/full/`).
+- T6 review: `/code-review` (medium) found two issues, both fixed: a crop also wrote other groups' holes back (now
+  only its own group's; the model still sees every unfilled hole as unknown) and an empty crop would have crashed the
+  bench (`0` int; now `0.0`, and empty crops are skipped). The animals case (the only one with two groups) reran with
+  MI-GAN and LaMa fp16w: outputs identical bit for bit, so the measurements stand.
+- T6 gates: `dart format` (incl. `tool`), `flutter analyze`, `flutter test` (2,534 passed, 9 skipped), boundary check
+  (0), SPDX (0), OKF validator (conformant, the two known warnings). Intent: push `feat/inpainting-models-spike` and
+  open the PR (not merged by this session; the coordinator merges once CI is green).
+- Pushed `107e362`, PR #131 (https://github.com/AlSherif/kritzel-theater/pull/131); runs: Platform 50574021362, CI
+  50574021404, CLA 50574021445. This note is committed locally only (no notes-only push); it goes with the merge-time
+  patch.
+- Round 2 (the owner's answers 2026-12-20, verbatim "1. yes 2. yes 3. optional download before the beta 4. yes"):
+  `torch` in the throwaway venv; `ae66bef` (the on-device AI spike line, FIRST_DRAFT.md answer, log line: checked) and
+  `01c6310` (`scripts/inpainting_export.py`, harness and bench take a model's own size) committed; the manga LaMa
+  (fp32, fp16 weights), AOT-GAN (the authors' file refused `weights_only=True`, not loaded; the HF mirror's tensors
+  found byte for byte in it, loaded) and MI-GAN 256 exported and measured on the host (sheets, metrics.json, tables).
+  The previous session stopped during the iOS bench of the manga LaMa; resumed 2026-12-20 by a new session: the
+  uncommitted report, FIRST_DRAFT.md, TASKS.md, index, log and background clean-up edits reviewed and kept; the
+  device bench for the three reruns on the stopped session's own devices ("Inpaint bench 2 iPhone 18 Pro",
+  AVD `Inpaint_bench2`), deleted after.
+- Round 2 devices: the stopped session's `simctl launch` script printed nothing on iOS (debugPrint needs `flutter run`),
+  so iOS ran with `flutter run` per model as in round 1. The manga LaMa's first export failed to load on iOS
+  (`SESSION_CREATION_FAILED`, no kernel for `Cos(7)`: the traced DFT matrices were `Range`/`Cos`/`Sin` on doubles);
+  `scripts/inpainting_export.py` now computes them in NumPy and stores them as constants (211.4 / 109.5 MB); the host
+  outputs of the new files equal the first export's bit for bit, so the sheets and numbers stand. iOS: manga LaMa
+  fp16w 1.40 s per crop, max 2.8 s per plate, peak 1,649 MB; AOT-GAN 1.68 s, 3.3 s, 1,261 MB; MI-GAN 256 0.11 s,
+  0.22 s, 1,032 MB; every crop equal to the host (0.0). Android next.
+- Round 2 Android (`Inpaint_bench2`): manga LaMa fp16w 2.8 s per crop, max 5.7 s per plate, peak 1,409 MB; AOT-GAN
+  3.5 s, 6.8 s, 1,156 MB; MI-GAN 256 0.24 s, 0.5 s, 930 MB; all equal to the host. Report, TASKS.md (the export idea
+  in the LaMa line) and log updated; the simulator "Inpaint bench 2 iPhone 18 Pro" and the AVD `Inpaint_bench2`
+  deleted (no other device touched); sheets copied to the coordinator's scratchpad (`inpaint/`, `inpaint/full/`).
+  `origin/main` unchanged (`a19cc60`), no merge needed. Next: gates, push, PR body.
+- Round 2 gates: `dart format` (incl. `tool`), `flutter analyze` (no issues), `flutter test` (2,602 passed, 9 skipped),
+  boundary check, SPDX, OKF validator (conformant, the two known warnings). Intent: push `feat/inpainting-models-spike`
+  (the round's commits) and refresh the PR #131 body; not merged by this session.
+- Pushed `4a0cb2b` before noticing `origin/main` had moved (PRs #132, #133); merged it in (`e3c601c`; conflicts in
+  FIRST_DRAFT.md and docs/log.md, both sides kept) and reran the gates on the merge: format, analyze, `flutter test`
+  (2,676 passed, 9 skipped), boundaries, SPDX, validator (2 known warnings). Intent: push again, refresh the PR body.
