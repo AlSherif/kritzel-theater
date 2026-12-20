@@ -1,0 +1,129 @@
+---
+type: Plan
+title: "M4 · Lighting & looks · 5/6 · Lights, glows, focus and the effect toolkit on the stage"
+description: "The stage lights a story: every marked light source glows by its kind, the time of day, the weather and the mood look (the box glow for light sources on the plate, the mask glow for filled cut-outs; tiny centre-only glows for 'unbearably boring'), the rainbow and magic things glow in their colour or changing colours, optional lights only when the writer says so, and the writer can switch all light sources off; sun, moon and stars cut as figures are kept out of a stage set screen's flat image and played as scenery layers the stage hides by day or night (unless the scene keeps them as drawn); the small corner moon and sun only when none is drawn; the v4 steps glow, focus, directed light (directed moonlight on a target at a moonlit night), particles (magic, impact, smoke and custom toolkit particles with a figure's sprite) and the colour wash; the speaker cue darkens the whole stage. Stage set screen resolution (stories) carries the screen's light layers; the theater reads lights through its TheaterImages port."
+tags: [plan, theater, stories, stage-sets, lighting, glow, toolkit, particles, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T12:00:00Z }
+contract_version: 3
+plan_id: lights-and-toolkit
+milestone: M4
+batch: "Lighting & looks"
+revision: 1
+mode: detailed
+baseline: de8cf59
+---
+# M4 · Lighting & looks · 5/6 · Lights, glows, focus and the effect toolkit on the stage
+
+Ticket: none. TASKS.md, M4, batch "Lighting & looks", line 5 (the light part of the lighting spike's "the theater's
+looks without a format field" line, the v4 lighting steps, and the effects follow-up E1, the corner rule). Input: the
+[lighting spike](../evaluations/lighting.md) (glows, focus, the speaker darkening, directed light, particles), the
+[looks spike](m4-lighting-looks-1-looks-spike.md) (magic glows, the rainbow's glow, boring glows, the toolkit), plan 2
+(light and glow words, `FigureCatalog.lights`), plans 3 and 4, and the owner, 2026-12-20 (FIRST_DRAFT.md, "Lighting &
+looks"): "if a moon and stars are found and tagged they should be removed during daytime, the same for a tagged sun
+during nighttime"; "About the optional light sources … they only glow if the writer says so"; "The focus and directed
+light was very nice"; "maybe even use a figure of the background or other figure as sprite for an effect?"; "moonlit
+night: strong moon glow softer stars, directed moonlight at the focus maybe (writer decides)". Batch plan 5 of 6. Mode
+**detailed**: a change of the play-time interface between `stories` and `theater` and of the stage set flat images.
+
+## Outcome and scope
+- **Outcome:** `stories/stage_sets`: `screenRecipe` leaves the screen's light figures out of the flat image;
+  `stories/library`: `ResolvedScreen` and `PlayableStory` carry each screen's light layers; `theater/stage`:
+  `TheaterImages.lights(DrawingRef)` and the light words on `FigureImage`; `StageTheaterImages` answers both (screens
+  from the playable story, whole drawings from `FigureCatalog.lights`); the stage draws light layers, glows, hides sky
+  bodies by time, draws the corner sky, and plays `GlowStep`, `FocusStep`, `LightStep`, `ParticlesStep` (built-in and
+  custom), `WashStep` and `LightingEnd`; the speaker cue darkens the whole stage.
+- **Acceptance:** widget tests (phone and tablet, portrait and landscape): a stage set screen with a sun and a moon cut
+  as figures shows the sun by day and the moon and stars at night (and both with `skyBodies: asDrawn`); a lamp glows
+  at night, a window marked optional glows only after a `glow` step; `lightSources: off` turns every glow off; a
+  rainbow glows; a magic wand glows in changing colours; a focus `spotlight` darkens around its target for one line; a
+  directed moonlight lights a pool on a role; custom particles with a figure's sprite stay within `ParticleBudget`; a
+  colour wash over the sky region plays and ends on `LightingEnd`; the boring mood's glows are small and centre-only;
+  a stored stage set's flat image without light figures is painted once and reused. The benchmark's new worst case
+  stays within the spike's frame times (± 20 %).
+- **Non-goals:** no writer change (plan 6); hiding a sky body drawn into a whole-drawing backdrop (`ImageBackdrop`:
+  the drawing shows as scanned; its light glows by the time rule; stories made with the writer play on stage set
+  screens since plan 7 of "Story writing"); no audience or epilepsy limits (later); no light editing UI.
+
+## Repository and architecture
+- `stories/stage_sets/domain/stage_set_flats.dart` (`screenRecipe`, `recipeJson`: the stored flat image's key),
+  `stage_set.dart` (`PlacedFigure.isLive`), `stage_set_catalog.dart` (`showImages` for Play through),
+  `stories/library/domain/screen_resolution.dart` (`ResolvedScreen(flat, palette)`, `resolveScreens`),
+  `library/data/stage_set_screen_resolver.dart`, `library/domain/playable_story.dart` (`PlayableStory` read by the
+  theater, ADR-0023); `FigureCatalog.figureMetadata` (a figure's description tags with `light` and `glow`, plan 2),
+  `FigureCatalog.lights` (plan 2).
+- `theater/stage/domain/theater_images.dart` (`TheaterImages`, `FigureImage`), `theater/performance/presentation/
+  stage_theater_images.dart`, `stage_set_play.dart`, `story_play.dart`; `theater/stage/presentation/theater_game.dart`,
+  `figure_component.dart` (speaker cue and glow), `stage_vignette.dart` (narrator); `theater/effects` (`light_rules.dart`
+  `glowFor`, `cornerSky`, `shadedGlow`; `LightGlow`, `CornerSky`, `DirectedLight`, `DirectedParticles`,
+  `FocusMarker`, `ColourWash`, `CustomParticles` from plan 1); `theater/looks` (`StageLook`'s glow scaling, plan 4).
+
+```mermaid
+flowchart LR
+  tags["figure light and glow words (drawings, plan 2)"] --> resolver["StageSetScreenResolver (changed): light figures out of the flat, as layers"]
+  resolver --> playable["PlayableStory (changed): screen light layers"]
+  platelights["FigureCatalog.lights (plan 2)"] --> sti["StageTheaterImages (changed)"]
+  playable --> sti
+  sti -->|"TheaterImages.lights, FigureImage.light (changed)"| game["TheaterGame (changed)"]
+  steps["v4 steps: glow, focus, light, particles, wash, end"] --> game
+  look["StageLook (plan 4)"] --> game
+  game --> fx["effects: glows, sky layers, corner sky, directed light, particles, wash (changed)"]
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Light figures leave the flat | `screenRecipe(screen, {Set<FigureId> lights = const {}})` paints no figure in `lights`; the resolver passes the screen's fixed figures whose description has a `light` word; the recipe's key changes for such screens, so their stored flat image is painted once again (the existing key rule) | Hiding a sun at night needs it as a layer; the stored flat image is a cache keyed by its recipe (ADR-0015, plan stage-set-flats), so nothing else changes | owner |
+| 2. Light layers in the playable story | `ResolvedScreen.lights` → `List<ScreenLight>` (`FigureRef figure`, `x`, `y`, `scale`, `facing` as placed, `String kind`, `List<String> glow`); `PlayableStory` keeps them per resolved flat `DrawingRef`; additive to the play-time types, never stored; Play through (`stageSetShowImages`) carries the same | The theater reads stage sets only through `stories`' narrow play-time types (ADR-0023); additive, so existing callers keep working | isaqb |
+| 3. The theater's port | `TheaterImages.lights(DrawingRef)` → `List<StageLightSource>` (sealed: `PlateLight(box, kind, glow)`, `LayerLight(FigureRef, position, scale, facing, kind, glow)`), empty when none; `FigureImage.light` (`kind`, `glow`, null for none) for cast figures; `StageTheaterImages` answers from the playable story's layers for a flat and from `FigureCatalog.lights` and `figureMetadata` for a drawing and a figure | The lighting spike's recommendation ("through `TheaterImages`, not through the script"); the stage needs no `stories` or `drawings` types | spike |
+| 4. Glows by default | A light source glows by its kind (the lighting spike's `glowFor`), the time of day and its strength, the weather and the mood look's glow scaling (plan 4's `StageLook`): box glow for plate lights, mask glow for cut-out figures with filled colour (spike Decision 3, a measure taken once per figure), the boring look's tiny centre-only glows; `rainbow` glows along its bands; `magic` in its colour hint, `changing` cycles hues; a `glow:optional` light only with a `GlowStep` on it; `SceneLook.lightSources: off` silences every default glow (a `GlowStep` still lights its target) | The owner: "Any marked light sources should have a light glow by default" (2026-12-19), "creative freedom" for optional ones, the writer may switch everything off (2026-12-20) | owner |
+| 5. Sky bodies by time | With `skyBodies: auto` the stage hides `LayerLight`s and cast figures of kind `sun` at `night` and `moonlitNight`, and `moon` and `star` at `day`; at `sunrise` and `sunset` both show; a `LookStep` that changes the time fades them; `asDrawn` keeps all | The owner's rule (2026-12-20); sunrise and sunset are the in-between | owner |
+| 6. Corner sky | The small corner moon (night) and sun (day) only when no sun or moon is drawn in the scene (layer, plate light or cast figure), in the other corner when a drawn light sits in the first (E1); a few stars at night; their variant from the mood look | Lighting spike look 2, effects follow-up E1 | spike |
+| 7. The steps | `GlowStep` (target: role, scenery figure, a light source by kind and index, or a point; lasting until `LightingEnd`, a new glow on the target or the scene's end; `off` silences a default glow); `FocusStep` (for the next line, one at a time, the four hints; `spotlight` darkens like the speaker cue); `LightStep` (one directed light at a time, lighting a pool; at a moonlit night from the moon by default when its `from` is the moon); `ParticlesStep` (built-in kinds as the spike drew them; `custom` from `ParticleSpec`, with a figure's sprite through `TheaterImages.figure`, within `ParticleBudget`); `WashStep` (the colour wash over its region until `LightingEnd` or the scene's end); reduced motion: still versions as the lighting spike settled | The v4 model of plan 3; the lifetimes follow ADR-0022's lasting rule | plan 3 |
+| 8. The speaker darkens the stage | The speaker cue (stage setting) darkens scenery and figures outside its light (spotlight 0.25 + 0.4 · strength; glow 0.1 + 0.25 · strength with the halo behind; the narrator 0.1 + 0.15 · strength evenly; motion cues none), light sources outside the speaker's light darken with it (`shadedGlow`) | Lighting spike look 7, owner 2026-12-19 | owner |
+| 9. Docs | `theater.md` ("Lights": sources, defaults, hiding, the steps; `TheaterImages`), `stories.md` (screen resolution with light layers, the flat recipe rule), the "Looks are data" ADR's consequences, architecture §12 ("light layer"); `docs/evaluations/looks.md` ("Built": the frame times); `TASKS.md` (this line and the corner-rule part of the effects follow-ups ticked) | Keep docs in step | rule |
+
+## Tasks
+### T1 — Light figures, screens and the playable story
+- Decisions 1 and 2: `stories/stage_sets/domain/stage_set_flats.dart`, `stage_set_catalog.dart`, `stories/library/
+  {domain/screen_resolution.dart,domain/playable_story.dart,data/stage_set_screen_resolver.dart}`, exports, unit tests
+  (recipe without light figures and its key, resolution with layers, a figure whose light word was removed painted
+  again into the flat).
+- Check: `flutter test test/features/stories`.
+
+### T2 — The theater's port and adapter
+- Decision 3: `theater/stage/domain/theater_images.dart`, `theater/performance/presentation/stage_theater_images.dart`,
+  every `TheaterImages` fake in tests; unit tests of the adapter.
+- Check: `flutter test test/features/theater/performance test/features/theater/stage`.
+
+### T3 — Lights on the stage
+- Decisions 4–6 and 8: `theater/effects/**` (prototypes made production), `theater/stage/presentation/**` (layers
+  between backdrop and roles, glows, hiding, corner sky, the speaker's darkening of the whole stage); widget tests of
+  the acceptance scenes at the four sizes.
+- Check: `flutter test test/features/theater`.
+
+### T4 — The lighting steps and the toolkit
+- Decision 7: `theater/stage/presentation/theater_game.dart` (replacing plan 3's no-op), `theater/effects/**`
+  (`DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `CustomParticles`), the developer player and
+  the lab play v4 lighting steps; widget tests (each step, its end, reduced motion, the budget).
+- Check: as T3; the benchmark (lab) on the Android emulator and the iPhone simulator.
+
+### T5 — Docs and delivery
+- Decision 9; `docs/log.md`. Batch pipeline: `/code-review` medium, PR, CI green, merge, next branch
+  `feat/writer-looks`.
+- Check: OKF validator; boundaries 0; SPDX.
+
+## Verification
+All gates of CLAUDE.md "Build & test"; the widget tests above; Android integration suite in CI (Play, Play through,
+Try on stage, the stage set editor's flat images). Owner acceptance (optional, on a device): a stage set from a
+drawing with a sun, a moon and a lamp played by day and at night.
+
+## Authority
+Repository edits as listed (`stories/stage_sets/**`, `stories/library/**`, `theater/**`, `tool/story_player*`, tests,
+docs). No new dependency, no AI budget. VCS writes as the batch pipeline describes. Blocking questions: none.
+
+## Review
+Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): light layers cross
+from `stories` to the theater only through the additive play-time types and the theater's own `TheaterImages` port;
+the flat image stays a keyed cache; no data changes owner.
+
+Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.").
