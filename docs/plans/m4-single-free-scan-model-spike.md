@@ -238,5 +238,5 @@ it."
   the strict probe now stops the probes; the 429 classifier tells the daily limit as the app's client does (a reset
   more than 10 minutes away) before the provider case; a timed-out send counts with its own time; an attempt refused
   before sending keeps nothing of the previous call; the key is redacted from a provider's echoed error before the
-  429 log. None of them changed a recorded result (no strict probe ran, every 429 named the upstream, no timeout in a
-  probe, no request beyond the limits, no key in the raw files). Intent: push with the held notes commit.
+  429 log. None of them changed a recorded result (no strict probe ran, every 429 named the upstream, the report cites no time
+  of a timed-out probe (pass 1's `AiProviderUnavailable` latencies are stale), no request beyond the limits, no key in the raw files). Intent: push with the held notes commit.
