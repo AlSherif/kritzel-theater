@@ -123,3 +123,14 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   size about the foot point (one gesture is one edit; a pinch beside the figures sizes the chosen role); places are
   rounded to 0.001 and sizes to 0.01; targets are at least 48 px; a refused edit puts the figure back after the
   parent's frame; the game is rebuilt only when the figures to decode change. 15 widget tests (four sizes).
+- T3 done: `stories` `showScreenChooser` (paper plus every stage set's screens on `StageSetCanvas`; returns a
+  `ScreenBackdrop` by `screenRefOf` or paper); `editor` "Lines | Stage" per scene: the stage is `SceneStartView` on
+  `theaterImagesProvider`, the scene's screen resolved through `playableStoriesProvider` (cached per screen, paper until
+  resolved), role chips, "Swap figure" (asks "the whole story / only this scene" when the role starts on stage; a role
+  that enters later is swapped for the story), "Use the story's figure again", "Swap background"; the controller's
+  `moveRole`, `scaleRole`, `swapFigure`, `swapFigureInScene`, `swapSceneBackdrop` go through the session's undo; refusals
+  of place and size say "That doesn't fit on the stage". Figure chooser `figure_chooser_sheet.dart`: drawings strip
+  (`DrawingThumbnail`) + `DrawingFigureChooser`. Architecture level 1 gained `editor → theater` and `editor →
+  drawings` (both allowed already). Tests: controller (each edit one undo step, refusals change nothing, screen
+  resolution), `story_editor_stage_test.dart` (drag, pinch, save, undo/redo at four sizes; swaps and background at
+  phone and tablet; real in-memory libraries). Decision: no extra size buttons (the plan asks for pinch only).
