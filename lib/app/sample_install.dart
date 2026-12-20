@@ -7,10 +7,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/drawings/drawings.dart'
-    show SampleDrawings, sampleDrawingsProvider;
+    show
+        FigureId,
+        SampleDrawings,
+        figureCatalogProvider,
+        sampleDrawingsProvider;
 import '../features/resources/resources.dart' show SampleFiles;
 import '../features/stories/stories.dart'
-    show SampleStories, StoryId, sampleStoriesProvider, storyLibraryProvider;
+    show
+        SampleStories,
+        ScriptedStory,
+        StoryId,
+        sampleStoriesProvider,
+        storyLibraryProvider;
 
 /// The asset folder of the app's sample pack (plan sample-stories): `manifest.json`, the
 /// drawings' part in `drawings/`, the stories' part in `stories/`.
@@ -120,9 +129,11 @@ final class PreferencesSampleMemory implements SampleMemory {
 
 /// Installs the samples of [manifest] that were never installed ([SampleMemory.installed]):
 /// `drawings`' part first (the stage sets and stories show its figures), then `stories`' part,
-/// each owner from its own folder of [files]. Remembers every id that is in the libraries now
-/// (installed, or already there); one that failed is tried again at the next start. Returns
-/// the ids installed by this run.
+/// each owner from its own folder of [files]. `stories`' part waits while a sample drawing of
+/// this run failed (its stage sets and stories would show without its figures): all of it is
+/// tried again at the next start. Remembers every id that is in the libraries now (installed,
+/// or already there); one that failed is tried again at the next start. Returns the ids
+/// installed by this run.
 Future<Set<String>> installSamples(
   SampleManifest manifest, {
   required SampleFiles files,
@@ -142,13 +153,15 @@ Future<Set<String>> installSamples(
         for (final id in ids)
           if (open.contains(id)) id
       ];
+  final openDrawings = pending(manifest.drawings);
   final done = <String>{
-    ...await drawings.install(
-        (path) => files('drawings/$path'), pending(manifest.drawings)),
-    ...await stories.install((path) => files('stories/$path'),
-        stageSets: pending(manifest.stageSets),
-        stories: pending(manifest.stories)),
+    ...await drawings.install((path) => files('drawings/$path'), openDrawings),
   };
+  if (done.containsAll(openDrawings)) {
+    done.addAll(await stories.install((path) => files('stories/$path'),
+        stageSets: pending(manifest.stageSets),
+        stories: pending(manifest.stories)));
+  }
   await memory.remember(manifest.pack, done);
   return done;
 }
@@ -186,15 +199,24 @@ Future<void> runSampleInstall(ProviderContainer container,
 }
 
 /// The sample story the home plays in [language] (Decision 7): the manifest's, if the family's
-/// library holds it (installed, not deleted); null otherwise (the home plays the built-in sample
-/// show).
+/// library holds it (installed, not deleted) with every figure its cast plays (a deleted sample
+/// drawing takes its figures along); null otherwise (the home plays the built-in sample show).
 Future<StoryId?> homeSampleStory(WidgetRef ref, String language,
     {AssetBundle? bundle}) async {
   try {
     final id =
         (await loadSampleManifest(bundle ?? rootBundle))?.homeStory(language);
     if (id == null) return null;
-    return await ref.read(storyLibraryProvider).story(id) == null ? null : id;
+    final story = await ref.read(storyLibraryProvider).story(id);
+    if (story?.content case ScriptedStory(:final script)) {
+      final catalog = ref.read(figureCatalogProvider);
+      for (final member in script.cast) {
+        final figure = await catalog.figure(FigureId(member.figure.id));
+        if (figure == null) return null;
+      }
+      return id;
+    }
+    return null;
   } on Object {
     return null;
   }
