@@ -51,3 +51,7 @@ accordingly. Without a local voice for the language the adapter only sets the la
 - Note 2026-12-19 (plan [audio-voices](../../plans/m4-story-writing-1-audio-voices.md)): the voices, their choice rule
   and the voice catalog moved from `theater` to `audio` ([ADR-0019](0019-sounds-and-voices-live-in-audio.md)); the
   rule holds unchanged there.
+- Note 2026-12-20 ([ADR-0024](0024-speech-recognized-on-the-device.md), plan
+  [speech-recognition](../../plans/m4-story-writing-6-speech-recognition.md)): listening has its twin rule. Speech is
+  recognized on the device; the platform's recognition service, which may send the voice to Apple or Google, only when
+  a parent switched it on (the owner's exception, 2026-12-19). Speaking is unchanged: no network voice, no setting.

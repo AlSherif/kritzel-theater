@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../dictation/dictation.dart';
 import '../data/flutter_tts_voice.dart';
 import '../data/neural_voice.dart';
 import '../data/personal_voice_channel.dart';
@@ -34,6 +35,9 @@ import 'voice_providers.dart';
 /// (only when tapped); once allowed, the parent's Personal Voices are listed first in their
 /// language, marked "Personal Voice". Chosen in the list it speaks every part; with "Narrator
 /// only" it speaks only the narrator and the figures keep the voice chosen in the list.
+///
+/// *Speaking instead of typing* ([DictationSettingCard], part `dictation`): the parent's switch
+/// for the device's speech recognition and what can listen per language (ADR-0024).
 ///
 /// The app's own voices come from [voicePacksProvider] (tests override it).
 class VoiceSettingsScreen extends ConsumerStatefulWidget {
@@ -315,6 +319,9 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
                                 _speakPreview(code, tag, narrator: true),
                           ),
                         ],
+                        // Dictation (part `dictation`, ADR-0024): the parent's speech setting.
+                        const SizedBox(height: 16),
+                        const DictationSettingCard(),
                       ],
                     ),
                   ),

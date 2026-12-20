@@ -2,8 +2,8 @@
 
 /// audio: the family's sounds and voices (ADR-0019): plays clips as they are (part `playback`)
 /// and speaks lines with the app's own voices or the device's text-to-speech and Personal Voice,
-/// with the family's voice choices and the Voices settings (part `voices`); later recordings and
-/// dictation.
+/// with the family's voice choices and the Voices settings (part `voices`), and turns speech into
+/// text on the device (part `dictation`, ADR-0024); later recordings.
 ///
 /// Public entry point of the module: other modules import only this file. `audio` knows no
 /// stories, scripts, theater or AI: a line comes as a [SpokenLine] with its own [VoiceShape].
@@ -12,6 +12,20 @@
 /// docs/modules/audio.md, "Structure (level 2)".
 library;
 
+export 'dictation/domain/dictation.dart'
+    show
+        Dictation,
+        DictationAvailability,
+        DictationFailure,
+        DictationProblem,
+        DictationRoute,
+        DictationText,
+        NoDictation,
+        dictationRoute;
+export 'dictation/presentation/dictation_button.dart' show DictationButton;
+export 'dictation/presentation/dictation_providers.dart'
+    show dictationLanguageFor, dictationProvider;
+export 'dictation/presentation/ensure_dictation.dart' show ensureDictation;
 export 'playback/domain/audio_playback.dart'
     show AudioPlayback, Clip, ClipFormat, PlaybackUnavailable;
 export 'playback/presentation/device_playback.dart' show DevicePlayback;

@@ -129,3 +129,49 @@ batch.
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start (2026-12-20): branch `feat/speech-recognition` from origin/main 0b4c708 (plan 5 merged as PR #125) with plan 5's
+  close commit 860ab8c; clean tree, no pre-existing changes. Baseline c6e61ec → main has plans 1–5, the cut-out fix
+  (ADR-0025) and the lighting spike; nothing the plan relies on moved (audio parts `voices`/`playback`, `parts.audio`
+  lists `dictation: []`, channel guard, `confirmByParent`, `AudioPersonalVoiceChannel.swift` precedent).
+- T1 done: `speech_to_text` (main, `SpeechToTextPlugin.kt`) creates `createOnDeviceSpeechRecognizer` only when
+  `onDevice` is set, API 31+ and `isOnDeviceRecognitionAvailable`; otherwise it silently falls back to
+  `createSpeechRecognizer` (+ `EXTRA_PREFER_OFFLINE`, no guarantee) → Decision 2 stands: own channels, no plugin.
+  The availability on the simulators and the emulators is read by `integration_test/dictation_test.dart` (the real
+  channel's `availability` and `route` for de-DE/en-US go into the job summary) instead of a separate probe app
+  (reason: the same reading then runs in CI on every Android run).
+- T2 done: `dictation/domain/dictation.dart` (`Dictation` port, `DictationAvailability`, `DictationRoute`, `dictationRoute`, `DictationText`, `DictationFailure`, `NoDictation`), `data/dictation_preferences.dart`; route tests for all 6 combinations. Adjustment: `listen(language, {onDeviceOnly = true})` gets the route's choice as a named parameter defaulting to on-device only (reason: the adapter must know whether the device service is allowed, and the safe default needs no caller to remember it).
+- T3 done: `ios/Runner/AudioDictationChannel.swift` (+ AppDelegate, pbxproj, `NSMicrophoneUsageDescription` and
+  `NSSpeechRecognitionUsageDescription` in Info.plist and de/en `InfoPlist.strings`),
+  `android/…/AudioDictationChannel.kt` (+ `MainActivity` registration and permission result, `RECORD_AUDIO`,
+  `RecognitionService` query), `dictation/data/dictation_channel.dart` (`DictationChannel`, `deviceDictation()`).
+  `flutter build apk --debug` and `flutter build ios --simulator --debug` pass. Decisions: one method channel both
+  ways (native calls `text`/`error`/`done` back on it) instead of an extra event channel (reason: one channel per
+  file under the home rule, the guard's `kritzel/<module>/<name>` form); a `route` method answers what `start` would
+  use, so the integration test checks the native guarantee on real devices; `native_dictation_guard_test.dart`
+  checks the sources (`requiresOnDeviceRecognition`, `createSpeechRecognizer` only on the allowed route, no logging);
+  the channel guard test needed no new expectation (its rule is generic). Android availability: API 31+
+  `isOnDeviceRecognitionAvailable`, on API 33+ narrowed by `checkRecognitionSupport`'s installed languages.
+- T4 done: `dictation/presentation/` `dictation_providers.dart` (`dictationProvider`, `dictationPreferencesProvider`,
+  `dictationLanguageFor`), `ensure_dictation.dart`, `dictation_button.dart`, `dictation_setting_card.dart`; part entry
+  `dictation/dictation.dart`; `audio.dart` exports the port types, `DictationButton`, `ensureDictation`,
+  `dictationProvider`, `dictationLanguageFor`; 22 strings in de/en; widget tests at four sizes (every route of the
+  state diagram, switching off, stop by tap and by a pause, permission refused, German) and the setting in the Voices
+  screen; `integration_test/dictation_test.dart` passes on an Android API 34 emulator (Pixel 7): `de-DE` →
+  deviceService (route on device only: none), `en-US` → onDevice. Decisions: the setting card is a widget of
+  `dictation` shown in `VoiceSettingsScreen`, so part `voices` now depends on `dictation` (`parts.audio`, level-2
+  diagram; reason: the screen is the plan's place for it, and the setting stays owned by `dictation`); the button
+  stops by itself 4 s after the last new words or 10 s without any (reason: iOS's buffer request never ends on
+  silence); live text under the button can be turned off for the prompt screen (`showLiveText`).
+- Running (2026-12-20): the full integration suite locally on own clones of the CI simulators ("KT-speech iPhone 18
+  Pro" 699669CD…, "KT-speech iPad Pro 13" 667B0FBD…, iOS 27.2), results in the scratchpad; the clones are deleted
+  afterwards.
+- T5 done: ADR-0024 (new, `0024-speech-recognized-on-the-device.md`), ADR-0009 note, ADR index; `audio.md` (frontmatter,
+  data, interface, invariants, layout, level 2 with `voices → dictation`, the section "Dictation (part dictation)" with
+  the state diagram); architecture §1 quality goal 1, §2 stack, §3 context diagram and table, §4 strategy, §5 `audio`
+  row and level-1 edge label, §8 privacy and native code, §9 list; `CLAUDE.md` stack line; `TASKS.md` (the setting
+  ticked with the open owner checks; the prompt screen line notes the button); `docs/log.md`. OKF validator
+  conformant (the 2 known warnings), boundary check 0 violations.
+- Review (`/code-review` medium, 2026-12-20): 1 finding, confirmed and fixed (the setting card used `ref` after an await; a test that leaves early now covers it, failing before the fix). Own check: the iOS channel refuses to listen without a microphone input instead of raising in `installTap`.
+- Checks (2026-12-20, after the rebase onto origin/main 40798f2, docs only on main): `dart format` clean, `flutter
+  analyze` no issues, `flutter test` 2557 passed (7 skipped), boundary check 0 violations, SPDX 0 missing, licences
+  allowlisted (no dependency change). Intent: push `feat/speech-recognition` to origin and open the PR against `main`.
