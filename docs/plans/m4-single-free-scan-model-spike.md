@@ -234,3 +234,9 @@ it."
   only), so origin/main was merged into the branch (no force push of the published branch): head 14790f7, PR body
   links refreshed. CI 50673778127, Platform 50673778190, CLA 50673774428 (pass). Not merged; `/code-review` and the
   `Done` line before the merge. (This note is a local commit, not pushed, to spare a platform rerun.)
+- `/code-review` (medium) on the branch: five findings, all confirmed and fixed with dry-run tests: a cost or 402 in
+  the strict probe now stops the probes; the 429 classifier tells the daily limit as the app's client does (a reset
+  more than 10 minutes away) before the provider case; a timed-out send counts with its own time; an attempt refused
+  before sending keeps nothing of the previous call; the key is redacted from a provider's echoed error before the
+  429 log. None of them changed a recorded result (no strict probe ran, every 429 named the upstream, no timeout in a
+  probe, no request beyond the limits, no key in the raw files). Intent: push with the held notes commit.
