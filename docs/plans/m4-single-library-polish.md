@@ -159,3 +159,10 @@ Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.
   are. Gates after the rebase: format, analyze clean; boundaries 0 violations; SPDX 0 missing; OKF validator conformant
   (2 old warnings); drift code current; `flutter test test/features/drawings test/features/stories test/core
   test/architecture` 1615 passed. Intent: force-push with lease, refresh the PR body's links.
+- Force-pushed 619ee61 (rebased on 40798f2); PR body links refreshed; runs: CI 50562165291, Platform 50562165251,
+  CLA 50562161874, all green (iOS jobs skipped on PRs, as configured).
+- Merged PR #126 (https://github.com/AlSherif/kritzel-theater/pull/126) with a merge commit 190043f at the
+  coordinator's request after all checks passed at 619ee61; branch `feat/library-polish` deleted locally and on the
+  remote, worktree `../kritzel-theater-polish` removed.
+- Done: library polish (A11 drift accessors, B9 plate refresh marks, the shared SearchField with a clear X, U29/U30
+  "picture" wording and plate names) merged as PR #126; the owner's device checks are open. Not to be resumed.
