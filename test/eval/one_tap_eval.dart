@@ -56,6 +56,7 @@ final class OneTapEvalConfig {
     this.storyEffort = 'low',
     this.budgetUsd = 0.10,
     this.language = 'de',
+    this.withPrompt = true,
     required this.reportPath,
     required this.rawDir,
   });
@@ -69,6 +70,9 @@ final class OneTapEvalConfig {
   /// [_scanReserveUsd], a story at the writer's three sends).
   final double budgetUsd;
   final String language;
+
+  /// Without it the run sends no prompt (the scan without a hint, the story without a wish).
+  final bool withPrompt;
   final String reportPath;
   final String rawDir;
 }
@@ -193,7 +197,7 @@ StoryRequestBuild oneTapRequestOf(
     updatedAt: now,
   );
   return buildStoryRequest(
-    StoryBrief(prompt: prompt, stageSets: [set.id]),
+    StoryBrief(prompt: prompt.isEmpty ? null : prompt, stageSets: [set.id]),
     language: language,
     stageSets: [set],
     facts: {
@@ -237,7 +241,8 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
   try {
     for (final truth in config.photos) {
       final asked = oneTapPrompts[truth.name]!;
-      final run = OneTapPhotoRun(truth.name, asked.prompt, asked.name);
+      final prompt = config.withPrompt ? asked.prompt : '';
+      final run = OneTapPhotoRun(truth.name, prompt, asked.name);
       runs.add(run);
       if (spent + _scanReserveUsd + _storyReserveUsd > config.budgetUsd) {
         run
@@ -249,8 +254,8 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
       final photo = PreparedPhoto(truth);
       final watch = Stopwatch()..start();
       try {
-        final answer = await gateway.complete(
-            scanRequest(photo.sent, config.language, hint: asked.prompt));
+        final answer = await gateway
+            .complete(scanRequest(photo.sent, config.language, hint: prompt));
         run
           ..scanCostUsd = client.last.costUsd ?? answer.usage.costUsd ?? 0
           ..scan = parseScan(answer.json,
@@ -297,8 +302,7 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
       final counting = _CountingGateway(gateway, client);
       final author = OpenRouterScriptAuthor(counting);
       final storyWatch = Stopwatch()..start();
-      switch (
-          oneTapRequestOf(truth.name, scan, asked.prompt, config.language)) {
+      switch (oneTapRequestOf(truth.name, scan, prompt, config.language)) {
         case StoryRequestTooMuch():
           run.storyFailure = 'too much';
         case StoryRequestReady(:final request):
@@ -354,7 +358,7 @@ String oneTapReport(OneTapEvalConfig config, List<OneTapPhotoRun> runs) {
     ..writeln()
     ..writeln('Vision ${config.visionModel} (${config.visionEffort}), story '
         '${config.storyModel} (${config.storyEffort}), language '
-        '${config.language}; the cut on the host with the boxes and the repair '
+        '${config.language}, ${config.withPrompt ? 'with' : 'without'} a prompt; the cut on the host with the boxes and the repair '
         '(the fallback path; the model path runs on the device).')
     ..writeln()
     ..writeln('| Photo | Prompt | Scan | Name in scan | Actors whole | Story | '
