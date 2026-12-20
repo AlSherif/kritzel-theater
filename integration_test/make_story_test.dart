@@ -29,6 +29,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/typing.dart';
 
 /// "Make a story" on a real device (plan prompt-screen): a fake gateway behind the real writer
 /// answers in the LLM format (nothing leaves the device; the parent's consent is seeded). The
@@ -71,13 +72,30 @@ void main() {
     }
   }
 
-  Future<void> tapKey(WidgetTester tester, String key) async {
+  /// Taps the widget with [key] once its centre is free to take the tap: scrolled into view
+  /// again while something moves it or lies on it for a moment (the cost notice appearing above
+  /// the maker's Write button pushes it down, the keyboard closing, the review's "saved" note
+  /// over a card's button on a phone until it goes). Fails, bounded by real time, if it never
+  /// is. Doesn't wait for what the tap starts.
+  Future<void> tapWhenFree(WidgetTester tester, String key) async {
     // The library tabs stay alive offscreen: the first match is the one on screen.
     await waitFor(tester, find.byKey(ValueKey(key)));
-    final finder = find.byKey(ValueKey(key)).first;
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    final clock = Stopwatch()..start();
+    final free = find.byKey(ValueKey(key)).hitTestable();
+    while (true) {
+      await tester.ensureVisible(find.byKey(ValueKey(key)).first);
+      await tester.pumpAndSettle();
+      if (shows(free)) break;
+      expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
+          reason: '$key never took a tap');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    await tester.tap(free.first);
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    await tapWhenFree(tester, key);
     await settle(tester);
   }
 
@@ -195,9 +213,10 @@ void main() {
     await tapKey(tester, 'makerAddStageSet');
     await tapKey(tester, 'makerChooseStageSet-meadow');
     expect(find.byKey(const ValueKey('makerStageSet-meadow')), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('makerPrompt')),
+    // Typed so the device's keyboard keeps it, and closed again (an open keyboard moves the
+    // buttons below while a tap aims at them).
+    await typeInto(tester, find.byKey(const ValueKey('makerPrompt')),
         'The fox looks for his ball.');
-    await tester.pump();
     await tapKey(tester, 'maker-tone-funny');
     await binding.takeScreenshot('make-story-maker');
     await tapKey(tester, 'makerWrite');
@@ -210,7 +229,7 @@ void main() {
     await binding.takeScreenshot('make-story-review');
 
     // The draft plays as it is.
-    await tester.tap(find.byKey(const ValueKey('reviewPlay')));
+    await tapWhenFree(tester, 'reviewPlay');
     await waitFor(tester, find.byType(TheaterScreen));
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'en-US');
@@ -218,10 +237,9 @@ void main() {
 
     // Scene 2 changes; scene 1 stays.
     final change = find.byKey(const ValueKey('reviewSceneChange-scene_2'));
-    await tester.ensureVisible(change);
-    await tester.enterText(change, 'The ball is in the pond.');
-    // The keyboard closes first (on a tablet it moves the button while the tap aims).
-    FocusManager.instance.primaryFocus?.unfocus();
+    // The keyboard closes again after typing (on a tablet it moves the button while the tap
+    // aims).
+    await typeInto(tester, change, 'The ball is in the pond.');
     await settle(tester);
     expect(
         tester
@@ -241,7 +259,7 @@ void main() {
     expect(find.byKey(const ValueKey('libraryStories')), findsOneWidget);
     final saved = (await stories.stories()).single;
     expect((saved.id.value, saved.isDraft), (id, false));
-    await tester.tap(find.byKey(ValueKey('playStory-$id')));
+    await tapWhenFree(tester, 'playStory-$id');
     await waitFor(tester, find.byType(TheaterScreen));
     await closeTheater(tester);
     expect(tester.takeException(), isNull);
@@ -291,7 +309,7 @@ void main() {
     expect(draft.language, 'de');
     final story = await stories.story(draft.id);
     expect(story!.sources, contains(DrawingRef(withSet.id.value)));
-    await tester.tap(find.byKey(const ValueKey('reviewPlay')));
+    await tapWhenFree(tester, 'reviewPlay');
     await waitFor(tester, find.byType(TheaterScreen));
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'de-DE');
