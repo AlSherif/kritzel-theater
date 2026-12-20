@@ -61,6 +61,35 @@ void main() {
     ]);
   });
 
+  test('skips a step this version can\'t play (ADR-0026)', () async {
+    await runner(FakeStage(log), FakeVoice(log)).play(valid(sampleScript()));
+    final plain = [...log.calls];
+    log = CallLog();
+    final script = sampleScript();
+    final first = script.scenes.first;
+    final opaque = OpaqueStep(JsonExtras(const {'type': 'dance'}));
+    final withUnknown = StoryScript(cast: script.cast, scenes: [
+      Scene(
+        id: first.id,
+        transition: first.transition,
+        backdrop: first.backdrop,
+        onStage: first.onStage,
+        travel: first.travel,
+        timeline: [
+          opaque,
+          for (final step in first.timeline)
+            if (step is TogetherStep)
+              TogetherStep([...step.steps, opaque])
+            else
+              step,
+        ],
+      ),
+      ...script.scenes.skip(1),
+    ]);
+    await runner(FakeStage(log), FakeVoice(log)).play(valid(withUnknown));
+    expect(log.calls, plain);
+  });
+
   test('starts the step after a line only when the line has been spoken',
       () async {
     final voice = FakeVoice(log, manual: true);

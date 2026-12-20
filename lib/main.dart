@@ -7,18 +7,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/app_language.dart';
-import 'app/editor_wiring.dart';
+import 'app/app_overrides.dart';
 import 'app/sample_install.dart';
-import 'app/stage_wiring.dart';
-import 'app/usage_wiring.dart';
 import 'features/audio/audio.dart';
 import 'features/drawings/drawings.dart' show registerCutOutModelLicence;
 
 /// Composition root entry point. The Riverpod container wraps the app, with the family's app
-/// language read before the first frame, "where is this used" wired between the modules
-/// ([usageOverrides]) and the theater wired as the stage `stories`' screens play on
-/// ([stageOverrides]) and the story editor as the one `stories`' screens open
-/// ([editorOverrides]); the own voices' credits go on the licences page, from the same voice
+/// language read before the first frame and the ports between the modules wired
+/// ([appOverrides]: "where is this used", the theater as the stage `stories`' screens play on,
+/// the story editor as the one they open); the own voices' credits go on the licences page, from the same voice
 /// packs the app speaks with ([voicePacksProvider]), and the cut-out model's
 /// ([registerCutOutModelLicence]). After the first frame the sample pack's new samples are
 /// installed ([runSampleInstall], plan sample-stories). The rest of the wiring
@@ -28,9 +25,7 @@ Future<void> main() async {
   final language = await AppLanguageStore().read();
   final container = ProviderContainer(overrides: [
     initialAppLanguageProvider.overrideWithValue(language),
-    ...usageOverrides(),
-    ...stageOverrides(),
-    ...editorOverrides(),
+    ...appOverrides(),
   ]);
   registerVoiceLicences(container.read(voicePacksProvider));
   registerCutOutModelLicence();

@@ -117,8 +117,9 @@ class _NoSampleDrawings implements SampleDrawings {
 }
 
 /// Where the library's figures, plates and drawings are used (plan story-store, Decision 4):
-/// "no users" until the app wires in the stories' answer (`lib/app`), so the drawings module
-/// never reaches `stories`. Asked before a delete, for a figure's "Used in" and the Figures
-/// tab's view by story.
+/// unwired ([UnwiredResourceUsage]: a delete doesn't go ahead, review D6) until the app wires in
+/// the stories' answer (`lib/app/app_overrides.dart`), so the drawings module never reaches
+/// `stories`. Asked before a delete, for a figure's "Used in" and the Figures tab's view by
+/// story.
 final resourceUsageProvider =
-    Provider<ResourceUsage>((ref) => const NoResourceUsage());
+    Provider<ResourceUsage>((ref) => const UnwiredResourceUsage());

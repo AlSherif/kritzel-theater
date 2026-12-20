@@ -1,0 +1,75 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 5,
+  "story": {
+    "id": "s-newer-broken",
+    "language": "en",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [],
+    "marks": [
+      "favourite"
+    ],
+    "sources": [],
+    "origin": "madeHere",
+    "basedOn": null,
+    "brief": null,
+    "content": {
+      "type": "scripted",
+      "script": {
+        "mood": "cheerful",
+        "style": "watercolour",
+        "cast": [],
+        "scenes": [
+          {
+            "id": "only",
+            "transition": {
+              "type": "cut"
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "wait",
+                "durationMs": 1000,
+                "ease": "in"
+              },
+              {
+                "type": "stageEffect",
+                "kind": "aurora",
+                "target": null,
+                "intensity": 0.5,
+                "colour": null,
+                "at": null,
+                "direction": null,
+                "durationMs": null
+              },
+              {
+                "type": "dance",
+                "role": "cat",
+                "durationMs": 500
+              },
+              {
+                "type": "wait",
+                "durationMs": 500
+              }
+            ],
+            "stageWish": null
+          }
+        ]
+      }
+    },
+    "ratings": [
+      5
+    ]
+  },
+  "signature": "abc"
+}

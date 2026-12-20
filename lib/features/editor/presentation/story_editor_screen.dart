@@ -235,6 +235,7 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
     final theme = Theme.of(context);
     final scene = script.scenes[selected];
     final lines = linesWithPaths(scene);
+    final unknown = unknownStepsIn(scene);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -303,7 +304,7 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
         Expanded(
           child: _stage
               ? _stageView(context, script, scene)
-              : lines.isEmpty
+              : lines.isEmpty && unknown == 0
                   ? Center(
                       child: Text(l10n.editorNoLines,
                           key: const ValueKey('editorNoLines'),
@@ -311,8 +312,24 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
                   : ListView.builder(
                       key: const ValueKey('editorLines'),
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                      itemCount: lines.length,
+                      itemCount: lines.length + (unknown > 0 ? 1 : 0),
                       itemBuilder: (context, index) {
+                        if (index == lines.length) {
+                          // Kept and skipped when the story plays (ADR-0026).
+                          return Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 760),
+                              child: Card(
+                                key: const ValueKey('editorUnknownSteps'),
+                                child: ListTile(
+                                  minTileHeight: 72,
+                                  leading: const Icon(Icons.help_outline),
+                                  title: Text(l10n.editorUnknownSteps(unknown)),
+                                ),
+                              ),
+                            ),
+                          );
+                        }
                         final line = lines[index];
                         final speaker = _speakerName(script, line.line) ??
                             l10n.editorNarrator;

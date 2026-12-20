@@ -61,8 +61,28 @@ void main() {
   });
 
   group('SystemMark', () {
-    test('a closed set: draft and sample', () {
-      expect(SystemMark.values.map((m) => m.name), ['draft', 'sample']);
+    test(
+        'open: the app knows draft and sample and keeps any well-formed word (ADR-0026)',
+        () {
+      expect(SystemMark.known.map((m) => m.name), ['draft', 'sample']);
+      expect(SystemMark.draft.isKnown, isTrue);
+      expect(const SystemMark('one-picture').isKnown, isFalse);
+      for (final good in ['draft', 'one-picture', 'v2', 'a-b-c', 'x' * 40]) {
+        expect(SystemMark.isWellFormed(good), isTrue, reason: good);
+      }
+      for (final bad in [
+        '',
+        'Draft',
+        '2nd',
+        'one--picture',
+        'one-',
+        '-one',
+        'one picture',
+        'one_picture',
+        'x' * 41,
+      ]) {
+        expect(SystemMark.isWellFormed(bad), isFalse, reason: bad);
+      }
     });
 
     test('sorted: by name, each once, unmodifiable', () {

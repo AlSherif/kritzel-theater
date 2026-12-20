@@ -2,9 +2,11 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../library/library.dart';
 import '../data/imaging/opencv_figure_cutter.dart';
 import '../data/imaging/opencv_segmenter.dart';
 import '../data/model/efficient_sam_figure_model.dart';
+import '../domain/figure_proposals_use_case.dart';
 import '../domain/review_ports.dart';
 import '../domain/segmenter.dart';
 
@@ -20,3 +22,13 @@ final figureCutterProvider =
 /// the build, else never available. Widget tests override it with [noFigureModel].
 final figureModelProvider =
     Provider<FigureModel>((ref) => EfficientSamFigureModel());
+
+/// Finding, proposing and saving a drawing's figures as a use case (with the cut assist's
+/// model and the background plate refresh).
+final figureProposalsProvider = Provider<FigureProposals>((ref) =>
+    FigureProposals(
+        library: ref.watch(drawingLibraryProvider),
+        segmenter: ref.watch(segmenterProvider),
+        cutter: ref.watch(figureCutterProvider),
+        model: ref.watch(figureModelProvider),
+        plates: ref.watch(backgroundPlatesProvider)));

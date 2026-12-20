@@ -76,3 +76,10 @@ title, language and dates for the list, and an index of what it uses (`story_use
 `validateScript` on the stored script and writes nothing when it fails, so the rule "checked at save" holds; a row of
 a newer format is listed, never decoded into a lesser model and never overwritten. Loading still checks the format
 only.
+
+## Note: format v4 keeps unknown fields (2026-12-20, plan [chain-use-cases](../../plans/m4-one-tap-story-1-chain-use-cases.md))
+From version 4 on, "unknown keys are rejected" holds only for documents of versions 1 to 3: a version 4 document keeps
+an unknown key in its object's extras and writes it back ([ADR-0026](0026-robustness-and-extensibility.md),
+[ADR-0022](0022-story-script-format-v2.md) amendment "v4"). The other rules stand: explicit fields, structural decoding,
+the raw script in `ScriptedStory`, rules checked at save and play. The store reads a newer row as far as it understands
+it and never rewrites it; an edit of it is stored as a new story based on it.
