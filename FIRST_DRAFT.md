@@ -1236,6 +1236,155 @@ The owner's follow-up the same day, verbatim:
   Owner, 2026-12-19, verbatim: "only the tints, rain and snow stay." "Off" removes only the weather tints (the
   per-scene greying, fog and sunny looks); rain and snow stay, since the lines name them.
 
+The owner's writer feedback of 2026-12-20, verbatim: "\"Unbearably boring\" is supposed to be funny, don'T just make it
+boring but make it so boring that it hurts, so that is sarcastically funny again, if you can manage that. also not all
+stories need to be soft, we don'T have only tiny kids, but i guess we will adress that with the audience setting."
+
+- **"Unbearably boring" is sarcastically funny:** so boring that it hurts and becomes funny again (the narrator
+  over-explains trivial things with great seriousness, exciting setups fizzle into nothing, the figures sigh about how
+  little happens), never merely dull; its instruction text is revised with a small live check in plan
+  [prompt-screen](docs/plans/m4-story-writing-7-prompt-screen.md) (revision 3, up to 0.05 USD), and its looks (tiny
+  centre-only glows, less colour but not grey, lame lightning, slow grey clouds) come with the batch "Lighting & looks"
+  (section "Lighting & looks (owner, 2026-12-20)" below).
+- **Not every story is soft:** how soft stories are follows the AI audience setting (before the beta, `TASKS.md`).
+
+### Lighting & looks (owner, 2026-12-20): **DECIDED, M4 batch "Lighting & looks"**
+The owner's feedback on the [lighting spike](docs/evaluations/lighting.md) and its lab, and on the cut-out fix's
+pictures, in two messages, verbatim:
+
+> "Lighting: - night can be even darker by default (adjustable by writer) - if a moon and stars are found and tagged
+> they should be removed during daytime, the same for a tagged sun during nighttime - I would consider a rainbow also a
+> source of light, even when it should just light itself. it's just like a magic thing and should glow. That's another
+> thing: the ai scan(or the story?) should tag everything that should or could glow, magic items could also glow. they
+> probably glow in a color or changing colors that fit the item and the setting, story, etc. so i guess the the scan
+> might mark it if it's obvious otherwise the story generator can just mark a thing as magical or magical light if the
+> magic is part of the story. The lighting looks decent otherwise. I think moods deserve stronger shaders that can
+> color a whole scene, but we can improve that later. OR it's up to the story writer to add it where appropriate? But
+> we have to offer the basic options, color schemes and effects for moods. The rainbow is not bad, the lightningt is
+> lame, make it a diagonal scary lightning or better yet: have multiple variants of stars, sun, moon, rainbon,
+> lightning, snow, rain etc. based on the mood if possible. the clouds definetely need some different styles too and a
+> cloudy rain or rainstorms needs more darker clouds moving a bit more aggressively. Later we can maybe dynamically
+> adjust effects via the ai to match a specificn scenes style and mood(research option for later)? The scene
+> transitions look pretty good for now. The focus and directed light was very nice. "unbearably boring" should not just
+> be gray thats lame, we want "unbearably boring" to be funny, so lamp glows and sun could be tiny, thinks might be
+> scaled in a lame way (I know thats hard and vague), but for the weather I would suggest minimizing the glow and
+> reach, or have only the center of the light source bright. Also reduce color saturation in light sources. maybe
+> reduce color saturation overall but not just make it gray. btw similarly there can be summer and winter, spring and
+> fall weather modificators in addition to the basic weather like cloudy and sunny. They can also just use shaders or
+> similar to modify colors. For exmaple: winter -> more cold colors: blue and white all else dimmer, summer: golden
+> glow, rich green and brown and stronger warm colors. spring: green, white, a bit yellow, golden. autumn: a bit grey
+> but with stronger autumn colors: yellow, red, orange, brown. and of course when nothing is mentioned we can go with
+> neutral again. Another idea for later: we should make everything extensible: export of stories to custom format, ai
+> access via custom formats, same for weather, moods, and specific effects. Some things we should solve via interfaces
+> in the code (export, ai access) other things maybe through definition files that are uploaded (effects, mood,
+> weather, time of year). We can add that as a later spike to define those ports and what can be extended, but you can
+> already have that in mind. About the optional light sources: we can mark them as exactly that: optional. they only
+> glow if the writer says so. let'S call it creative freedom. in the same way the writer can also switch off
+> everything else: all light sources, weather mood etc. when it fits the story at that point. the writer and the story
+> are king. Glow shape: looked mild in general but not bad, we can keep all the different variations, you choose some
+> reasonable defaults for glow, transitions etc. But again: I would say the story is king, let the writer and story
+> decide and then have an optional override again. Night: should be quite a lot darker as i said. Transitions: fine but
+> the writer can pick everything, including opening and closing. Looks: ... One thing that would be great: give the
+> writer an adjustable effect tool, so that the writer (AI) can create an effect within certain parameters, shader with
+> color spectrum, particle effect with particle type, colors, speed, direction, frequence, reach. maybe even use a
+> figure of the background or other figure as sprite for an effect? Since that is a bit bigge maybe we should create a
+> sprite [spike] for that to define a couple open tools and experiment with the ai on what works."
+
+On the cut-outs (the cut-out fix's pictures), verbatim: "1. the images look good. the hear outline on the owl is the
+only thing, but i guess thats ok. 2. i will check that later on the phone"
+
+> "Writer feedback: "Unbearably boring" is supposed to be funny, don'T just make it boring but make it so boring that
+> it hurts, so that is sarcastically funny again, if you can manage that. also not all stories need to be soft, we
+> don'T have only tiny kids, but i guess we will adress that with the audience setting.
+> 7. lighting should also have several variant but the default should look more diagonal and scary. The one you used
+> fit with "unbearably boring". Storm clouds: again default a bit more aggressive, the basic clouds just in grey can
+> when also moving very slowly, be a good fit for "unbearably boring" again.
+> For the lighting limits etc. for children: this is only valid for that audience, we don't want everything to be
+> boring by default (only for "uneblievably boring"), such limits only for the smallest audience. Also we can put an
+> epilepsy setting in later that limits effect range in the theater, no matter what the story says. For now: creative
+> freedom.
+> Extensibility: yes make everything extensible now if you can, or set the groundwork. What cannot be done via
+> definition files could be done via interfaces or uploaded resources. What exactly is what can be done in the spike,
+> but what is obvious and possible now, do now.
+> btw. time of day is also a good one: sunset and sunrise are also great opportunities for effects using directed
+> light fromt the sun and color shaders especially for the sky region, but also the whole scene. another great thing:
+> moonlit night: strong moon glow softer stars, directed moonlight at the focus maybe (writer decides). Add this as
+> input.
+> I think it makes sense to cut sun and moon etc as figures, they can then be marked background eh?
+> About your questions: 1. okay one spike is fine 2. no, see above 3. sounds okay
+> The rest you got right, go ahead, make the plans and implement as planned."
+
+The coordinator's three questions were: 1 one combined spike "looks round 2 and effect toolkit"; 2 a fixed flash
+limit under three per second that the writer can't lift; 3 the next batch split into "Lighting & looks" first, then
+"One-tap story". The coordinator's reading of the feedback, which the owner confirmed ("The rest you got right"):
+- **The story is king.** The writer decides per scene the weather, the season, the mood look, the time of day, each
+  light source on or off (optional ones included: "creative freedom"), glow strength, the transitions including the
+  opening and the closing; the app's values are defaults; the family's overrides stay possible (the effects look
+  paper or crayon; "Weather looks: off" removes only tints).
+- **The night is much darker** by default; the writer adjusts its strength.
+- **Day and night agree:** figures tagged moon or star are hidden by day, a tagged sun at night. The AI scan cuts a
+  drawn sun, moon and stars as figures of their own with the default role fixed (background, unmoving), so the stage
+  can hide them.
+- **Everything that glows is tagged** by the scan when it is obvious (lights, a rainbow, magic things), with a colour
+  hint and "optional" for things that may glow; the writer can make any figure glow (magic: a colour or changing
+  colours).
+- **Moods get stronger whole-scene looks;** basic colour schemes and effects per mood are offered and the writer
+  applies them.
+- **"Unbearably boring" is sarcastically funny,** so boring it hurts: tiny glows bright only in the centre, little
+  reach, less colour but not grey, lame scaling; the lame lightning and slow grey clouds belong to it.
+- **Seasons** (winter, spring, summer, autumn; none = neutral) are a second axis next to the weather, as colour grades.
+- **Times of day:** sunrise and sunset (directed sunlight, sky-region and whole-scene grades), the moonlit night
+  (strong moon glow, softer stars, directed moonlight on the focus if the writer wants), day and night.
+- **Effect variants per mood:** stars, sun, moon, rainbow, lightning (by default diagonal and scary, several
+  variants), rain, snow; clouds in several styles; storm clouds darker and more aggressive by default.
+- **An effect toolkit for the writer:** a parametric colour wash (a colour spectrum) and parametric particles (type,
+  colours, speed, direction, frequency, reach), possibly a figure or a piece of background as the particle sprite;
+  tried with the AI in the spike.
+- **Limits (answer 2):** no fixed flash limit; effect limits only for the smallest audience, with the AI audience
+  setting (before the beta), which also decides how soft stories are ("not all stories need to be soft"); an epilepsy
+  setting in the theater later that limits effects whatever the story says (`TASKS.md`). For now: creative freedom.
+- **Extensibility:** moods, weathers, seasons, times of day, effect variants and toolkit presets become data
+  definitions (shipped definition files with parameters) now, with ports where they are obvious now; an
+  extensibility spike (with `isaqb-software-architect`) later defines what else can be extended and how (export to
+  custom formats, AI access through custom formats, uploaded definition files and resources).
+- **Later research:** effects tuned by the AI to a scene's style and mood.
+- **Cut-outs:** the cut-out fix's pictures are accepted (the owl's hair outline is fine); the owner checks on the phone
+  later.
+
+The batch "Lighting & looks" (approved by the owner 2026-12-20 with "go ahead, make the plans and implement as
+planned"; plans `docs/plans/m4-lighting-looks-*`), the decisions with a one-line reason each:
+1. [looks-spike](docs/plans/m4-lighting-looks-1-looks-spike.md): one spike (answer 1) for the darker night, the times
+   of day, the seasons, the stronger mood looks, the funny boring look, the effect variants, the glowing rainbow and
+   magic things, the toolkit (tried with the AI, text only, up to 0.50 USD) and the draft look definitions. Reason:
+   every later plan builds on its parameters and definitions; its defaults bind unless the owner changes them before
+   plan 3.
+2. [glow-tags](docs/plans/m4-lighting-looks-2-glow-tags.md): two fixed tag categories, `light` (sun, moon, star, lamp,
+   candle, fire, window, rainbow, magic, other light) and `glow` (a colour hint or changing colours, and optional);
+   sun, moon and stars cut as figures with the default role fixed; the scan record to version 3; up to 0.10 USD.
+   Reason: tags are corrected where families already correct tags, and search comes free.
+3. [script-format-v4](docs/plans/m4-lighting-looks-3-script-format-v4.md): format v4 with migration; looks referred to
+   by open ids (a new look is data, not a format bump); the curtain gone everywhere. Reason: one bump for everything
+   the writer chooses; extensible by definitions.
+4. [scene-looks](docs/plans/m4-lighting-looks-4-scene-looks.md): the theater's new part `looks` owns the definition
+   files (versioned, with a schema and a source port as the groundwork for uploads); "Weather looks: off" also
+   neutralises season and mood tints. Reason: the looks are how the theater plays; one switch for all tints.
+5. [lights-and-toolkit](docs/plans/m4-lighting-looks-5-lights-and-toolkit.md): glows, sky bodies hidden by time,
+   the lighting steps and the toolkit on the stage; light figures leave a stage set's flat image. Reason: hiding needs
+   them as layers.
+6. [writer-looks](docs/plans/m4-lighting-looks-6-writer-looks.md): the writer writes v4 from the theater's vocabulary,
+   with "creative freedom"; up to 0.40 USD. Reason: the definitions reach the writer without code.
+- **The audience setting stays before the beta** (with the parent gate as a code and the output word check, as the
+  owner placed it on 2026-12-19). Reason: "for now: creative freedom" needs no limits yet.
+- **The extensibility spike** comes after the batch "One-tap story", before the offline batch and `.story` sharing,
+  which it shapes (export to custom formats, AI access through custom formats).
+- **Budget:** 1.00 USD for the batch (0.50 + 0.10 + 0.40), plus 0.05 USD for plan 7 of "Story writing". On the key
+  (about 5.96 USD): about 1.05 USD used after plan 5 of "Story writing"; still reserved for that batch 2.45 USD
+  (background clean-up spike 2.00, sample stories 0.40, the boring tone's check 0.05); with this batch about 4.50 USD
+  at most, leaving about 1.46 USD.
+- **Next batch "One-tap story"**, in this order: the one-tap story from a picture → spoken screen hints → story types b
+  and c → versions and "Translate this story" → mouths → "Edit a figure and ask the AI again" → story modifiers round 2
+  → the effects follow-ups (a real older tablet).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
