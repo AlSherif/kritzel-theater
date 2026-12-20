@@ -1612,5 +1612,13 @@
   "oneTapFailedNote": "The stage set couldn't be made. The figures are kept in the library.",
   "@oneTapFailedNote": {"description": "One-tap story: no stage set could be made from the pictures."},
   "playStoryNamed": "Play \"{title}\"",
-  "@playStoryNamed": {"description": "Stories tab: the play button's label for screen readers.", "placeholders": {"title": {"type": "String"}}}
+  "@playStoryNamed": {"description": "Stories tab: the play button's label for screen readers.", "placeholders": {"title": {"type": "String"}}},
+  "aiResultsUnknowns": "{count, plural, =1{The AI also said one thing the app doesn't use yet} other{The AI also said {count} things the app doesn't use yet}}",
+  "@aiResultsUnknowns": {"description": "AI results: a note under a picture's heading; tapping it lists what the scan answer held that the app doesn't use (plan one-tap-story, ADR-0026).", "placeholders": {"count": {"type": "int"}}},
+  "aiResultsUnknownsTitle": "What the AI also said",
+  "@aiResultsUnknownsTitle": {"description": "AI results: title of the list of what the app doesn't use yet."},
+  "aiResultsUnknownsPicture": "The picture",
+  "@aiResultsUnknownsPicture": {"description": "AI results, list of unused answers: said about the picture as a whole."},
+  "aiResultsUnknownsFigure": "Figure {number}",
+  "@aiResultsUnknownsFigure": {"description": "AI results, list of unused answers: said about the AI's figure number N.", "placeholders": {"number": {"type": "int"}}}
 }
