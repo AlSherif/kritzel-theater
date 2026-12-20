@@ -165,3 +165,9 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Running (2026-12-20): the full integration suite locally on own clones of the CI simulators ("KT-speech iPhone 18
   Pro" 699669CD…, "KT-speech iPad Pro 13" 667B0FBD…, iOS 27.2), results in the scratchpad; the clones are deleted
   afterwards.
+- T5 done: ADR-0024 (new, `0024-speech-recognized-on-the-device.md`), ADR-0009 note, ADR index; `audio.md` (frontmatter,
+  data, interface, invariants, layout, level 2 with `voices → dictation`, the section "Dictation (part dictation)" with
+  the state diagram); architecture §1 quality goal 1, §2 stack, §3 context diagram and table, §4 strategy, §5 `audio`
+  row and level-1 edge label, §8 privacy and native code, §9 list; `CLAUDE.md` stack line; `TASKS.md` (the setting
+  ticked with the open owner checks; the prompt screen line notes the button); `docs/log.md`. OKF validator
+  conformant (the 2 known warnings), boundary check 0 violations.
