@@ -149,7 +149,8 @@ Future<void> _openSettings(BuildContext context) async {
 /// language. Completes when the show is closed.
 Future<void> _playSampleShow(BuildContext context, WidgetRef ref) async {
   final languageCode = Localizations.localeOf(context).languageCode;
-  final sample = await homeSampleStory(ref, languageCode);
+  final sample = await homeSampleStory(ref, languageCode,
+      bundle: DefaultAssetBundle.of(context));
   if (!context.mounted) return;
   if (sample != null) {
     await ref.read(storyStageProvider).playStory(context, sample);
