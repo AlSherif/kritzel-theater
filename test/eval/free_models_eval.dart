@@ -1000,6 +1000,7 @@ Future<FreeRunSummary> runFreeModels(FreeRunConfig config,
     Future<void> Function(Duration)? sleep,
     List<Duration> backoff = defaultBackoff,
     DateTime Function()? clock,
+    void Function(RateLimitEvent event)? onRateLimit,
     void Function(String line)? progress}) async {
   final say = progress ?? (_) {};
   final now = clock ?? DateTime.now;
@@ -1061,9 +1062,11 @@ Future<FreeRunSummary> runFreeModels(FreeRunConfig config,
             inner: inner,
             pacer: shared,
             sleep: sleep,
-            backoff: backoff,
-            onRateLimit: (e) => say('  429 ${e.kind.name} ${e.model}: '
-                '${e.message.length > 120 ? e.message.substring(0, 120) : e.message}')),
+            backoff: backoff, onRateLimit: (e) {
+          say('  429 ${e.kind.name} ${e.model}: '
+              '${e.message.length > 120 ? e.message.substring(0, 120) : e.message}');
+          onRateLimit?.call(e);
+        }),
     };
     // The models' calls in turn (one request at a time), so a model its provider keeps
     // refusing doesn't hold the others up for the whole pass.
@@ -1218,6 +1221,7 @@ Future<List<ProbeResult>> probeCandidates(
     Future<void> Function(Duration)? sleep,
     List<Duration> backoff = defaultBackoff,
     void Function(RateLimitEvent event)? onRateLimit,
+    void Function(ProbeResult result)? onResult,
     void Function(String line)? progress}) async {
   final say = progress ?? (_) {};
   final shared = pacer ?? Pacer();
@@ -1228,6 +1232,7 @@ Future<List<ProbeResult>> probeCandidates(
     results.add(result);
     if (!candidate.id.endsWith(':free')) {
       say('${candidate.id}: not a :free slug, listed only');
+      onResult?.call(result);
       continue;
     }
     FreeLine line(bool jsonMode) => FreeLine(apiKey, candidate.id,
@@ -1260,6 +1265,8 @@ Future<List<ProbeResult>> probeCandidates(
     } finally {
       json.close();
     }
+    // Each candidate's probes are handed over at once, so an interrupted pass keeps them.
+    onResult?.call(result);
     if (json.transport.costUsd > 0 || json.transport.noCredit) {
       throw FreeRunStopped('cost or 402 in the probe of ${candidate.id}');
     }

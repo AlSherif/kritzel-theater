@@ -52,16 +52,13 @@ void main() {
         for (final v in (value ?? '').split(','))
           if (v.trim().isNotEmpty) v.trim(),
       ];
-  void logLimits(List<RateLimitEvent> events, String label) {
-    if (events.isEmpty) return;
-    final file = File('$rawRoot/rate-limits.jsonl')
-      ..parent.createSync(recursive: true);
-    file.writeAsStringSync(
-        events
-            .map((e) => '${jsonEncode({'step': label, ...e.toJson()})}\n')
-            .join(),
-        mode: FileMode.append);
-  }
+  // Each 429 is appended as it comes, so an interrupted run keeps the ones it met.
+  void Function(RateLimitEvent) logLimit(String label) => (e) {
+        File('$rawRoot/rate-limits.jsonl')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync('${jsonEncode({'step': label, ...e.toJson()})}\n',
+              mode: FileMode.append, flush: true);
+      };
 
   Future<void> probeStep(Set<String> only) async {
     final pacer = Pacer();
@@ -86,22 +83,18 @@ void main() {
         if (only.isEmpty || only.contains(c.id) || !earlier.containsKey(c.id))
           c,
     ];
-    final events = <RateLimitEvent>[];
-    final probes = await probeCandidates(key!, probed,
-        inner: http.Client.new,
-        pacer: pacer,
-        progress: stdout.writeln,
-        onRateLimit: events.add);
-    logLimits(events, 'probe');
     final now = DateTime.now().toUtc().toIso8601String();
-    Map<String, Object?> entry(FreeCandidate c) {
-      final i = probed.indexOf(c);
+    // The probes so far by id; written after each candidate, so an interrupted pass keeps them
+    // (a candidate not probed yet in this pass keeps its earlier probes).
+    final probes = <String, ProbeResult>{};
+    Map<String, Object?>? entry(FreeCandidate c) {
+      final probe = probes[c.id];
       final before = earlier[c.id];
-      if (i < 0) return before!;
+      if (probe == null) return before;
       return {
         ...c.toJson(),
         'probedAt': now,
-        'probes': probes[i].toJson(),
+        'probes': probe.toJson(),
         if (before != null)
           'earlierProbes': [
             ...((before['earlierProbes'] as List?) ?? const []),
@@ -113,12 +106,21 @@ void main() {
       };
     }
 
-    file
+    void write() => file
       ..createSync(recursive: true)
       ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
             'listedAt': now,
-            'candidates': [for (final c in candidates) entry(c)],
+            'candidates': [for (final c in candidates) entry(c) ?? c.toJson()],
           })}\n');
+    await probeCandidates(key!, probed,
+        inner: http.Client.new,
+        pacer: pacer,
+        progress: stdout.writeln,
+        onRateLimit: logLimit('probe'), onResult: (result) {
+      probes[result.candidate.id] = result;
+      write();
+    });
+    write();
   }
 
   test('free models: live step $step', () async {
@@ -200,9 +202,9 @@ void main() {
           ),
           inner: http.Client.new,
           pacer: pacer,
+          onRateLimit: logLimit('scan run ${env['KRITZEL_FREE_RUN'] ?? '1'}'),
           progress: stdout.writeln,
         );
-        logLimits(summary.events, 'scan run ${env['KRITZEL_FREE_RUN'] ?? '1'}');
         stdout.writeln('Sends ${summary.sent}, passes ${summary.passes}, '
             'pending ${summary.pending}, privacy violations '
             '${summary.privacyViolations}, cost ${summary.costUsd}, '
@@ -236,13 +238,14 @@ void main() {
           inputs: buildInputs(loadInputPhotos()),
           http: () {
             final transport = FreeTransport(http.Client(),
-                pacer: pacer, attemptTimeout: const Duration(seconds: 240));
+                pacer: pacer,
+                onRateLimit: logLimit('story'),
+                attemptTimeout: const Duration(seconds: 240));
             transports.add(transport);
             return RecordingClient(transport, key);
           },
           progress: stdout.writeln,
         );
-        logLimits([for (final t in transports) ...t.events], 'story');
         final cost = transports.fold<double>(0, (s, t) => s + t.costUsd);
         final violations =
             transports.fold<int>(0, (s, t) => s + t.privacyViolations);
