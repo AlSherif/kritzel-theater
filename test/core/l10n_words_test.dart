@@ -42,4 +42,22 @@ void main() {
     expect(offenders, isEmpty);
     expect(de['tabImages'], 'Bilder');
   });
+
+  // A key given twice parses as the last one and silently replaces the first string
+  // (plan prompt-screen: a second "reviewTitle" renamed the figure review).
+  for (final path in ['lib/core/l10n/app_en.arb', 'lib/core/l10n/app_de.arb']) {
+    test('$path names every key once', () {
+      final keys = [
+        for (final match in RegExp(r'^  "([^"]+)":', multiLine: true)
+            .allMatches(File(path).readAsStringSync()))
+          match.group(1)!,
+      ];
+      final seen = <String>{};
+      expect([
+        for (final k in keys)
+          if (!seen.add(k)) k
+      ], isEmpty);
+      expect(keys, contains('tabImages'));
+    });
+  }
 }

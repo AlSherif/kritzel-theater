@@ -311,8 +311,9 @@ class _StoryCard extends StatelessWidget {
                     right: 8,
                     bottom: 8,
                     child: Tooltip(
-                      message:
-                          story.isDraft ? l10n.reviewTitle : l10n.playStory,
+                      message: story.isDraft
+                          ? l10n.storyReviewTitle
+                          : l10n.playStory,
                       child: CircleAvatar(
                         radius: 24,
                         backgroundColor: theme.colorScheme.primary,
