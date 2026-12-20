@@ -1,0 +1,416 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-own-lines-de",
+  "title": "Die verlorene Karotte im Gehege",
+  "language": "de",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-animals"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [
+    "Hoppel: Ich habe meine Karotte verloren.",
+    "Quaki: Quak! Ich helfe dir suchen.",
+    "Hoppel: Da ist sie ja, in der rosa Kiste!"
+   ],
+   "tone": "unbearablyBoring",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-animals"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "sample-animals-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "sample-animals-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "sample-animals-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die rosa Kiste",
+      "figure": "sample-animals-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-animals/sample-set-animals-0"
+      },
+      "onStage": [
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.55,
+         "y": 0.45
+        },
+        "facing": "left",
+        "scale": 0.37459599224305107,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "left",
+        "scale": 0.28093083387201034,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.4
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.31,
+         "y": 0.43
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Hier ist eine Wiese mit Zaun. Wir erklären das in Ruhe: eins, zwei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Ich habe meine Karotte verloren.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Quak! Ich helfe dir suchen.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Eins. Das war Schritt eins. Sehr gut.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.33,
+         "y": 0.43
+        },
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-animals/sample-set-animals-0"
+      },
+      "onStage": [
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.55,
+         "y": 0.45
+        },
+        "facing": "left",
+        "scale": 0.37459599224305107,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "left",
+        "scale": 0.28093083387201034,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.33,
+         "y": 0.43
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.31,
+         "y": 0.43
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt Schritt zwei. Er ist genauso wichtig. Eins, zwei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Eins ... und noch eins. Das ist anstrengend.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Ich warte noch ein bisschen. Und noch ein bisschen.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.38,
+         "y": 0.44
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ach, das Geräusch war nur der Wind. Kein Abenteuer.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-animals/sample-set-animals-0"
+      },
+      "onStage": [
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.55,
+         "y": 0.45
+        },
+        "facing": "left",
+        "scale": 0.37459599224305107,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.38,
+         "y": 0.44
+        },
+        "facing": "left",
+        "scale": 0.28093083387201034,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.33,
+         "y": 0.43
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.31,
+         "y": 0.43
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt schauen wir langsam in die rosa Kiste. Eins, dann zwei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Da ist sie ja, in der rosa Kiste!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "hoppel",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Ich zähle jetzt bis zwei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Karotte ist gefunden. Ende. Das war alles.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

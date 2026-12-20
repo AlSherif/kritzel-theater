@@ -1,0 +1,231 @@
+{
+ "format": 1,
+ "id": "sample-set-journey",
+ "title": "Die große Reise",
+ "setting": "von der Wiese zu den Tieren und nach Hause",
+ "tags": [],
+ "createdAt": "2026-12-20T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-journey-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-meadow-plate-0-1-2-3-4-5"
+   },
+   "figures": [
+    {
+     "id": "sample-set-journey-0-0",
+     "figure": "sample-meadow-5",
+     "x": 0.7880145698427382,
+     "y": 0.4172062904717854,
+     "scale": 1.1920179727765299,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die große Sonne",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-0-1",
+     "figure": "sample-meadow-0",
+     "x": 0.1792032839962997,
+     "y": 0.6234967622571693,
+     "scale": 1.3426721289811023,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die große Schwester",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-0-2",
+     "figure": "sample-meadow-2",
+     "x": 0.3285441720629047,
+     "y": 0.547641073080481,
+     "scale": 1.1840888066604998,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das Kind in Blau",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-0-3",
+     "figure": "sample-meadow-1",
+     "x": 0.47710453283996296,
+     "y": 0.5115633672525439,
+     "scale": 1.081009647152108,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das Mädchen mit dem hohen Zopf",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-0-4",
+     "figure": "sample-meadow-3",
+     "x": 0.5934030989824237,
+     "y": 0.49121184088806663,
+     "scale": 0.8193471653231136,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die kleine Schwester",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-0-5",
+     "figure": "sample-meadow-4",
+     "x": 0.682123034227567,
+     "y": 0.5060129509713229,
+     "scale": 0.6845513413506014,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die ganz kleine Schwester",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  },
+  {
+   "id": "sample-set-journey-1",
+   "base": {
+    "type": "plate",
+    "figure": "sample-animals-plate-0-1-2-3-4-5"
+   },
+   "figures": [
+    {
+     "id": "sample-set-journey-1-0",
+     "figure": "sample-animals-2",
+     "x": 0.5489960407239819,
+     "y": 0.4479638009049774,
+     "scale": 0.6140917905623788,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Brauni",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-1-1",
+     "figure": "sample-animals-1",
+     "x": 0.418552036199095,
+     "y": 0.44343891402714936,
+     "scale": 0.5300581771170007,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Quaki",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-1-2",
+     "figure": "sample-animals-0",
+     "x": 0.30847002262443435,
+     "y": 0.3552036199095023,
+     "scale": 0.3102779573367809,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Hoppel",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-1-3",
+     "figure": "sample-animals-3",
+     "x": 0.3135605203619909,
+     "y": 0.4321266968325792,
+     "scale": 0.24563671622495156,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die rosa Kiste",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-1-4",
+     "figure": "sample-animals-4",
+     "x": 0.713164592760181,
+     "y": 0.580316742081448,
+     "scale": 0.3425985778926956,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Rotkäppchen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-1-5",
+     "figure": "sample-animals-5",
+     "x": 0.7993848981900453,
+     "y": 0.5961538461538463,
+     "scale": 0.3652230122818359,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Piepsi",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": {
+    "toward": "right",
+    "loop": [],
+    "loopScreens": 0
+   }
+  },
+  {
+   "id": "sample-set-journey-2",
+   "base": {
+    "type": "plate",
+    "figure": "sample-room-plate-0-8"
+   },
+   "figures": [
+    {
+     "id": "sample-set-journey-2-0",
+     "figure": "sample-room-0",
+     "x": 0.5129127358490566,
+     "y": 0.6446540880503144,
+     "scale": 0.7852650494159928,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das Mädchen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-journey-2-1",
+     "figure": "sample-room-8",
+     "x": 0.5521816037735849,
+     "y": 0.6150943396226415,
+     "scale": 0.14555256064690025,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die kleine Kiste",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": {
+    "toward": "right",
+    "loop": [],
+    "loopScreens": 0
+   }
+  }
+ ]
+}

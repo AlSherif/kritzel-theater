@@ -1,0 +1,420 @@
+{
+ "format": 1,
+ "id": "sample-owl",
+ "analysis": {
+  "analysedAt": "2026-12-20T00:00:00.000Z",
+  "result": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Die schlafende Eule im Herbst",
+    "summary": "In der Mitte steht eine große braune Eule mit geschlossenen Augen auf einem Ast. Um sie herum sind rote und rosa Herbstblätter gemalt.",
+    "tags": {
+     "theme": [
+      "animals",
+      "autumn",
+      "nature"
+     ],
+     "setting": [
+      "meadow",
+      "autumn"
+     ],
+     "style": [
+      "cute",
+      "colourful",
+      "painterly",
+      "playful"
+     ],
+     "mood": [
+      "calm",
+      "cosy",
+      "cute",
+      "sleepy",
+      "gentle"
+     ],
+     "technique": [
+      "watercolour",
+      "ink"
+     ]
+    },
+    "stageSetTitle": "Die Eule und die Herbstblätter",
+    "setting": "ein Ast mit bunten Herbstblättern",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.018,
+      0.035,
+      0.968,
+      0.858
+     ],
+     "name": "die Eule",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Eule mit geschlossenen Augen",
+     "summary": "Eine große braune Eule mit Ohren, runden Flügeln und geschlossenen Augen. Sie steht mit dünnen Beinen auf einem Ast.",
+     "tags": {
+      "kind": [
+       "animal",
+       "owl"
+      ],
+      "form": [
+       "round",
+       "oval"
+      ],
+      "mood": [
+       "calm",
+       "sleepy",
+       "gentle",
+       "cute"
+      ],
+      "character": [
+       "calm",
+       "gentle",
+       "wise",
+       "sleepy"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "brown",
+      "black",
+      "green"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.69,
+      0.005,
+      1.0,
+      0.31
+     ],
+     "name": "das rote Blatt",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "rotes Herbstblatt oben rechts",
+     "summary": "Ein großes rotes Blatt oben rechts neben der Eule.",
+     "tags": {
+      "kind": [
+       "plant",
+       "leaf"
+      ],
+      "form": [
+       "heart_shaped",
+       "irregular"
+      ],
+      "mood": [
+       "cheerful",
+       "cosy"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "red",
+      "orange"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.083,
+      0.108,
+      0.312,
+      0.275
+     ],
+     "name": "das kleine Blatt",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "rotes Herzblatt oben links",
+     "summary": "Ein kleines rotes Blatt oben links, mit schwarzen Linien darüber.",
+     "tags": {
+      "kind": [
+       "plant",
+       "leaf"
+      ],
+      "form": [
+       "heart_shaped",
+       "irregular"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.103,
+      0.74,
+      0.302,
+      0.89
+     ],
+     "name": "das Herzblatt",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "rotes Herzblatt unten links",
+     "summary": "Ein kleines rotes herzförmiges Blatt unten links auf dem Ast.",
+     "tags": {
+      "kind": [
+       "plant",
+       "leaf"
+      ],
+      "form": [
+       "heart_shaped"
+      ],
+      "mood": [
+       "loving",
+       "cheerful"
+      ],
+      "pose": [
+       "lying"
+      ]
+     },
+     "colours": [
+      "red",
+      "pink"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.622,
+      0.7,
+      0.895,
+      0.935
+     ],
+     "name": "das rosa Blatt",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "rosa Blatt unten rechts",
+     "summary": "Ein hellrosa gezacktes Blatt unten rechts neben den Füßen der Eule.",
+     "tags": {
+      "kind": [
+       "plant",
+       "leaf"
+      ],
+      "form": [
+       "jagged",
+       "pointed"
+      ],
+      "mood": [
+       "gentle",
+       "cosy"
+      ],
+      "pose": [
+       "lying"
+      ]
+     },
+     "colours": [
+      "pink",
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.0,
+      0.74,
+      0.972,
+      0.99
+     ],
+     "name": "der Ast",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 0
+     },
+     "sizeClass": "medium",
+     "what": "schwarzer Ast",
+     "summary": "Eine lange schwarze Linie als Ast am unteren Bildrand, auf dem die Eule steht.",
+     "tags": {
+      "kind": [
+       "plant",
+       "branch"
+      ],
+      "form": [
+       "long",
+       "thin",
+       "curved"
+      ],
+      "mood": [
+       "calm"
+      ],
+      "pose": [
+       "lying"
+      ]
+     },
+     "colours": [
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-owl-0",
+   "box": [
+    18,
+    6,
+    1116,
+    1086
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-owl-1",
+   "box": [
+    786,
+    7,
+    348,
+    369
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-owl-2",
+   "box": [
+    100,
+    129,
+    248,
+    204
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-owl-3",
+   "box": [
+    120,
+    908,
+    219,
+    178
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-owl-4",
+   "box": [
+    708,
+    867,
+    303,
+    275
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-owl-5",
+   "box": [
+    0,
+    1035,
+    1098,
+    176
+   ],
+   "defaultRole": "fixed",
+   "name": null,
+   "makesSounds": false,
+   "view": "none",
+   "headingDeg": null,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-owl-plate-0-1-2-3-4",
+   "removed": [
+    "sample-owl-0",
+    "sample-owl-1",
+    "sample-owl-2",
+    "sample-owl-3",
+    "sample-owl-4"
+   ]
+  }
+ ]
+}

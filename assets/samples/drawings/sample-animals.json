@@ -1,0 +1,531 @@
+{
+ "format": 1,
+ "id": "sample-animals",
+ "analysis": {
+  "analysedAt": "2026-12-20T00:00:00.000Z",
+  "result": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Tiere im Gehege auf der Wiese",
+    "summary": "Auf der Wiese stehen ein weißes Tier hinter einer Kiste, ein grüner Frosch und ein braunes Tier mit Kapuze in einem großen Zaunring. Rechts stehen zwei rote Vögel neben einem kleinen Haus in einem kleineren Zaunring. Oben links leuchtet die Sonne.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "calm"
+     ],
+     "setting": [
+      "meadow",
+      "farm",
+      "enclosure"
+     ],
+     "technique": [
+      "pencil",
+      "coloured_pencil"
+     ],
+     "theme": [
+      "animals",
+      "friendship"
+     ]
+    },
+    "stageSetTitle": "Die Freunde im Gehege",
+    "setting": "im Gehege auf einer Wiese mit Weg und Zaun",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.205,
+      0.242,
+      0.29,
+      0.363
+     ],
+     "name": "Hoppel",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "weißes Kaninchen hinter Kiste",
+     "summary": "Ein weißes Tier mit zwei Ohren und kleinen Augen schaut über eine rosa Kiste.",
+     "tags": {
+      "character": [
+       "curious",
+       "gentle"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "rabbit"
+      ],
+      "mood": [
+       "cute",
+       "calm"
+      ],
+      "pose": [
+       "sitting",
+       "standing"
+      ]
+     },
+     "colours": [
+      "white",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.34,
+      0.253,
+      0.445,
+      0.443
+     ],
+     "name": "Quaki",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "grüner Frosch",
+     "summary": "Ein hellgrüner Frosch mit großen Augen sitzt im Zaunring.",
+     "tags": {
+      "character": [
+       "friendly",
+       "curious"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "frog"
+      ],
+      "mood": [
+       "cute",
+       "calm"
+      ],
+      "pose": [
+       "sitting"
+      ]
+     },
+     "colours": [
+      "green",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.523,
+      0.228,
+      0.65,
+      0.452
+     ],
+     "name": "Brauni",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "braunes Tier mit Kapuze",
+     "summary": "Ein braunes Tier mit spitzen Ohren, weißem Gesicht und einem Mantel steht im Zaunring.",
+     "tags": {
+      "character": [
+       "gentle",
+       "curious"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "owl"
+      ],
+      "mood": [
+       "cute",
+       "calm"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "brown",
+      "white",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.208,
+      0.343,
+      0.305,
+      0.433
+     ],
+     "name": "die rosa Kiste",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "rosa Kiste",
+     "summary": "Eine rosa Kiste mit Gitterlinien steht vor dem weißen Tier.",
+     "tags": {
+      "form": [
+       "square",
+       "rectangular"
+      ],
+      "kind": [
+       "object",
+       "box"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "pink",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.755,
+      0.456,
+      0.813,
+      0.583
+     ],
+     "name": "Rotkäppchen",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "roter Vogel links",
+     "summary": "Ein kleiner roter Vogel mit großen Augen und einem kleinen Kamm steht neben dem Häuschen.",
+     "tags": {
+      "character": [
+       "cheerful",
+       "curious"
+      ],
+      "form": [
+       "round",
+       "oval"
+      ],
+      "kind": [
+       "animal",
+       "bird"
+      ],
+      "mood": [
+       "cute",
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "red",
+      "black",
+      "orange"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.868,
+      0.464,
+      0.923,
+      0.598
+     ],
+     "name": "Piepsi",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "roter Vogel rechts",
+     "summary": "Ein kleiner roter Vogel mit großen Augen und einem kleinen Kamm steht rechts neben dem Häuschen.",
+     "tags": {
+      "character": [
+       "cheerful",
+       "curious"
+      ],
+      "form": [
+       "round",
+       "oval"
+      ],
+      "kind": [
+       "animal",
+       "bird"
+      ],
+      "mood": [
+       "cute",
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "red",
+      "black",
+      "orange"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.81,
+      0.436,
+      0.873,
+      0.588
+     ],
+     "name": "das kleine Häuschen",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "kleines rosa Haus",
+     "summary": "Ein kleines rosa Häuschen mit spitzem Dach steht zwischen den beiden roten Vögeln.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "building",
+       "house"
+      ],
+      "mood": [
+       "calm",
+       "cute"
+      ]
+     },
+     "colours": [
+      "pink",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.025,
+      0.002,
+      0.102,
+      0.095
+     ],
+     "name": "die Sonne",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "huge",
+     "what": "gelbe Sonne",
+     "summary": "Eine blassgelbe Sonne ist oben links auf dem Papier gemalt.",
+     "tags": {
+      "form": [
+       "round",
+       "oval"
+      ],
+      "kind": [
+       "nature",
+       "sun"
+      ],
+      "mood": [
+       "calm",
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "yellow"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-animals-0",
+   "box": [
+    245,
+    218,
+    95,
+    96
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-animals-1",
+   "box": [
+    409,
+    228,
+    113,
+    164
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-animals-2",
+   "box": [
+    596,
+    206,
+    149,
+    190
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-animals-3",
+   "box": [
+    245,
+    306,
+    111,
+    76
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-animals-4",
+   "box": [
+    897,
+    407,
+    63,
+    106
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-animals-5",
+   "box": [
+    1036,
+    414,
+    56,
+    113
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  },
+  {
+   "id": "sample-animals-6",
+   "box": [
+    969,
+    388,
+    67,
+    129
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 6
+  },
+  {
+   "id": "sample-animals-7",
+   "box": [
+    35,
+    0,
+    81,
+    76
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 7
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-animals-plate-0-1-2-3-4-5",
+   "removed": [
+    "sample-animals-0",
+    "sample-animals-1",
+    "sample-animals-2",
+    "sample-animals-3",
+    "sample-animals-4",
+    "sample-animals-5"
+   ]
+  }
+ ]
+}

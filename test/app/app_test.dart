@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
@@ -17,6 +18,10 @@ import 'package:kritzel_theater/features/audio/audio.dart'
     show VoiceSettingsScreen;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show storyLibraryProvider;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,7 +32,9 @@ void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
   Future<void> pumpApp(WidgetTester tester,
-      {required Size size, Locale? locale}) async {
+      {required Size size,
+      Locale? locale,
+      List<Override> overrides = const []}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -40,7 +47,8 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null));
-    await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
+    await tester.pumpWidget(
+        ProviderScope(overrides: overrides, child: const KritzelTheaterApp()));
     await tester.pumpAndSettle();
   }
 
@@ -67,15 +75,21 @@ void main() {
   ]) {
     testWidgets('the sample button opens the theater on a $label',
         (tester) async {
-      await pumpApp(tester, size: size);
+      // An empty story library: the sample pack isn't installed.
+      final stories =
+          DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+      addTearDown(stories.close);
+      await pumpApp(tester,
+          size: size,
+          overrides: [storyLibraryProvider.overrideWithValue(stories)]);
       final button = find.text('Play the sample show');
       expect(button, findsOneWidget);
       expect(
           tester.getSize(find.byKey(const ValueKey('playSampleShow'))).height,
           greaterThanOrEqualTo(48));
       await tester.tap(button);
-      // Without the sample pack installed (no story library on a widget test's device) it
-      // plays the built-in show; looking for the sample story is real I/O.
+      // Without the sample story in the library it plays the built-in show; looking for the
+      // sample story is real I/O.
       await pumpUntilRealIo(
           tester, () => find.byType(TheaterScreen).evaluate().isNotEmpty,
           what: 'the theater');

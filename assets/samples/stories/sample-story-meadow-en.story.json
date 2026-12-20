@@ -1,0 +1,531 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-meadow-en",
+  "title": "The Sun That Came Back",
+  "language": "en",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-meadow"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The big sun sets in the evening, night falls and stars sparkle. The five friends make a wish. In the morning the sun rises again and it becomes a bright day.",
+   "ownLines": [],
+   "tone": "dreamy",
+   "genre": "fairyTale",
+   "seed": null,
+   "stageSets": [
+    "sample-set-meadow"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "sonne",
+      "name": "the big sun",
+      "figure": "sample-meadow-5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bigsister",
+      "name": "the big sister",
+      "figure": "sample-meadow-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bluechild",
+      "name": "the child in blue",
+      "figure": "sample-meadow-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "braidgirl",
+      "name": "the girl with the high ponytail",
+      "figure": "sample-meadow-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "littlesister",
+      "name": "the little sister",
+      "figure": "sample-meadow-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "tinysister",
+      "name": "the tiny sister",
+      "figure": "sample-meadow-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.42
+        },
+        "facing": "right",
+        "scale": 1.4185013876040704,
+        "figure": null
+       },
+       {
+        "role": "bigsister",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "bluechild",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "braidgirl",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "littlesister",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "tinysister",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Once upon a time, under a sunny sky, five friends watched the big sun.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bigsister"
+        },
+        "text": "Good evening, sun. Thank you for the warm day.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "sonne",
+        "to": {
+         "x": 0.79,
+         "y": 0.78
+        },
+        "durationMs": 5000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "littlesister"
+        },
+        "text": "Sleep well, sun. We will see you in the morning.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": "a soft golden evening glow near the setting sun"
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.78
+        },
+        "facing": "right",
+        "scale": 1.4185013876040704,
+        "figure": null
+       },
+       {
+        "role": "bigsister",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "bluechild",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "braidgirl",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "littlesister",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "tinysister",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Night fell softly, and the stars began to sparkle one by one.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bluechild"
+        },
+        "text": "Let us make a wish together, very quietly.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "braidgirl"
+        },
+        "text": "I wish for a bright morning and a happy new day.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "say",
+          "speaker": {
+           "type": "role",
+           "role": "tinysister"
+          },
+          "text": "And we wish it with you!",
+          "recording": null
+         },
+         {
+          "type": "bounce",
+          "role": "bigsister",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "littlesister",
+          "durationMs": 1000
+         },
+         {
+          "type": "stageEffect",
+          "kind": "sparkle",
+          "target": "bluechild",
+          "intensity": 0.6,
+          "colour": null,
+          "at": null,
+          "direction": null,
+          "durationMs": null
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Then all five friends waited, listening to the quiet night.",
+        "recording": null
+       }
+      ],
+      "stageWish": "tiny twinkling stars appearing in the night sky"
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.78
+        },
+        "facing": "right",
+        "scale": 1.4185013876040704,
+        "figure": null
+       },
+       {
+        "role": "bigsister",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "bluechild",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "braidgirl",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "littlesister",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "tinysister",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In the morning, the sun rose again, just as they had wished.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "sonne",
+        "to": {
+         "x": 0.79,
+         "y": 0.42
+        },
+        "durationMs": 5000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bigsister"
+        },
+        "text": "Good morning, sun! A bright new day is here!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "tinysister",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And they lived happily ever after, under the shining sun.",
+        "recording": null
+       }
+      ],
+      "stageWish": "a soft pink morning glow spreading across the sky"
+     }
+    ]
+   }
+  }
+ }
+}

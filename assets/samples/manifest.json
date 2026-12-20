@@ -1,0 +1,692 @@
+{
+ "format": 1,
+ "pack": 1,
+ "drawings": [
+  "sample-meadow",
+  "sample-cat",
+  "sample-owl",
+  "sample-princesses",
+  "sample-animals",
+  "sample-room"
+ ],
+ "stageSets": [
+  "sample-set-meadow",
+  "sample-set-cat",
+  "sample-set-owl",
+  "sample-set-princesses",
+  "sample-set-animals",
+  "sample-set-room",
+  "sample-set-journey"
+ ],
+ "stories": [
+  "sample-story-meadow-de",
+  "sample-story-meadow-en",
+  "sample-story-cat-de",
+  "sample-story-cat-en",
+  "sample-story-owl-de",
+  "sample-story-owl-en",
+  "sample-story-princesses-de",
+  "sample-story-princesses-en",
+  "sample-story-animals-de",
+  "sample-story-animals-en",
+  "sample-story-room-de",
+  "sample-story-room-en",
+  "sample-story-journey-de",
+  "sample-story-journey-en",
+  "sample-story-magic-de",
+  "sample-story-magic-en",
+  "sample-story-own-lines-de",
+  "sample-story-own-lines-en"
+ ],
+ "home": {
+  "de": "sample-story-meadow-de",
+  "en": "sample-story-meadow-en"
+ },
+ "files": [
+  {
+   "path": "drawings/sample-animals-0.mask.png",
+   "bytes": 531,
+   "sha256": "6b46210df8a2b85a1f9779ea97d2ef843811a15ee99027c630a8272453ebcf0d"
+  },
+  {
+   "path": "drawings/sample-animals-0.png",
+   "bytes": 20648,
+   "sha256": "7fde020c6a966562340f7af5df0967106bbc03efa1d2833a94a28cee9babfc8f"
+  },
+  {
+   "path": "drawings/sample-animals-1.mask.png",
+   "bytes": 834,
+   "sha256": "1f7067d825fc3270b148259edeb36affbaaacdeb1dbe31fcf1ad7d3258c8938a"
+  },
+  {
+   "path": "drawings/sample-animals-1.png",
+   "bytes": 46423,
+   "sha256": "bcb941a6a1e5ece117900e1237a8bd2e4bdf83e41b00f8231e2536609a630e93"
+  },
+  {
+   "path": "drawings/sample-animals-2.mask.png",
+   "bytes": 1034,
+   "sha256": "85aff14cac2e88d1c9443c5e7be74bae902bad12ccdbab18f846531023bd9f69"
+  },
+  {
+   "path": "drawings/sample-animals-2.png",
+   "bytes": 74922,
+   "sha256": "db415e49640ffcb03e502557ba84baecf7fa58c9a0fd1f8290dbe7ed57df71ed"
+  },
+  {
+   "path": "drawings/sample-animals-3.mask.png",
+   "bytes": 406,
+   "sha256": "5db1e72520d3d1ac8583f30f1ec661c3502b004235495433c4a4989703a18f4e"
+  },
+  {
+   "path": "drawings/sample-animals-3.png",
+   "bytes": 21036,
+   "sha256": "d4df17cda230aebe47a02bdf5a7a074ba4af1372d3fb11052386ee087876b9ee"
+  },
+  {
+   "path": "drawings/sample-animals-4.mask.png",
+   "bytes": 526,
+   "sha256": "2710bcf7d6e4f59fa371de08352185874fb829065de566a4d421b408200252ce"
+  },
+  {
+   "path": "drawings/sample-animals-4.png",
+   "bytes": 17966,
+   "sha256": "bf264e977105d847924942e85aa2102a17e2fd91d6ec17b51a04868af5fc4af4"
+  },
+  {
+   "path": "drawings/sample-animals-5.mask.png",
+   "bytes": 505,
+   "sha256": "77d131fdb0d5a5a986dcc020db8dab3c55178efc9d563fb25e7e34cdc6f2800b"
+  },
+  {
+   "path": "drawings/sample-animals-5.png",
+   "bytes": 18009,
+   "sha256": "f1bb3b6b4ab4438c6d56ac3fdefd5245c20159168768090a11adc36db9480544"
+  },
+  {
+   "path": "drawings/sample-animals-6.mask.png",
+   "bytes": 486,
+   "sha256": "d22d5b6df2353f333cf0b53d67b463cc0ee8fe4703269c94542ca852e1c2f57a"
+  },
+  {
+   "path": "drawings/sample-animals-6.png",
+   "bytes": 22803,
+   "sha256": "e1078d00c001492d109de3e116bc2f76ebea24dde10a8c7fab220e1b629e743e"
+  },
+  {
+   "path": "drawings/sample-animals-7.mask.png",
+   "bytes": 367,
+   "sha256": "fe31127d070d0634a71161a1e4ada578a9d5a6354e1a4154b4b6ff6f835500f9"
+  },
+  {
+   "path": "drawings/sample-animals-7.png",
+   "bytes": 10483,
+   "sha256": "a59863b8ca92011f98abdb840cc05b1edc666b2fc54357a1e8fc3e51042db3e9"
+  },
+  {
+   "path": "drawings/sample-animals-plate-0-1-2-3-4-5.jpg",
+   "bytes": 187339,
+   "sha256": "7f795677498abf42b35f6892cea7468cecf2a54bbb5f605b4c2519ce8db18e2e"
+  },
+  {
+   "path": "drawings/sample-animals.jpg",
+   "bytes": 194194,
+   "sha256": "fe1f62543e305b67f966798ecf42f78c2cdbbb5ecf6eee9e82a3aecd723a73dc"
+  },
+  {
+   "path": "drawings/sample-animals.json",
+   "bytes": 9315,
+   "sha256": "8678c2c9074922478e04fd3f98f313b8f2469aa1389a2a13bc58f1ba1ff42c27"
+  },
+  {
+   "path": "drawings/sample-cat-0.mask.png",
+   "bytes": 4048,
+   "sha256": "013458bf6826ecb7db6392f8c0765bfee6d52a0ecbe07ab8414dd9aeeda627e0"
+  },
+  {
+   "path": "drawings/sample-cat-0.png",
+   "bytes": 419009,
+   "sha256": "3a21b310fcfb179175c21584f3d7e027385d76bb9c322e577772cb380837add4"
+  },
+  {
+   "path": "drawings/sample-cat-1.mask.png",
+   "bytes": 208,
+   "sha256": "df496ec48e1364611ba7d14c1a78d2699082a66a1f3d7be83957808c82ad4739"
+  },
+  {
+   "path": "drawings/sample-cat-1.png",
+   "bytes": 4279,
+   "sha256": "92186e5aa28cb97691c1c33f73b904772c1040bbe02030a3d232b2d905b42cd6"
+  },
+  {
+   "path": "drawings/sample-cat-2.mask.png",
+   "bytes": 209,
+   "sha256": "88d7f44786c579d231320e54f5acbc2d7d0287d5a407e85e51c22a5e27b83700"
+  },
+  {
+   "path": "drawings/sample-cat-2.png",
+   "bytes": 3751,
+   "sha256": "ce115d3a4458cac71da4c6c67efa38f7cff684559199f0a15859c6013fc5ff19"
+  },
+  {
+   "path": "drawings/sample-cat-3.mask.png",
+   "bytes": 202,
+   "sha256": "d18eca51639dbd0164251663efa18c6bea2e118c83aa2adbfe4b9f0ab2cf1f9f"
+  },
+  {
+   "path": "drawings/sample-cat-3.png",
+   "bytes": 3397,
+   "sha256": "ab4e295464593ee0d311338aa894963a05f8d5b8360a0b7f366f04693bc98d18"
+  },
+  {
+   "path": "drawings/sample-cat-plate.jpg",
+   "bytes": 235317,
+   "sha256": "e81d6ff382b3ff9a64d770274a546e82eb090f5fc295059ff99f6917aff4fafa"
+  },
+  {
+   "path": "drawings/sample-cat.jpg",
+   "bytes": 246227,
+   "sha256": "52f78ecb0e84f4c8538fbcbc0448f8728a29e601ef3a48ad507fb3a0e554a444"
+  },
+  {
+   "path": "drawings/sample-cat.json",
+   "bytes": 4919,
+   "sha256": "592fcd52424071f8cc1f60eba82596eecc5e4665030ab3f871c8cda9ef918bab"
+  },
+  {
+   "path": "drawings/sample-meadow-0.mask.png",
+   "bytes": 2916,
+   "sha256": "74fea830c35b163d44619dacbf3298b5730b9449f3d9bfb8357b1726bfd4a073"
+  },
+  {
+   "path": "drawings/sample-meadow-0.png",
+   "bytes": 302395,
+   "sha256": "de37098e902404bb1fe7d62e2d844103748285ed41e376ab87dca18f07716f89"
+  },
+  {
+   "path": "drawings/sample-meadow-1.mask.png",
+   "bytes": 2704,
+   "sha256": "3ed99d8f793ee4092ed2cc1758a8200337103fb437413e20e959af98793849bc"
+  },
+  {
+   "path": "drawings/sample-meadow-1.png",
+   "bytes": 233847,
+   "sha256": "eba6a828f3303257af5cc0dda3070e8080e4ffcf0d1465ef608252393dc3aa08"
+  },
+  {
+   "path": "drawings/sample-meadow-2.mask.png",
+   "bytes": 3071,
+   "sha256": "cc05df27e8f97297e9c1a4cbfd3b590d97590c12cd25929ebd1623cb4d97ff69"
+  },
+  {
+   "path": "drawings/sample-meadow-2.png",
+   "bytes": 272373,
+   "sha256": "bb53b9a9f85d7464581b09cc05c80b475f6afa23b193112f5b8aa09c7d99e425"
+  },
+  {
+   "path": "drawings/sample-meadow-3.mask.png",
+   "bytes": 2046,
+   "sha256": "1b11b7c009e6465aa5102e6228439f7b8f8efcd63298bf5c2fd140c717a60146"
+  },
+  {
+   "path": "drawings/sample-meadow-3.png",
+   "bytes": 114135,
+   "sha256": "9324875712d4db66bfb99768603f0ce73c209e9d24c47903de0d4ea4625d7cbb"
+  },
+  {
+   "path": "drawings/sample-meadow-4.mask.png",
+   "bytes": 1613,
+   "sha256": "99555762268574959c13453d9ee325cbe7d018bb180500fc3d1d4a2535e0753f"
+  },
+  {
+   "path": "drawings/sample-meadow-4.png",
+   "bytes": 92314,
+   "sha256": "7e4879db46dfe603162a494dcd180a5a12a81fafd0e7a1d8150b6f0d438ce89c"
+  },
+  {
+   "path": "drawings/sample-meadow-5.mask.png",
+   "bytes": 4468,
+   "sha256": "b7426d0ada50b3c7ad1a829c1f166e6156c1562e94a2da6db9cbb2a233253ec9"
+  },
+  {
+   "path": "drawings/sample-meadow-5.png",
+   "bytes": 414899,
+   "sha256": "f15d3e60b96a068c48631f9137d96b4687f5a66a907ef7bd0328e829b81ddf8f"
+  },
+  {
+   "path": "drawings/sample-meadow-6.mask.png",
+   "bytes": 1233,
+   "sha256": "71fb6cda9152813495926272a20b101290ebb6530073a3082ed19f223a376bed"
+  },
+  {
+   "path": "drawings/sample-meadow-6.png",
+   "bytes": 139103,
+   "sha256": "ced635833e59ae3ee834cbc23a9038752de37b86b9959161e0e9466412e8fd90"
+  },
+  {
+   "path": "drawings/sample-meadow-plate-0-1-2-3-4-5.jpg",
+   "bytes": 325176,
+   "sha256": "508c959f9acf5bf2797b0914b670c93e36bcc754d6c87599bacb89148c0d8e71"
+  },
+  {
+   "path": "drawings/sample-meadow.jpg",
+   "bytes": 373205,
+   "sha256": "4020528eff47b7674e7c4120ed5a60eebfb03d0ff79e52253fce682fa8f97d5b"
+  },
+  {
+   "path": "drawings/sample-meadow.json",
+   "bytes": 8180,
+   "sha256": "8c46afcb815d83b7b318c708a4737f057440a12ecc82f1769d5c7073ede48345"
+  },
+  {
+   "path": "drawings/sample-owl-0.mask.png",
+   "bytes": 11277,
+   "sha256": "9250fc162a344ccfe55bd7e142bcf6b49338f521130738c662e81ad2c6b3ed96"
+  },
+  {
+   "path": "drawings/sample-owl-0.png",
+   "bytes": 2160090,
+   "sha256": "a8a29f15f6c29e5a1319c1d13e3fe22c82e141a51fe5b9c9521fea5f048b2e17"
+  },
+  {
+   "path": "drawings/sample-owl-1.mask.png",
+   "bytes": 2008,
+   "sha256": "1b4b6914cd8b7a5fb7637c914cc2eb1c8577171aae2d193f32a18e4ab8488ec3"
+  },
+  {
+   "path": "drawings/sample-owl-1.png",
+   "bytes": 183887,
+   "sha256": "f8bb0ffa8d9772f30b0403e4266a6c467ed69ab68c43410db9d2c3616a6ea857"
+  },
+  {
+   "path": "drawings/sample-owl-2.mask.png",
+   "bytes": 1305,
+   "sha256": "570a472c3bb9ecb5530fed7b58b662bc1c8187946e895bdb62fa7696d3a5999b"
+  },
+  {
+   "path": "drawings/sample-owl-2.png",
+   "bytes": 97851,
+   "sha256": "1e3104552fe2f03e68019907d96bed45d5fcfaf99cb251415539e30e879cd641"
+  },
+  {
+   "path": "drawings/sample-owl-3.mask.png",
+   "bytes": 923,
+   "sha256": "0c4878eadba377d3e5d25a78a4485259d3e784e847f5c19fbd732dcc90839b69"
+  },
+  {
+   "path": "drawings/sample-owl-3.png",
+   "bytes": 74505,
+   "sha256": "4dcce17bf4a914894484ee52f439b8bdc873f295dfa78ab863c34146e4f02568"
+  },
+  {
+   "path": "drawings/sample-owl-4.mask.png",
+   "bytes": 2058,
+   "sha256": "683a7206beb5f48f5f7fa1f0e300c6df170fd03135c20017a5cb59b5595cdc94"
+  },
+  {
+   "path": "drawings/sample-owl-4.png",
+   "bytes": 151033,
+   "sha256": "21e4c07eada1055178c6a41063e98bec6410389c4d80f8ff129f276b2b488f0f"
+  },
+  {
+   "path": "drawings/sample-owl-5.mask.png",
+   "bytes": 1608,
+   "sha256": "9d2f7fed94b5ed12bb8ade94f0cbf80839d3a5d53a5479f8512de944ca577d82"
+  },
+  {
+   "path": "drawings/sample-owl-5.png",
+   "bytes": 250267,
+   "sha256": "830dd581e711dc6ca8984fd014289d71e0911721cc17dd33a851e647c1856b1c"
+  },
+  {
+   "path": "drawings/sample-owl-plate-0-1-2-3-4.jpg",
+   "bytes": 151008,
+   "sha256": "9c9fcbc015cab3652f0601534b609a172baf5dad3edcbf331ab26606a6c1f33c"
+  },
+  {
+   "path": "drawings/sample-owl.jpg",
+   "bytes": 253027,
+   "sha256": "f29310ec6229d98af71f31316b49ad018a31f4d6ee48ccc022882d04f1806efe"
+  },
+  {
+   "path": "drawings/sample-owl.json",
+   "bytes": 7243,
+   "sha256": "57e5072b9bdb211a65a82323a52b7f6fc8b729c5fcb574f478eae8bfc6b4ad29"
+  },
+  {
+   "path": "drawings/sample-princesses-0.mask.png",
+   "bytes": 5336,
+   "sha256": "f3bb4645688d4be1b5f6a935a056c9561d7e3bfd1b05ab8cb890dc7c68c039d9"
+  },
+  {
+   "path": "drawings/sample-princesses-0.png",
+   "bytes": 425509,
+   "sha256": "5d69f2d131f8b4f9961102c22f57e765e2c3f3754943531d78a0ff0c561162fd"
+  },
+  {
+   "path": "drawings/sample-princesses-1.mask.png",
+   "bytes": 5408,
+   "sha256": "a90b5f5925ee1e6f01751d65f6faff9e97fd4fcdb00319268bb25b8812ad515d"
+  },
+  {
+   "path": "drawings/sample-princesses-1.png",
+   "bytes": 519512,
+   "sha256": "09650b7cfb0f2fa9ca05681dd14d3fe502ba1a7be61a1655ccbba9a049fbf564"
+  },
+  {
+   "path": "drawings/sample-princesses-2.mask.png",
+   "bytes": 3966,
+   "sha256": "7edc05de4f178b2f1bc7405b68cf8ca6d204353ac5182cd6a87060a250544b3f"
+  },
+  {
+   "path": "drawings/sample-princesses-2.png",
+   "bytes": 343968,
+   "sha256": "6692d5b32554abf756b8847258dcabfe9116ba1b1575b19581e60d1e1b34567e"
+  },
+  {
+   "path": "drawings/sample-princesses-3.mask.png",
+   "bytes": 3093,
+   "sha256": "ec5c65afaf5b3aee1962d08a626d6afa648c0e613437f5736500f72ec02abb0a"
+  },
+  {
+   "path": "drawings/sample-princesses-3.png",
+   "bytes": 202060,
+   "sha256": "042e2a3fcacab5b4c4639c96e5a6f7f836b4e201c3d742f07af3ba5406451a08"
+  },
+  {
+   "path": "drawings/sample-princesses-4.mask.png",
+   "bytes": 1770,
+   "sha256": "4eb591e7cd092636082f3a5e1b939a0946eb61a704ececb370992604757de2dd"
+  },
+  {
+   "path": "drawings/sample-princesses-4.png",
+   "bytes": 87829,
+   "sha256": "558800c23f91664fc9a95b20ff2b57c6c92bdc4e2629d6887b5d0924ed8f31d5"
+  },
+  {
+   "path": "drawings/sample-princesses-5.mask.png",
+   "bytes": 969,
+   "sha256": "087c09ef08e48f0e03e87346dd6c59e34cdf44e010abb76fba6a136ff4351580"
+  },
+  {
+   "path": "drawings/sample-princesses-5.png",
+   "bytes": 69852,
+   "sha256": "172fa79ca2aa8d949776dc1af3d828242b80bcef6b9243cd63bd68018d608ec2"
+  },
+  {
+   "path": "drawings/sample-princesses-6.mask.png",
+   "bytes": 715,
+   "sha256": "ef6bfe9f8a991b09fc4ce590b0b423104b9132eb128245a491a81f633b16a2e7"
+  },
+  {
+   "path": "drawings/sample-princesses-6.png",
+   "bytes": 36874,
+   "sha256": "9cf78cf6b850fef763603b647f110f64a9c8881272f7324c38d844e2b6ccb6de"
+  },
+  {
+   "path": "drawings/sample-princesses-7.mask.png",
+   "bytes": 449,
+   "sha256": "b2655f4ad23e61e1757f421c560b3ce3256868e5b195b559ba167c239d34ea74"
+  },
+  {
+   "path": "drawings/sample-princesses-7.png",
+   "bytes": 15290,
+   "sha256": "58235094fab0a5821a205575409b8c5ad2c7a2b1ed75bbbc6ac36da73acccc28"
+  },
+  {
+   "path": "drawings/sample-princesses-plate-0-1-2-3-4-6.jpg",
+   "bytes": 140248,
+   "sha256": "650cba6a01dcc0cb727117e1d3e50e7e2e049c04d9069271779015673bb309d3"
+  },
+  {
+   "path": "drawings/sample-princesses.jpg",
+   "bytes": 210879,
+   "sha256": "bd0d025cb26f5c1277754503469c3b8c2d5f414508ee6909337477818c82b8ee"
+  },
+  {
+   "path": "drawings/sample-princesses.json",
+   "bytes": 9284,
+   "sha256": "2a98ab84cee01f45f10bbf9c29f1667aca773a2e37c5e02a406b61e4ca0175db"
+  },
+  {
+   "path": "drawings/sample-room-0.mask.png",
+   "bytes": 3140,
+   "sha256": "ae5e0a136fc115a03d5f3c4a7569376cb750bb7069ed3ddfed1851609cd76e40"
+  },
+  {
+   "path": "drawings/sample-room-0.png",
+   "bytes": 271375,
+   "sha256": "0be811eae5a910827a9bc1e62bf24e43f566a72d3471018c461504049e3ec86a"
+  },
+  {
+   "path": "drawings/sample-room-1.mask.png",
+   "bytes": 1158,
+   "sha256": "1ce5a6adc8ba37195e2d1cb97e2183aaa73a89e4d92c2a102a3e1e701f0aa174"
+  },
+  {
+   "path": "drawings/sample-room-1.png",
+   "bytes": 48243,
+   "sha256": "145c93063999b8f28c8e05673a7fcc8dd9e2ef86f662ebea2f776cb4feea519f"
+  },
+  {
+   "path": "drawings/sample-room-2.mask.png",
+   "bytes": 604,
+   "sha256": "a68553f865901d7b37855974f97fc5d3dfe109fc31a2843d9f9cdbd1d5598f4e"
+  },
+  {
+   "path": "drawings/sample-room-2.png",
+   "bytes": 44515,
+   "sha256": "ed951936cbf28558f291f9f9fb07d39256ecdd2c7767b3316d222095a95c8eb8"
+  },
+  {
+   "path": "drawings/sample-room-3.mask.png",
+   "bytes": 468,
+   "sha256": "98ab71e56f7944f3f4614ce552d232ce9028d80184a4de5d629c31b5ed361211"
+  },
+  {
+   "path": "drawings/sample-room-3.png",
+   "bytes": 35325,
+   "sha256": "3567092c354d50998ceafcad5dee12ef3354fff7d8dac00e57a46dc3b0c682c6"
+  },
+  {
+   "path": "drawings/sample-room-4.mask.png",
+   "bytes": 2067,
+   "sha256": "7497871cfc2fd07456ccd024f8492b85428c4e89e93d26823bdffb84209165d8"
+  },
+  {
+   "path": "drawings/sample-room-4.png",
+   "bytes": 239811,
+   "sha256": "8dcd9f17bf0c84aa1589e7fd3a7d032896df36710e292ac6792b5a23bf1af0ef"
+  },
+  {
+   "path": "drawings/sample-room-5.mask.png",
+   "bytes": 856,
+   "sha256": "1992744e363858c3efc782a6161d8cc1ee526032e864142f24fbd270f66bd717"
+  },
+  {
+   "path": "drawings/sample-room-5.png",
+   "bytes": 28889,
+   "sha256": "82c3dcd8f6fc5f2c3e5c0908fbb950619134c7bd15cd17d94ae979c1b9b6ea99"
+  },
+  {
+   "path": "drawings/sample-room-6.mask.png",
+   "bytes": 1278,
+   "sha256": "e48537b3fb960e4966667ef2e47e96d40fb63650a7f90edc4b2f9e7547b7a0c4"
+  },
+  {
+   "path": "drawings/sample-room-6.png",
+   "bytes": 93638,
+   "sha256": "85f97e23984afdaafc8ea41e544a491b1f256562d88d10e0f65d69a8a1e1e031"
+  },
+  {
+   "path": "drawings/sample-room-7.mask.png",
+   "bytes": 2108,
+   "sha256": "daeb57934b24d0ee257b2eeb851a5ed914743b422c1cbd339530a2e9568b3751"
+  },
+  {
+   "path": "drawings/sample-room-7.png",
+   "bytes": 201688,
+   "sha256": "789802ba366954c74160ff36d9f5149f885b87481c038e0621135e1d3533c2a0"
+  },
+  {
+   "path": "drawings/sample-room-8.mask.png",
+   "bytes": 361,
+   "sha256": "a7c0b413b2032f776c60bd3344d4e01046d727233df61be938eb4ca01a593b2c"
+  },
+  {
+   "path": "drawings/sample-room-8.png",
+   "bytes": 14800,
+   "sha256": "979841c14c5445409ac57f0e8c86bd70c8752e69a024b4bdae0718145e8c6025"
+  },
+  {
+   "path": "drawings/sample-room-9.mask.png",
+   "bytes": 1204,
+   "sha256": "fb9ae72bfeebb339b6110f3714fd5e281cef6faeb6836c323dcf88612ef48f07"
+  },
+  {
+   "path": "drawings/sample-room-9.png",
+   "bytes": 39036,
+   "sha256": "d153f6d77dcfa1fce7bb2672f0e9fac149971bbfc135852af18829609eaf20ac"
+  },
+  {
+   "path": "drawings/sample-room-plate-0-8.jpg",
+   "bytes": 276338,
+   "sha256": "953299ea8864a9fc38b03c0e87fa3a0465634b8c2bddf0934bdc4bad59ed14d1"
+  },
+  {
+   "path": "drawings/sample-room.jpg",
+   "bytes": 283324,
+   "sha256": "474ce9b78308e8491843e2bf72432093d81c3ac1f2d478da6ec80a8350c7bcf5"
+  },
+  {
+   "path": "drawings/sample-room.json",
+   "bytes": 10716,
+   "sha256": "9551cdf4c37165e1b6d5a1f936dbc93fd0d89799fefa254b2d7f2a4d43a75f02"
+  },
+  {
+   "path": "stories/sample-set-animals.stage_set.json",
+   "bytes": 2312,
+   "sha256": "d379f9e43aff19d53505cabe08e7df1e998789204243549aaa955898607b231f"
+  },
+  {
+   "path": "stories/sample-set-cat.stage_set.json",
+   "bytes": 1623,
+   "sha256": "73d7096ec68ea5486a47892048400b305b32569016a915a130f00bd29f55b333"
+  },
+  {
+   "path": "stories/sample-set-journey.stage_set.json",
+   "bytes": 5383,
+   "sha256": "e0f1cc4dd0c7e5ce55afae2b7407b8f227e66968ea232f3b64b64e84c15b18af"
+  },
+  {
+   "path": "stories/sample-set-meadow.stage_set.json",
+   "bytes": 2384,
+   "sha256": "469ec66cd75d9e6e2161184cd20694f0c12e60c0bad0d75bbe768a488d7da45c"
+  },
+  {
+   "path": "stories/sample-set-owl.stage_set.json",
+   "bytes": 1976,
+   "sha256": "ef13a24476d8ef143eff84fd81b7c46bc190c4b1ab23beefa27a70097610557e"
+  },
+  {
+   "path": "stories/sample-set-princesses.stage_set.json",
+   "bytes": 2421,
+   "sha256": "b067ae8b3e361f9e28bd3676029935e5ac4b5fe1791c6c1741f0193c02caf1ae"
+  },
+  {
+   "path": "stories/sample-set-room.stage_set.json",
+   "bytes": 1004,
+   "sha256": "56913aa52078b3a0a68dd72603e9be9abbf7348e6cff425d47c7817c249b3cac"
+  },
+  {
+   "path": "stories/sample-story-animals-de.story.json",
+   "bytes": 12620,
+   "sha256": "4a9fe3ad7af5e15d58b7beeab8e5421e4eca2e01d836290ecc64c4cdc87272cf"
+  },
+  {
+   "path": "stories/sample-story-animals-en.story.json",
+   "bytes": 10793,
+   "sha256": "b4cf2b52c9cc43400035e42197d0d847063cb76da7c64c88403fea0dc4b17d72"
+  },
+  {
+   "path": "stories/sample-story-cat-de.story.json",
+   "bytes": 9693,
+   "sha256": "fc34e48e48d8120d55080349baf5167ff3052e17d39cdfceba08f9daeb45c6f3"
+  },
+  {
+   "path": "stories/sample-story-cat-en.story.json",
+   "bytes": 6978,
+   "sha256": "728e646644bb12e23011682b649545927c79f135484f0b78558cbfbf3153b1e6"
+  },
+  {
+   "path": "stories/sample-story-journey-de.story.json",
+   "bytes": 10747,
+   "sha256": "839c77bda478eddf7279f558c319557d3bbc3daf3c07ea9d2981a68dd4f630d5"
+  },
+  {
+   "path": "stories/sample-story-journey-en.story.json",
+   "bytes": 8150,
+   "sha256": "2f5e4db00ec7a2d4554bc5d34e17a26cb7508de90efc80445876b84a4749c902"
+  },
+  {
+   "path": "stories/sample-story-magic-de.story.json",
+   "bytes": 10971,
+   "sha256": "4569dc7fb013de140e0f9bf3ebbff4bc236429851aa0a41179d18133af66cb75"
+  },
+  {
+   "path": "stories/sample-story-magic-en.story.json",
+   "bytes": 7530,
+   "sha256": "14e2ce67af73deaad35e0e743882a8c1a5009321bca6922bbb67b54b32a8b4ca"
+  },
+  {
+   "path": "stories/sample-story-meadow-de.story.json",
+   "bytes": 11199,
+   "sha256": "7e9fe3a47044b22f02d9d7f8316ea75c4e9fa9e4beedf01732a544dac6969b91"
+  },
+  {
+   "path": "stories/sample-story-meadow-en.story.json",
+   "bytes": 11384,
+   "sha256": "b147c6a54dbcdcbfda5dd1b8dd2bcdbb03affc482b619569d33c33f8a7969067"
+  },
+  {
+   "path": "stories/sample-story-owl-de.story.json",
+   "bytes": 10220,
+   "sha256": "9d4738c9538f9e8c17b44b1d99a3c305b9c290b9c108338565eb36b33ea3b270"
+  },
+  {
+   "path": "stories/sample-story-owl-en.story.json",
+   "bytes": 11443,
+   "sha256": "1f498505fa1671433494559df11be2b007f2972bc934d03a51e50e711a7e28be"
+  },
+  {
+   "path": "stories/sample-story-own-lines-de.story.json",
+   "bytes": 8501,
+   "sha256": "2e063b1e7e4a7c9010098a9d83537d3167ad4e863cdbe9f8a2470cd90b210b8c"
+  },
+  {
+   "path": "stories/sample-story-own-lines-en.story.json",
+   "bytes": 10626,
+   "sha256": "80f6b197c8ad5ba6c7324fedc716c5d562cdf953137b9759300646c28521453e"
+  },
+  {
+   "path": "stories/sample-story-princesses-de.story.json",
+   "bytes": 10473,
+   "sha256": "291364ed1312daa9277f7c5064b0d18b79323b11866666b32e2d71ac7613a5a2"
+  },
+  {
+   "path": "stories/sample-story-princesses-en.story.json",
+   "bytes": 10152,
+   "sha256": "44bac1d0a219e0f7403f57b889f0222c6c3bdeeed0d1d8b31eb2fd96b640360f"
+  },
+  {
+   "path": "stories/sample-story-room-de.story.json",
+   "bytes": 5354,
+   "sha256": "f140620d69b2cfc2f8551304ea3165ced714a4ab2683624bc43e9f4f309c1d7e"
+  },
+  {
+   "path": "stories/sample-story-room-en.story.json",
+   "bytes": 6583,
+   "sha256": "1f5eb1caebba8d1894f4cbdd700ce4cc487d0f86d8394122d76e198818c072ab"
+  }
+ ]
+}

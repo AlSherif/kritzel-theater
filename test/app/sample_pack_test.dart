@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The sample pack the app ships (assets/samples, plan sample-stories): every file is listed in
+// the manifest with its size and SHA-256 and nothing else is there; each owner's files read;
+// every story is a valid sample; and the whole pack installs into fresh libraries with every
+// figure and screen its stories show.
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/app/sample_install.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/library/data/pack_sample_drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/sample_drawing_codec.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/data/pack_sample_stories.dart';
+import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show screenRefOf;
+import 'package:kritzel_theater/features/stories/stories.dart';
+
+final class _Memory implements SampleMemory {
+  final ids = <String>{};
+
+  @override
+  Future<Set<String>> installed() async => {...ids};
+
+  @override
+  Future<int?> pack() async => null;
+
+  @override
+  Future<void> remember(int pack, Set<String> ids) async =>
+      this.ids.addAll(ids);
+}
+
+void main() {
+  final root = Directory(samplePackRoot);
+  final manifestJson =
+      jsonDecode(File('${root.path}/manifest.json').readAsStringSync())
+          as Map<String, Object?>;
+  final manifest = SampleManifest.fromJson(manifestJson);
+  Future<Uint8List> read(String path) =>
+      File('${root.path}/$path').readAsBytes();
+
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  test('every file is listed with its size and SHA-256, nothing else is there',
+      () {
+    final listed = <String>{};
+    var bytes = 0;
+    for (final entry in (manifestJson['files']! as List).cast<Map>()) {
+      final path = entry['path']! as String;
+      final file = File('${root.path}/$path').readAsBytesSync();
+      expect(file.length, entry['bytes'], reason: path);
+      expect(sha256.convert(file).toString(), entry['sha256'], reason: path);
+      listed.add(path);
+      bytes += file.length;
+    }
+    final present = {
+      for (final f in root.listSync(recursive: true).whereType<File>())
+        f.path.substring(root.path.length + 1),
+    }..remove('manifest.json');
+    expect(present, listed);
+    // The plan's budget for the pack (Decision 6).
+    expect(bytes, lessThan(25 * 1024 * 1024));
+  });
+
+  test('the manifest names a home story per language and only samples', () {
+    expect(manifest.pack, greaterThanOrEqualTo(1));
+    for (final language in ['de', 'en']) {
+      expect(manifest.stories, contains(manifest.homeStory(language)!.value));
+    }
+    for (final id in manifest.ids) {
+      expect(id, startsWith('sample-'));
+    }
+  });
+
+  test('each owner reads its files; every story is a valid sample', () async {
+    for (final id in manifest.drawings) {
+      final drawing = await readSampleDrawing((p) => read('drawings/$p'), id);
+      expect(drawing.cutOuts, isNotEmpty, reason: id);
+    }
+    for (final id in manifest.stageSets) {
+      final set = decodeSampleStageSet(
+          jsonDecode(utf8.decode(await read('stories/$id.stage_set.json'))),
+          id);
+      expect(set.screens, isNotEmpty, reason: id);
+    }
+    for (final id in manifest.stories) {
+      final story = decodeStory(
+          jsonDecode(utf8.decode(await read('stories/$id.story.json'))));
+      expect(story.id.value, id);
+      expect(story.marks, [SystemMark.sample], reason: id);
+      expect(story.origin, ResourceOrigin.demo, reason: id);
+      expect(story.language, anyOf('de', 'en'), reason: id);
+      final script = (story.content as ScriptedStory).script;
+      expect(validateScript(script), isA<ValidScript>(), reason: id);
+    }
+  });
+
+  test('installs into fresh libraries with every figure and screen it shows',
+      () async {
+    final temp = await Directory.systemTemp.createTemp('sample_pack_test');
+    final drawings = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')));
+    final db = StoriesDatabase(NativeDatabase.memory());
+    final stageSets = DriftStageSetLibrary(
+        db, () async => Directory('${temp.path}/stories'),
+        closeDatabase: false);
+    final stories = DriftStoryLibrary(db);
+    try {
+      final done = await installSamples(manifest,
+          files: read,
+          drawings: PackSampleDrawings(
+              drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
+          stories: PackSampleStories(PackSampleStageSets(stageSets), stories),
+          memory: _Memory());
+      expect(done, manifest.ids);
+
+      final figures = {
+        for (final f in await drawings.figures(withPlates: true)) f.id.value,
+      };
+      final screens = {
+        for (final set in await stageSets.stageSets())
+          for (final screen in set.screens) screenRefOf(set.id, screen.id).id,
+      };
+      for (final set in await stageSets.stageSets()) {
+        for (final screen in set.screens) {
+          if (screen.base case PlateScreenBase(:final plate)) {
+            expect(figures, contains(plate.id), reason: set.id.value);
+          }
+          for (final placed in screen.figures) {
+            expect(figures, contains(placed.figure.id), reason: set.id.value);
+          }
+        }
+      }
+      for (final id in manifest.stories) {
+        final json =
+            jsonDecode(utf8.decode(await read('stories/$id.story.json')));
+        final (figureRefs, screenRefs) = _refs(json);
+        expect(figures, containsAll(figureRefs), reason: id);
+        expect(screens, containsAll(screenRefs), reason: id);
+        expect(await stories.story(StoryId(id)), isNotNull, reason: id);
+      }
+    } finally {
+      await drawings.close();
+      await stageSets.close();
+      await stories.close();
+      await temp.delete(recursive: true);
+    }
+  }, timeout: const Timeout(Duration(minutes: 2)));
+}
+
+/// The figure and screen refs a stored story's JSON names (cast, placements, transformations;
+/// backdrops and travel tiles).
+(Set<String>, Set<String>) _refs(Object? json) {
+  final figures = <String>{}, screens = <String>{};
+  void walk(Object? node, String? key) {
+    if (node is Map) {
+      if (node['type'] == 'screen' && node['screen'] is String) {
+        screens.add(node['screen'] as String);
+      }
+      if (node['type'] == 'transform' && node['to'] is String) {
+        figures.add(node['to'] as String);
+      }
+      for (final MapEntry(:key, :value) in node.entries) {
+        if (key == 'figure' && value is String) figures.add(value);
+        walk(value, key as String);
+      }
+    } else if (node is List) {
+      for (final item in node) {
+        walk(item, key);
+      }
+    }
+  }
+
+  walk(json, null);
+  return (figures, screens);
+}

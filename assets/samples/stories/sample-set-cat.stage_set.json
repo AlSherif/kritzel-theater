@@ -1,0 +1,73 @@
+{
+ "format": 1,
+ "id": "sample-set-cat",
+ "title": "Die kleine Katze mit den Herzen",
+ "setting": "ein grauer Bodenstrich unter der kleinen Katze",
+ "tags": [],
+ "createdAt": "2026-12-20T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-cat-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-cat-plate"
+   },
+   "figures": [
+    {
+     "id": "sample-set-cat-0-0",
+     "figure": "sample-cat-0",
+     "x": 0.6575186412593207,
+     "y": 0.6495443247721624,
+     "scale": 1.2498520534974553,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die kleine Katze",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-cat-0-1",
+     "figure": "sample-cat-1",
+     "x": 0.6239643744821872,
+     "y": 0.2004971002485501,
+     "scale": 0.1,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Herz",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-cat-0-2",
+     "figure": "sample-cat-2",
+     "x": 0.534253314001657,
+     "y": 0.3140016570008285,
+     "scale": 0.1,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Herz",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-cat-0-3",
+     "figure": "sample-cat-3",
+     "x": 0.7311516155758079,
+     "y": 0.30903065451532724,
+     "scale": 0.1,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Herz",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

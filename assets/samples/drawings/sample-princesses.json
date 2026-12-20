@@ -1,0 +1,506 @@
+{
+ "format": 1,
+ "id": "sample-princesses",
+ "analysis": {
+  "analysedAt": "2026-12-20T00:00:00.000Z",
+  "result": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Fünf Figuren mit Kronen",
+    "summary": "Auf dem Blatt stehen fünf Figuren nebeneinander, vier größere und eine ganz kleine in der Mitte. Oben links sind noch ein eingerahmtes Gesicht, ein Herz und eine kleine Pflanze mit Topf zu sehen.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "friendly"
+     ],
+     "setting": [
+      "paper",
+      "home"
+     ],
+     "technique": [
+      "pencil"
+     ],
+     "theme": [
+      "family",
+      "princess"
+     ]
+    },
+    "stageSetTitle": "Die fröhliche Familie",
+    "setting": "innen auf einem Blatt Papier",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.705,
+      0.175,
+      0.995,
+      0.965
+     ],
+     "name": "die große Figur rechts",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "große Figur mit Herz-Hut",
+     "summary": "Eine große, stehende Figur mit Brille, einem Herz auf dem Kopf und einem Dreieck auf der Brust. An der Seite ist ein kleiner roter Strich zu sehen.",
+     "tags": {
+      "character": [
+       "kind",
+       "sociable"
+      ],
+      "form": [
+       "triangular"
+      ],
+      "kind": [
+       "person",
+       "figure"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey",
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.46,
+      0.255,
+      0.735,
+      1.0
+     ],
+     "name": "die Prinzessin mit Tasche",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Prinzessin mit Krone und Tasche",
+     "summary": "Eine große stehende Figur mit welligem Haar, kleiner Krone und einer Tasche an einem Band. Auf der Brust ist ein Stern gezeichnet.",
+     "tags": {
+      "character": [
+       "kind",
+       "proud"
+      ],
+      "form": [
+       "triangular"
+      ],
+      "kind": [
+       "person",
+       "princess"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.135,
+      0.44,
+      0.39,
+      0.99
+     ],
+     "name": "das Mädchen mit Zopf",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Mädchen mit Zopf und Stern",
+     "summary": "Eine stehende Figur mit langem Zopf, kleiner Krone und einem Stern auf der Brust. Sie trägt ein weites Kleid und Stiefel.",
+     "tags": {
+      "character": [
+       "kind",
+       "cheerful"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "person",
+       "princess"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.005,
+      0.51,
+      0.19,
+      0.98
+     ],
+     "name": "das Mädchen mit Pferdeschwanz",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Mädchen mit Pferdeschwanz",
+     "summary": "Eine stehende Figur mit hohem Pferdeschwanz und kleiner Krone. Sie lächelt und trägt ein Kleid.",
+     "tags": {
+      "character": [
+       "kind",
+       "gentle"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "person",
+       "princess"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.39,
+      0.695,
+      0.485,
+      0.995
+     ],
+     "name": "die ganz kleine Figur",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "kleine Figur mit Krone",
+     "summary": "Eine sehr kleine stehende Figur mit Krone und einem Kleid. Sie steht zwischen den größeren Figuren.",
+     "tags": {
+      "character": [
+       "sociable"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "person",
+       "princess"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.02,
+      0.145,
+      0.19,
+      0.29
+     ],
+     "name": "das gerahmte Gesicht",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Bild mit lächelndem Gesicht",
+     "summary": "Links oben ist ein rechteckiger Rahmen mit einem lächelnden runden Gesicht darin gezeichnet.",
+     "tags": {
+      "form": [
+       "rectangular",
+       "round"
+      ],
+      "kind": [
+       "picture",
+       "decoration"
+      ],
+      "mood": [
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.19,
+      0.09,
+      0.285,
+      0.235
+     ],
+     "name": "das große Herz",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Herz",
+     "summary": "Neben dem Rahmen ist ein großes Herz gezeichnet, mit Linien darin.",
+     "tags": {
+      "form": [
+       "heart_shaped"
+      ],
+      "kind": [
+       "toy",
+       "decoration"
+      ],
+      "mood": [
+       "cheerful",
+       "loving"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.335,
+      0.07,
+      0.395,
+      0.165
+     ],
+     "name": "die kleine Pflanze im Topf",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Pflanze im Topf",
+     "summary": "Oben in der Mitte steht eine kleine Pflanze mit Blüten in einem Topf.",
+     "tags": {
+      "kind": [
+       "plant",
+       "flower"
+      ],
+      "mood": [
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-princesses-0",
+   "box": [
+    903,
+    205,
+    336,
+    875
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-princesses-1",
+   "box": [
+    585,
+    295,
+    357,
+    829
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-princesses-2",
+   "box": [
+    159,
+    501,
+    325,
+    611
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-princesses-3",
+   "box": [
+    9,
+    576,
+    230,
+    525
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-princesses-4",
+   "box": [
+    485,
+    783,
+    128,
+    338
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-princesses-5",
+   "box": [
+    24,
+    156,
+    224,
+    171
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  },
+  {
+   "id": "sample-princesses-6",
+   "box": [
+    237,
+    126,
+    122,
+    133
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 6
+  },
+  {
+   "id": "sample-princesses-7",
+   "box": [
+    431,
+    91,
+    71,
+    90
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 7
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-princesses-plate-0-1-2-3-4-6",
+   "removed": [
+    "sample-princesses-0",
+    "sample-princesses-1",
+    "sample-princesses-2",
+    "sample-princesses-3",
+    "sample-princesses-4",
+    "sample-princesses-6"
+   ]
+  }
+ ]
+}

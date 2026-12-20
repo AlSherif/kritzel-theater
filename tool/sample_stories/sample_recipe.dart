@@ -28,10 +28,12 @@ final class PhotoRecipe {
 
 const photoRecipes = [
   PhotoRecipe('family-on-meadow-sideways', 'sample-meadow', familyNames: {
-    1: 'der Junge in Blau',
-    2: 'das Mädchen mit Zöpfen',
-    3: 'der kleine Bruder',
-    4: 'die kleine Schwester',
+    // The AI left these empty; neutral names that match the figures (finding 1: a girl with a
+    // high ponytail, 2: a child in a blue top, 3 and 4: two small girls in pink).
+    1: 'das Mädchen mit dem hohen Zopf',
+    2: 'das Kind in Blau',
+    3: 'die kleine Schwester',
+    4: 'die ganz kleine Schwester',
   }),
   PhotoRecipe('cat-by-tree-sideways', 'sample-cat'),
   PhotoRecipe('painted-owl-on-branch', 'sample-owl'),
@@ -244,6 +246,23 @@ const storyRecipes = [
         'travel',
         'journey',
         'change of screen'
+      ]),
+  // The princesses' story makes a princess huge (a scale); this one asks for the writer's
+  // transformation (a role turning into another figure).
+  StoryRecipe('sample-story-magic',
+      stageSet: 'sample-set-princesses',
+      tone: 'funny',
+      genre: 'fairyTale',
+      prompts: {
+        'de': 'Die ganz kleine Figur ist eine Zauberin. Sie zaubert, und die '
+            'Prinzessin mit Tasche verwandelt sich in das große Herz. Alle '
+            'staunen. Dann zaubert sie die Prinzessin wieder zurück.',
+        'en': 'The very small figure is a sorceress. She casts a spell and the '
+            'princess with the bag turns into the big heart. Everyone is amazed. '
+            'Then she turns the princess back again.',
+      },
+      showcases: [
+        'transformation'
       ]),
   StoryRecipe('sample-story-own-lines',
       stageSet: 'sample-set-animals',
