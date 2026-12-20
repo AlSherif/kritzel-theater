@@ -197,3 +197,10 @@ it."
   `~z-ai/glm-latest:free` (to record it) and the undecided Gemmas and GLM 5.3 every 30 min (up to 20 h), then scan
   run 1 for the answered Gemma(s); a second process (spacing 12 s) runs the writer check for the GLM model once its
   probe is recorded. Logs in the session scratchpad (`free/driver2.log`, `probe<n>.log`, `scan1.log`, `story2.log`).
+- Probe pass 3 (04:44 UTC on): `~z-ai/glm-latest:free` text answered under deny (recorded); GLM 5.3 and Gemma 26B
+  (image and text) rate-limited upstream through the whole back-off again. Writer check of `~z-ai/glm-latest:free`
+  (3 inputs, 18 sends): 3/3 `rateLimited` after the back-off (upstream, Decart: "z-ai/glm-5.3:free is temporarily
+  rate-limited upstream"), ~27.7 min each. Retried every 2 h (with Flint) for up to 18 h (`free/story3.zsh`); each
+  pass's `results.json` copied to `free/writer-results-<n>.json`. Key at 06:10 UTC: free requests used 7 of 1,000
+  (429s don't count); usage 3.022327 → 3.028883 USD (+0.0066) although every response of this spike reported cost 0
+  and only `:free` slugs were sent: the key is shared with other sessions' runs; to be checked at the end.
