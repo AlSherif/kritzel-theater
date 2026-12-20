@@ -187,3 +187,13 @@ it."
   met upstream 429s ("Provider returned error", Google AI Studio / Decart) and the app client's 120 s timeout wrapped
   the back-off waits, so they ended as unavailable: fixed (each send has its own 120 s timeout, the client above 1 h);
   probed again.
+- Probe pass 2 (2026-12-20 03:00–04:36 UTC, killed with the session before it wrote its file; from its log):
+  `~z-ai/glm-latest:free` text answered, valid; `z-ai/glm-5.3:free` text and `google/gemma-4-26b-a4b-it:free` image
+  and text rate-limited upstream six times each (the whole back-off); Gemma 31B was in progress. Writer check of
+  `recursive/flint-v1.1:free` (3 inputs, finished before the kill): 3/3 `AiProviderUnavailable` after one send each,
+  ~243 s (the harness's 240 s per-send timeout, twice the app's 120 s): not usable for the writer.
+- Resume 2026-12-20 04:45 UTC: the probe step now writes `candidates.json` after each candidate and every 429 to
+  `rate-limits.jsonl` as it comes (80167c6), so a kill loses nothing. Restarted in the background: a driver probing
+  `~z-ai/glm-latest:free` (to record it) and the undecided Gemmas and GLM 5.3 every 30 min (up to 20 h), then scan
+  run 1 for the answered Gemma(s); a second process (spacing 12 s) runs the writer check for the GLM model once its
+  probe is recorded. Logs in the session scratchpad (`free/driver2.log`, `probe<n>.log`, `scan1.log`, `story2.log`).
