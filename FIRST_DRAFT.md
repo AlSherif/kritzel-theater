@@ -1551,6 +1551,18 @@ Decisions:
 - **The demo exploration** of "Free and local models" is subsumed: its free model through an account the project
   provides is option 1 of this spike, and its conflicts are the spike's questions.
 
+### The home: play a story, create a story (owner, 2026-12-20): **DECIDED, built in plan one-tap-story**
+The owner's answer to question 5 of the batch "One-tap story" (2026-12-20, verbatim): "play example should be at the
+bottom. top should be a) "play a story", b) "create a story". a) can open the story tab, click on a story, should show
+a prominent play button. This can be the normal story tab UI. b) should let you choose from the possible options of
+creating a story."
+- **The home's order:** "Play a story" and "Create a story" on top, then "Scan a drawing" and "Library", the sample
+  show at the bottom.
+- **Play a story** opens the library's Stories tab; each finished story's card has a large play button.
+- **Create a story** opens one chooser with every way to make a story: "One picture, one tap" (photos and an optional
+  prompt become figures, a stage set and a story draft in one run) and "From my library" (the maker). Later ways
+  (one idea, one tap) join the same list. The chooser remembers the way chosen last.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

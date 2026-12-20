@@ -60,8 +60,10 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   per typical story (`typicalStoryRequest`: about 12,000 characters of instructions and input, 3,500 output tokens,
   the story spike's medians); its bundled default is `meta/muse-ember-1.1` at `low` (decided 2026-12-18 from the story
   spike), recommended `meta/muse-ember-1.1:free`, `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5`, all at `low`.
-- `ensureAiSend(context, slot:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
-  send and "try again"): `ensureAiConsent`, then the cost gate (owner, 2026-12-17, architecture review A7). When the
+- `ensureAiSend(context, slot:, alsoSlots:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
+  send and "try again"; a tap that sends with more than one slot names the others in `alsoSlots` and the sum of every
+  send in `maxCostUsd`, and the gate asks when any of the slots' models is paid: the one-tap story, ADR-0016 note of
+  2026-12-20): `ensureAiConsent`, then the cost gate (owner, 2026-12-17, architecture review A7). When the
   parent switched it on in the AI settings ("Ask a parent before paid requests", off by default, daily limit 0.50 USD,
   adjustable, at least 0.01 USD: `CostGate.minLimitUsd`, the field refuses less and a stored smaller limit reads as one
   cent, `CostGate.limitOf`; plan [exploration-fixes](../plans/m4-single-exploration-fixes.md), U19) and the slot's model is paid (not `…:free`), today's spend plus the send's upper estimate
@@ -101,7 +103,7 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
     `AiFailure`; `aiProblemMessage(l10n, problem, language, dailyLimitResetsAt:)` and
     `aiProblemNeedsSettings(problem, dailyLimitResetsAt:)` give every consumer the same message and way out.
   - `aiTextLanguageOf(context)`: the language a model writes in, the app's (`de` or `en`, else `en`).
-- Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them).
+- Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them) and `aiAccountConnectedProvider` (whether a key is stored, without the network; screens that offer the AI only with an account, plan one-tap-story).
 
 **Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`).
 
