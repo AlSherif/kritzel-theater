@@ -47,6 +47,7 @@ import time
 import cv2
 import numpy as np
 
+sys.dont_write_bytecode = True  # no scripts/__pycache__ from the import below
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from background_clean_up import blend_paste  # noqa: E402  (the clean-up spike's paste)
 
