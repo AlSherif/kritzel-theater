@@ -103,3 +103,11 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/manual-adjustment` from `origin/main` 369217e plus three notes commits (plan 8's
+  close-out, the inpainting spike's Done line; kept); no uncommitted changes before the first edit. Adjustments to what
+  earlier plans delivered: scenes are named by `Scene.id` (a `String`, as `LinePath` does); `DrawingFigureChooser`
+  marks figures inside one drawing, so the figure chooser is "pick a drawing, then tap its figure" with it; the "Add
+  scene" dialog adds a screen to a stage set and doesn't fit choosing one, so the screen chooser is a new `stories`
+  sheet (stage sets' screens on `StageSetCanvas`, plus "Paper"); a "prop" in a script is a role (a stage set's movable
+  figure cast by `stageSetCasting`), so "Swap prop" is the same "Swap figure" on that role; the rules don't forbid two
+  roles with one figure, so that swap is allowed.
