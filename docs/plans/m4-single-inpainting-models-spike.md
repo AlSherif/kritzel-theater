@@ -215,3 +215,6 @@ spike to evaluate them. As far as i know you said the models are free to use jus
   only its own group's; the model still sees every unfilled hole as unknown) and an empty crop would have crashed the
   bench (`0` int; now `0.0`, and empty crops are skipped). The animals case (the only one with two groups) reran with
   MI-GAN and LaMa fp16w: outputs identical bit for bit, so the measurements stand.
+- T6 gates: `dart format` (incl. `tool`), `flutter analyze`, `flutter test` (2,534 passed, 9 skipped), boundary check
+  (0), SPDX (0), OKF validator (conformant, the two known warnings). Intent: push `feat/inpainting-models-spike` and
+  open the PR (not merged by this session; the coordinator merges once CI is green).
