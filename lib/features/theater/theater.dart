@@ -4,7 +4,9 @@
 /// script and the stage sets from `stories`, figures and pictures from `drawings`, voices and
 /// recordings from `audio`) and plays it on the Flame stage with captions; it owns the screens
 /// Play, Try on stage ([TryOnStageScreen] with a [ShowChoice]) and Play through, which
-/// `stories`' screens open through the [TheaterStoryStage] the app shell wires.
+/// `stories`' screens open through the [TheaterStoryStage] the app shell wires. The story editor
+/// composes the stage's [SceneStartView] (a scene's start, with gestures; plan
+/// manual-adjustment) on the library's images ([theaterImagesProvider]).
 ///
 /// Public entry point of the module: other modules import only this file. Inside, the parts
 /// `performance`, `stage` and `effects`; see docs/modules/theater.md, "Structure (level 2)".
@@ -13,10 +15,13 @@ library;
 export 'stage/domain/theater_clips.dart' show TheaterClips;
 export 'stage/domain/theater_images.dart'
     show FigureImage, SpriteOrientation, SpriteView, TheaterImages;
+export 'stage/presentation/scene_start_view.dart' show SceneStartView;
 export 'stage/presentation/stage_settings_screen.dart' show StageSettingsScreen;
 export 'stage/presentation/theater_game.dart' show StageActivity;
 export 'stage/presentation/theater_screen.dart'
     show TheaterProbe, TheaterScreen;
+export 'performance/presentation/stage_theater_images.dart'
+    show theaterImagesProvider;
 export 'performance/presentation/show_choice.dart'
     show ImageShow, PaperShow, ShowChoice, StageSetShow;
 export 'performance/presentation/theater_story_stage.dart'

@@ -1,0 +1,309 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flame/game.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'theater_screen_test.dart' show NoImages;
+
+const fox = RoleId('fox');
+const owl = RoleId('owl');
+const hedgehog = RoleId('hedgehog');
+
+const sizes = [
+  (Size(390, 844), 'phone portrait'),
+  (Size(844, 390), 'phone landscape'),
+  (Size(820, 1180), 'tablet portrait'),
+  (Size(1366, 1024), 'tablet landscape'),
+];
+
+/// The fox in the middle at size 1, the owl on the right at size 2 looking left, played by its
+/// scene figure; the hedgehog enters later.
+StoryScript script() => StoryScript(
+      cast: const [
+        CastMember(id: fox, name: 'Fox', figure: FigureRef('f-fox')),
+        CastMember(id: owl, name: 'Owl', figure: FigureRef('f-owl')),
+        CastMember(id: hedgehog, name: 'Hedgehog', figure: FigureRef('f-hh')),
+      ],
+      scenes: [
+        Scene(
+          id: 's',
+          transition: const Fade(),
+          onStage: const [
+            Placement(role: fox, at: StagePoint(0.4, 0.8)),
+            Placement(
+                role: owl,
+                at: StagePoint(0.8, 0.7),
+                scale: 2,
+                facing: Facing.left,
+                figure: FigureRef('f-owl-night')),
+          ],
+          timeline: const [
+            EnterStep(hedgehog, StagePoint(0.2, 0.9)),
+            WaitStep(Duration(seconds: 1)),
+          ],
+        ),
+      ],
+    );
+
+/// A parent like the editor: applies each reported change with the script's edit operations
+/// (a refused one changes nothing) and selects the tapped role.
+class _Harness extends StatefulWidget {
+  const _Harness({super.key, required this.initial, required this.log});
+
+  final StoryScript initial;
+  final List<String> log;
+
+  @override
+  State<_Harness> createState() => _HarnessState();
+}
+
+class _HarnessState extends State<_Harness> {
+  late StoryScript script = widget.initial;
+  RoleId? selected;
+
+  /// Refuses every change (as a rule of the script would).
+  var refuse = false;
+
+  void edit(EditResult result) =>
+      setState(() => script = (result as Edited).script);
+
+  void _apply(String entry, EditResult result) {
+    if (refuse) result = EditRefused(EditRefusal.breaksRule);
+    widget.log.add('$entry ${result is Edited ? 'edited' : 'refused'}');
+    if (result case Edited(script: final edited)) {
+      setState(() => script = edited);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: SceneStartView(
+          cast: script.cast,
+          scene: script.scenes.single,
+          images: const NoImages(),
+          selected: selected,
+          onTap: (role) {
+            widget.log.add('tap ${role?.value}');
+            setState(() => selected = role);
+          },
+          onMove: (role, at) => _apply('move ${role.value} ${at.x} ${at.y}',
+              moveStart(script, 's', role, at)),
+          onScale: (role, scale) => _apply('scale ${role.value} $scale',
+              scaleStart(script, 's', role, scale)),
+        ),
+      );
+}
+
+void main() {
+  late List<String> log;
+  late GlobalKey<_HarnessState> harness;
+
+  setUp(() {
+    log = [];
+    harness = GlobalKey();
+  });
+
+  Future<void> pump(WidgetTester tester, Size size,
+      {StoryScript? initial}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: _Harness(
+                key: harness, initial: initial ?? script(), log: log))));
+    await tester.pumpAndSettle();
+  }
+
+  TheaterGame game(WidgetTester tester) => tester
+      .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+      .game!;
+
+  Rect view(WidgetTester tester) =>
+      tester.getRect(find.byKey(const ValueKey('sceneStartView')));
+
+  Offset roleCenter(WidgetTester tester, RoleId role) =>
+      tester.getCenter(find.byKey(ValueKey('sceneStartRole-${role.value}')));
+
+  Placement placed(RoleId role) =>
+      harness.currentState!.script.scenes.single.onStage
+          .singleWhere((p) => p.role == role);
+
+  for (final (size, label) in sizes) {
+    group('on a $label', () {
+      testWidgets(
+          'shows the scene\'s start as the show\'s first frame: places, sizes, '
+          'looks and figures', (tester) async {
+        await pump(tester, size);
+        final rect = view(tester);
+        expect(rect.width / rect.height, closeTo(16 / 9, 0.01));
+        final figures = game(tester).figures;
+        // Placed roles only: the hedgehog enters later.
+        expect(figures.keys, unorderedEquals([fox, owl]));
+        expect(
+            figures[fox]!.position.x, closeTo(0.4 * StageGeometry.width, 1e-6));
+        expect(figures[fox]!.position.y,
+            closeTo(0.8 * StageGeometry.height, 1e-6));
+        expect(figures[fox]!.sizeFactor, 1);
+        expect(
+            figures[owl]!.position.x, closeTo(0.8 * StageGeometry.width, 1e-6));
+        expect(figures[owl]!.sizeFactor, 2);
+        expect(figures[owl]!.facing, Facing.left);
+        // The base figure height, at the placement's size.
+        expect(figures[owl]!.currentHeight,
+            closeTo(2 * StageGeometry.figureHeight, 1e-6));
+        // The owl plays its scene figure (a placeholder here, labelled with its name).
+        final art =
+            figures[owl]!.descendants().whereType<PlaceholderSprite>().single;
+        expect(art.figure, const FigureRef('f-owl-night'));
+
+        // The same as a show's stage after a cut into the scene.
+        final show = TheaterGame(
+            cast: script().cast,
+            scenes: [script().scenes.single],
+            images: const NoImages());
+        await tester.runAsync(() async {
+          await show.onLoad();
+          await show.beginScene(
+              0,
+              Scene(
+                  id: 's',
+                  transition: const Cut(),
+                  onStage: script().scenes.single.onStage));
+        });
+        for (final role in [fox, owl]) {
+          expect(show.figures[role]!.position, figures[role]!.position);
+          expect(show.figures[role]!.sizeFactor, figures[role]!.sizeFactor);
+          expect(show.figures[role]!.facing, figures[role]!.facing);
+        }
+      });
+
+      testWidgets(
+          'a tap chooses a role or none; dragging reports the start '
+          'place in stage shares', (tester) async {
+        await pump(tester, size);
+        final rect = view(tester);
+        await tester.tapAt(roleCenter(tester, owl));
+        await tester.pumpAndSettle();
+        expect(log, ['tap owl']);
+        expect(
+            find.byKey(const ValueKey('sceneStartSelected')), findsOneWidget);
+        await tester.tapAt(rect.topLeft + const Offset(4, 4));
+        await tester.pumpAndSettle();
+        expect(log.last, 'tap null');
+        expect(find.byKey(const ValueKey('sceneStartSelected')), findsNothing);
+
+        // Drag the fox a quarter of the stage to the right and a tenth up.
+        log.clear();
+        await tester.dragFrom(
+            roleCenter(tester, fox), Offset(rect.width / 4, -rect.height / 10));
+        await tester.pumpAndSettle();
+        expect(log, ['tap fox', 'move fox 0.65 0.7 edited']);
+        expect(placed(fox).at.x, closeTo(0.65, 0.002));
+        expect(placed(fox).at.y, closeTo(0.7, 0.002));
+        expect(game(tester).figures[fox]!.position.x,
+            closeTo(0.65 * StageGeometry.width, 4));
+        expect(
+            find.byKey(const ValueKey('sceneStartSelected')), findsOneWidget);
+      });
+
+      testWidgets(
+          'pinching sizes a role; a pinch beside it sizes the chosen '
+          'one; sizes stay within 0.1–3', (tester) async {
+        await pump(tester, size);
+        Future<void> pinch(Offset center, double from, double to) async {
+          final a =
+              await tester.startGesture(center - Offset(from, 0), pointer: 1);
+          final b =
+              await tester.startGesture(center + Offset(from, 0), pointer: 2);
+          await tester.pump();
+          for (var i = 1; i <= 4; i++) {
+            final d = from + (to - from) * i / 4;
+            await a.moveTo(center - Offset(d, 0));
+            await b.moveTo(center + Offset(d, 0));
+            await tester.pump();
+          }
+          await a.up();
+          await b.up();
+          await tester.pumpAndSettle();
+        }
+
+        final fox0 = game(tester).figures[fox]!.position.clone();
+        await pinch(roleCenter(tester, fox), 30, 60);
+        expect(log.last, startsWith('scale fox 2.0'));
+        expect(placed(fox).scale, closeTo(2, 0.05));
+        // A pinch sizes about the foot point: the place is unchanged.
+        expect(placed(fox).at.x, 0.4);
+        expect(game(tester).figures[fox]!.position, fox0);
+
+        // The owl chosen, a pinch in an empty corner makes it smaller, down to 0.1.
+        await tester.tapAt(roleCenter(tester, owl));
+        await tester.pumpAndSettle();
+        final corner = view(tester).topLeft + const Offset(60, 30);
+        await pinch(corner, 40, 1);
+        expect(log.last, 'scale owl 0.1 edited');
+        expect(placed(owl).scale, 0.1);
+        expect(game(tester).figures[owl]!.sizeFactor, closeTo(0.1, 1e-6));
+        // Still easy to touch: at least 48 pixels.
+        final target =
+            tester.getRect(find.byKey(const ValueKey('sceneStartRole-owl')));
+        expect(target.width, greaterThanOrEqualTo(48));
+        expect(target.height, greaterThanOrEqualTo(48));
+      });
+    });
+  }
+
+  testWidgets('a refused change puts the figure back', (tester) async {
+    await pump(tester, const Size(844, 390));
+    harness.currentState!.refuse = true;
+    final before = game(tester).figures[fox]!.position.clone();
+    await tester.dragFrom(
+        roleCenter(tester, fox), Offset(view(tester).width / 4, 0));
+    await tester.pumpAndSettle();
+    expect(log.last, startsWith('move fox'));
+    expect(log.last, endsWith('refused'));
+    expect(placed(fox).at.x, 0.4);
+    expect(game(tester).figures[fox]!.position, before);
+  });
+
+  testWidgets('dragging past the edge stops on the stage', (tester) async {
+    await pump(tester, const Size(1366, 1024));
+    await tester.dragFrom(roleCenter(tester, fox), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(placed(fox).at.y, 1.0);
+    expect(game(tester).figures[fox]!.position.y,
+        closeTo(StageGeometry.height, 1e-6));
+  });
+
+  testWidgets('a swapped figure and a swapped backdrop show', (tester) async {
+    await pump(tester, const Size(820, 1180));
+    FigureRef shown(RoleId role) => game(tester)
+        .figures[role]!
+        .descendants()
+        .whereType<PlaceholderSprite>()
+        .single
+        .figure;
+    expect(shown(fox), const FigureRef('f-fox'));
+    harness.currentState!.edit(swapRoleFigure(
+        harness.currentState!.script, fox, const FigureRef('f-cub')));
+    await tester.pumpAndSettle();
+    expect(shown(fox), const FigureRef('f-cub'));
+    expect(game(tester).figures[fox]!.position.x,
+        closeTo(0.4 * StageGeometry.width, 1e-6));
+    harness.currentState!
+        .edit(swapSceneFigure(harness.currentState!.script, 's', owl, null));
+    await tester.pumpAndSettle();
+    expect(shown(owl), const FigureRef('f-owl'));
+    harness.currentState!.edit(swapBackdrop(harness.currentState!.script, 's',
+        const ImageBackdrop(DrawingRef('d-room'))));
+    await tester.pumpAndSettle();
+    expect(game(tester).views.single.backdrop, isA<ImageBackdrop>());
+    expect(game(tester).figures.keys, unorderedEquals([fox, owl]));
+  });
+}
