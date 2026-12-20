@@ -365,6 +365,38 @@ void main() {
     checkRequestLimits(repair); // throws when beyond the limits
   });
 
+  test('the probe gate: real photos only after an answered probe under deny',
+      () {
+    final candidates = {
+      'candidates': [
+        {
+          'id': 'a/v:free',
+          'probes': {
+            'imageProbe': 'answered, valid',
+            'textProbe': 'answered, valid'
+          }
+        },
+        {
+          'id': 'b/v:free',
+          'probes': {'imageProbe': 'rate-limited (upstream)'}
+        },
+        {
+          'id': 'c/v:free',
+          'probes': {'imageProbe': 'refused (data policy)'}
+        },
+      ]
+    };
+    expect(probeAnswered(candidates, parseModelEntry('a/v:free')), isTrue);
+    expect(
+        probeAnswered(candidates, parseModelEntry('a/v:free#strict')), isFalse);
+    expect(probeAnswered(candidates, parseModelEntry('b/v:free')), isFalse);
+    expect(probeAnswered(candidates, parseModelEntry('c/v:free')), isFalse);
+    expect(probeAnswered(candidates, parseModelEntry('d/v:free')), isFalse);
+    expect(probeUndecided(candidates, 'b/v:free'), isTrue);
+    expect(probeUndecided(candidates, 'c/v:free'), isFalse);
+    expect(probeUndecided(candidates, 'a/v:free'), isFalse);
+  });
+
   test('outcomes', () {
     Attempt a(
             {String? failure,

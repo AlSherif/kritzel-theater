@@ -1054,76 +1054,95 @@ Future<FreeRunSummary> runFreeModels(FreeRunConfig config,
   for (var pass = 1;; pass++) {
     summary.passes = pass;
     var pending = 0;
-    for (final entry in config.models) {
-      final line = FreeLine(config.apiKey, entry.id,
-          jsonMode: entry.jsonMode,
-          inner: inner,
-          pacer: shared,
-          sleep: sleep,
-          backoff: backoff,
-          onRateLimit: (e) => say('  429 ${e.kind.name} ${e.model}: '
-              '${e.message.length > 120 ? e.message.substring(0, 120) : e.message}'));
-      try {
-        for (final call in plan(entry)) {
-          if (done(call.file)) continue;
-          final previous = call.file.existsSync()
-              ? jsonDecode(call.file.readAsStringSync()) as Map<String, Object?>
-              : null;
-          final tries = ((previous?['tries'] as num?)?.toInt() ?? 0) + 1;
-          final attempts = await line.withRepair(call.request);
-          final outcome = outcomeOf(attempts);
-          final valid = outcome.startsWith('valid');
-          final answer = valid ? attempts.last.json : null;
-          Map<String, Object?>? parsed;
-          String? parseFailure;
-          // Invalid answers that are JSON objects: what the app's lenient parser would keep.
-          final lenient = answer ??
-              attempts.reversed.map((a) => a.json).nonNulls.firstOrNull;
-          if (lenient != null) {
-            try {
-              parsed = call.meta['kind'] == 'scan'
-                  ? analysisJson(parseScan(lenient,
-                      model: attempts.last.record.answeredBy ?? entry.id,
-                      language: config.language))
-                  : partsJson(parseParts(lenient,
-                      model: attempts.last.record.answeredBy ?? entry.id,
-                      language: config.language));
-            } on AnalysisFailure catch (failure) {
-              parseFailure = failure.runtimeType.toString();
-            }
-          }
-          call.file
-            ..parent.createSync(recursive: true)
-            ..writeAsStringSync('${_encoder.convert({
-                  'model': entry.id,
-                  'mode': entry.jsonMode ? 'json_object' : 'json_schema',
-                  'run': config.run,
-                  ...call.meta,
-                  'at': now().toUtc().toIso8601String(),
-                  'tries': tries,
-                  'outcome': outcome,
-                  'answeredBy': attempts.last.record.answeredBy,
-                  // The answer the app would use (valid ones only), as `ai-scan/` keeps it.
-                  'raw': answer,
-                  'parsed': parsed,
-                  if (parseFailure != null) 'parseFailure': parseFailure,
-                  'attempts': [for (final a in attempts) a.toJson()],
-                })}\n');
-          say('${entry.id}${entry.jsonMode ? '' : ' (strict)'} · '
-              '${call.meta['photo']}${call.meta['actor'] == null ? '' : ' #${call.meta['actor']}'} '
-              '${call.meta['kind']}: $outcome'
-              '${valid ? '' : ' (${attempts.last.failure ?? attempts.last.problems.take(2).join('; ')})'}'
-              ' ${(attempts.fold<int>(0, (n, a) => n + a.latencyMs) / 1000).toStringAsFixed(1)} s');
-          if (isPending(outcome)) pending++;
-          if (line.transport.lastHitDailyLimit) {
-            final reset = line.transport.events.last.resetAt;
-            throw FreeRunStopped(
-                'daily limit of free requests (resets ${reset?.toIso8601String() ?? 'at 00:00 UTC'})');
+    final lines = {
+      for (final entry in config.models)
+        entry: FreeLine(config.apiKey, entry.id,
+            jsonMode: entry.jsonMode,
+            inner: inner,
+            pacer: shared,
+            sleep: sleep,
+            backoff: backoff,
+            onRateLimit: (e) => say('  429 ${e.kind.name} ${e.model}: '
+                '${e.message.length > 120 ? e.message.substring(0, 120) : e.message}')),
+    };
+    // The models' calls in turn (one request at a time), so a model its provider keeps
+    // refusing doesn't hold the others up for the whole pass.
+    final plans = {for (final entry in config.models) entry: plan(entry)};
+    final longest = plans.values.fold(0, (n, p) => math.max(n, p.length));
+    final calls = [
+      for (var i = 0; i < longest; i++)
+        for (final entry in config.models)
+          if (i < plans[entry]!.length) (entry, plans[entry]![i]),
+    ];
+    try {
+      for (final (entry, call) in calls) {
+        final line = lines[entry]!;
+        if (done(call.file)) continue;
+        final previous = call.file.existsSync()
+            ? jsonDecode(call.file.readAsStringSync()) as Map<String, Object?>
+            : null;
+        final tries = ((previous?['tries'] as num?)?.toInt() ?? 0) + 1;
+        final attempts = await line.withRepair(call.request);
+        final outcome = outcomeOf(attempts);
+        final valid = outcome.startsWith('valid');
+        final answer = valid ? attempts.last.json : null;
+        Map<String, Object?>? parsed;
+        String? parseFailure;
+        // Invalid answers that are JSON objects: what the app's lenient parser would keep.
+        final lenient =
+            answer ?? attempts.reversed.map((a) => a.json).nonNulls.firstOrNull;
+        if (lenient != null) {
+          try {
+            parsed = call.meta['kind'] == 'scan'
+                ? analysisJson(parseScan(lenient,
+                    model: attempts.last.record.answeredBy ?? entry.id,
+                    language: config.language))
+                : partsJson(parseParts(lenient,
+                    model: attempts.last.record.answeredBy ?? entry.id,
+                    language: config.language));
+          } on AnalysisFailure catch (failure) {
+            parseFailure = failure.runtimeType.toString();
           }
         }
-      } on FreeRunStopped catch (stop) {
-        summary.stopped = stop.reason;
-      } finally {
+        call.file
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync('${_encoder.convert({
+                'model': entry.id,
+                'mode': entry.jsonMode ? 'json_object' : 'json_schema',
+                'run': config.run,
+                ...call.meta,
+                'at': now().toUtc().toIso8601String(),
+                'tries': tries,
+                'outcome': outcome,
+                'answeredBy': attempts.last.record.answeredBy,
+                // The answer the app would use (valid ones only), as `ai-scan/` keeps it.
+                'raw': answer,
+                'parsed': parsed,
+                if (parseFailure != null) 'parseFailure': parseFailure,
+                'attempts': [for (final a in attempts) a.toJson()],
+              })}\n');
+        say('${entry.id}${entry.jsonMode ? '' : ' (strict)'} · '
+            '${call.meta['photo']}${call.meta['actor'] == null ? '' : ' #${call.meta['actor']}'} '
+            '${call.meta['kind']}: $outcome'
+            '${valid ? '' : ' (${attempts.last.failure ?? attempts.last.problems.take(2).join('; ')})'}'
+            ' ${(attempts.fold<int>(0, (n, a) => n + a.latencyMs) / 1000).toStringAsFixed(1)} s');
+        if (isPending(outcome)) pending++;
+        if (line.transport.lastHitDailyLimit) {
+          final reset = line.transport.events.last.resetAt;
+          throw FreeRunStopped(
+              'daily limit of free requests (resets ${reset?.toIso8601String() ?? 'at 00:00 UTC'})');
+        }
+        if (line.transport.costUsd > 0) {
+          throw const FreeRunStopped('a cost was reported');
+        }
+        if (line.transport.noCredit) {
+          throw const FreeRunStopped('HTTP 402 (no credit)');
+        }
+      }
+    } on FreeRunStopped catch (stop) {
+      summary.stopped = stop.reason;
+    } finally {
+      for (final line in lines.values) {
         summary
           ..sent += line.transport.sent
           ..privacyViolations += line.transport.privacyViolations
@@ -1131,15 +1150,6 @@ Future<FreeRunSummary> runFreeModels(FreeRunConfig config,
           ..noCredit = summary.noCredit || line.transport.noCredit;
         summary.events.addAll(line.transport.events);
         line.close();
-      }
-      if (summary.stopped != null) break;
-      if (summary.costUsd > 0) {
-        summary.stopped = 'a cost was reported';
-        break;
-      }
-      if (summary.noCredit) {
-        summary.stopped = 'HTTP 402 (no credit)';
-        break;
       }
     }
     summary.pending = pending;
@@ -1255,6 +1265,33 @@ Future<List<ProbeResult>> probeCandidates(
     }
   }
   return results;
+}
+
+Map<String, Object?>? _candidate(Map<String, Object?> candidates, String id) {
+  for (final c in (candidates['candidates'] as List?) ?? const []) {
+    if (c is Map<String, Object?> && c['id'] == id) return c;
+  }
+  return null;
+}
+
+/// Whether [entry]'s probe on the synthetic drawing (the strict one for the app's strict mode)
+/// answered under `data_collection: deny` in `candidates.json` ([candidates]): the gate before
+/// any real photo goes to the model (Decision 1).
+bool probeAnswered(Map<String, Object?> candidates, FreeModelEntry entry) {
+  final probes = _candidate(candidates, entry.id)?['probes'];
+  if (probes is! Map) return false;
+  final verdict = probes[entry.jsonMode ? 'imageProbe' : 'strictProbe'];
+  return verdict is String && verdict.startsWith('answered');
+}
+
+/// Whether [id]'s probes didn't decide (rate-limited or unavailable): it is probed again.
+bool probeUndecided(Map<String, Object?> candidates, String id) {
+  final probes = _candidate(candidates, id)?['probes'];
+  if (probes is! Map) return true;
+  final verdict = probes['imageProbe'] ?? probes['textProbe'];
+  return verdict is! String ||
+      verdict.startsWith('rate-limited') ||
+      verdict.startsWith('failed');
 }
 
 /// The key's usage and free-tier fields from `GET /key` (no label, nothing identifying).
