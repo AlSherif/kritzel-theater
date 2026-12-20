@@ -347,6 +347,7 @@ final class StoryEvalConfig {
     this.concurrency = 4,
     this.promptShards = 1,
     this.out = writerOut,
+    this.completionTimeout = const Duration(seconds: 240),
   });
 
   final String apiKey;
@@ -359,6 +360,10 @@ final class StoryEvalConfig {
   /// Into how many shards a model's prompts are split, each on its own worker and client.
   final int promptShards;
   final String out;
+
+  /// The client's timeout around a send (a transport that waits on rate limits needs longer;
+  /// plan free-scan-model-spike).
+  final Duration completionTimeout;
 }
 
 /// One send of a job.
@@ -582,7 +587,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
         models: _Model(modelIdOf(model)),
         provider: OpenRouterClient(
             http: client,
-            completionTimeout: const Duration(seconds: 240),
+            completionTimeout: config.completionTimeout,
             reasoningEffort: (_, __) async => effortOf(model)),
       ),
       client,

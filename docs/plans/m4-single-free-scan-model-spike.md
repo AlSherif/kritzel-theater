@@ -179,3 +179,11 @@ it."
   Nvidia, status -5); the endpoints API has no data-policy field. `google/lyria-*` are not free (request price 0.08,
   audio out); `openrouter/free` left out (non-goal). Free text models: `prime-intellect/intellect-4:free`,
   `z-ai/glm-5.3:free`, `recursive/flint-v1.1:free`, `liquid/lfm-3-1.7b:free` and others.
+- T1 (harness): `test/eval/free_models_eval.dart` (+ `_test`, `_dry_run_test`, green offline), a small hook in
+  `story_eval.dart` (`StoryEvalConfig.completionTimeout`). Key before: usage 3.022327 USD, free requests a day 1,000
+  (`free_model_daily_requests`, none used). First probe pass (2026-12-20 02:30 UTC): every Nvidia free model,
+  `prime-intellect/intellect-4:free` and `liquid/lfm-3-1.7b:free` refused for the data policy (image and text probe
+  alike); `scaledown/*` unsupported (no `response_format`); `recursive/flint-*` answered (text). The Gemmas and GLM
+  met upstream 429s ("Provider returned error", Google AI Studio / Decart) and the app client's 120 s timeout wrapped
+  the back-off waits, so they ended as unavailable: fixed (each send has its own 120 s timeout, the client above 1 h);
+  probed again.
