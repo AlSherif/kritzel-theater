@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+
+import '../support/real_photos.dart';
+import 'ai_scan_eval.dart' show RecordingClient;
+import 'free_models_eval.dart';
+import 'story_eval.dart';
+import 'story_inputs.dart';
+
+/// The free-model spike's live runs (plan free-scan-model-spike): free requests only (`:free`
+/// slugs; a reported cost or a 402 stops the run), with `data_collection: deny` on every one.
+/// Skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets it. Run from the
+/// repository root, one step at a time (the key never enters a file or a log):
+///
+/// ```sh
+/// KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)" \
+///   KRITZEL_FREE_STEP=probe flutter test test/eval/free_models_eval_test.dart
+/// ```
+///
+/// Steps (`KRITZEL_FREE_STEP`):
+/// - `key`: the key's usage and free-tier fields (`GET /key`), printed and written to
+///   `build/eval/free-models/key-<KRITZEL_FREE_LABEL>.json`.
+/// - `probe`: the free models of OpenRouter's public list with their endpoints, and the probes
+///   on a synthetic drawing (Decision 1); writes `docs/evaluations/free-models/raw/candidates.json`.
+/// - `scan`: the scans and parts requests on the six real photos for `KRITZEL_EVAL_MODELS`
+///   (comma-separated; `<id>#strict` in the app's strict mode), run `KRITZEL_FREE_RUN` (default
+///   1), pending calls tried again for up to `KRITZEL_FREE_HOURS` (default 24); optional
+///   `KRITZEL_EVAL_PHOTOS`, `KRITZEL_EVAL_PARTS=0`. Resumes: finished calls are kept.
+/// - `story`: the writer (`story_eval.dart`) in JSON mode on three of the story spike's inputs
+///   for `KRITZEL_EVAL_MODELS`; writes `build/eval/free-models/writer/`.
+///
+/// `KRITZEL_EVAL_BUDGET_USD` must be at most 0.01 (the tripwire; any reported cost stops the run).
+/// The 429s met are appended to `docs/evaluations/free-models/raw/rate-limits.jsonl`.
+///
+/// Offline, without the key: `KRITZEL_FREE_STEP=tables` writes the report's tables from the raw
+/// files to `build/eval/free-models/tables.md` and every figure to `details.md`.
+void main() {
+  final env = Platform.environment;
+  final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
+  final step = env['KRITZEL_FREE_STEP'] ?? '';
+  const rawRoot = 'docs/evaluations/free-models/raw';
+  const local = 'build/eval/free-models';
+  List<String> list(String? value) => [
+        for (final v in (value ?? '').split(','))
+          if (v.trim().isNotEmpty) v.trim(),
+      ];
+  void logLimits(List<RateLimitEvent> events, String label) {
+    if (events.isEmpty) return;
+    final file = File('$rawRoot/rate-limits.jsonl')
+      ..parent.createSync(recursive: true);
+    file.writeAsStringSync(
+        events
+            .map((e) => '${jsonEncode({'step': label, ...e.toJson()})}\n')
+            .join(),
+        mode: FileMode.append);
+  }
+
+  test('free models: live step $step', () async {
+    HttpOverrides.global = null; // real network for this run only
+    final budget = double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.01');
+    expect(budget, lessThanOrEqualTo(0.01),
+        reason: 'the spike spends nothing; 0.01 USD is only the tripwire');
+    final pacer = Pacer();
+    switch (step) {
+      case 'key':
+        final client = http.Client();
+        try {
+          final status = await keyStatus(client, key!);
+          stdout.writeln(const JsonEncoder.withIndent(' ').convert(status));
+          File('$local/key-${env['KRITZEL_FREE_LABEL'] ?? 'now'}.json')
+            ..createSync(recursive: true)
+            ..writeAsStringSync(jsonEncode({
+              'at': DateTime.now().toUtc().toIso8601String(),
+              ...status,
+            }));
+        } finally {
+          client.close();
+        }
+      case 'probe':
+        final client = http.Client();
+        final List<FreeCandidate> candidates;
+        try {
+          candidates = await discoverFreeModels(client);
+        } finally {
+          client.close();
+        }
+        stdout.writeln('Free models listed: ${candidates.length}');
+        final events = <RateLimitEvent>[];
+        final probes = await probeCandidates(key!, candidates,
+            inner: http.Client.new,
+            pacer: pacer,
+            progress: stdout.writeln,
+            onRateLimit: events.add);
+        logLimits(events, 'probe');
+        File('$rawRoot/candidates.json')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
+                'at': DateTime.now().toUtc().toIso8601String(),
+                'candidates': [
+                  for (final (i, c) in candidates.indexed)
+                    {...c.toJson(), 'probes': probes[i].toJson()},
+                ],
+              })}\n');
+      case 'scan':
+        final only = list(env['KRITZEL_EVAL_PHOTOS']).toSet();
+        final hours = double.parse(env['KRITZEL_FREE_HOURS'] ?? '24');
+        final summary = await runFreeModels(
+          FreeRunConfig(
+            apiKey: key!,
+            models: [
+              for (final m in list(env['KRITZEL_EVAL_MODELS']))
+                parseModelEntry(m)
+            ],
+            photos: [
+              for (final p in loadTruth())
+                if (only.isEmpty || only.contains(p.name)) p,
+            ],
+            run: int.parse(env['KRITZEL_FREE_RUN'] ?? '1'),
+            rawRoot: rawRoot,
+            withParts: env['KRITZEL_EVAL_PARTS'] != '0',
+            deadline:
+                DateTime.now().add(Duration(minutes: (hours * 60).round())),
+          ),
+          inner: http.Client.new,
+          pacer: pacer,
+          progress: stdout.writeln,
+        );
+        logLimits(summary.events, 'scan run ${env['KRITZEL_FREE_RUN'] ?? '1'}');
+        stdout.writeln('Sends ${summary.sent}, passes ${summary.passes}, '
+            'pending ${summary.pending}, privacy violations '
+            '${summary.privacyViolations}, cost ${summary.costUsd}, '
+            'stopped: ${summary.stopped ?? 'no'}');
+        expect(summary.privacyViolations, 0);
+        expect(summary.costUsd, 0);
+      case 'story':
+        final transports = <FreeTransport>[];
+        final cat = storyPrompts.firstWhere((p) => p.id == 'cat-hearts');
+        final jobs = await runStoryEvaluation(
+          StoryEvalConfig(
+            apiKey: key!,
+            models: list(env['KRITZEL_EVAL_MODELS']),
+            prompts: [
+              WriterPrompt.of(
+                  storyPrompts.firstWhere((p) => p.id == 'room-box')),
+              WriterPrompt.of(
+                  storyPrompts.firstWhere((p) => p.id == 'animals-lines')),
+              WriterPrompt.of(cat)
+                  .copyWith(id: 'cat-hearts__own-lines', ownLines: const [
+                'Erzähler: Es war einmal eine kleine Katze unter einem Baum.',
+                'Katze: Wo sind nur meine Herzen geblieben?',
+              ]),
+            ],
+            flows: const [Flow.write],
+            budgetUsd: budget,
+            concurrency: 1,
+            out: '$local/writer',
+          ),
+          inputs: buildInputs(loadInputPhotos()),
+          http: () {
+            final transport = FreeTransport(http.Client(), pacer: pacer);
+            transports.add(transport);
+            return RecordingClient(transport, key);
+          },
+          progress: stdout.writeln,
+        );
+        logLimits([for (final t in transports) ...t.events], 'story');
+        final cost = transports.fold<double>(0, (s, t) => s + t.costUsd);
+        final violations =
+            transports.fold<int>(0, (s, t) => s + t.privacyViolations);
+        stdout.writeln('Jobs ${jobs.length}, sends '
+            '${transports.fold<int>(0, (s, t) => s + t.sent)}, cost $cost, '
+            'privacy violations $violations');
+        expect(violations, 0);
+        expect(cost, 0);
+      default:
+        fail('Set KRITZEL_FREE_STEP to key, probe, scan or story');
+    }
+  },
+      skip: key == null || key.isEmpty || step == 'tables'
+          ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY and KRITZEL_FREE_STEP (free requests; run by hand)'
+          : false,
+      timeout: Timeout.none);
+
+  test('free models: the report\'s tables from the raw files', () {
+    final truths = loadTruth();
+    final (:tables, :details) = freeTables(rawRoot, truths);
+    File('$local/tables.md')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(tables);
+    File('$local/details.md').writeAsStringSync(details);
+    stdout.writeln(tables);
+  },
+      skip: step == 'tables'
+          ? false
+          : 'Set KRITZEL_FREE_STEP=tables (offline, reads the raw files)');
+}
