@@ -129,3 +129,13 @@ batch.
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start (2026-12-20): branch `feat/speech-recognition` from origin/main 0b4c708 (plan 5 merged as PR #125) with plan 5's
+  close commit 860ab8c; clean tree, no pre-existing changes. Baseline c6e61ec → main has plans 1–5, the cut-out fix
+  (ADR-0025) and the lighting spike; nothing the plan relies on moved (audio parts `voices`/`playback`, `parts.audio`
+  lists `dictation: []`, channel guard, `confirmByParent`, `AudioPersonalVoiceChannel.swift` precedent).
+- T1 done: `speech_to_text` (main, `SpeechToTextPlugin.kt`) creates `createOnDeviceSpeechRecognizer` only when
+  `onDevice` is set, API 31+ and `isOnDeviceRecognitionAvailable`; otherwise it silently falls back to
+  `createSpeechRecognizer` (+ `EXTRA_PREFER_OFFLINE`, no guarantee) → Decision 2 stands: own channels, no plugin.
+  The availability on the simulators and the emulators is read by `integration_test/dictation_test.dart` (the real
+  channel's `availability` and `route` for de-DE/en-US go into the job summary) instead of a separate probe app
+  (reason: the same reading then runs in CI on every Android run).
