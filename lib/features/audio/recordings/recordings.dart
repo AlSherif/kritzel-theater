@@ -11,6 +11,7 @@ export 'domain/recorder.dart' show Recorder, RecorderFailure, RecorderProblem;
 export 'domain/recording.dart'
     show Recording, RecordingId, RecordingKind, RecordingLimits;
 export 'domain/recording_catalog.dart' show RecordingCatalog;
+export 'domain/recording_tidier.dart' show RecordingTidier;
 export 'presentation/record_sheet.dart'
     show
         RecordSheet,
@@ -24,5 +25,6 @@ export 'presentation/recording_providers.dart'
         recorderProvider,
         recordingCatalogProvider,
         recordingPlaybackProvider,
+        recordingTidierProvider,
         recordingUsageProvider;
 export 'presentation/sounds_tab.dart' show SoundsTab;

@@ -9,6 +9,7 @@ import '../data/drift_recording_library.dart';
 import '../data/record_recorder.dart';
 import '../domain/recorder.dart';
 import '../domain/recording_catalog.dart';
+import '../domain/recording_tidier.dart';
 
 /// `audio.sqlite` on this device, opened once; closed with the scope.
 final audioDatabaseProvider = Provider<AudioDatabase>((ref) {
@@ -45,3 +46,9 @@ final recordingPlaybackProvider =
 /// stories' answer (`lib/app/usage_wiring.dart`).
 final recordingUsageProvider =
     Provider<ResourceUsage>((ref) => const NoResourceUsage());
+
+/// Deletes the recordings an editor made that nothing uses (the story editor, after saving or
+/// leaving).
+final recordingTidierProvider = Provider<RecordingTidier>((ref) =>
+    RecordingTidier(ref.watch(recordingLibraryProvider),
+        ref.watch(recordingUsageProvider)));
