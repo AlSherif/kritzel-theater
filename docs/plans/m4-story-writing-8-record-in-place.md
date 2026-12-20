@@ -148,3 +148,28 @@ batch.
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/record-in-place` from `origin/main` a1d56c9 plus plan 7's two notes commits (kept);
+  no uncommitted changes before the first edit. Adjustments to what earlier plans delivered: `story_uses` already
+  indexes recordings (`storyUses`, plan story-store) and `StoriesResourceUsage` answers for them, so T3 only wires
+  `audio`'s usage; `SceneId` doesn't exist, `LinePath` names the scene by `Scene.id` (a `String`) plus a `travel`
+  flag for the travel's `during` steps; there is no "Delete all data" yet (nothing to wire).
+- Decision 4: the `record` package (7.2.0, BSD-3-Clause like all its platform packages; `scripts/check_licenses.sh`
+  passes; no Play Services, AVFoundation/MediaRecorder underneath), so no own channel.
+- T1 done: `script_edits.dart` (`LinePath`, `linesWithPaths`, `lineAt`, `setLineText`, `attachRecording`,
+  `removeRecording`, `scriptFromScene` for "Play from this scene"; `EditRefused` with `EditRefusal`: an edit is
+  refused when it brings in a blocking rule the script kept before, so a story stored under older limits stays
+  editable), 12 unit tests.
+- T2 done: `audio/recordings` (`Recording` with stored trim points and `trimmed`, `RecordingCatalog` read port and
+  the `RecordingLibrary` store behind it, `Recorder` port; `AudioDatabase` `audio.sqlite` schema 1 with `recordings`
+  and `recording_tags`, dump in `drift_schemas/audio/`; `DriftRecordingLibrary` with files `<app documents>/audio/<id>.m4a`
+  and a takes folder cleared at open; `RecordRecorder` over `record`, AAC-LC mono 44.1 kHz 64 kbit/s, ends a take the
+  system interrupts; `RecordSheet`). `Clip` gained `start`/`end`/`playedLength` (Decision 5); `AudioPlayerPlayback`
+  seeks to the start and stops at the end, the runner bounds a clip by its played length. Decision: the sheet works
+  on takes; "Use this recording" keeps a take as a new recording (or stores the changed trim of the line's
+  recording, in place: overwrite-or-copy for recordings stays later, as the spike said); "Delete recording" removes
+  it from the line, the recording stays in the Sounds tab (deleting it there is behind the parent gate). The single
+  schema version has no migration test (nothing to migrate; the dump is committed for the first upgrade).
+- T3 done: `theater/performance/domain/recorded_clips.dart` (`RecordedClips` from `RecordingCatalog`), the Play path
+  passes it with an optional `playback` (`TheaterScreen.playback`, `TheaterStoryStage(playback:)`, for tests);
+  `usage_wiring.dart` wires `recordingUsageProvider` to the stories' answer. Tests: the runner with a real library
+  over a temp folder (trim honoured, a deleted recording speaks).
