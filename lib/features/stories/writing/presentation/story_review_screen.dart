@@ -238,7 +238,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     final story = _c.story;
     if (story == null) {
       return Scaffold(
-          appBar: AppBar(title: Text(l10n.reviewTitle)),
+          appBar: AppBar(title: Text(l10n.storyReviewTitle)),
           body: const Center(child: CircularProgressIndicator()));
     }
     final script = switch (story.content) {
@@ -247,7 +247,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     final problem = _c.problem;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.reviewTitle),
+        title: Text(l10n.storyReviewTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
