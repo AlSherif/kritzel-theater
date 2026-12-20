@@ -59,15 +59,17 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current: none. Next: the architecture review of the M4 batch "Story writing", then the batch "One-tap
-  story" (owner, 2026-12-20: "okay you can move the one-tap story before "Lighting & looks""; plans to be written: the
-  one-tap story from a picture → spoken screen hints → story types b and c → grouping versions and "Translate this
-  story" → mouths → "Edit a figure and ask the AI again" → story modifiers round 2 → the remaining effects follow-ups),
-  its architecture review, then the M4 batch "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
+- **Batches:** current: the M4 batch "One-tap story" (approved by the owner 2026-12-20 with the answers recorded in
+  the plans: "otherwise let's continue as proposed"; revision 1 of each plan, `docs/plans/m4-one-tap-story-*`, 8 plans:
+  chain-use-cases → one-tap-story → screen-hints → story-types-b-c → versions-and-translation → mouths →
+  ask-the-ai-again → modifiers-round-2 (with the batch close-out); budget 0.80 USD; one story format bump to v4 and
+  ADR-0026 "Robustness and extensibility", both in plan 1 (open system marks, unknown fields kept, newer versions opened); it starts once `main` is green),
+  its architecture review, then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
+  it runs; see `TASKS.md`), then the single plan tablet-effects (`docs/plans/m4-single-tablet-effects.md`), then the
+  architecture review of "Lighting & looks". "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
   right, go ahead, make the plans and implement as planned."; plans written, revision 1 each,
   `docs/plans/m4-lighting-looks-*`, 6 plans: looks-spike → glow-tags → script-format-v4 → scene-looks →
-  lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40), its architecture
-  review, then the extensibility spike; the offline batch and `.story` sharing before the beta. The UI design
+  lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40); after its review, the extensibility spike; the offline batch and `.story` sharing before the beta. The UI design
   exploration (with a logo idea and app icon sketches) starts right after "Story writing" closes (owner, 2026-12-20).
   Single-plan spikes alongside, approved by the owner 2026-12-20, each in its own worktree with 0 USD: the free scan
   model spike (`docs/plans/m4-single-free-scan-model-spike.md`), the on-device inpainting models spike

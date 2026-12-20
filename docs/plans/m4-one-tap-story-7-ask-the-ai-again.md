@@ -1,0 +1,147 @@
+---
+type: Plan
+title: "M4 · One-tap story · 7/8 · Edit a figure and ask the AI again"
+description: "After the family changed a figure the AI found (its cut in the review, its name or its parts), 'Ask the AI again' sends that one figure for a new assessment: its cut-out on white with its current name and 'what' as text, a paid request on the vision slot behind the send notice, consent and cost gate; the answer (name, default role, makes sounds, orientation, size class, what, description, tags) is stored at once in a per-figure record (drawings.sqlite schema 12) and applied under the rule that the family's values win, with the undo the AI results already show. A use case in ai_scan; the action sits on the AI results' figure page next to 'Put back into the background' and in the figure sheet. Live check within 0.05 USD."
+tags: [plan, drawings, ai-scan, library, ai, figures, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
+contract_version: 3
+plan_id: ask-the-ai-again
+milestone: M4
+batch: "One-tap story"
+revision: 1
+mode: detailed
+baseline: fe5f95c
+---
+# M4 · One-tap story · 7/8 · Edit a figure and ask the AI again
+
+Ticket: none. TASKS.md, M4: "Edit a figure and ask the AI again (owner, 2026-12-18): change a figure the AI found (its
+cut, its name or parts) and send it for a new assessment, next to putting it back into the background → batch
+"One-tap story" (owner, 2026-12-19)". Inputs: [ADR-0017](../architecture/adr/0017-ai-scan.md) (the scan record, matching,
+whose value wins, the AI results and their undo, finding parts), the [review](../evaluations/architecture-review-story-writing.md)
+("a per-figure scan request in `ai_scan`, through D1's use case"), plans 1, 2 and 6 (the step use cases, the chain, the
+parts request with the mouth); plan 1's "Rules for every plan of this batch". Batch plan 7 of 8. Mode **detailed**: a
+new AI request, a new persisted record (drift schema bump), paid requests.
+
+## Outcome and scope
+- **Outcome:**
+  - **Request:** `DrawingAnalyzer.assessFigure(FigureInput)` and `estimateFigure(FigureInput)` (`FigureInput`: the
+    figure's sprite laid on white at most 768 px, as `PartsInput` is built, its current name and "what", the app
+    language); answer: the scan's figure object without the box (name, role, makes sounds, view and heading, size class,
+    what, summary, tags; colours stay measured on the device), in the same portable schema rules and the same parser
+    that keeps everything; `figureAssessmentFormatVersion = 1`; result `FigureAssessment` (a `FigureFinding` without a
+    box, its model, cost, language, extras).
+  - **Record and apply:** table `figure_assessments` (one row per figure, the latest: the answer whole, model, format
+    version, language, time, what the apply changed), `drawings.sqlite` schema 12, additive; `DrawingLibrary.
+    applyFigureAssessment(figure, assessment)` stores and applies in one transaction with `apply_rules.dart`: only the
+    fields the family didn't set, the family's name always kept; the undo rule of the AI results covers the changed
+    fields (`AppliedFigure.canUndo` as for a scan's figure).
+  - **Use case:** `ai_scan/domain/reassess_figure_use_case.dart` (`estimate`, `run`: `canStore` → `assessFigure` →
+    `applyFigureAssessment`; typed failures as the scan's; the answer is stored even when the family left).
+  - **Where:** "Ask the AI again" ("Die KI nochmal fragen") on the AI results' figure page next to "Put back into the
+    background", and in the library's figure sheet (`FigureFields`' action row); after the review saves a changed
+    cut-out of a figure that has a scan finding, the review's "saved" note offers "Ask the AI again" for it. A figure
+    under `AnalysisLimits.minPartsLongSide` or a plate isn't sent (the row says it is too small, as for parts).
+  - Send notice with the estimate, `ensureAiSend`, progress, failure messages, "Try again" and "Stop" as the parts run.
+- **Acceptance:** adapter tests with recorded answers (complete, extras kept, a cut answer invalid); apply tests (the
+  family's name and every family-set field stay, the AI's earlier values are replaced, undo goes back to the value
+  before this assessment); migration test to schema 12 (`drawings_tables_test.dart` covers the new table); widget tests
+  of the action at the four sizes in both languages; integration test `integration_test/ask_the_ai_again_test.dart`:
+  rename a figure the AI found, "Ask the AI again" (fake gateway), the description changes, the name stays, undo works;
+  phone and tablet. The live check: answers valid for the six photos' actors, names kept when the family's name is sent.
+- **Non-goals:** no re-scan of the whole drawing from here (the image menu has it); no change to the scan record or the
+  matching; no new slot; no AI-made cut (the cut stays local).
+
+## Repository and architecture
+- `drawings/ai_scan/domain/drawing_analyzer.dart` (`DrawingAnalyzer`, `PartsInput`), `ai_scan/data/ai/scan_request.dart`
+  (the figure node of the scan schema, reused), `scan_response.dart`, `answer_reading.dart`, `openrouter_drawing_analyzer.dart`,
+  `opencv_ai_image.dart` (sprite on white); `library/domain/apply_rules.dart`, `stored_analysis.dart` (`AppliedFigure`),
+  `drawing_library.dart`, `library/data/drift_drawing_library.dart`, `drawings_database.dart` (schema 11 →
+  12), `scan_record_access.dart` (beside it, a small accessor for the new table); `ai_scan/presentation/
+  ai_results_pager.dart` (figure page, "Put back into the background"), `figure_fields.dart`, `figure_parts_run.dart`
+  (the run pattern); `library_tabs/presentation/figure_sheet.dart`; `review/presentation/review_screen.dart` (the saved
+  note).
+
+```mermaid
+sequenceDiagram
+  participant P as AI results page or figure sheet (changed)
+  participant U as ReassessFigure use case (new, ai_scan/domain)
+  participant A as DrawingAnalyzer.assessFigure (new)
+  participant L as DrawingLibrary.applyFigureAssessment (new)
+  P->>P: notice with estimate, ensureAiSend(vision)
+  P->>U: run(figure)
+  U->>A: sprite on white + name + what
+  A-->>U: FigureAssessment (kept whole)
+  U->>L: store record, apply (family's values win)
+  L-->>P: changed fields with undo
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. One figure, its cut-out | The figure's sprite on white (as the parts request), not the whole drawing | It assesses what the family changed (the cut); only the cut-out leaves the device | owner, ADR-0017 |
+| 2. The family's name as a hint | The current name and "what" go as text; the answer's name is used only when the family didn't set the name | "Whose value wins: the family's" (ADR-0017) | ADR-0017 |
+| 3. Own record | `figure_assessments` (latest per figure), not a change to the drawing's scan record | The scan record is per drawing and matched by boxes; a per-figure record follows the parts' pattern and keeps the scan record (and "Lighting & looks"'s v3 of it) unchanged | isaqb |
+| 4. Where | On the AI results' figure page next to "Put back into the background", in the figure sheet, and offered after the review saved a changed AI-found figure | "next to putting it back into the background"; reuse the existing screens | owner |
+| 5. Always asked | Each send is the family's tap; never automatic after an edit | Paid requests only on request (consent rules) | rule |
+| 6. Live check | The app's request on the 18 actors' cut-outs of the six real photos with the `vision` slot's default model, once with the expected names as the family's names; counts: valid, names kept, "what" and role against `expected.json`; at most **0.05 USD** | Proves the request on real cut-outs | owner |
+| 7. Docs | ADR-0017 amendment (the per-figure assessment and its record), `drawings.md`, glossary ("assessment"), `TASKS.md`, `docs/log.md` | Decisions in ADRs | rule |
+
+## Tasks
+### T1 — Request and answer
+- Paths: `lib/features/drawings/ai_scan/domain/drawing_analyzer.dart`, `ai_scan/data/ai/figure_assessment_request.dart`
+  (new, reusing the scan's figure node and reader), `openrouter_drawing_analyzer.dart`, `library/domain/
+  drawing_analysis.dart` (`FigureAssessment`), recorded answers, tests; every `DrawingAnalyzer` fake gains the two
+  methods.
+- Check: `flutter test test/features/drawings/ai_scan`.
+
+### T2 — Record and apply
+- Paths: `library/data/drawings_database.dart` (schema 12, the table, the migration), the generated code,
+  `library/data/figure_assessment_access.dart` (new), `drift_drawing_library.dart`, `library/domain/drawing_library.dart`,
+  `apply_rules.dart`, `stored_analysis.dart`, tests (apply, undo, migration, table ownership).
+- Check: `dart run build_runner build` (the generated files committed); `flutter test test/features/drawings/library
+  test/architecture`.
+
+### T3 — Use case and screens
+- Paths: `ai_scan/domain/reassess_figure_use_case.dart` (new), `ai_scan/presentation/ai_scan_providers.dart`,
+  `ai_results_pager.dart`, `figure_fields.dart`, a run widget like `figure_parts_run.dart`,
+  `library_tabs/presentation/figure_sheet.dart`, `review/presentation/review_screen.dart` (the offer after a save),
+  l10n, widget tests (four sizes, both languages), `integration_test/ask_the_ai_again_test.dart` (new).
+- Check: `flutter test test/features/drawings`; the integration file on an Android emulator locally; CI runs it.
+
+### T4 — Live check (paid)
+- Decision 6; results in `docs/evaluations/ai-scan.md` (section "Asking again for one figure").
+- Check: the dry run in CI; live within 0.05 USD. Stop if: the key's usage would pass the cap.
+
+### T5 — Docs and delivery
+- Decision 7. Batch pipeline: branch `feat/ask-the-ai-again`, `/code-review` medium, PR, CI green, merge, next branch
+  `feat/modifiers-round-2`.
+
+## Verification
+All gates of `CLAUDE.md` "Build & test"; adapter, apply and migration tests; widget tests; the integration suite on
+Android in CI; the live check. Owner acceptance (pending, a few cents on the owner's key): fix the cut of a figure the AI
+found on a new picture, rename it, ask the AI again on the phone and the tablet.
+
+## Authority
+Repository edits as listed (`drawings` ai_scan, library, library_tabs, review; `drawings.sqlite` schema 12 with its
+migration; generated drift code; l10n; tests; `test/eval/**`; docs). Agreed extension: paid OpenRouter requests with
+cut-outs of the six real test photos (`data_collection: deny`), within **0.05 USD** on the owner's key. No new
+dependency. VCS writes as the batch pipeline describes. Blocking questions: none.
+
+## Owner answers (2026-12-20)
+None of its own (the defaults follow the owner's wording and ADR-0017's rules). On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan (ADR-0026):
+the assessment's parser keeps what it can't map in the record's extras as the scan parser does, and the AI results'
+note on unknown elements (plan 2) counts them too; the stored assessment record follows rule (2) (the owner's "yes",
+2026-12-20): unknown fields kept and written back, a newer record read as far as understood, tested with both.
+
+Approved by the owner 2026-12-20 with the answers above.
+
+## Notes for the batch "Lighting & looks" (after this batch)
+Its plan 2 (glow-tags) asks the scan for `light` and `glow` words and for sky bodies as fixed figures: the per-figure
+assessment's request (this plan) reuses the scan's figure node, so it asks the same words; its live check and the
+assessment record's format version (to 2, with a migration) are part of that plan's revision.
+
+## Review
+Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the request is a second
+operation of the existing `DrawingAnalyzer` port in `ai_scan`, the record is owned by `drawings`' library like the
+parts record, the process is a use case in `ai_scan/domain`, the screens are the existing AI results and figure sheet
+(reuse rule). Approved by the owner 2026-12-20 with the answers above (revision 1).
