@@ -220,3 +220,7 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   the same on `main` a1d56c9 on the same simulator, passes on Android and the iPad), filed in `TASKS.md`. PR body
   updated with these results and links at e638e8b. Clones and the comparison worktree deleted. Left: merge after the
   owner's or orchestrator's go, then the batch close to `feat/manual-adjustment`.
+- Merged PR #134 with a merge commit (`369217e`, head `e638e8b`, CI, Platform and CLA green); the branch
+  `feat/manual-adjustment` created from `main` with this plan's notes commit cherry-picked.
+- Done: merged as PR #134 on 2026-12-20; the owner's device checks (record, trim, hear and delete a line on a phone
+  and a tablet) are open. Not to be resumed.
