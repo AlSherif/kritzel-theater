@@ -308,6 +308,16 @@ final class RateLimitEvent {
   final int? limit, remaining;
   final DateTime? resetAt;
 
+  /// This event with [secret] replaced in its texts (a provider may echo the request).
+  RateLimitEvent redacted(String? secret) => secret == null || secret.isEmpty
+      ? this
+      : RateLimitEvent(at, model, kind, message.replaceAll(secret, '<key>'),
+          provider: provider,
+          raw: raw?.replaceAll(secret, '<key>'),
+          limit: limit,
+          remaining: remaining,
+          resetAt: resetAt);
+
   Map<String, Object?> toJson() => {
         'at': at.toUtc().toIso8601String(),
         'model': model,
@@ -356,11 +366,19 @@ RateLimitEvent classifyRateLimit(String model, Map<String, String> headers,
           isUtc: true);
   bool says(String pattern) =>
       RegExp(pattern, caseSensitive: false).hasMatch(message);
+  // As the app's client tells the daily limit (`OpenRouterClient`): the message, no requests
+  // left of 50 or more, or a reset more than 10 minutes away; a message naming the minute or the
+  // upstream provider wins over the headers.
   final kind = switch (null) {
-    _ when says(r'per[- _]?day|daily') => LimitKind.daily,
+    _ when says(r'per[- _]?day|daily|requests? a day') => LimitKind.daily,
     _ when says(r'per[- _]?min') => LimitKind.perMinute,
-    _ when says(r'upstream') || provider != null => LimitKind.upstream,
-    _ when remaining == 0 && limit != null && limit >= 50 => LimitKind.daily,
+    _ when says(r'upstream') => LimitKind.upstream,
+    _
+        when (remaining == 0 && limit != null && limit >= 50) ||
+            (resetAt != null &&
+                resetAt.isAfter(now.add(const Duration(minutes: 10)))) =>
+      LimitKind.daily,
+    _ when provider != null => LimitKind.upstream,
     _ when limit != null && limit <= 20 => LimitKind.perMinute,
     _ => LimitKind.unknown,
   };
@@ -492,6 +510,15 @@ final class FreeTransport extends http.BaseClient {
   int lastWaitedMs = 0;
   List<LimitKind> lastLimits = [];
 
+  /// Forgets the last request's values (each request and each attempt starts with none).
+  void resetLast() {
+    lastContent = null;
+    lastFinishReason = null;
+    lastLimits = [];
+    lastWaitedMs = 0;
+    lastAttemptMs = 0;
+  }
+
   /// Whether the last request ended on the daily limit.
   bool get lastHitDailyLimit =>
       lastLimits.isNotEmpty && lastLimits.last == LimitKind.daily;
@@ -516,21 +543,26 @@ final class FreeTransport extends http.BaseClient {
     }
     if (jsonMode) body = jsonModeBody(body);
     final encoded = jsonEncode(body);
-    lastContent = null;
-    lastFinishReason = null;
-    lastLimits = [];
-    lastWaitedMs = 0;
+    final secret =
+        request.headers['Authorization']?.replaceFirst('Bearer ', '');
+    resetLast();
     for (var attempt = 0;; attempt++) {
       await pacer.wait();
       final copy = http.Request(request.method, request.url)
         ..headers.addAll(request.headers)
         ..body = encoded;
       final watch = Stopwatch()..start();
-      final response = await _inner.send(copy).timeout(attemptTimeout);
-      final bytes = await response.stream.toBytes().timeout(attemptTimeout);
-      watch.stop();
-      sent++;
-      lastAttemptMs = watch.elapsedMilliseconds;
+      final http.StreamedResponse response;
+      final List<int> bytes;
+      try {
+        response = await _inner.send(copy).timeout(attemptTimeout);
+        bytes = await response.stream.toBytes().timeout(attemptTimeout);
+      } finally {
+        // A send that timed out counts too, with its own time.
+        watch.stop();
+        sent++;
+        lastAttemptMs = watch.elapsedMilliseconds;
+      }
       Map<String, Object?>? decoded;
       try {
         final value = jsonDecode(utf8.decode(bytes));
@@ -543,7 +575,8 @@ final class FreeTransport extends http.BaseClient {
           (error is Map && (error['code'] as num?)?.toInt() == 429);
       if (limited) {
         final event =
-            classifyRateLimit(model, response.headers, decoded, _clock());
+            classifyRateLimit(model, response.headers, decoded, _clock())
+                .redacted(secret);
         events.add(event);
         lastLimits.add(event.kind);
         onRateLimit?.call(event);
@@ -861,6 +894,9 @@ final class FreeLine {
   /// One send of [request]; never throws an [AiFailure] (it is recorded).
   Future<Attempt> attempt(AiRequest request, String kind) async {
     final result = Attempt(kind);
+    // A request refused before it is sent (beyond the limits) records nothing of the last call.
+    transport.resetLast();
+    recording.last = CallRecord();
     try {
       final answer = await gateway.complete(request);
       result
@@ -1301,6 +1337,11 @@ Future<List<ProbeResult>> probeCandidates(
           say('${candidate.id} strict: ${verdictOf(result.strict!)}');
         } finally {
           strict.close();
+        }
+        if (strict.transport.costUsd > 0 || strict.transport.noCredit) {
+          onResult?.call(result);
+          throw FreeRunStopped(
+              'cost or 402 in the strict probe of ${candidate.id}');
         }
       }
     } finally {

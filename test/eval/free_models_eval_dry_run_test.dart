@@ -257,6 +257,77 @@ void main() {
       expect(daily.events.single.resetAt, isNotNull);
     });
 
+    test(
+        'the daily limit by a far reset as the app tells it; upstream named wins',
+        () {
+      final now = DateTime.utc(2026, 12, 20, 12);
+      Map<String, Object?> body(String message, {String? provider}) => {
+            'error': {
+              'code': 429,
+              'message': message,
+              'metadata': {
+                if (provider != null) 'provider_name': provider,
+                'headers': {
+                  'X-RateLimit-Reset':
+                      '${now.add(const Duration(hours: 12)).millisecondsSinceEpoch}',
+                },
+              },
+            }
+          };
+      expect(
+          classifyRateLimit(
+                  'm:free', const {}, body('Rate limit exceeded'), now)
+              .kind,
+          LimitKind.daily);
+      expect(
+          classifyRateLimit('m:free', const {},
+                  body('Provider returned error', provider: 'P'), now)
+              .kind,
+          LimitKind.daily);
+      expect(
+          classifyRateLimit(
+                  'm:free',
+                  const {},
+                  body('m:free is temporarily rate-limited upstream.',
+                      provider: 'P'),
+                  now)
+              .kind,
+          LimitKind.upstream);
+      expect(
+          classifyRateLimit(
+                  'm:free',
+                  const {},
+                  {
+                    'error': {
+                      'code': 429,
+                      'message': 'Provider returned error',
+                      'metadata': {'provider_name': 'P'},
+                    }
+                  },
+                  now)
+              .kind,
+          LimitKind.upstream);
+    });
+
+    test('a provider echoing the key never reaches the 429 log', () async {
+      final t = FreeTransport(
+          MockClient((r) async => _json({
+                'error': {
+                  'code': 429,
+                  'message': 'upstream: bad $_key',
+                  'metadata': {'provider_name': 'P', 'raw': 'auth $_key'},
+                }
+              }, 429)),
+          pacer: Pacer(spacing: Duration.zero),
+          backoff: const [],
+          sleep: (d) async {});
+      await t.post(Uri.parse('https://openrouter.ai/api/v1/chat/completions'),
+          headers: {'Authorization': 'Bearer $_key'},
+          body: jsonEncode(appBody));
+      expect(jsonEncode(t.events.single.toJson()), isNot(contains(_key)));
+      expect(t.events.single.raw, 'auth <key>');
+    });
+
     test('each send has its own timeout; the client\'s covers the waits',
         () async {
       final t = FreeTransport(
@@ -264,6 +335,9 @@ void main() {
           pacer: Pacer(spacing: Duration.zero),
           attemptTimeout: const Duration(milliseconds: 20));
       await expectLater(post(t, appBody), throwsA(isA<TimeoutException>()));
+      // The timed-out send counts, with its own time.
+      expect(t.sent, 1);
+      expect(t.lastAttemptMs, greaterThanOrEqualTo(15));
       final worst = defaultBackoff.fold(Duration.zero, (a, b) => a + b) +
           const Duration(seconds: 120) * (defaultBackoff.length + 1);
       expect(outerCompletionTimeout, greaterThan(worst));
