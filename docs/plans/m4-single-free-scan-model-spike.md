@@ -25,7 +25,7 @@ requirement check a later app plan implements, rate limits.
 
 **When and where:** at once, alongside the batch "Story writing", in its own worktree `../kritzel-theater-free` from
 `origin/main`, branch `feat/free-scan-model-spike`. It doesn't wait for the
-[inpainting models spike](m4-single-inpainting-models-spike.md) (which waits for PR #128): the free models' rate
+[inpainting models spike](m4-single-inpainting-models-spike.md) (which waited for PR #128, merged 2026-12-20): the free models' rate
 limits make this spike a waiting game spread over up to a day, so an early start costs little session time, and the
 plan "Free models as a preferred choice" waits for its result. The two share only `TASKS.md`, `docs/log.md` and
 `docs/evaluations/index.md`; their PRs are chained, never merged in parallel. No file in `lib/` is changed or added.
