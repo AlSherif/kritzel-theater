@@ -143,3 +143,7 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   run; unknown costs didn't count against the cap), both fixed with dry-run tests (8 pass).
 - Intent: rebase on `origin/main`, push `feat/background-clean-up-spike`, open the PR; no merge (the orchestrator
   watches CI); the throwaway venv and downloads in the session scratchpad are deleted at the end.
+- Pushed `feat/background-clean-up-spike` at bb017a1 (rebased on `origin/main` 0b4c708, PR #125 merged meanwhile);
+  PR #128 https://github.com/AlSherif/kritzel-theater/pull/128; runs: CI 50560002420, Platform 50560002340, CLA
+  50560002331. Throwaway venv and downloads deleted; the local outputs stay in `build/eval/background/` for the owner.
+  Not merged by this session (the orchestrator watches CI and resumes). This note is committed locally, not pushed.
