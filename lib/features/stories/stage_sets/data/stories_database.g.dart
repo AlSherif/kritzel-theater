@@ -1412,9 +1412,31 @@ class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
   late final GeneratedColumn<int> formatVersion = GeneratedColumn<int>(
       'format_version', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _marksMeta = const VerificationMeta('marks');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, title, language, createdAt, updatedAt, documentJson, formatVersion];
+  late final GeneratedColumn<String> marks = GeneratedColumn<String>(
+      'marks', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _basedOnMeta =
+      const VerificationMeta('basedOn');
+  @override
+  late final GeneratedColumn<String> basedOn = GeneratedColumn<String>(
+      'based_on', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        title,
+        language,
+        createdAt,
+        updatedAt,
+        documentJson,
+        formatVersion,
+        marks,
+        basedOn
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1470,6 +1492,14 @@ class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
     } else if (isInserting) {
       context.missing(_formatVersionMeta);
     }
+    if (data.containsKey('marks')) {
+      context.handle(
+          _marksMeta, marks.isAcceptableOrUnknown(data['marks']!, _marksMeta));
+    }
+    if (data.containsKey('based_on')) {
+      context.handle(_basedOnMeta,
+          basedOn.isAcceptableOrUnknown(data['based_on']!, _basedOnMeta));
+    }
     return context;
   }
 
@@ -1493,6 +1523,10 @@ class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
           .read(DriftSqlType.string, data['${effectivePrefix}document_json'])!,
       formatVersion: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}format_version'])!,
+      marks: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}marks'])!,
+      basedOn: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}based_on']),
     );
   }
 
@@ -1510,6 +1544,15 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
   final DateTime updatedAt;
   final String documentJson;
   final int formatVersion;
+
+  /// The story's system marks (schema 4, plan prompt-screen): their names, sorted and
+  /// comma-separated (`draft`, `draft,sample`); empty for none. A copy from the document for
+  /// listing and filtering, like the title.
+  final String marks;
+
+  /// The story it was based on (schema 4): a copy of the document's `basedOn`; null for a first
+  /// version.
+  final String? basedOn;
   const StoryRow(
       {required this.id,
       required this.title,
@@ -1517,7 +1560,9 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       required this.createdAt,
       required this.updatedAt,
       required this.documentJson,
-      required this.formatVersion});
+      required this.formatVersion,
+      required this.marks,
+      this.basedOn});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1528,6 +1573,10 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['document_json'] = Variable<String>(documentJson);
     map['format_version'] = Variable<int>(formatVersion);
+    map['marks'] = Variable<String>(marks);
+    if (!nullToAbsent || basedOn != null) {
+      map['based_on'] = Variable<String>(basedOn);
+    }
     return map;
   }
 
@@ -1540,6 +1589,10 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       updatedAt: Value(updatedAt),
       documentJson: Value(documentJson),
       formatVersion: Value(formatVersion),
+      marks: Value(marks),
+      basedOn: basedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(basedOn),
     );
   }
 
@@ -1554,6 +1607,8 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       documentJson: serializer.fromJson<String>(json['documentJson']),
       formatVersion: serializer.fromJson<int>(json['formatVersion']),
+      marks: serializer.fromJson<String>(json['marks']),
+      basedOn: serializer.fromJson<String?>(json['basedOn']),
     );
   }
   @override
@@ -1567,6 +1622,8 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'documentJson': serializer.toJson<String>(documentJson),
       'formatVersion': serializer.toJson<int>(formatVersion),
+      'marks': serializer.toJson<String>(marks),
+      'basedOn': serializer.toJson<String?>(basedOn),
     };
   }
 
@@ -1577,7 +1634,9 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
           DateTime? createdAt,
           DateTime? updatedAt,
           String? documentJson,
-          int? formatVersion}) =>
+          int? formatVersion,
+          String? marks,
+          Value<String?> basedOn = const Value.absent()}) =>
       StoryRow(
         id: id ?? this.id,
         title: title ?? this.title,
@@ -1586,6 +1645,8 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
         updatedAt: updatedAt ?? this.updatedAt,
         documentJson: documentJson ?? this.documentJson,
         formatVersion: formatVersion ?? this.formatVersion,
+        marks: marks ?? this.marks,
+        basedOn: basedOn.present ? basedOn.value : this.basedOn,
       );
   StoryRow copyWithCompanion(StoriesCompanion data) {
     return StoryRow(
@@ -1600,6 +1661,8 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       formatVersion: data.formatVersion.present
           ? data.formatVersion.value
           : this.formatVersion,
+      marks: data.marks.present ? data.marks.value : this.marks,
+      basedOn: data.basedOn.present ? data.basedOn.value : this.basedOn,
     );
   }
 
@@ -1612,14 +1675,16 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('documentJson: $documentJson, ')
-          ..write('formatVersion: $formatVersion')
+          ..write('formatVersion: $formatVersion, ')
+          ..write('marks: $marks, ')
+          ..write('basedOn: $basedOn')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, title, language, createdAt, updatedAt, documentJson, formatVersion);
+  int get hashCode => Object.hash(id, title, language, createdAt, updatedAt,
+      documentJson, formatVersion, marks, basedOn);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1630,7 +1695,9 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.documentJson == this.documentJson &&
-          other.formatVersion == this.formatVersion);
+          other.formatVersion == this.formatVersion &&
+          other.marks == this.marks &&
+          other.basedOn == this.basedOn);
 }
 
 class StoriesCompanion extends UpdateCompanion<StoryRow> {
@@ -1641,6 +1708,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
   final Value<DateTime> updatedAt;
   final Value<String> documentJson;
   final Value<int> formatVersion;
+  final Value<String> marks;
+  final Value<String?> basedOn;
   final Value<int> rowid;
   const StoriesCompanion({
     this.id = const Value.absent(),
@@ -1650,6 +1719,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     this.updatedAt = const Value.absent(),
     this.documentJson = const Value.absent(),
     this.formatVersion = const Value.absent(),
+    this.marks = const Value.absent(),
+    this.basedOn = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StoriesCompanion.insert({
@@ -1660,6 +1731,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     required DateTime updatedAt,
     required String documentJson,
     required int formatVersion,
+    this.marks = const Value.absent(),
+    this.basedOn = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         title = Value(title),
@@ -1676,6 +1749,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     Expression<DateTime>? updatedAt,
     Expression<String>? documentJson,
     Expression<int>? formatVersion,
+    Expression<String>? marks,
+    Expression<String>? basedOn,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1686,6 +1761,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (documentJson != null) 'document_json': documentJson,
       if (formatVersion != null) 'format_version': formatVersion,
+      if (marks != null) 'marks': marks,
+      if (basedOn != null) 'based_on': basedOn,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1698,6 +1775,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
       Value<DateTime>? updatedAt,
       Value<String>? documentJson,
       Value<int>? formatVersion,
+      Value<String>? marks,
+      Value<String?>? basedOn,
       Value<int>? rowid}) {
     return StoriesCompanion(
       id: id ?? this.id,
@@ -1707,6 +1786,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       documentJson: documentJson ?? this.documentJson,
       formatVersion: formatVersion ?? this.formatVersion,
+      marks: marks ?? this.marks,
+      basedOn: basedOn ?? this.basedOn,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1735,6 +1816,12 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     if (formatVersion.present) {
       map['format_version'] = Variable<int>(formatVersion.value);
     }
+    if (marks.present) {
+      map['marks'] = Variable<String>(marks.value);
+    }
+    if (basedOn.present) {
+      map['based_on'] = Variable<String>(basedOn.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1751,6 +1838,8 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('documentJson: $documentJson, ')
           ..write('formatVersion: $formatVersion, ')
+          ..write('marks: $marks, ')
+          ..write('basedOn: $basedOn, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3352,6 +3441,8 @@ typedef $$StoriesTableCreateCompanionBuilder = StoriesCompanion Function({
   required DateTime updatedAt,
   required String documentJson,
   required int formatVersion,
+  Value<String> marks,
+  Value<String?> basedOn,
   Value<int> rowid,
 });
 typedef $$StoriesTableUpdateCompanionBuilder = StoriesCompanion Function({
@@ -3362,6 +3453,8 @@ typedef $$StoriesTableUpdateCompanionBuilder = StoriesCompanion Function({
   Value<DateTime> updatedAt,
   Value<String> documentJson,
   Value<int> formatVersion,
+  Value<String> marks,
+  Value<String?> basedOn,
   Value<int> rowid,
 });
 
@@ -3413,6 +3506,12 @@ class $$StoriesTableFilterComposer
 
   ColumnFilters<int> get formatVersion => $composableBuilder(
       column: $table.formatVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get marks => $composableBuilder(
+      column: $table.marks, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get basedOn => $composableBuilder(
+      column: $table.basedOn, builder: (column) => ColumnFilters(column));
 
   Expression<bool> storyUsesRefs(
       Expression<bool> Function($$StoryUsesTableFilterComposer f) f) {
@@ -3467,6 +3566,12 @@ class $$StoriesTableOrderingComposer
   ColumnOrderings<int> get formatVersion => $composableBuilder(
       column: $table.formatVersion,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get marks => $composableBuilder(
+      column: $table.marks, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get basedOn => $composableBuilder(
+      column: $table.basedOn, builder: (column) => ColumnOrderings(column));
 }
 
 class $$StoriesTableAnnotationComposer
@@ -3498,6 +3603,12 @@ class $$StoriesTableAnnotationComposer
 
   GeneratedColumn<int> get formatVersion => $composableBuilder(
       column: $table.formatVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get marks =>
+      $composableBuilder(column: $table.marks, builder: (column) => column);
+
+  GeneratedColumn<String> get basedOn =>
+      $composableBuilder(column: $table.basedOn, builder: (column) => column);
 
   Expression<T> storyUsesRefs<T extends Object>(
       Expression<T> Function($$StoryUsesTableAnnotationComposer a) f) {
@@ -3551,6 +3662,8 @@ class $$StoriesTableTableManager extends RootTableManager<
             Value<DateTime> updatedAt = const Value.absent(),
             Value<String> documentJson = const Value.absent(),
             Value<int> formatVersion = const Value.absent(),
+            Value<String> marks = const Value.absent(),
+            Value<String?> basedOn = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               StoriesCompanion(
@@ -3561,6 +3674,8 @@ class $$StoriesTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
             documentJson: documentJson,
             formatVersion: formatVersion,
+            marks: marks,
+            basedOn: basedOn,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -3571,6 +3686,8 @@ class $$StoriesTableTableManager extends RootTableManager<
             required DateTime updatedAt,
             required String documentJson,
             required int formatVersion,
+            Value<String> marks = const Value.absent(),
+            Value<String?> basedOn = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               StoriesCompanion.insert(
@@ -3581,6 +3698,8 @@ class $$StoriesTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
             documentJson: documentJson,
             formatVersion: formatVersion,
+            marks: marks,
+            basedOn: basedOn,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
