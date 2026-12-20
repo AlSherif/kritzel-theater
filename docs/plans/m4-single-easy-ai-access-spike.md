@@ -236,3 +236,4 @@ the beta so that people can even use the story generation."
 - T7 done: COPPA amendments (effective 2025-06-23, compliance 2026-04-22), DSA trader status on the App Store; GDPR
   Art. 8 and IP addresses from general knowledge, marked unverified, for the lawyer.
 - T8 report written: `docs/evaluations/easy-ai-access.md`; isaqb check (planning mode) done inline, findings I1–I8 in the report.
+- T8 done: index, TASKS.md (spike and the demo exploration ticked, the batch placeholder linked to the plan lines), log; OKF validator conformant (2 known warnings), boundaries 0, SPDX 0. No code changed, so no /code-review (coordinator: only if code changed).
