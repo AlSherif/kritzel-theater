@@ -209,7 +209,8 @@ wiring calls, `architecture-rules.json`, the checker's self-test, `CLAUDE.md` as
 dependency, no format change. VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Open decisions (owner)
-None of its own; the batch-level questions (the split into 9 plans, the budget) are asked with the batch.
+None of its own. Owner answers (2026-12-20): questions 1 and 2 as recommended (9 plans; the budget of 0.75 USD,
+which grows to 0.80 USD with question 11's parts step in plan 6, see that plan).
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the step use cases

@@ -100,7 +100,7 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | 1. D5 here | This plan is the batch's first that touches the editor (the controller's no-op rules) and the edit operations (texts) | TASKS: "D5: the first plan that touches the editor" | review D5 |
 | 2. A translation is a new story | New id, `basedOn` the original, the other language, `draft` mark; grouped with its chain | No format change (the review); every story keeps one language (FIRST_DRAFT.md, languages) | review, owner |
-| 3. Recordings | The translation drops every `SayStep.recording` (its lines are synthesized in the new language); the original keeps them | "the recordings stay in their language" (TASKS); open decision 1 | owner (open) |
+| 3. Recordings | The translation drops every `SayStep.recording` (its lines are synthesized in the new language); the original keeps them | "the recordings stay in their language" (TASKS); owner, 2026-12-20, as recommended | owner |
 | 4. What is translated | The title, every narration and line, the cast's names; not the brief's prompt (kept as the family typed it), stage set titles, figure names in the library | What the family hears and reads in the show | owner |
 | 5. Request shape | Text only, one request per story (the longest script fits: format limits keep a story under the gateway's limit; the adapter checks the size and refuses with a message if not), asked limits below the stored limits (owner's rule: request lower limits than storage); kid-safe preamble as every request | One send per tap plus retry and repair, covered by the estimate (review B7) | owner, review |
 | 6. Port and use case | `StoryTranslator` in `writing/domain`, its adapter in `writing/data`, `TranslateStory` use case in `writing/domain` (use case rule); the screens only show and gate | ADR-0002 amendment; D3 moves the repair later | ADR-0002 |
@@ -159,12 +159,12 @@ Repository edits as listed (`stories/script`, `stories/writing`, `stories/librar
 the owner's key. No new dependency, no format change. VCS writes as the batch pipeline describes. Blocking questions:
 none.
 
-## Open decisions (owner)
-1. **Recordings in a translation.** Default: dropped in the translated story (its lines synthesized in the new
-   language); the original keeps them. Alternative: kept (the recorded lines play in the original language inside the
-   translated story).
-2. **The card of a chain.** Default: the newest version on top with "Version n" and a "Versions" list. Alternative: the
-   first story on top (the original), newer ones in the list.
+## Owner answers (2026-12-20)
+Owner answers (2026-12-20): questions 9 and 10 as recommended.
+
+1. **Recordings in a translation:** dropped in the translated story (its lines synthesized in the new language); the
+   original keeps them (Decision 3).
+2. **The card of a chain:** the newest version on top with "Version n" and a "Versions" list.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 3 (script-format-v4): every text field v4 adds must join `storyTexts` (the fixture walk fails otherwise), and
@@ -175,4 +175,5 @@ Decision 8's sentence on cast names.
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the text rules live with
 the contract in `stories/script` (ADR-0023: every rule of a valid story in `stories/script`), the translator is a port of
 `writing` with its own adapter (no second client: it uses the gateway), a translation is a new story in the chain (no
-format change). Awaiting the owner's approval with the batch.
+format change). Revised the same day after the owner's answers (still revision 1, not yet approved): both open
+decisions settled as recommended. Awaiting the owner's approval with the batch.
