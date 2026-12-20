@@ -28,28 +28,33 @@ Future<void> typeInto(WidgetTester tester, Finder finder, String text,
       .textEditingValue
       .text;
   final clock = Stopwatch()..start();
+  // The field can be gone after any pump (replaced while [finder] finds nothing): then the
+  // pass starts again, waiting for it at the top.
+  bool found() => field.tryEvaluate();
   do {
-    if (!field.tryEvaluate()) {
+    if (!found()) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
       continue;
     }
     await tester.ensureVisible(field);
     await tester.pumpAndSettle();
+    if (!found()) continue;
     await tester.showKeyboard(field);
     await settleKeyboard(tester);
+    if (!found()) continue;
     await tester.enterText(field, text);
     await settleKeyboard(tester);
-    if (current() != text) continue;
+    if (!found() || current() != text) continue;
     if (submit != null) {
       await tester.testTextInput.receiveAction(submit);
       await tester.pump();
     }
     FocusManager.instance.primaryFocus?.unfocus();
     await settleKeyboard(tester);
-    if (current() == text) return;
+    if (found() && current() == text) return;
   } while (clock.elapsed < limit);
-  fail(field.tryEvaluate()
+  fail(found()
       ? '$finder never kept "$text" (holds "${current()}")'
       : '$finder found nothing');
 }
