@@ -235,7 +235,9 @@ device reset (iOS: simulator reboot; Android: adb and app restart); per-file tim
 device job builds the app once: `.github/scripts/write_test_entry.sh` writes `integration_test/suite_entry.dart`
 (gitignored; it imports every test file), the warm step builds it, and every file runs on that binary
 (`APP_BINARY`: `flutter drive --use-application-binary`, the driver selects the file through `KRITZEL_TEST_FILE`) with
-a fresh install, its own result and retries as before (plan device-tests-build-once).
+a fresh install, its own result and retries as before (plan device-tests-build-once). If the app restarts after the
+selection (a cold Android emulator can recreate the activity, whose new engine runs `main` again in the same process),
+the driver ends the attempt at once and the runner retries it after a device reset (`RESTART_RETRIES`, default 2).
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI ran it
 before: `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
 (`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks), or the whole suite the way

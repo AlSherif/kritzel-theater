@@ -316,3 +316,14 @@ Approved by the owner on 2026-12-20 ("I approve the plan "device-tests-build-onc
 - Local gates on the final code: format clean, analyze 0 issues, `flutter test` 2831 passed (9 skipped), boundaries 0 violations, SPDX ok, licences pass, runner self-test passes (macOS bash 3.2), OKF validate conformant (2 known warnings). PR intent: push, open the PR "ci: build the app once per device-test shard" against main (Android run expected without per-file builds).
 - PR opened: https://github.com/AlSherif/kritzel-theater/pull/141 (head 28bbb7a); runs: CI 50644127643, Platform 50644127790, CLA 50644127730. This note is committed locally only (not pushed, so the head's runs stay as they are); carry it over at the merge.
 - Done: PR #141 merged as 602c305 (merge commit) on 2026-12-20, Android CI green with the app built once per shard; pending: the first nightly iOS run after the merge (and the `typeInto` bug in TASKS.md, which fails the iPhone shards' `stage_preview_test` and `stage_sets_from_image_test` independently of this plan). Not to be resumed.
+- Follow-up fix after the merge (2026-12-20, branch `fix/build-once-relaunch`, PR #146): main's Platform runs were red
+  since this plan's merge. Cause: on a cold Android emulator the system recreates `MainActivity` shortly after the
+  launch (a configuration change it doesn't handle; locally `assetsPaths` and `mcc|mnc` changes relaunch activities
+  around boot), and the new activity's Flutter engine runs `main` again in a new isolate of the same process. With
+  per-file builds each app started about 45 s later, and the baseline run logged no such restart; with the build once
+  the new isolate got no selection and failed after 120 s, while the driver waited for the old one. The design's selection step (T2) changed: the driver
+  selects in the first isolate that registers the extension and still runs, and if that isolate exits after the
+  selection it ends the attempt ("(app restarted)"), which the runner retries after a device reset
+  (`RESTART_RETRIES`, default 2). Running the file again in the restarted process was tried and rejected: the
+  `integration_test` plugin keeps the old activity's static "surface converted to an image" flag, so the rerun's first
+  screenshot waits forever.

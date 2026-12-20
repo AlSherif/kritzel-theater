@@ -272,8 +272,9 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   iPad simulator and reports them in its pull request; the iOS tablet suite runs in two parallel shards
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated
   entry that imports every test file, and runs each file of its shard on that binary, the host driver selecting the
-  file at run time ([plan](../plans/m4-single-device-tests-build-once.md)). Tests outside `theater` observe the stage
-  only through its `@visibleForTesting` `TheaterProbe`.
+  file at run time ([plan](../plans/m4-single-device-tests-build-once.md)); an app restart after the selection (an
+  Android activity recreated on a cold emulator) ends the attempt, which is retried in a new process. Tests outside
+  `theater` observe the stage only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or
   `dart:developer` logging in `lib/`) and the OpenCV memory guard (in every `data/` folder, Mat pixels only through `opencv_memory.dart`, and OpenCV
