@@ -1,7 +1,7 @@
 ---
 type: Plan
-title: "M4 · One-tap story · 8/9 · Story modifiers round 2 (spike)"
-description: "A second round of the story modifiers spike: refined instruction texts per story idea and per mood (tone), aimed at more surprising and compelling stories, measured again like the first round (the same signals plus a rubric for a twist, stakes and a memorable moment) against round 1's texts on the same inputs and models; up to six new story ideas drafted and measured; the texts that measure better replace round 1's in the modifier list, new ideas that pass join it with German and English labels; the report in the story modifiers evaluation. Within 0.40 USD."
+title: "M4 · One-tap story · 8/8 · Story modifiers round 2 (spike), and the batch close-out"
+description: "A second round of the story modifiers spike: refined instruction texts per story idea and per mood (tone), aimed at more surprising and compelling stories, measured again like the first round (the same signals plus a rubric for a twist, stakes and a memorable moment) against round 1's texts on the same inputs and models; up to six new story ideas drafted and measured; the texts that measure better replace round 1's in the modifier list, new ideas that pass join it with German and English labels; the report in the story modifiers evaluation with the chosen texts for the owner. Within 0.40 USD. The last plan of the batch: it does the batch close-out with the D9 size check of stories/writing."
 tags: [plan, stories, writing, ai, evaluation, spike, modifiers, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
 contract_version: 3
@@ -12,7 +12,7 @@ revision: 1
 mode: detailed
 baseline: fe5f95c
 ---
-# M4 · One-tap story · 8/9 · Story modifiers round 2 (spike)
+# M4 · One-tap story · 8/8 · Story modifiers round 2 (spike), and the batch close-out
 
 Ticket: none. TASKS.md, M4, "Batch "One-tap story", seventh": "story modifiers round 2 (spike): refined instruction
 texts per idea and per mood, more surprising and compelling story ideas, measured again like the first round; the list
@@ -23,7 +23,9 @@ another spike later to evaluate again, also with refined prompts per idea and ma
 feedback of 2026-12-20 ("not all stories need to be soft … i guess we will adress that with the audience setting");
 the [first round](../evaluations/story-modifiers.md) (its method, signals, inputs and the revised "unbearably boring");
 `stories/writing/domain/story_modifiers.dart`; plans 4 and 5 (the writer's request with candidates, cast names in the
-story language); plan 1's "Rules for every plan of this batch". Batch plan 8 of 9. Mode **detailed**: paid requests and
+story language); plan 1's "Rules for every plan of this batch". Batch plan 8 of 8, the last: it closes the batch
+(the tablet measurement, planned as plan 9, moved out to the single plan
+[tablet-effects](m4-single-tablet-effects.md) after the batch "Lighting & looks"). Mode **detailed**: paid requests and
 a change of the writer's instruction texts.
 
 ## Outcome and scope
@@ -90,7 +92,18 @@ No diagram: an evaluation plus a text change in one file; no flow changes.
 
 ### T4 — Docs and delivery
 - Decision 6. Batch pipeline: branch `feat/modifiers-round-2`, `/code-review` medium, PR (the chosen texts for the
-  owner, each with its numbers and linked to the report's "Chosen texts", the spend), CI green, merge, next branch `feat/tablet-effects`.
+  owner, each with its numbers and linked to the report's "Chosen texts", the spend), CI green, merge.
+
+### T5 — Batch close-out
+- Batch pipeline (owner, 2026-12-15): after this plan's merge, on `docs/close-one-tap-story` from `main` (the unpushed
+  notes commits cherry-picked, the `Done` line there): `TASKS.md` (the batch's lines ticked; the next steps: the
+  architecture review of "One-tap story", then "Lighting & looks" with its plans 2, 3 and 6 revised first, see the notes
+  in plans 2, 4, 5, 6, 7 and 8 of this batch, then the single plan [tablet-effects](m4-single-tablet-effects.md), then
+  the architecture review of "Lighting & looks"), `CLAUDE.md` "Batches" (this batch done with its PRs, next: its
+  architecture review), `docs/log.md`. The D9 check: count `stories/writing`'s hand-written lines (no `*.g.dart`) and,
+  above about 8,000, add the TASKS line "revisit `stories` (D9)" for the review. Push, docs-only PR, merged once green
+  without waiting for the owner.
+- Check: the OKF validator (2 known warnings); `python3 scripts/check_boundaries.py` 0 violations.
 
 ## Verification
 All gates of `CLAUDE.md` "Build & test"; the dry run; the unit and widget tests; the report's numbers. Owner acceptance
@@ -100,14 +113,17 @@ report's examples.
 ## Authority
 Repository edits as listed (`test/eval/**`, `docs/evaluations/story-modifiers*`, `stories/writing/domain/
 story_modifiers.dart`, the maker's labels, tests, docs). Agreed extension: paid OpenRouter requests, text only, within
-**0.40 USD** on the owner's key. No new dependency, no format change. VCS writes as the batch pipeline describes.
-Blocking questions: none.
+**0.40 USD** on the owner's key. No new dependency, no format change. VCS writes as the batch pipeline describes,
+including the close-out branch and its docs-only PR (`TASKS.md`, `CLAUDE.md` "Batches", `docs/log.md`). Blocking
+questions: none.
 
 ## Owner answers (2026-12-20)
 Owner answers (2026-12-20): question 13: "do it your way, then report on the chosen texts".
 
 1. **Applying the results:** the session applies round-2 texts that measure better and adds new ideas that pass
    (Decision 4); the report's "Chosen texts" and the PR list them for the owner, who can remove any later.
+2. **The close-out moves here** (questions 14 and 15: "Better to move it?", then "Measurements later as suggested."):
+   the tablet measurement left the batch, so this plan is the last and closes it (T5).
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 6 (writer-looks) puts defaults per tone (looks, weather, season, time of day) next to the tone texts this plan
@@ -118,5 +134,6 @@ may revise: it reads the tones from `story_modifiers.dart` as they are after thi
 ## Review
 Revision 1 — self-review (2026-12-20); no structural change (eval code in `test/eval`, texts in `writing`'s domain), so
 the `isaqb-software-architect` check found nothing to decide. Revised the same day after the owner's answer (still
-revision 1, not yet approved): the session applies what measures better and reports the chosen texts. Awaiting the
-owner's approval with the batch.
+revision 1, not yet approved): the session applies what measures better and reports the chosen texts; then the batch
+close-out (T5), since the tablet measurement became a single plan after "Lighting & looks". Awaiting the owner's
+approval with the batch.

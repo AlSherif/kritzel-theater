@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · One-tap story · 3/9 · Spoken screen hints"
+title: "M4 · One-tap story · 3/8 · Spoken screen hints"
 description: "Every screen the family uses explains in one or two sentences, spoken in the narrator's voice, what to do there (the owner, 2026-12-19); German and English; a hint plays by itself the first time a screen opens on the device, a small speaker button replays it, a setting turns hints off and one plays them all again. audio gets a new part hints (the ScreenHint widget, the 'heard once' memory, the setting) and a sound focus in playback so a hint stops when dictation, a recording or a show starts; the arrow drawings → audio is added (review D2, approved in ADR-0002's amendment) to architecture-rules.json, the level-1 diagram and CLAUDE.md; the hints setting and the dictation switch move with the voices into one 'Sound and speech' page the settings hub composes, so voices stops importing dictation. No AI, no format change."
 tags: [plan, audio, drawings, stories, editor, theater, app, ui, hints, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
@@ -12,7 +12,7 @@ revision: 1
 mode: detailed
 baseline: fe5f95c
 ---
-# M4 · One-tap story · 3/9 · Spoken screen hints
+# M4 · One-tap story · 3/8 · Spoken screen hints
 
 Ticket: none. TASKS.md, M4, "Batch "One-tap story", second". Inputs: the owner, 2026-12-19 (FIRST_DRAFT.md, "Effects,
 lighting and cut-outs"): "Story generation, cut out screen, etc. all user facing screens should have a spoken sentence
@@ -21,7 +21,7 @@ in the narrator voice to explain what to do on the screen, just 1-2 Sentences, n
 [review](../evaluations/architecture-review-story-writing.md) D2; [ADR-0002](../architecture/adr/0002-module-layout.md)'s
 amendment (the arrow `drawings → audio` allowed, the hint mechanism in `audio`, added when the first `drawings` file
 imports `audio`); [ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md), ADR-0021. Plans 1 and 2 are
-done before it; plan 1's "Rules for every plan of this batch" apply. Batch plan 3 of 9. Mode **detailed**: a new module
+done before it; plan 1's "Rules for every plan of this batch" apply. Batch plan 3 of 8. Mode **detailed**: a new module
 arrow, a new part, a settings restructure and audio that must never talk over the microphone.
 
 ## Outcome and scope
@@ -157,7 +157,9 @@ none.
 
 ## Owner answers (2026-12-20)
 Owner answers (2026-12-20): questions 6 and 7 as recommended; question 5 (the home, plan 2) changes the `home` hint's
-gist and adds the `createStory` hint.
+gist and adds the `createStory` hint; question 8 ("a, b, and c should not be in settings at all, they are just choices
+you make during story creation"): the `createStory` hint names the ways as choices (two when this plan runs; plan 4
+adds a sentence for "One idea, one tap").
 
 1. **"Heard once" per device**, with "Play all hints again", as recommended.
 2. **Which screens:** the family's screens, not the settings, the parent gate, the consent or a running show, as
