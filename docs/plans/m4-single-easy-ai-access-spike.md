@@ -210,3 +210,32 @@ accounts (if possible) 2. paid solution: users buy credits or subscribe and get 
 our own ai solution to provide answers, either via openrouter (ideally some better more cost efficient plan) or host
 our own specialized model. If the monetizing spike is after the beta we need a smaller spike with that focus before
 the beta so that people can even use the story generation."
+
+## Execution notes (nonbinding)
+- 2026-12-20: started in worktree `../kritzel-theater-access`, branch `feat/easy-ai-access-spike` from `origin/main`
+  223e2c2 (baseline a19cc60; newer commits add the inputs this plan waits for: `free-models.md`, PR #148). Clean tree
+  before the first edit. The coordinator's launch: implement, push and open the PR, **do not merge** (narrower than
+  T9's "merge once green"; the merge and the worktree removal stay with the coordinator).
+- T1 done: story unit = 1 scan (Muse Ember 1.1 @minimal 0.0008, ai-scan.md confirmation run) + parts for 3 figures
+  (0.0003 each, ai-scan.md "parts-cutout") + 1 story (0.0011, story-generation.md flow c) + 1 change round (0.0011)
+  = 0.0040 USD (Haiku 5.5 path 0.0071); +25 % for retries and repairs; AI clean-up 0.033–0.059 per image
+  (background-clean-up.md). Profiles 2/8/30 stories a month. Free: none passes (free-models.md).
+- T2 done: OpenRouter limits page, management API keys, guardrails (model and provider allowlists, budgets, ZDR,
+  data regions, per key), FAQ (5.5 % card fee, no markup, no volume discount), pricing (Business 8 %, EU in-region
+  routing), terms of 2026-08-31 (18+, 7.3 multiple accounts, 7.4 reselling API access, 5.2 flow-down), DPA
+  (processor), OAuth PKCE, ZDR (CSAM screening from 2026-10-27). All read 2026-12-20.
+- T3 done: Gemini API terms (no apps likely used by under-18s; EEA paid only), Groq services agreement and vision
+  and limits pages, Cloudflare Workers AI pricing and data usage, Cloudflare terms.
+- T4 done: App Attest (keys don't survive reinstall), DeviceCheck bits, Play Integrity (10,000 a day, device recall
+  across reinstall, Play only), F-Droid anti-features and inclusion policy.
+- T5 done: App Review Guidelines 1.3, 3.1.1 (credits may not expire), 3.1.2, 5.1.2(i), 5.1.4; Apple Small Business
+  Program; Play service fees (new structure in EEA/UK/US since 2026-06-30, table flattened: marked so); Play Billing
+  setup (Developer API, RTDN through Pub/Sub); App Store Server Notifications V2; TestFlight runs IAP in the sandbox.
+- T6 done: Hetzner GPU servers (from 214 EUR a month), RunPod serverless and pods; Gemma 4 under Apache-2.0
+  (secondary reports); break-even far beyond 1,000 families.
+- T7 done: COPPA amendments (effective 2025-06-23, compliance 2026-04-22), DSA trader status on the App Store; GDPR
+  Art. 8 and IP addresses from general knowledge, marked unverified, for the lawyer.
+- T8 report written: `docs/evaluations/easy-ai-access.md`; isaqb check (planning mode) done inline, findings I1–I8 in the report.
+- T8 done: index, TASKS.md (spike and the demo exploration ticked, the batch placeholder linked to the plan lines), log; OKF validator conformant (2 known warnings), boundaries 0, SPDX 0. No code changed, so no /code-review (coordinator: only if code changed).
+- T9: intent: push `feat/easy-ai-access-spike` to origin (github.com/AlSherif/kritzel-theater) and open a docs-only PR to `main`; no merge (coordinator).
+- T9: pushed `feat/easy-ai-access-spike` at 721de47; PR #150 (https://github.com/AlSherif/kritzel-theater/pull/150) opened; runs CI 50679226293, Platform 50679226307, CLA 50679226461 (success). Not merged (coordinator). This note is committed locally only, not pushed (no notes-only push on the PR head).
