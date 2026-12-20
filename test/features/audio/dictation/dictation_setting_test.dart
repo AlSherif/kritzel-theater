@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
@@ -19,6 +21,14 @@ import 'dictation_fakes.dart';
 class _NoVoices implements VoiceCatalog {
   @override
   Future<List<VoiceOption>> voices() async => const [];
+}
+
+/// Answers the setting only when the test says so.
+class _SlowPreferences extends DictationPreferences {
+  final answer = Completer<bool>();
+
+  @override
+  Future<bool> allowDeviceService() => answer.future;
 }
 
 const sizes = [
@@ -110,5 +120,26 @@ void main() {
         isTrue);
     expect(find.text('English: not available on this device'), findsOneWidget);
     expect(find.text('German: not available on this device'), findsOneWidget);
+  });
+
+  testWidgets('leaving before the setting is read is fine', (tester) async {
+    final slow = _SlowPreferences();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        dictationProvider
+            .overrideWithValue(FakeDictation(DictationAvailability.onDevice)),
+        dictationPreferencesProvider.overrideWithValue(slow),
+      ],
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: DictationSettingCard()),
+      ),
+    ));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    slow.answer.complete(true);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }
