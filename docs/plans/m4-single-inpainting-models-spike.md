@@ -200,3 +200,7 @@ spike to evaluate them. As far as i know you said the models are free to use jus
   3.9/11.6/2.5 vs the app's 6.9/44.1/2.4), fp16 weights equal to fp32 (mean difference in the holes 0.05–0.71), the
   int8 copy turns the owl's hole grey (not equal), MI-GAN leaves ghost outlines, LaMa-Dilated (a face model) paints a
   face into the owl's star hole. Host: LaMa 2.0–2.3 s per 512 crop, MI-GAN 0.2 s.
+- T4 iOS done: own simulator clone "Inpaint bench iPhone 18 Pro" (iOS 27.2, created for this run); a first build in the
+  fresh worktree hung after the package fetch until `flutter build ios --config-only`; LaMa fp16 weights: about 2.0 s
+  per crop (max 4.0 s per plate, the animals' two crops), load 3.1 s, peak RSS 1,451 MB (bench start 503 MB), every
+  crop equal to the host (mean difference 0.0); MI-GAN: 0.2 s per crop, peak 1,327 MB, equal to the host.
