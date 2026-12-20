@@ -171,6 +171,10 @@ private final class Listening {
 
     let input = engine.inputNode
     let format = input.outputFormat(forBus: 0)
+    // No microphone (e.g. none connected): installTap would raise an exception, not an error.
+    guard format.sampleRate > 0, format.channelCount > 0 else {
+      throw NSError(domain: "AudioDictationChannel", code: 1)
+    }
     input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
       self?.request.append(buffer)
     }
