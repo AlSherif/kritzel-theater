@@ -145,3 +145,24 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   `test/fixtures/samples/test_pack.dart`, `test/app/sample_install_test.dart` (8), the two codec tests (4);
   `app_test` waits for the home's lookup. Checks: analyze clean, boundaries 0, `flutter test test/app
   test/features/drawings/library test/features/stories` 1043 passed.
+- T2 done: `tool/sample_stories/` (recipe, build, polish, contact sheets, the opt-in runner
+  `sample_stories_test.dart`, `KRITZEL_SAMPLES=1`) and the dry run `test/tool/sample_pack_build_test.dart` (the cat
+  photo, a fake writer, the pack installed by the app). Decisions: the drawings come from the recorded default-model
+  scan answers (`docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal/`) and the cut-out model's recorded masks, not
+  six new scans (the masks exist only for those findings, a fresh scan needs the host ONNX runtime; same default model,
+  0 USD, reproducible); stories by the app's writer with the default story model `meta/muse-ember-1.1` at `low`
+  through the real `PolicyGateway` (`data_collection: deny` checked on every request: 0 violations). Spend: 22 stories
+  written, 24 requests, 0.0266 USD of 0.40 (the two first meadow stories superseded after the name fix, kept in
+  `kritzel-theater-evaldata/samples/superseded/`); every raw response in `kritzel-theater-evaldata/samples/raw/`,
+  every answer with its brief in `samples/<story>.json`. A ninth recipe `sample-story-magic` asks for the
+  transformation (the princesses' story only scaled a princess up; the writer did the `transform` both ways when asked).
+- T3 done: polish as code (`sample_polish.dart`: 4 German lines via `setLineText`; English stories' role names into
+  English, as a family edit in the tool because the editor has no rename yet: captions show the role name, the
+  figures carry the German scan names); the meadow's four unnamed figures got neutral family names matching the
+  figures (my first names had them mixed up; found in the privacy check, the two meadow stories rewritten). Pack in
+  `assets/samples/` (11 MB, 130 files, manifest with size and SHA-256 of each; a rebuild is byte-identical), listed in
+  `pubspec.yaml`; `test/app/sample_pack_test.dart` (checksums, no stray file, < 25 MB, owners read their files, every
+  story a valid sample, the whole pack installs with every figure and screen its stories show). Privacy check: every
+  image on contact sheets and every AI text in `texts.txt` (scratchpad `samples_privacy/`), all drawings, no
+  photographs of people, no handwriting, no real names; flagged for the owner: the Star of David on three figures of
+  the princesses drawing. Pending the owner's confirmation.
