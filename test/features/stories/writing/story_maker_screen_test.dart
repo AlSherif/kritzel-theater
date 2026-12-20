@@ -218,6 +218,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+        'edit without saving keeps what was typed for the change round '
+        '($label)', (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      final s2 = find.byKey(const ValueKey('reviewSceneChange-s2'));
+      await tester.ensureVisible(s2);
+      await tester.enterText(s2, 'The ball rolls into the pond.');
+      await tester.pump();
+      await h.tapKey(tester, 'reviewEdit');
+      expect(editing.edited, hasLength(1));
+      expect(tester.widget<TextField>(s2).controller!.text,
+          'The ball rolls into the pond.');
+      final send = find.byKey(const ValueKey('reviewSendChanges'));
+      expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('stop waiting goes back; a failure offers try again ($label)',
         (tester) async {
       await pumpMaker(tester, size);

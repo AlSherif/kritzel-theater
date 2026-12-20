@@ -162,7 +162,10 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       if (!mounted) return;
       await ref.read(storyEditingProvider).edit(context, story.id);
       final edited = await ref.read(storyLibraryProvider).story(story.id);
-      if (edited != null && mounted) await _c.open(edited);
+      // Only a story the editor saved reloads: reloading clears the change round's inputs.
+      if (edited != null && edited.updatedAt != story.updatedAt && mounted) {
+        await _c.open(edited);
+      }
     } on Object {
       // The review keeps showing what it had.
     } finally {
