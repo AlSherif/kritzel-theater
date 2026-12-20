@@ -185,3 +185,16 @@ the coordinator's planning of the batch "Lighting & looks"; approved by the owne
 go ahead, make the plans and implement as planned.").
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/prompt-screen` from origin/main a19cc60 (plans 1–6 merged, plan 6 as PR #129; the
+  side plan library-polish as PR #126) with plan 6's 6 notes commits on top (c3aeb05); clean tree, no pre-existing
+  changes. Adjustments to what plans 1–6 delivered: `StoryStage` lives in `library/presentation/story_stage.dart`
+  (not `stage_sets`); the dictation button is `audio`'s `DictationButton` (`stories → audio` allowed); a written story
+  is stored at once as a draft, so `playDraft` serves the unsaved-after-a-failed-save case and the review's edits.
+- T1b done: the `unbearablyBoring` instruction rewritten (so boring it hurts and is funny again: the over-explaining
+  narrator, nothing happening, the figures sighing about it, setups fizzling, a running gag, grey clouds, kind and a
+  whole story); test that the request carries it. Live check: key usage 3.0223 → 3.0289 USD; run 1 (both story
+  models): valid, calm, clouds; Muse read as intended, Haiku only boring → the one tightening ("even what the family
+  asks for happens in the dullest way possible", the running gag made concrete); run 2: both read as intended.
+  `meta/muse-ember-1.1:free` answered "unavailable for free" (modelUnsupported, nothing paid): not checked. Spend
+  0.0065 USD of 0.05. Recorded in `docs/evaluations/story-modifiers.md` ("Revised: unbearably boring"). No one-line
+  explanation under the tone chips (the maker shows the labels only), so no l10n for it.

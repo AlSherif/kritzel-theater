@@ -62,6 +62,22 @@ void main() {
     }
   });
 
+  test('"Unbearably boring" asks for boredom that hurts and is funny (T1b)',
+      () {
+    final text =
+        meadowRequest(brief: meadowBrief(tone: 'unbearablyBoring')).inputText;
+    expect(text,
+        contains('Tone (how the story feels): Unbearably boring. Make it so '
+            'boring that it hurts, and funny again because of it'));
+    expect(text, contains('the narrator explains tiny, ordinary things'));
+    expect(text, contains('the characters notice how little happens'));
+    expect(text, contains('fizzles into nothing'));
+    expect(text, contains('running gag'));
+    expect(text, contains('Grey clouds hang over every scene'));
+    expect(text, contains('a whole story with a beginning and an end'));
+    expect(text, contains('Mood: calm.'));
+  });
+
   test('the drawings\' style and technique tags of every chosen drawing', () {
     final text = meadowRequest().inputText;
     expect(text, contains('technique paint, crayon, felt_pen'));
