@@ -23,7 +23,7 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 
 | # | Quality | Scenario | How it's checked |
 |---|---|---|---|
-| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent and only when the family starts it, a request carries the straightened paper image (the AI scan), one cut-out figure on white (its parts) or a contact sheet of a stage set's painted scenes (its description), plus text metadata (figure names, what they are, descriptions, tags); every request has `provider.data_collection: "deny"`, and nothing about it is logged. | `ai_access` tests against a fake HTTP server; only `ai_access/data` may talk to the network (`test/architecture/network_guard_test.dart`) |
+| 1 | Kids' privacy | Without parent consent, scanning a drawing makes no network request. With consent and only when the family starts it, a request carries the straightened paper image (the AI scan), one cut-out figure on white (its parts) or a contact sheet of a stage set's painted scenes (its description), plus text metadata (figure names, what they are, descriptions, tags); every request has `provider.data_collection: "deny"`, and nothing about it is logged. A spoken prompt is recognized on the device; the device's recognition service (which may send the voice to Apple or Google) listens only after a parent switched it on ([ADR-0024](adr/0024-speech-recognized-on-the-device.md), the owner's exception). | `ai_access` tests against a fake HTTP server; only `ai_access/data` may talk to the network (`test/architecture/network_guard_test.dart`); the dictation route tests, `native_dictation_guard_test.dart` and the channel's `route` checked on every device (`integration_test/dictation_test.dart`) |
 | 2 | Robust story model | A script from the LLM, a user edit, an imported `.story` file or an older storage version is decoded (and migrated) into the model and validated before the theater sees it. Invalid input leads to repair or a friendly error, never a crash on stage. | validation tests in `stories/script`; codec fixtures (good, bad, old versions) in `stories` |
 | 3 | Swappable AI per task | Moving one task (naming figures or writing stories) from OpenRouter to an own server or an on-device model means a new adapter of that task's port, or a provider change in `ai_access`; no domain code changes. | review; domains depend only on their ports |
 | 4 | Local-first, for phones and tablets | Scanning, cutting out, editing and playing saved stories work in airplane mode; every screen works on phone and tablet sizes. | manual airplane-mode run; widget/golden tests at phone and tablet sizes |
@@ -33,7 +33,8 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 - **F-Droid-friendly default build:** no Firebase, Google Play Services or ML Kit.
 - **Kids' data (GDPR-K / COPPA):** no accounts, no analytics, uploads only after parent consent.
 - **App only, no own backend** in v1; AI through the parent's own OpenRouter account (bring your own key).
-- **Given stack:** Flutter + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text (ADR-0001);
+- **Given stack:** Flutter + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text (ADR-0001;
+  built as own channels over the platforms' recognizers in `audio`, ADR-0024);
   `flutter_onnxruntime` (the own voices) and `audioplayers` (clips) in `audio` (ADR-0021, ADR-0019);
   `flutter_onnxruntime` also in `drawings` (the cut-out model, ADR-0025).
 - **Targets:** Android + iOS, phones and tablets; UI in German and English. Solo owner, agent-assisted development.
@@ -46,7 +47,7 @@ flowchart LR
   family([Parent and kid]) -- "drawing photos, prompts, own lines, watch stories" --> sys[Kritzel-Theater app]
   sys -- "the straightened drawing, story requests" --> openrouter[[OpenRouter]]
   openrouter -- "names, roles, descriptions, boxes; story scripts as JSON" --> sys
-  sys -- "camera, photos, TTS, speech-to-text, secure key storage" --> device[[Device platform]]
+  sys -- "camera, photos, TTS, speech-to-text (on device; the device service only by a parent's choice), secure key storage" --> device[[Device platform]]
   sys -- ".story bundles via share sheet" --> others([Other families])
   sys -- "source code link, AGPL section 13" --> repo[[Source repository]]
 ```
@@ -54,7 +55,7 @@ flowchart LR
 | External system | Purpose | Protocol / format |
 |---|---|---|
 | OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model describes a drawing and names its figures (AI scan, ADR-0017) and describes a stage set from one contact sheet of its scenes (`stories`, ADR-0017 amendment); text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
-| Device platform | Camera and photo picker, text-to-speech, speech-to-text, Keychain/Keystore for the key, share sheet | Flutter plugins |
+| Device platform | Camera and photo picker, text-to-speech, speech-to-text (on the device; the platform's recognition service, which may send the voice to Apple or Google, only when a parent switched it on, ADR-0024), Keychain/Keystore for the key, share sheet | Flutter plugins; own method channels (Personal Voice, dictation) |
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
 
@@ -86,14 +87,14 @@ The app offers no API to other processes. Its only file format crossing devices 
   the technical helper `lib/core/pinned_assets.dart`. A build without them falls back (system voice; the cut assist
   without the model). The optional download before the beta replaces the bundling for store builds.
 - Quality goals: 1 and 3 by ADR-0005 and ADR-0016; 2 by ADR-0003; 4 by on-device CV/TTS and local storage (ADR-0004);
-  on-device speech-to-text is planned with the M4 prompt screen.
+  speech-to-text on the device (`audio`'s part `dictation`, ADR-0024).
 
 | Subdomain | Type | Module |
 |---|---|---|
 | Story script model and validation | core | `stories` (part `script`) |
 | Puppet performance | core | `theater` |
 | Story editing (the session of one editor) | supporting | `editor` (planned, plan record-in-place) |
-| Speech synthesis, playback (later recordings, dictation) | generic | `audio` |
+| Speech synthesis, playback, dictation (later recordings) | generic | `audio` |
 | Figure extraction from drawings | core | `drawings` |
 | Story writing, keeping, sharing; stage sets | supporting | `stories` |
 | The shared vocabulary of the family's things (references, tags, "where used") | shared kernel | `resources` |
@@ -128,7 +129,7 @@ flowchart LR
   drawings -- "AI scan: describe, name, find figures" --> ai_access
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
   drawings -- "camera, photos" --> device[[Device platform]]
-  audio -- "text-to-speech, audio out, voice packs, Personal Voice" --> device
+  audio -- "text-to-speech, audio out, voice packs, Personal Voice, speech-to-text" --> device
 ```
 Solid arrow = call through the module's barrel file; dashed = planned (`editor`, created by plan
 [record-in-place](../plans/m4-story-writing-8-record-in-place.md), ADR-0023). The app shell (composition root) may use
@@ -139,7 +140,7 @@ it uses no module.
 |---|---|---|---|
 | [`theater`](../modules/theater.md) | The performance: loads a story or a stage set (script and stage sets from `stories`, figures and pictures from `drawings`, voices and clips from `audio`) and plays it as a paper-puppet show with captions; owns Play, Try on stage and Play through (ADR-0023). Level 2: enforced parts (`performance`, `stage`, `effects`), [structure](../modules/theater.md#structure-level-2). | stage settings (speaker cue, caption style, effects look) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites, drawings and their palettes, optional `VoiceSource` and `TheaterClips`; default voice from `audio`), the `TheaterClips` port (ADR-0022), `StageSettingsScreen` ("Stage"), `TryOnStageScreen` with `ShowChoice`, `TheaterStoryStage` (its side of `stories`' `StoryStage`, wired by the shell) |
 | `editor` (planned) | One story editor composed of the theater's stage, `drawings`' editing and `audio`'s recorder; owns no stories, holds only the session (ADR-0023; created by plan record-in-place). | none | planned: `StoryEditorScreen` |
-| [`audio`](../modules/audio.md) | The family's sounds and voices: plays clips as they are and speaks lines with the own voices, the device's text-to-speech or the Personal Voice (ADR-0019). Level 2: enforced parts (`playback`, `voices`; later `recordings`, `dictation`), [structure](../modules/audio.md#structure-level-2). | voice choices (preferred and narrator voice per language, tempo; legacy keys `theater.*`), the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021); later recordings | `audio.dart`: the `VoiceSource` port with `SpokenLine`, `VoiceShape`, `VoiceLimits` (no script types), `deviceVoiceProvider`, `voicePacksProvider` (the one wiring point of the voice packs), `registerVoiceLicences`, `VoiceSettingsScreen` ("Voices"), `AudioPlayback` with `Clip`, `DevicePlayback` |
+| [`audio`](../modules/audio.md) | The family's sounds and voices: plays clips as they are and speaks lines with the own voices, the device's text-to-speech or the Personal Voice (ADR-0019). Turns speech into text on the device (ADR-0024). Level 2: enforced parts (`playback`, `voices`, `dictation`; later `recordings`), [structure](../modules/audio.md#structure-level-2). | voice choices (preferred and narrator voice per language, tempo; legacy keys `theater.*`), the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021); the dictation setting `audio.dictation.allowDeviceService`; later recordings | `audio.dart`: the `VoiceSource` port with `SpokenLine`, `VoiceShape`, `VoiceLimits` (no script types), `deviceVoiceProvider`, `voicePacksProvider` (the one wiring point of the voice packs), `registerVoiceLicences`, `VoiceSettingsScreen` ("Voices", with the dictation setting), `AudioPlayback` with `Clip`, `DevicePlayback`; the `Dictation` port with `dictationRoute`, `dictationProvider`, `ensureDictation`, `DictationButton` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records and parts records (`drawings.sqlite`), the cut-out model (bundled; a checked copy on Android) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`SizeClass`, `AiTagChips`; `TagSet` comes from `resources`), `MakeStageSetDrafts`, `resourceUsageProvider` ("Used in", "By story", delete dialogs; wired by the shell), figure import (M5) |
 | [`stories`](../modules/stories.md) | Writes, keeps and shares stories and keeps their formats (the script model and its validation, `Story`, the storage and LLM formats) and the stage sets. Level 2: enforced parts (`script`, `stage_sets`, `library`, `writing`: the writer, `ScriptAuthor` on `ai_access`; later `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v3, ADR-0022) with what each uses (schema v3, plan story-store), attachments (M4) | `stories.dart`: the script model whole (`StoryScript`, `validateScript` → `ValidScript`, limits; format v3, ADR-0022); Story model (`Story`, sealed `StoryContent`, `ScriptedStory`, `StoryBrief`); the `StoryStage` port (`storyStageOverrides`, wired by the shell), what the theater reads (`playableStoriesProvider`, `StageSetCatalog`, `stageSetCasting`, `ShowFigure`, the stage set canvas); the library's `StageSetsTab` and `StoriesTab` (the stored stories: play in their language, delete), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); story screens (M4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016), the cost gate's setting and today's spend (`shared_preferences`) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiProblem` with its messages, `PortableSchema` and `checkPortableSchema`, `AnswerReader`, `AiSettingsScreen` (connect, consent, model per slot, daily limit), `ensureAiConsent`, `ensureAiSend`, `AiSendNotice`, providers |
@@ -165,7 +166,12 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
   Network access to AI providers exists only in `ai_access/data` (ADR-0005). Text-to-speech uses only on-device voices,
-  so story text never leaves the device through the voice ([ADR-0009](adr/0009-on-device-voices-only.md)).
+  so story text never leaves the device through the voice ([ADR-0009](adr/0009-on-device-voices-only.md)). Speech is
+  recognized on the device; the platform's recognition service, which may send the voice to Apple or Google, listens
+  only when a parent switched it on in the Voices settings or behind the parent gate from the microphone (the owner's
+  exception to the kids' privacy rule, [ADR-0024](adr/0024-speech-recognized-on-the-device.md)). The network guard
+  reads Dart only: what an OS recognizer sends is kept in check by the native code (`requiresOnDeviceRecognition`,
+  `createOnDeviceSpeechRecognizer`), a source guard test and the channel's `route` on every device.
   A guard test (`test/architecture/no_logging_guard_test.dart`) keeps `print`, `debugPrint` and `dart:developer`
   logging out of all of `lib/`.
 - **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
@@ -188,8 +194,9 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
   code is one file per channel next to the runner (`ios/Runner/<Module><Name>Channel.swift`,
   `android/app/src/main/kotlin/…/<Module><Name>Channel.kt`), channel name `kritzel/<module>/<name>`, Dart side only in
   that module's `data/` or one of its parts' `data/` (`test/architecture/channel_home_guard_test.dart`; today
-  `kritzel/audio/personal_voice`, `ios/Runner/AudioPersonalVoiceChannel.swift`, ADR-0019); native code logs no content and opens no
-  network connection.
+  `kritzel/audio/personal_voice`, `ios/Runner/AudioPersonalVoiceChannel.swift`, ADR-0019; `kritzel/audio/dictation`,
+  `ios/Runner/AudioDictationChannel.swift` and `android/…/AudioDictationChannel.kt`, registered by `AppDelegate` and
+  `MainActivity`, ADR-0024); native code logs no content and opens no network connection.
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
@@ -259,6 +266,7 @@ and the parts' level-2 diagram with the code; `--self-test` checks the checker).
 - [ADR-0021](adr/0021-spoken-lines-clips-voice-packs.md): `VoiceSource.speak(SpokenLine)` with `prepare`; role voices for every synthesized voice (recordings unchanged); the own Piper voices as bundled voice packs behind `VoicePacks`, rendered on the device by ONNX Runtime (`flutter_onnxruntime`, iOS 16 minimum) into WAV clips and played through ADR-0010's `AudioPlayback`; `RoutingVoice` by the domain's choice rule; the native code home rule (accepted 2026-12-19; the engine's home is `audio` since ADR-0019).
 - [ADR-0022](adr/0022-story-script-format-v2.md): story script format v2 in one bump with a v1 → v2 migration: placement scale and figure, cast six, stage and figure effects, ways up and down, transformations, journeys with travellers, `asDrawn`, screen references resolved by `stories` and never stored resolved, `ClipRef` with `TheaterClips`, stage wishes and stored text limits, mood and style, sources and origin; the overwrite-or-copy rule for used stage sets. Amended (v3, 2026-12-19): entrances up, down and at a size, the story's brief, system marks and "based on", with a v2 → v3 migration.
 - [ADR-0023](adr/0023-theater-performs-stories-keep-formats.md): module structure: the theater performs (parts `performance`, `stage`, `effects`; uses `stories`, `drawings`, `audio`; owns Play, Try on stage and Play through), `stories` keeps the formats (`story_script` became its part `script`) and reaches the theater only through the `StoryStage` port the shell wires; a narrow `StageSetCatalog` and the playable story for the theater; a planned `editor` module that owns no stories; domain purity over the import closure (accepted 2026-12-19).
+- [ADR-0024](adr/0024-speech-recognized-on-the-device.md): speech is recognized on the device (part `dictation` of `audio`, own channels: iOS `requiresOnDeviceRecognition`, Android `createOnDeviceSpeechRecognizer`); the platform's recognition service only when a parent switched the setting on (off by default, behind the parent gate from the microphone), an on-device recognizer always first; the owner's exception to the kids' privacy rule; no `speech_to_text` plugin (accepted 2026-12-19, built 2026-12-20).
 - [ADR-0025](adr/0025-cut-assist-on-device-model.md): the cut assist cuts the AI's findings with EfficientSAM-S (fp32, Apache-2.0) on the device through `flutter_onnxruntime`, box prompts grown with ink and arbitrated between findings, the model-free repair as the fallback; bundled now from the repository's release `cut-out-model-v1`, pinned by SHA-256 (`lib/core/pinned_assets.dart`, shared with the voice packs), the optional download before the beta; licence, provenance and the SA-1B note with the files (accepted 2026-12-19).
 
 ## 11. Risks and technical debt
