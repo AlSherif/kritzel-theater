@@ -62,16 +62,8 @@ Future<StageSetId?> _stageSetOf(BuildContext context, DrawingId picture) async {
           .figures(withPlates: true))
         f.id: f
     };
-    made = [
-      for (final set
-          in await container.read(stageSetLibraryProvider).stageSets())
-        if (set.screens.any((screen) => switch (screen.base) {
-              PlateScreenBase(:final plate) =>
-                figures[FigureId(plate.id)]?.drawing == picture,
-              _ => false,
-            }))
-          set,
-    ];
+    made = stageSetsShowing(picture,
+        await container.read(stageSetLibraryProvider).stageSets(), figures);
   } on Object {
     if (context.mounted) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
