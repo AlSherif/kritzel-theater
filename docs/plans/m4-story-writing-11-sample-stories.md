@@ -193,3 +193,12 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   orchestrator watches CI and resumes this plan for the merge and the batch close-out).
 - Pushed `feat/sample-stories` at 11b83db; PR #137 https://github.com/AlSherif/kritzel-theater/pull/137; runs: CI 50615692870, Platform 50615692881, CLA 50615692868 (passed). This note is committed locally only (unpushed, so CI isn't rerun).
 - CI fix: Platform run 50615692881 failed in `android-test (phone 3/3)`: `sample_stories_test` scrolled `find.byType(Scrollable).last`, on a phone a horizontal chip row, so the English sample's card never came into view (`Bad state: No element`). It now scrolls the Stories tab's own list (`libraryStories`); passed on my own Pixel 7 AVD (Android 34, CI's phone profile; created and deleted for this run). The owner confirmed the privacy check on 2026-12-20 ("The privacy check is fine we can reschdule a final check before beta to decide how much stays in from our samples. The star is just a star, don't give it special treatment."): the princesses drawing ships unchanged.
+- Green on 660dfb5 (CI 50619317111; Platform 50619317105 after one rerun of `android-test (tablet 1/3)`, which failed
+  in `integration_test/stage_preview_test.dart:275` "the room has its automatic plate", the flake also seen on PR
+  #136, now a TASKS.md line; CLA 50619315517 after a rerun: GitHub "Service Unavailable"). Merged as PR #137
+  (fe83337a3b715ba9735ae97e3cf7c7ee03a3bb8a). Batch close-out on `docs/close-story-writing`.
+- Done: the sample pack (six drawings, seven stage sets, eighteen stories in German and English, ~11 MB) installed on
+  first start and played from the home, merged as PR #137 (fe83337); the privacy check confirmed by the owner
+  2026-12-20 (the princesses drawing ships unchanged; a final sample check before the beta is a TASKS.md line); AI
+  spend 0.0266 of 0.40 USD. Open: the owner's device check (watch a sample story on a phone and a tablet). Not to be
+  resumed.

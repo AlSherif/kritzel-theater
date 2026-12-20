@@ -1144,7 +1144,8 @@ The coordinator proposed where each point goes; the owner accepted the placement
   AI scan's light-source tags with a scan-record version bump; format v4 with migration for glow, light and focus
   steps; the theater's looks; the curtain fade) → the one-tap story from a picture (after the cut-out fix) → spoken
   screen hints → story types b and c → grouping versions and "Translate this story" → mouths → "Edit a figure and ask
-  the AI again" → the effects follow-ups the lighting work doesn't cover.
+  the AI again" → the effects follow-ups the lighting work doesn't cover. (Replaced on 2026-12-20: "Lighting & looks"
+  became its own batch, and the owner moved "One-tap story" before it; see the batch order under "Lighting & looks" below.)
 
 The owner's answers on curtains, images and a segmentation model (2026-12-19), verbatim:
 
@@ -1389,7 +1390,16 @@ planned"; plans `docs/plans/m4-lighting-looks-*`), the decisions with a one-line
   at most, leaving about 1.46 USD.
 - **Next batch "One-tap story"**, in this order: the one-tap story from a picture → spoken screen hints → story types b
   and c → versions and "Translate this story" → mouths → "Edit a figure and ask the AI again" → story modifiers round 2
-  → the effects follow-ups (a real older tablet).
+  → the effects follow-ups (a real older tablet). Moved before "Lighting & looks" on 2026-12-20 (below).
+- **Batch order after "Story writing" (owner, 2026-12-20):** "okay you can move the one-tap story before "Lighting &
+  looks"". After the architecture review of "Story writing" comes the batch "One-tap story" (plans to be written), then
+  "Lighting & looks" (its plans stay as written). The owner had tried a stage set from a new picture and met the
+  separate steps (picture → AI scan → review); the one-tap flow from a picture doesn't depend on looks. The two batches
+  don't run in parallel: both change the AI scan request (glow tags, mouths), the writer's instructions (looks,
+  modifiers round 2) and the script format (v4), and batch plans run one after another. The sample stories written
+  again in format v4 stay after "Lighting & looks". Suns, moons and stars need no change to the plans: plan 2's
+  decision 4 already makes each its own fixed figure, cut like any finding (owner: "by default star moon and sun should
+  be detected and marked and thereby cut by the figure finding ... no need to add").
 
 ### Free and local models (owner, 2026-12-20): **DECIDED; two spikes alongside the batch "Story writing"**
 Two messages of the owner, verbatim. On the learned on-device inpainters (LaMa, MI-GAN), which plan 10 of "Story
@@ -1544,6 +1554,9 @@ Ideas for signature touches (to pick from in the exploration):
 Constraints: big touch targets and readable contrast stay first; German and English; phone and tablet. Fonts: most
 hand-lettered fonts use the SIL Open Font License, which is not on the licence allowlist (an owner decision when one is
 chosen; drawing our own lettering is the alternative).
+- **Design and branding (owner, 2026-12-20):** the UI design exploration starts right after the batch "Story writing";
+  its directions include a logo idea and app icon sketches; the final logo, app icon and store graphics come before
+  the beta, after the trademark search.
 
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
