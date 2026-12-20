@@ -65,7 +65,12 @@ The app offers no API to other processes. Its only file format crossing devices 
 - **One Flutter app, a modular monolith** (ADR-0001): no backend; the deployable is the app on Android and iOS.
 - **Feature modules by domain, Flutter's layers inside** (ADR-0002): `lib/features/<module>/` with `domain/` (pure Dart),
   `data/` (repositories, drift, plugins, HTTP; private) and `presentation/` (widgets, Riverpod providers). Processes run as **use cases** in the owning module's `domain/` (pure Dart, ports in, no
-  `BuildContext`), called by thin controllers; no central application layer (ADR-0002, amendment 2026-12-20). One barrel file
+  `BuildContext`), called by thin controllers; no central application layer (ADR-0002, amendment 2026-12-20). The
+  first ones are the scan's steps (`drawings`: `StraightenPhoto` in `scanning`, `AnalyzeDrawing` in `ai_scan`,
+  `FigureProposals` in `review`; ADR-0017 amendment) and "make a stage set from pictures" (`stories`:
+  `StageSetFromPictures` in `stage_sets`; ADR-0015 note), each called by the screens and controllers that ran it before
+  (plan [chain-use-cases](../plans/m4-one-tap-story-1-chain-use-cases.md)). The ports between modules are wired in one
+  place, `appOverrides()` in `lib/app`, and an unwired one fails safe. One barrel file
   `<module>.dart` per module is its public API. Riverpod for state and wiring; navigation with plain `Navigator` routes for now, `go_router` planned for when the app needs deep links or many routes (cheap to change, no ADR).
 - **The story model comes first** (ADR-0003): `stories` owns the formats: the script model and its validation (the pure
   part `stories/script`, ADR-0023) and `Story` (metadata plus a sealed `StoryContent`, v1 only `ScriptedStory`). Every
@@ -81,7 +86,7 @@ The app offers no API to other processes. Its only file format crossing devices 
   no stories; `stories`' screens open it through the
   `StoryEditing` port the shell wires.
 - **Each module owns its data** (ADR-0004): its own drift database and file folder; other modules refer to its data by id.
-- **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`DrawingAnalyzer` in `drawings`, `StageSetAnalyzer` in `stories`, later `ScriptAuthor`),
+- **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`DrawingAnalyzer` in `drawings`, `StageSetAnalyzer` and `ScriptAuthor` in `stories`),
   implemented by adapters in the consuming module's `data/`. Every adapter that calls a provider goes through
   `ai_access`, which owns connection and consent and enforces `data_collection: deny`, kid-safe prompting and output checks.
 - **Bundled models, pinned at build time:** the own voices (`audio`, ADR-0021, about 150 MB) and the cut assist's
@@ -363,7 +368,8 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   [scan-follow-ups](../plans/m4-story-spike-2-scan-follow-ups.md) (2026-12-17): the check refuses only a string over
   its field's stored limit (default 4,000 code points) or an answer over 256 KiB, never one a store could hold
   ([ADR-0016](adr/0016-ai-access-gate.md), last amendment).
-- **`drawings` grows** (about 21,500 hand-written lines after the AI scan, ADR-0017 Consequences): since plan
+- **`drawings` grows** (about 21,500 hand-written lines after the AI scan, ADR-0017 Consequences; about 25,450 on
+  2026-12-20: `library` 10,550, `review` 7,040, `ai_scan` 3,880, `scanning` 1,830, `library_tabs` 1,580, `rendering` 450): since plan
   [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md) (2026-12-17) it has six parts that the
   boundary check enforces (one database, one barrel). A real split is due when a part needs its own data or is used
   by another module on its own; `ai_scan` is the first candidate. The one store class (`DriftDrawingLibrary`) queries
@@ -377,12 +383,20 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   `library`) instead of new modules, built 2026-12-19 (`stage_sets` and `library` so far); a `stage` module stays the
   next step once another module needs stage sets on their own or they need their own data file.
   Since plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md) (ADR-0023, 2026-12-19) it
-  depends on four modules (no longer on `theater`) and holds the script model as its part `script`: about 11,400
-  hand-written lines (`stage_sets` 7,750, `library` 2,130, `script` 1,440); the show builders and Try on stage moved to
-  the theater.
-- **`theater` holds the performance** (ADR-0023): about 7,350 lines in three enforced parts (`stage` 4,040, `effects`
-  2,120, `performance` 1,180), depending on `stories`, `drawings` and `audio`. The `editor` (plan record-in-place) composes
-  the story editor instead of growing it.
+  depends on four modules (no longer on `theater`) and holds the script model as its part `script`; the show builders
+  and Try on stage moved to the theater. Measured after plan
+  [chain-use-cases](../plans/m4-one-tap-story-1-chain-use-cases.md) (2026-12-20; hand-written lines, generated drift
+  code left out): about 18,440 (`stage_sets` 8,250, `writing` 5,430, `library` 2,790, `script` 1,860). `writing`
+  takes most of "One-tap story"; each new flow there gets its own session and controller, and `stories` is revisited
+  when `writing` passes about 8,000 lines (review D9). The stage set editor screen was split into its panels
+  (`stage_sets/presentation/editor/`, 1,545 → about 1,070 lines of screen state).
+- **`theater` holds the performance** (ADR-0023): about 10,650 lines in three enforced parts (`effects` 4,770, `stage`
+  4,590, `performance` 1,260; measured 2026-12-20), depending on `stories`, `drawings` and `audio`. The `editor` (plan
+  record-in-place) composes the story editor instead of growing it. `theater_game.dart` (about 1,130 lines) gets no
+  more: mouths go into `stage/presentation/figure_component.dart`, the looks into the planned part `looks` (review D9).
+- **`audio` keeps sounds and voices** (ADR-0019): about 6,690 lines in four enforced parts (`voices` 3,790, `recordings`
+  1,810, `dictation` 810, `playback` 210; measured 2026-12-20), with two native channels (on-device dictation,
+  ADR-0024) and its own database (`audio.sqlite`). The own voices are about 150 MB of bundled models (see above).
 
 ## 12. Glossary
 | Term | Meaning |
