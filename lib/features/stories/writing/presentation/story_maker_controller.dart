@@ -258,6 +258,12 @@ class StoryMakerController extends ChangeNotifier {
     try {
       authored = await _author.write(request);
     } on AuthorProblem catch (problem) {
+      if (generation != _generation &&
+          problem is AuthorOwnLinesLost &&
+          problem.story != null) {
+        // Stopped waiting: the paid story (without the lost line) is kept quietly as a draft.
+        return _keep(generation, problem.story!, brief, sources);
+      }
       return _fail(generation, _problemOf(problem));
     } on Object {
       return _fail(generation, const MakerFailed());
@@ -265,16 +271,26 @@ class StoryMakerController extends ChangeNotifier {
     return _keep(generation, authored, brief, sources);
   }
 
-  /// Keeps the story without the family's lost lines (they were told which): stored as a
-  /// draft like any written story.
+  /// Keeps the story without the family's lost lines (they were told which): a written story
+  /// is stored as a draft like any other; a change round's result replaces the reviewed story.
   Future<bool> keepWithoutLostLines() async {
     final problem = _problem;
-    if (problem is! MakerOwnLinesLost || problem.story == null) return false;
+    if (_busy || problem is! MakerOwnLinesLost || problem.story == null) {
+      return false;
+    }
+    final authored = problem.story!;
+    _problem = null;
+    _busy = true;
+    _notify();
+    final current = _story;
+    if (current != null) {
+      return _applyChange(current, authored);
+    }
     final sources = {
       ..._inputs.pictures,
       ...await _safeDrawings(),
     }.toList();
-    return _keep(++_generation, problem.story!, briefOf(_inputs), sources);
+    return _keep(++_generation, authored, briefOf(_inputs), sources);
   }
 
   Future<List<DrawingRef>> _safeDrawings() async {
@@ -420,21 +436,44 @@ class StoryMakerController extends ChangeNotifier {
       authored = await _author.change(request, _scriptOf(story), changes,
           title: story.title);
     } on AuthorProblem catch (problem) {
+      if (generation != _generation &&
+          problem is AuthorOwnLinesLost &&
+          problem.story != null) {
+        return _changedWhileAway(story, problem.story!);
+      }
       return _fail(generation, _problemOf(problem));
     } on Object {
       return _fail(generation, const MakerFailed());
     }
-    final changed =
-        storyWith(story, title: authored.title, script: authored.script);
-    if (generation != _generation) {
-      // Stopped waiting: the changed story replaces the draft quietly (it was paid for).
-      try {
-        await _library.save(changed);
-      } on Object {
-        // The family has moved on.
-      }
-      return false;
+    if (generation != _generation) return _changedWhileAway(story, authored);
+    return _applyChange(story, authored);
+  }
+
+  /// A change round the family stopped waiting for still arrived (it was paid for): it
+  /// replaces the story the review shows, as it is now (a rename meanwhile is kept), or, when
+  /// the session moved on to another story, the stored one quietly.
+  Future<bool> _changedWhileAway(Story asked, AuthoredStory authored) async {
+    final current = _story;
+    if (current != null && current.id == asked.id && !_busy) {
+      final renamed = current.title != asked.title;
+      return _applyChange(current, authored, keepTitle: renamed);
     }
+    try {
+      await _library.save(
+          storyWith(asked, title: authored.title, script: authored.script));
+    } on Object {
+      // The family has moved on.
+    }
+    return false;
+  }
+
+  /// [authored] (a change round's answer) replaces [story]'s title and script; the typed
+  /// changes are done; stored at once.
+  Future<bool> _applyChange(Story story, AuthoredStory authored,
+      {bool keepTitle = false}) async {
+    final changed = storyWith(story,
+        title: keepTitle ? story.title : authored.title,
+        script: authored.script);
     _story = changed;
     if (authored.outline.isNotEmpty) _outline = authored.outline;
     _toAsk = authored.takenFromBackground;

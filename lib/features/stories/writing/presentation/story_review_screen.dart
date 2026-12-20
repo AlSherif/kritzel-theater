@@ -295,7 +295,8 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                     const SizedBox(height: 12),
                     WritingProblemCard(
                         problem: problem,
-                        onRetry: _c.hasChanges ? _sendChanges : null),
+                        onRetry: _c.hasChanges ? _sendChanges : null,
+                        onKeep: _c.keepWithoutLostLines),
                   ],
                   for (final figure in _c.toAsk) _question(context, figure),
                   for (final name in _c.keptInBackground)
