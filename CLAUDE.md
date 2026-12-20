@@ -64,16 +64,24 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   theater-performance → story-modifiers-spike → script-format-v3 → script-author → speech-recognition → prompt-screen
   → record-in-place → manual-adjustment → sample-stories (with the batch close-out), with background-clean-up-spike
   (plan 10) and the single plan library-polish (`docs/plans/m4-single-library-polish.md`, revision 2 since
-  2026-12-19: an "X" clears every search) alongside in their own worktrees after plan 2; plan 5 (script-author) is at
-  revision 3 (the look per story with an override setting, end steps). Two single-plan spikes alongside, approved by
+  2026-12-19: an "X" clears every search) alongside in their own worktrees after plan 2; plans 1–5 are merged (plan 5,
+  script-author, at revision 4, as PR #125), plan 6 (speech-recognition) is executing. Two single-plan spikes alongside, approved by
   the owner 2026-12-19 (FIRST_DRAFT.md, "Effects, lighting and cut-outs"): the cut-out quality spike
   (`docs/plans/m4-single-cut-out-quality-spike.md`) now, in its own worktree, drawings code, eval tests and docs only;
   its recommended fix lands before plan 11; the lighting spike (`docs/plans/m4-single-lighting-spike.md`) after plan
-  2. Budget on the owner's key (about 5.96 USD): 4.00 USD for the batch (1.20 + 0.40 + 2.00 + 0.40) plus 1.20 USD for
-  the spikes (cut-out quality 1.00, lighting 0.20) = 5.20 USD. Next: the architecture review of that batch, then the
-  next batch in this order: lighting and light sources → the one-tap story from a picture (after the cut-out fix) →
-  spoken screen hints → story types b and c → grouping versions and "Translate this story" → mouths → "Edit a figure
-  and ask the AI again" → the remaining effects follow-ups; the offline batch moves to before the beta. The M4 batch "Story foundations" (approved by the owner
+  2. Both spikes merged (cut-out quality, PR #119; lighting, PR #124), and the cut-out fix the first recommended
+  (`docs/plans/m4-single-cut-out-fix.md`, PR #123); library-polish (PR #126) and plan 10 are in progress. Plan 7
+  (prompt-screen) is at revision 3 (owner, 2026-12-20: "Unbearably boring" sarcastically funny, a 0.05 USD check).
+  Budget on the owner's key (about 5.96 USD): 4.00 USD for the batch (1.20 + 0.40 + 2.00 + 0.40) plus 1.20 USD for
+  the spikes (cut-out quality 1.00, lighting 0.20) = 5.20 USD, plus 0.05 USD for plan 7's check. Next: the
+  architecture review of that batch, then the M4 batch "Lighting & looks" (approved by the owner 2026-12-20: "The rest
+  you got right, go ahead, make the plans and implement as planned."; revision 1 of each plan,
+  `docs/plans/m4-lighting-looks-*`, 6 plans: looks-spike → glow-tags → script-format-v4 → scene-looks →
+  lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40), its architecture
+  review, then the batch "One-tap story" (the one-tap story from a picture → spoken screen hints → story types b and c
+  → grouping versions and "Translate this story" → mouths → "Edit a figure and ask the AI again" → story modifiers
+  round 2 → the remaining effects follow-ups), then the extensibility spike; the offline batch and `.story` sharing
+  before the beta. The M4 batch "Story foundations" (approved by the owner
   2026-12-18 with the recommended answers; plan 1 at revision 2 (role voices for every synthesized voice), plans 2–5 at
   revision 1: own-neural-voice → stories-parts → effects-spike → script-format-change → story-store,
   `docs/plans/m4-story-foundations-*`) is done, merged as PRs #107, #108, #109, #110 and #111 (with its close-out PR;
