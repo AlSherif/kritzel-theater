@@ -287,8 +287,6 @@
   "@tabImages": { "description": "Library tab with the scanned drawings." },
   "tabSounds": "Sounds",
   "@tabSounds": { "description": "Library tab with sounds (recordings, imported files)." },
-  "soundsPlaceholder": "Sounds for your stories are kept here. Coming soon.",
-  "@soundsPlaceholder": { "description": "The library's Sounds tab before sounds can be recorded or imported." },
   "libraryNoFigures": "No figures yet. Cut some out of a picture!",
   "@libraryNoFigures": { "description": "Empty figures tab." },
   "drawingCutMore": "Cut more from this picture",

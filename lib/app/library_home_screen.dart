@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
+import '../features/audio/audio.dart' show SoundsTab;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
 import '../features/theater/theater.dart'
@@ -26,8 +27,8 @@ final libraryTabProvider =
     NotifierProvider<LibraryTabNotifier, LibraryTab>(LibraryTabNotifier.new);
 
 /// The family's library, opened from the home: one tab per kind of thing (stories, figures,
-/// stage sets, images, sounds). The modules provide the tab bodies; Sounds is a placeholder
-/// until audio items arrive (M4). "Make a story" from the Stories tab, a stage set, picked
+/// stage sets, images, sounds). The modules provide the tab bodies (Sounds: `audio`'s
+/// recordings, plan record-in-place). "Make a story" from the Stories tab, a stage set, picked
 /// figures or a picture opens the stories module's writer (plan prompt-screen).
 class LibraryHomeScreen extends ConsumerStatefulWidget {
   const LibraryHomeScreen(
@@ -170,7 +171,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                     maxImagesPerStageSet: StageSetLimits.maxScreens,
                     onShowFigures: _showFigures,
                     onShowStageSets: _showStageSets),
-                LibraryTab.sounds => const _SoundsTab(),
+                LibraryTab.sounds => const SoundsTab(),
               },
           ],
         ),
@@ -201,34 +202,5 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
       if (needed > share) return false;
     }
     return true;
-  }
-}
-
-/// The library's Sounds tab: a placeholder until audio items arrive (M4; no module owns audio
-/// yet).
-class _SoundsTab extends StatelessWidget {
-  const _SoundsTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.music_note, size: 96, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              AppLocalizations.of(context).soundsPlaceholder,
-              key: const ValueKey('soundsPlaceholder'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
