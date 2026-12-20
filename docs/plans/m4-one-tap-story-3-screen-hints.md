@@ -164,10 +164,14 @@ adds a sentence for "One idea, one tap").
 1. **"Heard once" per device**, with "Play all hints again", as recommended.
 2. **Which screens:** the family's screens, not the settings, the parent gate, the consent or a running show, as
    recommended.
+3. **Robustness:** On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan: the hints' memory and setting keep screen ids they don't know (a hint
+   removed in a later version, or a newer app's) and ignore them (ADR-0026).
+
+Approved by the owner 2026-12-20 with the answers above.
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the hints are their own
 part of `audio` (`hints → voices, playback`), the sound focus sits in the bottom part to avoid a cycle with `dictation`,
 the arrow `drawings → audio` is the owner's approved one, the settings page is composed in `lib/app`. Revised the same
-day after the owner's answers (still revision 1, not yet approved): the home's hint and the chooser's hint. Awaiting
-the owner's approval with the batch.
+day after the owner's answers: the home's hint and the chooser's hint; the robustness rule for the hints' memory.
+Approved by the owner 2026-12-20 with the answers above (revision 1).

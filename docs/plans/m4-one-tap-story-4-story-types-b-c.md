@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "M4 · One-tap story · 4/8 · More from the library: one idea in one tap, the library switch and the trip from the builder"
-description: "The owner's three ways to create a story, completed: 'One idea, one tap' (type c: an idea only, said or typed; the AI builds the story from the library with no maker steps, reusing plan 2's one-tap screen, session, use case and progress view) joins plan 2's 'Create a story' chooser; a switch 'The AI may add more from the library' (type b) on the first two ways ('One picture, one tap' and 'Build from your library'), never a setting, its last state remembered on the device per way; 'Build from your library' lets the family leave the builder for the library (the existing tabs, the scan in the Images tab, the stage set screens), make or pick more and come back to the same builder with its picks kept and the new things pickable. A pure local pre-selection in stories/writing/domain scores figures and stage sets by their text metadata against the prompt and fills the request's remaining room as optional candidates; only text metadata leaves the device, as today. FigureCatalog gains one bulk metadata read. No story format change (the marks of how a story was made come with v4). Live check within 0.10 USD."
+description: "The owner's three ways to create a story, completed: 'One idea, one tap' (type c: an idea only, said or typed; the AI builds the story from the library with no maker steps, reusing plan 2's one-tap screen, session, use case and progress view) joins plan 2's 'Create a story' chooser; a switch 'The AI may add more from the library' (type b) on the first two ways ('One picture, one tap' and 'Build from your library'), never a setting, its last state remembered on the device per way; 'Build from your library' lets the family leave the builder for the library (the existing tabs, the scan in the Images tab, the stage set screens), make or pick more and come back to the same builder with its picks kept and the new things pickable. A pure local pre-selection in stories/writing/domain scores figures and stage sets by their text metadata against the prompt and fills the request's remaining room as optional candidates; only text metadata leaves the device, as today. FigureCatalog gains one bulk metadata read. No story format change; the stories it makes carry the marks made-from-idea and, with the switch on, with-library-things (plan 2's open marks, format v4). Live check within 0.10 USD."
 tags: [plan, stories, writing, drawings, ai, library, story-types, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
 contract_version: 3
@@ -49,6 +49,9 @@ public port, a second one-tap way, a navigation round trip across the library, p
     in any settings page; each way remembers its last state on the device in plan 2's `create_story_choices.dart`
     (default on). On: the request gets the candidates after the way's own figures and stage sets (the picture's for a
     one-tap, the picks for the builder). `StoryMaking` carries `withLibrary`.
+  - **Marks** (plan 2's open marks, Decision 1): a story from "One idea, one tap" is stored with `made-from-idea`
+    (`StoryMarks.madeFromIdea`); a story written with the switch on, by either way, also gets `with-library-things`
+    (`StoryMarks.withLibraryThings`); both set in `draftOf` from the session's `StoryMaking`.
   - **The trip from the builder** (Decision 10): the builder gets "Get more from the library" / "Mehr aus der
     Bibliothek holen" (next to "Add stage set" and "Add figures", and in both choosers' empty state). It opens the
     existing library (`LibraryHomeScreen`, through a door the shell gives the builder, as the writer's doors are wired
@@ -100,7 +103,7 @@ public port, a second one-tap way, a navigation round trip across the library, p
   sound steps; the TASKS line "Audio items with metadata" keeps them); no AI in the pre-selection (no paid ranking
   request); no cross-kind search screen (`ResourceSearch` not needed); no image of a candidate is sent; no setting for
   the ways or the switch in the settings hub; the builder's session doesn't survive an app restart (it doesn't today;
-  a draft exists only after writing); no stored marks of the way (Decision 1).
+  a draft exists only after writing).
 
 ## Repository and architecture
 - `stories/writing/domain/story_request.dart` (`FigureFacts`, `StoryFigure`, `StoryPlace`, `buildStoryRequest`,
@@ -141,7 +144,7 @@ flowchart LR
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. The way and the switch are choices, not settings | The way is chosen in the chooser, the switch on the way's screen; the device remembers the last way and the switch per way (plan 2's store) as the next default; nothing in the settings hub; the session's `StoryMaking` (way, `withLibrary`) is what the batch "Lighting & looks" turns into system marks with v4 (plan 2, Decision 14) | The owner: "a, b, and c should not be in settings at all, they are just choices you make during story creation", "the device can remember the last choice on creation and the stories themselves know via tag/mark"; a mark needs a format bump this batch avoids | owner |
+| 1. The way and the switch are choices, not settings | The way is chosen in the chooser, the switch on the way's screen; the device remembers the last way and the switch per way (plan 2's store) as the next default; nothing in the settings hub; the session's `StoryMaking` (way, `withLibrary`) sets the story's marks `made-from-idea` and `with-library-things` (plan 2's open marks, Decision 14) | The owner: "a, b, and c should not be in settings at all, they are just choices you make during story creation", "the device can remember the last choice on creation and the stories themselves know via tag/mark"; plan 2 makes marks open (ADR-0026) | owner |
 | 2. Local pre-selection, AI chooses | Pure scoring in `writing/domain` over text metadata; the AI decides which candidates to use | The owner's rule: "The app pre-selects candidates locally by metadata and sends only their text metadata (no images), the AI chooses" | owner |
 | 3. Language bridge | The scoring also matches the fixed tag words' labels in the story language (passed in as data), so a German prompt finds English tag ids | Tags are stored in English (ADR-0017); names and descriptions are in the scan's language | ADR-0017 |
 | 4. Budget | The way's own things first; candidates fill the rest of `maxStoryInputCharacters`, at most 24 figures and 3 stage sets (each with its screens); a candidate is added whole or not at all | The gateway's 20,000-character limit; nothing cut | rule |
@@ -217,25 +220,29 @@ scan a new image and build new figures and stagesets and still return to continu
 question: the device can remember the last choice on creation and the stories themselves know via tag/mark."
 
 1. **Where "may add from the library" is kept:** a choice while creating (a switch on the first two ways), the last
-   state remembered on the device per way, no setting; the story records it as the mark `withLibraryThings` once the
-   format has it (v4, "Lighting & looks"; Decision 1, plan 2's Decision 14).
+   state remembered on the device per way, no setting; the story records it as the mark `with-library-things`
+   (Decision 1, plan 2's Decision 14).
 2. **Type c** is the one-tap way "One idea, one tap", not a state of the builder.
 3. **The trip into the library** from "Build from your library" (Decisions 10 and 11).
 4. **Settled here:** an empty library disables "One idea, one tap" (Decision 9); an empty idea takes a random one from
    the writer's list.
+5. **Robustness:** On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" This plan sets its two marks on plan 2's open marks; its new readers (the candidates'
+   metadata, the device memory) keep and ignore values they don't know (ADR-0026).
+
+Approved by the owner 2026-12-20 with the answers above.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 6 (writer-looks) adds the looks vocabulary and each figure's light and glow words to the same request: the
 vocabulary is counted before the candidates, so Decision 4's room for candidates shrinks by its size (the request-size
 test with the largest library must still pass); candidates carry their light and glow words like picks. Its plan 3
-(script-format-v4) adds the marks `madeFromIdea`, `madeFromPicks` and `withLibraryThings` with the others (plan 2,
-Decision 14), set from the session's `StoryMaking`.
+(script-format-v4) becomes format v5 (plan 2 took v4 for the open marks); the marks are done.
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the pre-selection is
 pure domain code in `writing` (the owner of the request), `drawings` gains one read on its existing port, no
 `ResourceSearch` in `resources` (no screen searches across kinds yet), privacy unchanged in kind. Revised the same day after the owner's
-answers (still revision 1, not yet approved): the third way in the "Create a story" chooser; then with the answer to
+answers (revision 1, before the approval): the third way in the "Create a story" chooser; then with the answer to
 question 8: "One idea, one tap" as a one-tap flow reusing plan 2's screen, session and use case, the switch on the
-first two ways remembered per way, the trip from the builder into the library and back (a door the builder defines,
-the library's trip form; no new arrow), size M → L. Awaiting the owner's approval with the batch.
+first two ways remembered per way, the marks it sets (plan 2's open marks), the trip from the builder into the
+library and back (a door the builder defines,
+the library's trip form; no new arrow), size M → L. Approved by the owner 2026-12-20 with the answers above (revision 1).
