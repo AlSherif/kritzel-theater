@@ -219,6 +219,38 @@ void main() {
     });
 
     testWidgets(
+        'an edit stored as a new story (a newer app\'s story) shows that one '
+        '($label)', (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      final stored = (await tester.runAsync(h.stories.stories))!.single;
+      // ADR-0026: the store keeps a newer app's row and saves the edit as a new story.
+      editing.onEdit = (id) async {
+        final story = (await h.stories.story(id))!;
+        final script = switch (story.content) {
+          ScriptedStory(:final script) => script,
+        };
+        final first = linesWithPaths(script.scenes.first).first.path;
+        final edited =
+            (setLineText(script, first, 'Edited as a copy.') as Edited).script;
+        await h.stories.save(story.copyWith(
+            id: const StoryId('copy'),
+            basedOn: () => id,
+            content: ScriptedStory(edited)));
+      };
+      await h.tapKey(tester, 'reviewEdit');
+      await h.settle(tester);
+      expect(editing.edited, [stored.id]);
+      expect(find.textContaining('Edited as a copy.'), findsOneWidget);
+      // Editing again opens the copy.
+      editing.onEdit = null;
+      await h.tapKey(tester, 'reviewEdit');
+      await h.settle(tester);
+      expect(editing.edited, [stored.id, const StoryId('copy')]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
         'edit without saving keeps what was typed for the change round '
         '($label)', (tester) async {
       await pumpMaker(tester, size);
