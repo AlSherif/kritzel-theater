@@ -116,6 +116,7 @@ class OneTapController extends ChangeNotifier {
   void clearPictures() {
     _pictures.clear();
     _end = null;
+    _again = null;
     _phase = OneTapPhase.choosing;
     _notify();
   }
@@ -130,6 +131,7 @@ class OneTapController extends ChangeNotifier {
     final run = _run = _story.run(List.of(_pictures),
         prompt: _prompt, language: _language, analyze: analyze);
     _end = null;
+    _again = null;
     _phase = OneTapPhase.running;
     await _updates?.cancel();
     _updates = run.updates.listen((_) => _notify());
@@ -140,15 +142,48 @@ class OneTapController extends ChangeNotifier {
   /// "Stop": the run ends after its running step.
   void stop() => _run?.stop();
 
-  /// "Try again" after the writer failed: writes on the same stage set.
+  /// "Stop" shows only while the run itself is running (not while writing again).
+  bool get canStop =>
+      _phase == OneTapPhase.running &&
+      _again == null &&
+      (_run?.session.canStop ?? false);
+
+  OneTapSession? _again;
+
+  /// The rows to show: the run's, with the writing row of "Try again".
+  OneTapSession? get session => _again ?? _run?.session;
+
+  /// Whether "Try again" needs the writer (and so the cost gate): not when only storing the
+  /// written story failed.
+  bool get againNeedsWriter => switch (_end) {
+        final OneTapWriteFailed end => againNeedsWriterFor(end),
+        _ => true,
+      };
+
+  /// "Try again" after the writer failed: writes on the same stage set; after a story that
+  /// wasn't stored, stores it again without the writer.
   Future<OneTapEnd?> writeAgain() async {
     final end = _end;
-    if (end is! OneTapWriteFailed) return null;
+    final run = _run;
+    if (end is! OneTapWriteFailed || _phase == OneTapPhase.running) {
+      return null;
+    }
+    _end = null;
     _phase = OneTapPhase.running;
+    _again =
+        run?.session.withRow(OneTapStep.writing, null, OneTapState.running);
     _notify();
-    return _ended(await _story.write(end.stageSet, List.of(_pictures),
-        prompt: _prompt, language: _language));
+    final next = againNeedsWriterFor(end)
+        ? await _story.write(end.stageSet, List.of(_pictures),
+            prompt: _prompt, language: _language)
+        : await _story.keep(end);
+    _again = _again?.withRow(OneTapStep.writing, null,
+        next is OneTapDone ? OneTapState.done : OneTapState.failed);
+    return _ended(next);
   }
+
+  static bool againNeedsWriterFor(OneTapWriteFailed end) =>
+      !(end.failure == OneTapWriteFailure.notSaved && end.story != null);
 
   OneTapEnd _ended(OneTapEnd end) {
     _end = end;

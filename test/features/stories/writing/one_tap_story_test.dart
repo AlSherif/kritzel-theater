@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story_library.dart'
+    show StorySummary, StoryTitle;
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
@@ -31,6 +33,46 @@ class _Painter implements FlatPainter {
       Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]);
 }
 
+/// The harness's story store whose next [failSaves] saves fail.
+final class _FailingSaves implements StoryLibrary {
+  _FailingSaves(this._inner);
+
+  final StoryLibrary _inner;
+  var failSaves = 0;
+
+  @override
+  Future<Story> save(Story story) {
+    if (failSaves > 0) {
+      failSaves--;
+      throw StateError('disk full');
+    }
+    return _inner.save(story);
+  }
+
+  @override
+  Stream<void> get changes => _inner.changes;
+
+  @override
+  Future<List<StorySummary>> stories() => _inner.stories();
+
+  @override
+  Future<Story?> story(StoryId id) => _inner.story(id);
+
+  @override
+  Future<void> delete(StoryId id) => _inner.delete(id);
+
+  @override
+  Future<void> deleteAll() => _inner.deleteAll();
+
+  @override
+  Future<List<StoryTitle>> usersOf(ResourceRef resource) =>
+      _inner.usersOf(resource);
+
+  @override
+  Future<Map<ResourceRef, List<StoryTitle>>> allUses(ResourceKind kind) =>
+      _inner.allUses(kind);
+}
+
 void main() {
   final h = LibraryTabHarness.install();
   late FakeFindFigures chain;
@@ -47,7 +89,7 @@ void main() {
     ];
   });
 
-  OneTapStory useCase() => OneTapStory(
+  OneTapStory useCase({StoryLibrary? library}) => OneTapStory(
         findFigures: chain,
         figures: h.library,
         stageSets: StageSetFromPictures(
@@ -57,7 +99,7 @@ void main() {
             flats: StageSetFlats(h.stageSets, _Painter())),
         material: StoryMaterial(h.library, h.stageSets),
         author: author,
-        library: h.stories,
+        library: library ?? h.stories,
         clock: () => DateTime.utc(2026, 12, 20, 9),
         newId: () => 's-one-tap',
       );
@@ -229,6 +271,44 @@ void main() {
         await u.write(failed.stageSet, pictures, prompt: 'p', language: 'en');
     expect(again, isA<OneTapDone>());
     expect(author.requests, hasLength(2));
+  });
+
+  test(
+      'the story couldn\'t be stored: keep stores it again without the '
+      'writer', () async {
+    final library = _FailingSaves(h.stories)..failSaves = 1;
+    final u = useCase(library: library);
+    final end = await u.run(pictures, prompt: 'p', language: 'en').done;
+    expect(end, isA<OneTapWriteFailed>());
+    final failed = end as OneTapWriteFailed;
+    expect(failed.failure, OneTapWriteFailure.notSaved);
+    expect(failed.story, isNotNull);
+    final kept = await u.keep(failed);
+    expect(kept, isA<OneTapDone>());
+    expect(author.requests, hasLength(1));
+    expect((await stored(const StoryId('s-one-tap'))).marks,
+        contains(SystemMark.draft));
+  });
+
+  test(
+      'stopped while writing and the late story fails to store once: it is '
+      'stored on the second try', () async {
+    author.hold();
+    final library = _FailingSaves(h.stories)..failSaves = 1;
+    final run =
+        useCase(library: library).run(pictures, prompt: '', language: 'en');
+    while (
+        run.session.rowOf(OneTapStep.writing)!.state != OneTapState.running) {
+      await pumpEventQueue();
+    }
+    run.stop();
+    expect(await run.done, isA<OneTapStopped>());
+    author.release();
+    for (var i = 0; i < 20 && (await h.stories.stories()).isEmpty; i++) {
+      await pumpEventQueue();
+    }
+    expect((await stored(const StoryId('s-one-tap'))).marks,
+        contains(SystemMark.draft));
   });
 
   test('the estimate: every scan and the writer bound; unknown is null',
