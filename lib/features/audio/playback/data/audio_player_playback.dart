@@ -8,7 +8,8 @@ import 'package:audioplayers/audioplayers.dart';
 import '../domain/audio_playback.dart';
 
 /// [AudioPlayback] over `audioplayers` (ADR-0010, ADR-0021): plays a clip file as it is, never
-/// changed in pitch or rate. One player for the whole show, created on the first clip.
+/// changed in pitch or rate, from its start point to its end point (a recording's trim). One
+/// player for the whole show, created on the first clip.
 ///
 /// A line completes on the player's completion event, on [stop], or at the latest [grace] after
 /// the clip's own duration (a missed completion event must not stall the show). On iOS the
@@ -38,8 +39,10 @@ class AudioPlayerPlayback implements AudioPlayback {
     try {
       await player.stop();
       if (playing.isCompleted) return; // stopped while starting
-      _endsNotBefore = DateTime.now().add(clip.duration - _earlyEnd);
-      await player.play(DeviceFileSource(clip.path));
+      final length = clip.playedLength;
+      _endsNotBefore = DateTime.now().add(length - _earlyEnd);
+      await player.play(DeviceFileSource(clip.path),
+          position: clip.start == Duration.zero ? null : clip.start);
       if (playing.isCompleted) {
         // Stopped while starting: the clip must not go on after the stop.
         await player.stop();
@@ -49,7 +52,15 @@ class AudioPlayerPlayback implements AudioPlayback {
       _finish(playing);
       throw PlaybackUnavailable('playing failed: $error');
     }
-    final timer = Timer(clip.duration + grace, () => _finish(playing));
+    // A trimmed clip is stopped at its end point; any clip ends at the latest [grace] after
+    // its length (a missed completion event must not stall the show).
+    final end = clip.end;
+    final timer = end == null || end >= clip.duration
+        ? Timer(clip.playedLength + grace, () => _finish(playing))
+        : Timer(clip.playedLength, () {
+            if (identical(playing, _clip)) _player?.stop().ignore();
+            _finish(playing);
+          });
     try {
       await playing.future;
     } finally {
