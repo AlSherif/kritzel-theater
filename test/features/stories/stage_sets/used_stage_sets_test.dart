@@ -3,7 +3,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,7 +66,7 @@ void main() {
                         builder: (_) => StageSetEditorScreen(stageSet: set))),
                 child: const Text('open'))),
         locale: locale,
-        extra: [stageSetUsageProvider.overrideWithValue(usage)]);
+        stageSetUsage: usage);
     await h.tapKey(tester, 'openEditor');
   }
 
@@ -237,7 +236,7 @@ void main() {
       await saveCastle(tester);
       await h.pump(tester, size, const StageSetsTab(),
           locale: 'de',
-          extra: [stageSetUsageProvider.overrideWithValue(usage)]);
+          stageSetUsage: usage);
       await h.tapKey(tester, 'stageSet-castle');
       await h.tapKey(tester, 'stageSetDelete');
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);

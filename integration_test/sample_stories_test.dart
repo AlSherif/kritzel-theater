@@ -11,8 +11,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
 import 'package:kritzel_theater/app/sample_install.dart';
-import 'package:kritzel_theater/app/stage_wiring.dart';
-import 'package:kritzel_theater/app/usage_wiring.dart';
+import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -120,8 +119,7 @@ void main() {
       drawingLibraryProvider.overrideWithValue(drawings),
       stageSetLibraryProvider.overrideWithValue(stageSets),
       storyLibraryProvider.overrideWithValue(stories),
-      ...usageOverrides(),
-      ...stageOverrides(),
+      ...appOverrides(),
     ]);
     addTearDown(container.dispose);
     final memory = _Memory();

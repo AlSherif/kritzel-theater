@@ -97,8 +97,9 @@ final stageSetAnalysisInputProvider = Provider<
         library: ref.read(figureCatalogProvider),
         language: language));
 
-/// Who uses a stage set or a screen (plan story-store, Decision 4): "no users" until the app
-/// wires the stories' usage in (`storiesUsageOverrides`, applied by the composition root), so
-/// the stage set part never reaches the story library itself.
+/// Who uses a stage set or a screen (plan story-store, Decision 4): unwired
+/// ([UnwiredResourceUsage]: a delete doesn't go ahead, review D6) until the app wires the
+/// stories' usage in (`storiesUsageOverrides`, applied by the composition root), so the stage
+/// set part never reaches the story library itself.
 final stageSetUsageProvider =
-    Provider<ResourceUsage>((ref) => const NoResourceUsage());
+    Provider<ResourceUsage>((ref) => const UnwiredResourceUsage());

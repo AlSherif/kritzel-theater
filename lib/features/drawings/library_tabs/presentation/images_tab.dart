@@ -5,6 +5,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
@@ -315,13 +316,24 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
         onMakeStory?.call(context, pictures: [drawing.id]);
       case 'drawingDelete':
         // Its figures and plates go with it: their users are named too.
-        final uses = await usesOfAll(usage, [
-          ResourceRef(ResourceKind.drawing, drawing.id.value),
-          for (final f
-              in await library.figures(drawing: drawing.id, withPlates: true))
-            ResourceRef(f.isPlate ? ResourceKind.plate : ResourceKind.figure,
-                f.id.value),
-        ]);
+        final List<ResourceUse> uses;
+        try {
+          uses = await usesOfAll(
+              usage,
+              [
+                ResourceRef(ResourceKind.drawing, drawing.id.value),
+                for (final f in await library.figures(
+                    drawing: drawing.id, withPlates: true))
+                  ResourceRef(
+                      f.isPlate ? ResourceKind.plate : ResourceKind.figure,
+                      f.id.value),
+              ],
+              failOnUnknown: true);
+        } on UsageUnknown {
+          // Not deleted without knowing who uses it (review D6).
+          if (context.mounted) showUsageUnknown(context);
+          return;
+        }
         if (!context.mounted) return;
         if (await confirmByParent(context,
             action: l10n.deleteDrawingQuestion,

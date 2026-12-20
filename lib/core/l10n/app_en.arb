@@ -391,6 +391,8 @@
   "@showEnding": { "description": "Narrator's last line of the try-on-stage show." },
   "actionFailed": "That didn't work. Please try again.",
   "@actionFailed": { "description": "Shown when an action (making a backdrop, saving) failed." },
+  "usageUnknown": "Couldn't check where this is used, so nothing was deleted. Please try again.",
+  "@usageUnknown": { "description": "Shown when a delete stops because the app couldn't find out which stories or stage sets use the thing." },
   "speakerCueTitle": "Who is speaking?",
   "@speakerCueTitle": { "description": "Heading of the speaker cue choice: how the stage shows who is speaking." },
   "cueNone": "Nothing",

@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/app/app_overrides.dart';
+import 'package:kritzel_theater/features/audio/audio.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/editor/editor.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/show_stage.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+
+// One wiring entry for the app (review D6): every port provider the composition root wires
+// resolves to a wired implementation; unwired, each fails safe.
+
+final class _Usage implements ResourceUsage {
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  Future<List<ResourceUse>> usesOf(ResourceRef resource) async => const [];
+
+  @override
+  Future<Map<ResourceRef, List<ResourceUse>>> allUses(
+          ResourceKind kind) async =>
+      const {};
+}
+
+void main() {
+  test('without the wiring every port fails safe', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(storyStageProvider), isA<UnwiredStoryStage>());
+    expect(container.read(showStageProvider), isA<UnwiredShowStage>());
+    expect(container.read(storyEditingProvider), isA<UnwiredStoryEditing>());
+    for (final usage in [
+      container.read(resourceUsageProvider),
+      container.read(stageSetUsageProvider),
+      container.read(recordingUsageProvider),
+    ]) {
+      expect(usage, isNot(isA<NoResourceUsage>()));
+      await expectLater(
+          usage.usesOf(const ResourceRef(ResourceKind.figure, 'f')),
+          throwsStateError);
+    }
+  });
+
+  test('appOverrides wires every port provider', () {
+    final answer = _Usage();
+    final container = ProviderContainer(overrides: [
+      ...appOverrides(),
+      storiesResourceUsageProvider.overrideWithValue(answer),
+    ]);
+    addTearDown(container.dispose);
+    final stage = container.read(storyStageProvider);
+    expect(stage, isA<TheaterStoryStage>());
+    expect(container.read(showStageProvider), same(stage));
+    expect(container.read(storyEditingProvider), isA<EditorStoryEditing>());
+    expect(container.read(resourceUsageProvider), same(answer));
+    expect(container.read(stageSetUsageProvider), same(answer));
+    expect(container.read(recordingUsageProvider), same(answer));
+  });
+
+  test('appOverrides takes another stage for every stories screen', () {
+    const stage = TheaterStoryStage();
+    final container = ProviderContainer(overrides: appOverrides(stage: stage));
+    addTearDown(container.dispose);
+    expect(container.read(storyStageProvider), same(stage));
+    expect(container.read(showStageProvider), same(stage));
+  });
+
+  test('an unwired usage stops a delete: usesOfAll fails on unknown', () async {
+    const ref = ResourceRef(ResourceKind.figure, 'f');
+    await expectLater(
+        usesOfAll(const UnwiredResourceUsage(), [ref], failOnUnknown: true),
+        throwsA(isA<UsageUnknown>()));
+    // Without failOnUnknown (views that only name users) nobody is named.
+    expect(await usesOfAll(const UnwiredResourceUsage(), [ref]), isEmpty);
+  });
+}
