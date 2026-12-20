@@ -20,6 +20,7 @@ import '../domain/figure_deleter.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/metadata.dart';
+import '../domain/sample_drawings.dart';
 import '../domain/stored_analysis.dart';
 import 'backdrop_handover_access.dart';
 import 'drawing_files.dart';
@@ -575,6 +576,106 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         .transaction(() => _scan.applyTo(drawing, matches, now: _now()));
     if (stored != null) _changed();
     return stored;
+  }
+
+  // The sample pack (plan sample-stories).
+
+  /// Installs the sample drawing [sample] under its fixed ids, as a scan session saves a
+  /// drawing: the drawing (scanned, created now) with its thumbnail, its scan record applied
+  /// ([applyAnalysis]: the drawing's description), its cut-outs saved from their drafts and
+  /// each matched to its finding ([applyAnalysisTo]: names, roles, views and descriptions by
+  /// the AI, never over the family's marks), and its plates made on request. Measured looks are
+  /// left for the background measuring; the automatic plate for the plate backfill or
+  /// [BackgroundPlates.refresh]. One transaction; files first, so a failure leaves nothing of
+  /// it. Returns false, writing nothing, when a drawing with its id is already there (it is
+  /// never overwritten). Throws an [ArgumentError] for an image that is not a JPEG, a plate not
+  /// of the drawing's size or a box outside the drawing.
+  Future<bool> installSample(SampleDrawing sample) async {
+    if (!_isJpeg(sample.jpeg) || sample.plates.any((p) => !_isJpeg(p.jpeg))) {
+      throw ArgumentError('Not a JPEG image');
+    }
+    if (await _rows.drawingRow(sample.id) != null) return false;
+    final inspected = await _inspect(sample.jpeg);
+    for (final plate in sample.plates) {
+      final size = await _inspect(plate.jpeg);
+      if (size.width != inspected.width || size.height != inspected.height) {
+        throw ArgumentError('A plate has its drawing\'s size');
+      }
+    }
+    final whole =
+        PixelBox(x: 0, y: 0, width: inspected.width, height: inspected.height);
+    final ids = [for (final c in sample.cutOuts) c.id];
+    final drafts = [for (final c in sample.cutOuts) c.draft];
+    final staged = <(File, File)>[];
+    Future<void> stage(File file, Uint8List bytes) async =>
+        staged.add((await _files.stage(file, bytes), file));
+    final bool installed;
+    try {
+      await stage(await _files.drawing(sample.id), sample.jpeg);
+      await stage(await _files.thumbnail(sample.id), inspected.thumbnail);
+      for (final c in sample.cutOuts) {
+        await stage(await _files.sprite(c.id), c.draft.spritePng);
+        await stage(await _files.mask(c.id), c.draft.maskPng);
+      }
+      for (final plate in sample.plates) {
+        await stage(await _files.plateSprite(plate.id), plate.jpeg);
+      }
+      installed = await _db.transaction(() async {
+        // Checked again inside: a concurrent install of the same pack writes it once.
+        if (await _rows.drawingRow(sample.id) != null) return false;
+        final now = _now();
+        await _rows.insertDrawing(Drawing(
+          id: sample.id,
+          createdAt: now,
+          widthPx: inspected.width,
+          heightPx: inspected.height,
+        ));
+        if (sample.analysis case final analysis?) {
+          await _scan.apply((await _rows.drawingRow(sample.id))!, analysis,
+              sample.analysedAt!.toUtc(),
+              now: now);
+        }
+        await _rows.addCutOuts(sample.id, ids, drafts, now);
+        await _metadata.insertFigureMetadata(
+            ids, [for (final d in drafts) d.measured], const {}, now);
+        if (sample.analysis != null) {
+          await _scan.applyTo(
+              sample.id,
+              {
+                for (final c in sample.cutOuts)
+                  if (c.finding case final finding?) c.id: finding,
+              },
+              now: now);
+        }
+        for (final plate in sample.plates) {
+          // A plate is written as an upsert: never over another figure.
+          if (await _rows.readFigure(plate.id) != null) {
+            throw StateError('Figure ${plate.id.value} exists');
+          }
+          await _rows.writePlate(
+              sample.id,
+              plate.removed.length == ids.length
+                  ? const AllCutOutsRemoved()
+                  : ChosenRemoved(plate.removed),
+              newId: plate.id,
+              box: whole,
+              now: now);
+        }
+        return true;
+      });
+    } catch (_) {
+      await _files.discard([for (final (temp, _) in staged) temp]);
+      rethrow;
+    }
+    if (!installed) {
+      await _files.discard([for (final (temp, _) in staged) temp]);
+      return false;
+    }
+    for (final (temp, file) in staged) {
+      await _files.commit(temp, file);
+    }
+    _changed();
+    return true;
   }
 
   // Parts (plan figure-parts).

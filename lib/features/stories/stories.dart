@@ -33,6 +33,7 @@ library;
 
 export 'script/script.dart';
 export 'library/domain/playable_story.dart' show PlayableStories, PlayableStory;
+export 'library/domain/sample_stories.dart' show SampleStories;
 export 'library/domain/story.dart'
     show
         ScriptedStory,
@@ -53,6 +54,7 @@ export 'library/presentation/story_editing.dart'
 export 'library/presentation/story_providers.dart'
     show
         playableStoriesProvider,
+        sampleStoriesProvider,
         storiesResourceUsageProvider,
         storiesUsageOverrides,
         storyLibraryProvider;
