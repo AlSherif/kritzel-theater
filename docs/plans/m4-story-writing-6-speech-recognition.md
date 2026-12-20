@@ -180,3 +180,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Local iOS suite done (2026-12-20): iPhone 18 Pro clone 21/21 passed, iPad Pro 13 clone 21/21 passed, all at the first
   attempt; the iOS channel answered `de-DE` and `en-US` onDevice on both. The simulator clones are deleted. Platform
   50562838264 attempt 2 green; PR #129 body updated with the iOS results. Not merged (the orchestrator merges).
+- Merged origin/main 0be339e (PRs #126, #128, #130; docs/log.md kept both sides) as 46da271 and pushed only the merge; gates after it: format, analyze, `flutter test` 2602 passed (9 skipped), boundaries, SPDX, OKF validator clean. PR #129 body links refreshed to 46da271.
