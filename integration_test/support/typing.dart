@@ -21,7 +21,11 @@ import 'package:material_ui/material_ui.dart';
 Future<void> typeInto(WidgetTester tester, Finder finder, String text,
     {Duration limit = const Duration(seconds: 30),
     TextInputAction? submit}) async {
-  final field = finder.first;
+  // Resolved once: a finder that depends on the layout (e.g. `hitTestable`) may find nothing
+  // while the keyboard moves things.
+  final element = finder.evaluate().first;
+  final field = find.byElementPredicate((e) => identical(e, element),
+      description: '$finder');
   String current() => tester
       .state<EditableTextState>(find.descendant(
           of: field, matching: find.byType(EditableText), matchRoot: true))
