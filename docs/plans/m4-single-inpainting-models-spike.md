@@ -230,3 +230,15 @@ spike to evaluate them. As far as i know you said the models are free to use jus
   uncommitted report, FIRST_DRAFT.md, TASKS.md, index, log and background clean-up edits reviewed and kept; the
   device bench for the three reruns on the stopped session's own devices ("Inpaint bench 2 iPhone 18 Pro",
   AVD `Inpaint_bench2`), deleted after.
+- Round 2 devices: the stopped session's `simctl launch` script printed nothing on iOS (debugPrint needs `flutter run`),
+  so iOS ran with `flutter run` per model as in round 1. The manga LaMa's first export failed to load on iOS
+  (`SESSION_CREATION_FAILED`, no kernel for `Cos(7)`: the traced DFT matrices were `Range`/`Cos`/`Sin` on doubles);
+  `scripts/inpainting_export.py` now computes them in NumPy and stores them as constants (211.4 / 109.5 MB); the host
+  outputs of the new files equal the first export's bit for bit, so the sheets and numbers stand. iOS: manga LaMa
+  fp16w 1.40 s per crop, max 2.8 s per plate, peak 1,649 MB; AOT-GAN 1.68 s, 3.3 s, 1,261 MB; MI-GAN 256 0.11 s,
+  0.22 s, 1,032 MB; every crop equal to the host (0.0). Android next.
+- Round 2 Android (`Inpaint_bench2`): manga LaMa fp16w 2.8 s per crop, max 5.7 s per plate, peak 1,409 MB; AOT-GAN
+  3.5 s, 6.8 s, 1,156 MB; MI-GAN 256 0.24 s, 0.5 s, 930 MB; all equal to the host. Report, TASKS.md (the export idea
+  in the LaMa line) and log updated; the simulator "Inpaint bench 2 iPhone 18 Pro" and the AVD `Inpaint_bench2`
+  deleted (no other device touched); sheets copied to the coordinator's scratchpad (`inpaint/`, `inpaint/full/`).
+  `origin/main` unchanged (`a19cc60`), no merge needed. Next: gates, push, PR body.
