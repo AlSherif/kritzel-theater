@@ -297,7 +297,7 @@ answers above (revision 1).
   references the caller passes). Tests: fakes for each port plus one real photo with the recorded scan answer and the
   recorded model masks (model path and fallback equal the eval's `assistCut`). `flutter test
   test/features/drawings/review` 293 passed (the cut-out eval's 18/18 model, ≥17/18 fallback assertions included).
-- T3 done (3b77056): `StageSetFromPictures` (`choose`, `draft`, `save`) in `stories/stage_sets/domain/
+- T3 done (0aeb673): `StageSetFromPictures` (`choose`, `draft`, `save`) in `stories/stage_sets/domain/
   stage_set_from_pictures_use_case.dart` with `PlateChoice`, `startingRole`, `takenOutFigures` and `PlateNotMade` moved
   there, and `stageSetsShowing` (`picture_stage_sets.dart`); the from-image screen, `makeStageSetFromImages` and the
   editor's save call it. The editor screen split into `presentation/editor/` (layout, toolbar, tools, figure panel,
@@ -350,3 +350,6 @@ answers above (revision 1).
   change round keeps its cast; `storyUses` counts `recording`/`figure`/`to` strings of an opaque step). No build_runner
   change (no drift table changed). Integration tests not run locally (no native or iOS-specific change; Android on CI).
 - Push intent: push `feat/chain-use-cases` to origin and open the PR (merging is left to the coordinator).
+- Pushed `feat/chain-use-cases` (head de785fe) and opened PR #151
+  (https://github.com/AlSherif/kritzel-theater/pull/151); runs on de785fe: CI 50682240798, Platform 50682240786, CLA
+  50682240822 (passed). Merge left to the coordinator; this notes commit stays local (no notes-only push on the head).
