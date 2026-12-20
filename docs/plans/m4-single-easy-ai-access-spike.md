@@ -238,3 +238,4 @@ the beta so that people can even use the story generation."
 - T8 report written: `docs/evaluations/easy-ai-access.md`; isaqb check (planning mode) done inline, findings I1–I8 in the report.
 - T8 done: index, TASKS.md (spike and the demo exploration ticked, the batch placeholder linked to the plan lines), log; OKF validator conformant (2 known warnings), boundaries 0, SPDX 0. No code changed, so no /code-review (coordinator: only if code changed).
 - T9: intent: push `feat/easy-ai-access-spike` to origin (github.com/AlSherif/kritzel-theater) and open a docs-only PR to `main`; no merge (coordinator).
+- T9: pushed `feat/easy-ai-access-spike` at 721de47; PR #150 (https://github.com/AlSherif/kritzel-theater/pull/150) opened; runs CI 50679226293, Platform 50679226307, CLA 50679226461 (success). Not merged (coordinator). This note is committed locally only, not pushed (no notes-only push on the PR head).
