@@ -1,6 +1,10 @@
 # Update Log
 
 ## 2026-12-20
+* **Update**: the owner's decisions of 2026-12-20 on sounds and animation are recorded (FIRST_DRAFT.md, "Sounds like figures, the theater's own pieces, and animation before the beta"):
+  * an audio spike in M5 before the beta: sounds like figures, classification on request, tags the writer calls, default sounds;
+  * the theater's own weather and particle pieces and default sounds as library items families can extend;
+  * the basic figure animation (M6) before the private beta.
 * **Update**: the owner's design feedback of 2026-12-20 recorded (FIRST_DRAFT.md, "UI design, round 2", verbatim). The audience is widened to 0–12 as the core and older. Round 1's directions are not taken. Round 2 explores a look per drawing medium, themes per screen, a drawing-block and a children's-book look, audience variants, hand-drawn icons, and Gaegu and Chewy.
 * **Update**: the owner's answers on the free-model spike (2026-12-20: "1. as recommended 2. add a setting, which enables display of unknown or unmeasured free models, with an explicit warning.") recorded in FIRST_DRAFT.md, [free-models](/evaluations/free-models.md) and `TASKS.md`: free models as a preferred choice postponed until a free model passes a 0 USD recheck before the beta (new line); D3 and the "free model busy" message moved to the easy AI access batch; a parent-gated setting to show unmeasured free models with a warning (new line, with the picker work).
 * **Creation**: evaluation "Free models on OpenRouter for the AI scan, the parts and the writer" (plan [free-scan-model-spike](/plans/m4-single-free-scan-model-spike.md), 0 USD): OpenRouter's 14 free models listed and probed under `data_collection: deny`; no free vision model passes (Nvidia refuses deny, Google AI Studio rate-limited every Gemma image probe for 17 hours, 210 upstream 429s in all); the writer with GLM 5.3 `:free` valid 3/3 but 128–203 s; the requirement check for the plan "free models as a preferred choice"; harness `test/eval/free_models_eval.dart` (+ dry-run and live tests), raw probes and 429s in `docs/evaluations/free-models/raw/`; a pointer in [AI scan](/evaluations/ai-scan.md).
