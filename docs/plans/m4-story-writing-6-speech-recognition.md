@@ -172,3 +172,6 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   ticked with the open owner checks; the prompt screen line notes the button); `docs/log.md`. OKF validator
   conformant (the 2 known warnings), boundary check 0 violations.
 - Review (`/code-review` medium, 2026-12-20): 1 finding, confirmed and fixed (the setting card used `ref` after an await; a test that leaves early now covers it, failing before the fix). Own check: the iOS channel refuses to listen without a microphone input instead of raising in `installTap`.
+- Checks (2026-12-20, after the rebase onto origin/main 40798f2, docs only on main): `dart format` clean, `flutter
+  analyze` no issues, `flutter test` 2557 passed (7 skipped), boundary check 0 violations, SPDX 0 missing, licences
+  allowlisted (no dependency change). Intent: push `feat/speech-recognition` to origin and open the PR against `main`.
