@@ -152,6 +152,26 @@ void main() {
       expect(t.sent, 1);
     });
 
+    test('takes a fence off only when asked, and keeps the shape it came in',
+        () async {
+      MockClient fenced() =>
+          MockClient((r) async => _answer('```json\n{"a": 1}\n```'));
+      String content(http.Response r) =>
+          (((jsonDecode(r.body) as Map)['choices'] as List).first
+              as Map)['message']['content'] as String;
+      final off = FreeTransport(fenced(),
+          pacer: Pacer(spacing: Duration.zero), unfence: true);
+      expect(content(await post(off, appBody)), '{"a": 1}');
+      expect(contentShape(off.lastContent), 'fenced');
+      expect(off.unfenced, 1);
+      final kept =
+          FreeTransport(fenced(), pacer: Pacer(spacing: Duration.zero));
+      expect(content(await post(kept, appBody)), startsWith('```json'));
+      expect(kept.unfenced, 0);
+      expect(fencedObject('text before ```json\n{"a": 1}\n```'), isNull);
+      expect(fencedObject('```\n[1, 2]\n```'), isNull);
+    });
+
     test('refuses a paid slug and a request without deny, before sending',
         () async {
       var sent = 0;

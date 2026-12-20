@@ -445,6 +445,7 @@ final class FreeTransport extends http.BaseClient {
       Future<void> Function(Duration)? sleep,
       DateTime Function()? clock,
       this.onRateLimit,
+      this.unfence = false,
       this.attemptTimeout = const Duration(seconds: 120)})
       : pacer = pacer ?? Pacer(),
         _sleep = sleep ?? Future.delayed,
@@ -457,6 +458,14 @@ final class FreeTransport extends http.BaseClient {
   final Future<void> Function(Duration) _sleep;
   final DateTime Function() _clock;
   final void Function(RateLimitEvent event)? onRateLimit;
+
+  /// Whether an answer that is one JSON object in a Markdown code fence reaches the client
+  /// without the fence (the one adapter step JSON mode may need, measured apart: the recorded
+  /// shape stays `fenced`). Off: the app's client reads the fenced text as it does today.
+  final bool unfence;
+
+  /// Answers whose fence was taken off.
+  int unfenced = 0;
 
   /// Each send's own timeout (the app client's 120 s): the client above gets a long timeout,
   /// so that the back-off waits between the sends don't count against it.
@@ -546,7 +555,8 @@ final class FreeTransport extends http.BaseClient {
       }
       if (response.statusCode == 402) noCredit = true;
       _read(decoded);
-      return http.StreamedResponse(Stream.value(bytes), response.statusCode,
+      final out = unfence ? _unfenced(decoded) ?? bytes : bytes;
+      return http.StreamedResponse(Stream.value(out), response.statusCode,
           headers: response.headers,
           reasonPhrase: response.reasonPhrase,
           request: response.request);
@@ -572,8 +582,31 @@ final class FreeTransport extends http.BaseClient {
     }
   }
 
+  /// [body] again with the last answer's fence taken off, or null when it had none.
+  List<int>? _unfenced(Map<String, Object?>? body) {
+    final inner = fencedObject(lastContent);
+    if (body == null || inner == null) return null;
+    final choice = (body['choices']! as List).first as Map;
+    (choice['message']! as Map)['content'] = inner;
+    unfenced++;
+    return utf8.encode(jsonEncode(body));
+  }
+
   @override
   void close() => _inner.close();
+}
+
+/// The JSON object inside a Markdown code fence that is the whole of [content], or null.
+String? fencedObject(String? content) {
+  final fence = RegExp(r'^```[a-zA-Z]*\s*\n?([\s\S]*?)\n?```$')
+      .firstMatch(content?.trim() ?? '');
+  if (fence == null) return null;
+  final inner = fence.group(1)!.trim();
+  try {
+    return jsonDecode(inner) is Map ? inner : null;
+  } on FormatException {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -781,8 +814,8 @@ final class Attempt {
         'schemaProblems': problems,
         // The answer's text only when it wasn't one JSON object (for the repair's evidence).
         if (json == null && content != null)
-          'content': content!.length > 6000
-              ? '${content!.substring(0, 6000)} …'
+          'content': content!.length > 60000
+              ? '${content!.substring(0, 60000)} …'
               : content,
         'answer': json,
       };
@@ -796,12 +829,14 @@ final class FreeLine {
       Pacer? pacer,
       Future<void> Function(Duration)? sleep,
       List<Duration> backoff = defaultBackoff,
+      bool unfence = false,
       void Function(RateLimitEvent)? onRateLimit}) {
     transport = FreeTransport(inner(),
         jsonMode: jsonMode,
         pacer: pacer,
         sleep: sleep,
         backoff: backoff,
+        unfence: unfence,
         onRateLimit: onRateLimit);
     recording = RecordingClient(transport, apiKey);
     gateway = PolicyGateway(
@@ -944,6 +979,7 @@ final class FreeRunConfig {
     this.deadline,
     this.passPause = const Duration(minutes: 30),
     this.maxUnavailableTries = 3,
+    this.unfence = false,
   });
 
   final String apiKey;
@@ -964,6 +1000,9 @@ final class FreeRunConfig {
 
   /// A call that failed for an unavailable provider is tried this often across passes.
   final int maxUnavailableTries;
+
+  /// A fenced JSON answer reaches the app's client without its fence ([FreeTransport.unfence]).
+  final bool unfence;
 }
 
 /// What a run did.
@@ -1062,7 +1101,8 @@ Future<FreeRunSummary> runFreeModels(FreeRunConfig config,
             inner: inner,
             pacer: shared,
             sleep: sleep,
-            backoff: backoff, onRateLimit: (e) {
+            backoff: backoff,
+            unfence: config.unfence, onRateLimit: (e) {
           say('  429 ${e.kind.name} ${e.model}: '
               '${e.message.length > 120 ? e.message.substring(0, 120) : e.message}');
           onRateLimit?.call(e);
@@ -1112,6 +1152,7 @@ Future<FreeRunSummary> runFreeModels(FreeRunConfig config,
           ..writeAsStringSync('${_encoder.convert({
                 'model': entry.id,
                 'mode': entry.jsonMode ? 'json_object' : 'json_schema',
+                if (config.unfence) 'unfence': true,
                 'run': config.run,
                 ...call.meta,
                 'at': now().toUtc().toIso8601String(),
@@ -1360,8 +1401,8 @@ final class FreeRecord {
       raw == null ? null : parseParts(raw!, model: model, language: 'de');
 
   /// A label for the model in its mode and run.
-  String get line =>
-      '$model${mode == 'json_object' ? '' : ' (strict)'} · run $run';
+  String get line => '$model${mode == 'json_object' ? '' : ' (strict)'}'
+      '${json['unfence'] == true ? ' (fence off)' : ''} · run $run';
 }
 
 /// Every call recorded under [rawRoot] (`<model>/run-<n>/*.json`).

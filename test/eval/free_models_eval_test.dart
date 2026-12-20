@@ -33,7 +33,8 @@ import 'story_inputs.dart';
 /// - `scan`: the scans and parts requests on the six real photos for `KRITZEL_EVAL_MODELS`
 ///   (comma-separated; `<id>#strict` in the app's strict mode), run `KRITZEL_FREE_RUN` (default
 ///   1), pending calls tried again for up to `KRITZEL_FREE_HOURS` (default 24); optional
-///   `KRITZEL_EVAL_PHOTOS`, `KRITZEL_EVAL_PARTS=0`. Resumes: finished calls are kept.
+///   `KRITZEL_EVAL_PHOTOS`, `KRITZEL_EVAL_PARTS=0`, `KRITZEL_FREE_UNFENCE=1` (a fenced JSON
+///   answer reaches the app's client without its fence). Resumes: finished calls are kept.
 /// - `story`: the writer (`story_eval.dart`) in JSON mode on three of the story spike's inputs
 ///   for `KRITZEL_EVAL_MODELS`; writes `build/eval/free-models/writer/`.
 ///
@@ -197,6 +198,7 @@ void main() {
             run: int.parse(env['KRITZEL_FREE_RUN'] ?? '1'),
             rawRoot: rawRoot,
             withParts: env['KRITZEL_EVAL_PARTS'] != '0',
+            unfence: env['KRITZEL_FREE_UNFENCE'] == '1',
             deadline:
                 DateTime.now().add(Duration(minutes: (hours * 60).round())),
           ),
