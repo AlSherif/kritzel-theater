@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+import 'dart:typed_data';
+
+import '../../ai_scan/ai_scan_model.dart' as ai;
+import '../../library/library_model.dart';
+import '../../review/review_model.dart';
+import 'paper_corners.dart';
+import 'straighten_photo_use_case.dart';
+
+/// One step of a [FindFiguresRun], in the order they come. The run ends with one
+/// [FindFiguresEnd].
+sealed class FindFiguresProgress {
+  const FindFiguresProgress();
+}
+
+/// The AI scan is running (only when the run analyses).
+final class Analysing extends FindFiguresProgress {
+  const Analysing();
+}
+
+/// The AI scan's answer came, was stored and applied; it found [findings] figures.
+final class Analysed extends FindFiguresProgress {
+  const Analysed(this.findings);
+
+  final int findings;
+}
+
+/// The AI scan failed with [failure]; the run goes on and cuts on the device alone (as without
+/// the AI). A paid answer that came is stored even so.
+final class AnalysisFailed extends FindFiguresProgress {
+  const AnalysisFailed(this.failure);
+
+  final ai.AnalysisFailure failure;
+}
+
+/// The figures are being found and cut out (the segmenter, the cut assist with the AI's boxes
+/// and the on-device model, its fallback without the model).
+final class Cutting extends FindFiguresProgress {
+  const Cutting();
+}
+
+/// How a run ended.
+sealed class FindFiguresEnd extends FindFiguresProgress {
+  const FindFiguresEnd();
+}
+
+/// The figures found were stored: [figures] in the library's order of the save (none when none
+/// was found).
+final class FiguresSaved extends FindFiguresEnd {
+  FiguresSaved(List<Figure> figures) : figures = List.unmodifiable(figures);
+
+  final List<Figure> figures;
+}
+
+/// The run was asked not to save: [count] figures would have been stored.
+final class FiguresFound extends FindFiguresEnd {
+  const FiguresFound(this.count);
+
+  final int count;
+}
+
+/// Finding or saving the figures failed (the drawing's file is gone, the segmenter or the store
+/// failed). A stored AI answer stays.
+final class FindFailed extends FindFiguresEnd {
+  const FindFailed();
+}
+
+/// The run was stopped ([FindFiguresRun.cancel]) after its running step; what that step stored
+/// (a paid AI answer) stays.
+final class FindStopped extends FindFiguresEnd {
+  const FindStopped();
+}
+
+/// One run of the chain on one drawing ([FindFigures.run]): its [progress] (every step, ending
+/// with one [FindFiguresEnd]; a single listener), the end as a future ([done]) and [cancel].
+final class FindFiguresRun {
+  FindFiguresRun._(this.drawing);
+
+  /// The drawing the run finds figures in.
+  final Drawing drawing;
+
+  final _events = StreamController<FindFiguresProgress>();
+  final _done = Completer<FindFiguresEnd>();
+  var _cancelled = false;
+
+  /// Every step as it starts or ends, then the end; buffered until listened to.
+  Stream<FindFiguresProgress> get progress => _events.stream;
+
+  /// How the run ended.
+  Future<FindFiguresEnd> get done => _done.future;
+
+  /// Whether [cancel] was called.
+  bool get cancelled => _cancelled;
+
+  /// Ends the run after its running step (an AI request that was sent is waited for and its
+  /// answer stored: it is paid for).
+  void cancel() => _cancelled = true;
+
+  void _emit(FindFiguresProgress event) {
+    if (!_events.isClosed) _events.add(event);
+  }
+
+  FindFiguresEnd _end(FindFiguresEnd end) {
+    _emit(end);
+    unawaited(_events.close());
+    if (!_done.isCompleted) _done.complete(end);
+    return end;
+  }
+}
+
+/// "Find the figures in a photo" as one chain (plan one-tap-story; ADR-0017 amendment): the
+/// photo straightened ([straighten], plan 1's `StraightenPhoto`), what the AI scans would cost
+/// ([estimate]), and per drawing a [run]: the AI scan (optional, with the family's hint) → the
+/// figures proposed with the cut assist and the on-device model → saved. Every failure falls
+/// back as the screens do: a failed scan cuts on the device alone, the model's failure takes
+/// the cut assist's fallback (ADR-0025). The steps are a list in [run], so a later step (the
+/// parts with the mouth, plan mouths) joins it there.
+///
+/// The caller asks for consent and the cost gate (`ensureAiSend`) before a run that analyses.
+/// Images, hints and answers are never logged. Exported by `drawings.dart` as a port for the
+/// one-tap story in `stories`.
+abstract interface class FindFigures {
+  /// Finds the paper in [photo] (read by the caller, who keeps and discards it), straightens
+  /// and stores it as a drawing; with [corners] those are used. [PaperNotFound] lets the caller
+  /// open the crop step and call again with the family's corners. Null when [cancelled].
+  Future<StraightenOutcome?> straighten(Uint8List photo,
+      {PaperCorners? corners, bool Function()? cancelled});
+
+  /// What the AI scans of [drawings] with [hint] in [language] may cost at most, in USD
+  /// (summed); null when one can't be estimated now (offline, not connected, no consent).
+  Future<double?> estimate(List<Drawing> drawings,
+      {String? hint, required String language});
+
+  /// Starts the chain on [drawing]: with [analyze] the AI scan first (with [hint], in
+  /// [language]), then the figures found and cut out; with [save] they are stored (in addition
+  /// to the drawing's saved ones, which they leave out).
+  FindFiguresRun run(Drawing drawing,
+      {bool analyze = true,
+      String? hint,
+      required String language,
+      bool save = true});
+}
+
+/// The chain on plan 1's step use cases.
+final class FindFiguresChain implements FindFigures {
+  const FindFiguresChain({
+    required StraightenPhoto straightenPhoto,
+    required ai.AnalyzeDrawing analyzeDrawing,
+    required FigureProposals proposals,
+  })  : _straighten = straightenPhoto,
+        _analyze = analyzeDrawing,
+        _proposals = proposals;
+
+  final StraightenPhoto _straighten;
+  final ai.AnalyzeDrawing _analyze;
+  final FigureProposals _proposals;
+
+  @override
+  Future<StraightenOutcome?> straighten(Uint8List photo,
+          {PaperCorners? corners, bool Function()? cancelled}) =>
+      _straighten.straighten(photo, corners: corners, cancelled: cancelled);
+
+  @override
+  Future<double?> estimate(List<Drawing> drawings,
+      {String? hint, required String language}) async {
+    var sum = 0.0;
+    for (final drawing in drawings) {
+      final cost = await _analyze.estimate(
+          () => _analyze.inputOf(drawing, language, hint: _hint(hint)));
+      if (cost == null) return null;
+      sum += cost.maxUsd;
+    }
+    return sum;
+  }
+
+  /// [hint] cut to what a scan takes (the caller's limit is the same or lower).
+  static String? _hint(String? hint) {
+    final text = hint?.trim();
+    if (text == null || text.isEmpty) return null;
+    final runes = text.runes;
+    return runes.length <= ai.maxScanHintLength
+        ? text
+        : String.fromCharCodes(runes.take(ai.maxScanHintLength));
+  }
+
+  @override
+  FindFiguresRun run(Drawing drawing,
+      {bool analyze = true,
+      String? hint,
+      required String language,
+      bool save = true}) {
+    final run = FindFiguresRun._(drawing);
+    unawaited(_go(run,
+        analyze: analyze, hint: _hint(hint), language: language, save: save));
+    return run;
+  }
+
+  Future<void> _go(FindFiguresRun run,
+      {required bool analyze,
+      required String? hint,
+      required String language,
+      required bool save}) async {
+    final drawing = run.drawing;
+    if (analyze) {
+      run._emit(const Analysing());
+      final outcome = await _analyze.call(drawing,
+          language: language,
+          input: () => _analyze.inputOf(drawing, language, hint: hint));
+      run._emit(switch (outcome) {
+        ai.Analysed(:final result) => Analysed(result.analysis.figures.length),
+        ai.AnalyzeFailed(:final failure) => AnalysisFailed(failure),
+      });
+      if (run.cancelled) {
+        run._end(const FindStopped());
+        return;
+      }
+    }
+    run._emit(const Cutting());
+    try {
+      final prepared = await _proposals.prepare(drawing);
+      if (run.cancelled) {
+        run._end(const FindStopped());
+        return;
+      }
+      // The figures already saved are left out (and kept): a run on a drawing with figures
+      // adds the new ones, as "Cut more" does.
+      final references = prepared.saved.isEmpty
+          ? const <Never>[]
+          : await _proposals.savedFigures(drawing, prepared);
+      final proposed = await _proposals.proposeFigures(drawing, prepared,
+          firstKey: references.length,
+          references: references,
+          cancelled: () => run.cancelled);
+      if (proposed == null || run.cancelled) {
+        run._end(const FindStopped());
+        return;
+      }
+      if (!save) {
+        run._end(FiguresFound(proposed.length));
+        return;
+      }
+      final saved = await _proposals.saveFigures(
+          drawing, prepared.bytes, proposed,
+          mode: ReviewMode.more);
+      run._end(FiguresSaved(saved.figures));
+    } on Object {
+      // No details: they could describe the family's drawing.
+      run._end(const FindFailed());
+    }
+  }
+}
