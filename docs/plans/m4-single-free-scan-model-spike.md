@@ -221,3 +221,8 @@ it."
   result is "not usable in practice" for both Gemmas on this day. Key after: free requests used 22 of 1,000; usage
   3.022327 → 3.055485 USD (+0.0332) with every recorded response of this spike at cost 0 and only `:free` slugs sent
   (other sessions' runs share the key).
+- T2/T3: nothing to measure (the gate refused both Gemmas; no other free vision model accepts deny); the harness, the
+  tables and the cut assist option stay ready for a later run. T4: GLM 5.3 3/3 valid (128–203 s), Flint 0/6.
+- T5: `docs/evaluations/free-models.md` (with "Requirement check for the app"), `docs/evaluations/index.md`, a pointer
+  in `ai-scan.md`, `TASKS.md` (this line ticked, the plan C line updated), `docs/log.md`; OKF validator conformant
+  (the 2 known warnings).
