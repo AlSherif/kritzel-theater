@@ -134,3 +134,18 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   drawings` (both allowed already). Tests: controller (each edit one undo step, refusals change nothing, screen
   resolution), `story_editor_stage_test.dart` (drag, pinch, save, undo/redo at four sizes; swaps and background at
   phone and tablet; real in-memory libraries). Decision: no extra size buttons (the plan asks for pinch only).
+- T4 written: `integration_test/manual_adjustment_test.dart` (Stories tab → Edit → Stage → drag, pinch, the wolf for
+  the whole story → Save → Play from the scene: the show's first frame has the fox where and as big as set, as the
+  wolf's wide sprite; undo three times restores; leaving without saving keeps what was saved; a held voice keeps the
+  show at its first line; screenshot `editor-stage`). It passes on an iPhone 18 Pro simulator clone (iOS 27.2) before
+  the review fixes (the first run needed `flutter build ios --config-only`: a stale SwiftPM package at iOS 15).
+- T5 docs done: `editor.md` (the stage, the sequence), `theater.md` (Scene start view, interface, parts table),
+  `stories.md` (the operations, `showScreenChooser`), ADR-0023 note and index, architecture §4 and §5 (level 1
+  `editor → theater`, `editor → drawings`, rows, glossary), `TASKS.md` (story editor v1 and the swap line ticked),
+  `docs/log.md`. Docs validator conformant (the 2 known warnings).
+- Checks: format, analyze, boundaries, SPDX, licences clean. `/code-review` medium on the branch: 5 findings, all
+  confirmed and fixed with tests: a scene changed while the stage loaded showed the old one (begins with the current
+  scene); a finger lifted from a pinch made the figure jump (a restarted gesture counts from where the fingers are); a
+  gesture applied when a finger was added was dropped by the rebuild (kept while fingers are down); a one-finger drag
+  beside the figures moved the chosen role (only a pinch falls back to it); stage changes to what is there already
+  counted as edits (the controller returns the script unchanged).
