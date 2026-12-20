@@ -80,6 +80,10 @@ class _SceneStartViewState extends State<SceneStartView> {
   Offset? _downAt;
   double? _startSpan;
 
+  /// Whether a gesture already started since the first finger touched: a later start (a finger
+  /// added or lifted) counts from where the fingers are, not from [_downAt].
+  var _restarted = false;
+
   double? get _span {
     if (_points.length < 2) return null;
     final [a, b, ...] = _points.values.toList();
@@ -87,7 +91,10 @@ class _SceneStartViewState extends State<SceneStartView> {
   }
 
   void _pointerDown(PointerDownEvent event) {
-    if (_points.isEmpty) _downAt = event.localPosition;
+    if (_points.isEmpty) {
+      _downAt = event.localPosition;
+      _restarted = false;
+    }
     _points[event.pointer] = event.localPosition;
     if (_points.length == 2) _startSpan = _span;
   }
@@ -124,7 +131,8 @@ class _SceneStartViewState extends State<SceneStartView> {
     )..paused = true;
     unawaited(game.loaded.then((_) async {
       if (_disposed || !identical(game, _game)) return;
-      await _begin(start);
+      // The scene may have changed while the stage loaded.
+      await _begin(_Start.of(widget.scene));
       if (!_disposed && identical(game, _game)) setState(() => _ready = true);
     }));
   }
@@ -155,7 +163,9 @@ class _SceneStartViewState extends State<SceneStartView> {
       _gesture = null;
       _build();
     } else if (!_Start.of(old.scene).same(_Start.of(widget.scene))) {
-      _gesture = null;
+      // A gesture whose fingers are still down goes on (its first part may have been applied
+      // when a finger was added or lifted: the new start is where the figure is).
+      if (_points.isEmpty) _gesture = null;
       if (_ready) unawaited(_begin(_Start.of(widget.scene)));
     }
   }
@@ -208,11 +218,14 @@ class _SceneStartViewState extends State<SceneStartView> {
 
   void _start(ScaleStartDetails details, double width) {
     if (!_ready) return;
-    final at = details.pointerCount == 1
+    final pinch = details.pointerCount >= 2;
+    final at = !pinch && !_restarted
         ? _downAt ?? details.localFocalPoint
         : details.localFocalPoint;
+    _restarted = true;
     final hit = _roleAt(at, width);
-    final role = hit ?? widget.selected;
+    // Only a pinch beside the figures sizes the chosen role; a drag beside them does nothing.
+    final role = hit ?? (pinch ? widget.selected : null);
     final figure = role == null ? null : _game.figures[role];
     if (role == null || figure == null) return;
     _pointers = details.pointerCount;
