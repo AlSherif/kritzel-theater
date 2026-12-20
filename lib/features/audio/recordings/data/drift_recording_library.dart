@@ -119,6 +119,46 @@ class DriftRecordingLibrary implements RecordingLibrary {
   }
 
   @override
+  Future<Recording> duplicate(RecordingId id,
+      {required Duration trimStart, Duration? trimEnd}) async {
+    final dir = await _dir();
+    final from = await recording(id);
+    final source = _fileOf(dir, id.value);
+    if (from == null || !source.existsSync()) {
+      throw StateError('No recording ${id.value}');
+    }
+    final copy = Recording(
+      id: newRecordingId(_random),
+      name: from.name,
+      description: from.description,
+      tags: from.tags,
+      kind: from.kind,
+      duration: from.duration,
+      format: from.format,
+      trimStart: trimStart,
+      trimEnd: trimEnd,
+      createdAt: DateTime.now().toUtc(),
+    );
+    final target = _fileOf(dir, copy.id.value);
+    await source.copy(target.path);
+    try {
+      await _db.transaction(() async {
+        await _db.into(_db.recordings).insert(_rowOf(copy));
+        for (final tag in copy.tags) {
+          await _db.into(_db.recordingTags).insert(
+              RecordingTagsCompanion.insert(
+                  recordingId: copy.id.value, tag: tag));
+        }
+      });
+    } catch (_) {
+      if (target.existsSync()) await target.delete();
+      rethrow;
+    }
+    _changes.add(null);
+    return copy;
+  }
+
+  @override
   Future<Recording> update(Recording recording) async {
     await _db.transaction(() async {
       final updated = await (_db.update(_db.recordings)

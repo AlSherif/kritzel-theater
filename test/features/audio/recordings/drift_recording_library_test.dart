@@ -108,6 +108,32 @@ void main() {
         throwsStateError);
   });
 
+  test('duplicate copies the file with new trim points; the original stays',
+      () async {
+    final r = await library.add(await take('voice'),
+        name: 'Line', duration: const Duration(seconds: 4));
+    await library.update(r.withChanges(tags: ['fox']));
+    final copy = await library.duplicate(r.id,
+        trimStart: const Duration(milliseconds: 300),
+        trimEnd: const Duration(seconds: 3));
+    expect(copy.id, isNot(r.id));
+    expect(copy.name, 'Line');
+    expect(copy.duration, const Duration(seconds: 4));
+    final stored = (await library.recording(copy.id))!;
+    expect(stored.tags, ['fox']);
+    expect(stored.trimStart, const Duration(milliseconds: 300));
+    expect(stored.trimEnd, const Duration(seconds: 3));
+    expect(File('${root.path}/audio/${copy.id.value}.m4a').readAsStringSync(),
+        'voice');
+    final original = (await library.recording(r.id))!;
+    expect(original.trimStart, Duration.zero);
+    expect(original.trimEnd, isNull);
+    expect(
+        () => library.duplicate(const RecordingId('gone'),
+            trimStart: Duration.zero),
+        throwsStateError);
+  });
+
   test('delete removes the row, its tags and its file', () async {
     final r = await library.add(await take(),
         name: 'Line', duration: const Duration(seconds: 1));

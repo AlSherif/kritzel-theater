@@ -45,6 +45,11 @@ abstract interface class RecordingLibrary implements RecordingCatalog {
   /// Stores [recording]'s name, tags and trim points (its id must exist; other fields stay).
   Future<Recording> update(Recording recording);
 
+  /// Keeps a copy of recording [id] (its file copied) with new trim points: same name, tags and
+  /// kind, a new id. Throws when [id] or its file is gone.
+  Future<Recording> duplicate(RecordingId id,
+      {required Duration trimStart, Duration? trimEnd});
+
   /// Deletes the recording and its file. Unknown ids are ignored. Asking who uses it is the
   /// caller's part (`ResourceUsage`, behind the parent gate).
   Future<void> delete(RecordingId id);

@@ -173,10 +173,65 @@ void main() {
         Offset(slider.right - 24, slider.center.dy), const Offset(-80, 0));
     await tester.pumpAndSettle();
     await tap(tester, 'recordUse');
+    // A changed trim is a new recording (a copy), so undo, "Discard" and the other stories
+    // that use the old one are not touched.
+    final kept = result as RecordingKept;
+    expect(kept.id, isNot(r.id));
+    expect(kept.isNew, isTrue);
+    expect(library.recordingsById[kept.id]!.trimEnd, isNotNull);
+    expect(library.recordingsById[kept.id]!.name, r.name);
+    expect(library.recordingsById[r.id]!.trimEnd, isNull);
+  });
+
+  testWidgets('an existing recording kept unchanged stays the same recording',
+      (tester) async {
+    final r = library.seed('r1', duration: const Duration(seconds: 4));
+    await open(tester, recording: r.id);
+    await tap(tester, 'recordUse');
     final kept = result as RecordingKept;
     expect(kept.id, r.id);
     expect(kept.isNew, isFalse);
-    expect(library.recordingsById[r.id]!.trimEnd, isNotNull);
+    expect(library.recordingsById, hasLength(1));
+  });
+
+  testWidgets(
+      'an existing recording: delete after record again throws the take away '
+      'and keeps the recording', (tester) async {
+    final r = library.seed('r1');
+    await open(tester, recording: r.id);
+    await tap(tester, 'recordAgain');
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tap(tester, 'recordStop');
+    await tap(tester, 'recordDelete');
+    expect(closed, isFalse);
+    expect(library.files.where((f) => f.contains('takes')), isEmpty);
+    await tap(tester, 'recordListen');
+    expect(playback.played.last.path, '/audio/r1.m4a');
+    await tap(tester, 'recordDelete');
+    expect(result, isA<RecordingRemoved>());
+  });
+
+  testWidgets('a take the system interrupts ends there, with its length',
+      (tester) async {
+    await open(tester);
+    await tap(tester, 'recordStart');
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.runAsync(recorder.interrupt);
+    await tester.pumpAndSettle();
+    expect(key('recordTimer'), findsNothing);
+    expect(key('recordListen'), findsOneWidget);
+    // Time going on after the interruption isn't counted.
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 600)));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tap(tester, 'recordUse');
+    final kept = result as RecordingKept;
+    expect(library.recordingsById[kept.id]!.duration,
+        lessThan(const Duration(milliseconds: 950)));
   });
 
   testWidgets('an existing recording: delete removes it from the line',

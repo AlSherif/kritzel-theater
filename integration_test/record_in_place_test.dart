@@ -33,6 +33,9 @@ class _FileRecorder implements Recorder {
   Stream<double> get levels => const Stream.empty();
 
   @override
+  Stream<void> get interrupted => const Stream.empty();
+
+  @override
   Future<void> start(String path) async => _path = path;
 
   @override

@@ -17,6 +17,7 @@ class RecordRecorder implements Recorder {
 
   final AudioRecorder _recorder;
   final _levels = StreamController<double>.broadcast();
+  final _interrupted = StreamController<void>.broadcast();
   StreamSubscription<Amplitude>? _amplitude;
   StreamSubscription<RecordState>? _state;
   String? _path;
@@ -34,6 +35,9 @@ class RecordRecorder implements Recorder {
 
   @override
   Stream<double> get levels => _levels.stream;
+
+  @override
+  Stream<void> get interrupted => _interrupted.stream;
 
   @override
   Future<void> start(String path) async {
@@ -56,7 +60,13 @@ class RecordRecorder implements Recorder {
         .listen((a) => _levels.add(_levelOf(a.current)));
     _state = _recorder.onStateChanged().listen((state) {
       // Interrupted (a call, another app took the microphone): the take ends here.
-      if (state == RecordState.pause) stop().ignore();
+      if (state == RecordState.pause) {
+        () async {
+          await stop();
+          if (!_interrupted.isClosed) _interrupted.add(null);
+        }()
+            .ignore();
+      }
     });
   }
 
@@ -107,6 +117,7 @@ class RecordRecorder implements Recorder {
   Future<void> dispose() async {
     await _end();
     await _levels.close();
+    await _interrupted.close();
     try {
       await _recorder.dispose();
     } catch (_) {
