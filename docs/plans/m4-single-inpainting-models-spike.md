@@ -1,0 +1,163 @@
+---
+type: Plan
+title: "M4 · Single plan · On-device inpainting models (spike)"
+description: "A spike alongside the batch 'Story writing', after PR #128 (the background clean-up spike) merges: learned on-device inpainters (LaMa big-lama, MI-GAN and the permissively licensed candidates the research finds) fill the holes cut figures leave, as an offline alternative to the AI clean-up step. Same cases and holes as plan 10 (nine photo cases with the EfficientSAM-S masks, the painted sun and star, three synthetic), compared with the app's fill at 35 % (the owner's baseline), GPT Image 2.6 flare and Nano Banana 3 (plan 10's recorded answers, no new requests); quality on the host with ONNX Runtime in a throwaway venv, speed and memory on the iPhone simulator and an Android emulator through flutter_onnxruntime in a debug-only bench under tool/; licences of code, weights and training data recorded, non-commercial weights out, training-data terms left to the owner at shipping time (as with SA-1B). 0 USD. Result docs/evaluations/inpainting-models.md with a recommendation (ship a model, which, at what size, or not). No lib/ change."
+tags: [plan, spike, drawings, background-plate, inpainting, lama, mi-gan, onnx, evaluation, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T01:30:00Z }
+contract_version: 3
+plan_id: inpainting-models-spike
+milestone: M4
+batch: "Single plan"
+revision: 1
+mode: detailed
+baseline: 40798f2
+---
+# M4 · Single plan · On-device inpainting models (spike)
+
+Ticket: none. TASKS.md, M4: "Spike alongside the batch \"Story writing\", after PR #128: on-device inpainting models".
+The owner, 2026-12-20 (FIRST_DRAFT.md, "Free and local models (owner, 2026-12-20)"), after plan 10's report excluded
+the learned inpainters by its Decision 4 (Places2's terms are non-commercial research): "uh okay, why didn't you
+include the local models? anyway let's add a spike to evaluate them. As far as i know you said the models are free to
+use just the training data is questionable." Mode **detailed**: model licences and training-data terms, untrusted
+downloads, numbers a shipping decision rests on.
+
+**When and where:** alongside the batch "Story writing", **after PR #128** (plan 10,
+[background-clean-up-spike](m4-story-writing-10-background-clean-up-spike.md)) is merged, because it reuses that
+plan's harness, cases and recorded AI answers. Own worktree `../kritzel-theater-inpaint` from `origin/main`, branch
+`feat/inpainting-models-spike`. No file in `lib/` is changed or added. Shared docs (`TASKS.md`, `docs/log.md`,
+`docs/evaluations/index.md`) are chained with the other open PRs, never merged in parallel (CLAUDE.local.md). It may
+run in parallel with the [free scan model spike](m4-single-free-scan-model-spike.md) (no shared files but those docs).
+
+## Outcome and scope
+- **Outcome:** `docs/evaluations/inpainting-models.md` (type Evaluation) with: per candidate its code licence, weight
+  licence, training data and that data's terms (quoted, with the source), size (fp32, and fp16 or int8 where measured),
+  ONNX availability and provenance (URL, revision, SHA-256); per case the learned fills beside the app's fill at 35 %,
+  GPT Image 2.6 flare and Nano Banana 3 (the owner's two favourites from plan 10); the rubric and numbers of plan 10;
+  host time; device time and peak memory on the iPhone simulator and an Android emulator; the size a shipped model
+  adds next to the voices and the cut-out model (review C3); the recommendation (ship a model, which, size, delivery
+  with the optional model download before the beta, or not) and the owner's decisions.
+- **Acceptance:** every measured candidate runs on all twelve cases of plan 10 with the same holes; the device bench
+  runs at least the recommended candidate (or the best one, if none is recommended) on both platforms; host and device
+  outputs agree (mean absolute difference inside the holes ≤ 2 per channel value, else the cause is reported); 0 USD
+  spent; no existing `lib/` file changed; `flutter test` stays green.
+- **Non-goals:** no model shipped, downloaded at run time or committed; no change to the app's fill (35 % stays until
+  the owner decides plan 10's "15 %" question); no new AI request (the AI columns are plan 10's recorded answers); no
+  diffusion models above the size limit (Decision 3) beyond a line in the report.
+
+## Repository and architecture
+- **Plan 10's harness** (merged with PR #128): `test/eval/background_clean_up_eval.dart` (cases, the holes from the
+  cut assist's model path with the recorded EfficientSAM-S masks `test/fixtures/drawings/real/model-masks`, dilated by
+  4 px as in the app, the painted sun and star cases from `test/fixtures/drawings/real/lights.json`, the tone-matched
+  paste), its dry-run test, `scripts/background_clean_up.py` (local methods, fades, paste, metrics, side-by-side
+  sheets). `KRITZEL_EVAL_BACKGROUND=1 flutter test test/eval/background_clean_up_eval_test.dart` writes per case
+  `drawing.png`, `hole.png`, `app.png` (35 %) into gitignored `build/eval/background/<case>/`.
+- **Plan 10's AI answers** are paid and only local: `build/eval/background/<case>/ai-*.png` (raw) and `ai-*-pasted.png`
+  in plan 10's worktree (`../kritzel-theater-bgclean`, about 317 MB with everything). T1 copies them before that
+  worktree is removed; if they are gone, the committed crops in `docs/evaluations/background-clean-up/` are the AI
+  reference (by eye only) and nothing is requested again.
+- **On-device runtime:** `flutter_onnxruntime` (^1.10.0, MIT) ships already for the own voices and the cut-out model
+  (ADR-0021, ADR-0025). The device bench follows `tool/cut_out_bench_main.dart` (debug-only entry outside `lib/`, reads a
+  host folder on the iOS simulator through a `--dart-define`, the app's documents folder on Android, prints one JSON
+  line). The cut-out model's delivery (release asset, `lib/core/pinned_assets.dart`, lock file) is how a recommended
+  model would ship later; that is the follow-up plan's work, not this one's.
+- **Licence precedent:** EfficientSAM (Apache-2.0 weights, SA-1B research-only data) was accepted by the owner with the
+  data terms recorded in its NOTICE (ADR-0025, `docs/evaluations/cut-out-quality.md`, "Licences").
+
+```mermaid
+flowchart LR
+  pr128["plan 10 harness + cases (PR #128): holes, app 35 %"] --> host["host: ONNX Runtime, throwaway venv (new scripts/inpainting_models.py)"]
+  ai["plan 10's recorded AI answers: GPT Image 2.6 flare, Nano Banana 3 (local copy)"] --> sheets
+  dl["model downloads: own empty folder, SHA-256 noted"] --> host
+  host --> sheets["side-by-side sheets + metrics (extended)"]
+  dl --> bench["device bench tool/inpainting_bench_main.dart (new): iPhone sim, Android emulator"]
+  host -- "host outputs for the agreement check" --> bench
+  sheets --> report["inpainting-models.md (new)"]
+  bench --> report
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Licence rule | A candidate is **measured** when its code and its weights are under the allowlist (MIT, BSD, Apache-2.0, Zlib, ISC, MPL-2.0); weights under a non-commercial or otherwise restricted licence (e.g. CC BY-NC, S-Lab) are listed as excluded with the reason and not downloaded. Training data and its terms (Places2/Places365, CelebA-HQ, others) are **recorded and quoted, not a reason to exclude**; as with SA-1B for EfficientSAM, the owner decides at shipping time | The owner: "the models are free to use just the training data is questionable"; plan 10's Decision 4 excluded on training data, which this spike replaces | owner, ADR-0025 |
+| 2. Candidates | LaMa (`big-lama`, about 200 MB) and MI-GAN (its 256 and 512 variants) first; then what the research finds with permissive code and weights and an ONNX export or an export path: e.g. AOT-GAN, FcF, MAT, ZITS (each checked for its licences first; a candidate with no permissive weights stays a line in the report). At most five measured | The two well-known small inpainters first; a bounded list keeps the spike short | coordinator, spike |
+| 3. Size limit | Measured only up to about 250 MB fp32 per model (LaMa fits); larger ones (diffusion inpainters) only listed with size and licence | The app already carries about 172 MB of voices and 106 MB of cut-out model (review C3, ADR-0025) | spike |
+| 4. Inputs and holes | Plan 10's twelve cases with its holes, unchanged: the six real photos with every expected actor removed, the three painted light cases (the family's sun, the animals' pale sun, the owl's star), the three synthetic cases (truth known). Images from the six photos may be committed, small (owner, 2026-12-19: "Images: yes use those six at will"; at most about 2 MB in all) | Same holes as plan 10, so every column is comparable | owner, plan 10 |
+| 5. How a model is applied | As the authors' or IOPaint-style inference does: a crop around the case's holes (their box grown by a margin, at least the model's receptive context) scaled to the model's input size (512 for LaMa and MI-GAN 512), the output scaled back and pasted **only into the hole** with plan 10's paste (same 4 px blend; tone match only if it helps, then for every model); a hole that covers most of the sheet (the owl, 46 %) runs on the whole sheet at the input size. The executor may change the crop rule once with a recorded reason, then uses it for every model | Fair comparison with plan 10's AI columns, which were pasted the same way; nothing outside a hole changes | spike |
+| 6. Comparison | Columns: the app's fill at **35 %** (the owner's baseline for non-AI methods, 2026-12-20: "app 35% as baseline is okay"), each learned model, **GPT Image 2.6 flare** (raw and pasted; the owner's new default) and **Nano Banana 3** (the owner's other favourite, run 2 raw); plan 10's rubric by eye (figure gone, no ghost lines, paper texture kept, colours kept, style continued, nothing invented) and its numbers (synthetic error to truth, sun colour left), from `scripts/background_clean_up.py`'s metric and sheet code, extended rather than copied | The owner chose those as the references (FIRST_DRAFT.md, 2026-12-20) | owner |
+| 7. Host run | ONNX Runtime (CPU) in a throwaway venv **outside the repository** (`numpy`, `opencv-python-headless`, `onnxruntime`; `onnx` for fp16/int8 conversion; `torch` (BSD-3-Clause) only when a candidate has no trustworthy ONNX export and must be exported from its checkpoint); time per case and peak memory on the host recorded | Same setup as the cut-out spike; the venv is deleted afterwards, nothing enters `pubspec.yaml` | coordinator, plan 10 |
+| 8. Untrusted downloads | Each download in its own new, empty directory outside the repository (e.g. `~/kritzel-eval/inpainting/<model>/`); scripts live in the repository's `scripts/` and run as `python -I <script> <paths>`, never from inside a download folder; **no unpickling** of any file except `torch.load(…, weights_only=True)` inside the throwaway venv; ONNX files are loaded by ONNX Runtime only; source URL, revision and SHA-256 of every file recorded in the report; preferred sources: the authors' repositories and release pages, then their Hugging Face pages, then a well-known export (IOPaint) with its provenance stated | Third-party model files are untrusted data | coordinator |
+| 9. Device bench | `tool/inpainting_bench_main.dart` (+ `tool/inpainting_bench/` if helpers are needed), debug-only like `tool/cut_out_bench_main.dart`: reads the model file(s) and the prepared crops and masks the host script writes (`build/eval/inpainting-bench/`), runs each case once to warm up and three times measured, prints one line `INPAINT_BENCH {json}` (model, case, input size, time per run, peak memory, mean difference to the host output inside the hole). iPhone simulator (the one `.github/scripts/pick_simulator.py phone` picks) and an Android emulator of this session's own (not another session's AVD); fp32 first, fp16 or int8 only if the host quality stays equal by eye and in the numbers | Simulator times are not phone times (said so in the report); the agreement check proves the device path computes the same | spike |
+| 10. Recommendation rule | A model is **recommended to ship** only if, on the photo cases, it is by eye at least as good as the app's 35 % on every case and better on most (rubric), no worse on the synthetic numbers, runs on the Android emulator within about 10 s per plate and about 1.5 GB peak memory, and its code and weights pass Decision 1; the report then gives the size it adds, the delivery (with the optional model download before the beta, TASKS.md M5) and the training-data question for the owner. Otherwise: "not now", with what would change it | The owner's baseline is the app's fill; an offline model must earn its size | spike |
+| 11. Cost | **0 USD**: no OpenRouter request; plan 10's AI answers are reused | The owner asked for a local alternative; the AI side is measured | coordinator |
+
+## Tasks
+### T1 — Setup and plan 10's data
+- Worktree and branch as above, from `origin/main` after PR #128 merged; copy plan 10's
+  `build/eval/background/` (the `ai-*.png` files and `ai-runs.json` at least) from `../kritzel-theater-bgclean` or
+  wherever plan 10's session left it into this worktree's gitignored `build/eval/background/`; regenerate the inputs
+  with `KRITZEL_EVAL_BACKGROUND=1 flutter test test/eval/background_clean_up_eval_test.dart`.
+- Check: twelve case folders with `drawing.png`, `hole.png`, `app.png`; the AI files present (or the fallback of
+  "Repository and architecture" noted in the execution notes).
+- Stop if: PR #128 isn't merged yet (wait; the harness is on its branch only).
+
+### T2 — Research and licences
+- Decisions 1–3, 8. For each candidate: repository licence, weight licence (where the weights are published and under
+  what terms), training data and its terms (quoted with the source), size, ONNX availability. Downloads only for
+  candidates that pass Decision 1, SHA-256 noted.
+- Paths: the evaluation's draft (`docs/evaluations/inpainting-models.md`), notes in the execution notes.
+- Check: a licence table with one row per candidate looked at, measured or excluded with the reason.
+
+### T3 — Host quality
+- Decisions 5–7. Paths: `scripts/inpainting_models.py` (new; local only, not run in CI; SPDX header, docstring with the
+  venv's packages and the command) and, for the sheets and metrics, `scripts/background_clean_up.py` (extended with
+  learned-model columns and the AI raw column, no copy of its code); outputs in gitignored `build/eval/background/`
+  and `build/eval/inpainting/`.
+- Check: every measured model on all twelve cases; sheets per case with the comparison columns; metrics JSON; host
+  times and peak memory.
+
+### T4 — Device bench
+- Decision 9. Paths: `tool/inpainting_bench_main.dart` (+ `tool/inpainting_bench/`), the host script writes the bench
+  inputs to `build/eval/inpainting-bench/`.
+- Check: `INPAINT_BENCH` lines from the iPhone simulator and the Android emulator for the recommended (or best)
+  model, agreement with the host within the acceptance limit; `flutter analyze` clean for `tool/`.
+
+### T5 — Report
+- Decisions 4, 6, 10. `docs/evaluations/inpainting-models.md` (type Evaluation: in short, method, licences, results
+  with small comparison JPEGs in `docs/evaluations/inpainting-models/`, at most about 2 MB, numbers, times and sizes,
+  recommendation, the owner's decisions, reproduce), `docs/evaluations/index.md`; this plan's line in `TASKS.md`
+  ticked with the result; a follow-up line in `TASKS.md` only if a model is recommended (shipping it with the optional
+  model download, the owner's training-data decision first); `docs/log.md`. The background clean-up evaluation gets a
+  one-line pointer to this report where it excluded the learned models.
+
+### T6 — Delivery
+- `/code-review` at medium effort on the branch (scripts, bench, docs), confirmed findings fixed; format, analyze,
+  `flutter test`, boundary check, OKF validator; PR (scripts, tool, docs only) with a
+  `pr-summary` description, CI green, merge with a merge commit; the `Done` line on this
+  plan before merging; remove the worktree, the throwaway venv and the download folders.
+
+## Verification
+- Local gates (in the worktree): `dart format --output=none --set-exit-if-changed lib test integration_test test_driver tool`,
+  `flutter analyze`, `flutter test` (no new test in the default run except what the harness already has),
+  `python3 scripts/check_boundaries.py` (0), `python3 scripts/check_spdx.py` (0),
+  `.venv/bin/python .claude/skills/validate/scripts/okf_validate.py docs` (conformant; the known warnings only).
+- The spike's evidence: the licence table, the sheets and numbers, the `INPAINT_BENCH` lines.
+- Owner acceptance (deferred): look at the comparison sheets; decide on shipping a model and on its training-data
+  terms.
+
+## Authority
+Edits in `scripts/`, `tool/`, `docs/`, `TASKS.md`, and `test/eval/background_clean_up_eval*.dart` only if the harness
+needs a small hook (e.g. writing crops); no change to existing `lib/` files and no new `lib/` file; no change to
+`pubspec.yaml`. Local downloads: the venv packages of Decision 7 (approved list of 2026-12-10 plus `onnx`, as for the
+cut-out fix, and `torch` only for an export) in a throwaway venv outside the repository, model weights per Decision 8;
+all deleted afterwards. No OpenRouter request (0 USD). VCS writes: its own branch and PR, merged once green. Stops and
+asks only for: a candidate whose recommendation would need a licence outside the allowlist; any spend.
+Blocking questions: none.
+
+## Review
+Revision 1 — self-review. Planning decisions with their reasons: after PR #128 (it owns the harness, cases and AI
+answers); training data recorded but not excluding (the owner's message, the SA-1B precedent); the AI columns from plan
+10's recordings (0 USD, same holes); the hole-only paste for every method (plan 10's AI columns were pasted the same
+way); `torch` only for exports with `weights_only=True` (some candidates publish only checkpoints).
+
+Approved by the owner 2026-12-20 (revision 1): "uh okay, why didn't you include the local models? anyway let's add a
+spike to evaluate them. As far as i know you said the models are free to use just the training data is questionable."
