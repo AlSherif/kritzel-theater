@@ -306,7 +306,10 @@ jobs:
       - name: Warm the Android build
         id: warm
         timeout-minutes: 45
-        # Offline from the Gradle cache first, online only if that lacks something, then one more try.
+        # Offline from the Gradle cache first, online only if that lacks something, then one more try. After an
+        # offline success the test step's `flutter drive` builds (same app, same target platform) stay offline too.
+        env:
+          KEEP_OFFLINE: true
         run: .github/scripts/android_build.sh --debug --target-platform android-x64
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
@@ -546,6 +549,13 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
+      # An entry can't be overwritten: with an incomplete entry under the current key every run would build online
+      # until the key changes, so say so.
+      - name: Warn about an incomplete Gradle cache
+        if: steps.build.outcome == 'success' && steps.gradle-cache.outputs.cache-hit == 'true' && steps.build.outputs.offline != 'true'
+        env:
+          KEY: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+        run: echo "::warning::The Gradle cache $KEY lacks something (the offline build failed); delete it (gh cache delete \"$KEY\") so the next run saves a complete one"
       # Only this job saves the Gradle caches (the test shards would race for the same key): when its build had to
       # go online (the restored cache lacked something) and no entry has this key yet. The daemon is stopped and
       # Gradle's lock files are removed first, as Gradle advises for cached Gradle homes.

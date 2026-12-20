@@ -12,7 +12,8 @@
 #   a failed online build is tried once more after 30 s (a download that fails even after Gradle's own retries in
 #   android/gradle.properties shouldn't fail the job; a real build error fails twice).
 # Writes offline=true|false to $GITHUB_OUTPUT (true: the restored cache was complete, nothing to save) and prints
-# how many files Gradle added to its dependency cache.
+# how many files Gradle added to its dependency cache. With KEEP_OFFLINE=true the init script stays after an offline
+# success, so the job's later Gradle builds of the same app (android-test: one per `flutter drive`) stay offline too.
 # Usage: android_build.sh <flutter build apk arguments>
 set -uo pipefail
 
@@ -22,7 +23,8 @@ init_script="$gradle_home/init.d/ci-offline.gradle"
 output="${GITHUB_OUTPUT:-/dev/null}"
 # The CMake version the Android Gradle plugin installs for the native build Flutter configures (seen in the build log).
 cmake_version="${ANDROID_CMAKE_VERSION:-3.22.1}"
-trap 'rm -f "$init_script"' EXIT
+keep_offline="${KEEP_OFFLINE:-false}"
+trap '[ "$keep_offline" = kept ] || rm -f "$init_script"' EXIT
 
 count_files() {
   if [ -d "$files_dir" ]; then find "$files_dir" -type f | wc -l | tr -d ' '; else echo 0; fi
@@ -55,6 +57,10 @@ if [ "$before" -gt 0 ] && install_sdk_packages; then
   if flutter build apk "$@"; then
     echo "offline=true" >> "$output"
     echo "::notice::Built offline from the restored Gradle cache: no repository requests"
+    if [ "$keep_offline" = true ]; then
+      keep_offline=kept
+      echo "Gradle stays offline for this job's later builds ($init_script)"
+    fi
     exit 0
   fi
   rm -f "$init_script"
