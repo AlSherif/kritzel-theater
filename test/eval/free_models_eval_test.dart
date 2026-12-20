@@ -27,6 +27,9 @@ import 'story_inputs.dart';
 ///   `build/eval/free-models/key-<KRITZEL_FREE_LABEL>.json`.
 /// - `probe`: the free models of OpenRouter's public list with their endpoints, and the probes
 ///   on a synthetic drawing (Decision 1); writes `docs/evaluations/free-models/raw/candidates.json`.
+///   `KRITZEL_FREE_PROBE_ONLY` (ids) probes only these again (the others keep their probes);
+///   `KRITZEL_FREE_PROBE_HOURS` repeats it every 30 minutes for those still undecided.
+///   The `scan` step refuses a model whose probe didn't answer under deny.
 /// - `scan`: the scans and parts requests on the six real photos for `KRITZEL_EVAL_MODELS`
 ///   (comma-separated; `<id>#strict` in the app's strict mode), run `KRITZEL_FREE_RUN` (default
 ///   1), pending calls tried again for up to `KRITZEL_FREE_HOURS` (default 24); optional
@@ -60,6 +63,64 @@ void main() {
         mode: FileMode.append);
   }
 
+  Future<void> probeStep(Set<String> only) async {
+    final pacer = Pacer();
+    final client = http.Client();
+    final List<FreeCandidate> candidates;
+    try {
+      candidates = await discoverFreeModels(client);
+    } finally {
+      client.close();
+    }
+    stdout.writeln('Free models listed: ${candidates.length}');
+    // Only [only] are probed again (all when empty); the others keep their earlier probes.
+    final file = File('$rawRoot/candidates.json');
+    final earlier = <String, Map<String, Object?>>{
+      if (only.isNotEmpty && file.existsSync())
+        for (final c in ((jsonDecode(file.readAsStringSync())
+            as Map)['candidates'] as List))
+          (c as Map)['id'] as String: c.cast<String, Object?>(),
+    };
+    final probed = [
+      for (final c in candidates)
+        if (only.isEmpty || only.contains(c.id) || !earlier.containsKey(c.id))
+          c,
+    ];
+    final events = <RateLimitEvent>[];
+    final probes = await probeCandidates(key!, probed,
+        inner: http.Client.new,
+        pacer: pacer,
+        progress: stdout.writeln,
+        onRateLimit: events.add);
+    logLimits(events, 'probe');
+    final now = DateTime.now().toUtc().toIso8601String();
+    Map<String, Object?> entry(FreeCandidate c) {
+      final i = probed.indexOf(c);
+      final before = earlier[c.id];
+      if (i < 0) return before!;
+      return {
+        ...c.toJson(),
+        'probedAt': now,
+        'probes': probes[i].toJson(),
+        if (before != null)
+          'earlierProbes': [
+            ...((before['earlierProbes'] as List?) ?? const []),
+            {
+              'at': before['probedAt'],
+              ...(before['probes'] as Map).cast<String, Object?>()
+            },
+          ],
+      };
+    }
+
+    file
+      ..createSync(recursive: true)
+      ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
+            'listedAt': now,
+            'candidates': [for (final c in candidates) entry(c)],
+          })}\n');
+  }
+
   test('free models: live step $step', () async {
     HttpOverrides.global = null; // real network for this run only
     final budget = double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.01');
@@ -82,73 +143,47 @@ void main() {
           client.close();
         }
       case 'probe':
-        final client = http.Client();
-        final List<FreeCandidate> candidates;
-        try {
-          candidates = await discoverFreeModels(client);
-        } finally {
-          client.close();
-        }
-        stdout.writeln('Free models listed: ${candidates.length}');
-        // KRITZEL_FREE_PROBE_ONLY probes these again; the others keep their earlier probes.
-        final only = list(env['KRITZEL_FREE_PROBE_ONLY']).toSet();
-        final file = File('$rawRoot/candidates.json');
-        final earlier = <String, Map<String, Object?>>{
-          if (only.isNotEmpty && file.existsSync())
-            for (final c in ((jsonDecode(file.readAsStringSync())
-                as Map)['candidates'] as List))
-              (c as Map)['id'] as String: c.cast<String, Object?>(),
-        };
-        final probed = [
-          for (final c in candidates)
-            if (only.isEmpty ||
-                only.contains(c.id) ||
-                !earlier.containsKey(c.id))
-              c,
-        ];
-        final events = <RateLimitEvent>[];
-        final probes = await probeCandidates(key!, probed,
-            inner: http.Client.new,
-            pacer: pacer,
-            progress: stdout.writeln,
-            onRateLimit: events.add);
-        logLimits(events, 'probe');
-        final now = DateTime.now().toUtc().toIso8601String();
-        Map<String, Object?> entry(FreeCandidate c) {
-          final i = probed.indexOf(c);
-          final before = earlier[c.id];
-          if (i < 0) return before!;
-          return {
-            ...c.toJson(),
-            'probedAt': now,
-            'probes': probes[i].toJson(),
-            if (before != null)
-              'earlierProbes': [
-                ...((before['earlierProbes'] as List?) ?? const []),
-                {
-                  'at': before['probedAt'],
-                  ...(before['probes'] as Map).cast<String, Object?>()
-                },
-              ],
+        // KRITZEL_FREE_PROBE_HOURS: probe the undecided ones of KRITZEL_FREE_PROBE_ONLY again
+        // every 30 minutes (rate-limited or unavailable) until each answered or was refused.
+        final until = DateTime.now().add(Duration(
+            minutes: (double.parse(env['KRITZEL_FREE_PROBE_HOURS'] ?? '0') * 60)
+                .round()));
+        var only = list(env['KRITZEL_FREE_PROBE_ONLY']).toSet();
+        for (;;) {
+          await probeStep(only);
+          final file = File('$rawRoot/candidates.json');
+          final json =
+              jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+          only = {
+            for (final id in only)
+              if (probeUndecided(json, id)) id,
           };
+          if (only.isEmpty ||
+              DateTime.now().add(const Duration(minutes: 30)).isAfter(until)) {
+            break;
+          }
+          stdout.writeln('Undecided: ${only.join(', ')}; next probe in 30 min');
+          await Future<void>.delayed(const Duration(minutes: 30));
         }
-
-        file
-          ..createSync(recursive: true)
-          ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
-                'listedAt': now,
-                'candidates': [for (final c in candidates) entry(c)],
-              })}\n');
       case 'scan':
+        // No real photo goes to a model whose probe on the synthetic drawing didn't answer
+        // under data_collection: deny (Decision 1).
+        final probes =
+            jsonDecode(File('$rawRoot/candidates.json').readAsStringSync())
+                as Map<String, Object?>;
+        final models = [
+          for (final m in list(env['KRITZEL_EVAL_MODELS'])) parseModelEntry(m)
+        ];
+        for (final m in models) {
+          expect(probeAnswered(probes, m), isTrue,
+              reason: '${m.id}: no answered probe under deny');
+        }
         final only = list(env['KRITZEL_EVAL_PHOTOS']).toSet();
         final hours = double.parse(env['KRITZEL_FREE_HOURS'] ?? '24');
         final summary = await runFreeModels(
           FreeRunConfig(
             apiKey: key!,
-            models: [
-              for (final m in list(env['KRITZEL_EVAL_MODELS']))
-                parseModelEntry(m)
-            ],
+            models: models,
             photos: [
               for (final p in loadTruth())
                 if (only.isEmpty || only.contains(p.name)) p,
