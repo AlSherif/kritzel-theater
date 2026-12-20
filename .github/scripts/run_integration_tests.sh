@@ -15,6 +15,9 @@
 # log shows a build anyway ("Running Gradle task", "Running Xcode build") gets a results line and a warning. An
 # attempt whose driver got no answer from the app for the selection ("(no answer from the app)") counts like an
 # attempt timeout (retried once after a device reset); an app that answers with an error (an unknown file) fails.
+# If the app restarts after the selection (on Android the activity can be recreated on a cold emulator, and its new
+# engine runs main again in a new isolate of the same process, where the file can't run again), the driver ends the
+# attempt at once ("(app restarted)"); it is retried after a device reset up to $RESTART_RETRIES times (default 2).
 # Without $APP_BINARY each `flutter drive` builds its own file (--target=<file>), as before.
 #
 # Hang guards. A test that fails is never retried; only an attempt without any result is:
@@ -44,6 +47,7 @@ log_dir="${LOG_DIR:-$SCREENSHOT_DIR/logs}"
 attempt_timeout="${ATTEMPT_TIMEOUT:-900}"
 launch_timeout="${LAUNCH_TIMEOUT:-}"
 launch_retries="${LAUNCH_RETRIES:-2}"
+restart_retries="${RESTART_RETRIES:-2}"
 result_grace="${RESULT_GRACE:-60}"
 time_budget="${TIME_BUDGET:-}"
 app_binary="${APP_BINARY:-}"
@@ -234,6 +238,7 @@ for file in "${files[@]}"; do
   attempt=1
   launch_hangs=0
   timeouts=0
+  restarts=0
   if [ -n "$time_budget" ] && [ $((SECONDS + attempt_timeout)) -gt "$time_budget" ]; then
     echo "skipped $file: an attempt would not fit into the time budget (${SECONDS}s of ${time_budget}s used)" >> "$results"
     echo "::error file=$file::integration test skipped on $device: an attempt would not fit into the time budget (${SECONDS}s of ${time_budget}s used)"
@@ -256,16 +261,21 @@ for file in "${files[@]}"; do
     cat "$log"
     echo "::endgroup::"
     no_selection=""
+    app_restart=""
     if [ -n "$app_binary" ]; then
       if grep -q -E 'Running Gradle task|Running Xcode build' "$log"; then
         echo "  app rebuilt despite APP_BINARY: $file (attempt $attempt)" >> "$results"
         echo "::warning file=$file::attempt $attempt on $device: flutter drive built the app although APP_BINARY was set"
       fi
-      # The driver's line from test_driver/select_test_file.dart (noAnswerMarker): a hang, not a test failure.
-      if [ "$rc" -ne 0 ] && [ "$rc" -lt 124 ] &&
-        grep -q -F "Could not select the integration test file" "$log" &&
-        grep -q -F "(no answer from the app)" "$log"; then
-        no_selection=yes
+      # The driver's lines from test_driver/select_test_file.dart (noAnswerMarker, restartMarker): a hang or an app
+      # restart, not a test failure.
+      if [ "$rc" -ne 0 ] && [ "$rc" -lt 124 ]; then
+        if grep -q -F "Could not select the integration test file" "$log" &&
+          grep -q -F "(no answer from the app)" "$log"; then
+          no_selection=yes
+        elif grep -q -E 'while running the integration test file .*\(app restarted\)' "$log"; then
+          app_restart=yes
+        fi
       fi
     fi
     took=$((SECONDS - file_start))
@@ -292,7 +302,7 @@ for file in "${files[@]}"; do
       echo "passed $file (attempt $attempt, ${took}s)" >> "$results"
       break
     fi
-    if [ "$rc" -ne 124 ] && [ "$rc" -ne 125 ] && [ -z "$no_selection" ]; then
+    if [ "$rc" -ne 124 ] && [ "$rc" -ne 125 ] && [ -z "$no_selection" ] && [ -z "$app_restart" ]; then
       echo "failed $file (attempt $attempt, exit $rc, ${took}s)" >> "$results"
       echo "::error file=$file::integration test failed on $device (attempt $attempt, exit $rc)"
       tail -n 60 "$log"
@@ -303,6 +313,10 @@ for file in "${files[@]}"; do
       launch_hangs=$((launch_hangs + 1))
       what="launch hang (no VM Service URL ${launch_timeout}s after the app launch)"
       may_retry=$([ "$launch_hangs" -le "$launch_retries" ] && echo yes || echo no)
+    elif [ -n "$app_restart" ]; then
+      restarts=$((restarts + 1))
+      what="app restart (the app restarted after the test file was selected)"
+      may_retry=$([ "$restarts" -le "$restart_retries" ] && echo yes || echo no)
     elif [ -n "$no_selection" ]; then
       timeouts=$((timeouts + 1))
       what="no selection (the app did not answer the driver's test file selection)"
