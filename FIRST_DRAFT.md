@@ -1449,6 +1449,44 @@ Decisions:
     by a small service, which is still a backend), a demo with the sample stories and no AI, or the "AI hosting at
     fixed cost" line (7.1, M5), which already weighs a backend.
 
+The inpainting spike's open questions (its [report](docs/evaluations/inpainting-models.md), "The owner's
+decisions": 1. ship LaMa with fp16 weights as the offline fill, 2. accept Places' training-data terms, 3. the
+delivery, 4. `torch` in the throwaway venv for the PyTorch-only candidates), answered the same day:
+
+> "1. yes 2. yes 3. optional download before the beta 4. yes"
+
+- **LaMa local fill** (decided): LaMa big-lama with fp16 weights (106 MB, code and weights Apache-2.0) is the local
+  fill for every cut figure; the 35 % fill stays the fallback without the model, the optional AI step stays on top.
+  The PyTorch-only candidates measured after answer 4 (the anime/manga fine-tune of big-lama, AOT-GAN, MI-GAN 256)
+  don't beat it, so big-lama stays the model.
+- **Training data** (decided): Places' terms (and the other candidates' training data) are accepted as for SA-1B; the
+  model's NOTICE records them.
+- **Delivery** (decided): an optional download before the beta, with the cut-out model's (`TASKS.md`, M5: "LaMa local
+  fill as an optional download before the beta"); not bundled now.
+- **`torch`** (decided): allowed in the spike's throwaway venv only (outside the repository, never in the app), to
+  export the PyTorch-only candidates to ONNX; the download rules stay (own empty folder, `python -I`,
+  `torch.load(weights_only=True)` only, SHA-256 per file, licences of code and weights checked first).
+
+On-device models for the AI scan and the writer, asked the same day after the inpainting spike:
+
+> "Now we have good options for local models. Can we use any local model for the ai image scane or even for the story
+> generation?"
+
+and, after the proposal of a spike in the offline batch:
+
+> "yes add the spike, wait for the offline batch"
+
+- **On-device AI (spike, in the offline batch)** (`TASKS.md`, "Offline batch"; it replaces the line on an on-device
+  classifier for descriptive tags): (a) the AI scan with 2–3 small vision models with permissive code and weight
+  licences (e.g. Moondream 2, SmolVLM, Florence-2, Phi vision; what is current then) on the six real photos against
+  `expected.json`, scored like the AI scan evaluation (names, tags, roles, title, boxes feeding EfficientSAM, JSON
+  validity); (b) the story writer with Apple's on-device Foundation Models (iOS, Apple Intelligence devices; guided
+  generation) and 1–2 open 3–4 B text models (e.g. Qwen3, Phi-4-mini; the Llama and Gemma licences are not on the
+  allowlist; Gemini Nano needs Google Play Services, so an optional flavor at most) with the writer's inputs and LLM
+  format v1; runtimes llama.cpp or ONNX Runtime GenAI; size, memory and speed on the simulators, the owner's phone
+  check open; 0 USD. *Goal:* an offline and free option next to the paid models, not a replacement. *When:* it waits
+  for the offline batch (not now).
+
 ### Easy AI access for the beta (owner, 2026-12-20): **DECIDED; a spike alongside the batch "Story writing"**
 The owner, verbatim:
 
