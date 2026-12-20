@@ -305,3 +305,4 @@ Approved by the owner on 2026-12-20 ("I approve the plan "device-tests-build-onc
   and the matrix changed, so T4 and T5 apply as written (reason: checked with `git diff afed470 origin/main`).
 - T1 done: `integration_test/support/suite_selection.dart`, `.github/scripts/write_test_entry.sh` (25 files), `.gitignore`; format clean (the generated entry as written), analyze 0 issues, SPDX ok.
 - T2 done: `test_driver/select_test_file.dart`, `test_driver/integration_test.dart`, `vm_service: ^15.4.0` in dev_dependencies (lock: only `transitive` → `direct dev`, 15.4.0 kept); analyze 0 issues, licences pass.
+- T4 done: `run_integration_tests.sh` (`$APP_BINARY`, `$TEST_ENTRY`, header), self-test with 5 build-once cases and the generator cases; passes under macOS bash 3.2 (`/bin/bash`) and bash 5, about 66 s now (header says about a minute). Deviation: the comment of the self-test step in `ci.yml` names the new cases (comment only; reason: keep the step's description true).
