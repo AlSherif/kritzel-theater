@@ -245,3 +245,6 @@ spike to evaluate them. As far as i know you said the models are free to use jus
 - Round 2 gates: `dart format` (incl. `tool`), `flutter analyze` (no issues), `flutter test` (2,602 passed, 9 skipped),
   boundary check, SPDX, OKF validator (conformant, the two known warnings). Intent: push `feat/inpainting-models-spike`
   (the round's commits) and refresh the PR #131 body; not merged by this session.
+- Pushed `4a0cb2b` before noticing `origin/main` had moved (PRs #132, #133); merged it in (`e3c601c`; conflicts in
+  FIRST_DRAFT.md and docs/log.md, both sides kept) and reran the gates on the merge: format, analyze, `flutter test`
+  (2,676 passed, 9 skipped), boundaries, SPDX, validator (2 known warnings). Intent: push again, refresh the PR body.
