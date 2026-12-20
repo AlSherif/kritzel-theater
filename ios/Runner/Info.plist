@@ -34,7 +34,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>To photograph your child's drawing. The photo stays on this device.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>To turn what you say into text for a story (dictation), and later to record lines.</string>
+	<string>To turn what you say into text for a story (dictation) and to record lines in your own voice. Recordings stay on this device.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To pick photos of your child's drawings. They stay on this device.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
