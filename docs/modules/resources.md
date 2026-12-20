@@ -36,6 +36,10 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   `SystemMark.sorted` gives the stored order (by name, each once). Stories store them first (story format v3,
   [ADR-0020](../architecture/adr/0020-resources-share-a-vocabulary.md) amendment "system marks"); a new mark is a
   format bump of each kind that stores it.
+- `SampleFiles` (`sample_files.dart`, plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): a
+  function that reads one file of an owner's part of the app's sample pack by its path in that part; `drawings`'
+  `SampleDrawings` and `stories`' `SampleStageSets` and `SampleStories` take it, so the same reader serves two owners
+  (the admission rule of ADR-0020); the shell gives each owner its own folder.
 - The port `ResourceUsage` ("where is this used", answered by the using module from its own data; plan
   [story-store](../plans/m4-story-foundations-5-story-store.md)): `usesOf(ref)` and `allUses(kind)` give
   `ResourceUse`s (the user's `ResourceRef` and its title, if it has one), `changes` fires when an answer may have
