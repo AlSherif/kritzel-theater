@@ -226,3 +226,7 @@ it."
 - T5: `docs/evaluations/free-models.md` (with "Requirement check for the app"), `docs/evaluations/index.md`, a pointer
   in `ai-scan.md`, `TASKS.md` (this line ticked, the plan C line updated), `docs/log.md`; OKF validator conformant
   (the 2 known warnings).
+- Rebased onto origin/main aa8590a (conflicts in `TASKS.md` and `docs/log.md`, both sides kept). Gates on the rebased
+  head: format, analyze, `flutter test` (2852 passed, 11 skipped), boundaries 0, SPDX 0, OKF conformant (2 known
+  warnings). `/code-review` not run in this session (left for before the merge). Intent: push
+  `feat/free-scan-model-spike` and open the PR (not merged).
