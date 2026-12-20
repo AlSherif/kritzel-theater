@@ -196,8 +196,11 @@ Story newVersionOf(Story story, {required StoryId id, required DateTime now}) =>
       id: id,
       createdAt: now,
       updatedAt: now,
-      // Marks this version doesn't know are kept (ADR-0026).
-      marks: [SystemMark.draft, ...story.marks.where((m) => !m.isKnown)],
+      // Marks this version doesn't know are kept (ADR-0026), as many as fit beside `draft`.
+      marks: [
+        SystemMark.draft,
+        ...story.marks.where((m) => !m.isKnown).take(SystemMark.maxCount - 1),
+      ],
       origin: ResourceOrigin.madeHere,
       basedOn: () => story.id,
     );

@@ -210,7 +210,9 @@ StoryScript mergeChangedScenes(
   );
 }
 
-/// Every role [scene] places, lets travel or names in a step.
+/// Every role [scene] places, lets travel or names in a step. A step this version can't read
+/// ([OpaqueStep]) may name any role: every string in it counts, so a change round never drops a
+/// cast member such a step needs (ADR-0026).
 Set<RoleId> rolesOf(Scene scene) {
   final roles = <RoleId>{
     for (final p in scene.onStage) p.role,
@@ -228,6 +230,8 @@ Set<RoleId> rolesOf(Scene scene) {
         roles.add(role);
       case StageEffectStep(target: final role?):
         roles.add(role);
+      case OpaqueStep(:final json):
+        roles.addAll(_stringsIn(json.values).map(RoleId.new));
       default:
         break;
     }
@@ -235,4 +239,20 @@ Set<RoleId> rolesOf(Scene scene) {
 
   [...?scene.travel?.during, ...scene.timeline].forEach(visit);
   return roles;
+}
+
+/// Every string anywhere in [value] (a JSON value).
+Iterable<String> _stringsIn(Object? value) sync* {
+  switch (value) {
+    case String():
+      yield value;
+    case Map<String, Object?>():
+      for (final v in value.values) {
+        yield* _stringsIn(v);
+      }
+    case List<Object?>():
+      for (final v in value) {
+        yield* _stringsIn(v);
+      }
+  }
 }

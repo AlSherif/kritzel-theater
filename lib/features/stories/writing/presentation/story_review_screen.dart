@@ -151,6 +151,14 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     }
   }
 
+  /// The stored stories made from [id].
+  static Future<Set<StoryId>> _madeFrom(
+          StoryLibrary library, StoryId id) async =>
+      {
+        for (final s in await library.stories())
+          if (s.basedOn == id) s.id
+      };
+
   /// Opens the draft (stored already) in the story editor; afterwards the review shows it as the
   /// editor left it.
   Future<void> _edit() async {
@@ -160,10 +168,18 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     try {
       await _rename();
       if (!mounted) return;
+      final library = ref.read(storyLibraryProvider);
+      final madeBefore = await _madeFrom(library, story.id);
+      if (!mounted) return;
       await ref.read(storyEditingProvider).edit(context, story.id);
-      final edited = await ref.read(storyLibraryProvider).story(story.id);
+      // A story a newer app version wrote is saved as a new story based on it (ADR-0026): the
+      // review goes on with that one.
+      final copy = (await _madeFrom(library, story.id)).difference(madeBefore);
+      final edited = await library.story(copy.firstOrNull ?? story.id);
       // Only a story the editor saved reloads: reloading clears the change round's inputs.
-      if (edited != null && edited.updatedAt != story.updatedAt && mounted) {
+      if (edited != null &&
+          (edited.id != story.id || edited.updatedAt != story.updatedAt) &&
+          mounted) {
         await _c.open(edited);
       }
     } on Object {
