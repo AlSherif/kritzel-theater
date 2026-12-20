@@ -288,3 +288,12 @@ answers above (revision 1).
   `ScanSession` and `AiScanRun` keep their constructors and build the use cases from their ports (so their tests stay
   unchanged); providers `straightenPhotoProvider`, `analyzeDrawingProvider` for plan 2. `flutter test
   test/features/drawings/{scanning,ai_scan,library_tabs}` 340 passed.
+- T2 done: `FigureProposals` (`review/domain/figure_proposals_use_case.dart`: `prepare` → `PreparedDrawing`,
+  `savedFigures`, `proposeFigures(drawing, prepared, {firstKey, references, previous, aiFoundOnly, cancelled})`,
+  `saveFigures(drawing, bytes, figures, {mode})` → `SavedFigures`); `ReviewMode` moved to it (re-exported by
+  `review_controller.dart`, so `review.dart` and the tests are unchanged); `assistCut` takes `cancelled` and passes it
+  to the model's run (Decision 3). Decision: `proposeFigures` takes the prepared drawing (the controller keeps it for
+  "Find figures again"), so the plan's `{mode, references}` became `references`/`previous` (mode only decides which
+  references the caller passes). Tests: fakes for each port plus one real photo with the recorded scan answer and the
+  recorded model masks (model path and fallback equal the eval's `assistCut`). `flutter test
+  test/features/drawings/review` 293 passed (the cut-out eval's 18/18 model, ≥17/18 fallback assertions included).
