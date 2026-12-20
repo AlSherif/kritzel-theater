@@ -143,7 +143,7 @@ class _BenchState extends State<_Bench> {
             'msMedian': times[times.length ~/ 2],
             'ms': times,
             'meanDiffInHole': count == 0
-                ? 0
+                ? 0.0
                 : double.parse((diff / count).toStringAsFixed(3)),
           });
         }
