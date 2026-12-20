@@ -26,7 +26,7 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_from_image_screen.dart'
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
     show takenOutFigures;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';

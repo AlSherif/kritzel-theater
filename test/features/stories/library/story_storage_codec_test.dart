@@ -155,6 +155,113 @@ void main() {
     });
   });
 
+  group('version 4: what this version doesn\'t know is kept (ADR-0026)', () {
+    test('unknown_parts.json keeps every unknown mark, mood, step and key', () {
+      final story = decodeStory(good('unknown_parts.json'));
+      expect(
+          story.marks.map((m) => m.name), ['draft', 'one-picture', 'sample']);
+      expect(story.documentExtras.values, {
+        'exportedBy': {'app': 'kritzel-theater', 'build': 42}
+      });
+      expect(story.extras['lookPack'], 'night-market');
+      expect(story.brief!.extras['hint'], 'made with one tap');
+      expect((story.content as ScriptedStory).extras.keys, ['pages']);
+      final script = _script(story);
+      // An unknown mood plays as the default and is kept as read.
+      expect(script.mood, StoryMood.cheerful);
+      expect(script.extras['mood'], 'dreamy');
+      expect(script.extras['lighting'], {
+        'ambient': 0.4,
+        'lamps': [1, 2]
+      });
+      expect(script.cast[0].extras.keys, ['mouth']);
+      expect(script.cast[0].voice.extras['accent'], 'soft');
+      final scene = script.scenes[0];
+      expect(scene.extras['look'], 'moonlit');
+      expect(scene.transition.extras['easing'], 'bounce');
+      expect(scene.onStage[0].extras['glow'], true);
+      expect(scene.onStage[0].at.extras['z'], 0.1);
+      expect(scene.backdrop.extras['filter'], 'sepia');
+      final say = scene.timeline[0] as SayStep;
+      expect(say.extras['emphasis'], 'loud');
+      expect(say.speaker.extras['whisper'], true);
+      final opaque = scene.timeline[1] as OpaqueStep;
+      expect(opaque.type, 'mouthOpen');
+      expect(opaque.json['wide'], true);
+      final together = scene.timeline.whereType<TogetherStep>().single;
+      expect(together.extras['sync'], 'start');
+      expect((together.steps.last as OpaqueStep).type, 'sparkleTrail');
+      final canvas = script.scenes[1].backdrop as CanvasBackdrop;
+      expect(canvas.fill.extras['texture'], 'paper-grain');
+      expect(script.scenes[3].travel!.extras['wobble'], 0.2);
+    });
+
+    test('an opaque step is valid and doesn\'t change the script\'s rules', () {
+      final known =
+          validateScript(_script(decodeStory(good('every_feature_v3.json'))));
+      final withUnknown =
+          validateScript(_script(decodeStory(good('unknown_parts.json'))));
+      expect(withUnknown.runtimeType, known.runtimeType);
+    });
+
+    test('a known step that doesn\'t read is rejected in a version 4 document',
+        () {
+      final json = good('minimal.json') as Map<String, Object?>;
+      final wait = _objects(json).firstWhere((o) => o['type'] == 'wait');
+      wait['durationMs'] = 'long';
+      expect(
+          () => decodeStory(json),
+          throwsA(_formatError(StoryFormatProblem.invalid,
+              r'$.story.content.script.scenes[0].timeline[0].durationMs')));
+    });
+
+    test('a newer document reads as far as this version understands it', () {
+      final json = good(newerFixture);
+      final story = decodeStory(json);
+      expect(story.newerFormatVersion, 5);
+      expect(story.madeByNewerVersion, isTrue);
+      expect(story.marks.map((m) => m.name), ['favourite']);
+      final script = _script(story);
+      expect(script.style, StoryStyle.paper);
+      final timeline = script.scenes[0].timeline;
+      expect(timeline[0], isA<WaitStep>());
+      expect(timeline[0].extras['ease'], 'in');
+      // A known step with a value this version doesn't know, and an unknown step: kept.
+      expect((timeline[1] as OpaqueStep).json['kind'], 'aurora');
+      expect((timeline[2] as OpaqueStep).type, 'dance');
+      expect(timeline[3], isA<WaitStep>());
+      expect(validateScript(script), isA<ValidScript>());
+      // Written back with its own version, never downgraded.
+      expect(encodeStory(story), json);
+    });
+
+    test('a story of this version is not made by a newer one', () {
+      expect(decodeStory(good('full.json')).madeByNewerVersion, isFalse);
+    });
+  });
+
+  group('version 3 (migration to version 4)', () {
+    for (final name in v3GoodFixtures) {
+      test('$name migrates to the version 4 fixture of the same name', () {
+        expect(encodeStory(decodeStory(good(name, version: 3))), good(name));
+      });
+    }
+
+    for (final MapEntry(key: name, value: (problem, path))
+        in v3BadFixtures.entries) {
+      test('$name is rejected as before: ${problem.name} at $path', () {
+        expect(() => decodeStory(bad(name, version: 3)),
+            throwsA(_formatError(problem, path)));
+      });
+    }
+
+    test('a version 3 story claiming version 4 is a version 4 document now',
+        () {
+      final story = decodeStory(bad('newer_version.json', version: 3));
+      expect(encodeStory(story), good('minimal.json'));
+    });
+  });
+
   group('version 2 (migration to version 3)', () {
     for (final name in v2GoodFixtures) {
       test('$name migrates to the version 3 fixture of the same name', () {
@@ -339,15 +446,23 @@ void main() {
           throwsA(_formatError(StoryFormatProblem.invalid, r'$.version')));
     });
 
-    test('rejects an unknown top-level key at its path', () {
+    test('keeps an unknown top-level key of a version 4 document', () {
       final json = good('minimal.json') as Map<String, Object?>;
+      json['extra'] = true;
+      expect(decodeStory(json).documentExtras.values, {'extra': true});
+      expect(encodeStory(decodeStory(json)), json);
+    });
+
+    test('rejects an unknown top-level key of a version 3 document at its path',
+        () {
+      final json = good('minimal.json', version: 3) as Map<String, Object?>;
       json['extra'] = true;
       expect(() => decodeStory(json),
           throwsA(_formatError(StoryFormatProblem.invalid, r'$.extra')));
     });
 
     test('writes a non-identifier unknown key as a bracketed path', () {
-      final json = good('minimal.json') as Map<String, Object?>;
+      final json = good('minimal.json', version: 3) as Map<String, Object?>;
       (json['story'] as Map<String, Object?>)['two words'] = 1;
       expect(
           () => decodeStory(json),

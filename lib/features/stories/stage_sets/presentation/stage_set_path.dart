@@ -8,7 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../domain/stage_set.dart';
 import 'stage_set_canvas.dart';
-import 'stage_set_editor_screen.dart' show PaperPreset;
+import 'editor/paper_preset.dart';
 
 /// The icon and label of a way's direction (all four, so M4 only widens
 /// [StageSetLimits.wayDirections]).

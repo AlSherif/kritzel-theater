@@ -103,6 +103,16 @@ chooser). A figure placed from the editor's chooser starts at a height from its 
 "stage sets"); like the default role, the start size is copied once at placement and later changes of the figure
 change no stage set.
 
+## Note: a stage set from pictures is a use case (plan chain-use-cases, 2026-12-20)
+The core of "make a stage set from pictures" runs without a screen in `stories/stage_sets/domain/
+stage_set_from_pictures_use_case.dart` (`StageSetFromPictures`, ADR-0002's use case rule): per picture a plate with the
+parts taken out (`choose`: `BackgroundPlates.makePlate`, the parts painted out placed at their original places,
+`takenOutFigures` and `startingRole` moved there from the screens), stage set drafts from the choices and the AI scan's
+hints (`draft`: one screen per picture joined by ways to the right, or one stage set per picture) and the save with
+its flat images (`save`). `makeStageSetFromImages`, the from-image screen and the stage set editor call it; the screens
+keep the per-picture chooser, the editor, the plate tidying and the notes. The pure query "which stage sets show this
+picture" is `stageSetsShowing` (`domain/picture_stage_sets.dart`). The decisions above are unchanged.
+
 ## Consequences
 - `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module
   if it outgrows `stories`.

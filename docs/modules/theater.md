@@ -101,7 +101,8 @@ and only then is the caption cleared and the next step started. `WaitStep` waits
 `StagePort.animate`; `StageEffectStep` and `StageEffectEnd` go to `StagePort.effect`, which completes after the
 step's own time (a lasting kind's 1 s fade-in, a sparkle's burst, an end at once) while a lasting effect plays on.
 A figure effect's duration is exact (the mood's pace doesn't stretch it). The domain has no timers: every wait
-completes on the stage clock.
+completes on the stage clock. A step this app version can't play (`OpaqueStep`, story format v4, ADR-0026) is skipped: it
+takes no time and makes no port call; the script's other steps play as written.
 
 If the voice throws (no engine, language not available), the runner waits the line's estimated length on the stage
 clock instead (words at `ScriptLimits.wordsPerMinute` × voice speed, the formula of `estimateLength`) and does so for

@@ -124,7 +124,7 @@ void main() {
     expect(loaded.brief!.stageSets, const [StageSetId('set-1')]);
   });
 
-  test('a story stored in format v2 loads migrated and is saved as v3',
+  test('a story stored in format v2 loads migrated and is saved as v4',
       () async {
     await insertRaw('s-full', good('full.json', version: 2));
     final loaded = (await library.story(const StoryId('s-full')))!;
@@ -133,9 +133,9 @@ void main() {
     final row = await (db.select(db.stories)
           ..where((t) => t.id.equals('s-full')))
         .getSingle();
-    expect(row.formatVersion, 3);
+    expect(row.formatVersion, 4);
     final document = jsonDecode(row.documentJson) as Map<String, Object?>;
-    expect(document['version'], 3);
+    expect(document['version'], 4);
     // Only the times (the row's creation, the save) differ from the migrated fixture.
     Map<String, Object?> timeless(Object? story) => {
           ...story as Map<String, Object?>,
@@ -196,8 +196,9 @@ void main() {
     expect(summary.problem, isNull);
   });
 
-  test('a story of a newer format shows, never loads and is never overwritten',
-      () async {
+  test(
+      'a story of a newer format whose known parts don\'t read shows, never loads '
+      'and is never overwritten', () async {
     final newer = {
       'format': storyFormatId,
       'version': storyFormatVersion + 1,
@@ -216,6 +217,62 @@ void main() {
     // It can still be deleted.
     await library.delete(const StoryId('s1'));
     expect(await library.stories(), isEmpty);
+  });
+
+  test(
+      'a newer story that reads plays as far as understood; an edit becomes a '
+      'new story based on it and the original stays byte for byte (ADR-0026)',
+      () async {
+    final ids = ['copy-1'];
+    library = DriftStoryLibrary(db,
+        clock: () => DateTime.utc(2026, 12, 20).add(Duration(seconds: tick++)),
+        newId: () => ids.removeAt(0));
+    final newer = good(newerFixture) as Map<String, Object?>;
+    // The newer app wrote the row (its own version in the column).
+    await insertRaw('s-newer', newer, title: 'From the future');
+    final [summary] = await library.stories();
+    expect(summary.problem, isNull);
+    expect(summary.madeByNewerVersion, isTrue);
+    final loaded = (await library.story(const StoryId('s-newer')))!;
+    expect(loaded.newerFormatVersion, 5);
+
+    final copy = await library.save(loaded.copyWith(title: 'Mine'));
+    expect(copy.id, const StoryId('copy-1'));
+    expect(copy.basedOn, const StoryId('s-newer'));
+    final rows = {
+      for (final row in await db.select(db.stories).get()) row.id: row
+    };
+    expect(jsonDecode(rows['s-newer']!.documentJson), newer);
+    expect(rows['s-newer']!.formatVersion, 5);
+    // The copy keeps what this version doesn't know and the newer version; this app wrote it.
+    final written = jsonDecode(rows['copy-1']!.documentJson) as Map;
+    expect(written['version'], 5);
+    expect(written['signature'], 'abc');
+    expect(rows['copy-1']!.formatVersion, storyFormatVersion);
+    expect((await library.story(const StoryId('copy-1')))!.madeByNewerVersion,
+        isTrue);
+
+    // The copy is this app's own: a second edit overwrites it in place.
+    final again = await library.save(copy.copyWith(title: 'Mine again'));
+    expect(again.id, const StoryId('copy-1'));
+    expect(await db.select(db.stories).get(), hasLength(2));
+
+    // Deleting the original rebases the copy; deleting a story never rewrites a newer row.
+    await insertRaw('s-child', {
+      ...newer,
+      'story': {
+        ...(newer['story'] as Map<String, Object?>),
+        'id': 's-child',
+        'basedOn': 'copy-1',
+      }
+    });
+    await library.delete(const StoryId('copy-1'));
+    final child = await (db.select(db.stories)
+          ..where((t) => t.id.equals('s-child')))
+        .getSingle();
+    expect(child.basedOn, isNull, reason: 'the column was never written');
+    expect(
+        (jsonDecode(child.documentJson) as Map)['story']['basedOn'], 'copy-1');
   });
 
   test('a damaged story shows as damaged', () async {
@@ -337,15 +394,17 @@ void main() {
     expect(summaries['s2']!.basedOn, isNull);
   });
 
-  test('an unreadable story lists its marks and link from the columns',
-      () async {
+  test(
+      'an unreadable story lists its marks (every well-formed one) and link '
+      'from the columns', () async {
     await insertRaw('s-bad', {'format': 'nope'}, version: 3);
     await (db.update(db.stories)..where((t) => t.id.equals('s-bad'))).write(
         const StoriesCompanion(
-            marks: Value('draft,unknown'), basedOn: Value('s0')));
+            marks: Value('draft,one-picture,Not A Mark'),
+            basedOn: Value('s0')));
     final summary = (await library.stories()).single;
     expect(summary.problem, StoryRowProblem.damaged);
-    expect(summary.marks, [SystemMark.draft]);
+    expect(summary.marks, [SystemMark.draft, const SystemMark('one-picture')]);
     expect(summary.basedOn, const StoryId('s0'));
   });
 
