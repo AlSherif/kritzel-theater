@@ -171,3 +171,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   row and level-1 edge label, §8 privacy and native code, §9 list; `CLAUDE.md` stack line; `TASKS.md` (the setting
   ticked with the open owner checks; the prompt screen line notes the button); `docs/log.md`. OKF validator
   conformant (the 2 known warnings), boundary check 0 violations.
+- Review (`/code-review` medium, 2026-12-20): 1 finding, confirmed and fixed (the setting card used `ref` after an await; a test that leaves early now covers it, failing before the fix). Own check: the iOS channel refuses to listen without a microphone input instead of raising in `installTap`.
