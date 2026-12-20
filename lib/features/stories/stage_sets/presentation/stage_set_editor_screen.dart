@@ -12,9 +12,9 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/field_row.dart';
 import '../../../../core/widgets/roomy_title.dart';
 import '../../../../core/widgets/leave_dialog.dart';
-import '../data/stage_set_codec.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_analysis.dart';
+import '../domain/stage_set_changes.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/screen_refs.dart';
 import '../domain/stage_set_plates.dart';
@@ -213,7 +213,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       widget.stageSet != null && !widget.copy && !widget.fromImage;
 
   /// The draft as first shown, to tell whether leaving loses changes.
-  late final String _initialScreens = encodeScreens(_screens);
+  late final List<StageScreen> _initialScreens = List.unmodifiable(_screens);
   late String _initialTitle = _title.text;
   late String _initialSetting = _setting.text;
   bool _textChanged = false;
@@ -236,7 +236,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       !_saved &&
       (widget.fromImage ||
           _textChanged ||
-          encodeScreens(_screens) != _initialScreens);
+          !sameScreens(_screens, _initialScreens));
 
   void _onText() {
     final changed =
@@ -575,13 +575,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   /// were saved: a figure deleted in the library is no change the family made here.
   Future<_UsedChoice?> _askUsed(StageSet stored, StageSet edited,
       StageScreen Function(StageScreen) living) async {
-    final now = {
-      for (final s in edited.screens) s.id: encodeScreens([s])
-    };
     final changed = [
-      for (final s in stored.screens)
-        if (now[s.id] != encodeScreens([living(s)]))
-          ResourceRef(ResourceKind.screen, screenRefOf(stored.id, s.id).id),
+      for (final id in changedScreens(stored, edited, living: living))
+        ResourceRef(ResourceKind.screen, screenRefOf(stored.id, id).id),
     ];
     if (changed.isEmpty) return const _UsedChoice();
     final uses = await storiesUsing(_usage, changed);

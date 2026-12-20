@@ -148,3 +148,68 @@ batch.
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/record-in-place` from `origin/main` a1d56c9 plus plan 7's two notes commits (kept);
+  no uncommitted changes before the first edit. Adjustments to what earlier plans delivered: `story_uses` already
+  indexes recordings (`storyUses`, plan story-store) and `StoriesResourceUsage` answers for them, so T3 only wires
+  `audio`'s usage; `SceneId` doesn't exist, `LinePath` names the scene by `Scene.id` (a `String`) plus a `travel`
+  flag for the travel's `during` steps; there is no "Delete all data" yet (nothing to wire).
+- Decision 4: the `record` package (7.2.0, BSD-3-Clause like all its platform packages; `scripts/check_licenses.sh`
+  passes; no Play Services, AVFoundation/MediaRecorder underneath), so no own channel.
+- T1 done: `script_edits.dart` (`LinePath`, `linesWithPaths`, `lineAt`, `setLineText`, `attachRecording`,
+  `removeRecording`, `scriptFromScene` for "Play from this scene"; `EditRefused` with `EditRefusal`: an edit is
+  refused when it brings in a blocking rule the script kept before, so a story stored under older limits stays
+  editable), 12 unit tests.
+- T2 done: `audio/recordings` (`Recording` with stored trim points and `trimmed`, `RecordingCatalog` read port and
+  the `RecordingLibrary` store behind it, `Recorder` port; `AudioDatabase` `audio.sqlite` schema 1 with `recordings`
+  and `recording_tags`, dump in `drift_schemas/audio/`; `DriftRecordingLibrary` with files `<app documents>/audio/<id>.m4a`
+  and a takes folder cleared at open; `RecordRecorder` over `record`, AAC-LC mono 44.1 kHz 64 kbit/s, ends a take the
+  system interrupts; `RecordSheet`). `Clip` gained `start`/`end`/`playedLength` (Decision 5); `AudioPlayerPlayback`
+  seeks to the start and stops at the end, the runner bounds a clip by its played length. Decision: the sheet works
+  on takes; "Use this recording" keeps a take as a new recording (or stores the changed trim of the line's
+  recording, in place: overwrite-or-copy for recordings stays later, as the spike said); "Delete recording" removes
+  it from the line, the recording stays in the Sounds tab (deleting it there is behind the parent gate). The single
+  schema version has no migration test (nothing to migrate; the dump is committed for the first upgrade).
+- T3 done: `theater/performance/domain/recorded_clips.dart` (`RecordedClips` from `RecordingCatalog`), the Play path
+  passes it with an optional `playback` (`TheaterScreen.playback`, `TheaterStoryStage(playback:)`, for tests);
+  `usage_wiring.dart` wires `recordingUsageProvider` to the stories' answer. Tests: the runner with a real library
+  over a temp folder (trim honoured, a deleted recording speaks).
+- T4 done: `lib/features/editor/` (`EditorSession`, `StoryEditorController`, `StoryEditorScreen` with the line sheet,
+  `EditorStoryEditing`), `stories`' `StoryEditing` port (`story_editing.dart`, `UnwiredStoryEditing`,
+  `storyEditingOverrides`; `Story.withContent`), `lib/app/editor_wiring.dart` applied in `main.dart`; "Edit" on the
+  Stories tab's readable cards (`editStory-<id>`) and in the review (`reviewEdit`; the review reloads the draft when
+  the editor closes). Decisions: the editor uses `stories` and `audio` only (theater through `StoryStage.playDraft`,
+  drawings with plan 9); recordings made in a session that no stored story uses are deleted when the editor closes
+  (`RecordingTidier` in `audio`, asked against the stored stories), so an unsaved or undone take leaves nothing; an
+  unchanged text is no edit. Tests: session unit tests, the screen at four sizes, the tab and review "Edit".
+- T5 done: `SoundsTab` replaces the placeholder in `library_home_screen.dart` (string `soundsPlaceholder` removed; the
+  rename dialog owns its controller, found by its test); C4 `stage_set_changes.dart` (`sameScreen`, `sameScreens`,
+  `changedScreens`: structural comparison functions instead of `==`/`hashCode` on the model, which would change the
+  identity semantics other code relies on) used by the stage set editor's dirty check and `_askUsed`; C9 `usesOfAll`
+  in `resources` (used by `drawings`' tabs, `stories`' `storiesUsing`, `audio`'s Sounds tab). Tests for each. iOS
+  microphone text (Info.plist, en/de InfoPlist.strings) names recording lines (Decision 7); Android's `RECORD_AUDIO`
+  exists since plan 6.
+- T6 written: `integration_test/record_in_place_test.dart` (the acceptance walk, with the Sounds tab's list, rename,
+  play and delete with users folded in: decision, one walk instead of a second file `sounds_test.dart`, to spare the
+  Android platform run; the recorder is a stand-in writing a file, `--dart-define=KRITZEL_REAL_RECORDER=true` uses the
+  device's microphone). `library_views_test.dart` expects the `SoundsTab`.
+- T7 done: ADR-0019 and ADR-0023 amendments, ADR-0022 note, ADR index; `docs/modules/editor.md` (new) and the modules
+  index; `audio.md` (part `recordings`, level 2 solid), `stories.md` (edit operations, `StoryEditing`, C4),
+  `theater.md` (`RecordedClips`, trimmed clips), `resources.md` (`usesOfAll`), `drawings.md`; architecture §3
+  (microphone), §4, §5 level 1 (`editor` solid, `editor → stories`, `editor → audio`; `audio → resources` "refs, tags,
+  usage") and rows, §8 (recordings' privacy; `audio.sqlite`), §9, §11, §12; `CLAUDE.md` "Project specifics"; `TASKS.md`;
+  `docs/log.md`. Docs validator conformant (the 2 known warnings).
+- T8 checks: all gates local (format, analyze, `build_runner` no diff, full `flutter test` 2753 passed / 9 skipped
+  before the review fixes, boundaries and SPDX 0, docs validator conformant). `/code-review` medium on the branch:
+  6 findings, all confirmed and fixed with tests: an interrupted take kept counting (the `Recorder` port gained
+  `interrupted`); the review's change round was cleared when the editor closed without saving (reloads only when
+  `updatedAt` changed); a changed trim wrote the shared recording at once (now a copy, `RecordingLibrary.duplicate`,
+  `isNew: true`, so undo, "Discard" and other stories are safe); a second save returned while one was in flight and
+  the tidier could delete a new recording before it (save waits and saves again; close waits); "Delete" after
+  "Record again" removed the line's recording (it now throws the take away and shows the recording again); unwired
+  usage let the tidier delete used recordings (unwired now can't answer, so it keeps). The first iOS phone run found
+  the editor squeezed by the closing keyboard (`resizeToAvoidBottomInset: false`, focus dropped when the line sheet
+  closes).
+- `record_in_place_test.dart` passes on an iPhone 18 Pro simulator clone (iOS 27.2). Intent: push `feat/record-in-place`
+  and open the PR; then the full iOS suite locally on an iPhone and an iPad simulator clone.
+- PR #134 opened (head 981c0a8); `main` moved on (#131, #132), so the PR conflicted in `docs/log.md`: merged
+  `origin/main` (both log entries kept; main changed only docs, `scripts/` and `tool/`). Intent: push the merge.

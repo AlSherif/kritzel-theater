@@ -51,6 +51,15 @@ Story paperStory(String id, String title, String language,
       ])),
     );
 
+/// Records the stories it was asked to edit.
+final class _Editing implements StoryEditing {
+  final edited = <String>[];
+
+  @override
+  Future<void> edit(BuildContext context, StoryId story) async =>
+      edited.add(story.value);
+}
+
 void main() {
   final h = LibraryTabHarness.install();
 
@@ -267,6 +276,22 @@ void main() {
       expect(find.byKey(const ValueKey('story-draft')), findsNothing);
       await h.tapKey(tester, 'storiesFilter-all');
       expect(find.byKey(const ValueKey('story-de')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets('every readable card opens the story editor ($label)',
+        (tester) async {
+      await seed(tester);
+      final editing = _Editing();
+      await h.pump(tester, size, const StoriesTab(),
+          locale: 'en', extra: storyEditingOverrides(editing));
+      expect(tester.getSize(find.byKey(const ValueKey('editStory-de'))).height,
+          greaterThanOrEqualTo(48));
+      await h.tapKey(tester, 'editStory-de');
+      await h.tapKey(tester, 'editStory-en');
+      expect(editing.edited, ['de', 'en']);
       expect(tester.takeException(), isNull);
     });
   }

@@ -8,21 +8,8 @@ import '../../../../core/widgets/used_in.dart';
 /// The stories that use any of [resources] (stage sets or screens), each once, in order; a
 /// failing answer counts as none.
 Future<List<ResourceUse>> storiesUsing(
-    ResourceUsage usage, Iterable<ResourceRef> resources) async {
-  final found = <ResourceRef, ResourceUse>{};
-  for (final resource in resources) {
-    try {
-      for (final use in await usage.usesOf(resource)) {
-        if (use.user.kind == ResourceKind.story) {
-          found.putIfAbsent(use.user, () => use);
-        }
-      }
-    } catch (_) {
-      // Unknown users: nobody is named.
-    }
-  }
-  return [...found.values];
-}
+        ResourceUsage usage, Iterable<ResourceRef> resources) =>
+    usesOfAll(usage, resources, kinds: const {ResourceKind.story});
 
 /// The "Used in …" line of a delete dialog for [uses] (plan story-store, Decision 5); null for
 /// none.

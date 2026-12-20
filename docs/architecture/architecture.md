@@ -44,10 +44,10 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 ## 3. Context and scope
 ```mermaid
 flowchart LR
-  family([Parent and kid]) -- "drawing photos, prompts, own lines, watch stories" --> sys[Kritzel-Theater app]
+  family([Parent and kid]) -- "drawing photos, prompts, own lines, recorded lines, watch stories" --> sys[Kritzel-Theater app]
   sys -- "the straightened drawing, story requests" --> openrouter[[OpenRouter]]
   openrouter -- "names, roles, descriptions, boxes; story scripts as JSON" --> sys
-  sys -- "camera, photos, TTS, speech-to-text (on device; the device service only by a parent's choice), secure key storage" --> device[[Device platform]]
+  sys -- "camera, photos, microphone (recordings), TTS, speech-to-text (on device; the device service only by a parent's choice), secure key storage" --> device[[Device platform]]
   sys -- ".story bundles via share sheet" --> others([Other families])
   sys -- "source code link, AGPL section 13" --> repo[[Source repository]]
 ```
@@ -55,7 +55,7 @@ flowchart LR
 | External system | Purpose | Protocol / format |
 |---|---|---|
 | OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model describes a drawing and names its figures (AI scan, ADR-0017) and describes a stage set from one contact sheet of its scenes (`stories`, ADR-0017 amendment); text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
-| Device platform | Camera and photo picker, text-to-speech, speech-to-text (on the device; the platform's recognition service, which may send the voice to Apple or Google, only when a parent switched it on, ADR-0024), Keychain/Keystore for the key, share sheet | Flutter plugins; own method channels (Personal Voice, dictation) |
+| Device platform | Camera and photo picker, microphone (recorded lines, kept on the device), text-to-speech, speech-to-text (on the device; the platform's recognition service, which may send the voice to Apple or Google, only when a parent switched it on, ADR-0024), Keychain/Keystore for the key, share sheet | Flutter plugins (the recorder: `record`); own method channels (Personal Voice, dictation) |
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
 
@@ -74,8 +74,9 @@ The app offers no API to other processes. Its only file format crossing devices 
   stage sets from `stories`, figures and pictures from `drawings`, voices and recordings from `audio`, which speaks
   lines and plays clips without knowing scripts, ADR-0019) and owns the screens Play, Try on stage and Play through;
   `stories`' screens reach them through the `StoryStage` port the app shell wires, so `stories` doesn't use `theater`.
-  The planned `editor` module composes the story editor from the theater's stage, `drawings` and `audio` and owns no
-  stories.
+  The `editor` module composes the story editor from `stories` (load, save, the script's pure edit operations, play
+  through `StoryStage`) and `audio` (the record sheet) and owns no stories; `stories`' screens open it through the
+  `StoryEditing` port the shell wires.
 - **Each module owns its data** (ADR-0004): its own drift database and file folder; other modules refer to its data by id.
 - **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`DrawingAnalyzer` in `drawings`, `StageSetAnalyzer` in `stories`, later `ScriptAuthor`),
   implemented by adapters in the consuming module's `data/`. Every adapter that calls a provider goes through
@@ -93,8 +94,8 @@ The app offers no API to other processes. Its only file format crossing devices 
 |---|---|---|
 | Story script model and validation | core | `stories` (part `script`) |
 | Puppet performance | core | `theater` |
-| Story editing (the session of one editor) | supporting | `editor` (planned, plan record-in-place) |
-| Speech synthesis, playback, dictation (later recordings) | generic | `audio` |
+| Story editing (the session of one editor) | supporting | `editor` |
+| Speech synthesis, playback, dictation, recordings | generic | `audio` |
 | Figure extraction from drawings | core | `drawings` |
 | Story writing, keeping, sharing; stage sets | supporting | `stories` |
 | The shared vocabulary of the family's things (references, tags, "where used") | shared kernel | `resources` |
@@ -107,7 +108,7 @@ The app offers no API to other processes. Its only file format crossing devices 
 flowchart LR
   subgraph app_[Kritzel-Theater app]
     shell["app shell (lib/app)"]
-    editor["editor (planned)"]
+    editor[editor]
     theater[theater]
     stories[stories]
     drawings[drawings]
@@ -115,9 +116,9 @@ flowchart LR
     resources[resources]
     ai_access[ai_access]
   end
-  shell -- "routes, wiring (StoryStage, usage), settings" --> theater
-  editor -.-> theater
-  editor -.-> stories
+  shell -- "routes, wiring (StoryStage, StoryEditing, usage), settings" --> theater
+  editor -- "load, save, edit operations, play from a scene (StoryStage)" --> stories
+  editor -- "record sheet, recordings" --> audio
   theater -- "story to play, stage sets, script model, validate" --> stories
   theater -- "figures, pictures, palettes" --> drawings
   theater -- "voices, playback" --> audio
@@ -126,13 +127,13 @@ flowchart LR
   stories -- "dictation (the story wish)" --> audio
   stories -- "refs, tags, usage" --> resources
   drawings -- "refs, tags, usage" --> resources
-  audio -- "refs" --> resources
+  audio -- "refs, tags, usage" --> resources
   drawings -- "AI scan: describe, name, find figures" --> ai_access
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
   drawings -- "camera, photos" --> device[[Device platform]]
-  audio -- "text-to-speech, audio out, voice packs, Personal Voice, speech-to-text" --> device
+  audio -- "text-to-speech, audio out, voice packs, Personal Voice, speech-to-text, microphone" --> device
 ```
-Solid arrow = call through the module's barrel file; dashed = planned (`editor`, created by plan
+Solid arrow = call through the module's barrel file (`editor` since plan
 [record-in-place](../plans/m4-story-writing-8-record-in-place.md), ADR-0023). The app shell (composition root) may use
 every module; only one arrow is drawn to keep the diagram readable. `lib/core/` (shared technical code) is left out: every module may use it,
 it uses no module.
@@ -140,13 +141,13 @@ it uses no module.
 | Block | Responsibility (one sentence) | Owns data | Public interface |
 |---|---|---|---|
 | [`theater`](../modules/theater.md) | The performance: loads a story or a stage set (script and stage sets from `stories`, figures and pictures from `drawings`, voices and clips from `audio`) and plays it as a paper-puppet show with captions; owns Play, Try on stage and Play through (ADR-0023). Level 2: enforced parts (`performance`, `stage`, `effects`), [structure](../modules/theater.md#structure-level-2). | stage settings (speaker cue, caption style, effects look) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites, drawings and their palettes, optional `VoiceSource` and `TheaterClips`; default voice from `audio`), the `TheaterClips` port (ADR-0022), `StageSettingsScreen` ("Stage"), `TryOnStageScreen` with `ShowChoice`, `TheaterStoryStage` (its side of `stories`' `StoryStage`, wired by the shell) |
-| `editor` (planned) | One story editor composed of the theater's stage, `drawings`' editing and `audio`'s recorder; owns no stories, holds only the session (ADR-0023; created by plan record-in-place). | none | planned: `StoryEditorScreen` |
-| [`audio`](../modules/audio.md) | The family's sounds and voices: plays clips as they are and speaks lines with the own voices, the device's text-to-speech or the Personal Voice (ADR-0019). Turns speech into text on the device (ADR-0024). Level 2: enforced parts (`playback`, `voices`, `dictation`; later `recordings`), [structure](../modules/audio.md#structure-level-2). | voice choices (preferred and narrator voice per language, tempo; legacy keys `theater.*`), the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021); the dictation setting `audio.dictation.allowDeviceService`; later recordings | `audio.dart`: the `VoiceSource` port with `SpokenLine`, `VoiceShape`, `VoiceLimits` (no script types), `deviceVoiceProvider`, `voicePacksProvider` (the one wiring point of the voice packs), `registerVoiceLicences`, `VoiceSettingsScreen` ("Voices", with the dictation setting), `AudioPlayback` with `Clip`, `DevicePlayback`; the `Dictation` port with `dictationRoute`, `dictationProvider`, `ensureDictation`, `DictationButton` |
+| [`editor`](../modules/editor.md) | The story editor: a stored story's scenes and lines, edit a line's text, record a line in place, play from a scene, undo and redo; composed of `stories` and `audio` (later the theater's stage and `drawings`, plan 9); owns no stories, holds only the session (ADR-0023). | none (the session) | `editor.dart`: `StoryEditorScreen`, `EditorStoryEditing` (behind `stories`' `StoryEditing`, wired by the shell) |
+| [`audio`](../modules/audio.md) | The family's sounds and voices: plays clips as they are and speaks lines with the own voices, the device's text-to-speech or the Personal Voice (ADR-0019). Turns speech into text on the device (ADR-0024). Keeps the family's recordings (record sheet, Sounds tab). Level 2: enforced parts (`playback`, `voices`, `dictation`, `recordings`), [structure](../modules/audio.md#structure-level-2). | voice choices (preferred and narrator voice per language, tempo; legacy keys `theater.*`), the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021); the dictation setting `audio.dictation.allowDeviceService`; the recordings (`audio.sqlite`, AAC `.m4a` files in `<app documents>/audio/`, ADR-0019 amendment) | `audio.dart`: the `VoiceSource` port with `SpokenLine`, `VoiceShape`, `VoiceLimits` (no script types), `deviceVoiceProvider`, `voicePacksProvider` (the one wiring point of the voice packs), `registerVoiceLicences`, `VoiceSettingsScreen` ("Voices", with the dictation setting), `AudioPlayback` with `Clip`, `DevicePlayback`; the `Dictation` port with `dictationRoute`, `dictationProvider`, `ensureDictation`, `DictationButton`; `Recording`, the `RecordingCatalog` read port, `Recorder`, `showRecordSheet`, `SoundsTab`, `RecordingTidier` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records and parts records (`drawings.sqlite`), the cut-out model (bundled; a checked copy on Android) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`SizeClass`, `AiTagChips`; `TagSet` comes from `resources`), `MakeStageSetDrafts`, `resourceUsageProvider` ("Used in", "By story", delete dialogs; wired by the shell), figure import (M5) |
-| [`stories`](../modules/stories.md) | Writes, keeps and shares stories and keeps their formats (the script model and its validation, `Story`, the storage and LLM formats) and the stage sets. Level 2: enforced parts (`script`, `stage_sets`, `library`, `writing`: the writer, `ScriptAuthor` on `ai_access`, "Make a story" and the review; later `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v3, ADR-0022) with what each uses, their marks and "based on" (schema v4, plan prompt-screen), attachments (M4) | `stories.dart`: the script model whole (`StoryScript`, `validateScript` → `ValidScript`, limits; format v3, ADR-0022); Story model (`Story`, sealed `StoryContent`, `ScriptedStory`, `StoryBrief`); the `StoryStage` port (`storyStageOverrides`, wired by the shell), what the theater reads (`playableStoriesProvider`, `StageSetCatalog`, `stageSetCasting`, `ShowFigure`, the stage set canvas); the library's `StageSetsTab` and `StoriesTab` (the stored stories: make, filter, play in their language, open a draft, make a new story from one, delete), the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` (passed by the shell to the tabs), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); the story editor (M4) |
+| [`stories`](../modules/stories.md) | Writes, keeps and shares stories and keeps their formats (the script model and its validation, `Story`, the storage and LLM formats) and the stage sets. Level 2: enforced parts (`script`, `stage_sets`, `library`, `writing`: the writer, `ScriptAuthor` on `ai_access`, "Make a story" and the review; later `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v3, ADR-0022) with what each uses, their marks and "based on" (schema v4, plan prompt-screen), attachments (M4) | `stories.dart`: the script model whole (`StoryScript`, `validateScript` → `ValidScript`, limits; format v3, ADR-0022); Story model (`Story`, sealed `StoryContent`, `ScriptedStory`, `StoryBrief`); the `StoryStage` port (`storyStageOverrides`, wired by the shell), what the theater reads (`playableStoriesProvider`, `StageSetCatalog`, `stageSetCasting`, `ShowFigure`, the stage set canvas); the library's `StageSetsTab` and `StoriesTab` (the stored stories: make, filter, play in their language, open a draft, make a new story from one, delete), the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` (passed by the shell to the tabs), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); the script's pure edit operations (`LinePath`, `setLineText`, `attachRecording`, `removeRecording`), `StoryLibrary` and the `StoryEditing` port (`storyEditingOverrides`, wired by the shell) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016), the cost gate's setting and today's spend (`shared_preferences`) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiProblem` with its messages, `PortableSchema` and `checkPortableSchema`, `AnswerReader`, `AiSettingsScreen` (connect, consent, model per slot, daily limit), `ensureAiConsent`, `ensureAiSend`, `AiSendNotice`, providers |
 | [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references and the tag rules (ADR-0020). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`, the `ResourceUsage` port with `ResourceUse` and `NoResourceUsage` ("where used", answered by the using module); later `ResourceInfo`, `ResourceSearch` |
-| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Stage, Voices, AI, Licences; behind the parent gate), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`; `stage_wiring.dart`: the theater as `stories`' `StoryStage`); planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
+| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Stage, Voices, AI, Licences; behind the parent gate), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`; `stage_wiring.dart`: the theater as `stories`' `StoryStage`; `editor_wiring.dart`: the editor as `stories`' `StoryEditing`; the answer into `audio`'s recordings); planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate, the `Crayon` drawing toolkit, pinned asset files (`pinned_assets.dart`: the voice packs' and the cut-out model's locks, checked copies and licence texts). | none | imported directly |
 
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
@@ -183,7 +184,9 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   reads Dart only: what an OS recognizer sends is kept in check by the native code (`requiresOnDeviceRecognition`,
   `createOnDeviceSpeechRecognizer`), a source guard test and the channel's `route` on every device.
   A guard test (`test/architecture/no_logging_guard_test.dart`) keeps `print`, `debugPrint` and `dart:developer`
-  logging out of all of `lib/`.
+  logging out of all of `lib/`. Recordings (`audio`'s part `recordings`) are made only when the family taps record,
+  stay on the device in `audio.sqlite` and `<app documents>/audio/`, go to no AI and no network and are never logged;
+  only a later `.story` export behind the parent gate may carry them (ADR-0019 amendment).
 - **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
   `AiGateway`; it refuses a request without the parent's current consent (versioned, bound to the provider) before
   anything is sent, checks the request limits, opens every system message with a fixed kid-safe preamble, adds
@@ -237,8 +240,9 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   runs `dart run drift_dev make-migrations` (configured per database in `build.yaml`): schema dumps in
   `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version
   (first used by `drawings` schema v2, [ADR-0011](adr/0011-figures-with-suggested-roles.md); v3 in
-  [ADR-0012](adr/0012-figure-orientation.md)). Two databases so far: `drawings.sqlite` (`drawings`) and `stories.sqlite`
-  (`stories`, v2 since the AI's stage set descriptions, v3 since the story store). Data that changes owner moves through a port of the old owner, never by reading its
+  [ADR-0012](adr/0012-figure-orientation.md)). Three databases so far: `drawings.sqlite` (`drawings`), `stories.sqlite`
+  (`stories`, v2 since the AI's stage set descriptions, v3 since the story store, v4 since the prompt screen) and
+  `audio.sqlite` (`audio`'s recordings, v1 since plan record-in-place). Data that changes owner moves through a port of the old owner, never by reading its
   tables: saved backdrops reach `stories` through `drawings`' `BackdropHandover` (pending, then finished per item;
   idempotent, run once at start), and the legacy rows are dropped before the beta.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
@@ -278,11 +282,11 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
 - [ADR-0016](adr/0016-ai-access-gate.md): the AI access gate: one public `AiGateway` with typed results and failures; an OpenAI-compatible client behind a base URL that adds `data_collection: deny` for OpenRouter; OAuth PKCE with a localhost callback the app serves (or a pasted key), checked and kept only in secure storage; models per generic slot (`vision`, `story`) as configuration; no request without the current parent consent.
 - [ADR-0017](adr/0017-ai-scan.md): the AI scan: one request per straightened drawing through `drawings`' `DrawingAnalyzer` port with a portable strict schema, a parser that keeps everything, English tags by category; the scan record (applied in the store's transaction, the family's values win, undo), the cut assist (the AI's box, the cut stays on the device), checking the results, stage set drafts and descriptions (`stories`' `StageSetAnalyzer`, one contact sheet), finding a figure's parts on request.
 - [ADR-0018](adr/0018-parts-of-stories.md): `stories` gets enforced inner parts (`stage_sets`, `writing`, `sharing`, `library`) with part barrels checked by the boundary check, one `stories.sqlite` with tables owned per part, figures read through `drawings`' narrow `FigureCatalog` port; no `stage` module and no `.story` sharing module for now (accepted 2026-12-18, built 2026-12-19: `stage_sets` and `library`).
-- [ADR-0019](adr/0019-sounds-and-voices-live-in-audio.md): the family's sounds and voices live in a top-level module `audio` (`audio → resources` only; parts `playback`, `voices`, later `recordings`, `dictation`); the voice engine moved from `theater` with its own `SpokenLine` without script types; one wiring point for the voice packs; stored keys and paths unchanged (accepted 2026-12-18, changed by the owner and built 2026-12-19).
+- [ADR-0019](adr/0019-sounds-and-voices-live-in-audio.md): the family's sounds and voices live in a top-level module `audio` (`audio → resources` only; parts `playback`, `voices`, `dictation`, `recordings`); the voice engine moved from `theater` with its own `SpokenLine` without script types; one wiring point for the voice packs; stored keys and paths unchanged (accepted 2026-12-18, changed by the owner and built 2026-12-19; amended 2026-12-20: recordings built, `audio.sqlite`, the `record` package behind a `Recorder` port, stored trim points).
 - [ADR-0020](adr/0020-resources-share-a-vocabulary.md): a pure module `resources` with `ResourceRef`, `ResourceKind` and the family's tag rules, used by `drawings` and `stories`; only what is identical for two kinds; usage answered by the using module, search per owner, no central store (accepted 2026-12-18, built 2026-12-19).
 - [ADR-0021](adr/0021-spoken-lines-clips-voice-packs.md): `VoiceSource.speak(SpokenLine)` with `prepare`; role voices for every synthesized voice (recordings unchanged); the own Piper voices as bundled voice packs behind `VoicePacks`, rendered on the device by ONNX Runtime (`flutter_onnxruntime`, iOS 16 minimum) into WAV clips and played through ADR-0010's `AudioPlayback`; `RoutingVoice` by the domain's choice rule; the native code home rule (accepted 2026-12-19; the engine's home is `audio` since ADR-0019).
 - [ADR-0022](adr/0022-story-script-format-v2.md): story script format v2 in one bump with a v1 → v2 migration: placement scale and figure, cast six, stage and figure effects, ways up and down, transformations, journeys with travellers, `asDrawn`, screen references resolved by `stories` and never stored resolved, `ClipRef` with `TheaterClips`, stage wishes and stored text limits, mood and style, sources and origin; the overwrite-or-copy rule for used stage sets. Amended (v3, 2026-12-19): entrances up, down and at a size, the story's brief, system marks and "based on", with a v2 → v3 migration.
-- [ADR-0023](adr/0023-theater-performs-stories-keep-formats.md): module structure: the theater performs (parts `performance`, `stage`, `effects`; uses `stories`, `drawings`, `audio`; owns Play, Try on stage and Play through), `stories` keeps the formats (`story_script` became its part `script`) and reaches the theater only through the `StoryStage` port the shell wires; a narrow `StageSetCatalog` and the playable story for the theater; a planned `editor` module that owns no stories; domain purity over the import closure (accepted 2026-12-19).
+- [ADR-0023](adr/0023-theater-performs-stories-keep-formats.md): module structure: the theater performs (parts `performance`, `stage`, `effects`; uses `stories`, `drawings`, `audio`; owns Play, Try on stage and Play through), `stories` keeps the formats (`story_script` became its part `script`) and reaches the theater only through the `StoryStage` port the shell wires; a narrow `StageSetCatalog` and the playable story for the theater; an `editor` module that owns no stories (built 2026-12-20 by plan record-in-place, with the `StoryEditing` port); domain purity over the import closure (accepted 2026-12-19).
 - [ADR-0024](adr/0024-speech-recognized-on-the-device.md): speech is recognized on the device (part `dictation` of `audio`, own channels: iOS `requiresOnDeviceRecognition`, Android `createOnDeviceSpeechRecognizer`); the platform's recognition service only when a parent switched the setting on (off by default, behind the parent gate from the microphone), an on-device recognizer always first; the owner's exception to the kids' privacy rule; no `speech_to_text` plugin (accepted 2026-12-19, built 2026-12-20).
 - [ADR-0025](adr/0025-cut-assist-on-device-model.md): the cut assist cuts the AI's findings with EfficientSAM-S (fp32, Apache-2.0) on the device through `flutter_onnxruntime`, box prompts grown with ink and arbitrated between findings, the model-free repair as the fallback; bundled now from the repository's release `cut-out-model-v1`, pinned by SHA-256 (`lib/core/pinned_assets.dart`, shared with the voice packs), the optional download before the beta; licence, provenance and the SA-1B note with the files (accepted 2026-12-19).
 
@@ -358,8 +362,8 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   hand-written lines (`stage_sets` 7,750, `library` 2,130, `script` 1,440); the show builders and Try on stage moved to
   the theater.
 - **`theater` holds the performance** (ADR-0023): about 7,350 lines in three enforced parts (`stage` 4,040, `effects`
-  2,120, `performance` 1,180), depending on `stories`, `drawings` and `audio`. The planned `editor` composes its stage
-  instead of growing it.
+  2,120, `performance` 1,180), depending on `stories`, `drawings` and `audio`. The `editor` (plan record-in-place) composes
+  the story editor instead of growing it.
 
 ## 12. Glossary
 | Term | Meaning |
@@ -379,7 +383,11 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
 | Way | How a screen is reached from the previous one on a stage set's path: a direction (left, right, up or down) and optionally one repeating tile that scrolls for 1–8 screens; plays as a pan, with a travel over the tile (`stories`). |
 | Play-through | The automatic show of a whole stage set: its screens in path order joined by pans and travels, a figure on two screens gliding across (`stories`). |
 | Spoken line | One line as the voice gets it: text, language and speaker (narrator, or a role with the pitch and speed it speaks with in this show, its voice shape) (`audio`, ADR-0021, ADR-0019). |
-| Clip | A sound file played as it is: a line the own voice rendered, later a recorded line (`audio`, ADR-0010, ADR-0021). |
+| Clip | A sound file played as it is: a line the own voice rendered or a recorded line, from its trim start to its trim end (`audio`, ADR-0010, ADR-0021). |
+| Recording | A sound the family recorded with the microphone, kept in `audio` as a library item with a name, tags and "Used in"; a line plays it instead of the voice (`SayStep.recording`, a `ClipRef` holding the recording's id). Listed in the Sounds tab. |
+| Trim | The start and end of a recording that play, stored with it; the file itself is never cut (`audio`). |
+| Story editor | The `editor` module's screen for a stored story: scenes, lines, edit a line's text, record a line in place, play from a scene, undo and redo. |
+| Edit operation | A pure change of a story script in `stories/script` (`setLineText`, `attachRecording`, `removeRecording`), addressed by a `LinePath`; returns the new script or why it was refused. |
 | Voice pack | One of the app's own voices with its phonemizer files, bundled in the build (`audio`, ADR-0021). |
 | App voice | The own voice of a language as the voice list offers it: listed first and chosen automatically while its pack is present (`audio`). |
 | Stage set draft | A stage set made from analysed pictures at the end of "Check the AI's results": per picture the figures the AI didn't call fixed are taken out and placed where drawn, the title and setting from the first picture's analysis; one for all pictures or one per picture (`stories`, ADR-0017 amendment). |
@@ -433,7 +441,7 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
 | Line | One `say` step: text spoken by a cast member or the narrator. |
 | Stage | The theater's Flame canvas on which a script is performed, with its runner, captions and voices (the theater's part `stage`). |
 | Performance | A show the family starts: Play (a stored story), Try on stage, Play through (a stage set); the theater loads the script, the stage sets, the figures and the voices and plays them (the theater's part `performance`, ADR-0023). |
-| Editor | The planned module `editor`: one story editor composed of the theater's stage, `drawings`' editing and `audio`'s recorder; it owns no stories, only the session (ADR-0023). |
+| Editor | The module `editor`: one story editor composed of `stories` and `audio` (later the theater's stage and `drawings`' choosers); it owns no stories, only the session (ADR-0023). |
 | Story request | What the writer is sent for a brief: text only, the chosen stage sets' screens as places `p1` … and the figures as `f1` … (opaque ids the answer echoes), their names, roles and descriptions, the drawings' style and technique, the family's wish, own lines and modifiers, and the story's language (`StoryRequest`, `stories`' part `writing`). |
 | Own lines | Lines the family wrote themselves (`Name: text`); the writer keeps them word for word and in order and only adds staging (`stories`' part `writing`, Q10). |
 | Make a story | The one screen where the family asks the writer for a story: picked stage sets and figures, a wish (an idea, typed or said, or their own lines), tone, genre or a story idea, the story's language; reached from the Stories tab, a stage set, picked figures or a picture (`StoryMakerScreen`, `stories`' part `writing`). |

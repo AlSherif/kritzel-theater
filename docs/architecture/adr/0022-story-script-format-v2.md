@@ -154,3 +154,9 @@ and the rebase come with plan [prompt-screen](../../plans/m4-story-writing-7-pro
 entrances onto v2 (a visible grow step after entering, the owner's F2), prefixed free tags for drafts (they could be
 typed, renamed and sent to the AI), stored version numbers (they break when a story in the middle is deleted). The
 lighting spike's per-scene weather, glows and transitions will be their own bump (v4) on top.
+
+## Note: `ClipRef` holds a recording id (2026-12-20, plan [record-in-place](../../plans/m4-story-writing-8-record-in-place.md))
+`ClipRef.id` is the id of a recording in `audio` (`RecordingId`); the theater's `RecordedClips` answers `TheaterClips`
+from `audio`'s `RecordingCatalog` (the trim points included) and answers null for a recording that is gone or unreadable,
+so the line speaks with the voice. The format doesn't change.
+

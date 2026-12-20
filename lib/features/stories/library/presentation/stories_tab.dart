@@ -13,6 +13,7 @@ import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
 import '../domain/story.dart';
 import '../domain/story_library.dart';
+import 'story_editing.dart';
 import 'story_providers.dart';
 import 'story_stage.dart';
 
@@ -29,7 +30,8 @@ enum StoriesFilter { all, drafts, samples }
 /// stored stories as cards (the first source picture, or paper, the title, the language, the
 /// marks as chips and the date), newest first. Tapping a story plays it in its own language (in
 /// the theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
-/// Every card offers "Make a new story from this" ([onMakeNewFrom]); deleting is behind the
+/// Every card offers "Edit" (the story editor, through [StoryEditing]; plan record-in-place) and
+/// "Make a new story from this" ([onMakeNewFrom]); deleting is behind the
 /// parent gate, which says how many stories were made from it (they are rebased). A story of a
 /// newer app version or a damaged one shows, but doesn't play. Without stories it says where
 /// they come from. The writer's doors come from the app shell: this part doesn't use `writing`.
@@ -231,6 +233,11 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
               story: shown[index],
               onOpen: () => _open(shown[index]),
               onDelete: () => _delete(shown[index]),
+              onEdit: shown[index].problem == null
+                  ? () => _once(() => ref
+                      .read(storyEditingProvider)
+                      .edit(context, shown[index].id))
+                  : null,
               onMakeNewFrom: switch (widget.onMakeNewFrom) {
                 final make? when shown[index].problem == null => () =>
                     _once(() => make(context, shown[index].id)),
@@ -251,11 +258,13 @@ class _StoryCard extends StatelessWidget {
       {required this.story,
       required this.onOpen,
       required this.onDelete,
+      this.onEdit,
       this.onMakeNewFrom});
 
   final StorySummary story;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
+  final VoidCallback? onEdit;
   final VoidCallback? onMakeNewFrom;
 
   @override
@@ -353,6 +362,15 @@ class _StoryCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onEdit != null)
+                  IconButton(
+                    key: ValueKey('editStory-$id'),
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    tooltip: l10n.editStory,
+                    icon: const Icon(Icons.edit_note),
+                    onPressed: onEdit,
+                  ),
                 if (onMakeNewFrom != null)
                   IconButton(
                     key: ValueKey('makeNewFromStory-$id'),
