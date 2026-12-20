@@ -128,6 +128,22 @@ enum EditRefusal {
   /// The edited script would break a blocking rule the script kept before (e.g. a longer line
   /// makes the story too long).
   breaksRule,
+
+  /// The script has no scene with the given id.
+  noSuchScene,
+
+  /// The role is not in the cast.
+  noSuchRole,
+
+  /// The role is not on stage when the scene starts (it enters later), so it has no start
+  /// place, size or scene figure.
+  notPlaced,
+
+  /// A start place outside the stage (x or y outside 0..1).
+  offStage,
+
+  /// A start size outside [ScriptLimits.minScale]..[ScriptLimits.maxScale].
+  scaleOutOfRange,
 }
 
 /// Sets the text of the line at [path] to [text] (trimmed), keeping its speaker and recording
@@ -177,6 +193,129 @@ StoryScript scriptFromScene(StoryScript script, int index) {
   return _withScenes(script, scenes);
 }
 
+/// Moves where [role] stands when the scene [scene] (its id) starts to [at] (the figure's foot
+/// line; plan manual-adjustment). Its moves during the scene are unchanged.
+EditResult moveStart(
+    StoryScript script, String scene, RoleId role, StagePoint at) {
+  if (!(at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1)) {
+    return EditRefused(EditRefusal.offStage);
+  }
+  return _replacePlacement(script, scene, role,
+      (p) => _placement(p, at: at, scale: p.scale, figure: p.figure));
+}
+
+/// Sets the size [role] has when the scene [scene] starts to [scale] (relative to the figure's
+/// base size, [ScriptLimits.minScale]..[ScriptLimits.maxScale]).
+EditResult scaleStart(
+    StoryScript script, String scene, RoleId role, double scale) {
+  if (!(scale >= ScriptLimits.minScale && scale <= ScriptLimits.maxScale)) {
+    return EditRefused(EditRefusal.scaleOutOfRange);
+  }
+  return _replacePlacement(script, scene, role,
+      (p) => _placement(p, at: p.at, scale: scale, figure: p.figure));
+}
+
+/// Lets [figure] play [role] in the whole story (its cast figure); the role keeps its name and
+/// voice, and a scene that gives the role a figure of its own keeps that one. Two roles may be
+/// played by the same figure (the rules allow it).
+EditResult swapRoleFigure(StoryScript script, RoleId role, FigureRef figure) {
+  if (!script.cast.any((c) => c.id == role)) {
+    return EditRefused(EditRefusal.noSuchRole);
+  }
+  return _checked(
+      script,
+      StoryScript(
+        cast: [
+          for (final member in script.cast)
+            if (member.id != role)
+              member
+            else
+              CastMember(
+                  id: member.id,
+                  name: member.name,
+                  figure: figure,
+                  voice: member.voice),
+        ],
+        scenes: script.scenes,
+        mood: script.mood,
+        style: script.style,
+      ));
+}
+
+/// Lets [figure] play [role] in the scene [scene] only (its placement's figure); null, or the
+/// role's cast figure, plays it with the cast figure again. The role must be on stage when the
+/// scene starts.
+EditResult swapSceneFigure(
+    StoryScript script, String scene, RoleId role, FigureRef? figure) {
+  final cast = script.cast.where((c) => c.id == role).firstOrNull;
+  if (cast == null) return EditRefused(EditRefusal.noSuchRole);
+  final own = figure == cast.figure ? null : figure;
+  return _replacePlacement(script, scene, role,
+      (p) => _placement(p, at: p.at, scale: p.scale, figure: own));
+}
+
+/// Sets the backdrop the scene [scene] takes place on (a stage set screen or paper, plan
+/// manual-adjustment); a travel's tile stays as it is.
+EditResult swapBackdrop(StoryScript script, String scene, Backdrop backdrop) {
+  if (!script.scenes.any((s) => s.id == scene)) {
+    return EditRefused(EditRefusal.noSuchScene);
+  }
+  return _checked(
+      script,
+      _withScenes(script, [
+        for (final s in script.scenes)
+          if (s.id != scene) s else _scene(s, backdrop: backdrop),
+      ]));
+}
+
+/// Replaces [role]'s placement in the scene [sceneId] by what [change] makes of it.
+EditResult _replacePlacement(StoryScript script, String sceneId, RoleId role,
+    Placement Function(Placement placement) change) {
+  final scene = script.scenes.where((s) => s.id == sceneId).firstOrNull;
+  if (scene == null) return EditRefused(EditRefusal.noSuchScene);
+  if (!script.cast.any((c) => c.id == role)) {
+    return EditRefused(EditRefusal.noSuchRole);
+  }
+  if (!scene.onStage.any((p) => p.role == role)) {
+    return EditRefused(EditRefusal.notPlaced);
+  }
+  final onStage = [
+    for (final p in scene.onStage) p.role == role ? change(p) : p,
+  ];
+  return _checked(
+      script,
+      _withScenes(script, [
+        for (final s in script.scenes)
+          if (s.id != sceneId) s else _scene(s, onStage: onStage),
+      ]));
+}
+
+Placement _placement(Placement p,
+        {required StagePoint at,
+        required double scale,
+        required FigureRef? figure}) =>
+    Placement(
+        role: p.role, at: at, facing: p.facing, scale: scale, figure: figure);
+
+/// [scene] with a new [backdrop] or [onStage]; the rest as it is.
+Scene _scene(Scene scene, {Backdrop? backdrop, List<Placement>? onStage}) =>
+    Scene(
+      id: scene.id,
+      transition: scene.transition,
+      backdrop: backdrop ?? scene.backdrop,
+      onStage: onStage ?? scene.onStage,
+      travel: scene.travel,
+      timeline: scene.timeline,
+      stageWish: scene.stageWish,
+    );
+
+/// [after] as the edit's result, unless it brings in a blocking issue [before] didn't have.
+EditResult _checked(StoryScript before, StoryScript after) {
+  final brought = _newBlockingIssues(before, after);
+  if (brought.isNotEmpty) return EditRefused(EditRefusal.breaksRule, brought);
+  return Edited(after);
+}
+
 EditResult _replaceLine(
     StoryScript script, LinePath path, SayStep Function(SayStep line) change) {
   final line = lineAt(script, path);
@@ -220,10 +359,7 @@ EditResult _replaceLine(
           stageWish: scene.stageWish,
         ),
   ];
-  final result = _withScenes(script, scenes);
-  final brought = _newBlockingIssues(script, result);
-  if (brought.isNotEmpty) return EditRefused(EditRefusal.breaksRule, brought);
-  return Edited(result);
+  return _checked(script, _withScenes(script, scenes));
 }
 
 StoryScript _withScenes(StoryScript script, List<Scene> scenes) => StoryScript(
