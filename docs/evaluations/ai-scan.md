@@ -361,6 +361,11 @@ neighbour's 1.1 % and the small child's head; on the device the model path cuts 
 3.7–7.9 s. **Spent: 0.0101 USD** by the answers' usage (budget 0.10 USD); the key's usage rose by 0.006 USD
 (3.0555 → 3.0615) right after the run.
 
+The same run without a prompt (`KRITZEL_EVAL_PROMPT=0`): 6 of 6 stories (one needed a second send), the AI's own names
+("Hoppel", "das Kätzchen"), 16 of 18 actors whole (the family's middle person 3.0 % foreign; the small child had no
+finding of its own), 0.0106 USD. The hint changes the names and does not cost the cut: the same actors pass with and
+without it. **Both runs: 0.0207 USD.**
+
 ### Round 1 (2026-12-15, default efforts)
 | Model | Actors @0.5 | Items @0.5 | Roles | Valid scans / parts | Time per scan | Cost per drawing |
 |---|---|---|---|---|---|---|

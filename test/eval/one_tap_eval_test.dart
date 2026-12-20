@@ -17,7 +17,8 @@ import 'one_tap_eval.dart';
 /// KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/one_tap_eval_test.dart
 /// ```
 ///
-/// Optional: `KRITZEL_EVAL_PHOTOS` (comma-separated photo names), `KRITZEL_EVAL_OUT` (folder
+/// Optional: `KRITZEL_EVAL_PROMPT=0` (no prompt: the scan without a hint, the story without a
+/// wish), `KRITZEL_EVAL_PHOTOS` (comma-separated photo names), `KRITZEL_EVAL_OUT` (folder
 /// of the report and raw answers instead of `build/eval/one-tap`). The numbers go by hand into
 /// `docs/evaluations/ai-scan.md`, section "The one-tap chain".
 void main() {
@@ -39,6 +40,7 @@ void main() {
           if (only == null || only.isEmpty || only.contains(photo.name)) photo,
       ],
       budgetUsd: double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.10'),
+      withPrompt: env['KRITZEL_EVAL_PROMPT'] != '0',
       reportPath: '$out/one-tap.md',
       rawDir: '$out/raw',
     );
