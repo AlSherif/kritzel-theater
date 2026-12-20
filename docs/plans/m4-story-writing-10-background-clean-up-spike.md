@@ -110,3 +110,28 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-bgclean`, branch `feat/background-clean-up-spike` from `origin/main`
+  de8cf59 (baseline c6e61ec; plans 1–4, the cut-out fix PR #123 and the lighting spike PR #124 merged since); clean
+  tree. Adjustments: branch and worktree as named in the launch (not `spike/background-clean-up` in
+  `../kritzel-theater-bg`); masks are the cut-out fix's EfficientSAM-S figures (recorded `model-masks`, as the review
+  makes them) instead of the old segmenter candidates (better masks are what the app now fills); the owner's need of
+  2026-12-20 added as cases: a sun, moon or star painted into the background removed (light sources of the lighting
+  spike's `lights.json`); the launch allows committing small images derived from the six photos (plan: synthetic
+  only); no merge by this session (the orchestrator watches CI). Key usage before: 1.0522 USD (limit 6).
+- T1 done: `test/eval/background_clean_up_eval.dart` (+ `_test`, `_dry_run_test`), `scripts/background_clean_up.py`;
+  12 cases (3 synthetic, 6 photos with every actor out, 3 painted light sources: the family's sun, the animals' sun,
+  the owl's star/spider). Image-only models are served only by OpenRouter's images endpoint (`POST /images`,
+  `input_references`, `provider.data_collection: deny`): the harness takes both request shapes (decision: needed to
+  measure a cheap model; recorded for the ADR-0016 draft).
+- T3 spend: probes 0.0467 USD (nano-banana-3 0.0377 on the family's sun; flux-3-image-klein 404 on chat, 0 USD, then
+  0.0090 on the images endpoint); main run 0.5181 USD (flux-3-image-klein 11 × 0.009 = 0.099; gemini-nano-banana-3
+  11 × ~0.038 = 0.419); total 0.5648 USD in 24 paid requests, all 200.
+- T3 more spend (a third model and a repeat, as the budget allowed): gemini-nano-banana-3 repeat on the 9 photo cases
+  0.3438 USD; openai/gpt-image-2.6-flare (images endpoint) on the 9 photo cases 0.4509 USD (probe included). Total of
+  the spike 1.3595 USD in 42 paid requests (per the answers' `usage.cost`); the key's usage read 2.2160 after (1.1638
+  over the start, lagging); no more paid requests planned.
+- T2 done: `scripts/background_clean_up.py` (venv outside the repo: numpy 2.5.5, opencv-contrib-python 5.1.0.95,
+  Apache-2.0): NS, FSR fast, shift-map, the app's fade at 25/15/0 % (re-applied to the app's 35 % fill), the AI
+  answers pasted with a tone match; LaMa and MI-GAN not measured (Decision 4: trained on Places2, whose terms are
+  non-commercial research only; reported as excluded); PatchMatch not measured (no allowlisted packaged build; the
+  app's exemplar fill is the patch-based method).
