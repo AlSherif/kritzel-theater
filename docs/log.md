@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-20
+* **Update**: [stories](/modules/stories.md): the stage set editor keeps its portrait layout on a phone while the keyboard is open and shows only the panel until it closes (branch `fix/type-into-ios`: on an iPhone the wide layout rebuilt the figure name or setting field being typed into, which lost its focus and closed the keyboard); the device tests' `typeInto` finds the field again each time it uses it
 * **Update**: ADR-0002 amended (the owner, 2026-12-20: "yes to the use case rule and D1–D9 as proposed. and make sure all findings have a planned fix somewhere in the roadmap"):
   * Processes run as use cases in the owning module's or part's `domain/` (`…_use_case.dart`). A use case takes ports and returns results or a progress stream, and never takes a `BuildContext`, `Navigator`, widget or `Ref`.
   * Thin controllers call them. There is no central application layer.
