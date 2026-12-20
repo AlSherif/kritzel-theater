@@ -40,7 +40,10 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   [story-store](../plans/m4-story-foundations-5-story-store.md)): `usesOf(ref)` and `allUses(kind)` give
   `ResourceUse`s (the user's `ResourceRef` and its title, if it has one), `changes` fires when an answer may have
   changed; `NoResourceUsage` answers "no users". `stories` implements it (`StoriesResourceUsage`: stage sets and
-  stories); the composition root wires it into `drawings` and into `stories`' `stage_sets` part.
+  stories); the composition root wires it into `drawings`, into `stories`' `stage_sets` part and into `audio`'s
+  recordings. `usesOfAll(usage, refs, {kinds})` collects the users of several resources, each once, in order (a
+  failing answer names nobody), optionally only of some kinds; used by `drawings`, `stories` and `audio` (review C9,
+  plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md)).
 - Later, with their first users: `ResourceInfo` and the port `ResourceSearch` (per owner).
 
 **Depends on:** nothing (no module, no package).

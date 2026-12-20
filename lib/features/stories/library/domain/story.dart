@@ -68,6 +68,23 @@ class Story {
 
   /// Every figure the story uses, in order of first appearance. Unmodifiable.
   Set<FigureRef> get figures => content.figures;
+
+  /// This story with [content] instead of its own (the story editor's edits, "Play from this
+  /// scene"); every other field stays.
+  Story withContent(StoryContent content) => Story(
+        id: id,
+        title: title,
+        language: language,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        tags: tags,
+        marks: marks,
+        sources: sources,
+        origin: origin,
+        basedOn: basedOn,
+        brief: brief,
+        content: content,
+      );
 }
 
 /// What the family asked the writer for (format v3): kept with the saved story so a later change

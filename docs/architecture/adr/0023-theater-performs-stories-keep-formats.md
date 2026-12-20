@@ -97,3 +97,18 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
   that need "where is this used" apply `usageOverrides()`.
 - A `domain/` file that imports another module's barrel names what it uses (`show`); the checker tells which chain
   reaches Flutter otherwise.
+
+## Amendment: the editor built (2026-12-20, plan [record-in-place](../../plans/m4-story-writing-8-record-in-place.md))
+- **`editor`** (`lib/features/editor/`, layers `domain/` and `presentation/`, no `data/`) is drawn solid on level 1:
+  `editor → stories` (load, save, the script's pure edit operations, play from a scene through `StoryStage`) and
+  `editor → audio` (the record sheet, the recordings' tidier). The allowed dependencies stay
+  `editor: [theater, stories, drawings, audio, resources]`; `theater` and `drawings` come with plan 9's stage editing.
+- **Entry:** `stories`' screens (the Stories tab's card, the review) open it through the `StoryEditing` port in
+  `stories/library` (`storyEditingProvider`, `storyEditingOverrides`), wired by the shell in
+  `lib/app/editor_wiring.dart` to the editor's `EditorStoryEditing`, like `StoryStage`.
+- **Edits are pure:** `stories/script/domain/script_edits.dart` (`LinePath(scene id, step index path, travel)`,
+  `setLineText`, `attachRecording`, `removeRecording`, `scriptFromScene`), each returning `Edited(script)` or
+  `EditRefused(reason)`; an edit that brings in a blocking issue the script didn't have is refused. The editor's
+  `EditorSession` holds only the session: the script now, undo and redo (50 steps), unsaved changes, the scene shown
+  and the recordings made.
+

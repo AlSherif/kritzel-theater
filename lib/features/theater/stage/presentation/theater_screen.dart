@@ -36,6 +36,7 @@ class TheaterScreen extends ConsumerStatefulWidget {
     required this.images,
     this.voice,
     this.clips,
+    this.playback,
     this.cueStyle,
     this.captionStyle,
     this.effectsLook,
@@ -56,6 +57,10 @@ class TheaterScreen extends ConsumerStatefulWidget {
 
   /// The recorded lines' clips; null = none (every line is spoken by the voice).
   final TheaterClips? clips;
+
+  /// Plays the recorded lines' clips; null = the player of this device (`audio`'s
+  /// [DevicePlayback], made only when there are [clips]; tests pass a fake).
+  final AudioPlayback? playback;
 
   /// The speaker cue style; null = the stage settings' (tests).
   final SpeakerCueStyle? cueStyle;
@@ -99,8 +104,10 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
       widget.voice ?? ref.read(deviceVoiceProvider)();
 
   /// Plays recorded lines; only made when the show has clips.
-  late final DevicePlayback? _playback =
-      widget.clips == null ? null : DevicePlayback();
+  late final AudioPlayback? _playback = widget.clips == null
+      ? null
+      : widget.playback ?? (_devicePlayback = DevicePlayback());
+  DevicePlayback? _devicePlayback;
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
   var _finished = false;
@@ -182,7 +189,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   void dispose() {
     _closed = true;
     _runner?.cancel();
-    unawaited(_playback?.dispose());
+    unawaited(_devicePlayback?.dispose());
     _game.caption.dispose();
     _game.speakerHead.dispose();
     // Flutter can't read the previous preferences; the app sets none, so restore Flutter's

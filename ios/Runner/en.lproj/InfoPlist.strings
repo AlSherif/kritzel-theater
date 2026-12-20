@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 "NSCameraUsageDescription" = "To photograph your child's drawing. The photo stays on this device.";
 "NSPhotoLibraryUsageDescription" = "To pick photos of your child's drawings. They stay on this device.";
-"NSMicrophoneUsageDescription" = "To turn what you say into text for a story (dictation), and later to record lines.";
+"NSMicrophoneUsageDescription" = "To turn what you say into text for a story (dictation) and to record lines in your own voice. Recordings stay on this device.";
 "NSSpeechRecognitionUsageDescription" = "To turn what you say into text for a story. It is recognized on this device; Apple's service only if a parent allows it in the settings.";

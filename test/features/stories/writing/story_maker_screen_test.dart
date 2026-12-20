@@ -41,17 +41,32 @@ final class _Stage implements StoryStage {
   Future<void> tryOnStage(BuildContext context, {StageSetId? stageSet}) async {}
 }
 
+/// Records the stories it was asked to edit and runs [onEdit] on real I/O.
+final class _Editing implements StoryEditing {
+  final edited = <StoryId>[];
+  Future<void> Function(StoryId id)? onEdit;
+
+  @override
+  Future<void> edit(BuildContext context, StoryId story) async {
+    edited.add(story);
+    final run = onEdit;
+    if (run != null) await run(story);
+  }
+}
+
 void main() {
   final h = LibraryTabHarness.install();
   late FakeScriptAuthor author;
   late FakeDictation dictation;
   late _Stage stage;
+  late _Editing editing;
 
   setUp(() {
     SharedPreferences.setMockInitialValues(aiTestConsent);
     author = FakeScriptAuthor();
     dictation = FakeDictation(DictationAvailability.onDevice);
     stage = _Stage();
+    editing = _Editing();
   });
 
   Future<void> saveSet(WidgetTester tester) =>
@@ -76,6 +91,7 @@ void main() {
         scriptAuthorProvider.overrideWithValue(author),
         dictationProvider.overrideWithValue(dictation),
         storyStageProvider.overrideWithValue(stage),
+        ...storyEditingOverrides(editing),
       ];
 
   Future<void> pumpMaker(WidgetTester tester, Size size,
@@ -174,6 +190,49 @@ void main() {
       expect(find.byKey(const ValueKey('reviewDoneNote')), findsOneWidget);
       final stored = (await tester.runAsync(h.stories.stories))!.single;
       expect(stored.isDraft, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'edit opens the draft in the editor and shows it as edited '
+        '($label)', (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      final stored = (await tester.runAsync(h.stories.stories))!.single;
+      // The editor (a fake here) changes the first line of the stored draft.
+      editing.onEdit = (id) async {
+        final story = (await h.stories.story(id))!;
+        final script = switch (story.content) {
+          ScriptedStory(:final script) => script,
+        };
+        final first = linesWithPaths(script.scenes.first).first.path;
+        final edited =
+            (setLineText(script, first, 'Edited in the editor.') as Edited)
+                .script;
+        await h.stories.save(story.withContent(ScriptedStory(edited)));
+      };
+      await h.tapKey(tester, 'reviewEdit');
+      await h.settle(tester);
+      expect(editing.edited, [stored.id]);
+      expect(find.textContaining('Edited in the editor.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'edit without saving keeps what was typed for the change round '
+        '($label)', (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      final s2 = find.byKey(const ValueKey('reviewSceneChange-s2'));
+      await tester.ensureVisible(s2);
+      await tester.enterText(s2, 'The ball rolls into the pond.');
+      await tester.pump();
+      await h.tapKey(tester, 'reviewEdit');
+      expect(editing.edited, hasLength(1));
+      expect(tester.widget<TextField>(s2).controller!.text,
+          'The ball rolls into the pond.');
+      final send = find.byKey(const ValueKey('reviewSendChanges'));
+      expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
       expect(tester.takeException(), isNull);
     });
 

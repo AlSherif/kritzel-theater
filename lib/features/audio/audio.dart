@@ -2,8 +2,9 @@
 
 /// audio: the family's sounds and voices (ADR-0019): plays clips as they are (part `playback`)
 /// and speaks lines with the app's own voices or the device's text-to-speech and Personal Voice,
-/// with the family's voice choices and the Voices settings (part `voices`), and turns speech into
-/// text on the device (part `dictation`, ADR-0024); later recordings.
+/// with the family's voice choices and the Voices settings (part `voices`), turns speech into
+/// text on the device (part `dictation`, ADR-0024) and keeps the family's recordings with the
+/// record sheet and the Sounds tab (part `recordings`, plan record-in-place).
 ///
 /// Public entry point of the module: other modules import only this file. `audio` knows no
 /// stories, scripts, theater or AI: a line comes as a [SpokenLine] with its own [VoiceShape].
@@ -29,6 +30,28 @@ export 'dictation/presentation/ensure_dictation.dart' show ensureDictation;
 export 'playback/domain/audio_playback.dart'
     show AudioPlayback, Clip, ClipFormat, PlaybackUnavailable;
 export 'playback/presentation/device_playback.dart' show DevicePlayback;
+export 'recordings/domain/recorder.dart'
+    show Recorder, RecorderFailure, RecorderProblem;
+export 'recordings/domain/recording.dart'
+    show Recording, RecordingId, RecordingKind, RecordingLimits;
+export 'recordings/domain/recording_catalog.dart' show RecordingCatalog;
+export 'recordings/domain/recording_tidier.dart' show RecordingTidier;
+export 'recordings/presentation/record_sheet.dart'
+    show
+        RecordSheet,
+        RecordSheetResult,
+        RecordingKept,
+        RecordingRemoved,
+        recordingNameFor,
+        showRecordSheet;
+export 'recordings/presentation/recording_providers.dart'
+    show
+        recorderProvider,
+        recordingCatalogProvider,
+        recordingPlaybackProvider,
+        recordingTidierProvider,
+        recordingUsageProvider;
+export 'recordings/presentation/sounds_tab.dart' show SoundsTab;
 export 'voices/domain/spoken_line.dart'
     show
         LineSpeaker,

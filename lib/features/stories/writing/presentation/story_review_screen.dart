@@ -23,7 +23,9 @@ import 'writing_widgets.dart';
 /// question per painted figure the story casts, who plays (each role's figure), what happens
 /// (the outline), then the scenes as cards (the screen, the lines in order, the stage wish
 /// small) with a change field each and one for the whole story; "Play the story" plays the
-/// draft in the theater ([StoryStage.playDraft]); "Change the story" sends one change round
+/// draft in the theater ([StoryStage.playDraft]); "Edit" opens the stored draft in the story
+/// editor ([StoryEditing], plan record-in-place) and shows it as edited afterwards; "Change the
+/// story" sends one change round
 /// (send notice, consent and cost gate first); "Done" makes it a normal story; "Write again"
 /// goes back to the maker with the same inputs; "Make a new story from this" and "Throw away
 /// this draft" (a plain Yes/No, no parent gate: the family's unfinished work). Leaving keeps
@@ -144,6 +146,28 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     _playing = true;
     try {
       await ref.read(storyStageProvider).playDraft(context, story);
+    } finally {
+      _playing = false;
+    }
+  }
+
+  /// Opens the draft (stored already) in the story editor; afterwards the review shows it as the
+  /// editor left it.
+  Future<void> _edit() async {
+    final story = _c.story;
+    if (story == null || _playing) return;
+    _playing = true;
+    try {
+      await _rename();
+      if (!mounted) return;
+      await ref.read(storyEditingProvider).edit(context, story.id);
+      final edited = await ref.read(storyLibraryProvider).story(story.id);
+      // Only a story the editor saved reloads: reloading clears the change round's inputs.
+      if (edited != null && edited.updatedAt != story.updatedAt && mounted) {
+        await _c.open(edited);
+      }
+    } on Object {
+      // The review keeps showing what it had.
     } finally {
       _playing = false;
     }
@@ -290,6 +314,15 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                     onPressed: _c.busy ? null : _play,
                     icon: const Icon(Icons.play_arrow, size: 36),
                     label: Text(l10n.reviewPlay),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const ValueKey('reviewEdit'),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, writingButtonHeight)),
+                    onPressed: _c.busy ? null : _edit,
+                    icon: const Icon(Icons.edit_note),
+                    label: Text(l10n.editStory),
                   ),
                   if (problem != null) ...[
                     const SizedBox(height: 12),

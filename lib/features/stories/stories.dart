@@ -9,7 +9,10 @@
 /// ([ScriptedStory], holding a raw script). The storage format and the story store are private
 /// to the module; the library's Stories tab ([StoriesTab]) lists and deletes the stored stories
 /// and plays them through the [StoryStage] port, which the theater implements and the
-/// composition root wires ([storyStageOverrides]); [storiesResourceUsageProvider] answers "where
+/// composition root wires ([storyStageOverrides]), and opens the story editor through the
+/// [StoryEditing] port the `editor` module implements ([storyEditingOverrides]); the editor
+/// loads and saves through [StoryLibrary] ([storyLibraryProvider]) and edits with the script's
+/// pure edit operations; [storiesResourceUsageProvider] answers "where
 /// is this used" for the composition root to wire ([storiesUsageOverrides], ADR-0020). Stage
 /// sets (ADR-0015) live in `stories.sqlite`: the library's Stage sets tab ([StageSetsTab]) and a
 /// stage set made from an image ([StageSetFromImageScreen]). What the theater reads: a stored
@@ -37,12 +40,21 @@ export 'library/domain/story.dart'
         StoryBriefLimits,
         StoryContent,
         StoryId;
+export 'library/domain/story_library.dart'
+    show StoryLibrary, StoryNotSaved, StoryUnreadable;
 export 'library/presentation/stories_tab.dart' show OpenStory, StoriesTab;
+export 'library/presentation/story_editing.dart'
+    show
+        StoryEditing,
+        UnwiredStoryEditing,
+        storyEditingOverrides,
+        storyEditingProvider;
 export 'library/presentation/story_providers.dart'
     show
         playableStoriesProvider,
         storiesResourceUsageProvider,
-        storiesUsageOverrides;
+        storiesUsageOverrides,
+        storyLibraryProvider;
 export 'library/presentation/story_stage.dart'
     show StoryStage, UnwiredStoryStage, storyStageOverrides, storyStageProvider;
 export 'stage_sets/domain/stage_set.dart'
