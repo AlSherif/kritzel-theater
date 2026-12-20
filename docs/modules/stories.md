@@ -592,7 +592,10 @@ places, the ways stay where they are: `screensMoved`) and "Delete screen" (after
 allowed direction (from `StageSetLimits.wayDirections`, so M4 adds up and down without a redesign), the repeating
 tile on or off, the tile (paper fills or any figure, plates first) and a 1–8 stepper. Phone portrait: the strip
 scrolls sideways between the canvas and the panel; tablet portrait likewise; landscape: under the canvas, the panel
-beside them.
+beside them. The open keyboard doesn't count: a phone in portrait keeps its layout while typing (turning to the wide
+layout rebuilt the field being typed into, which lost its focus and closed the keyboard on an iPhone), and only the panel
+shows until the keyboard closes (the canvas and the strip are kept, not rebuilt), so a small phone or a large text size
+still leaves the field room.
 
 How the flows reuse one screen (plan add-scene-dialog):
 
