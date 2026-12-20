@@ -196,6 +196,8 @@ Hardware and license claims below are from memory and **must be checked in the e
   "Library and stage sets", "Owner answers").
 - **Q9 v1 users: private beta.** Owner + a few friendly families via TestFlight + Play internal testing. OpenRouter
   onboarding friction is acceptable there. Public release comes after the beta.
+  *Changed by the owner on 2026-12-20:* OpenRouter onboarding friction is **no longer acceptable** at the beta; beta
+  families get the full functionality without knowing OpenRouter (see "Easy AI access for the beta").
 - **Q10 Input: type or speak a prompt.** Text field + mic button (on-device speech-to-text, DE/EN). A simple script mode
   in v1: plain lines like `Narrator: …` / `Dragon: …`, kept word for word, with the LLM adding only the staging.
 - **Confirmed:** v1 uses **no AI video**. AI only produces text (figure names, story script). The player is a live
@@ -1426,7 +1428,9 @@ Decisions:
   alongside, not inside the batch:* it changes only `ai_access` (and the consumers' answer checks), doesn't depend on
   the one-tap flow, and families without a paid key benefit sooner; the one-tap story uses the same slots and gains
   from it.
-- **Later: a demo without signing up** (exploration, before the beta, needs the owner's decisions before any plan):
+- **Later: a demo without signing up** (exploration, before the beta, needs the owner's decisions before any plan;
+  *subsumed on 2026-12-20* by the easy AI access spike, whose option "free through app accounts" is this demo and
+  which answers the conflicts below, see "Easy AI access for the beta"):
   families try the app with a free model through an account the project provides, without their own OpenRouter
   account. The conflicts it raises:
   - **No own backend** (ADR-0001, CLAUDE.md): a shared account's key would have to sit somewhere; in the app it is a
@@ -1444,6 +1448,40 @@ Decisions:
   - **Possible directions** to explore: OpenRouter's provisioning keys (a key per install with its own limit, created
     by a small service, which is still a backend), a demo with the sample stories and no AI, or the "AI hosting at
     fixed cost" line (7.1, M5), which already weighs a backend.
+
+### Easy AI access for the beta (owner, 2026-12-20): **DECIDED; a spike alongside the batch "Story writing"**
+The owner, verbatim:
+
+> "Very important we need a user friedly way for making everything work at the beta. Most people won't create a new
+> openrouter account if they don't know open router. We need a solution to offer them the full functionality anyway.
+> 1. Free model through one or more app accounts (if possible) 2. paid solution: users buy credits or subscribe and
+> get a fixed number of credits, and we use our own ai solution to provide answers, either via openrouter (ideally
+> some better more cost efficient plan) or host our own specialized model. If the monetizing spike is after the beta
+> we need a smaller spike with that focus before the beta so that people can even use the story generation."
+
+Decisions:
+- **Q9 changes:** OpenRouter onboarding friction is no longer acceptable at the beta. A beta family scans and gets
+  stories without creating an OpenRouter account or knowing what OpenRouter is. Connecting an own OpenRouter account
+  (OAuth PKCE or a pasted key) and the own endpoint stay as choices.
+- **Two ways the owner wants offered:** (1) a free model through one or more accounts the project provides, if
+  OpenRouter's terms and limits allow it; (2) a paid way: credits bought in the app, or a subscription with a fixed
+  number of credits a month, answered by the project's own AI access, through OpenRouter (ideally on a cheaper plan
+  than pay-as-you-go) or an own hosted, specialised model.
+- **A smaller spike before the beta:** the full monetisation (7.2) and AI hosting (7.1) evaluations stay after the
+  first families; this spike, focused on what the beta needs, comes first (plan
+  [easy-ai-access-spike](docs/plans/m4-single-easy-ai-access-spike.md)). Research and design only, 0 USD, no
+  accounts: free access through app accounts (OpenRouter's limits and terms, other providers' free tiers), key
+  handling without a key in the app (OpenRouter's provisioning API, a minimal service vs a full proxy, abuse
+  protection without user accounts, what the F-Droid build keeps), the paid way (store rules for digital goods and
+  the Kids Category, receipt verification, a price model from the measured costs, cheaper routes than
+  pay-as-you-go), an own hosted model (cost, quality, privacy, when it pays off), and the consequences for ADR-0001,
+  the hard rules, the privacy policy and the owner's business steps. It recommends one architecture with a draft ADR
+  and the owner's decisions; the implementation becomes its own batch before the beta. *Why a spike first:* every way
+  the owner named touches hard rules (no own backend, no accounts, no secrets in code, kids' privacy) and costs or
+  accounts, which the owner decides; the numbers of the free scan model spike feed it, so it starts after that spike
+  reports.
+- **The demo exploration** of "Free and local models" is subsumed: its free model through an account the project
+  provides is option 1 of this spike, and its conflicts are the spike's questions.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
