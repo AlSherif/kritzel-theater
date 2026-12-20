@@ -38,7 +38,7 @@ void main() {
   test('NoDictation can never listen', () async {
     const dictation = NoDictation();
     expect(await dictation.availability('de-DE'), DictationAvailability.none);
-    await expectLater(dictation.listen('de-DE'),
-        emitsError(isA<DictationFailure>()));
+    await expectLater(
+        dictation.listen('de-DE'), emitsError(isA<DictationFailure>()));
   });
 }
