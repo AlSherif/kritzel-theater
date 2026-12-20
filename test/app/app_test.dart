@@ -74,7 +74,11 @@ void main() {
           tester.getSize(find.byKey(const ValueKey('playSampleShow'))).height,
           greaterThanOrEqualTo(48));
       await tester.tap(button);
-      await tester.pump();
+      // Without the sample pack installed (no story library on a widget test's device) it
+      // plays the built-in show; looking for the sample story is real I/O.
+      await pumpUntilRealIo(
+          tester, () => find.byType(TheaterScreen).evaluate().isNotEmpty,
+          what: 'the theater');
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(TheaterScreen), findsOneWidget);
 

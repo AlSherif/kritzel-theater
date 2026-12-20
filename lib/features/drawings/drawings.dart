@@ -56,6 +56,7 @@ export 'library/domain/metadata.dart'
         MeasuredLook;
 export 'library/domain/stage_layout.dart'
     show SetupFigure, StageFrame, originalPlace, originalPlaces;
+export 'library/domain/sample_drawings.dart' show SampleDrawings;
 export 'library/domain/scenery_layout.dart'
     show
         GradientLayoutFill,
@@ -77,7 +78,8 @@ export 'library/presentation/library_providers.dart'
         backdropHandoverProvider,
         backgroundPlatesProvider,
         figureCatalogProvider,
-        resourceUsageProvider;
+        resourceUsageProvider,
+        sampleDrawingsProvider;
 export 'scanning/presentation/scanning_providers.dart'
     show paperScannerProvider, photoSourceProvider;
 export 'review/presentation/review_providers.dart' show segmenterProvider;
