@@ -7,7 +7,9 @@ sprites → **classifies** them → the user gives a **prompt and/or script** (n
 generates and **plays an animated story** (moving figures, scenery, captions, spoken text).
 
 User decisions:
-- Audience: **families / kids' drawings** (privacy matters: COPPA / GDPR-K)
+- Audience: **families / kids' drawings** (privacy matters: COPPA / GDPR-K). Widened by the owner on 2026-12-20: kids 0–12
+  as the core group and older, anyone who wants to tell a story with simple means or bring drawings to life (see
+  "UI design, round 2").
 - Playback: **live in-app player**, no rendered video in v1
 - Voices: **on-device TTS** first; **user-recorded lines** later as an option
 - Architecture: **app only + OpenRouter**, no own backend for now
@@ -1557,6 +1559,33 @@ chosen; drawing our own lettering is the alternative).
 - **Design and branding (owner, 2026-12-20):** the UI design exploration starts right after the batch "Story writing";
   its directions include a logo idea and app icon sketches; the final logo, app icon and store graphics come before
   the beta, after the trademark search.
+- **UI design, round 2 (owner, 2026-12-20, after round 1's [design page](https://claude.ai/artifact/KaM3up6uiX9zT1QQCXXmke); verbatim):**
+  > okay, so i checked the design... One important thing: as mentioned in the target audience setting, the app comes
+  > primarily from the idea to make stories out of smaller kids drawings. But by no mean should we reduce all styles to
+  > that. kids can be 0 - 12 as core group and even older. anyone who want to visualize a story with simple means or
+  > who want to bring their drawings to life. So the look should be based on the styles of any drawings and paintings
+  > of that group. We could even have a theme per screen (pur pencil outlines, aquarell, pencil shaded, crayon, oil,
+  > wax, acryllic whatever) everything should feel open, relaxed  and fun. Font: Gaegu and Chewy seem more in the
+  > direction i was thinking of.
+  > We can even use handwriting for button, also we should use icons whereever we can, icon should be handdrawn, can
+  > be different style.
+  > We don't want straight lines and strict forms etc. everything should feel flowing and open, fun and adeventurous.
+  > I did not really like any of the styles, the colors were okay but maybe also a bit too muted. I want a new run.
+
+  What follows:
+  - **Audience:** the core is kids aged 0 to 12, and older users too.
+  - **Round 1:** none of its three directions is taken.
+  - **Round 2** explores a look per drawing medium:
+    - the media: pencil outline, pencil shaded, crayon, watercolour, chalk, wax crayon, finger paint, oil and acrylic;
+    - themes per screen or per story, as definition files that can be extended (ADR-0026);
+    - two concept looks: a child's drawing block whose screens turn like pages, and a children's book;
+    - variants per audience, eye-catching for older users;
+    - hand-drawn icons wherever possible, in several media;
+    - handwriting on buttons;
+    - the theater's effects and transitions reused in the UI: buttons written in, icons drawn in, particles, highlights;
+    - brighter colours;
+    - the fonts Gaegu (SIL OFL, so the allowlist decision is still open) and Chewy (Apache-2.0).
+  - The curtain and footlight ideas above were already dropped (no curtains, owner, 2026-12-19).
 
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
