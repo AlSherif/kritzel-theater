@@ -11,11 +11,14 @@ import 'package:kritzel_theater/features/audio/audio.dart'
         recordingTidierProvider,
         showRecordSheet;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/theater.dart'
+    show SceneStartView, theaterImagesProvider;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/full_sheet.dart';
 import '../../../core/widgets/leave_dialog.dart';
+import 'figure_chooser_sheet.dart';
 import 'story_editor_controller.dart';
 
 /// The story editor v1 (plan record-in-place; ADR-0023): a saved story's scenes as a strip, the
@@ -25,6 +28,12 @@ import 'story_editor_controller.dart';
 /// theater); "Save" stores it through `stories`. Undo and redo; leaving with unsaved changes
 /// asks. Every change is one of the script's pure edit operations; the editor keeps only the
 /// session.
+///
+/// The scene's "Stage" view (plan manual-adjustment) is the theater's [SceneStartView]: the
+/// scene's start as the show draws it; dragging a role moves its start place, pinching sizes it;
+/// "Swap figure" lets another figure (`drawings`' chooser) play the chosen role in the whole
+/// story or in this scene only, "Swap background" puts the scene on another stage set screen or
+/// paper (`stories`' [showScreenChooser]).
 class StoryEditorScreen extends ConsumerStatefulWidget {
   const StoryEditorScreen({super.key, required this.story});
 
@@ -39,8 +48,15 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
     storyId: widget.story,
     library: ref.read(storyLibraryProvider),
     tidier: ref.read(recordingTidierProvider),
+    resolve: (story) async =>
+        (await ref.read(playableStoriesProvider).of(story)).script,
   );
   var _playing = false;
+
+  /// Whether the scene's stage is shown (else its lines), and the role chosen on it.
+  var _stage = false;
+  RoleId? _role;
+  var _choosing = false;
 
   @override
   void initState() {
@@ -76,6 +92,9 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
         EditRefusal.breaksRule ||
         EditRefusal.textTooLong =>
           l10n.editorRefusedTooLong,
+        EditRefusal.offStage ||
+        EditRefusal.scaleOutOfRange =>
+          l10n.editorRefusedStage,
         _ => l10n.editorRefused,
       });
       return true;
@@ -244,82 +263,282 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton.icon(
-              key: const ValueKey('editorPlayFromScene'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed: () => _playFrom(selected),
-              icon: const Icon(Icons.play_arrow, size: 32),
-              label: Text(l10n.editorPlayFromScene),
-            ),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SegmentedButton<bool>(
+                style: SegmentedButton.styleFrom(
+                    minimumSize: const Size(0, 56),
+                    textStyle: theme.textTheme.titleMedium),
+                segments: [
+                  ButtonSegment(
+                      value: false,
+                      icon: const Icon(Icons.notes,
+                          key: ValueKey('editorShowLines')),
+                      label: Text(l10n.editorShowLines)),
+                  ButtonSegment(
+                      value: true,
+                      icon: const Icon(Icons.theaters,
+                          key: ValueKey('editorShowStage')),
+                      label: Text(l10n.editorShowStage)),
+                ],
+                selected: {_stage},
+                showSelectedIcon: false,
+                onSelectionChanged: (chosen) =>
+                    setState(() => _stage = chosen.single),
+              ),
+              FilledButton.icon(
+                key: const ValueKey('editorPlayFromScene'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: () => _playFrom(selected),
+                icon: const Icon(Icons.play_arrow, size: 32),
+                label: Text(l10n.editorPlayFromScene),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 8),
         Expanded(
-          child: lines.isEmpty
-              ? Center(
-                  child: Text(l10n.editorNoLines,
-                      key: const ValueKey('editorNoLines'),
-                      style: theme.textTheme.titleMedium))
-              : ListView.builder(
-                  key: const ValueKey('editorLines'),
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                  itemCount: lines.length,
-                  itemBuilder: (context, index) {
-                    final line = lines[index];
-                    final speaker =
-                        _speakerName(script, line.line) ?? l10n.editorNarrator;
-                    return Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 760),
-                        child: Card(
-                          key: ValueKey('editorLine-$index'),
-                          child: InkWell(
-                            onTap: () => _openLine(line),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 72),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(speaker,
-                                            style: theme.textTheme.titleSmall
-                                                ?.copyWith(
-                                                    color: theme
-                                                        .colorScheme.primary)),
-                                        Text(line.line.text,
-                                            key: ValueKey(
-                                                'editorLineText-$index'),
-                                            style: theme.textTheme.titleLarge),
-                                      ],
-                                    ),
+          child: _stage
+              ? _stageView(context, script, scene)
+              : lines.isEmpty
+                  ? Center(
+                      child: Text(l10n.editorNoLines,
+                          key: const ValueKey('editorNoLines'),
+                          style: theme.textTheme.titleMedium))
+                  : ListView.builder(
+                      key: const ValueKey('editorLines'),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                      itemCount: lines.length,
+                      itemBuilder: (context, index) {
+                        final line = lines[index];
+                        final speaker = _speakerName(script, line.line) ??
+                            l10n.editorNarrator;
+                        return Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Card(
+                              key: ValueKey('editorLine-$index'),
+                              child: InkWell(
+                                onTap: () => _openLine(line),
+                                child: ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(minHeight: 72),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Row(children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(speaker,
+                                                style: theme
+                                                    .textTheme.titleSmall
+                                                    ?.copyWith(
+                                                        color: theme.colorScheme
+                                                            .primary)),
+                                            Text(line.line.text,
+                                                key: ValueKey(
+                                                    'editorLineText-$index'),
+                                                style:
+                                                    theme.textTheme.titleLarge),
+                                          ],
+                                        ),
+                                      ),
+                                      if (line.line.recording != null)
+                                        Tooltip(
+                                          message: l10n.editorRecorded,
+                                          child: Icon(Icons.mic,
+                                              key: ValueKey(
+                                                  'editorLineRecorded-$index'),
+                                              size: 32,
+                                              color: theme.colorScheme.error),
+                                        ),
+                                    ]),
                                   ),
-                                  if (line.line.recording != null)
-                                    Tooltip(
-                                      message: l10n.editorRecorded,
-                                      child: Icon(Icons.mic,
-                                          key: ValueKey(
-                                              'editorLineRecorded-$index'),
-                                          size: 32,
-                                          color: theme.colorScheme.error),
-                                    ),
-                                ]),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
         ),
       ],
     );
+  }
+
+  /// The scene's stage: its start as the show draws it, with the chosen role's tools beside it
+  /// (wide) or below it.
+  Widget _stageView(BuildContext context, StoryScript script, Scene scene) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final role = _role;
+    final member = script.cast.where((c) => c.id == role).firstOrNull;
+    final placement = scene.onStage.where((p) => p.role == role).firstOrNull;
+    final view = Center(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: SceneStartView(
+          key: const ValueKey('editorStage'),
+          cast: script.cast,
+          scene: Scene(
+            id: scene.id,
+            backdrop: _c.shownBackdrop(scene),
+            onStage: scene.onStage,
+          ),
+          images: ref.watch(theaterImagesProvider),
+          selected: role,
+          onTap: (tapped) => setState(() => _role = tapped),
+          onMove: (role, at) => _refused(_c.moveRole(role, at)),
+          onScale: (role, scale) => _refused(_c.scaleRole(role, scale)),
+        ),
+      ),
+    );
+    // A column (not a lazy list): every element stays reachable.
+    final tools = SingleChildScrollView(
+      key: const ValueKey('editorStageTools'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.editorStageHint, style: theme.textTheme.bodyLarge),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final c in script.cast)
+              ChoiceChip(
+                key: ValueKey('editorRole-${c.id.value}'),
+                label: Text(c.name, style: theme.textTheme.titleMedium),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                selected: c.id == role,
+                onSelected: (on) => setState(() => _role = on ? c.id : null),
+              ),
+          ]),
+          const SizedBox(height: 12),
+          if (member == null)
+            Text(l10n.editorChooseRole,
+                key: const ValueKey('editorChooseRole'),
+                style: theme.textTheme.titleMedium)
+          else ...[
+            if (placement == null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(l10n.editorRoleEntersLater(member.name),
+                    key: const ValueKey('editorRoleEntersLater'),
+                    style: theme.textTheme.titleMedium),
+              ),
+            OutlinedButton.icon(
+              key: const ValueKey('editorSwapFigure'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: () => _swapFigure(member, placement),
+              icon: const Icon(Icons.swap_horiz, size: 28),
+              label: Text(l10n.editorSwapFigure),
+            ),
+            if (placement?.figure != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: TextButton.icon(
+                  key: const ValueKey('editorSceneFigureBack'),
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: () =>
+                      _refused(_c.swapFigureInScene(member.id, null)),
+                  icon: const Icon(Icons.undo),
+                  label: Text(l10n.editorSceneFigureBack),
+                ),
+              ),
+          ],
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            key: const ValueKey('editorSwapBackdrop'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+            onPressed: () => _swapBackdrop(scene),
+            icon: const Icon(Icons.wallpaper, size: 28),
+            label: Text(l10n.editorSwapBackdrop),
+          ),
+        ],
+      ),
+    );
+    return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth > constraints.maxHeight) {
+        return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: view),
+          SizedBox(
+              width: (constraints.maxWidth * 0.36).clamp(240.0, 360.0),
+              child: tools),
+        ]);
+      }
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        view,
+        Expanded(child: tools),
+      ]);
+    });
+  }
+
+  /// "Swap figure": where the new figure plays the role (asked when the role stands on stage at
+  /// the scene's start, so it can play it in this scene only), then which figure.
+  Future<void> _swapFigure(CastMember member, Placement? placement) async {
+    if (_choosing) return;
+    _choosing = true;
+    try {
+      var whole = true;
+      if (placement != null) {
+        final answer = await _askWhere(member.name);
+        if (answer == null || !mounted) return;
+        whole = answer;
+      }
+      final figure = await showFigureChooser(context,
+          current: whole ? member.figure : placement?.figure ?? member.figure);
+      if (figure == null || !mounted) return;
+      _refused(whole
+          ? _c.swapFigure(member.id, figure)
+          : _c.swapFigureInScene(member.id, figure));
+    } finally {
+      _choosing = false;
+    }
+  }
+
+  /// True: the whole story; false: this scene only; null: closed.
+  Future<bool?> _askWhere(String name) {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.editorSwapWhere(name)),
+        children: [
+          for (final (whole, key, label) in [
+            (true, 'editorSwapWhole', l10n.editorSwapWhole),
+            (false, 'editorSwapScene', l10n.editorSwapScene),
+          ])
+            SimpleDialogOption(
+              key: ValueKey(key),
+              onPressed: () => Navigator.of(context).pop(whole),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(label,
+                        style: Theme.of(context).textTheme.titleMedium)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _swapBackdrop(Scene scene) async {
+    if (_choosing) return;
+    _choosing = true;
+    try {
+      final backdrop =
+          await showScreenChooser(context, current: scene.backdrop);
+      if (backdrop == null || !mounted) return;
+      _refused(_c.swapSceneBackdrop(backdrop));
+    } finally {
+      _choosing = false;
+    }
   }
 }
 

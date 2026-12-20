@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:kritzel_theater/features/audio/audio.dart'
     show RecordingId, RecordingTidier;
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -19,12 +21,23 @@ class StoryEditorController extends ChangeNotifier {
     required this.storyId,
     required StoryLibrary library,
     required RecordingTidier tidier,
+    Future<StoryScript> Function(Story story)? resolve,
   })  : _library = library,
-        _tidier = tidier;
+        _tidier = tidier,
+        _resolve = resolve;
 
   final StoryId storyId;
   final StoryLibrary _library;
   final RecordingTidier _tidier;
+
+  /// The story's play-time script (`stories`' `PlayableStories.of`: screens resolved); null =
+  /// screens show paper.
+  final Future<StoryScript> Function(Story story)? _resolve;
+
+  /// What each screen a scene stands on shows now (resolved by [_resolve]), and those being
+  /// resolved.
+  final _shown = <ScreenRef, Backdrop>{};
+  final _resolving = <ScreenRef>{};
 
   var _load = EditorLoad.loading;
   Story? _story;
@@ -68,6 +81,120 @@ class StoryEditorController extends ChangeNotifier {
     _load = _session == null ? EditorLoad.missing : EditorLoad.ready;
     _notify();
   }
+
+  /// The backdrop the stage view shows for [scene]: a screen as it is now (paper until it is
+  /// resolved, or when it is gone), else the scene's own.
+  Backdrop shownBackdrop(Scene scene) => switch (scene.backdrop) {
+        ScreenBackdrop(:final screen) => _shown[screen] ?? Backdrop.paper,
+        final backdrop => backdrop,
+      };
+
+  /// Resolves the screens the script's scenes stand on that aren't resolved yet.
+  Future<void> _resolveScreens() async {
+    final resolve = _resolve, story = edited;
+    if (resolve == null || story == null) return;
+    final script = _session!.script;
+    final missing = {
+      for (final scene in script.scenes)
+        if (scene.backdrop case ScreenBackdrop(:final screen)
+            when !_shown.containsKey(screen) && !_resolving.contains(screen))
+          screen,
+    };
+    if (missing.isEmpty) return;
+    _resolving.addAll(missing);
+    try {
+      final resolved = await resolve(story);
+      for (final (i, scene) in script.scenes.indexed) {
+        if (scene.backdrop case ScreenBackdrop(:final screen)
+            when missing.contains(screen) && i < resolved.scenes.length) {
+          _shown[screen] = resolved.scenes[i].backdrop;
+        }
+      }
+    } catch (_) {
+      // Unreadable: the screens show paper.
+    } finally {
+      for (final screen in missing) {
+        _shown.putIfAbsent(screen, () => Backdrop.paper);
+      }
+      _resolving.removeAll(missing);
+      _notify();
+    }
+  }
+
+  String get _sceneId => _session!.script.scenes[_session!.scene].id;
+
+  Scene get _scene => _session!.script.scenes[_session!.scene];
+
+  /// [role]'s placement in the scene shown; null if it enters later (or isn't cast).
+  Placement? _placed(RoleId role) =>
+      _scene.onStage.where((p) => p.role == role).firstOrNull;
+
+  /// A change that leaves the script as it is: no edit (no undo step, nothing unsaved).
+  EditResult get _unchanged => Edited(_session!.script);
+
+  /// Moves [role]'s start place in the scene shown ([moveStart]); the same place is no edit.
+  EditResult moveRole(RoleId role, StagePoint at) {
+    final now = _placed(role)?.at;
+    if (now != null && now.x == at.x && now.y == at.y) return _unchanged;
+    return _apply(moveStart(_session!.script, _sceneId, role, at));
+  }
+
+  /// Sets [role]'s start size in the scene shown ([scaleStart]); the same size is no edit.
+  EditResult scaleRole(RoleId role, double scale) {
+    if (_placed(role)?.scale == scale) return _unchanged;
+    return _apply(scaleStart(_session!.script, _sceneId, role, scale));
+  }
+
+  /// Lets [figure] play [role] in the whole story ([swapRoleFigure]); its own figure is no edit.
+  EditResult swapFigure(RoleId role, FigureRef figure) {
+    final session = _session!;
+    if (session.script.cast.where((c) => c.id == role).firstOrNull?.figure ==
+        figure) {
+      return _unchanged;
+    }
+    return _apply(swapRoleFigure(session.script, role, figure));
+  }
+
+  /// Lets [figure] play [role] in the scene shown only; null = the cast figure again
+  /// ([swapSceneFigure]). The figure playing it there now is no edit.
+  EditResult swapFigureInScene(RoleId role, FigureRef? figure) {
+    final placed = _placed(role);
+    final cast =
+        _session!.script.cast.where((c) => c.id == role).firstOrNull?.figure;
+    if (placed != null && (placed.figure ?? cast) == (figure ?? cast)) {
+      return _unchanged;
+    }
+    return _apply(swapSceneFigure(_session!.script, _sceneId, role, figure));
+  }
+
+  /// Sets the backdrop of the scene shown ([swapBackdrop]); the same screen, or paper again, is
+  /// no edit.
+  EditResult swapSceneBackdrop(Backdrop backdrop) {
+    final same = switch ((_scene.backdrop, backdrop)) {
+      (ScreenBackdrop(screen: final a), ScreenBackdrop(screen: final b)) =>
+        a == b,
+      (
+        CanvasBackdrop(fill: final f, items: final items),
+        CanvasBackdrop(fill: final g, items: final none)
+      ) =>
+        items.isEmpty && none.isEmpty && _sameFill(f, g),
+      (ImageBackdrop(drawing: final a), ImageBackdrop(drawing: final b)) =>
+        a == b,
+      _ => false,
+    };
+    if (same) return _unchanged;
+    return _apply(swapBackdrop(_session!.script, _sceneId, backdrop));
+  }
+
+  static bool _sameFill(Fill a, Fill b) => switch ((a, b)) {
+        (SolidFill(argb: final x), SolidFill(argb: final y)) => x == y,
+        (
+          GradientFill(topArgb: final t, bottomArgb: final u),
+          GradientFill(topArgb: final v, bottomArgb: final w)
+        ) =>
+          t == v && u == w,
+        _ => false,
+      };
 
   void selectScene(int index) {
     final session = _session;
@@ -180,7 +307,9 @@ class StoryEditorController extends ChangeNotifier {
       .withContent(ScriptedStory(scriptFromScene(_session!.script, index)));
 
   void _notify() {
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    notifyListeners();
+    if (_load == EditorLoad.ready) unawaited(_resolveScreens());
   }
 
   @override

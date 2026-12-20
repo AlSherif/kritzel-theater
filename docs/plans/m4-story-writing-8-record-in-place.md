@@ -213,3 +213,14 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   and open the PR; then the full iOS suite locally on an iPhone and an iPad simulator clone.
 - PR #134 opened (head 981c0a8); `main` moved on (#131, #132), so the PR conflicted in `docs/log.md`: merged
   `origin/main` (both log entries kept; main changed only docs, `scripts/` and `tool/`). Intent: push the merge.
+- Merge pushed: head e638e8b, PR #134 (https://github.com/AlSherif/kritzel-theater/pull/134) mergeable; CI 50588598796,
+  Platform 50588598745 (Android, `make_story_test` included) and CLA 50588597571 green. Full iOS suite on simulator
+  clones (iOS 27.2): iPad Pro 13-inch 23/23; iPhone 18 Pro 21/23, both failures also without this branch:
+  `ai_scan_test` (nightly issue #68) and `make_story_test`'s "new story from this" tap (covered, "would not hit test";
+  the same on `main` a1d56c9 on the same simulator, passes on Android and the iPad), filed in `TASKS.md`. PR body
+  updated with these results and links at e638e8b. Clones and the comparison worktree deleted. Left: merge after the
+  owner's or orchestrator's go, then the batch close to `feat/manual-adjustment`.
+- Merged PR #134 with a merge commit (`369217e`, head `e638e8b`, CI, Platform and CLA green); the branch
+  `feat/manual-adjustment` created from `main` with this plan's notes commit cherry-picked.
+- Done: merged as PR #134 on 2026-12-20; the owner's device checks (record, trim, hear and delete a line on a phone
+  and a tablet) are open. Not to be resumed.

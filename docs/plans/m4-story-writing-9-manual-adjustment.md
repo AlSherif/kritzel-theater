@@ -103,3 +103,54 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/manual-adjustment` from `origin/main` 369217e plus three notes commits (plan 8's
+  close-out, the inpainting spike's Done line; kept); no uncommitted changes before the first edit. Adjustments to what
+  earlier plans delivered: scenes are named by `Scene.id` (a `String`, as `LinePath` does); `DrawingFigureChooser`
+  marks figures inside one drawing, so the figure chooser is "pick a drawing, then tap its figure" with it; the "Add
+  scene" dialog adds a screen to a stage set and doesn't fit choosing one, so the screen chooser is a new `stories`
+  sheet (stage sets' screens on `StageSetCanvas`, plus "Paper"); a "prop" in a script is a role (a stage set's movable
+  figure cast by `stageSetCasting`), so "Swap prop" is the same "Swap figure" on that role; the rules don't forbid two
+  roles with one figure, so that swap is allowed.
+- T1 done: `script_edits.dart` `moveStart`, `scaleStart`, `swapRoleFigure`, `swapSceneFigure`, `swapBackdrop` by
+  scene id; new refusals `noSuchScene`, `noSuchRole`, `notPlaced` (a role that enters later has no start), `offStage`,
+  `scaleOutOfRange`; each result checked like the line edits (no new blocking issue). Decisions: the role's cast figure
+  given to `swapSceneFigure` stores null (same meaning, one form); `swapBackdrop` leaves a travel's tile. 10 unit tests.
+- T2 done: `theater/stage/presentation/scene_start_view.dart` `SceneStartView(cast, scene, images, selected, onTap,
+  onMove, onScale)`, exported with `theaterImagesProvider` (the library's `StageTheaterImages`, `performance`).
+  Decisions: it takes the cast too (figures and names; the plan's signature had only the scene); it is the
+  `TheaterGame` itself, paused, cut into a copy of the scene without travel or steps (a travel scene shows its stage
+  after the travel: own backdrop, every placement) and stepped one frame per change; one finger moves, two fingers
+  size about the foot point (one gesture is one edit; a pinch beside the figures sizes the chosen role); places are
+  rounded to 0.001 and sizes to 0.01; targets are at least 48 px; a refused edit puts the figure back after the
+  parent's frame; the game is rebuilt only when the figures to decode change. 15 widget tests (four sizes).
+- T3 done: `stories` `showScreenChooser` (paper plus every stage set's screens on `StageSetCanvas`; returns a
+  `ScreenBackdrop` by `screenRefOf` or paper); `editor` "Lines | Stage" per scene: the stage is `SceneStartView` on
+  `theaterImagesProvider`, the scene's screen resolved through `playableStoriesProvider` (cached per screen, paper until
+  resolved), role chips, "Swap figure" (asks "the whole story / only this scene" when the role starts on stage; a role
+  that enters later is swapped for the story), "Use the story's figure again", "Swap background"; the controller's
+  `moveRole`, `scaleRole`, `swapFigure`, `swapFigureInScene`, `swapSceneBackdrop` go through the session's undo; refusals
+  of place and size say "That doesn't fit on the stage". Figure chooser `figure_chooser_sheet.dart`: drawings strip
+  (`DrawingThumbnail`) + `DrawingFigureChooser`. Architecture level 1 gained `editor → theater` and `editor →
+  drawings` (both allowed already). Tests: controller (each edit one undo step, refusals change nothing, screen
+  resolution), `story_editor_stage_test.dart` (drag, pinch, save, undo/redo at four sizes; swaps and background at
+  phone and tablet; real in-memory libraries). Decision: no extra size buttons (the plan asks for pinch only).
+- T4 written: `integration_test/manual_adjustment_test.dart` (Stories tab → Edit → Stage → drag, pinch, the wolf for
+  the whole story → Save → Play from the scene: the show's first frame has the fox where and as big as set, as the
+  wolf's wide sprite; undo three times restores; leaving without saving keeps what was saved; a held voice keeps the
+  show at its first line; screenshot `editor-stage`). It passes on an iPhone 18 Pro simulator clone (iOS 27.2) before
+  the review fixes (the first run needed `flutter build ios --config-only`: a stale SwiftPM package at iOS 15).
+- T5 docs done: `editor.md` (the stage, the sequence), `theater.md` (Scene start view, interface, parts table),
+  `stories.md` (the operations, `showScreenChooser`), ADR-0023 note and index, architecture §4 and §5 (level 1
+  `editor → theater`, `editor → drawings`, rows, glossary), `TASKS.md` (story editor v1 and the swap line ticked),
+  `docs/log.md`. Docs validator conformant (the 2 known warnings).
+- Checks: format, analyze, boundaries, SPDX, licences clean. `/code-review` medium on the branch: 5 findings, all
+  confirmed and fixed with tests: a scene changed while the stage loaded showed the old one (begins with the current
+  scene); a finger lifted from a pinch made the figure jump (a restarted gesture counts from where the fingers are); a
+  gesture applied when a finger was added was dropped by the rebuild (kept while fingers are down); a one-finger drag
+  beside the figures moved the chosen role (only a pinch falls back to it); stage changes to what is there already
+  counted as edits (the controller returns the script unchanged).
+- Checks after the review fixes: full `flutter test` 2804 passed / 9 skipped (a first full run found the English
+  string "Scan a drawing", fixed to "picture"); format, analyze, boundaries, SPDX, licences clean; `build_runner` not
+  needed (no drift change). iOS (no native change; the affected files on own simulator clones, iOS 27.2, deleted
+  afterwards): `manual_adjustment_test` and `record_in_place_test` pass on an iPhone 18 Pro and an iPad Pro 13-inch
+  (M5). Intent: push `feat/manual-adjustment` to `origin` and open the PR against `main`.

@@ -760,5 +760,20 @@
   "editorRefused": "Diese Änderung geht nicht.",
   "editorLeaveTitle": "Editor verlassen?",
   "editorLeaveMessage": "Deine Änderungen sind noch nicht gespeichert.",
-  "editorCannotOpen": "Diese Geschichte kann hier nicht bearbeitet werden."
+  "editorCannotOpen": "Diese Geschichte kann hier nicht bearbeitet werden.",
+  "editorShowLines": "Text",
+  "editorShowStage": "Bühne",
+  "editorStageHint": "Zieh eine Figur, um sie zu verschieben. Zieh sie mit zwei Fingern größer oder kleiner.",
+  "editorChooseRole": "Tipp auf eine Figur, um sie zu ändern.",
+  "editorRoleEntersLater": "{name} kommt in dieser Szene erst später auf die Bühne.",
+  "editorSwapFigure": "Figur tauschen",
+  "editorSwapWhere": "Wo soll die neue Figur {name} spielen?",
+  "editorSwapWhole": "In der ganzen Geschichte",
+  "editorSwapScene": "Nur in dieser Szene",
+  "editorSceneFigureBack": "Wieder die Figur der Geschichte nehmen",
+  "editorSwapBackdrop": "Hintergrund tauschen",
+  "editorRefusedStage": "Das passt nicht auf die Bühne.",
+  "editorChooseFigure": "Wähle eine Figur",
+  "editorNoFigures": "Es gibt noch keine Figuren. Scanne zuerst ein Bild.",
+  "screenChooserTitle": "Wähle einen Hintergrund"
 }
