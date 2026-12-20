@@ -321,3 +321,23 @@ answers above (revision 1).
   `check_boundaries` 0 violations, `--self-test` passed, OKF validator conformant (2 known warnings).
 - T6 done (0d51ed1): ADR-0026 with the owner's messages quoted, ADR index, architecture §4/§8/§9, CLAUDE.md principle
   line, log.
+- T7 done (341e4ca, docs 678317f): story format v4. `SystemMark` is an extension type on `String` (open, `isWellFormed`,
+  `maxCount` 16, `known`, `isKnown`); `JsonExtras` (`script/domain/json_extras.dart`) on every model object the codec
+  reads (envelope via `Story.documentExtras`, story, brief, content, script, cast member, voice, scene, placement,
+  point, backdrop, canvas item, fill, transition, travel, step, speaker); `OpaqueStep`; `Story.newerFormatVersion`,
+  `copyWith`, `StoryContent.withScript`; the codec reads v1–v3 strictly as before and v4 leniently, a newer version as
+  far as understood (a broken known step → opaque, anything else → `newerVersion` at its path); v3 → v4 only bumps the
+  version; schema v4 generated from v3 (no `additionalProperties: false`, opaque branch, marks by pattern). The store
+  keeps a row a newer app wrote (`format_version` = the writer's version) and saves an edit of it as a new story
+  (`newId`, default `newStoryId`, moved from `writing/domain/story_session.dart` to `library/domain/story.dart`);
+  delete never rebases such a row. Stories tab: chips for known marks only, "Made by a newer version of the app; some
+  things may be missing" (`storyNewer-<id>`); the review shows it too (`reviewNewerVersion`); the editor names opaque
+  steps (`editorUnknownSteps`, `unknownStepsIn`); the theater skips them; the writer's change round doesn't send them.
+  Decisions: the known marks stay `SystemMark.draft`/`.sample` (static members of the extension type) instead of the
+  plan's `SystemMarks.draft` (fewer changes, same meaning); `pack_sample_stories` unchanged (it already acts only on the
+  known marks; rejecting unknown marks there would go against rule 1); an unknown mood/style is kept in the script's
+  extras under its own key and written back only while the model keeps the default; "Make a new story from this" keeps
+  unknown marks besides `draft`. Tests: fixtures `test/fixtures/stories/v4/` (v3 ones migrated, `unknown_parts.json`,
+  `newer_version.json`, bad `newer_broken.json`, `bad_mark.json`, `too_many_marks.json`), codec/schema/drift/tab/
+  edit/runner/editor tests. `flutter test test/features/stories test/features/resources test/features/theater
+  test/features/editor test/app test/tool`: 1,290 passed, 1 failed (my new runner test, fixed; 18 passed after).
