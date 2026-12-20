@@ -337,16 +337,21 @@ def sheet(tiles, holes, path, tile_width=360, columns=4, quality=78):
 
 
 # The learned models' order on the inpainting spike's sheets: the recommended one first.
-LEARNED_ORDER = ['lama-fp16w', 'lama', 'lama-int8', 'mi-gan-512', 'lama-dilated-celebahq']
+LEARNED_ORDER = ['lama-fp16w', 'lama', 'lama-manga-fp16w', 'lama-manga', 'aot-gan', 'mi-gan-512', 'mi-gan-256',
+                 'lama-int8', 'lama-dilated-celebahq']
+# Left off the small sheets: equal by eye to their files with fp16 weights (mean difference in the
+# holes below 0.2 of 255), which the sheets show.
+LEARNED_COMPACT_SKIP = {'lama', 'lama-manga'}
 
 
 def learned_sheet(tiles, results, holes, group, path):
     """The inpainting spike's committed sheet (plan inpainting-models-spike, Decision 6): the
-    hole, the app's fill at 35 % (the owner's baseline), each learned model, and the owner's two
+    hole, the app's fill at 35 % (the owner's baseline), each learned model (one of each pair that
+    differs only in fp16 weights), and the owner's two
     AI favourites from the clean-up spike: GPT Image 2.6 flare raw and pasted (instruction v2
     where it ran, else v1) and Nano Banana 3 raw (v2 where it ran, else run 2, else v1)."""
     small = [(n, img) for n, img in tiles if n in {'before', 'truth', 'app 35 %'}]
-    learned = sorted((n for n in results if n.startswith('learned ')),
+    learned = sorted((n for n in results if n.startswith('learned ') and n[8:] not in LEARNED_COMPACT_SKIP),
                      key=lambda n: (LEARNED_ORDER.index(n[8:]) if n[8:] in LEARNED_ORDER else 99, n))
     small += [(n[8:], results[n]) for n in learned]
     gpt = 'openai-gpt-image-2.6-flare'

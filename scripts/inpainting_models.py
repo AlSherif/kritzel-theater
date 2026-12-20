@@ -52,7 +52,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from background_clean_up import blend_paste  # noqa: E402  (the clean-up spike's paste)
 
 PAD = 128  # px of context around a hole group (MI-GAN's pipeline uses 128)
-SIZE = 512  # the models' input size
+SIZE = 512  # the smallest crop, and the input size of a model whose input size is not fixed
 
 
 def kind_of(path):
@@ -74,11 +74,14 @@ class Model:
         self.load_ms = int(1000 * (time.perf_counter() - start))
         self.kind = kind_of(path)
         self.output = self.session.get_outputs()[0].name
+        # A fixed input size (MI-GAN 256: 256) or SIZE for a model that takes any size.
+        side = self.session.get_inputs()[0].shape[-1]
+        self.size = side if isinstance(side, int) else SIZE
         # Qualcomm's LaMa-Dilated answers 0..1 ("painted_image"); the big-lama exports 0..255.
         self.unit_output = self.output == 'painted_image'
 
     def run(self, rgb, hole):
-        """[rgb] (SIZE × SIZE × 3 uint8) and [hole] (SIZE × SIZE, 0/255): the model's raw RGB
+        """[rgb] (size × size × 3 uint8) and [hole] (size × size, 0/255): the model's raw RGB
         output (uint8) and the inference time in ms."""
         if self.kind == 'migan':
             feed = {'image': rgb.transpose(2, 0, 1)[None].copy(),
@@ -148,10 +151,11 @@ def fill(model, drawing, holes, bench=None, case=''):
         # context), but only this group's holes are taken from its answer: another group's
         # holes get their own crop with their own context.
         mask = take(left, sx, sy, side)
-        scale = SIZE / side
-        rgb = cv2.cvtColor(cv2.resize(crop, (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+        size = model.size
+        scale = size / side
+        rgb = cv2.cvtColor(cv2.resize(crop, (size, size), interpolation=cv2.INTER_AREA)
                            if scale < 1 else crop, cv2.COLOR_BGR2RGB)
-        small = cv2.resize(mask, (SIZE, SIZE), interpolation=cv2.INTER_AREA) if scale < 1 else mask
+        small = cv2.resize(mask, (size, size), interpolation=cv2.INTER_AREA) if scale < 1 else mask
         small = np.where(small > 0, 255, 0).astype(np.uint8)
         if not small.any():
             continue  # nothing of this group left (no crop here has this, kept for safety)
@@ -181,7 +185,8 @@ def run_one(root, name, path, runs, bench_dir, threads):
     before = peak_mb()  # the interpreter with numpy, OpenCV and ONNX Runtime loaded
     model = Model(path, threads)
     # One warm-up run (the first run of a session allocates).
-    model.run(np.full((SIZE, SIZE, 3), 230, np.uint8), np.pad(np.full((64, 64), 255, np.uint8), 224))
+    s = model.size
+    model.run(np.full((s, s, 3), 230, np.uint8), np.pad(np.full((s // 8, s // 8), 255, np.uint8), s * 7 // 16))
     record = {'model': name, 'file': pathlib.Path(path).name, 'kind': model.kind,
               'bytes': model_bytes(path), 'loadMs': model.load_ms,
               'peakBeforeLoadMb': before, 'peakAfterWarmUpMb': peak_mb(), 'cases': {}}
@@ -299,11 +304,14 @@ def main():
                '--threads', str(args.threads)] + (['--bench', str(bench_dir)] if bench_dir else [])
         subprocess.run(cmd, check=True)
     if bench_dir:
-        models = {}
+        known = bench_dir / 'bench.json'  # a later run adds its models to the earlier ones
+        models = json.loads(known.read_text())['models'] if known.exists() else {}
         for spec in args.model:
             name, path = spec.split('=', 1)
             keys = sorted(p.name[:-len('-image.png')] for p in (bench_dir / name).glob('*-image.png'))
-            models[name] = {'file': pathlib.Path(path).name, 'kind': kind_of(path), 'crops': keys}
+            image = cv2.imread(str(bench_dir / name / f'{keys[0]}-image.png')) if keys else None
+            models[name] = {'file': pathlib.Path(path).name, 'kind': kind_of(path), 'crops': keys,
+                            'size': SIZE if image is None else image.shape[0]}
         (bench_dir / 'bench.json').write_text(json.dumps({'size': SIZE, 'models': models}, indent=2))
 
 
