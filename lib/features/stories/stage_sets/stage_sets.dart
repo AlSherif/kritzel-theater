@@ -25,9 +25,12 @@ export 'domain/stage_set.dart'
         StageSet,
         StageSetId,
         StageSetLimits;
+export 'domain/picture_stage_sets.dart' show stageSetsShowing;
 export 'domain/sample_stage_sets.dart' show SampleStageSets;
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
 export 'domain/stage_set_flats.dart' show StageSetFlats;
+export 'domain/stage_set_from_pictures_use_case.dart'
+    show PlateChoice, PlateNotMade, SavedStageSet, StageSetFromPictures;
 export 'domain/stage_set_library.dart' show FlatId, StageSetLibrary;
 export 'domain/stage_set_show.dart' show ShowFigure;
 export 'domain/start_size.dart' show placedStartScale;
@@ -40,6 +43,7 @@ export 'presentation/stage_sets_providers.dart'
     show
         sampleStageSetsProvider,
         stageSetFlatsProvider,
+        stageSetFromPicturesProvider,
         stageSetLibraryProvider,
         stageSetUsageProvider,
         storiesDatabaseProvider;

@@ -127,7 +127,8 @@ NormRect grownBox(NormRect box) {
 ///    already there (overlap ≥
 ///    [existingFigureOverlap]) is left out.
 ///
-/// [join] false leaves step 0 out (for measuring it). [others] are figures shown besides (the saved ones in "Cut more"); keys of new figures follow
+/// [cancelled] is passed to the model's run (it stops at its next step once it returns true,
+/// then the boxes cut as without the model). [join] false leaves step 0 out (for measuring it). [others] are figures shown besides (the saved ones in "Cut more"); keys of new figures follow
 /// the largest key of [figures] and [others]. Nothing the AI returned is dropped: a finding that
 /// ends without a figure stays open in the library's record.
 Future<List<ReviewFigure>> assistCut(
@@ -141,6 +142,7 @@ Future<List<ReviewFigure>> assistCut(
   bool repair = true,
   FigureModel? model,
   Duration modelTimeout = CutAssistRules.modelTimeout,
+  bool Function()? cancelled,
 }) async {
   final openList = open.toList();
   if (model != null) {
@@ -152,7 +154,8 @@ Future<List<ReviewFigure>> assistCut(
             cutter: cutter,
             model: model,
             others: others,
-            timeout: modelTimeout);
+            timeout: modelTimeout,
+            cancelled: cancelled);
         if (cut != null) return cut;
       }
     } on Object {
@@ -212,6 +215,7 @@ Future<List<ReviewFigure>?> _modelCut(
   required FigureModel model,
   required List<ReviewFigure> others,
   required Duration timeout,
+  bool Function()? cancelled,
 }) async {
   final width = image.width, height = image.height;
   final taking = _taking(figures, findings, open, others);
@@ -223,7 +227,8 @@ Future<List<ReviewFigure>?> _modelCut(
   final List<Mask?> raw;
   try {
     raw = await model
-        .cutBoxes(image, boxes, cancelled: () => stopped)
+        .cutBoxes(image, boxes,
+            cancelled: () => stopped || (cancelled?.call() ?? false))
         .timeout(timeout);
   } on TimeoutException {
     stopped = true;

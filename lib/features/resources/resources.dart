@@ -17,7 +17,13 @@ export 'domain/resource_ref.dart'
     show ResourceKind, ResourceOrigin, ResourceRef;
 export 'domain/sample_files.dart' show SampleFiles;
 export 'domain/resource_usage.dart'
-    show NoResourceUsage, ResourceUsage, ResourceUse, usesOfAll;
+    show
+        NoResourceUsage,
+        ResourceUsage,
+        ResourceUse,
+        UnwiredResourceUsage,
+        UsageUnknown,
+        usesOfAll;
 export 'domain/system_marks.dart' show SystemMark;
 export 'domain/tag_set.dart' show TagCategory, TagSet;
 export 'domain/tags.dart'

@@ -15,13 +15,22 @@ import '../../../../core/widgets/leave_dialog.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_changes.dart';
+import '../domain/stage_set_from_pictures_use_case.dart';
 import '../domain/stage_set_library.dart';
 import '../domain/screen_refs.dart';
 import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
 import '../domain/start_size.dart';
 import 'add_scene_dialog.dart';
-import 'background_figures.dart';
+import 'editor/base_picker.dart';
+import 'editor/editor_dialogs.dart';
+import 'editor/editor_layout.dart';
+import 'editor/editor_toolbar.dart';
+import 'editor/editor_tools.dart';
+import 'editor/figure_panel.dart';
+import 'editor/figure_picker.dart';
+import 'editor/paper_preset.dart';
+import 'editor/stage_set_fields.dart';
 import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_from_image_screen.dart';
@@ -29,52 +38,6 @@ import 'show_stage.dart';
 import 'stage_set_path.dart';
 import 'stage_set_users.dart';
 import 'stage_sets_providers.dart';
-
-/// The paper fills offered for a stage set's base.
-enum PaperPreset {
-  paper(Fill.paper),
-  sky(GradientFill(topArgb: 0xFF7EC8F2, bottomArgb: 0xFFE8F6FF)),
-  night(GradientFill(topArgb: 0xFF0E1A3A, bottomArgb: 0xFF2E3F72)),
-  grass(GradientFill(topArgb: 0xFFBFE6FF, bottomArgb: 0xFF7DBE5A)),
-  sand(GradientFill(topArgb: 0xFFBFE6FF, bottomArgb: 0xFFE9CF8E));
-
-  const PaperPreset(this.fill);
-
-  final Fill fill;
-
-  String label(AppLocalizations l10n) => switch (this) {
-        paper => l10n.fillPaper,
-        sky => l10n.fillSky,
-        night => l10n.fillNight,
-        grass => l10n.fillGrass,
-        sand => l10n.fillSand,
-      };
-
-  bool matches(Fill other) => switch ((fill, other)) {
-        (SolidFill(argb: final a), SolidFill(argb: final b)) => a == b,
-        (
-          GradientFill(topArgb: final t1, bottomArgb: final b1),
-          GradientFill(topArgb: final t2, bottomArgb: final b2)
-        ) =>
-          t1 == t2 && b1 == b2,
-        _ => false,
-      };
-}
-
-/// The role a library [figure] starts with when placed in a stage set: its default role (one to
-/// one) and whether it makes sounds; a background plate is fixed and silent (ADR-0015 as amended
-/// 2026-12-11).
-({StageRole role, bool makesSounds}) startingRole(Figure figure) =>
-    figure.plate != null
-        ? (role: StageRole.fixed, makesSounds: false)
-        : (
-            role: switch (figure.defaultRole) {
-              DefaultRole.actor => StageRole.actor,
-              DefaultRole.movable => StageRole.movable,
-              DefaultRole.fixed => StageRole.fixed,
-            },
-            makesSounds: figure.makesSounds,
-          );
 
 /// The scale [figure] starts at when placed from the figure chooser (plan stage-set-drafts,
 /// Decision 3): [placedStartScale] with its size class; 1 without one or when its description
@@ -168,6 +131,10 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   late final FigureCatalog _library = ref.read(figureCatalogProvider);
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
   late final PlateTidier _tidier = ref.read(plateTidierProvider);
+
+  /// Stores the stage set and paints its flat images (the use case).
+  late final StageSetFromPictures _fromPictures =
+      ref.read(stageSetFromPicturesProvider);
   late final ResourceUsage _usage = ref.read(stageSetUsageProvider);
   late final StageSet? _source = widget.stageSet == null
       ? null
@@ -187,8 +154,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   ];
   int _current = 0;
   int? _selected;
-  DrawingId? _drawingFilter;
-  String? _tagFilter;
+  FigureFilter _filter = (drawing: null, tag: null);
   double _gestureStartScale = 1;
   bool _saving = false;
 
@@ -254,6 +220,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     _library;
     _stageSets;
     _tidier;
+    _fromPictures;
     _usage;
     _initialScreens;
     _initialTitle;
@@ -501,6 +468,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         ]);
     final screens = [for (final screen in _screens) living(screen)];
     final StageSet saved;
+    final bool flatsFailed;
     try {
       final id = _source?.id ?? StageSetId(newStageSetId());
       // Tags are edited outside the editor (the tab's sheet) and saved at once: keep the stored
@@ -534,7 +502,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             break;
         }
       }
-      saved = await _stageSets.save(edited);
+      (stageSet: saved, :flatsFailed) = await _fromPictures.save(edited);
     } catch (_) {
       if (!mounted) {
         // Left while saving, and the save failed: as if left unsaved.
@@ -546,23 +514,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       return;
     }
     _saved = true;
-    final flats = ref.read(stageSetFlatsProvider);
     if (_made.isNotEmpty || _replaced.isNotEmpty) {
       await _tidier.deleteUnused(_ids({..._made, ..._replaced}));
     }
-    // Each image on its own: one that fails doesn't keep the others from being painted.
-    var failed = false;
-    for (final screen in saved.screens) {
-      for (final paint in [flats.flatOf, flats.tileFlatOf]) {
-        try {
-          await paint(saved.id, screen);
-        } catch (_) {
-          // The stage set is saved; this image is painted again on first use.
-          failed = true;
-        }
-      }
-    }
-    if (failed) {
+    // The stage set is saved; a flat image that failed is painted again on first use.
+    if (flatsFailed) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
     }
     if (mounted) Navigator.of(context).pop(saved);
@@ -594,45 +550,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Future<_UsedChoice?> _askOverwriteOrCopy(
       StageSet edited, List<ResourceUse> uses) async {
     final l10n = AppLocalizations.of(context);
-    final copy = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const ValueKey('stageSetUsedDialog'),
-        title: Text(l10n.stageSetUsedTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.stageSetUsedMessage(uses.length)),
-              const SizedBox(height: 8),
-              Text(usedInDetail(l10n, uses)!,
-                  key: const ValueKey('stageSetUsedBy')),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('stageSetUsedCancel'),
-            style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          OutlinedButton(
-            key: const ValueKey('stageSetSaveAsCopy'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.stageSetSaveAsCopy),
-          ),
-          FilledButton(
-            key: const ValueKey('stageSetOverwrite'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.stageSetOverwrite(uses.length)),
-          ),
-        ],
-      ),
-    );
+    final copy = await askOverwriteOrCopy(context, uses);
     if (copy == null) return null;
     if (!copy) return const _UsedChoice();
     if (!mounted) return null;
@@ -799,36 +717,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         : const <ResourceUse>[];
     if (!mounted) return;
     final detail = usedInDetail(l10n, uses);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.stageSetDeleteScreenQuestion),
-            if (detail != null) ...[
-              const SizedBox(height: 8),
-              Text(detail, key: const ValueKey('stageSetDeleteScreenUsedBy')),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('stageSetDeleteScreenCancel'),
-            style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
-            key: const ValueKey('stageSetDeleteScreenConfirm'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await askDeleteScreen(context, usedBy: detail);
     if (confirmed != true || !mounted) return;
     setState(() {
       final rest = screensWithout(_screens, _current);
@@ -885,43 +774,21 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         appBar: AppBar(
           title: bar.title,
           bottom: bar.bottom,
-          actions: [
-            IconButton(
-              key: const ValueKey('stageSetPlayThrough'),
-              iconSize: 32,
-              constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
-              tooltip: l10n.stageSetPlayThrough,
-              onPressed:
-                  data == null || _saving || _playing ? null : _playThrough,
-              icon: _playing
-                  ? const SizedBox.square(
-                      dimension: 24,
-                      child: CircularProgressIndicator(
-                          key: ValueKey('stageSetPlaying'), strokeWidth: 2))
-                  : const Icon(Icons.play_circle),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilledButton.icon(
-                key: const ValueKey('stageSetSave'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: data == null || _saving ? null : _save,
-                icon: _saving && !_asking
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.check),
-                label: Text(l10n.composerSave),
-              ),
-            ),
-          ],
+          actions: editorActions(
+            context,
+            onPlayThrough:
+                data == null || _saving || _playing ? null : _playThrough,
+            playing: _playing,
+            onSave: data == null || _saving ? null : _save,
+            saving: _saving && !_asking,
+          ),
         ),
         body: SafeArea(
           child: data == null
               ? const Center(child: CircularProgressIndicator())
-              : LayoutBuilder(builder: (context, constraints) {
-                  final canvas = _canvas();
-                  final path = StageSetPath(
+              : StageSetEditorLayout(
+                  canvas: _canvas(),
+                  path: StageSetPath(
                     key: const ValueKey('stageSetPath'),
                     screens: _screens,
                     current: _current,
@@ -931,54 +798,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                     onAdd: _screens.length < StageSetLimits.maxScreens
                         ? () => _addScene(data)
                         : null,
-                  );
-                  final panel = _panel(context, data);
-                  // The keyboard doesn't count: on a phone in portrait it leaves less height
-                  // than width, and turning to the wide layout would rebuild the field being
-                  // typed into, which loses its focus and closes the keyboard again. Its
-                  // height is read above the Scaffold, which takes it out of its body.
-                  final keyboard = MediaQuery.viewInsetsOf(this.context).bottom;
-                  final height = constraints.maxHeight + keyboard;
-                  // Tablet or landscape: the path under the canvas, the panel beside them.
-                  if (constraints.maxWidth > height) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                            flex: 3,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(children: [
-                                Expanded(child: Center(child: canvas)),
-                                const SizedBox(height: 8),
-                                path,
-                              ]),
-                            )),
-                        Expanded(flex: 2, child: panel),
-                      ],
-                    );
-                  }
-                  // Phone portrait: the path scrolls sideways above the panel. While the
-                  // keyboard is open only the panel shows (the canvas and the path kept, so
-                  // nothing is rebuilt): above the keyboard of a small phone or at a large
-                  // text size they would leave the field no room.
-                  final typing = keyboard > 0;
-                  return Column(children: [
-                    Visibility(
-                        visible: !typing,
-                        maintainState: true,
-                        child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                            child: canvas)),
-                    Visibility(
-                        visible: !typing,
-                        maintainState: true,
-                        child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: path)),
-                    Expanded(child: panel),
-                  ]);
-                }),
+                  ),
+                  panel: _panel(context, data),
+                  // Read above the Scaffold, which takes it out of its body.
+                  keyboard: MediaQuery.viewInsetsOf(this.context).bottom,
+                ),
         ),
       ),
     );
@@ -1019,43 +843,25 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_missing > 0)
-            _note(l10n.stageSetMissingFigures(_missing), 'stageSetMissing'),
+            EditorNote(l10n.stageSetMissingFigures(_missing),
+                textKey: 'stageSetMissing'),
           if (_plateMissing)
-            _note(l10n.stageSetMissingPlate, 'stageSetMissingPlate'),
+            EditorNote(l10n.stageSetMissingPlate,
+                textKey: 'stageSetMissingPlate'),
           if (roles > ScriptLimits.maxCharacters)
-            _note(l10n.stageSetCastHint, 'stageSetCastHint'),
+            EditorNote(l10n.stageSetCastHint, textKey: 'stageSetCastHint'),
           // The selected figure first, then adding figures, the background, the scene and
           // the stage set's own fields (usability review U11).
           if (_screen.figures.isNotEmpty) ...[
             Text(l10n.composerHint, style: textTheme.bodyMedium),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
-                key: const ValueKey('stageSetFront'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed:
-                    selected == null ? null : () => _reorder(toFront: true),
-                icon: const Icon(Icons.flip_to_front),
-                label: Text(l10n.composerFront),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('stageSetBack'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed:
-                    selected == null ? null : () => _reorder(toFront: false),
-                icon: const Icon(Icons.flip_to_back),
-                label: Text(l10n.composerBack),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('stageSetRemove'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: selected == null ? null : _remove,
-                icon: const Icon(Icons.remove_circle_outline),
-                label: Text(l10n.composerRemove),
-              ),
-            ]),
+            FigureTools(
+              onFront: selected == null ? null : () => _reorder(toFront: true),
+              onBack: selected == null ? null : () => _reorder(toFront: false),
+              onRemove: selected == null ? null : _remove,
+            ),
             if (selected != null && selected < _screen.figures.length)
-              _FigurePanel(
+              StageSetFigurePanel(
                 key: ValueKey(
                     'stageSetFigurePanel-${_screen.figures[selected].id.value}'),
                 figure: _screen.figures[selected],
@@ -1066,70 +872,56 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
           ],
           Text(l10n.stageSetAddFigures, style: textTheme.titleMedium),
           const SizedBox(height: 8),
-          _figurePicker(context, data),
+          StageSetFigurePicker(
+            drawings: _figureDrawings(data.drawings, data.figures),
+            figures: data.figures,
+            tags: data.tags,
+            titles: data.titles,
+            onScreen: {for (final f in _screen.figures) f.figure.id},
+            filter: _filter,
+            onFilter: (filter) => setState(() => _filter = filter),
+            onAdd: _add,
+          ),
           const SizedBox(height: 16),
           Text(l10n.stageSetBase, style: textTheme.titleMedium),
           const SizedBox(height: 8),
-          _basePicker(context, data),
+          StageSetBasePicker(
+            base: _screen.base,
+            plates: data.figures,
+            changeable: _changeablePlate(data),
+            busy: _changingPlate || _saving,
+            onPaper: (fill) => setState(
+                () => _screen = _screen.withChanges(base: fill.toBase())),
+            onPlate: (figure) => setState(() => _screen = _screen.withChanges(
+                base: PlateScreenBase(FigureRef(figure.id.value)))),
+            onChangeWhatStays: _changeWhatStays,
+          ),
           const SizedBox(height: 16),
           if (_screens.length > 1) ...[
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
-                key: const ValueKey('stageSetMoveEarlier'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: _current > 0 ? () => _moveScreen(-1) : null,
-                icon: const Icon(Icons.arrow_back),
-                label: Text(l10n.stageSetMoveEarlier),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('stageSetMoveLater'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: _current < _screens.length - 1
-                    ? () => _moveScreen(1)
-                    : null,
-                icon: const Icon(Icons.arrow_forward),
-                label: Text(l10n.stageSetMoveLater),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('stageSetDeleteScreen'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: _deleteScreen,
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.stageSetDeleteScreen),
-              ),
-            ]),
+            ScreenTools(
+              onEarlier: _current > 0 ? () => _moveScreen(-1) : null,
+              onLater:
+                  _current < _screens.length - 1 ? () => _moveScreen(1) : null,
+              onDelete: _deleteScreen,
+            ),
             const SizedBox(height: 12),
           ],
-          FieldRow(
-            key: _describedFields,
-            id: 'stageSetTitle',
-            label: l10n.stageSetTitle,
-            onUndo: _undoFor(StageSetField.title, _title.text),
-            onRedo: _redoFor(StageSetField.title, _title.text),
-            child: TextField(
-              key: const ValueKey('stageSetTitle'),
-              controller: _title,
-              maxLength: typedStageTextLimit(
-                  StageSetLimits.maxTypedNameLength, _initialTitle),
-              decoration: InputDecoration(hintText: l10n.aiFieldEmpty),
+          StageSetFields(
+            titleRowKey: _describedFields,
+            title: _title,
+            setting: _setting,
+            initialTitle: _initialTitle,
+            initialSetting: _initialSetting,
+            titleUndo: (
+              undo: _undoFor(StageSetField.title, _title.text),
+              redo: _redoFor(StageSetField.title, _title.text),
             ),
-          ),
-          FieldRow(
-            id: 'stageSetSetting',
-            label: l10n.stageSetSetting,
-            onUndo: _undoFor(StageSetField.setting, _setting.text),
-            onRedo: _redoFor(StageSetField.setting, _setting.text),
-            child: TextField(
-              key: const ValueKey('stageSetSetting'),
-              controller: _setting,
-              maxLength: typedStageTextLimit(
-                  StageSetLimits.maxTypedSettingLength, _initialSetting),
-              minLines: 1,
-              maxLines: 4,
-              decoration: InputDecoration(hintText: l10n.aiFieldEmpty),
+            settingUndo: (
+              undo: _undoFor(StageSetField.setting, _setting.text),
+              redo: _redoFor(StageSetField.setting, _setting.text),
             ),
+            describe: _editing ? _describeRows() : null,
           ),
-          if (_editing) ..._describeRows(context),
         ],
       ),
     );
@@ -1246,294 +1038,30 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   /// The AI's rows of a stored stage set: the description and the AI's tags (each with an undo
   /// while it is the AI's), and "Let the AI describe this stage set".
-  List<Widget> _describeRows(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  StageSetDescribeRows _describeRows() {
     final description = _stored?.description;
-    return [
-      FieldRow(
-        id: 'stageSetSummary',
-        label: l10n.descriptionLabel,
-        onUndo: _undoFor(StageSetField.summary, description?.summary),
-        onRedo: _redoFor(StageSetField.summary, description?.summary),
-        child: FieldTextInput(
-          inputKey: const ValueKey('stageSetSummary'),
-          text: _summary,
-          limit: StageSetLimits.maxTypedSettingLength,
-          multiline: true,
-          onSave: _saveSummary,
-        ),
+    final tags = description?.tags ?? TagSet.empty;
+    return StageSetDescribeRows(
+      summary: _summary,
+      tags: tags,
+      summaryUndo: (
+        undo: _undoFor(StageSetField.summary, description?.summary),
+        redo: _redoFor(StageSetField.summary, description?.summary),
       ),
-      FieldRow(
-        id: 'stageSetAiTags',
-        label: l10n.aiTagsLabel,
-        onUndo: _undoFor(StageSetField.tags, description?.tags ?? TagSet.empty),
-        onRedo: _redoFor(StageSetField.tags, description?.tags ?? TagSet.empty),
-        child: AiTagChips(
-          tags: description?.tags ?? TagSet.empty,
-          onChanged: (tags) => _editDescription(tags: tags),
-        ),
+      tagsUndo: (
+        undo: _undoFor(StageSetField.tags, tags),
+        redo: _redoFor(StageSetField.tags, tags),
       ),
-      const SizedBox(height: 12),
-      OutlinedButton.icon(
-        key: const ValueKey('stageSetDescribeAi'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-        onPressed: _changed || _describing || _saving ? null : _describe,
-        icon: const Icon(Icons.auto_awesome),
-        label: Text(l10n.stageSetDescribe),
-      ),
-      if (_changed)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(l10n.stageSetDescribeSaveFirst,
-              key: const ValueKey('stageSetDescribeSaveFirst')),
-        ),
-    ];
-  }
-
-  Widget _note(String text, String key) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(children: [
-          const Icon(Icons.info_outline),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, key: ValueKey(key))),
-        ]),
-      );
-
-  Widget _basePicker(BuildContext context, _Data data) {
-    final l10n = AppLocalizations.of(context);
-    final base = _screen.base;
-    final changeable = _changeablePlate(data);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final preset in PaperPreset.values)
-            ChoiceChip(
-              key: ValueKey('stageSetPaper-${preset.name}'),
-              label: Text(preset.label(l10n)),
-              selected: base is PaperScreenBase && preset.matches(base.fill),
-              onSelected: (_) => setState(() =>
-                  _screen = _screen.withChanges(base: preset.fill.toBase())),
-            ),
-        ]),
-        const SizedBox(height: 8),
-        if (changeable != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: OutlinedButton.icon(
-              key: const ValueKey('stageSetChangeWhatStays'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed: _changingPlate || _saving
-                  ? null
-                  : () => _changeWhatStays(changeable),
-              icon: const Icon(Icons.content_cut),
-              label: Text(l10n.stageSetChangeWhatStays),
-            ),
-          ),
-        if (data.figures.isNotEmpty)
-          BackgroundFigures(
-            listKey: const ValueKey('stageSetPlates'),
-            figures: data.figures,
-            chosen: base is PlateScreenBase ? FigureId(base.plate.id) : null,
-            onChoose: (figure) => setState(() => _screen = _screen.withChanges(
-                base: PlateScreenBase(FigureRef(figure.id.value)))),
-          ),
-      ],
-    );
-  }
-
-  Widget _figurePicker(BuildContext context, _Data data) {
-    final l10n = AppLocalizations.of(context);
-    final scanned = _figureDrawings(data.drawings, data.figures);
-    final tags = data.tags;
-    final offered = [
-      for (final f in data.figures)
-        if ((_drawingFilter == null || f.drawing == _drawingFilter) &&
-            (_tagFilter == null ||
-                f.tags
-                    .any((t) => t.toLowerCase() == _tagFilter!.toLowerCase())))
-          f
-    ];
-    final drawingLabels = drawingChipLabels(context, scanned);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          ChoiceChip(
-            key: const ValueKey('stageSetFilter-all'),
-            label: Text(l10n.composerAllDrawings),
-            selected: _drawingFilter == null && _tagFilter == null,
-            onSelected: (_) => setState(() {
-              _drawingFilter = null;
-              _tagFilter = null;
-            }),
-          ),
-          // A drawing by its title (else its date) and a thumbnail big enough to recognise it
-          // (exploration U27).
-          for (final drawing in scanned)
-            ChoiceChip(
-              key: ValueKey('stageSetFilter-${drawing.id.value}'),
-              label: Row(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox.square(
-                    dimension: 48, child: DrawingThumbnail(drawing: drawing)),
-                const SizedBox(width: 8),
-                // Shrinks with an ellipsis where the panel is narrow (phone landscape beside a
-                // notch).
-                Flexible(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 200),
-                    child: Text(
-                        data.titles[drawing.id] ?? drawingLabels[drawing.id]!,
-                        overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-              ]),
-              selected: _drawingFilter == drawing.id,
-              onSelected: (_) => setState(() {
-                _drawingFilter = drawing.id;
-                _tagFilter = null;
-              }),
-            ),
-          for (final (:tag, count: _) in tags)
-            ChoiceChip(
-              key: ValueKey('stageSetFilter-tag-$tag'),
-              avatar: const Icon(Icons.sell),
-              label: Text(tag),
-              selected: _tagFilter == tag,
-              onSelected: (_) => setState(() {
-                _tagFilter = tag;
-                _drawingFilter = null;
-              }),
-            ),
-        ]),
-        const SizedBox(height: 8),
-        if (data.figures.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(l10n.stageSetNoFigures,
-                key: const ValueKey('stageSetNoFigures')),
-          )
-        else
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final figure in offered)
-              FigureTile(
-                key: ValueKey('stageSetAdd-${figure.id.value}'),
-                figure: figure,
-                chosen:
-                    _screen.figures.any((f) => f.figure.id == figure.id.value),
-                onTap: () => _add(figure),
-              ),
-          ]),
-      ],
+      onSaveSummary: _saveSummary,
+      onTags: (tags) => _editDescription(tags: tags),
+      onDescribe: _changed || _describing || _saving ? null : _describe,
+      saveFirst: _changed,
     );
   }
 }
 
 extension on Fill {
   ScreenBase toBase() => PaperScreenBase(this);
-}
-
-/// The selected placed figure: its role, "speaks / makes sounds", name, description and tags.
-class _FigurePanel extends StatefulWidget {
-  const _FigurePanel({
-    super.key,
-    required this.figure,
-    required this.suggestions,
-    required this.onChanged,
-  });
-
-  final PlacedFigure figure;
-  final List<TagCount> suggestions;
-  final void Function(PlacedFigure Function(PlacedFigure f) change) onChanged;
-
-  @override
-  State<_FigurePanel> createState() => _FigurePanelState();
-}
-
-class _FigurePanelState extends State<_FigurePanel> {
-  late final _name = TextEditingController(text: widget.figure.name ?? '');
-  late final _description =
-      TextEditingController(text: widget.figure.description ?? '');
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _description.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final figure = widget.figure;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            for (final (role, icon, label) in [
-              (StageRole.fixed, Icons.park, l10n.stageRoleFixed),
-              (StageRole.movable, Icons.toys, l10n.stageRoleMovable),
-              (StageRole.actor, Icons.emoji_people, l10n.stageRoleActor),
-            ])
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceTile(
-                    key: ValueKey('stageRole-${role.name}'),
-                    icon: icon,
-                    label: label,
-                    selected: figure.role == role,
-                    compact: false,
-                    onPressed: () => widget.onChanged((f) => f.withRole(role)),
-                  ),
-                ),
-              ),
-          ]),
-          SwitchListTile(
-            key: const ValueKey('stageSetMakesSounds'),
-            contentPadding: EdgeInsets.zero,
-            minTileHeight: 56,
-            title: Text(l10n.stageSetMakesSounds),
-            value: figure.makesSounds,
-            onChanged: (on) =>
-                widget.onChanged((f) => f.withChanges(makesSounds: on)),
-          ),
-          TextField(
-            key: const ValueKey('stageSetFigureName'),
-            controller: _name,
-            maxLength: typedStageTextLimit(
-                StageSetLimits.maxTypedNameLength, widget.figure.name),
-            decoration: InputDecoration(labelText: l10n.stageSetFigureName),
-            onChanged: (text) =>
-                widget.onChanged((f) => f.withChanges(name: text)),
-          ),
-          TextField(
-            key: const ValueKey('stageSetFigureDescription'),
-            controller: _description,
-            maxLength: StageSetLimits.maxDescriptionLength,
-            minLines: 1,
-            maxLines: 3,
-            decoration:
-                InputDecoration(labelText: l10n.stageSetFigureDescription),
-            onChanged: (text) =>
-                widget.onChanged((f) => f.withChanges(description: text)),
-          ),
-          TagEditor(
-            key: const ValueKey('stageSetFigureTags'),
-            tags: figure.tags,
-            suggestions: widget.suggestions,
-            onChanged: (tags) async {
-              final changed = figure.withChanges(tags: tags);
-              widget.onChanged((f) => f.withChanges(tags: tags));
-              return changed.tags;
-            },
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// The answer to "Stories play this stage set": overwrite (no [copyTitle]) or save the edited

@@ -21,7 +21,9 @@ import 'story_store_access.dart';
 /// transaction and go with it by cascade.
 ///
 /// Rows are written with upserts, never replaced: a replace would delete the uses by cascade
-/// outside the transaction's own rewrite.
+/// outside the transaction's own rewrite. A row's `format_version` is the version of the app
+/// that wrote it: a row a newer app wrote is read as far as this version understands it and
+/// never rewritten here; saving an edit of it stores a new story based on it (ADR-0026, rule 2).
 class DriftStoryLibrary implements StoryLibrary {
   /// [closeDatabase]: whether [close] closes the database too (false when it is shared with the
   /// stage set library, whose provider owns it).
@@ -29,15 +31,18 @@ class DriftStoryLibrary implements StoryLibrary {
     StoriesDatabase db, {
     DateTime Function() clock = DateTime.now,
     bool closeDatabase = true,
+    String Function() newId = newStoryId,
   })  : _db = StoryStoreAccess(db),
         _database = db,
         _clock = clock,
+        _newId = newId,
         _closeDatabase = closeDatabase;
 
   /// The part's own tables (only these are queried here).
   final StoryStoreAccess _db;
   final StoriesDatabase _database;
   final DateTime Function() _clock;
+  final String Function() _newId;
   final bool _closeDatabase;
   final _changes = StreamController<void>.broadcast();
 
@@ -73,7 +78,8 @@ class DriftStoryLibrary implements StoryLibrary {
               updatedAt: story.updatedAt,
               sources: story.sources,
               marks: story.marks,
-              basedOn: story.basedOn),
+              basedOn: story.basedOn,
+              madeByNewerVersion: story.madeByNewerVersion),
           (story: null, :final problem) => StorySummary(
               id: StoryId(row.id),
               title: row.title,
@@ -104,11 +110,9 @@ class DriftStoryLibrary implements StoryLibrary {
       (_db.select(_db.stories)..where((t) => t.id.equals(id.value)))
           .getSingleOrNull();
 
-  /// The story of [row], or why it can't be read here.
+  /// The story of [row] (one of a newer version as far as it is understood), or why it can't
+  /// be read here.
   ({Story? story, StoryRowProblem? problem}) _read(StoryRow row) {
-    if (row.formatVersion > storyFormatVersion) {
-      return (story: null, problem: StoryRowProblem.newerVersion);
-    }
     try {
       return (story: decodeStory(jsonDecode(row.documentJson)), problem: null);
     } on StoryFormatException catch (e) {
@@ -138,24 +142,21 @@ class DriftStoryLibrary implements StoryLibrary {
     }
     final now = _clock().toUtc();
     final stored = await _db.transaction(() async {
-      final previous = await _row(story.id);
-      if (previous != null &&
-          _read(previous).problem == StoryRowProblem.newerVersion) {
+      final stored = await _row(story.id);
+      if (stored != null &&
+          _read(stored).problem == StoryRowProblem.newerVersion) {
         throw const StoryUnreadable(StoryRowProblem.newerVersion);
       }
-      final kept = Story(
-        id: story.id,
-        title: story.title,
-        language: story.language,
-        createdAt: previous?.createdAt.toUtc() ?? story.createdAt.toUtc(),
+      // A story a newer app wrote stays as it is; the edit becomes a new story in its chain
+      // that keeps what this version doesn't know and the newer version (ADR-0026, rule 2).
+      final copy = stored != null && stored.formatVersion > storyFormatVersion;
+      final previous = copy ? null : stored;
+      final kept = story.copyWith(
+        id: copy ? StoryId(_newId()) : null,
+        createdAt:
+            copy ? now : previous?.createdAt.toUtc() ?? story.createdAt.toUtc(),
         updatedAt: now,
-        tags: story.tags,
-        marks: story.marks,
-        sources: story.sources,
-        origin: story.origin,
-        basedOn: story.basedOn,
-        brief: story.brief,
-        content: content,
+        basedOn: copy ? () => story.id : null,
       );
       await _write(kept);
       await (_db.delete(_db.storyUses)
@@ -203,23 +204,12 @@ class DriftStoryLibrary implements StoryLibrary {
       for (final MapEntry(key: child, value: parent)
           in rebaseAfterDelete(links, id).entries) {
         final row = await _row(child);
-        // One that can't be read here (newer or damaged) is never rewritten: it keeps its link.
-        final story = row == null ? null : _read(row).story;
+        // One a newer app wrote or one that can't be read here is never rewritten: it keeps
+        // its link.
+        if (row == null || row.formatVersion > storyFormatVersion) continue;
+        final story = _read(row).story;
         if (story == null) continue;
-        await _write(Story(
-          id: story.id,
-          title: story.title,
-          language: story.language,
-          createdAt: story.createdAt,
-          updatedAt: now,
-          tags: story.tags,
-          marks: story.marks,
-          sources: story.sources,
-          origin: story.origin,
-          basedOn: parent,
-          brief: story.brief,
-          content: story.content,
-        ));
+        await _write(story.copyWith(updatedAt: now, basedOn: () => parent));
       }
       // The uses go by cascade.
       return (_db.delete(_db.stories)..where((t) => t.id.equals(id.value)))
@@ -277,10 +267,8 @@ class DriftStoryLibrary implements StoryLibrary {
 String marksText(Iterable<SystemMark> marks) =>
     SystemMark.sorted(marks).map((m) => m.name).join(',');
 
-/// The marks in a `marks` column's [text]; a name this version doesn't know is left out.
+/// The marks in a `marks` column's [text]: every well-formed name, known or not (ADR-0026).
 List<SystemMark> marksOf(String text) => [
       for (final name in text.split(','))
-        if (SystemMark.values.where((m) => m.name == name).firstOrNull
-            case final mark?)
-          mark,
+        if (SystemMark.isWellFormed(name)) SystemMark(name),
     ];

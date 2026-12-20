@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../domain/stage_set.dart';
+import '../domain/stage_set_from_pictures_use_case.dart' show PlateChoice;
 import 'background_figures.dart';
 import 'stage_set_from_image_screen.dart';
 import 'stage_set_path.dart' show DirectionButton;

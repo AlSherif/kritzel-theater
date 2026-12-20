@@ -1,34 +1,41 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'json_extras.dart';
 import 'script_limits.dart';
 import 'story_script.dart';
 
 /// One step of a scene's timeline (or of a travel's `during` steps). Steps play one after the
 /// other; a [TogetherStep] plays its children at the same time.
 sealed class TimelineStep {
-  const TimelineStep();
+  const TimelineStep({this.extras = JsonExtras.empty});
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// Who speaks a line.
 sealed class Speaker {
-  const Speaker();
+  const Speaker({this.extras = JsonExtras.empty});
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// The narrator; not a cast member.
 final class Narrator extends Speaker {
-  const Narrator();
+  const Narrator({super.extras});
 }
 
 /// A role of the cast.
 final class RoleSpeaker extends Speaker {
-  const RoleSpeaker(this.role);
+  const RoleSpeaker(this.role, {super.extras});
 
   final RoleId role;
 }
 
 /// A spoken line with a caption. A role may speak from offstage.
 final class SayStep extends TimelineStep {
-  const SayStep(this.speaker, this.text, {this.recording});
+  const SayStep(this.speaker, this.text, {this.recording, super.extras});
 
   final Speaker speaker;
   final String text;
@@ -46,6 +53,7 @@ final class EnterStep extends TimelineStep {
     this.from = StageDirection.left,
     this.scale = 1.0,
     this.duration = TimingDefaults.enter,
+    super.extras,
   });
 
   final RoleId role;
@@ -64,7 +72,8 @@ final class EnterStep extends TimelineStep {
 final class ExitStep extends TimelineStep {
   const ExitStep(this.role,
       {this.toward = StageDirection.right,
-      this.duration = TimingDefaults.exit});
+      this.duration = TimingDefaults.exit,
+      super.extras});
 
   final RoleId role;
   final StageDirection toward;
@@ -73,7 +82,8 @@ final class ExitStep extends TimelineStep {
 
 /// A role on stage moves to [to].
 final class MoveStep extends TimelineStep {
-  const MoveStep(this.role, this.to, {this.duration = TimingDefaults.move});
+  const MoveStep(this.role, this.to,
+      {this.duration = TimingDefaults.move, super.extras});
 
   final RoleId role;
   final StagePoint to;
@@ -82,14 +92,14 @@ final class MoveStep extends TimelineStep {
 
 /// A pause.
 final class WaitStep extends TimelineStep {
-  const WaitStep(this.duration);
+  const WaitStep(this.duration, {super.extras});
 
   final Duration duration;
 }
 
 /// A whole-figure gesture of a role on stage.
 sealed class GestureStep extends TimelineStep {
-  const GestureStep();
+  const GestureStep({super.extras});
 
   RoleId get role;
   Duration get duration;
@@ -98,7 +108,7 @@ sealed class GestureStep extends TimelineStep {
 /// The figure jumps up and down [times] times.
 final class BounceStep extends GestureStep {
   const BounceStep(this.role,
-      {this.times = 2, this.duration = TimingDefaults.bounce});
+      {this.times = 2, this.duration = TimingDefaults.bounce, super.extras});
 
   @override
   final RoleId role;
@@ -109,7 +119,8 @@ final class BounceStep extends GestureStep {
 
 /// The figure wiggles.
 final class WiggleStep extends GestureStep {
-  const WiggleStep(this.role, {this.duration = TimingDefaults.wiggle});
+  const WiggleStep(this.role,
+      {this.duration = TimingDefaults.wiggle, super.extras});
 
   @override
   final RoleId role;
@@ -120,7 +131,7 @@ final class WiggleStep extends GestureStep {
 /// The figure spins [turns] full turns.
 final class SpinStep extends GestureStep {
   const SpinStep(this.role,
-      {this.turns = 1, this.duration = TimingDefaults.spin});
+      {this.turns = 1, this.duration = TimingDefaults.spin, super.extras});
 
   @override
   final RoleId role;
@@ -131,7 +142,8 @@ final class SpinStep extends GestureStep {
 
 /// The figure turns to face the other way.
 final class FlipStep extends GestureStep {
-  const FlipStep(this.role, {this.duration = TimingDefaults.flip});
+  const FlipStep(this.role,
+      {this.duration = TimingDefaults.flip, super.extras});
 
   @override
   final RoleId role;
@@ -143,7 +155,7 @@ final class FlipStep extends GestureStep {
 /// [ScaleStep] of the role in the scene.
 final class ScaleStep extends GestureStep {
   const ScaleStep(this.role, this.factor,
-      {this.duration = TimingDefaults.scale});
+      {this.duration = TimingDefaults.scale, super.extras});
 
   @override
   final RoleId role;
@@ -163,6 +175,7 @@ final class FigureEffectStep extends GestureStep {
     this.strength = ScriptLimits.defaultEffectStrength,
     this.direction,
     Duration? duration,
+    super.extras,
   }) : _duration = duration;
 
   @override
@@ -213,7 +226,8 @@ enum FigureEffectKind {
 final class TransformStep extends GestureStep {
   const TransformStep(this.role, this.to,
       {this.look = TransformLook.sparkle,
-      this.duration = TimingDefaults.transform});
+      this.duration = TimingDefaults.transform,
+      super.extras});
 
   @override
   final RoleId role;
@@ -245,6 +259,7 @@ final class StageEffectStep extends TimelineStep {
     this.at,
     this.direction,
     this.duration,
+    super.extras,
   });
 
   final StageEffectKind kind;
@@ -280,6 +295,9 @@ final class StageEffectStep extends TimelineStep {
 final class StageEffectEnd extends TimelineStep {
   const StageEffectEnd([this.kind]);
 
+  /// A [StageEffectEnd] read with unknown keys ([extras]).
+  const StageEffectEnd.kept(this.kind, {required super.extras});
+
   final StageEffectKind? kind;
 }
 
@@ -304,7 +322,28 @@ enum StageEffectKind {
 /// Children start together; the group ends when all of them have ended. One level only, at most
 /// one line, one child per role.
 final class TogetherStep extends TimelineStep {
-  TogetherStep(List<TimelineStep> steps) : steps = List.unmodifiable(steps);
+  TogetherStep(List<TimelineStep> steps, {super.extras})
+      : steps = List.unmodifiable(steps);
 
   final List<TimelineStep> steps;
+}
+
+/// A step this app version can't play (ADR-0026, rule 3; format v4): a step of a kind it doesn't
+/// know, or, in a story of a newer format version, a known step that doesn't read. Its [json] is
+/// kept unchanged and written back; it is valid for the rules, kept by every edit, shown in the
+/// story editor as "a step this app can't show" and skipped when the story plays.
+final class OpaqueStep extends TimelineStep {
+  const OpaqueStep(this.json);
+
+  /// The step's whole JSON object as read (its `type` included).
+  final JsonExtras json;
+
+  /// The step's `type` as written, when it is a string.
+  String? get type => switch (json['type']) { final String t => t, _ => null };
+
+  @override
+  bool operator ==(Object other) => other is OpaqueStep && other.json == json;
+
+  @override
+  int get hashCode => json.hashCode;
 }
