@@ -230,3 +230,7 @@ it."
   head: format, analyze, `flutter test` (2852 passed, 11 skipped), boundaries 0, SPDX 0, OKF conformant (2 known
   warnings). `/code-review` not run in this session (left for before the merge). Intent: push
   `feat/free-scan-model-spike` and open the PR (not merged).
+- Pushed; PR #148 (https://github.com/AlSherif/kritzel-theater/pull/148). Main moved again (PR #146, CI and docs
+  only), so origin/main was merged into the branch (no force push of the published branch): head 14790f7, PR body
+  links refreshed. CI 50673778127, Platform 50673778190, CLA 50673774428 (pass). Not merged; `/code-review` and the
+  `Done` line before the merge. (This note is a local commit, not pushed, to spare a platform rerun.)
