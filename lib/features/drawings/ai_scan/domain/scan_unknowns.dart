@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../library/domain/drawing_analysis.dart';
+import '../../library/library_model.dart';
 
 /// One thing an AI scan said that the app doesn't use yet (ADR-0026, rule 4): a field the
 /// parser kept in an answer's extras, or a tag of a category the app doesn't know. [figure] is
