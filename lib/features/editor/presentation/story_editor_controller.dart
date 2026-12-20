@@ -124,14 +124,35 @@ class StoryEditorController extends ChangeNotifier {
   }
 
   /// Saves the story as edited. Throws what [StoryLibrary.save] throws (nothing is stored then).
+  /// A save while one is in flight waits for it, then saves again what changed meanwhile.
   Future<void> save() async {
+    final running = _inFlight;
+    if (running != null) {
+      await running;
+      if (unsaved) await save();
+      return;
+    }
+    final saving = _save();
+    _inFlight = saving;
+    try {
+      await saving;
+    } finally {
+      if (identical(_inFlight, saving)) _inFlight = null;
+    }
+  }
+
+  Future<void>? _inFlight;
+
+  Future<void> _save() async {
     final edited = this.edited, session = _session;
-    if (edited == null || session == null || _saving) return;
+    if (edited == null || session == null) return;
+    final saved = session.script;
     _saving = true;
     _notify();
     try {
       _story = await _library.save(edited);
-      session.markSaved();
+      // Only what was saved counts as saved: an edit made meanwhile stays unsaved.
+      if (identical(session.script, saved)) session.markSaved();
     } finally {
       _saving = false;
       _notify();
@@ -143,6 +164,12 @@ class StoryEditorController extends ChangeNotifier {
   Future<void> close() async {
     final session = _session;
     if (session == null) return;
+    // A save in flight first, so its story's uses are stored before they are asked.
+    try {
+      await _inFlight;
+    } catch (_) {
+      // Not saved: its recordings count as unused.
+    }
     // Asked against the stored stories: an edit left unsaved keeps nothing.
     await _tidier.deleteUnused(
         [for (final c in session.madeRecordings) RecordingId(c.id)]);

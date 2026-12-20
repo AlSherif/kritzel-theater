@@ -145,6 +145,7 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
         onRefused: _refused,
       ),
     );
+    FocusManager.instance.primaryFocus?.unfocus();
     if (text != null && mounted) _refused(_c.setText(line.path, text));
   }
 
@@ -158,6 +159,9 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
         if (!didPop) _leave();
       },
       child: Scaffold(
+        // The body has no text field (the line sheet handles the keyboard itself): a keyboard
+        // still closing must not squeeze the scenes and lines.
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Text(l10n.editorTitle),
           actions: [
