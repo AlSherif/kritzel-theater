@@ -115,3 +115,11 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   scene id; new refusals `noSuchScene`, `noSuchRole`, `notPlaced` (a role that enters later has no start), `offStage`,
   `scaleOutOfRange`; each result checked like the line edits (no new blocking issue). Decisions: the role's cast figure
   given to `swapSceneFigure` stores null (same meaning, one form); `swapBackdrop` leaves a travel's tile. 10 unit tests.
+- T2 done: `theater/stage/presentation/scene_start_view.dart` `SceneStartView(cast, scene, images, selected, onTap,
+  onMove, onScale)`, exported with `theaterImagesProvider` (the library's `StageTheaterImages`, `performance`).
+  Decisions: it takes the cast too (figures and names; the plan's signature had only the scene); it is the
+  `TheaterGame` itself, paused, cut into a copy of the scene without travel or steps (a travel scene shows its stage
+  after the travel: own backdrop, every placement) and stepped one frame per change; one finger moves, two fingers
+  size about the foot point (one gesture is one edit; a pinch beside the figures sizes the chosen role); places are
+  rounded to 0.001 and sizes to 0.01; targets are at least 48 px; a refused edit puts the figure back after the
+  parent's frame; the game is rebuilt only when the figures to decode change. 15 widget tests (four sizes).
