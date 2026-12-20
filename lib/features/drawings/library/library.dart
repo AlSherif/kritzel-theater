@@ -84,6 +84,7 @@ export 'presentation/library_widgets.dart'
         MakeStageSet,
         MakeStageSetDrafts,
         scannedDrawings,
+        MakeStory,
         ShowFromDrawing,
         TryOnStage,
         typedNameLimit;

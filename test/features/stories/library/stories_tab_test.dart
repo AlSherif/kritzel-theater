@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show SystemMark;
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
@@ -201,5 +204,135 @@ void main() {
     await h.tapKey(tester, 'playStory-s-invalid');
     expect(find.byType(TheaterScreen), findsNothing);
     expect(find.text('This story can\'t be played.'), findsOneWidget);
+  });
+
+  /// A draft based on story "en", and a sample.
+  Future<void> seedMarks(WidgetTester tester) async {
+    await seed(tester);
+    await tester.runAsync(() async {
+      await h.stories.save(Story(
+        id: const StoryId('draft'),
+        title: 'Half done',
+        language: 'en',
+        createdAt: DateTime.utc(2026, 12, 4),
+        updatedAt: DateTime.utc(2026, 12, 4),
+        marks: const {SystemMark.draft},
+        basedOn: const StoryId('en'),
+        content: paperStory('x', 'x', 'en').content,
+      ));
+      await h.stories.save(Story(
+        id: const StoryId('sample'),
+        title: 'Our sample',
+        language: 'en',
+        createdAt: DateTime.utc(2026, 11, 30),
+        updatedAt: DateTime.utc(2026, 11, 30),
+        marks: const {SystemMark.sample},
+        content: paperStory('x', 'x', 'en').content,
+      ));
+    });
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'make a story, the filters, marks, drafts open in the review and a new '
+        'story from a card ($label)', (tester) async {
+      await seedMarks(tester);
+      var made = 0;
+      final opened = <String>[], madeFrom = <String>[];
+      await h.pump(
+          tester,
+          size,
+          StoriesTab(
+            onMakeStory: (_) => made++,
+            onOpenDraft: (_, id) async => opened.add(id.value),
+            onMakeNewFrom: (_, id) async => madeFrom.add(id.value),
+          ),
+          locale: 'en');
+      await h.tapKey(tester, 'storiesMakeStory');
+      expect(made, 1);
+      expect(
+          find.byKey(const ValueKey('storyMark-draft-draft')), findsOneWidget);
+      expect(find.byKey(const ValueKey('storyMark-sample-sample')),
+          findsOneWidget);
+      await h.tapKey(tester, 'playStory-draft');
+      expect(opened, ['draft']);
+      await h.tapKey(tester, 'makeNewFromStory-de');
+      expect(madeFrom, ['de']);
+
+      await h.tapKey(tester, 'storiesFilter-drafts');
+      expect(find.byKey(const ValueKey('story-draft')), findsOneWidget);
+      expect(find.byKey(const ValueKey('story-de')), findsNothing);
+      await h.tapKey(tester, 'storiesFilter-samples');
+      expect(find.byKey(const ValueKey('story-sample')), findsOneWidget);
+      expect(find.byKey(const ValueKey('story-draft')), findsNothing);
+      await h.tapKey(tester, 'storiesFilter-all');
+      expect(find.byKey(const ValueKey('story-de')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+      'without samples there is no samples filter; an empty filter '
+      'says so; the empty tab offers make a story', (tester) async {
+    var made = 0;
+    await h.pump(
+        tester, const Size(390, 844), StoriesTab(onMakeStory: (_) => made++),
+        locale: 'de');
+    expect(find.text('Geschichte machen'), findsOneWidget);
+    await h.tapKey(tester, 'storiesMakeStory');
+    expect(made, 1);
+    await seed(tester);
+    await h.pump(
+        tester, const Size(390, 844), StoriesTab(onMakeStory: (_) => made++),
+        locale: 'en');
+    expect(find.byKey(const ValueKey('storiesFilter-samples')), findsNothing);
+    await h.tapKey(tester, 'storiesFilter-drafts');
+    expect(find.byKey(const ValueKey('storiesNoneInFilter')), findsOneWidget);
+  });
+
+  testWidgets('deleting names the stories made from it, which stay',
+      (tester) async {
+    await seedMarks(tester);
+    await h.pump(tester, const Size(1024, 1366), const StoriesTab(),
+        locale: 'en');
+    await h.tapKey(tester, 'deleteStory-en');
+    expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+    expect(
+        find.textContaining('1 story was made from this one'), findsOneWidget);
+    await h.holdGate(tester, const Duration(milliseconds: 2200));
+    final stories = (await tester.runAsync(h.stories.stories))!;
+    expect(stories.map((s) => s.id.value), isNot(contains('en')));
+    expect(stories.firstWhere((s) => s.id.value == 'draft').basedOn, isNull);
+  });
+
+  testWidgets('a double tap opens one review and makes one new story',
+      (tester) async {
+    await seedMarks(tester);
+    final open = Completer<void>();
+    var opened = 0, made = 0;
+    await h.pump(
+        tester,
+        const Size(390, 844),
+        StoriesTab(
+          onOpenDraft: (_, __) {
+            opened++;
+            return open.future;
+          },
+          onMakeNewFrom: (_, __) async => made++,
+        ),
+        locale: 'en');
+    await tester.tap(find.byKey(const ValueKey('playStory-draft')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('playStory-draft')));
+    await tester.pump();
+    final copy = find.byKey(const ValueKey('makeNewFromStory-de'));
+    await tester.ensureVisible(copy);
+    await tester.tap(copy);
+    await tester.pump();
+    expect((opened, made), (1, 0), reason: 'the review is still open');
+    open.complete();
+    await h.settle(tester);
+    await h.tapKey(tester, 'makeNewFromStory-de');
+    expect(made, 1);
   });
 }

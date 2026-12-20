@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
@@ -300,5 +300,104 @@ void main() {
     final row = await db.select(db.stories).getSingle();
     expect((row.title, row.language, row.formatVersion),
         ('Fuchs', 'de', storyFormatVersion));
+  });
+
+  /// [base] with [marks], [basedOn] and [brief].
+  Story versioned(Story base,
+          {List<SystemMark> marks = const [],
+          String? basedOn,
+          StoryBrief? brief}) =>
+      Story(
+        id: base.id,
+        title: base.title,
+        language: base.language,
+        createdAt: base.createdAt,
+        updatedAt: base.updatedAt,
+        marks: marks,
+        basedOn: basedOn == null ? null : StoryId(basedOn),
+        brief: brief,
+        content: base.content,
+      );
+
+  test('the row copies the marks and the story it is based on (schema 4)',
+      () async {
+    await library.save(versioned(story('s1'),
+        marks: const [SystemMark.sample, SystemMark.draft], basedOn: 's0'));
+    await library.save(story('s2'));
+    final rows = {
+      for (final row in await db.select(db.stories).get()) row.id: row
+    };
+    expect((rows['s1']!.marks, rows['s1']!.basedOn), ('draft,sample', 's0'));
+    expect((rows['s2']!.marks, rows['s2']!.basedOn), ('', null));
+    final summaries = {for (final s in await library.stories()) s.id.value: s};
+    expect(summaries['s1']!.marks, [SystemMark.draft, SystemMark.sample]);
+    expect(summaries['s1']!.isDraft, isTrue);
+    expect(summaries['s1']!.basedOn, const StoryId('s0'));
+    expect(summaries['s2']!.isDraft, isFalse);
+    expect(summaries['s2']!.basedOn, isNull);
+  });
+
+  test('an unreadable story lists its marks and link from the columns',
+      () async {
+    await insertRaw('s-bad', {'format': 'nope'}, version: 3);
+    await (db.update(db.stories)..where((t) => t.id.equals('s-bad'))).write(
+        const StoriesCompanion(
+            marks: Value('draft,unknown'), basedOn: Value('s0')));
+    final summary = (await library.stories()).single;
+    expect(summary.problem, StoryRowProblem.damaged);
+    expect(summary.marks, [SystemMark.draft]);
+    expect(summary.basedOn, const StoryId('s0'));
+  });
+
+  test('deleting the middle of a chain A ← B ← C leaves C based on A',
+      () async {
+    await library.save(story('a'));
+    await library.save(versioned(story('b'), basedOn: 'a'));
+    await library.save(versioned(story('c'), basedOn: 'b'));
+    await library.save(versioned(story('d'), basedOn: 'b'));
+    await library.save(versioned(story('e'), basedOn: 'a'));
+    await library.delete(const StoryId('b'));
+    expect(await library.story(const StoryId('b')), isNull);
+    expect(
+        (await library.story(const StoryId('c')))!.basedOn, const StoryId('a'));
+    expect(
+        (await library.story(const StoryId('d')))!.basedOn, const StoryId('a'));
+    expect(
+        (await library.story(const StoryId('e')))!.basedOn, const StoryId('a'));
+    final row = await (db.select(db.stories)..where((t) => t.id.equals('c')))
+        .getSingle();
+    expect(row.basedOn, 'a');
+  });
+
+  test('deleting the root leaves its stories first versions', () async {
+    await library.save(story('a'));
+    await library.save(versioned(story('b'), basedOn: 'a'));
+    await library.delete(const StoryId('a'));
+    expect((await library.story(const StoryId('b')))!.basedOn, isNull);
+    final row = await db.select(db.stories).getSingle();
+    expect(row.basedOn, isNull);
+  });
+
+  test('a story based on the deleted one that can\'t be read keeps its link',
+      () async {
+    await library.save(story('a'));
+    await library.save(versioned(story('b'), basedOn: 'a'));
+    await insertRaw('c', {'format': 'nope'}, version: 3);
+    await (db.update(db.stories)..where((t) => t.id.equals('c')))
+        .write(const StoriesCompanion(basedOn: Value('b')));
+    await library.delete(const StoryId('b'));
+    final row = await (db.select(db.stories)..where((t) => t.id.equals('c')))
+        .getSingle();
+    expect(row.basedOn, 'b');
+    expect(row.documentJson, jsonEncode({'format': 'nope'}));
+  });
+
+  test('a brief over its limits is refused; nothing is written', () async {
+    await expectLater(
+        library.save(versioned(story('s1'),
+            brief: StoryBrief(
+                prompt: 'x' * (StoryBriefLimits.maxPromptLength + 1)))),
+        throwsArgumentError);
+    expect(await library.stories(), isEmpty);
   });
 }

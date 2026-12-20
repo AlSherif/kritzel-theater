@@ -175,3 +175,16 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Checks (2026-12-20, after the rebase onto origin/main 40798f2, docs only on main): `dart format` clean, `flutter
   analyze` no issues, `flutter test` 2557 passed (7 skipped), boundary check 0 violations, SPDX 0 missing, licences
   allowlisted (no dependency change). Intent: push `feat/speech-recognition` to origin and open the PR against `main`.
+- Pushed 3216ce2 to `origin/feat/speech-recognition`; PR #129 (https://github.com/AlSherif/kritzel-theater/pull/129) against `main`; runs: CI 50562838301, Platform 50562838264, CLA 50562838438 (passed). Local iOS suite still running; this note stays unpushed (no notes-only push).
+- Platform 50562838264: android-test (tablet 2/3) failed on a Maven Central download (infrastructure, 'Could not HEAD … kotlin.android.gradle.plugin-2.4.20'); rerun with --failed. CI 50562838301 success.
+- Local iOS suite done (2026-12-20): iPhone 18 Pro clone 21/21 passed, iPad Pro 13 clone 21/21 passed, all at the first
+  attempt; the iOS channel answered `de-DE` and `en-US` onDevice on both. The simulator clones are deleted. Platform
+  50562838264 attempt 2 green; PR #129 body updated with the iOS results. Not merged (the orchestrator merges).
+- Merged origin/main 0be339e (PRs #126, #128, #130; docs/log.md kept both sides) as 46da271 and pushed only the merge; gates after it: format, analyze, `flutter test` 2602 passed (9 skipped), boundaries, SPDX, OKF validator clean. PR #129 body links refreshed to 46da271.
+- Intent: merge PR #129 with a merge commit at head 46da271.
+- Merged PR #129 with a merge commit as a19cc60 (head 46da271, CI and Platform green, iOS run locally); the remote
+  branch was deleted on merge, the local one after checking that only this plan file differed; the notes moved to
+  `feat/prompt-screen`.
+- Done: ready-for-review → merged 2026-12-20 (PR #129, a19cc60); owner checks on real devices pending (German and
+  English dictation on the iPhone in flight mode, the route on an Android phone, the setting on and off through the
+  microphone). Not to be resumed.
