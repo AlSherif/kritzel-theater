@@ -16,9 +16,10 @@ import '../../scanning/scanning.dart';
 
 /// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
 /// drawing" tile, then the scanned drawings (an analysed one carries the AI's mark). Tapping a
-/// drawing opens its actions: what was made of it, cut more, edit the cut-outs, let the AI
-/// analyze it (and, once analysed, check the AI's results), try it on stage, make a stage set from it, and delete it behind the parent
-/// gate. "Several images → one stage set" switches to a selection mode: taps
+/// drawing opens its actions, grouped under headings (exploration U24): look (what was made of
+/// it), cut out (cut more, edit the cut-outs), AI (analyze it, once analysed check the AI's
+/// results, find parts, cut what the AI found), stage (try it on stage, make a stage set from
+/// it, make a story with it), and last delete it behind the parent gate. "Several images → one stage set" switches to a selection mode: taps
 /// pick up to [maxImagesPerStageSet] images, numbered in tap order (the scenes' order), and a
 /// bottom bar makes the stage set from them (plan add-scene-dialog).
 class ImagesTab extends ConsumerStatefulWidget {
@@ -29,6 +30,7 @@ class ImagesTab extends ConsumerStatefulWidget {
       this.onMakeStageSetDrafts,
       this.onShowFigures,
       this.onShowStageSets,
+      this.onMakeStory,
       this.maxImagesPerStageSet = 6});
 
   /// Null: no "try on stage" actions.
@@ -46,6 +48,9 @@ class ImagesTab extends ConsumerStatefulWidget {
 
   /// "Existing stage sets": the Stage sets tab by image, at this one. Null: no such action.
   final ShowFromDrawing? onShowStageSets;
+
+  /// "Make a story" with this picture (plan prompt-screen). Null: no such action.
+  final MakeStory? onMakeStory;
 
   /// How many images one stage set takes (one scene each; the app passes the stage set limit).
   final int maxImagesPerStageSet;
@@ -208,6 +213,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     final onMakeStageSet = widget.onMakeStageSet;
     final onShowFigures = widget.onShowFigures;
     final onShowStageSets = widget.onShowStageSets;
+    final onMakeStory = widget.onMakeStory;
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the sheet closes.
     final library = ref.read(drawingLibraryProvider);
@@ -224,16 +230,21 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (onShowFigures != null || onShowStageSets != null)
+                _groupHeading(
+                    context, 'drawingGroupLook', l10n.drawingGroupLook),
               if (onShowFigures != null)
                 libraryActionTile(context, 'drawingShowFigures',
                     Icons.emoji_people, l10n.drawingShowFigures),
               if (onShowStageSets != null)
                 libraryActionTile(context, 'drawingShowStageSets',
                     Icons.view_carousel, l10n.drawingShowStageSets),
+              _groupHeading(context, 'drawingGroupCut', l10n.drawingGroupCut),
               libraryActionTile(context, 'drawingCutMore', Icons.library_add,
                   l10n.drawingCutMore),
               libraryActionTile(context, 'drawingReview', Icons.content_cut,
                   l10n.drawingReview),
+              _groupHeading(context, 'drawingGroupAi', l10n.drawingGroupAi),
               libraryActionTile(context, 'drawingAnalyze', Icons.auto_awesome,
                   l10n.drawingAnalyze),
               if (drawing.analysedAt != null)
@@ -244,12 +255,21 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
               if (toCut > 0)
                 libraryActionTile(context, 'drawingCutAiFound',
                     Icons.auto_fix_high, l10n.drawingCutAiFound(toCut)),
+              if (onTryOnStage != null ||
+                  onMakeStageSet != null ||
+                  onMakeStory != null)
+                _groupHeading(
+                    context, 'drawingGroupStage', l10n.drawingGroupStage),
               if (onTryOnStage != null)
                 libraryActionTile(context, 'drawingTryOnStage', Icons.theaters,
                     l10n.tryOnStage),
               if (onMakeStageSet != null)
                 libraryActionTile(context, 'drawingMakeStageSet',
                     Icons.landscape, l10n.drawingMakeStageSet),
+              if (onMakeStory != null)
+                libraryActionTile(context, 'drawingMakeStory',
+                    Icons.auto_stories, l10n.makeStory),
+              const Divider(),
               libraryActionTile(context, 'drawingDelete', Icons.delete_outline,
                   l10n.drawingDelete),
             ],
@@ -291,6 +311,8 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
         onTryOnStage?.call(context, drawing.id);
       case 'drawingMakeStageSet':
         onMakeStageSet?.call(context, [drawing.id]);
+      case 'drawingMakeStory':
+        onMakeStory?.call(context, pictures: [drawing.id]);
       case 'drawingDelete':
         // Its figures and plates go with it: their users are named too.
         final uses = await usesOfAll(usage, [
@@ -310,6 +332,17 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     }
   }
 }
+
+/// A heading of a group in an image's actions (exploration U24).
+Widget _groupHeading(BuildContext context, String key, String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Text(text,
+          key: ValueKey(key),
+          style: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.primary)),
+    );
 
 /// An image's place in the selection, 1 first.
 class _OrderBadge extends StatelessWidget {

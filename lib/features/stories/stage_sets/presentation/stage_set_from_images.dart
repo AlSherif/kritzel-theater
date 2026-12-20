@@ -27,8 +27,10 @@ import 'stage_sets_providers.dart';
 ///
 /// Everything opens on top of the screen the flow started from, and discarding returns there.
 /// Saving in the editor returns there too, with a note "Stage set saved" whose "Open" opens the
-/// saved stage set in the editor (plan exploration-fixes, U28).
-Future<void> makeStageSetFromImages(
+/// saved stage set in the editor (plan exploration-fixes, U28). Completes with the stage set
+/// saved in the editor (the story maker writes on it, plan prompt-screen, Decision 2); null when
+/// none was (cancelled, or [onePerPhoto]).
+Future<StageSet?> makeStageSetFromImages(
     BuildContext context, List<DrawingId> images,
     {Map<DrawingId, DraftHint<FigureId>> hints = const {},
     bool onePerPhoto = false}) async {
@@ -61,12 +63,12 @@ Future<void> makeStageSetFromImages(
                 : null)));
     if (!navigator.mounted) {
       await tidy([...choices, if (choice != null) choice]);
-      return;
+      return null;
     }
     if (choice == null) {
       if (i == 0) {
         await tidy(choices);
-        return;
+        return null;
       }
       i--;
       continue;
@@ -79,7 +81,7 @@ Future<void> makeStageSetFromImages(
     }
     i++;
   }
-  if (choices.isEmpty) return;
+  if (choices.isEmpty) return null;
   final now = DateTime.now().toUtc();
   StageScreen screenOf(PlateChoice choice, {required bool first}) =>
       StageScreen(
@@ -110,7 +112,7 @@ Future<void> makeStageSetFromImages(
         content: Text(count == choices.length
             ? l10n.stageSetDraftsSaved(count)
             : l10n.actionFailed)));
-    return;
+    return null;
   }
   final (:title, :setting) =
       draftTitleAndSetting([for (final id in run) hints[id]]);
@@ -135,7 +137,7 @@ Future<void> makeStageSetFromImages(
       },
     ),
   ));
-  if (saved == null || !navigator.mounted) return;
+  if (saved == null || !navigator.mounted) return saved;
   final library = container.read(stageSetLibraryProvider);
   messenger
     ?..hideCurrentSnackBar()
@@ -154,6 +156,7 @@ Future<void> makeStageSetFromImages(
         },
       ),
     ));
+  return saved;
 }
 
 /// Saves each of [sets] and paints its flat images (as the editor's save does); per set whether
@@ -187,8 +190,9 @@ Future<List<bool>> _saveEach(
 
 /// "Make a stage set from these" after the AI scan (plan stage-set-drafts): the hints of the
 /// analysed ones among [images] ([draftHints]), then [makeStageSetFromImages] with them. Built
-/// on the device; no AI request.
-Future<void> makeStageSetDrafts(BuildContext context, List<DrawingId> images,
+/// on the device; no AI request. Completes as [makeStageSetFromImages] does.
+Future<StageSet?> makeStageSetDrafts(
+    BuildContext context, List<DrawingId> images,
     {required bool onePerPhoto}) async {
   final library = ProviderScope.containerOf(context, listen: false)
       .read(figureCatalogProvider);
@@ -200,10 +204,10 @@ Future<void> makeStageSetDrafts(BuildContext context, List<DrawingId> images,
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
     }
-    return;
+    return null;
   }
-  if (!context.mounted) return;
-  await makeStageSetFromImages(context, images,
+  if (!context.mounted) return null;
+  return makeStageSetFromImages(context, images,
       hints: hints, onePerPhoto: onePerPhoto);
 }
 

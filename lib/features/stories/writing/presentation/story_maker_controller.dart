@@ -211,13 +211,21 @@ class StoryMakerController extends ChangeNotifier {
     }
   }
 
-  /// Whether [request] fits one request (null while unknown): the maker asks before the send.
+  /// Whether the inputs fit one request: the maker asks before the send (and before the
+  /// consent), so nothing is asked for that can't be sent; when they don't, [problem] says so.
   Future<bool> fits() async {
+    final bool fits;
     try {
-      return await request() is StoryRequestReady;
+      fits = await request() is StoryRequestReady;
     } on Object {
+      // Read again (and reported) by the write itself.
       return true;
     }
+    if (!fits) {
+      _problem = const MakerTooMuch();
+      _notify();
+    }
+    return fits;
   }
 
   /// Writes the story (Decision 3): the request, the writer, then the draft stored at once

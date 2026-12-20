@@ -32,6 +32,9 @@ export 'domain/stage_set_show.dart' show ShowFigure;
 export 'domain/start_size.dart' show placedStartScale;
 export 'presentation/show_stage.dart'
     show ShowStage, UnwiredShowStage, showStageProvider;
+export 'presentation/stage_set_canvas.dart' show StageSetCanvas;
+export 'presentation/stage_set_from_images.dart'
+    show makeStageSetDrafts, makeStageSetFromImages;
 export 'presentation/stage_sets_providers.dart'
     show
         stageSetFlatsProvider,
