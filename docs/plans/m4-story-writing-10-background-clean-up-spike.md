@@ -172,3 +172,10 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Rebased on `origin/main` 190043f (PRs #126, #127 merged meanwhile; TASKS.md and docs/log.md kept both sides);
   analyze, format, the eval and architecture tests, boundaries and OKF pass. Intent: force-push the branch (with
   lease), refresh the PR #128 body; no merge.
+- Pushed ba4cf41 (force with lease); PR #128 body refreshed; runs: CI 50564940391, Platform 50564940389, CLA
+  50564938532 (passed). Not merged (the orchestrator watches CI). This note is committed locally, not pushed.
+- Merged PR #128 with a merge commit (f7a53e5ad78a14081d6622212b48df348a86e4df, head ba4cf41, all checks green) by the
+  orchestrator's go; the AI answers are kept outside the repository in `../kritzel-theater-evaldata/background/`; the
+  worktree, the branch and the throwaway venv are removed.
+- Done: the background clean-up spike and the owner's follow-up (refined instruction, guard, question 4) delivered and
+  merged as PR #128 (f7a53e5); 1.9702 USD of 2.00 spent; the owner's open decisions are in the evaluation. Not to be resumed.

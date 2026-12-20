@@ -626,6 +626,10 @@ research and test other options - later maybe we have the option to let the ai d
   methods (Telea, Navier–Stokes, FSR, exemplar/PatchMatch), learned on-device models (LaMa, MI-GAN and others, with
   licences, size and speed) and describes AI image models through `ai_access` as a later option, on the same set and
   rubric, with a recommendation.
+  *Note (2026-12-20):* the spike that ran it (plan 10 of "Story writing", background-clean-up-spike) left the learned
+  models out by its Decision 4, because their training data (Places2, CelebA-HQ) is licensed for non-commercial
+  research only; that decision predates the owner's acceptance of such training-data terms for EfficientSAM (SA-1B,
+  2026-12-19). Hence the separate on-device inpainting models spike (see "Free and local models (owner, 2026-12-20)").
 - **AI hole filling later** (after the AI is connected): only the cropped region around a hole, after parent consent,
   never in the background, with `data_collection: deny`, only through `ai_access`; its cost per image counts toward the
   monetisation evaluation; the spike decides whether it is worth doing.
@@ -1384,6 +1388,62 @@ planned"; plans `docs/plans/m4-lighting-looks-*`), the decisions with a one-line
 - **Next batch "One-tap story"**, in this order: the one-tap story from a picture → spoken screen hints → story types b
   and c → versions and "Translate this story" → mouths → "Edit a figure and ask the AI again" → story modifiers round 2
   → the effects follow-ups (a real older tablet).
+
+### Free and local models (owner, 2026-12-20): **DECIDED; two spikes alongside the batch "Story writing"**
+Two messages of the owner, verbatim. On the learned on-device inpainters (LaMa, MI-GAN), which plan 10 of "Story
+writing" (the background clean-up spike) left out by its Decision 4 because Places2's terms allow non-commercial
+research only:
+
+> "uh okay, why didn't you include the local models? anyway let's add a spike to evaluate them. As far as i know you
+> said the models are free to use just the training data is questionable."
+
+On free models, after a probe the same day with a synthetic test image (cost 0): Nemotron 3.5 Super VL :free and
+Nemotron 3 Nano Omni :free refuse `data_collection: deny` ("Free model training"); Gemma 4 31B and 26B :free accept
+deny but offer only `json_object`, no strict `json_schema`, and were rate-limited upstream at the time;
+`openrouter/free` routes to a random free model:
+
+> "yes add the Gemma spike. But also let's add the function to offer any free model that passes our requirements as a
+> preferred choice in the app, so that people who don't want to pay can use it. For later: let's explore a demo
+> version where users can use a free model without signing up by using an account we provide."
+
+Decisions:
+- **On-device inpainting models (spike)** (plan [inpainting-models-spike](docs/plans/m4-single-inpainting-models-spike.md)):
+  LaMa, MI-GAN and other candidates with permissive code and weights, measured on plan 10's cases and holes against the
+  app's fill at 35 % (the owner's baseline for non-AI methods), GPT Image 2.6 flare and Nano Banana 3, on the host and
+  on the simulators; 0 USD. Weights under a non-commercial licence are out; the training data's terms are recorded and,
+  as with SA-1B for EfficientSAM, decided by the owner at shipping time. *Why:* the owner's message; plan 10's exclusion
+  came before the SA-1B decision. After PR #128, which it reuses.
+- **A free model for the AI scan (spike)** (plan [free-scan-model-spike](docs/plans/m4-single-free-scan-model-spike.md)):
+  Gemma 4 31B and 26B :free and any other free vision model that accepts `data_collection: deny`, in JSON mode with the
+  schema in the instruction, on the six real photos (scan, parts, the cut assist) and the writer on a few inputs; the
+  requirements a free model must pass (deny, vision where needed, an output mode the adapter supports, quality bars
+  from the AI scan evaluation); 0 USD. *Why:* the owner's message; the earlier free default was withdrawn on
+  2026-12-16. Starts at once (rate limits spread it over up to a day).
+- **Free models as a preferred choice** (planned after the free-model spike, alongside the batch "One-tap story"): the
+  model picker offers every free model that passes the requirements as a preferred choice per slot (scan, parts,
+  story), shown only while OpenRouter offers it, with a clear note on its limits (rate limits, the daily cap, it may
+  disappear) and the paid default as the fallback; it needs JSON mode in `ai_access` if the spike says so. *Why
+  alongside, not inside the batch:* it changes only `ai_access` (and the consumers' answer checks), doesn't depend on
+  the one-tap flow, and families without a paid key benefit sooner; the one-tap story uses the same slots and gains
+  from it.
+- **Later: a demo without signing up** (exploration, before the beta, needs the owner's decisions before any plan):
+  families try the app with a free model through an account the project provides, without their own OpenRouter
+  account. The conflicts it raises:
+  - **No own backend** (ADR-0001, CLAUDE.md): a shared account's key would have to sit somewhere; in the app it is a
+    secret in code, which the hard rules forbid and anyone can extract from an APK or IPA; a proxy that holds the key is
+    an own backend.
+  - **Costs and abuse:** a leaked or proxied key can be used for anything the account allows; free models have
+    account-wide limits (20 per minute, 50 or 1,000 a day), shared by every demo user; a negative balance stops even
+    the free models (402); limits per install need an identity, which "no accounts" rules out.
+  - **Kids' privacy:** the drawings would go through the project's account (the project becomes the party sending
+    children's drawings to OpenRouter and its providers); consent, `data_collection: deny` and "no logging" must hold
+    for a proxy too, and a privacy policy must say so.
+  - **Stores and F-Droid:** an app that works only through the project's service is a different review case (App
+    Store and Play data-safety forms; F-Droid flags network services and non-free dependencies); a demo key in the
+    F-Droid build's source would be public.
+  - **Possible directions** to explore: OpenRouter's provisioning keys (a key per install with its own limit, created
+    by a small service, which is still a backend), a demo with the sample stories and no AI, or the "AI hosting at
+    fixed cost" line (7.1, M5), which already weighs a backend.
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
