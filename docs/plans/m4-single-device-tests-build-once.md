@@ -288,3 +288,18 @@ first in the next session. Blocking questions: none.
 ## Review
 Revision 1 — self-review (stranger test); facts checked in the Flutter 3.50 source; baseline measured from runs
 50626268348 and 50596372635. Submitted for approval.
+
+Approved by the owner on 2026-12-20 ("I approve the plan "device-tests-build-once", revision 1.").
+
+## Execution notes (nonbinding)
+- Setup: branch `feat/device-tests-build-once` from `origin/main` 9523769 (PR #140 merged), plan commit c295a20
+  cherry-picked (TASKS.md merged cleanly), local branch `docs/plan-ci-build-once` deleted. No pre-existing changes in
+  the worktree.
+- Adjustment (PR #140): the `ios-test` matrix already has the phone suite in two shards (`phone 1/2`, `2/2`), so T5
+  changes all four iOS jobs the same way and T6's local iPad run uses `SHARD=1/4` as planned (reason: nothing else in
+  the matrix changed).
+- Adjustment (PR #140): `integration_test/support/` now holds `typing.dart` (`typeInto`) next to
+  `voice_reference.dart`; neither ends in `_test.dart`, so the generator and the runner ignore them, and
+  `suite_selection.dart` sits beside them (reason: no change needed to the design).
+- Adjustment (PR #140): the runner and its self-test are unchanged since the baseline; only `platform.yml` comments
+  and the matrix changed, so T4 and T5 apply as written (reason: checked with `git diff afed470 origin/main`).
