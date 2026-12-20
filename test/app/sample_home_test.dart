@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -46,15 +47,38 @@ final class _Stage implements StoryStage {
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// The figures the library holds (only `figure` is asked).
+final class _Catalog implements FigureCatalog {
+  _Catalog(this.ids);
+
+  final Set<String> ids;
+
+  @override
+  Future<Figure?> figure(FigureId id) async =>
+      ids.contains(id.value) ? _figure(id) : null;
+
+  Figure _figure(FigureId id) => Figure(
+      id: id,
+      drawing: const DrawingId(testDrawing),
+      box: PixelBox(x: 0, y: 0, width: 10, height: 10),
+      defaultRole: DefaultRole.actor,
+      createdAt: DateTime.utc(2026, 12, 20));
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
   late DriftStoryLibrary library;
   late _Stage stage;
+  late _Catalog catalog;
 
   setUp(() {
     library = DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
     stage = _Stage();
+    catalog = _Catalog({testFox});
   });
   tearDown(() => library.close());
 
@@ -76,6 +100,7 @@ void main() {
       overrides: [
         storyLibraryProvider.overrideWithValue(library),
         storyStageProvider.overrideWithValue(stage),
+        figureCatalogProvider.overrideWithValue(catalog),
       ],
       child: DefaultAssetBundle(
           bundle: _Bundle(manifest), child: const KritzelTheaterApp()),
@@ -130,6 +155,22 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('close')));
     await tester.pumpAndSettle();
     // Let the voice's setup timeout (no engine in widget tests) run out.
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('plays the built-in show when a sample figure was deleted',
+      (tester) async {
+    await saveSample(tester, testStory, 'de');
+    catalog.ids.clear();
+    await pumpHome(tester, const Size(390, 844), locale: const Locale('de'));
+    await tester.tap(find.byKey(const ValueKey('playSampleShow')));
+    await pumpUntilRealIo(
+        tester, () => find.byType(TheaterScreen).evaluate().isNotEmpty,
+        what: 'the theater');
+    expect(stage.played, isEmpty);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 11));
   });
 

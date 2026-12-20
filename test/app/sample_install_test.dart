@@ -190,6 +190,17 @@ void main() {
     expect(await stories.story(const StoryId(testStory)), isNotNull);
   });
 
+  test('stage sets and stories wait while a sample drawing fails', () async {
+    final pack = testPack();
+    pack['drawings/$testDrawing.jpg'] = Uint8List.fromList([1, 2, 3]);
+    expect(await install(pack), isEmpty);
+    expect(await stageSets.stageSets(), isEmpty);
+    expect(await stories.stories(), isEmpty);
+    expect(memory.ids, isEmpty);
+    // The next start installs all of it.
+    expect(await install(testPack()), {testDrawing, testStageSet, testStory});
+  });
+
   test('a story that is not a sample is not installed', () async {
     final pack = testPack();
     pack['stories/${sampleStoryFile(testStory)}'] = Uint8List.fromList(
