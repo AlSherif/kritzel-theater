@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// `script`, a part of `stories` (ADR-0018, ADR-0023): the story script model and its
-/// validation, shared by story writing, editing and the theater. A script has a cast and scenes; a
+/// validation and its edit operations (plan record-in-place), shared by story writing, editing and
+/// the theater. A script has a cast and scenes; a
 /// scene has a transition, a backdrop, roles on stage (with size and figure), an optional
 /// scrolling travel with its travellers, a timeline of sealed steps (lines, moves, gestures,
 /// figure and stage effects, transformations) and a free stage wish; the script has a mood and a
@@ -29,6 +30,20 @@ export 'domain/backdrop.dart'
         SceneTransition,
         SolidFill,
         Travel;
+export 'domain/script_edits.dart'
+    show
+        EditRefusal,
+        EditRefused,
+        EditResult,
+        Edited,
+        LinePath,
+        ScriptLine,
+        attachRecording,
+        lineAt,
+        linesWithPaths,
+        removeRecording,
+        scriptFromScene,
+        setLineText;
 export 'domain/script_length.dart' show estimateLength;
 export 'domain/script_limits.dart' show ScriptLimits, TimingDefaults;
 export 'domain/script_validation.dart'
