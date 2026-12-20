@@ -75,8 +75,9 @@ final class FindStopped extends FindFiguresEnd {
 
 /// One run of the chain on one drawing ([FindFigures.run]): its [progress] (every step, ending
 /// with one [FindFiguresEnd]; a single listener), the end as a future ([done]) and [cancel].
+/// The chain (or a stand-in in tests) [report]s each step and [finish]es it once.
 final class FindFiguresRun {
-  FindFiguresRun._(this.drawing);
+  FindFiguresRun(this.drawing);
 
   /// The drawing the run finds figures in.
   final Drawing drawing;
@@ -98,14 +99,17 @@ final class FindFiguresRun {
   /// answer stored: it is paid for).
   void cancel() => _cancelled = true;
 
-  void _emit(FindFiguresProgress event) {
+  /// Reports a step (ignored once the run is finished).
+  void report(FindFiguresProgress event) {
     if (!_events.isClosed) _events.add(event);
   }
 
-  FindFiguresEnd _end(FindFiguresEnd end) {
-    _emit(end);
+  /// Ends the run with [end] (only the first end counts).
+  FindFiguresEnd finish(FindFiguresEnd end) {
+    if (_done.isCompleted) return end;
+    report(end);
     unawaited(_events.close());
-    if (!_done.isCompleted) _done.complete(end);
+    _done.complete(end);
     return end;
   }
 }
@@ -191,7 +195,7 @@ final class FindFiguresChain implements FindFigures {
       String? hint,
       required String language,
       bool save = true}) {
-    final run = FindFiguresRun._(drawing);
+    final run = FindFiguresRun(drawing);
     unawaited(_go(run,
         analyze: analyze, hint: _hint(hint), language: language, save: save));
     return run;
@@ -204,24 +208,24 @@ final class FindFiguresChain implements FindFigures {
       required bool save}) async {
     final drawing = run.drawing;
     if (analyze) {
-      run._emit(const Analysing());
+      run.report(const Analysing());
       final outcome = await _analyze.call(drawing,
           language: language,
           input: () => _analyze.inputOf(drawing, language, hint: hint));
-      run._emit(switch (outcome) {
+      run.report(switch (outcome) {
         ai.Analysed(:final result) => Analysed(result.analysis.figures.length),
         ai.AnalyzeFailed(:final failure) => AnalysisFailed(failure),
       });
       if (run.cancelled) {
-        run._end(const FindStopped());
+        run.finish(const FindStopped());
         return;
       }
     }
-    run._emit(const Cutting());
+    run.report(const Cutting());
     try {
       final prepared = await _proposals.prepare(drawing);
       if (run.cancelled) {
-        run._end(const FindStopped());
+        run.finish(const FindStopped());
         return;
       }
       // The figures already saved are left out (and kept): a run on a drawing with figures
@@ -234,20 +238,20 @@ final class FindFiguresChain implements FindFigures {
           references: references,
           cancelled: () => run.cancelled);
       if (proposed == null || run.cancelled) {
-        run._end(const FindStopped());
+        run.finish(const FindStopped());
         return;
       }
       if (!save) {
-        run._end(FiguresFound(proposed.length));
+        run.finish(FiguresFound(proposed.length));
         return;
       }
       final saved = await _proposals.saveFigures(
           drawing, prepared.bytes, proposed,
           mode: ReviewMode.more);
-      run._end(FiguresSaved(saved.figures));
+      run.finish(FiguresSaved(saved.figures));
     } on Object {
       // No details: they could describe the family's drawing.
-      run._end(const FindFailed());
+      run.finish(const FindFailed());
     }
   }
 }

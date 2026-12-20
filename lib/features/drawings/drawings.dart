@@ -135,3 +135,4 @@ export 'library/presentation/role_tiles.dart' show ChoiceTile;
 export 'library/presentation/tag_editor.dart' show TagEditor;
 export 'scanning/presentation/scan_screen.dart' show ScanScreen;
 export 'scanning/presentation/find_figures_step.dart' show findFiguresIn;
+export 'scanning/presentation/paper_crop_screen.dart' show askPaperCorners;
