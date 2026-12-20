@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The sample pack's build tool (tool/sample_stories) as a dry run: one real photo, a fake
+// writer (no request leaves the machine), the pack written to a temporary folder and installed
+// by the app's sample install into fresh libraries.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/app/sample_install.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/library/data/pack_sample_drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/data/pack_sample_stories.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+
+import '../../tool/sample_stories/sample_build.dart';
+import '../../tool/sample_stories/sample_recipe.dart';
+import '../features/stories/writing/fake_script_author.dart';
+
+final class _Memory implements SampleMemory {
+  final ids = <String>{};
+
+  @override
+  Future<Set<String>> installed() async => {...ids};
+
+  @override
+  Future<int?> pack() async => null;
+
+  @override
+  Future<void> remember(int pack, Set<String> ids) async =>
+      this.ids.addAll(ids);
+}
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  test('builds a pack from a real photo that the app installs', () async {
+    final temp = await Directory.systemTemp.createTemp('sample_pack_build');
+    final libs = await SampleLibraries.open(Directory('${temp.path}/build'));
+    final cat = photoRecipe('sample-cat');
+    const set = StageSetRecipe(
+        'sample-set-cat', [(drawing: 'sample-cat', alsoOut: {})]);
+    const story = StoryRecipe('sample-story-test',
+        stageSet: 'sample-set-cat',
+        tone: 'calm',
+        prompts: {
+          'de': 'Die Katze schläft ein.',
+          'en': 'The cat falls asleep.'
+        });
+    final out = Directory('${temp.path}/pack');
+    try {
+      final drawings = await buildSampleDrawings(photos: [cat]);
+      final drawing = drawings.single;
+      // The recorded scan's four findings, each cut out under its fixed id.
+      expect([for (final c in drawing.cutOuts) c.id.value],
+          ['sample-cat-0', 'sample-cat-1', 'sample-cat-2', 'sample-cat-3']);
+      // The cat set takes out every cut-out: its plate is the automatic one.
+      expect(drawing.plates.single.id.value, 'sample-cat-plate');
+
+      await installDrawings(libs, drawings);
+      // Named by the recorded scan when installed, as the review names them.
+      expect((await libs.drawings.figure(const FigureId('sample-cat-0')))?.name,
+          'die kleine Katze');
+      final sets = await makeStageSets(libs, recipes: [set]);
+      final screen = sets.single.screens.single;
+      expect(screen.figures, hasLength(4));
+      expect((screen.base as PlateScreenBase).plate,
+          const FigureRef('sample-cat-plate'));
+
+      final author = FakeScriptAuthor(title: 'Gute Nacht, Katze');
+      final answers = Directory('${temp.path}/answers');
+      final spent = await writeStories(libs, author, answers, recipes: [story]);
+      expect(author.requests, hasLength(2));
+      expect(spent, closeTo(0.004, 1e-9)); // the costs the fake reports
+      // Written stories are not written again.
+      await writeStories(libs, author, answers, recipes: [story]);
+      expect(author.requests, hasLength(2));
+
+      final stories = await buildStories(libs, answers, recipes: [story]);
+      expect([for (final s in stories) s.id.value],
+          ['sample-story-test-de', 'sample-story-test-en']);
+      expect(stories.first.marks, [SystemMark.sample]);
+      expect(stories.first.origin, ResourceOrigin.demo);
+      expect(stories.first.sources, [const DrawingId('sample-cat')]);
+
+      writePack(out,
+          drawings: drawings,
+          sets: sets,
+          stories: stories,
+          home: {'de': 'sample-story-test-de', 'en': 'sample-story-test-en'});
+      final manifestJson =
+          jsonDecode(File('${out.path}/manifest.json').readAsStringSync())
+              as Map<String, Object?>;
+      for (final file in manifestJson['files']! as List) {
+        final entry = file as Map<String, Object?>;
+        final bytes = File('${out.path}/${entry['path']}').readAsBytesSync();
+        expect(bytes.length, entry['bytes']);
+        expect(sha256.convert(bytes).toString(), entry['sha256']);
+      }
+
+      // The app installs it into fresh libraries.
+      final drawingLibrary = DriftDrawingLibrary(
+          DrawingsDatabase(NativeDatabase.memory()),
+          DrawingFiles(() async => Directory('${temp.path}/app/drawings')));
+      final db = StoriesDatabase(NativeDatabase.memory());
+      final stageSets = DriftStageSetLibrary(
+          db, () async => Directory('${temp.path}/app/stories'),
+          closeDatabase: false);
+      final storyLibrary = DriftStoryLibrary(db);
+      try {
+        final manifest = SampleManifest.fromJson(manifestJson);
+        final done = await installSamples(manifest,
+            files: (path) async => File('${out.path}/$path').readAsBytes(),
+            drawings: PackSampleDrawings(drawingLibrary,
+                BackgroundPlates(drawingLibrary, const OpenCvActorRemover())),
+            stories:
+                PackSampleStories(PackSampleStageSets(stageSets), storyLibrary),
+            memory: _Memory());
+        expect(done, manifest.ids);
+        expect(
+            await drawingLibrary.figures(
+                drawing: const DrawingId('sample-cat')),
+            hasLength(4));
+        final installed =
+            await storyLibrary.story(const StoryId('sample-story-test-en'));
+        expect(installed?.title, 'Gute Nacht, Katze');
+      } finally {
+        await drawingLibrary.close();
+        await stageSets.close();
+        await storyLibrary.close();
+      }
+    } finally {
+      await libs.close();
+      await temp.delete(recursive: true);
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}
