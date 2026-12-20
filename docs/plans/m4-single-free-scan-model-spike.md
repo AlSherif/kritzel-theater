@@ -168,3 +168,75 @@ ADR-0025 the family sees the model's cut).
 Approved by the owner 2026-12-20 (revision 1): "yes add the Gemma spike. But also let's add the function to offer any
 free model that passes our requirements as a preferred choice in the app, so that people who don't want to pay can use
 it."
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-free` from `origin/main` 0be339e (plan baseline 40798f2; the commits
+  between touch only docs and the background clean-up harness, nothing this plan relies on). No pre-existing changes
+  in the worktree.
+- Discovery (public list, 2026-12-20): free vision models `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`
+  (both `response_format` only, one endpoint each: Google AI Studio), `nvidia/nemotron-3.5-super-vl:free`
+  (`structured_outputs` too; Nvidia), `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (no `response_format`;
+  Nvidia, status -5); the endpoints API has no data-policy field. `google/lyria-*` are not free (request price 0.08,
+  audio out); `openrouter/free` left out (non-goal). Free text models: `prime-intellect/intellect-4:free`,
+  `z-ai/glm-5.3:free`, `recursive/flint-v1.1:free`, `liquid/lfm-3-1.7b:free` and others.
+- T1 (harness): `test/eval/free_models_eval.dart` (+ `_test`, `_dry_run_test`, green offline), a small hook in
+  `story_eval.dart` (`StoryEvalConfig.completionTimeout`). Key before: usage 3.022327 USD, free requests a day 1,000
+  (`free_model_daily_requests`, none used). First probe pass (2026-12-20 02:30 UTC): every Nvidia free model,
+  `prime-intellect/intellect-4:free` and `liquid/lfm-3-1.7b:free` refused for the data policy (image and text probe
+  alike); `scaledown/*` unsupported (no `response_format`); `recursive/flint-*` answered (text). The Gemmas and GLM
+  met upstream 429s ("Provider returned error", Google AI Studio / Decart) and the app client's 120 s timeout wrapped
+  the back-off waits, so they ended as unavailable: fixed (each send has its own 120 s timeout, the client above 1 h);
+  probed again.
+- Probe pass 2 (2026-12-20 03:00–04:36 UTC, killed with the session before it wrote its file; from its log):
+  `~z-ai/glm-latest:free` text answered, valid; `z-ai/glm-5.3:free` text and `google/gemma-4-26b-a4b-it:free` image
+  and text rate-limited upstream six times each (the whole back-off); Gemma 31B was in progress. Writer check of
+  `recursive/flint-v1.1:free` (3 inputs, finished before the kill): 3/3 `AiProviderUnavailable` after one send each,
+  ~243 s (the harness's 240 s per-send timeout, twice the app's 120 s): not usable for the writer.
+- Resume 2026-12-20 04:45 UTC: the probe step now writes `candidates.json` after each candidate and every 429 to
+  `rate-limits.jsonl` as it comes (80167c6), so a kill loses nothing. Restarted in the background: a driver probing
+  `~z-ai/glm-latest:free` (to record it) and the undecided Gemmas and GLM 5.3 every 30 min (up to 20 h), then scan
+  run 1 for the answered Gemma(s); a second process (spacing 12 s) runs the writer check for the GLM model once its
+  probe is recorded. Logs in the session scratchpad (`free/driver2.log`, `probe<n>.log`, `scan1.log`, `story2.log`).
+- Probe pass 3 (04:44 UTC on): `~z-ai/glm-latest:free` text answered under deny (recorded); GLM 5.3 and Gemma 26B
+  (image and text) rate-limited upstream through the whole back-off again. Writer check of `~z-ai/glm-latest:free`
+  (3 inputs, 18 sends): 3/3 `rateLimited` after the back-off (upstream, Decart: "z-ai/glm-5.3:free is temporarily
+  rate-limited upstream"), ~27.7 min each. Retried every 2 h (with Flint) for up to 18 h (`free/story3.zsh`); each
+  pass's `results.json` copied to `free/writer-results-<n>.json`. Key at 06:10 UTC: free requests used 7 of 1,000
+  (429s don't count); usage 3.022327 → 3.028883 USD (+0.0066) although every response of this spike reported cost 0
+  and only `:free` slugs were sent: the key is shared with other sessions' runs; to be checked at the end.
+- Probe passes 4 and 5 (07:32–11:14 UTC): both Gemmas' **text** probes answered under deny, but in a Markdown code
+  fence (```json … ```), which the app's client rejects (`AiInvalidOutput`); their image probes stayed rate-limited
+  upstream. GLM 5.3 text answered, valid. Writer retry 4 (11:23 UTC): `~z-ai/glm-latest:free` 3/3 valid with one send
+  each; Flint 3/3 `providerUnavailable` again.
+- Deviation (in scope, eval only): the transport can take a whole-answer Markdown fence off before the app's client
+  reads it (`KRITZEL_FREE_UNFENCE=1`; the recorded shape stays `fenced`, so "as the app reads today" stays countable).
+  Reason: without it a fenced Gemma answer fails on format alone and the run says nothing about its boxes, roles and
+  parts; stripping a fence is the one adapter step plan C would add. The Gemma scan runs with it. Content of a
+  non-JSON answer is kept up to 60,000 characters (a fenced scan answer is longer than the earlier 6,000). Driver
+  restarted as `free/driver3.zsh` (image probes of the Gemmas every 30 min, then scan run 1 with the fence step).
+- Probe passes 6–9 (11:44–19:48 UTC): the Gemmas' image probes rate-limited upstream (Google AI Studio) through the
+  whole back-off in every pass; 26B's text probe answered once more (fenced). Stopped at 19:51 UTC at the
+  coordinator's request ("don't keep waiting for hours"): no Gemma image probe answered under deny in about 17 hours
+  (9 passes, 210 upstream 429s in all), so no real photo was sent to any model and T2/T3 have nothing to measure: the
+  result is "not usable in practice" for both Gemmas on this day. Key after: free requests used 22 of 1,000; usage
+  3.022327 → 3.055485 USD (+0.0332) with every recorded response of this spike at cost 0 and only `:free` slugs sent
+  (other sessions' runs share the key).
+- T2/T3: nothing to measure (the gate refused both Gemmas; no other free vision model accepts deny); the harness, the
+  tables and the cut assist option stay ready for a later run. T4: GLM 5.3 3/3 valid (128–203 s), Flint 0/6.
+- T5: `docs/evaluations/free-models.md` (with "Requirement check for the app"), `docs/evaluations/index.md`, a pointer
+  in `ai-scan.md`, `TASKS.md` (this line ticked, the plan C line updated), `docs/log.md`; OKF validator conformant
+  (the 2 known warnings).
+- Rebased onto origin/main aa8590a (conflicts in `TASKS.md` and `docs/log.md`, both sides kept). Gates on the rebased
+  head: format, analyze, `flutter test` (2852 passed, 11 skipped), boundaries 0, SPDX 0, OKF conformant (2 known
+  warnings). `/code-review` not run in this session (left for before the merge). Intent: push
+  `feat/free-scan-model-spike` and open the PR (not merged).
+- Pushed; PR #148 (https://github.com/AlSherif/kritzel-theater/pull/148). Main moved again (PR #146, CI and docs
+  only), so origin/main was merged into the branch (no force push of the published branch): head 14790f7, PR body
+  links refreshed. CI 50673778127, Platform 50673778190, CLA 50673774428 (pass). Not merged; `/code-review` and the
+  `Done` line before the merge. (This note is a local commit, not pushed, to spare a platform rerun.)
+- `/code-review` (medium) on the branch: five findings, all confirmed and fixed with dry-run tests: a cost or 402 in
+  the strict probe now stops the probes; the 429 classifier tells the daily limit as the app's client does (a reset
+  more than 10 minutes away) before the provider case; a timed-out send counts with its own time; an attempt refused
+  before sending keeps nothing of the previous call; the key is redacted from a provider's echoed error before the
+  429 log. None of them changed a recorded result (no strict probe ran, every 429 named the upstream, the report cites no time
+  of a timed-out probe (pass 1's `AiProviderUnavailable` latencies are stale), no request beyond the limits, no key in the raw files). Intent: push with the held notes commit.

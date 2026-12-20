@@ -1,0 +1,2191 @@
+{
+  "listedAt": "2026-12-20T18:18:22.208947Z",
+  "candidates": [
+    {
+      "id": "prime-intellect/intellect-4:free",
+      "name": "Prime Intellect: INTELLECT-4 (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "maxOutput": 131072,
+      "parameters": [
+        "include_reasoning",
+        "logprobs",
+        "max_tokens",
+        "parallel_tool_calls",
+        "reasoning",
+        "reasoning_effort",
+        "response_format",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_logprobs",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "PrimeIntellect",
+          "tag": "primeintellect/mxfp8",
+          "context_length": 1048576,
+          "max_completion_tokens": 131072,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "tools",
+            "tool_choice",
+            "parallel_tool_calls",
+            "response_format",
+            "structured_outputs",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "logprobs",
+            "top_logprobs",
+            "reasoning_effort"
+          ],
+          "status": 0,
+          "uptime_last_1d": 100,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "prime-intellect/intellect-4:free",
+        "textProbe": "refused (data policy)",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 91,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "scaledown/toolcall-fast:free",
+      "name": "ScaleDown: Toolcall Fast (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 100000,
+      "maxOutput": 90000,
+      "parameters": [
+        "tool_choice",
+        "tools"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "ScaleDown",
+          "tag": "scaledown/us",
+          "context_length": 100000,
+          "max_completion_tokens": 90000,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "uptime_last_1d": 99.65277777777779,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "scaledown/toolcall-fast:free",
+        "textProbe": "unsupported (No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection)",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 71,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "~recursive/flint-latest:free",
+      "name": "Recursive: Flint Latest (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "maxOutput": 235929,
+      "parameters": [
+        "include_reasoning",
+        "logprobs",
+        "max_tokens",
+        "reasoning",
+        "response_format",
+        "seed",
+        "stop",
+        "temperature",
+        "tools",
+        "top_logprobs",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [],
+      "policyFields": [],
+      "probes": {
+        "id": "~recursive/flint-latest:free",
+        "textProbe": "answered, valid",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 5907,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 200,
+            "failure": null,
+            "error": null,
+            "provider": "Recursive",
+            "providerError": null,
+            "answeredBy": "recursive/flint-v1.1:free",
+            "finishReason": "stop",
+            "inputTokens": 216,
+            "outputTokens": 142,
+            "reasoningTokens": 143,
+            "costUsd": 0.0,
+            "shape": "json",
+            "schemaProblems": [],
+            "answer": {
+              "colours": [
+                "yellow",
+                "green",
+                "blue"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "recursive/flint-v1.1:free",
+      "name": "Recursive: Flint 1.1 (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "maxOutput": 235929,
+      "parameters": [
+        "include_reasoning",
+        "logprobs",
+        "max_tokens",
+        "reasoning",
+        "response_format",
+        "seed",
+        "stop",
+        "temperature",
+        "tools",
+        "top_logprobs",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Recursive",
+          "tag": "recursive/bf16",
+          "context_length": 262144,
+          "max_completion_tokens": 235929,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "seed",
+            "tools",
+            "response_format",
+            "logprobs",
+            "top_logprobs"
+          ],
+          "status": 0,
+          "uptime_last_1d": 100,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "recursive/flint-v1.1:free",
+        "textProbe": "answered, valid",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 9502,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 200,
+            "failure": null,
+            "error": null,
+            "provider": "Recursive",
+            "providerError": null,
+            "answeredBy": "recursive/flint-v1.1:free",
+            "finishReason": "stop",
+            "inputTokens": 216,
+            "outputTokens": 182,
+            "reasoningTokens": 183,
+            "costUsd": 0.0,
+            "shape": "json",
+            "schemaProblems": [],
+            "answer": {
+              "colours": [
+                "yellow",
+                "green",
+                "blue"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "scaledown/toolcall:free",
+      "name": "ScaleDown: Toolcall (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "maxOutput": 900000,
+      "parameters": [
+        "tool_choice",
+        "tools"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "ScaleDown",
+          "tag": "scaledown/us",
+          "context_length": 1000000,
+          "max_completion_tokens": 900000,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "tools",
+            "tool_choice"
+          ],
+          "status": -2,
+          "uptime_last_1d": 95.48611111111111,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "scaledown/toolcall:free",
+        "textProbe": "unsupported (No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection)",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 73,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "liquid/lfm-3-1.7b:free",
+      "name": "LiquidAI: LFM3-1.7B (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "maxOutput": 8192,
+      "parameters": [
+        "frequency_penalty",
+        "include_reasoning",
+        "logprobs",
+        "max_completion_tokens",
+        "max_tokens",
+        "min_p",
+        "presence_penalty",
+        "reasoning",
+        "repetition_penalty",
+        "response_format",
+        "seed",
+        "stop",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_k",
+        "top_logprobs",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Liquid",
+          "tag": "liquid",
+          "context_length": 262144,
+          "max_completion_tokens": 8192,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "stop",
+            "frequency_penalty",
+            "presence_penalty",
+            "seed",
+            "top_k",
+            "min_p",
+            "repetition_penalty",
+            "tools",
+            "tool_choice",
+            "response_format",
+            "structured_outputs",
+            "logprobs",
+            "top_logprobs",
+            "max_completion_tokens"
+          ],
+          "status": 0,
+          "uptime_last_1d": 100,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "liquid/lfm-3-1.7b:free",
+        "textProbe": "refused (data policy)",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 103,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "name": "NVIDIA: Nemotron 3.5 Super VL (free)",
+      "inputs": [
+        "text",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "maxOutput": 131072,
+      "parameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "response_format",
+        "seed",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Nvidia",
+          "tag": "nvidia",
+          "context_length": 1000000,
+          "max_completion_tokens": 131072,
+          "max_prompt_tokens": 868928,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "max_tokens",
+            "seed",
+            "top_p",
+            "tools",
+            "tool_choice",
+            "response_format",
+            "structured_outputs"
+          ],
+          "status": -2,
+          "uptime_last_1d": 73.26388888888889,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "nvidia/nemotron-3.5-super-vl:free",
+        "imageProbe": "refused (data policy)",
+        "textProbe": "refused (data policy)",
+        "attempts": {
+          "image": {
+            "kind": "probe",
+            "latencyMs": 94,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          },
+          "text": {
+            "kind": "probe",
+            "latencyMs": 35,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "~z-ai/glm-latest:free",
+      "name": "Z.ai: GLM Latest (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "maxOutput": 943718,
+      "parameters": [
+        "frequency_penalty",
+        "include_reasoning",
+        "max_tokens",
+        "min_p",
+        "presence_penalty",
+        "reasoning",
+        "reasoning_effort",
+        "repetition_penalty",
+        "response_format",
+        "seed",
+        "stop",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_k",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [],
+      "policyFields": [],
+      "probedAt": "2026-12-20T04:44:11.266Z",
+      "probes": {
+        "id": "~z-ai/glm-latest:free",
+        "textProbe": "answered, valid",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 2378,
+            "waitedMs": 30692,
+            "rateLimits": [
+              "upstream"
+            ],
+            "status": 200,
+            "failure": null,
+            "error": null,
+            "provider": "Decart",
+            "providerError": null,
+            "answeredBy": "z-ai/glm-5.3:free",
+            "finishReason": "stop",
+            "inputTokens": 231,
+            "outputTokens": 147,
+            "reasoningTokens": 126,
+            "costUsd": 0.0,
+            "shape": "json",
+            "schemaProblems": [],
+            "answer": {
+              "colours": [
+                "green for the grass",
+                "yellow for the sunshine",
+                "blue for the sky"
+              ]
+            }
+          }
+        }
+      },
+      "earlierProbes": [
+        {
+          "at": null,
+          "id": "~z-ai/glm-latest:free",
+          "textProbe": "failed (AiProviderUnavailable: )",
+          "attempts": {
+            "text": {
+              "kind": "probe",
+              "latencyMs": 502,
+              "waitedMs": 151012,
+              "rateLimits": [
+                "upstream",
+                "upstream"
+              ],
+              "status": null,
+              "failure": "AiProviderUnavailable",
+              "error": null,
+              "provider": null,
+              "providerError": null,
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "z-ai/glm-5.3:free",
+      "name": "Z.ai: GLM 5.3 (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 1048576,
+      "maxOutput": 943718,
+      "parameters": [
+        "frequency_penalty",
+        "include_reasoning",
+        "max_tokens",
+        "min_p",
+        "presence_penalty",
+        "reasoning",
+        "reasoning_effort",
+        "repetition_penalty",
+        "response_format",
+        "seed",
+        "stop",
+        "structured_outputs",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_k",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Decart",
+          "tag": "decart/fp4",
+          "context_length": 1048576,
+          "max_completion_tokens": 943718,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "stop",
+            "seed",
+            "max_tokens",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "reasoning_effort"
+          ],
+          "status": -2,
+          "uptime_last_1d": 79.27864214992928,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probedAt": "2026-12-20T09:33:18.865070Z",
+      "probes": {
+        "id": "z-ai/glm-5.3:free",
+        "textProbe": "answered, valid",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 2592,
+            "waitedMs": 30717,
+            "rateLimits": [
+              "upstream"
+            ],
+            "status": 200,
+            "failure": null,
+            "error": null,
+            "provider": "Decart",
+            "providerError": null,
+            "answeredBy": "z-ai/glm-5.3:free",
+            "finishReason": "stop",
+            "inputTokens": 231,
+            "outputTokens": 152,
+            "reasoningTokens": 137,
+            "costUsd": 0.0,
+            "shape": "json",
+            "schemaProblems": [],
+            "answer": {
+              "colours": [
+                "yellow",
+                "green",
+                "blue"
+              ]
+            }
+          }
+        }
+      },
+      "earlierProbes": [
+        {
+          "at": null,
+          "id": "z-ai/glm-5.3:free",
+          "textProbe": "failed (AiProviderUnavailable: )",
+          "attempts": {
+            "text": {
+              "kind": "probe",
+              "latencyMs": 498,
+              "waitedMs": 151180,
+              "rateLimits": [
+                "upstream",
+                "upstream"
+              ],
+              "status": null,
+              "failure": "AiProviderUnavailable",
+              "error": null,
+              "provider": null,
+              "providerError": null,
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T04:44:11.266Z",
+          "id": "z-ai/glm-5.3:free",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "text": {
+              "kind": "probe",
+              "latencyMs": 687,
+              "waitedMs": 1654203,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Decart",
+              "providerError": "z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T07:32:47.760495Z",
+          "id": "z-ai/glm-5.3:free",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "text": {
+              "kind": "probe",
+              "latencyMs": 725,
+              "waitedMs": 1653540,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Decart",
+              "providerError": "z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "name": "NVIDIA: Nemotron 3.5 Lightning (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "maxOutput": 65536,
+      "parameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "seed",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Nvidia",
+          "tag": "nvidia/nvfp4",
+          "context_length": 1000000,
+          "max_completion_tokens": 65536,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "max_tokens",
+            "seed",
+            "top_p",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "uptime_last_1d": 100,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "nvidia/nemotron-3.5-lightning:free",
+        "textProbe": "refused (data policy)",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 300,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "name": "NVIDIA: Nemotron 3 Ultra (free)",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 1000000,
+      "maxOutput": 65536,
+      "parameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "reasoning_effort",
+        "seed",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Nvidia",
+          "tag": "nvidia",
+          "context_length": 1000000,
+          "max_completion_tokens": 65536,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "max_tokens",
+            "seed",
+            "top_p",
+            "tools",
+            "tool_choice",
+            "reasoning_effort"
+          ],
+          "status": -5,
+          "uptime_last_1d": 95.68261376896149,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "textProbe": "refused (data policy)",
+        "attempts": {
+          "text": {
+            "kind": "probe",
+            "latencyMs": 87,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "name": "NVIDIA: Nemotron 3 Nano Omni (free)",
+      "inputs": [
+        "text",
+        "audio",
+        "image",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 256000,
+      "maxOutput": 65536,
+      "parameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "seed",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Nvidia",
+          "tag": "nvidia",
+          "context_length": 256000,
+          "max_completion_tokens": 65536,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "max_tokens",
+            "seed",
+            "top_p",
+            "tool_choice",
+            "tools"
+          ],
+          "status": -5,
+          "uptime_last_1d": 0.1388888888888889,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probes": {
+        "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "imageProbe": "refused (data policy)",
+        "textProbe": "refused (data policy)",
+        "attempts": {
+          "image": {
+            "kind": "probe",
+            "latencyMs": 110,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          },
+          "text": {
+            "kind": "probe",
+            "latencyMs": 37,
+            "waitedMs": 0,
+            "rateLimits": [],
+            "status": 404,
+            "failure": "AiModelUnsupported",
+            "error": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+            "provider": null,
+            "providerError": null,
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      }
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:free",
+      "name": "Google: Gemma 4 26B A4B  (free)",
+      "inputs": [
+        "image",
+        "text",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "maxOutput": 32768,
+      "parameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "response_format",
+        "seed",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Google AI Studio",
+          "tag": "google-ai-studio",
+          "context_length": 262144,
+          "max_completion_tokens": 32768,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "seed",
+            "response_format",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "uptime_last_1d": 100,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probedAt": "2026-12-20T18:18:22.208947Z",
+      "probes": {
+        "id": "google/gemma-4-26b-a4b-it:free",
+        "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+        "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+        "attempts": {
+          "image": {
+            "kind": "probe",
+            "latencyMs": 493,
+            "waitedMs": 1651493,
+            "rateLimits": [
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream"
+            ],
+            "status": 429,
+            "failure": "AiRateLimited",
+            "error": "Provider returned error",
+            "provider": "Google AI Studio",
+            "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          },
+          "text": {
+            "kind": "probe",
+            "latencyMs": 302,
+            "waitedMs": 1651595,
+            "rateLimits": [
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream"
+            ],
+            "status": 429,
+            "failure": "AiRateLimited",
+            "error": "Provider returned error",
+            "provider": "Google AI Studio",
+            "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      },
+      "earlierProbes": [
+        {
+          "at": null,
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "imageProbe": "failed (AiProviderUnavailable: )",
+          "textProbe": "failed (AiProviderUnavailable: )",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 153,
+              "waitedMs": 150317,
+              "rateLimits": [
+                "upstream",
+                "upstream"
+              ],
+              "status": null,
+              "failure": "AiProviderUnavailable",
+              "error": null,
+              "provider": null,
+              "providerError": null,
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 123,
+              "waitedMs": 450623,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": null,
+              "failure": "AiProviderUnavailable",
+              "error": null,
+              "provider": null,
+              "providerError": null,
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T04:44:11.266Z",
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 354,
+              "waitedMs": 1651453,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 292,
+              "waitedMs": 1651225,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T07:32:47.760495Z",
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "answered, not usable (the answer is not one JSON object (fenced))",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 180,
+              "waitedMs": 1651337,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 1520,
+              "waitedMs": 0,
+              "rateLimits": [],
+              "status": 200,
+              "failure": "AiInvalidOutput",
+              "error": null,
+              "provider": "Google AI Studio",
+              "providerError": null,
+              "answeredBy": "google/gemma-4-26b-a4b-it:free",
+              "finishReason": "stop",
+              "inputTokens": 226,
+              "outputTokens": 32,
+              "reasoningTokens": 0,
+              "costUsd": 0.0,
+              "shape": "fenced",
+              "schemaProblems": [
+                "the answer is not one JSON object (fenced)"
+              ],
+              "content": "```json\n{\n  \"colours\": [\n    \"yellow\",\n    \"green\",\n    \"blue\"\n  ]\n}\n```",
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T09:33:18.865070Z",
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "answered, not usable (the answer is not one JSON object (fenced))",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 391,
+              "waitedMs": 1651276,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 1539,
+              "waitedMs": 1050828,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 200,
+              "failure": "AiInvalidOutput",
+              "error": null,
+              "provider": "Google AI Studio",
+              "providerError": null,
+              "answeredBy": "google/gemma-4-26b-a4b-it:free",
+              "finishReason": "stop",
+              "inputTokens": 226,
+              "outputTokens": 32,
+              "reasoningTokens": 0,
+              "costUsd": 0.0,
+              "shape": "fenced",
+              "schemaProblems": [
+                "the answer is not one JSON object (fenced)"
+              ],
+              "content": "```json\n{\n  \"colours\": [\n    \"yellow\",\n    \"green\",\n    \"blue\"\n  ]\n}\n```",
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T11:44:08.138926Z",
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 317,
+              "waitedMs": 1651546,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 824,
+              "waitedMs": 1651373,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T14:04:32.841416Z",
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 343,
+              "waitedMs": 1651417,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 338,
+              "waitedMs": 1651341,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T16:24:57.749150Z",
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "answered, not usable (the answer is not one JSON object (fenced))",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 332,
+              "waitedMs": 1651517,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 1363,
+              "waitedMs": 30126,
+              "rateLimits": [
+                "upstream"
+              ],
+              "status": 200,
+              "failure": "AiInvalidOutput",
+              "error": null,
+              "provider": "Google AI Studio",
+              "providerError": null,
+              "answeredBy": "google/gemma-4-26b-a4b-it:free",
+              "finishReason": "stop",
+              "inputTokens": 226,
+              "outputTokens": 32,
+              "reasoningTokens": 0,
+              "costUsd": 0.0,
+              "shape": "fenced",
+              "schemaProblems": [
+                "the answer is not one JSON object (fenced)"
+              ],
+              "content": "```json\n{\n  \"colours\": [\n    \"yellow\",\n    \"green\",\n    \"blue\"\n  ]\n}\n```",
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "name": "Google: Gemma 4 31B (free)",
+      "inputs": [
+        "image",
+        "text",
+        "video"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "contextLength": 262144,
+      "maxOutput": 32768,
+      "parameters": [
+        "include_reasoning",
+        "max_tokens",
+        "reasoning",
+        "response_format",
+        "seed",
+        "temperature",
+        "tool_choice",
+        "tools",
+        "top_p"
+      ],
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "endpoints": [
+        {
+          "provider_name": "Google AI Studio",
+          "tag": "google-ai-studio",
+          "context_length": 262144,
+          "max_completion_tokens": 32768,
+          "max_prompt_tokens": null,
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "seed",
+            "response_format",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "uptime_last_1d": 100,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          }
+        }
+      ],
+      "policyFields": [],
+      "probedAt": "2026-12-20T16:24:57.749150Z",
+      "probes": {
+        "id": "google/gemma-4-31b-it:free",
+        "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+        "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+        "attempts": {
+          "image": {
+            "kind": "probe",
+            "latencyMs": 386,
+            "waitedMs": 1651364,
+            "rateLimits": [
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream"
+            ],
+            "status": 429,
+            "failure": "AiRateLimited",
+            "error": "Provider returned error",
+            "provider": "Google AI Studio",
+            "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          },
+          "text": {
+            "kind": "probe",
+            "latencyMs": 534,
+            "waitedMs": 1651518,
+            "rateLimits": [
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream",
+              "upstream"
+            ],
+            "status": 429,
+            "failure": "AiRateLimited",
+            "error": "Provider returned error",
+            "provider": "Google AI Studio",
+            "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+            "answeredBy": null,
+            "finishReason": null,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "reasoningTokens": null,
+            "costUsd": null,
+            "shape": "empty",
+            "schemaProblems": [],
+            "answer": null
+          }
+        }
+      },
+      "earlierProbes": [
+        {
+          "at": null,
+          "id": "google/gemma-4-31b-it:free",
+          "imageProbe": "failed (AiProviderUnavailable: )",
+          "textProbe": "failed (AiProviderUnavailable: )",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 168,
+              "waitedMs": 150459,
+              "rateLimits": [
+                "upstream",
+                "upstream"
+              ],
+              "status": null,
+              "failure": "AiProviderUnavailable",
+              "error": null,
+              "provider": null,
+              "providerError": null,
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 122,
+              "waitedMs": 450572,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": null,
+              "failure": "AiProviderUnavailable",
+              "error": null,
+              "provider": null,
+              "providerError": null,
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T04:44:11.266Z",
+          "id": "google/gemma-4-31b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 333,
+              "waitedMs": 1651336,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 300,
+              "waitedMs": 1651109,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T07:32:47.760495Z",
+          "id": "google/gemma-4-31b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "answered, not usable (the answer is not one JSON object (fenced))",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 511,
+              "waitedMs": 1651414,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 1825,
+              "waitedMs": 450566,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 200,
+              "failure": "AiInvalidOutput",
+              "error": null,
+              "provider": "Google AI Studio",
+              "providerError": null,
+              "answeredBy": "google/gemma-4-31b-it:free",
+              "finishReason": "stop",
+              "inputTokens": 226,
+              "outputTokens": 32,
+              "reasoningTokens": 0,
+              "costUsd": 0.0,
+              "shape": "fenced",
+              "schemaProblems": [
+                "the answer is not one JSON object (fenced)"
+              ],
+              "content": "```json\n{\n  \"colours\": [\n    \"green\",\n    \"yellow\",\n    \"blue\"\n  ]\n}\n```",
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T09:33:18.865070Z",
+          "id": "google/gemma-4-31b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 338,
+              "waitedMs": 1651339,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 416,
+              "waitedMs": 1651294,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T11:44:08.138926Z",
+          "id": "google/gemma-4-31b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 564,
+              "waitedMs": 1651283,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 419,
+              "waitedMs": 1651211,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        },
+        {
+          "at": "2026-12-20T14:04:32.841416Z",
+          "id": "google/gemma-4-31b-it:free",
+          "imageProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "textProbe": "rate-limited (upstream, upstream, upstream, upstream, upstream, upstream)",
+          "attempts": {
+            "image": {
+              "kind": "probe",
+              "latencyMs": 323,
+              "waitedMs": 1651402,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            },
+            "text": {
+              "kind": "probe",
+              "latencyMs": 659,
+              "waitedMs": 1651323,
+              "rateLimits": [
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream",
+                "upstream"
+              ],
+              "status": 429,
+              "failure": "AiRateLimited",
+              "error": "Provider returned error",
+              "provider": "Google AI Studio",
+              "providerError": "google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok",
+              "answeredBy": null,
+              "finishReason": null,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "reasoningTokens": null,
+              "costUsd": null,
+              "shape": "empty",
+              "schemaProblems": [],
+              "answer": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
