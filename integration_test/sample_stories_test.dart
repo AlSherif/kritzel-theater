@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/app/library_home_screen.dart';
+import 'package:kritzel_theater/app/sample_install.dart';
+import 'package:kritzel_theater/app/stage_wiring.dart';
+import 'package:kritzel_theater/app/usage_wiring.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The sample stories on a real device (plan sample-stories): a fresh install (empty
+/// libraries) installs the app's sample pack from its assets, offline. The Stories tab lists
+/// the samples under "Samples"; one plays; the home's "Play the sample show" plays the English
+/// sample story; deleting it behind the parent gate keeps it deleted when the install runs
+/// again (the next start), and the home then plays the built-in show. Screenshot
+/// `sample-stories`.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+  /// Waits (bounded by real time) for database and file work to finish.
+  Future<void> settle(WidgetTester tester) async {
+    final clock = Stopwatch()..start();
+    var calm = 0;
+    while (clock.elapsed < const Duration(seconds: 30)) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
+          ? 0
+          : calm + 1;
+      if (calm >= 3) break;
+    }
+    await tester.pumpAndSettle();
+  }
+
+  /// Waits (bounded by real time) until [finder] shows, pumping frames (the theater never
+  /// settles).
+  Future<void> waitFor(WidgetTester tester, Finder finder) async {
+    final clock = Stopwatch()..start();
+    while (!shows(finder)) {
+      expect(clock.elapsed, lessThan(const Duration(seconds: 60)),
+          reason: '$finder');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+    }
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    await waitFor(tester, find.byKey(ValueKey(key)));
+    final finder = find.byKey(ValueKey(key)).first;
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await settle(tester);
+  }
+
+  Future<void> holdGate(WidgetTester tester) async {
+    final hold = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
+    for (var i = 0; i < 25; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await hold.up();
+    await settle(tester);
+  }
+
+  Future<void> closeShow(WidgetTester tester) async {
+    await waitFor(tester, find.byKey(const ValueKey('close')));
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await settle(tester);
+    expect(find.byType(TheaterScreen), findsNothing);
+  }
+
+  testWidgets(
+      'a fresh install brings the samples; one plays, a deleted one stays '
+      'deleted', (tester) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('en')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final root = await Directory.systemTemp.createTemp('sample_stories_test');
+    addTearDown(() => root.delete(recursive: true));
+    final drawings = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => Directory('${root.path}/drawings')));
+    addTearDown(drawings.close);
+    final db = StoriesDatabase(NativeDatabase.memory());
+    final stories = DriftStoryLibrary(db, closeDatabase: false);
+    final stageSets =
+        DriftStageSetLibrary(db, () async => Directory('${root.path}/stories'));
+    addTearDown(() async {
+      await stories.close();
+      await stageSets.close();
+    });
+    final container = ProviderContainer(overrides: [
+      drawingLibraryProvider.overrideWithValue(drawings),
+      stageSetLibraryProvider.overrideWithValue(stageSets),
+      storyLibraryProvider.overrideWithValue(stories),
+      ...usageOverrides(),
+      ...stageOverrides(),
+    ]);
+    addTearDown(container.dispose);
+    final memory = _Memory();
+
+    // The first start: the app's own pack, from its assets (no network).
+    final manifest = (await loadSampleManifest(rootBundle))!;
+    await tester.runAsync(() => runSampleInstall(container, memory: memory));
+    expect(memory.ids, manifest.ids);
+    final english = manifest.homeStory('en')!;
+    expect(await tester.runAsync(() => stories.story(english)), isNotNull);
+
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: container, child: const KritzelTheaterApp()));
+    await tester.pumpAndSettle();
+
+    // The home plays the English sample story.
+    await tapKey(tester, 'playSampleShow');
+    await waitFor(tester, find.byType(TheaterScreen));
+    expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
+        'en-US');
+    await closeShow(tester);
+
+    // The Stories tab lists the samples under "Samples".
+    await tapKey(tester, 'library');
+    await tapKey(tester, 'libraryTab-stories');
+    await tapKey(tester, 'storiesFilter-samples');
+    for (final id in manifest.stories.take(2)) {
+      await tester.scrollUntilVisible(find.byKey(ValueKey('story-$id')), 200,
+          scrollable: find.byType(Scrollable).last);
+    }
+    expect(find.byKey(ValueKey('story-${english.value}')), findsOneWidget);
+    await binding.takeScreenshot('sample-stories');
+
+    // The English sample is deleted behind the parent gate.
+    await tapKey(tester, 'deleteStory-${english.value}');
+    await holdGate(tester);
+    expect(find.byKey(ValueKey('story-${english.value}')), findsNothing);
+    expect(await tester.runAsync(() => stories.story(english)), isNull);
+
+    // The next start's install leaves it deleted; the home plays the built-in show.
+    await tester.runAsync(() => runSampleInstall(container, memory: memory));
+    expect(await tester.runAsync(() => stories.story(english)), isNull);
+    Navigator.of(tester.element(find.byType(LibraryHomeScreen))).pop();
+    await settle(tester);
+    await tapKey(tester, 'playSampleShow');
+    await waitFor(tester, find.byType(TheaterScreen));
+    await closeShow(tester);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+final class _Memory implements SampleMemory {
+  final ids = <String>{};
+  int? version;
+
+  @override
+  Future<Set<String>> installed() async => {...ids};
+
+  @override
+  Future<int?> pack() async => version;
+
+  @override
+  Future<void> remember(int pack, Set<String> ids) async {
+    this.ids.addAll(ids);
+    if (version == null || version! < pack) version = pack;
+  }
+}
