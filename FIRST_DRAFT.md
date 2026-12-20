@@ -1445,6 +1445,24 @@ Decisions:
     by a small service, which is still a backend), a demo with the sample stories and no AI, or the "AI hosting at
     fixed cost" line (7.1, M5), which already weighs a backend.
 
+The inpainting spike's open questions (its [report](docs/evaluations/inpainting-models.md), "The owner's
+decisions": 1. ship LaMa with fp16 weights as the offline fill, 2. accept Places' training-data terms, 3. the
+delivery, 4. `torch` in the throwaway venv for the PyTorch-only candidates), answered the same day:
+
+> "1. yes 2. yes 3. optional download before the beta 4. yes"
+
+- **LaMa local fill** (decided): LaMa big-lama with fp16 weights (106 MB, code and weights Apache-2.0) is the local
+  fill for every cut figure; the 35 % fill stays the fallback without the model, the optional AI step stays on top.
+  The PyTorch-only candidates measured after answer 4 (the anime/manga fine-tune of big-lama, AOT-GAN, MI-GAN 256)
+  don't beat it, so big-lama stays the model.
+- **Training data** (decided): Places' terms (and the other candidates' training data) are accepted as for SA-1B; the
+  model's NOTICE records them.
+- **Delivery** (decided): an optional download before the beta, with the cut-out model's (`TASKS.md`, M5: "LaMa local
+  fill as an optional download before the beta"); not bundled now.
+- **`torch`** (decided): allowed in the spike's throwaway venv only (outside the repository, never in the app), to
+  export the PyTorch-only candidates to ONNX; the download rules stay (own empty folder, `python -I`,
+  `torch.load(weights_only=True)` only, SHA-256 per file, licences of code and weights checked first).
+
 On-device models for the AI scan and the writer, asked the same day after the inpainting spike:
 
 > "Now we have good options for local models. Can we use any local model for the ai image scane or even for the story
