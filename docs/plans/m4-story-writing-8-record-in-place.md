@@ -211,3 +211,5 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   closes).
 - `record_in_place_test.dart` passes on an iPhone 18 Pro simulator clone (iOS 27.2). Intent: push `feat/record-in-place`
   and open the PR; then the full iOS suite locally on an iPhone and an iPad simulator clone.
+- PR #134 opened (head 981c0a8); `main` moved on (#131, #132), so the PR conflicted in `docs/log.md`: merged
+  `origin/main` (both log entries kept; main changed only docs, `scripts/` and `tool/`). Intent: push the merge.
