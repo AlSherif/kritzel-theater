@@ -1,7 +1,7 @@
 # Architecture decisions
 
 * [ADR-0001: One Flutter app without own backend](0001-flutter-app-without-backend.md) - single Flutter app, given stack, no backend in v1.
-* [ADR-0002: Feature modules by domain, Flutter layers inside](0002-module-layout.md) - five modules, barrel files, boundary check (module list superseded by ADR-0023).
+* [ADR-0002: Feature modules by domain, Flutter layers inside](0002-module-layout.md) - five modules, barrel files, boundary check (module list superseded by ADR-0023); amended 2026-12-20: processes run as use cases in the owning module's `domain/`, called by thin controllers, no central application layer; `drawings → audio` allowed for the spoken screen hints.
 * [ADR-0003: Story model first, serializers as adapters](0003-story-model-first.md) - Story with metadata and sealed content, script model in story_script (since ADR-0023 the part stories/script), JSON formats at the edges.
 * [ADR-0004: One drift database and file folder per module](0004-data-ownership.md) - data ownership, references by id.
 * [ADR-0005: AI behind adapters, ai_access as the privacy gate](0005-ai-behind-adapters.md) - ports in the domains, one access module for providers, hand-written OpenRouter client.
