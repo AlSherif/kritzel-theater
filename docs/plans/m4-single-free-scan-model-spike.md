@@ -214,3 +214,10 @@ it."
   parts; stripping a fence is the one adapter step plan C would add. The Gemma scan runs with it. Content of a
   non-JSON answer is kept up to 60,000 characters (a fenced scan answer is longer than the earlier 6,000). Driver
   restarted as `free/driver3.zsh` (image probes of the Gemmas every 30 min, then scan run 1 with the fence step).
+- Probe passes 6–9 (11:44–19:48 UTC): the Gemmas' image probes rate-limited upstream (Google AI Studio) through the
+  whole back-off in every pass; 26B's text probe answered once more (fenced). Stopped at 19:51 UTC at the
+  coordinator's request ("don't keep waiting for hours"): no Gemma image probe answered under deny in about 17 hours
+  (9 passes, 210 upstream 429s in all), so no real photo was sent to any model and T2/T3 have nothing to measure: the
+  result is "not usable in practice" for both Gemmas on this day. Key after: free requests used 22 of 1,000; usage
+  3.022327 → 3.055485 USD (+0.0332) with every recorded response of this spike at cost 0 and only `:free` slugs sent
+  (other sessions' runs share the key).
