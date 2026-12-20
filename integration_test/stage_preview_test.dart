@@ -259,18 +259,28 @@ void main() {
     }
     await tapKey(tester, 'library');
 
-    // The room's automatic background plate (made when its cut-outs were saved, ADR-0015).
-    Figure? plate;
-    final plateClock = Stopwatch()..start();
-    while (plate == null && plateClock.elapsed < const Duration(seconds: 60)) {
+    // The room's automatic background plate (ADR-0015): the review's save started painting it
+    // in the background. Not polled for a fixed time: a debug build on a CI emulator paints the
+    // real photo for most of a minute, and longer on a slow runner (PRs #136, #137: still none
+    // after 60 s). Joining the painting that runs (the plates share one run per drawing) waits
+    // exactly as long as it takes, and shows its error if it fails.
+    Future<Figure?> automaticPlate() async {
       for (final f
           in await library.figures(drawing: room.id, withPlates: true)) {
-        if (f.plate is AllCutOutsRemoved) plate = f;
+        if (f.plate is AllCutOutsRemoved) return f;
       }
-      if (plate == null) {
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-        await tester.pump();
-      }
+      return null;
+    }
+
+    var plate = await automaticPlate();
+    if (plate == null) {
+      final painting = Stopwatch()..start();
+      await ProviderScope.containerOf(
+              tester.element(find.byType(KritzelTheaterApp)))
+          .read(backgroundPlatesProvider)
+          .refresh(room.id);
+      debugPrint('the room\'s plate was painted ${painting.elapsed} later');
+      plate = await automaticPlate();
     }
     expect(plate, isNotNull, reason: 'the room has its automatic plate');
 
