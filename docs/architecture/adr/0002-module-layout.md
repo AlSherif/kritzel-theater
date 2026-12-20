@@ -9,6 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T17:45:00Z }
 # ADR-0002: Feature modules by domain, Flutter layers inside
 Status: accepted (approved by the owner, 2026-12-07)
 Amended 2026-12-07: module `ai` renamed to `ai_access` (see ADR-0005); names below are updated, nothing else changed.
+Amended 2026-12-20 (owner): processes run as use cases in the owning module, and `drawings → audio` is allowed; see the amendment at the end.
 
 ## Context
 FIRST_DRAFT.md sketched a layout by technical step (`core/ capture/ extract/ library/ story/ player/ ui/`), not as a
@@ -49,3 +50,57 @@ The module list and the arrows above are history. Since plan [theater-performanc
 theater depends on `stories` (not the other way round). `scripts/check_boundaries.py` checks domain purity over a
 `domain/` file's import closure, following `show` lists. The layout rules of this ADR (feature folders, barrels,
 layers) stand.
+
+## Amendment (2026-12-20): use cases per module, and `drawings → audio`
+Approved by the owner on 2026-12-20, verbatim: "yes to the use case rule and D1–D9 as proposed. and make sure all
+findings have a planned fix somewhere in the roadmap". This follows the [architecture review of "Story
+writing"](../../evaluations/architecture-review-story-writing.md), findings D1 and D2.
+
+**Context.** Each process the app runs (scan a photo, cut the figures, make a stage set from pictures, write a story)
+sits today in `presentation/` controllers and in functions that take a `BuildContext`. The one-tap story must run the
+same chain without screens, and the reuse rule forbids building it a second time (D1). The owner asked whether the
+app should have an application or use case layer.
+
+**Decision: use cases.**
+- **What a use case is.** A user task that runs a process is a **use case**: a plain Dart class or function in the
+  owning module's `domain/` (or in a part's `domain/`), named `…_use_case.dart`.
+  - It takes the ports it needs (the module's own ports and other modules' public ports) as constructor arguments.
+  - It returns results or a progress stream, can be cancelled where the task is long, and reports failures as typed
+    results.
+  - It never takes a `BuildContext`, a `Navigator`, a widget or a `Ref`.
+- **What calls it.** Screens and Riverpod controllers in `presentation/` call use cases and keep only UI state:
+  - what is shown;
+  - the order of screens;
+  - dialogs and the parent gate.
+  
+  The provider that builds a use case and passes its ports lives in `presentation/`, or in `lib/app` for ports that
+  the shell wires.
+- **Where it lives.** A use case lives in the module (and part) that owns the user task. There is no central
+  application layer.
+  - A task that spans modules has its orchestrator in the module that owns the task, along the allowed arrows. Example:
+    the one-tap story lives in `stories/writing` and calls `drawings`' "find the figures in a photo" use case and
+    `stories/stage_sets`' "stage set from pictures" core.
+  - A use case other modules may call is exported through the module's barrel with `show`.
+- **How it is enforced.** The existing domain purity check (no Flutter, plugins, drift, HTTP or `lib/core` in a
+  `domain/` file's import closure) enforces most of the rule. Plan 1 of "One-tap story" adds `material_ui` and the other
+  missing packages to `domainForbidden` (review D8).
+- **How it is applied.** Step by step, starting with the first plan of the batch "One-tap story" (D1's chain). After
+  that, any plan that changes a process moves that process into a use case. There is no refactor of the whole app at
+  once.
+- **Why use cases inside the modules.** Two reasons:
+  - Modules that own their screens (feature-first) are Flutter's documented layout. One app-wide application layer
+    would split every feature in two and grow into a module that knows everything.
+  - Use cases inside the modules keep that layout, give every process one place to call, and test without widgets.
+
+**Decision: the arrow `drawings → audio` is allowed** (D2). It is for the spoken screen hints of the batch "One-tap
+story":
+- `audio` provides one hint mechanism (a `ScreenHint` widget with the speaker button, the "heard once" memory and the
+  setting), and each module passes its own ARB text.
+- `audio` depends only on `resources`, so no cycle is possible.
+- The hints plan adds the arrow to `architecture-rules.json`, the level-1 diagram and `CLAUDE.md`'s allowed
+  dependencies when the first `drawings` file imports `audio`. Until then the rules stay as they are.
+
+**Consequences.**
+- Controllers get thinner, and processes become testable as plain Dart.
+- Some use cases will wrap a single port call. A one-line use case is acceptable where it keeps the screen free of the
+  process. Where there is no process, the screen may call the port's provider directly.
