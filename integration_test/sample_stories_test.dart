@@ -75,6 +75,9 @@ void main() {
   /// Taps the home's "Play the sample show" (the theater never settles: no settle after it).
   Future<void> tapPlay(WidgetTester tester) async {
     await waitFor(tester, find.byKey(const ValueKey('playSampleShow')));
+    // At the bottom of the home (plan one-tap-story): scrolled to on a phone in landscape.
+    await tester.ensureVisible(find.byKey(const ValueKey('playSampleShow')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('playSampleShow')));
     await tester.pump();
   }

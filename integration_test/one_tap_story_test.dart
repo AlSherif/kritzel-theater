@@ -1,0 +1,447 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/app/app_overrides.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show SystemMark;
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryMarks;
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart'
+    show CreateStoryScreen, OneTapScreen;
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test/fixtures/drawings/synthetic.dart';
+import 'fixtures/real_photos.dart';
+import 'fixtures/real_scan_answers.dart';
+import 'support/typing.dart';
+
+/// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
+/// model the build carries and a fake AI (no key, no request leaves the device): the scan
+/// answers with the default model's recorded answer for the real photo, the writer with a
+/// recorded story that casts the first figure under the name the prompt gives. (a) home →
+/// "Create a story" → "One picture, one tap" → the prompt "Die Katze heißt Mimi" → a real photo
+/// → the review shows a story with "Mimi" → it plays; the Stories, Figures and Stage sets tabs
+/// list what was made. (b) "Stop" while the story is written keeps the figures and the stage set
+/// and keeps the story that still arrives as a draft. (c) A failed scan still cuts on the device
+/// and the story is written. (d) A photo whose paper isn't found shows the crop step. (e) home →
+/// "Play a story" → the Stories tab → a story's play button plays it; the Stories tab's "Create
+/// a story" opens the same chooser, which marks the way used last time, after a restart too.
+/// Screenshots `one-tap-<locale>`, `one-tap-progress-en`, `one-tap-review-<locale>` and
+/// `create-story-chooser-en`.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+  /// Waits for the background work (OpenCV, the model, database, files) to finish.
+  Future<void> settle(WidgetTester tester) async {
+    final clock = Stopwatch()..start();
+    var calm = 0;
+    while (clock.elapsed < const Duration(seconds: 60)) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
+          ? 0
+          : calm + 1;
+      if (calm >= 3) break;
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> waitFor(WidgetTester tester, Finder finder,
+      {Duration limit = const Duration(seconds: 120)}) async {
+    final clock = Stopwatch()..start();
+    while (!shows(finder)) {
+      expect(clock.elapsed, lessThan(limit), reason: '$finder');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key,
+      {bool settled = true}) async {
+    final finder = find.byKey(ValueKey(key));
+    await waitFor(tester, finder);
+    await tester.ensureVisible(finder.first);
+    await tester.pumpAndSettle();
+    await tester.tap(finder.hitTestable().first);
+    if (settled) {
+      await settle(tester);
+    } else {
+      await tester.pump();
+    }
+  }
+
+  /// Closes the theater without waiting for its game loop to settle (it never does).
+  Future<void> closeTheater(WidgetTester tester) async {
+    await waitFor(tester, find.byKey(const ValueKey('close')));
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await settle(tester);
+    expect(find.byType(TheaterScreen), findsNothing);
+  }
+
+  late Directory root;
+  late DriftDrawingLibrary library;
+  late StoriesDatabase db;
+  late DriftStageSetLibrary stageSets;
+  late DriftStoryLibrary stories;
+  late _Gateway gateway;
+  late _Source source;
+
+  Future<void> start(WidgetTester tester, Locale locale,
+      {bool fresh = true}) async {
+    if (fresh) {
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      // The parent's consent, as given before.
+      SharedPreferences.setMockInitialValues({
+        'ai_access.consent.version': 1,
+        'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
+        'ai_access.consent.provider': 'https://openrouter.ai/api/v1',
+      });
+      root = await Directory.systemTemp.createTemp('one_tap_test');
+      addTearDown(() => root.delete(recursive: true));
+      library = DriftDrawingLibrary(DrawingsDatabase(NativeDatabase.memory()),
+          DrawingFiles(() async => root));
+      addTearDown(library.close);
+      db = StoriesDatabase(NativeDatabase.memory());
+      stageSets = DriftStageSetLibrary(
+          db, () async => Directory('${root.path}/stories'));
+      addTearDown(stageSets.close);
+      stories = DriftStoryLibrary(db, closeDatabase: false);
+      addTearDown(stories.close);
+      gateway = _Gateway();
+      source = _Source();
+      await binding.convertFlutterSurfaceToImage();
+    }
+    await tester.pumpWidget(ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        storyLibraryProvider.overrideWithValue(stories),
+        aiGatewayProvider.overrideWithValue(gateway),
+        photoSourceProvider.overrideWithValue(source),
+        // An AI account is connected (the key itself is never read here).
+        aiAccountConnectedProvider.overrideWith((ref) async => true),
+        ...appOverrides(),
+      ],
+      child: const KritzelTheaterApp(),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  /// Home → "Create a story" → "One picture, one tap".
+  Future<void> openOneTap(WidgetTester tester) async {
+    await tapKey(tester, 'homeCreateStory');
+    await tapKey(tester, 'createFromPicture');
+    await waitFor(tester, find.byType(OneTapScreen));
+  }
+
+  /// The real cat photo, its paper's corners confirmed when the app doesn't find them.
+  Future<void> pickCat(WidgetTester tester, {bool settled = true}) async {
+    source.next = [realPhotos['cat-by-tree-sideways']!];
+    await tapKey(tester, 'oneTapPickPhotos', settled: false);
+    final clock = Stopwatch()..start();
+    while (clock.elapsed < const Duration(seconds: 60)) {
+      if (shows(find.byKey(const ValueKey('cropCornerEditor')))) {
+        await tapKey(tester, 'scanSave', settled: false);
+        break;
+      }
+      if (shows(find.byKey(const ValueKey('oneTapProgress')))) break;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    if (settled) await settle(tester);
+  }
+
+  for (final locale in const [Locale('en'), Locale('de')]) {
+    testWidgets(
+        'one picture, one tap: the prompt names the cat, the review shows the '
+        'story, it plays, the library lists it (${locale.languageCode})',
+        (tester) async {
+      final l10n = lookupAppLocalizations(locale);
+      await start(tester, locale);
+      await openOneTap(tester);
+      expect(find.text(l10n.createFromPicture), findsWidgets);
+      await typeInto(tester, find.byKey(const ValueKey('oneTapPrompt')),
+          'Die Katze heißt Mimi');
+      await tapKey(tester, 'oneTapLanguage-de');
+      await binding.takeScreenshot('one-tap-${locale.languageCode}');
+      await pickCat(tester);
+      await waitFor(tester, find.byKey(const ValueKey('storyReview')),
+          limit: const Duration(seconds: 240));
+      await settle(tester);
+      await binding.takeScreenshot('one-tap-review-${locale.languageCode}');
+
+      // The prompt reached the scan as its hint and the writer as the wish.
+      expect(gateway.scans, 1);
+      expect(gateway.scanTexts.single, contains('Die Katze heißt Mimi'));
+      expect(gateway.writes, 1);
+      expect(find.textContaining('Mimi'), findsWidgets);
+      final story = (await stories.stories()).single;
+      expect(story.isDraft, isTrue);
+      expect(story.marks,
+          containsAll([SystemMark.draft, StoryMarks.madeFromPicture]));
+      expect(await stageSets.stageSets(), hasLength(1));
+      expect(await library.figures(), isNotEmpty);
+
+      // The draft plays as it is.
+      await tapKey(tester, 'reviewPlay', settled: false);
+      await waitFor(tester, find.byType(TheaterScreen));
+      await closeTheater(tester);
+
+      // Back home; the library lists the story, the figures and the stage set.
+      await tester.tap(find.byType(BackButton).first);
+      await settle(tester);
+      await tapKey(tester, 'library');
+      await tapKey(tester, 'libraryTab-stories');
+      expect(find.byKey(ValueKey('story-${story.id.value}')), findsOneWidget);
+      await tapKey(tester, 'libraryTab-figures');
+      final figures = await library.figures();
+      expect(find.byKey(ValueKey('figure-${figures.first.id.value}')),
+          findsOneWidget);
+      await tapKey(tester, 'libraryTab-stageSets');
+      final set = (await stageSets.stageSets()).single;
+      expect(find.byKey(ValueKey('stageSet-${set.id.value}')), findsOneWidget);
+    });
+  }
+
+  testWidgets(
+      'stop while writing keeps the figures and the stage set; the story '
+      'that still arrives is a draft', (tester) async {
+    await start(tester, const Locale('en'));
+    gateway.holdWrites = Completer<void>();
+    await openOneTap(tester);
+    await pickCat(tester, settled: false);
+    final clock = Stopwatch()..start();
+    while (gateway.writes == 0) {
+      expect(clock.elapsed, lessThan(const Duration(seconds: 240)));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    await binding.takeScreenshot('one-tap-progress-en');
+    // The writing row's spinner never settles: tap without pumpAndSettle.
+    await tester.tap(find.byKey(const ValueKey('oneTapStop')));
+    await tester.pump();
+    await waitFor(tester, find.byKey(const ValueKey('oneTapStopped')));
+    expect(await stageSets.stageSets(), hasLength(1));
+    expect(await library.figures(), isNotEmpty);
+    expect(await stories.stories(), isEmpty);
+    gateway.holdWrites!.complete();
+    final late = Stopwatch()..start();
+    while ((await stories.stories()).isEmpty) {
+      expect(late.elapsed, lessThan(const Duration(seconds: 30)));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    }
+    expect((await stories.stories()).single.isDraft, isTrue);
+    await tapKey(tester, 'oneTapClose');
+    expect(find.byType(OneTapScreen), findsNothing);
+  });
+
+  testWidgets('a failed scan still cuts on the device and writes the story',
+      (tester) async {
+    await start(tester, const Locale('en'));
+    gateway.failScans = true;
+    await openOneTap(tester);
+    await pickCat(tester);
+    await waitFor(tester, find.byKey(const ValueKey('storyReview')),
+        limit: const Duration(seconds: 240));
+    expect(gateway.scans, 1);
+    expect(gateway.writes, 1);
+    expect(await library.figures(), isNotEmpty);
+    final drawing = (await library.drawings()).single;
+    expect(drawing.analysedAt, isNull);
+    expect((await stories.stories()).single.isDraft, isTrue);
+  });
+
+  testWidgets('a photo whose paper isn\'t found shows the crop step',
+      (tester) async {
+    await start(tester, const Locale('en'));
+    final blank = (await tester.runAsync(() => blankSheet(width: 800)))!;
+    source.next = [blank.jpeg];
+    await openOneTap(tester);
+    await tapKey(tester, 'oneTapTakePhoto', settled: false);
+    await waitFor(tester, find.byKey(const ValueKey('cropCornerEditor')));
+    expect(find.byKey(const ValueKey('scanSave')), findsOneWidget);
+    await tapKey(tester, 'scanSkip');
+    expect(find.byKey(const ValueKey('oneTapChoosing')), findsOneWidget);
+    expect(gateway.scans, 0);
+    expect(await library.drawings(), isEmpty);
+  });
+
+  testWidgets(
+      'play a story from the home; the Stories tab\'s "Create a story" opens '
+      'the chooser, which remembers the way after a restart', (tester) async {
+    await start(tester, const Locale('en'));
+    await stories.save(Story(
+      id: const StoryId('hello'),
+      title: 'Hello',
+      language: 'en',
+      createdAt: DateTime.utc(2026, 12, 20),
+      updatedAt: DateTime.utc(2026, 12, 20),
+      content: ScriptedStory(StoryScript(cast: const [], scenes: [
+        Scene(id: 'one', timeline: const [
+          SayStep(Narrator(), 'Once upon a time.'),
+        ]),
+      ])),
+    ));
+    await tapKey(tester, 'homePlayStory');
+    expect(find.byType(StoriesTab), findsOneWidget);
+    await tapKey(tester, 'playStoryButton-hello', settled: false);
+    await waitFor(tester, find.byType(TheaterScreen));
+    await closeTheater(tester);
+
+    await tapKey(tester, 'storiesMakeStory');
+    expect(find.byType(CreateStoryScreen), findsOneWidget);
+    await binding.takeScreenshot('create-story-chooser-en');
+    await tapKey(tester, 'createFromLibrary');
+    expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
+
+    // After a restart the chooser marks the way used last time.
+    await start(tester, const Locale('en'), fresh: false);
+    await tapKey(tester, 'homeCreateStory');
+    expect(
+        find.byKey(const ValueKey('createFromLibrary-last')), findsOneWidget);
+    expect(find.byKey(const ValueKey('createFromPicture-last')), findsNothing);
+  });
+}
+
+/// The AI: a scan answers with the default model's recorded answer for the cat photo (or fails
+/// with [failScans]); a story casts the first figure, named after the prompt's "heißt …".
+class _Gateway implements AiGateway {
+  var scans = 0, writes = 0;
+  final scanTexts = <String>[];
+  var failScans = false;
+  Completer<void>? holdWrites;
+
+  @override
+  Future<CostEstimate?> estimate(AiRequest request) async =>
+      const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
+
+  @override
+  Future<AiResult> complete(AiRequest request) async {
+    final text = request.parts.whereType<AiText>().map((t) => t.text).join();
+    if (request.slot == AiModelSlot.vision) {
+      scans++;
+      scanTexts.add(text);
+      if (failScans) throw const AiOffline();
+      final recorded = realScanAnswers['cat-by-tree-sideways']!;
+      return AiResult(
+          json: jsonDecode(recorded.raw) as Map<String, Object?>,
+          model: recorded.model,
+          usage: const AiUsage(
+              inputTokens: 1500, outputTokens: 700, costUsd: 0.002));
+    }
+    writes++;
+    final hold = holdWrites;
+    if (hold != null) await hold.future;
+    final name = RegExp(r'heißt (\w+)').firstMatch(text)?.group(1) ?? 'the cat';
+    Map<String, Object?> step(String who, String line) => {
+          'action': 'say',
+          'who': who,
+          'text': line,
+          'x': 0,
+          'y': 0,
+          'side': 'none',
+          'seconds': 0,
+          'amount': 0,
+          'parts': [],
+        };
+    return AiResult(
+      json: {
+        'title': '$name im Garten',
+        'mood': 'cheerful',
+        'look': 'crayon',
+        'outline': [
+          {'scene': 1, 'id': '', 'place': 'p1', 'summary': '$name spielt.'},
+        ],
+        'cast': [
+          {'role': 'cat', 'name': name, 'figure': 'f1', 'voice': 'normal'},
+        ],
+        'scenes': [
+          {
+            'scene': 1,
+            'id': '',
+            'place': 'p1',
+            'transition': 'fade',
+            'journey': false,
+            'start': [
+              {
+                'role': 'cat',
+                'figure': 'f1',
+                'x': 0.5,
+                'y': 0.85,
+                'size': 1,
+                'looks': 'right',
+              },
+            ],
+            'steps': [
+              step('narrator', 'Es war einmal $name.'),
+              step('cat', 'Miau!'),
+            ],
+            'stageWish': '',
+          },
+        ],
+      },
+      model: 'fake/story',
+      usage:
+          const AiUsage(inputTokens: 1000, outputTokens: 500, costUsd: 0.001),
+    );
+  }
+}
+
+class _Photo implements PickedPhoto {
+  _Photo(this.bytes);
+
+  final List<int> bytes;
+
+  @override
+  Future<Uint8List> readBytes() async => Uint8List.fromList(bytes);
+
+  @override
+  Future<void> discard() async {}
+}
+
+/// Hands out the photos in [next], once.
+class _Source implements PhotoSource {
+  List<List<int>> next = [];
+
+  @override
+  Future<PickedPhoto?> takePhoto() async =>
+      next.isEmpty ? null : _Photo(next.removeAt(0));
+
+  @override
+  Future<List<PickedPhoto>> pickPhotos(
+      {int limit = maxPhotosPerSession}) async {
+    final picked = [for (final p in next.take(limit)) _Photo(p)];
+    next = [];
+    return picked;
+  }
+}

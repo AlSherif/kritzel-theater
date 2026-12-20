@@ -206,7 +206,9 @@ void main() {
     await binding.convertFlutterSurfaceToImage();
     final stories = await startApp(tester);
     await tapKey(tester, 'libraryTab-stories');
+    // "Create a story" opens the chooser (plan one-tap-story); the library's way is the maker.
     await tapKey(tester, 'storiesMakeStory');
+    await tapKey(tester, 'createFromLibrary');
     expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
     await tapKey(tester, 'makerAddStageSet');
     await tapKey(tester, 'makerChooseStageSet-meadow');
