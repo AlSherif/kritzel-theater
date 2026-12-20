@@ -33,8 +33,12 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>To photograph your child's drawing. The photo stays on this device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To turn what you say into text for a story (dictation), and later to record lines.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To pick photos of your child's drawings. They stay on this device.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>To turn what you say into text for a story. It is recognized on this device; Apple's service only if a parent allows it in the settings.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

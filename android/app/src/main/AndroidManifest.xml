@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- OpenRouter (ai_access only, ADR-0016); Flutter adds it only to debug builds. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Dictation (audio, ADR-0024): asked at the first tap on the microphone; later recordings. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="kritzel_theater"
         android:name="${applicationName}"
@@ -46,6 +48,10 @@
         <!-- Text-to-speech engines (flutter_tts); needed to find them on Android 11+. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- Speech recognizers (audio dictation, ADR-0024); needed to find them on Android 11+. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
         <!-- The OpenRouter login in an in-app browser (url_launcher: Custom Tabs, or a browser
              for https as the fallback). -->
