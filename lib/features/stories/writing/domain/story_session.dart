@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:math';
-
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../../library/library.dart'
@@ -21,15 +19,6 @@ const maxMakerPromptLength = 1000;
 /// a margin above them).
 const maxMakerLineLength = 300;
 const maxMakerOwnLines = 40;
-
-/// A new story id: 32 random hex digits, like every id the app makes.
-String newStoryId([Random? random]) {
-  final source = random ?? Random.secure();
-  return [
-    for (var i = 0; i < 16; i++)
-      source.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ].join();
-}
 
 /// What the family picked and typed on the "Make a story" screen (plan prompt-screen, Decision
 /// 3): the inputs (stage sets, figures and the [pictures] behind them, for the story's card),
@@ -186,19 +175,11 @@ Story storyWith(Story story,
         StoryScript? script,
         Iterable<SystemMark>? marks,
         StoryBrief? brief}) =>
-    Story(
-      id: story.id,
-      title: title ?? story.title,
-      language: story.language,
-      createdAt: story.createdAt,
-      updatedAt: story.updatedAt,
-      tags: story.tags,
-      marks: marks ?? story.marks,
-      sources: story.sources,
-      origin: story.origin,
-      basedOn: story.basedOn,
-      brief: brief ?? story.brief,
-      content: script == null ? story.content : ScriptedStory(script),
+    story.copyWith(
+      title: title,
+      marks: marks,
+      brief: brief == null ? null : () => brief,
+      content: script == null ? null : story.content.withScript(script),
     );
 
 /// [story] finished ("Done"): a normal story, without the `draft` mark.
@@ -209,21 +190,16 @@ Story finishedOf(Story story) => storyWith(story, marks: [
 
 /// "Make a new story from this" (Decision 12): a copy of [story] under [id], based on it, with
 /// the `draft` mark (and no `sample` mark: the copy is the family's), the same brief, sources
-/// and script. The original is never changed.
+/// and script, and what this version doesn't know (ADR-0026). The original is never changed.
 Story newVersionOf(Story story, {required StoryId id, required DateTime now}) =>
-    Story(
+    story.copyWith(
       id: id,
-      title: story.title,
-      language: story.language,
       createdAt: now,
       updatedAt: now,
-      tags: story.tags,
-      marks: const [SystemMark.draft],
-      sources: story.sources,
+      // Marks this version doesn't know are kept (ADR-0026).
+      marks: [SystemMark.draft, ...story.marks.where((m) => !m.isKnown)],
       origin: ResourceOrigin.madeHere,
-      basedOn: story.id,
-      brief: story.brief,
-      content: story.content,
+      basedOn: () => story.id,
     );
 
 /// The change round's requests from what the family typed (Decision 4): one per scene with

@@ -16,9 +16,9 @@ void main() {
           'lib/features/stories/library/data/schema/story.v$version.schema.json')
       .readAsStringSync()) as Object);
 
-  group('version 3', () {
+  group('version 4', () {
     late JsonSchema schema;
-    setUpAll(() => schema = load(3));
+    setUpAll(() => schema = load(4));
 
     test('the schema loads as draft 2020-12', () {
       expect(schema.schemaVersion, SchemaVersion.draft2020_12);
@@ -42,6 +42,48 @@ void main() {
       final result = schema.validate(json);
       expect(result.isValid, isTrue, reason: result.errors.join('\n'));
     });
+
+    test('a step with a known type must have its keys; an unknown type is kept',
+        () {
+      final json = good('minimal.json') as Map<String, Object?>;
+      final script =
+          ((json['story'] as Map)['content'] as Map)['script'] as Map;
+      final timeline = (script['scenes'] as List).first['timeline'] as List;
+      timeline.add({'type': 'dance'});
+      expect(schema.validate(json).isValid, isTrue);
+      timeline.add({'type': 'wait'});
+      expect(schema.validate(json).isValid, isFalse);
+    });
+
+    test('a version 3 fixture is not a version 4 document', () {
+      expect(schema.validate(good('full.json', version: 3)).isValid, isFalse);
+    });
+
+    test('a newer document is not a version 4 document', () {
+      expect(schema.validate(good(newerFixture)).isValid, isFalse);
+    });
+  });
+
+  group('version 3', () {
+    late JsonSchema schema;
+    setUpAll(() => schema = load(3));
+
+    test('the schema loads as draft 2020-12', () {
+      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
+    });
+
+    for (final name in v3GoodFixtures) {
+      test('good fixture $name is valid', () {
+        final result = schema.validate(good(name, version: 3));
+        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
+      });
+    }
+
+    for (final name in v3BadFixtures.keys) {
+      test('bad fixture $name is invalid', () {
+        expect(schema.validate(bad(name, version: 3)).isValid, isFalse);
+      });
+    }
 
     test('a version 2 fixture is not a version 3 document', () {
       expect(schema.validate(good('full.json', version: 2)).isValid, isFalse);

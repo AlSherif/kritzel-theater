@@ -41,6 +41,7 @@ export 'domain/script_edits.dart'
         attachRecording,
         lineAt,
         linesWithPaths,
+        unknownStepsIn,
         moveStart,
         removeRecording,
         scaleStart,
@@ -49,6 +50,7 @@ export 'domain/script_edits.dart'
         swapBackdrop,
         swapRoleFigure,
         swapSceneFigure;
+export 'domain/json_extras.dart' show JsonExtras;
 export 'domain/script_length.dart' show estimateLength;
 export 'domain/script_limits.dart' show ScriptLimits, TimingDefaults;
 export 'domain/script_validation.dart'
@@ -89,6 +91,7 @@ export 'domain/timeline_step.dart'
         GestureStep,
         MoveStep,
         Narrator,
+        OpaqueStep,
         RoleSpeaker,
         SayStep,
         ScaleStep,

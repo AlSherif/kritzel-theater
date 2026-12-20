@@ -160,3 +160,33 @@ lighting spike's per-scene weather, glows and transitions will be their own bump
 from `audio`'s `RecordingCatalog` (the trim points included) and answers null for a recording that is gone or unreadable,
 so the line speaks with the voice. The format doesn't change.
 
+## Amendment: format v4, what this version doesn't know is kept (2026-12-20, plan [chain-use-cases](../../plans/m4-one-tap-story-1-chain-use-cases.md))
+The first implementation of [ADR-0026](0026-robustness-and-extensibility.md) in the central contract, one additive bump
+(v3 → v4) before the batch "One-tap story" sets new marks:
+1. **Open system marks.** `marks` holds any well-formed word (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, at most 40 characters,
+   at most 16 marks, each once); the app reacts to `draft` and `sample` and keeps the others (`SystemMark`,
+   [ADR-0020](0020-resources-share-a-vocabulary.md) amendment). A new mark needs no format change.
+2. **Unknown keys kept.** Every object the codec reads (the envelope, the story, the brief, the content, the script,
+   cast members and their voice, scenes, placements, points, backdrops, canvas items and fills, transitions, travels,
+   steps and speakers) keeps its unknown keys in `extras` (`JsonExtras`, `stories/script/domain/json_extras.dart`: an
+   unmodifiable JSON map with value equality) and writes them back unchanged after its known keys. The edit operations,
+   "Make a new story from this", the change round's merge and the store keep them.
+3. **Unknown steps.** A step whose `type` this version doesn't know is an `OpaqueStep` (its JSON as read): valid for
+   `validateScript`, kept by every edit, named in the story editor ("a step this app can't show"), skipped by the
+   theater, not sent to the writer in a change round (an unchanged scene keeps it).
+4. **Unknown mood or style.** It plays as `cheerful` or `paper` and is written back as read (kept in the script's
+   extras under its own key). Other closed lists outside steps (facing, directions, transition, backdrop, fill and
+   content types, origin) have no safe fallback and still reject the document.
+5. **Newer documents.** A document of a newer version is read as far as this version understands it
+   (`Story.newerFormatVersion`): unknown keys, marks and steps as above, and a known step that doesn't read becomes an
+   `OpaqueStep`; anything else that doesn't read rejects it as `newerVersion` ("Needs a newer app version"). It plays,
+   shows the notice "Made by a newer version of the app; some things may be missing" on its card and in the review,
+   and is written back with its own version, never downgraded. The store never rewrites a row a newer app wrote (its
+   `format_version` column is the writer's version): saving an edit stores a new story based on it, which this app
+   then owns.
+6. **Migration v3 → v4** changes only the version. Documents of versions 1 to 3 are read as strictly as before (an
+   unknown key, step, mark, mood or style is rejected at its path). Schema `story.v4.schema.json`: no
+   `additionalProperties: false`, the required keys and known fields' types still checked, an opaque-step branch (a
+   `type` that is a string not among the known kinds), marks by pattern; fixtures `test/fixtures/stories/v4/` (the v3
+   fixtures migrated, `unknown_parts.json` with an unknown mark, mood, step and keys at every level,
+   `newer_version.json`, and the bad fixtures `newer_broken.json`, `bad_mark.json`, `too_many_marks.json`).

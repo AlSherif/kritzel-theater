@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math';
+
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
@@ -7,6 +9,15 @@ import '../../stage_sets/stage_sets.dart' show StageSetId;
 
 /// Id of a story in the story library.
 extension type const StoryId(String value) {}
+
+/// A new story id: 32 random hex digits, like every id the app makes.
+String newStoryId([Random? random]) {
+  final source = random ?? Random.secure();
+  return [
+    for (var i = 0; i < 16; i++)
+      source.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join();
+}
 
 /// A story: metadata plus its content (ADR-0003).
 ///
@@ -26,6 +37,9 @@ class Story {
     this.basedOn,
     this.brief,
     required this.content,
+    this.extras = JsonExtras.empty,
+    this.documentExtras = JsonExtras.empty,
+    this.newerFormatVersion,
   })  : tags = List.unmodifiable(tags),
         marks = SystemMark.sorted(marks),
         sources = List.unmodifiable(sources);
@@ -66,25 +80,60 @@ class Story {
 
   final StoryContent content;
 
+  /// Unknown keys of the stored story object, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
+
+  /// Unknown keys of the stored document's envelope (beside `format`, `version` and `story`).
+  final JsonExtras documentExtras;
+
+  /// The storage format version of a story made by a newer app version, read as far as this
+  /// version understands it (ADR-0026, rule 2); null for a story of this version or older. It
+  /// is written back with this version so the story is never downgraded.
+  final int? newerFormatVersion;
+
+  /// Whether a newer app version made the story ("some things may be missing").
+  bool get madeByNewerVersion => newerFormatVersion != null;
+
   /// Every figure the story uses, in order of first appearance. Unmodifiable.
   Set<FigureRef> get figures => content.figures;
 
+  /// This story with the given fields changed; everything else, what this version doesn't know
+  /// included ([extras], [documentExtras], [newerFormatVersion]), stays.
+  Story copyWith({
+    StoryId? id,
+    String? title,
+    String? language,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    List<String>? tags,
+    Iterable<SystemMark>? marks,
+    List<DrawingRef>? sources,
+    ResourceOrigin? origin,
+    StoryId? Function()? basedOn,
+    StoryBrief? Function()? brief,
+    StoryContent? content,
+  }) =>
+      Story(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        language: language ?? this.language,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        tags: tags ?? this.tags,
+        marks: marks ?? this.marks,
+        sources: sources ?? this.sources,
+        origin: origin ?? this.origin,
+        basedOn: basedOn == null ? this.basedOn : basedOn(),
+        brief: brief == null ? this.brief : brief(),
+        content: content ?? this.content,
+        extras: extras,
+        documentExtras: documentExtras,
+        newerFormatVersion: newerFormatVersion,
+      );
+
   /// This story with [content] instead of its own (the story editor's edits, "Play from this
   /// scene"); every other field stays.
-  Story withContent(StoryContent content) => Story(
-        id: id,
-        title: title,
-        language: language,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-        tags: tags,
-        marks: marks,
-        sources: sources,
-        origin: origin,
-        basedOn: basedOn,
-        brief: brief,
-        content: content,
-      );
+  Story withContent(StoryContent content) => copyWith(content: content);
 }
 
 /// What the family asked the writer for (format v3): kept with the saved story so a later change
@@ -103,6 +152,7 @@ class StoryBrief {
     this.seed,
     List<StageSetId> stageSets = const [],
     List<FigureRef> figures = const [],
+    this.extras = JsonExtras.empty,
   })  : ownLines = List.unmodifiable(ownLines),
         stageSets = List.unmodifiable(stageSets),
         figures = List.unmodifiable(figures);
@@ -121,6 +171,9 @@ class StoryBrief {
   /// The stage sets and figures the family chose as the story's inputs, in its order.
   final List<StageSetId> stageSets;
   final List<FigureRef> figures;
+
+  /// Unknown keys of the stored brief, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 
   /// Whether every text is within [StoryBriefLimits] (checked when a brief is saved).
   bool get withinLimits {
@@ -147,6 +200,12 @@ sealed class StoryContent {
 
   /// Every figure the content uses, in order of first appearance. Unmodifiable.
   Set<FigureRef> get figures;
+
+  /// Scripted content with [script], keeping what this version doesn't know of this content
+  /// (ADR-0026).
+  ScriptedStory withScript(StoryScript script) => switch (this) {
+        ScriptedStory(:final extras) => ScriptedStory(script, extras: extras),
+      };
 }
 
 /// A story told by a script.
@@ -154,9 +213,12 @@ sealed class StoryContent {
 /// Holds the raw [StoryScript], not a `ValidScript`: a stored story that breaks a later, tighter
 /// limit still loads and can be repaired. Rules are checked at save and at play (ADR-0006).
 final class ScriptedStory extends StoryContent {
-  const ScriptedStory(this.script);
+  const ScriptedStory(this.script, {this.extras = JsonExtras.empty});
 
   final StoryScript script;
+
+  /// Unknown keys of the stored content object, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 
   /// Cast figures in cast order, then per scene: its placements' own figures, the canvas items
   /// of its backdrop, then of its travel tile, then the figures its transformations turn roles

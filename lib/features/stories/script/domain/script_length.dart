@@ -51,6 +51,8 @@ Duration _stepLength(TimelineStep step, Map<RoleId, double> speeds) =>
       GestureStep(:final duration) => duration,
       StageEffectStep() => step.stepDuration,
       StageEffectEnd() => Duration.zero,
+      // Skipped when the story plays (ADR-0026).
+      OpaqueStep() => Duration.zero,
     };
 
 Duration _lineLength(String text, double speed) {

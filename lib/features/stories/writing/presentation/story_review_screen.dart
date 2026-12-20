@@ -305,6 +305,20 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                         border: const OutlineInputBorder()),
                     onSubmitted: (_) => _rename(),
                   ),
+                  if (story.madeByNewerVersion)
+                    // Plays as far as this version understands it (ADR-0026).
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(children: [
+                        const Icon(Icons.info_outline),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(l10n.storyMadeByNewerVersion,
+                              key: const ValueKey('reviewNewerVersion'),
+                              style: Theme.of(context).textTheme.bodyMedium),
+                        ),
+                      ]),
+                    ),
                   const SizedBox(height: 8),
                   FilledButton.icon(
                     key: const ValueKey('reviewPlay'),

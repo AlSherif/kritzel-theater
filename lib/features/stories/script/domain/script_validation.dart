@@ -495,6 +495,9 @@ class _Validator {
       case TogetherStep():
         // Groups are checked by _checkTogether; nested groups only report nestedTogether.
         break;
+      case OpaqueStep():
+        // A step this app can't show is valid and skipped when the story plays (ADR-0026).
+        break;
     }
   }
 
@@ -536,7 +539,8 @@ RoleId? _roleOf(TimelineStep step) => switch (step) {
       WaitStep() ||
       TogetherStep() ||
       StageEffectStep() ||
-      StageEffectEnd() =>
+      StageEffectEnd() ||
+      OpaqueStep() =>
         null,
       EnterStep(:final role) ||
       ExitStep(:final role) ||
