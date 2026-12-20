@@ -242,3 +242,6 @@ spike to evaluate them. As far as i know you said the models are free to use jus
   in the LaMa line) and log updated; the simulator "Inpaint bench 2 iPhone 18 Pro" and the AVD `Inpaint_bench2`
   deleted (no other device touched); sheets copied to the coordinator's scratchpad (`inpaint/`, `inpaint/full/`).
   `origin/main` unchanged (`a19cc60`), no merge needed. Next: gates, push, PR body.
+- Round 2 gates: `dart format` (incl. `tool`), `flutter analyze` (no issues), `flutter test` (2,602 passed, 9 skipped),
+  boundary check, SPDX, OKF validator (conformant, the two known warnings). Intent: push `feat/inpainting-models-spike`
+  (the round's commits) and refresh the PR #131 body; not merged by this session.
