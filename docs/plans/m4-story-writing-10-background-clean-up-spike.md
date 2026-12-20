@@ -169,3 +169,6 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   instruction other than v1 writes its own files (`v<n>` tag by default); a v2 run refuses inputs without a keep
   list; a removed name is never also kept; synthetic sheets no longer repeat a tile. Two dry-run tests added (11
   pass). The verdicts on the 49 answers didn't change.
+- Rebased on `origin/main` 190043f (PRs #126, #127 merged meanwhile; TASKS.md and docs/log.md kept both sides);
+  analyze, format, the eval and architecture tests, boundaries and OKF pass. Intent: force-push the branch (with
+  lease), refresh the PR #128 body; no merge.
