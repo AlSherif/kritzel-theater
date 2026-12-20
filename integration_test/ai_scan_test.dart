@@ -211,6 +211,9 @@ void main() {
       // Check the AI's results (plan ai-results-review): the first picture, then its figures.
       expect(find.text(l10n.aiResultsTitle), findsOneWidget);
       expect(find.text(l10n.aiScanPicture(1)), findsOneWidget);
+      // What the AI said that the app doesn't use yet (ADR-0026, rule 4).
+      expect(visible('aiResultsUnknowns'), findsOneWidget);
+      expect(find.text(l10n.aiResultsUnknowns(1)), findsWidgets);
       expect(visible('fieldUndo-title'), findsOneWidget);
       final first = (await library.figures(drawing: drawings.last.id))
         ..sort((a, b) => a.box.x.compareTo(b.box.x));
@@ -333,9 +336,9 @@ void main() {
       'name stays; analysing again asks first (en)', (tester) async {
     const locale = Locale('en');
     final l10n = lookupAppLocalizations(locale);
-    final (library, analyzer) =
-        await startApp(tester, locale, (await photos(tester)).take(1).toList(),
-            connected: false);
+    final (library, analyzer) = await startApp(
+        tester, locale, (await photos(tester)).take(1).toList(),
+        connected: false);
     await scanAll(tester, 1);
     // Without the AI: straight into the review and saved as found.
     await tapKey(tester, 'scanReviewFigures');
@@ -521,7 +524,10 @@ class _SeeingAnalyzer implements DrawingAnalyzer {
       formatVersion: 2,
       model: 'test/seeing',
       language: input.language,
-      drawing: DrawingFindings(title: language == 'de' ? 'Tiere' : 'Animals'),
+      // One field the app doesn't use yet: the AI results say so (plan one-tap-story).
+      drawing: DrawingFindings(
+          title: language == 'de' ? 'Tiere' : 'Animals',
+          extras: const {'lighting': 'evening'}),
       figures: [
         if (seesFirstAsTwo && candidates.isNotEmpty)
           for (final (half, name) in const [(0, 'Left'), (1, 'Right')])

@@ -804,5 +804,9 @@
   "oneTapRowStopped": "Nicht gemacht",
   "oneTapStoppedNote": "Angehalten. Die Figuren und die Kulisse bleiben; eine Geschichte, die noch kommt, liegt dann bei den Entwürfen.",
   "oneTapFailedNote": "Die Kulisse konnte nicht gebaut werden. Die Figuren bleiben in der Bibliothek.",
-  "playStoryNamed": "„{title}“ abspielen"
+  "playStoryNamed": "„{title}“ abspielen",
+  "aiResultsUnknowns": "{count, plural, =1{Die KI hat noch eine Sache gesagt, die die App noch nicht nutzt} other{Die KI hat noch {count} Dinge gesagt, die die App noch nicht nutzt}}",
+  "aiResultsUnknownsTitle": "Was die KI noch gesagt hat",
+  "aiResultsUnknownsPicture": "Das Bild",
+  "aiResultsUnknownsFigure": "Figur {number}"
 }
