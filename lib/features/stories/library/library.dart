@@ -17,6 +17,7 @@ export 'domain/story.dart'
         StoryContent,
         StoryId,
         newStoryId;
+export 'domain/story_marks.dart' show StoryMarks;
 export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;
 export 'domain/story_versions.dart' show rebaseAfterDelete, versionOf;

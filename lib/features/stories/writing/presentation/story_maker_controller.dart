@@ -305,7 +305,12 @@ class StoryMakerController extends ChangeNotifier {
       List<DrawingRef> sources) async {
     final now = _clock().toUtc();
     final draft = draftOf(authored,
-        id: StoryId(_newId()), brief: brief, sources: sources, now: now);
+        id: StoryId(_newId()),
+        brief: brief,
+        sources: sources,
+        now: now,
+        making: _inputs.making,
+        kept: _inputs.keptMarks);
     if (generation != _generation) {
       // The family stopped waiting: the paid story is kept quietly under "Drafts".
       try {
@@ -365,7 +370,7 @@ class StoryMakerController extends ChangeNotifier {
     _wholeChange = '';
     _problem = null;
     _inputs = MakerInputs.ofBrief(story.brief ?? StoryBrief(),
-        language: story.language, sources: story.sources);
+        language: story.language, sources: story.sources, marks: story.marks);
     _notify();
     if (story.brief == null) return;
     try {

@@ -3,11 +3,18 @@
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../../library/library.dart'
-    show ScriptedStory, Story, StoryBrief, StoryBriefLimits, StoryId;
+    show
+        ScriptedStory,
+        Story,
+        StoryBrief,
+        StoryBriefLimits,
+        StoryId,
+        StoryMarks;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart'
     show PlacedFigureId, ScreenId, StageRole, StageSet, StageSetId;
 import 'script_author.dart';
+import 'story_making.dart';
 import 'story_modifiers.dart';
 import 'story_request.dart';
 
@@ -36,9 +43,12 @@ final class MakerInputs {
     this.genre,
     this.seed,
     required this.language,
+    this.making = StoryMaking.picks,
+    List<SystemMark> keptMarks = const [],
   })  : stageSets = List.unmodifiable(stageSets),
         figures = List.unmodifiable(figures),
-        pictures = List.unmodifiable(pictures);
+        pictures = List.unmodifiable(pictures),
+        keptMarks = List.unmodifiable(StoryMarks.keptBy(keptMarks));
 
   final List<StageSetId> stageSets;
   final List<FigureRef> figures;
@@ -61,6 +71,13 @@ final class MakerInputs {
   /// `de` or `en` (Decision 13).
   final String language;
 
+  /// The way the story is made: its mark (`made-from-…`) goes on the draft.
+  final StoryMaking making;
+
+  /// The marks of the story these inputs were taken from ("Write again") that the new draft
+  /// keeps ([StoryMarks.keptBy]: not `draft`, `sample` or the way's; unknown ones stay).
+  final List<SystemMark> keptMarks;
+
   /// Whether a story seed can be picked: only while there is no prompt (the modifiers spike
   /// measured seeds without one).
   bool get seedAllowed => ownLinesMode || prompt.trim().isEmpty;
@@ -76,6 +93,7 @@ final class MakerInputs {
     String? Function()? genre,
     String? Function()? seed,
     String? language,
+    StoryMaking? making,
   }) =>
       MakerInputs(
         stageSets: stageSets ?? this.stageSets,
@@ -88,12 +106,17 @@ final class MakerInputs {
         genre: genre == null ? this.genre : genre(),
         seed: seed == null ? this.seed : seed(),
         language: language ?? this.language,
+        making: making ?? this.making,
+        keptMarks: keptMarks,
       );
 
-  /// The inputs of a story written before (its [brief], [language] and [sources]): "Write
-  /// again" and a reopened draft start from them.
+  /// The inputs of a story written before (its [brief], [language], [sources] and [marks]):
+  /// "Write again" and a reopened draft start from them; the way it was made comes from its
+  /// marks (none known: the builder).
   factory MakerInputs.ofBrief(StoryBrief brief,
-          {required String language, List<DrawingRef> sources = const []}) =>
+          {required String language,
+          List<DrawingRef> sources = const [],
+          Iterable<SystemMark> marks = const []}) =>
       MakerInputs(
         stageSets: brief.stageSets,
         figures: brief.figures,
@@ -105,6 +128,8 @@ final class MakerInputs {
         genre: brief.genre,
         seed: brief.seed,
         language: language,
+        making: StoryMaking.of(marks) ?? StoryMaking.picks,
+        keptMarks: [...marks],
       );
 }
 
@@ -149,24 +174,33 @@ bool withinMakerLimits(MakerInputs inputs) {
 }
 
 /// The story [authored] stored as a draft at once (Decision 5): made here, from [sources], with
-/// [brief] and the system mark `draft`, in [authored]'s language.
+/// [brief], in [authored]'s language, with the system marks `draft`, the mark of the way that
+/// made it ([making], plan one-tap-story, Decision 14) and the [kept] marks of the story it was
+/// written again from ([StoryMarks.keptBy]), as many as fit.
 Story draftOf(AuthoredStory authored,
         {required StoryId id,
         required StoryBrief brief,
         required List<DrawingRef> sources,
-        required DateTime now}) =>
+        required DateTime now,
+        StoryMaking making = StoryMaking.picks,
+        Iterable<SystemMark> kept = const []}) =>
     Story(
       id: id,
       title: authored.title,
       language: authored.language,
       createdAt: now,
       updatedAt: now,
-      marks: const [SystemMark.draft],
+      marks:
+          _fitting([SystemMark.draft, making.mark, ...StoryMarks.keptBy(kept)]),
       sources: sources,
       origin: ResourceOrigin.madeHere,
       brief: brief,
       content: ScriptedStory(authored.script),
     );
+
+/// [marks] without repeats, at most [SystemMark.maxCount] (the first ones win).
+List<SystemMark> _fitting(Iterable<SystemMark> marks) =>
+    marks.toSet().take(SystemMark.maxCount).toList();
 
 /// [story] with the fields given changed (the rest kept): after a change round its [script]
 /// and [title], a rename, or its [marks].
@@ -190,17 +224,19 @@ Story finishedOf(Story story) => storyWith(story, marks: [
 
 /// "Make a new story from this" (Decision 12): a copy of [story] under [id], based on it, with
 /// the `draft` mark (and no `sample` mark: the copy is the family's), the same brief, sources
-/// and script, and what this version doesn't know (ADR-0026). The original is never changed.
+/// and script, and what this version doesn't know (ADR-0026). It keeps the original's other
+/// marks, the way it was made included (it is the same story; plan one-tap-story). The original
+/// is never changed.
 Story newVersionOf(Story story, {required StoryId id, required DateTime now}) =>
     story.copyWith(
       id: id,
       createdAt: now,
       updatedAt: now,
-      // Marks this version doesn't know are kept (ADR-0026), as many as fit beside `draft`.
-      marks: [
+      marks: _fitting([
         SystemMark.draft,
-        ...story.marks.where((m) => !m.isKnown).take(SystemMark.maxCount - 1),
-      ],
+        for (final m in story.marks)
+          if (m != SystemMark.draft && m != SystemMark.sample) m,
+      ]),
       origin: ResourceOrigin.madeHere,
       basedOn: () => story.id,
     );
