@@ -48,7 +48,10 @@ current word. None is planned at the moment.
 ## Theater and stories (`theater`, `stories`)
 | English | German | Meaning | Code |
 |---|---|---|---|
-| Story | Geschichte | A saved story with its content (today a script). Library tab "Stories"; story storage comes in M4. | `Story`, `StoryContent` |
+| Story | Geschichte | A saved story with its content (today a script). Library tab "Stories". | `Story`, `StoryContent` |
+| Make a story | Geschichte machen | The screen where the family asks the writer for a story ("Write the story" / "Geschichte schreiben"): picked stage sets and figures, "Your idea" / "Deine Idee" or "My own lines" / "Eigene Sätze", tone, genre, a story idea ("Surprise me" / "Überrasch mich"), the story's language. From the Stories tab, a stage set, picked figures or a picture. | `StoryMakerScreen` |
+| Your story (review) | Deine Geschichte | The screen after writing: "Play the story" / "Geschichte abspielen", a change field per scene and for the whole story, "Change the story" / "Geschichte ändern", "Done" / "Fertig", "Write again", "Make a new story from this" / "Neue Geschichte daraus machen", "Throw away this draft" / "Diesen Entwurf wegwerfen". | `StoryReviewScreen` |
+| Draft, Sample | Entwurf, Beispiel | System marks on a story card and filters on the Stories tab: a written story not yet "Done", a sample that came with the app. Set by the app only, never a tag. | `SystemMark` |
 | Script | — | The validated play: cast, scenes, timed steps. The contract between LLM, player and editor (ADR-0003). | `stories` (part `script`) |
 | Scene (script) | — | One part of a script on one background. Each scene of a stage set plays as one script scene. | `Scene` |
 | Try on stage | Auf der Bühne ausprobieren | A short show with up to four figures of one image on plain paper or the whole image. Its background is labelled "Backdrop" / "**Kulisse**", which clashes with the stage set in German. | `try_on_stage_screen.dart`, `Backdrop` |
