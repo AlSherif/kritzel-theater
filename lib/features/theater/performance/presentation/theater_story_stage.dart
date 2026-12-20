@@ -10,7 +10,8 @@ import 'stage_set_play.dart' as shows;
 import 'story_play.dart';
 import 'try_on_stage_screen.dart';
 
-/// The theater's side of `stories`' [StoryStage] port (ADR-0023): Play (a stored story), Play
+/// The theater's side of `stories`' [StoryStage] port (ADR-0023): Play (a stored story or a
+/// draft), Play
 /// through (a stage set) and Try on stage, opened from the story and stage set screens. The app
 /// shell wires it (`lib/app/stage_wiring.dart`); it reads the providers of the scope [context]
 /// belongs to.
@@ -27,6 +28,10 @@ final class TheaterStoryStage implements StoryStage {
   @override
   Future<void> playStory(BuildContext context, StoryId story) =>
       playStoredStory(context, _providers(context), story, voice: voice);
+
+  @override
+  Future<void> playDraft(BuildContext context, Story story) =>
+      playDraftStory(context, _providers(context), story, voice: voice);
 
   @override
   Future<void> playStageSet(BuildContext context, StageSet set,

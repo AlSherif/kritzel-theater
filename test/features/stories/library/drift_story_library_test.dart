@@ -329,9 +329,7 @@ void main() {
     };
     expect((rows['s1']!.marks, rows['s1']!.basedOn), ('draft,sample', 's0'));
     expect((rows['s2']!.marks, rows['s2']!.basedOn), ('', null));
-    final summaries = {
-      for (final s in await library.stories()) s.id.value: s
-    };
+    final summaries = {for (final s in await library.stories()) s.id.value: s};
     expect(summaries['s1']!.marks, [SystemMark.draft, SystemMark.sample]);
     expect(summaries['s1']!.isDraft, isTrue);
     expect(summaries['s1']!.basedOn, const StoryId('s0'));
@@ -360,12 +358,12 @@ void main() {
     await library.save(versioned(story('e'), basedOn: 'a'));
     await library.delete(const StoryId('b'));
     expect(await library.story(const StoryId('b')), isNull);
-    expect((await library.story(const StoryId('c')))!.basedOn,
-        const StoryId('a'));
-    expect((await library.story(const StoryId('d')))!.basedOn,
-        const StoryId('a'));
-    expect((await library.story(const StoryId('e')))!.basedOn,
-        const StoryId('a'));
+    expect(
+        (await library.story(const StoryId('c')))!.basedOn, const StoryId('a'));
+    expect(
+        (await library.story(const StoryId('d')))!.basedOn, const StoryId('a'));
+    expect(
+        (await library.story(const StoryId('e')))!.basedOn, const StoryId('a'));
     final row = await (db.select(db.stories)..where((t) => t.id.equals('c')))
         .getSingle();
     expect(row.basedOn, 'a');
