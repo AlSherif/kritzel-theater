@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · One-tap story · 6/9 · Mouths that move while a figure speaks"
+title: "M4 · One-tap story · 6/8 · Mouths that move while a figure speaks"
 description: "The parts request also finds a figure's mouth (its box in the cut-out; one answer with all parts plus the mouth, no separate mouth request; parts format 2, the parts record and the figure description migrated), shown and removable like a part; the one-tap chain (plan 2) asks it for every actor, in one request per drawing if that measures as good as one per figure; a mouth set by hand waits for an improved editor; on stage the speaking figure's mouth opens and closes while its line plays (the mouth's slice of the sprite stretched down from its top edge, a few times a second), and a figure without a mouth gets a small talk wobble instead, unless the speaker cue already moves it or the device asks for reduced motion; the mechanics live in figure_component.dart (D9), the mouth reaches the stage through TheaterImages. Live check within 0.10 USD."
 tags: [plan, drawings, ai-scan, parts, theater, stage, mouths, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
@@ -12,7 +12,7 @@ revision: 1
 mode: detailed
 baseline: fe5f95c
 ---
-# M4 · One-tap story · 6/9 · Mouths that move while a figure speaks
+# M4 · One-tap story · 6/8 · Mouths that move while a figure speaks
 
 Ticket: none. TASKS.md, M4: "Mouths (owner, 2026-12-18, from watching the stories): the parts request also finds a
 figure's mouth, and a figure's mouth moves while it speaks (a transform up and down, or a shake; a whole-figure wiggle
@@ -21,7 +21,7 @@ when it has none); with the action effects and the figure parts → batch "One-t
 (up and down, or a shake)"; [ADR-0017](../architecture/adr/0017-ai-scan.md) (finding parts: only on the family's request
 per figure, never in the normal scan), the [review](../evaluations/architecture-review-story-writing.md) (D9: "mouths go
 into `figure_component.dart`, not `theater_game.dart`"; "the mouth through `TheaterImages`/`FigureCatalog`; no amplitude
-from `audio` needed"); plan 1's "Rules for every plan of this batch". Batch plan 6 of 9. Mode **detailed**: an AI
+from `audio` needed"); plan 1's "Rules for every plan of this batch". Batch plan 6 of 8. Mode **detailed**: an AI
 request and two persisted records change (version bumps with migrations), a step in plan 2's chain, a stage mechanic,
 paid requests. Owner answers (2026-12-20): question 11: "ask for the mouths for all figures. use a more efficient
 option if possible but we want high quality one-taps."; question 12: "when scan for parts the mouth should be part of

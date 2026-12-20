@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · One-tap story · 1/9 · The scan chain as use cases"
+title: "M4 · One-tap story · 1/8 · The scan chain as use cases"
 description: "Review D1's groundwork, without a visible change: the steps of the scan chain move out of screens and ChangeNotifiers into use cases (ADR-0002 amendment): in drawings the straightening of a photo (scanning), one AI scan of a drawing (ai_scan) and the figure proposals and their save with the cut assist (review); in stories the core of 'stage set from pictures' (the plates, the taken-out figures, the save with its flat images) without a BuildContext; the existing screens and controllers call them. The stage set editor screen (1,529 lines) is split into its panels (D9). One appOverrides() in lib/app for main.dart and the tests, a test that every port provider is wired, fail-safe unwired defaults (D6). A docs and checker pass (D8): architecture §4 and §11, CLAUDE.md's parts of stories, material_ui, record, audioplayers and url_launcher in domainForbidden with a self-test case. No AI spend, no format change."
 tags: [plan, drawings, stories, app, architecture, use-cases, refactor, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
@@ -12,23 +12,25 @@ revision: 1
 mode: detailed
 baseline: fe5f95c
 ---
-# M4 · One-tap story · 1/9 · The scan chain as use cases
+# M4 · One-tap story · 1/8 · The scan chain as use cases
 
 Ticket: none. TASKS.md, M4, "Batch "One-tap story", first" (its D1, D6 and D8 parts; the one-tap flow itself is plan 2)
 and the batch line's D9 rules. Inputs: the [architecture review of "Story writing"](../evaluations/architecture-review-story-writing.md)
 (D1, D6, D8, D9), [ADR-0002](../architecture/adr/0002-module-layout.md)'s amendment of 2026-12-20 (the use case rule,
 the owner: "yes to the use case rule and D1–D9 as proposed. and make sure all findings have a planned fix somewhere in
 the roadmap"), [ADR-0017](../architecture/adr/0017-ai-scan.md), [ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md),
-[ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md). Batch plan 1 of 9. Mode **detailed**: it
+[ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md). Batch plan 1 of 8. Mode **detailed**: it
 moves processes across layers in two modules and changes how unwired ports fail; behaviour must stay the same.
 
 **Why plan 1 of the backlog's item 1 is split in two (batch decision):** the TASKS line "the one-tap story from a
 picture" holds D1 (M–L), D6, D8, C9 and the new flow. Moving the processes first, with the existing screens and tests
 as the proof that nothing changed, keeps each PR reviewable and gives plan 2 a stable base; plan 2 then composes the
-steps into the chain and builds the new flow. The batch has 9 plans instead of 8.
+steps into the chain and builds the new flow. The batch has 8 plans: the backlog's 8 items with the first split in two,
+and the last (the effects on a real older tablet) moved out to the single plan
+[tablet-effects](m4-single-tablet-effects.md) after the batch "Lighting & looks" (owner, 2026-12-20).
 
 ## Rules for every plan of this batch
-The other eight plans refer to this section.
+The other seven plans refer to this section.
 - **Use case rule** (ADR-0002 amendment): a process a plan adds or changes runs as a use case in the owning module's or
   part's `domain/` (`…_use_case.dart`): plain Dart, its ports as constructor arguments, results or a progress stream,
   cancellable where long, typed failures, never a `BuildContext`, `Navigator`, widget or `Ref`. Screens and controllers
@@ -38,7 +40,7 @@ The other eight plans refer to this section.
   `story_session.dart` and `story_maker_controller.dart`), not branches in the maker; mouths go into
   `theater/stage/presentation/figure_component.dart`, not `theater_game.dart`; the stage set editor screen is split into
   its panels by this plan; `stories` is revisited when `writing` passes about 8,000 hand-written lines (the close-out of
-  plan 9 measures it).
+  plan 8 measures it).
 - **UI:** every changed screen has widget tests at a phone and a tablet size, portrait and landscape, in German and
   English; every new user flow has an integration test in `integration_test/` (Android phone and tablet in the PR's CI;
   iOS in the nightly run; a local iOS run only for native changes). Strings only in `lib/core/l10n/app_en.arb` and
@@ -50,7 +52,8 @@ The other eight plans refer to this section.
   ~/.config/kritzel-eval/openrouter.key)"`, never printed), the key's usage noted before and after in the execution notes;
   stop at the cap.
 - **Formats:** no script or story storage format change in this batch (the batch "Lighting & looks" bumps to v4 after
-  it). Other persisted records (drift schemas, the parts record, a description format) may change with a version bump,
+  it; the system marks for how a story was made wait for that bump, plan 2's Decision 14). Other persisted records
+  (drift schemas, the parts record, a description format) may change with a version bump,
   a migration and tests, decided and documented by the executing session.
 - **Delivery:** the batch pipeline of `CLAUDE.md` (branch `feat/<plan_id>`, resumable execution notes, `/code-review`
   at medium effort, PR from `pr-summary` with head-commit links, CI green, merge commit, next plan's branch).
@@ -209,8 +212,10 @@ wiring calls, `architecture-rules.json`, the checker's self-test, `CLAUDE.md` as
 dependency, no format change. VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Open decisions (owner)
-None of its own. Owner answers (2026-12-20): questions 1 and 2 as recommended (9 plans; the budget of 0.75 USD,
-which grows to 0.80 USD with question 11's parts step in plan 6, see that plan).
+None of its own. Owner answers (2026-12-20): questions 1 and 2 as recommended (the split of the first item; the budget
+of 0.75 USD, which grows to 0.80 USD with question 11's parts step in plan 6, see that plan); questions 14 and 15:
+"Better to move it?", then "Measurements later as suggested.": the tablet measurement left the batch, which now has 8
+plans, plan 8 closing it; question 8: the ways of creating a story are choices, not settings (plans 2 and 4).
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the step use cases

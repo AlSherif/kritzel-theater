@@ -1,7 +1,7 @@
 ---
 type: Plan
-title: "M4 · One-tap story · 2/9 · A story from a picture in one tap"
-description: "The one-tap story (review D1, the owner's 'fully automated story from image flow, with an optional prompt'): the home gets two big buttons on top, 'Play a story' (the Stories tab, each story with a prominent play button) and 'Create a story' (a chooser of the ways to create a story: 'From a picture' and 'Make a story', also behind the Stories tab's button), the sample show moves to the bottom; 'From a picture' opens one screen with an optional prompt (typed or said) that may name figures and roles; after a photo is taken or picked (the crop step only when the paper isn't found) one consent and cost question covers every send, then the flow runs on its own: AI scan with the prompt as a hint, the cut assist with the on-device model, a stage set, the writer; at the end the story's review opens. drawings exports the chain 'find the figures in a photo' as a port (scanning composes plan 1's steps, a progress stream, cancellable, every failure falling back; plan 6 adds the parts step with the mouth for every actor); stories/writing gets its own one-tap session, use case and controller (D9). The manual path gets the same one flow: 'Find figures' after a scan, and a picture without figures in 'stage set from an image', run the AI scan first when an AI account is connected. ensureAiSend covers two slots. C9 measured. Live check within 0.10 USD."
+title: "M4 · One-tap story · 2/8 · A story from a picture in one tap"
+description: "The one-tap story (review D1, the owner's 'fully automated story from image flow, with an optional prompt'): the home gets two big buttons on top, 'Play a story' (the Stories tab, each story with a prominent play button) and 'Create a story' (a chooser of the ways to create a story: 'One picture, one tap' and 'Build from your library', the last choice remembered on the device, also behind the Stories tab's button; plan 4 adds 'One idea, one tap'), the sample show moves to the bottom; 'One picture, one tap' opens one screen with an optional prompt (typed or said) that may name figures and roles; after a photo is taken or picked (the crop step only when the paper isn't found) one consent and cost question covers every send, then the flow runs on its own: AI scan with the prompt as a hint, the cut assist with the on-device model, a stage set, the writer; at the end the story's review opens. drawings exports the chain 'find the figures in a photo' as a port (scanning composes plan 1's steps, a progress stream, cancellable, every failure falling back; plan 6 adds the parts step with the mouth for every actor); stories/writing gets its own one-tap session, use case and controller (D9). The manual path gets the same one flow: 'Find figures' after a scan, and a picture without figures in 'stage set from an image', run the AI scan first when an AI account is connected. ensureAiSend covers two slots. C9 measured. Live check within 0.10 USD."
 tags: [plan, drawings, stories, writing, ai-scan, one-tap, ui, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
 contract_version: 3
@@ -12,7 +12,7 @@ revision: 1
 mode: detailed
 baseline: fe5f95c
 ---
-# M4 · One-tap story · 2/9 · A story from a picture in one tap
+# M4 · One-tap story · 2/8 · A story from a picture in one tap
 
 Ticket: none. TASKS.md, M4, "Batch "One-tap story", first" (the flow, the `drawings` chain, the orchestrator, C9).
 Inputs: the owner, 2026-12-19: "later(not too late) we want to have a fully automated story from image flow, with an
@@ -21,7 +21,7 @@ stage set and i am missing our updated flow for optimal cut outs: fone finds fig
 repairs and uses local model to perfect things? i still have separate steps and the cut out from just the ai analysis
 step is not that great on a new picture i added."; the [review](../evaluations/architecture-review-story-writing.md)
 (D1, C9); ADR-0002's amendment; plan 1 ([chain-use-cases](m4-one-tap-story-1-chain-use-cases.md)) and its section
-"Rules for every plan of this batch", which apply here. Batch plan 2 of 9. Mode **detailed**: a cross-module flow, a
+"Rules for every plan of this batch", which apply here. Batch plan 2 of 8. Mode **detailed**: a cross-module flow, a
 new exported port, a change to the scan request, paid requests.
 
 ## Outcome and scope
@@ -37,12 +37,23 @@ new exported port, a change to the scan request, paid requests.
     can't play shows no button (as today). The cards' layout is checked at the four sizes.
   - **"Create a story"** opens a chooser (`stories/writing/presentation/create_story_screen.dart`, opened through
     `openCreateStory` exported by `stories.dart`): one big card per way to create a story, each with an icon, a title
-    and one line: "From a picture" ("Aus einem Bild": take or pick a photo, the AI does the rest; key
-    `createFromPicture`, opens the one-tap screen) and "Make a story" ("Geschichte zusammenstellen": pick figures and a
-    stage set; key `createWithMaker`, opens the maker as today). The entries are a list in `writing` that later plans
-    extend (plan 4 adds "From an idea"). The Stories tab's "Make a story" button (key `storiesMakeStory`) opens the same
-    chooser and is renamed "Create a story" (one flow, CLAUDE.md "Reuse screens and flows"); the doors that open the
-    maker with a pick (a figure's or a stage set's "Make a story") stay direct.
+    and one line (labels proposed here, polished by the executor and listed in the PR):
+    - "One picture, one tap" ("Ein Bild, ein Fingertipp"; "Take a photo; the AI makes the whole story." / "Foto
+      machen, die KI macht die ganze Geschichte."; key `createFromPicture`): the one-tap screen;
+    - "Build from your library" ("Aus der Bibliothek bauen"; "Pick stage sets and figures, then let the AI write." /
+      "Bühnenbilder und Figuren aussuchen, dann schreibt die KI."; key `createFromLibrary`): the maker as today.
+    The entries are a list in `writing` that plan 4 extends ("One idea, one tap", and the switch "The AI may add more
+    from the library" on the first two). The ways are choices made while creating, never settings: nothing goes into
+    the settings hub. The device remembers the last choice (`writing/data/create_story_choices.dart`, a small
+    shared_preferences store as other device settings): the chooser marks the last-used entry ("Last time" / "Zuletzt")
+    and gives it the focus; the entries keep their order (moving them would confuse a child). The Stories tab's "Make a
+    story" button (key `storiesMakeStory`) opens the same chooser and is renamed "Create a story" (one flow, CLAUDE.md
+    "Reuse screens and flows"); the doors that open the maker with a pick (a figure's or a stage set's "Make a story")
+    stay direct.
+  - **How the story was made:** the one-tap session knows its way (`StoryMaking.picture`; the type lives in
+    `writing/domain`, plan 4 adds `idea` and the library switch); it feeds the device memory. A system mark on the
+    stored story for the way needs a story format bump (Decision 14), so the marks join the format with the batch
+    "Lighting & looks"' v4; this plan stores none.
   - **The one-tap screen** (`stories/writing/presentation/one_tap_screen.dart`): an optional prompt field (the maker's
     limits, `DictationButton` as in the maker), the story language (default the app's), "Take a photo" and "Pick
     photos" (1 to `StageSetLimits.maxScreens` pictures; each becomes one screen of one stage set, ways to the right).
@@ -78,7 +89,7 @@ new exported port, a change to the scan request, paid requests.
     when any of the slots' models is paid and the sum passes the daily limit.
   - **C9:** "where is this stage set used" measured with a large generated library; the `stage_set_uses` index built only
     if it is slow (Decision 9).
-- **Acceptance:** the integration test walks home → "Create a story" → "From a picture" → prompt "Die Katze heißt Mimi" → pick a real
+- **Acceptance:** the integration test walks home → "Create a story" → "One picture, one tap" → prompt "Die Katze heißt Mimi" → pick a real
   test photo → (fake gateway: the recorded scan answer and a recorded story) → the review shows a story whose cast
   names "Mimi" → play the draft → the Stories, Figures and Stage sets tabs list the new story, figures and stage set;
   "Stop" while writing keeps the figures and the stage set and stores a story that still arrives as a draft; a photo
@@ -86,8 +97,8 @@ new exported port, a change to the scan request, paid requests.
   figures; phone and tablet, German and English. The live check on the six real photos: every photo yields a story;
   `checkWholeFigure` passes for the actors as in the cut-out fix; a prompt naming a figure gives that name in at least 5
   of 6 runs. A second walk: home → "Play a story" → the Stories tab → the play button of a sample story plays it;
-  the Stories tab's "Create a story" opens the same chooser, whose "Make a story" opens the maker; phone and tablet,
-  German and English; the existing tests that open the maker from the Stories tab go through the chooser.
+  the Stories tab's "Create a story" opens the same chooser, whose "Build from your library" opens the maker; the
+  chooser marks the way used last time (after a restart too); phone and tablet, German and English; the existing tests that open the maker from the Stories tab go through the chooser.
 - **Non-goals:** no figure review before writing (the owner wants one tap; corrections afterwards), no parts step in
   this plan (plan 6 adds it, with the mouth, for every actor, and leaves room for it here: the chain's steps are a list
   and the progress view has one row per step), no library candidates (plan 4), no change to the maker's own screen, no
@@ -142,6 +153,7 @@ sequenceDiagram
 | 11. Live check | `test/eval/one_tap_eval.dart` (skipped without a key, never in CI, with a dry-run test): the six real photos through the chain with the app's adapters (the model's recorded host masks or the real model on the host, as the cut-out eval does) and the writer, once without and once with a prompt naming one figure; counts: findings, whole figures, names taken from the prompt, valid stories, cost per run; at most **0.10 USD** | Proves the chain on real drawings | owner |
 | 12. Docs | ADR-0017 amendment (the chain, the hint), ADR-0016 note (two slots in one gate), architecture §6 runtime view "One-tap story" (the diagram above without markings), `drawings.md`, `stories.md` ("Writing (part)", the chooser, the play button), `ai_access.md`, glossary ("one-tap story"), `FIRST_DRAFT.md` (the home's new order, the owner's answer of 2026-12-20, with the date), `TASKS.md`, `docs/log.md` | Diagram of how it works after the change goes to the docs | isaqb |
 | 13. Home and the chooser | "Play a story" and "Create a story" on top, the sample show at the bottom; "Play a story" is the normal Stories tab with a real play button on each card; "Create a story" is one chooser in `writing` (its entries a list later plans extend), reached from the home and from the Stories tab's button; the chooser and the one-tap screen are pushed by the shell through `stories.dart`'s `openCreateStory` (the tabs don't use `writing`) | The owner's answer to question 5 (2026-12-20); one chooser instead of a third home button, so the home stays two choices and every way to create a story sits in one place | owner |
+| 14. How a story was made, recorded later | The stored story gets system marks for its way (`madeFromPicture`, `madeFromPicks`, `madeFromIdea`, plus `withLibraryThings` when the AI could add from the library) through `SystemMark` (`resources`), the reserved set of `draft` and `sample`. The code says a new mark needs a format bump: the v3 schema enumerates `draft` and `sample`, the codec rejects an unknown mark at its path, and `system_marks.dart` says "a new mark is added by a format bump of each kind that stores it". This batch makes no format change (review: one bump, v4, in "Lighting & looks"), so its plan 3 (script-format-v4) adds the four marks to v4 and `draftOf` sets them from the session's `StoryMaking`; stories made before that carry none (only the owner's devices, before the beta). The marks don't show as chips on the card (the card's mark switch gets a case for them that shows nothing). `SystemMark` stays in `resources` (review D7: moved with the samples' v4 rewrite, not here) | The owner: "the stories themselves know via tag/mark"; rejected: a story format bump v4 here and v5 in "Lighting & looks" (two bumps in a row for an unused mark), a family tag (tags are the family's and go to the AI), a side table in `stories.sqlite` (not in the document, so lost on export, and folded back later) | owner, review, rule |
 
 ## Tasks
 ### T1 — The chain in `drawings`
@@ -166,7 +178,8 @@ sequenceDiagram
   `writing/data/story_material.dart` (implements `StoryRequestSource`), `writing/presentation/one_tap_controller.dart`,
   `one_tap_screen.dart` (new), `writing_providers.dart`, `writing.dart` and `stories.dart` (exports for the shell),
   `lib/features/ai_access/presentation/ensure_ai_consent.dart` (`alsoSlots`), `writing/presentation/
-  create_story_screen.dart` (new, the chooser), `lib/app/app.dart` (the home's order and two new buttons),
+  create_story_screen.dart` (new, the chooser), `writing/data/create_story_choices.dart` (new, the last choice),
+  `writing/domain/story_making.dart` (new, the way), `lib/app/app.dart` (the home's order and two new buttons),
   `lib/app/library_home_screen.dart` (open on the Stories tab; the tab's button opens the chooser),
   `stories/library/presentation/stories_tab.dart` (the play button, the button's new label), l10n; unit tests of the session and use case (fakes of `FindFigures`, `StageSetFromPictures`, `ScriptAuthor`,
   `StoryLibrary`), widget tests at the four sizes in both languages (the home, the chooser, the Stories tab's cards with the play
@@ -215,15 +228,28 @@ Owner answers (2026-12-20): questions 3 and 4 as recommended; question 5: "play 
 1. **Several pictures in one tap:** 1 to 6, one screen each, as recommended (Decision 2).
 2. **The manual "Find figures" uses the AI by default** when an account is connected, as recommended (Decision 8).
 3. **The home:** no third button; "Play a story" and "Create a story" on top, the sample show at the bottom, the
-   one-tap flow as "From a picture" in the chooser (Decision 13).
+   one-tap flow as "One picture, one tap" in the chooser (Decision 13).
 4. **Mouths in the one-tap flow:** plan 6 ([mouths](m4-one-tap-story-6-mouths.md)) adds the parts step with the mouth
    for every actor to this plan's chain and its summed estimate; this plan keeps the chain's steps a list so it fits.
+5. **The ways of creating (question 8, answered later the same day):** "Q8: a, b, and c should not be in settings at
+   all, they are just choices you make during story creation. i am not sure if the story needs to know how it was
+   created, but i guess it makes sense to add a tag (or system tag, mark - whatever we already use). but yes, we can
+   have a choice "one-tap from picture", "build from stage set/resources", "one-tap from idea". "Also use things from
+   the library" could be a switch on the first two. The second option "build from stage set/resources" should allow to
+   go into resources and add different resources and even scan a new image and build new figures and stagesets and
+   still return to continue preparing for the story. Your question: the device can remember the last choice on
+   creation and the stories themselves know via tag/mark." This plan: the chooser's first two entries with the device
+   memory (Decision 13), the way in the session, the marks with v4 (Decision 14); plan 4: the third entry, the switch
+   and the trip into the library.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 2 (glow-tags) changes the scan request this plan extends with the hint: it adds its light and glow words and
 the sky-body sentence next to the hint text. Sky bodies cut as `fixed` figures stay painted on the one-tap plate
 (Decision 3); its plan 5 (lights-and-toolkit) takes light figures out of the flat images, so the one-tap stage sets get
 them as layers there.
+Its plan 3 (script-format-v4) adds the system marks `madeFromPicture`, `madeFromPicks`, `madeFromIdea` and
+`withLibraryThings` to the v4 schema's `systemMark` enum and to `SystemMark` (Decision 14), with a fixture per mark;
+`draftOf` sets them from the session's `StoryMaking`; a translation (plan 5) keeps its original's marks.
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the chain is a port of
@@ -231,4 +257,5 @@ Revision 1 — self-review and an `isaqb-software-architect` check in planning m
 the gate's summed estimate uses a writer bound because the figures don't exist yet, `StoryMaterial` is reached through
 a domain port so the use case stays pure. Revised the same day after the owner's answers (still revision 1, not yet
 approved): the home's two buttons and the "Create a story" chooser (Decision 13), the play button on the Stories tab's
-cards, the parts step left to plan 6. Awaiting the owner's approval with the batch.
+cards, the parts step left to plan 6; then with the answer to question 8: the entries' labels, the device memory of
+the last choice, the way in the session and the marks deferred to v4 (Decision 14). Awaiting the owner's approval with the batch.

@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · One-tap story · 5/9 · Versions and \"Translate this story\""
+title: "M4 · One-tap story · 5/8 · Versions and \"Translate this story\""
 description: "The Stories tab groups a story's chain ('based on') into one card with its versions (numbers from the chain, the language of each); 'Translate this story' makes a new story in the other language, based on the original, with a paid text-only request on the story slot behind the cost gate and the consent (title, narration, lines and role names; the recordings stay with the original, the translation's lines are synthesized); the texts are read and written by pure functions in stories/script, and the basic edit operations return Unchanged when nothing changes, decided by value equality of StagePoint, Placement, Backdrop and Fill, so the editor's controller only applies results (review D5). The writer asks for role names in the story language. No format change. Live check within 0.05 USD."
 tags: [plan, stories, writing, script, library, editor, ai, translation, versions, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
@@ -12,7 +12,7 @@ revision: 1
 mode: detailed
 baseline: fe5f95c
 ---
-# M4 · One-tap story · 5/9 · Versions and "Translate this story"
+# M4 · One-tap story · 5/8 · Versions and "Translate this story"
 
 Ticket: none. TASKS.md, M4: "Batch "One-tap story"" (versions in the library: a story's chain grouped, version numbers
 from the chain; with "Translate this story"), "Translate this story with the AI (owner, 2026-12-18)", the batch line's
@@ -23,7 +23,7 @@ batch"; "Translate this story" with versions), "Batch "Story foundations" and la
 language and plays with that language's voices); the [review](../evaluations/architecture-review-story-writing.md)
 ("translation as a new story with `basedOn` needs no format bump"; D5); [ADR-0018](../architecture/adr/0018-parts-of-stories.md),
 [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md); plan 1's "Rules for every plan of this
-batch". Batch plan 5 of 9. Mode **detailed**: a new AI request and port, the edit operations of the central contract,
+batch". Batch plan 5 of 8. Mode **detailed**: a new AI request and port, the edit operations of the central contract,
 paid requests.
 
 ## Outcome and scope
@@ -160,7 +160,9 @@ the owner's key. No new dependency, no format change. VCS writes as the batch pi
 none.
 
 ## Owner answers (2026-12-20)
-Owner answers (2026-12-20): questions 9 and 10 as recommended.
+Owner answers (2026-12-20): questions 9 and 10 as recommended; question 8 ("the stories themselves know via tag/mark"):
+a translation is made from a story, not a new way of creating one, so once the marks of how a story was made exist
+(v4, "Lighting & looks"; plan 2's Decision 14) it keeps its original's marks.
 
 1. **Recordings in a translation:** dropped in the translated story (its lines synthesized in the new language); the
    original keeps them (Decision 3).
@@ -169,7 +171,8 @@ Owner answers (2026-12-20): questions 9 and 10 as recommended.
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 3 (script-format-v4): every text field v4 adds must join `storyTexts` (the fixture walk fails otherwise), and
 its new value types get value equality so the edit operations can return `Unchanged`. Its plan 6 (writer-looks) keeps
-Decision 8's sentence on cast names.
+Decision 8's sentence on cast names, and gives a translation its original's marks of how it was made (`madeFrom…`,
+`withLibraryThings`; plan 2's Decision 14).
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the text rules live with

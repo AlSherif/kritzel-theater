@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M4 · One-tap story · 7/9 · Edit a figure and ask the AI again"
+title: "M4 · One-tap story · 7/8 · Edit a figure and ask the AI again"
 description: "After the family changed a figure the AI found (its cut in the review, its name or its parts), 'Ask the AI again' sends that one figure for a new assessment: its cut-out on white with its current name and 'what' as text, a paid request on the vision slot behind the send notice, consent and cost gate; the answer (name, default role, makes sounds, orientation, size class, what, description, tags) is stored at once in a per-figure record (drawings.sqlite schema 12) and applied under the rule that the family's values win, with the undo the AI results already show. A use case in ai_scan; the action sits on the AI results' figure page next to 'Put back into the background' and in the figure sheet. Live check within 0.05 USD."
 tags: [plan, drawings, ai-scan, library, ai, figures, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
@@ -12,14 +12,14 @@ revision: 1
 mode: detailed
 baseline: fe5f95c
 ---
-# M4 · One-tap story · 7/9 · Edit a figure and ask the AI again
+# M4 · One-tap story · 7/8 · Edit a figure and ask the AI again
 
 Ticket: none. TASKS.md, M4: "Edit a figure and ask the AI again (owner, 2026-12-18): change a figure the AI found (its
 cut, its name or parts) and send it for a new assessment, next to putting it back into the background → batch
 "One-tap story" (owner, 2026-12-19)". Inputs: [ADR-0017](../architecture/adr/0017-ai-scan.md) (the scan record, matching,
 whose value wins, the AI results and their undo, finding parts), the [review](../evaluations/architecture-review-story-writing.md)
 ("a per-figure scan request in `ai_scan`, through D1's use case"), plans 1, 2 and 6 (the step use cases, the chain, the
-parts request with the mouth); plan 1's "Rules for every plan of this batch". Batch plan 7 of 9. Mode **detailed**: a
+parts request with the mouth); plan 1's "Rules for every plan of this batch". Batch plan 7 of 8. Mode **detailed**: a
 new AI request, a new persisted record (drift schema bump), paid requests.
 
 ## Outcome and scope
