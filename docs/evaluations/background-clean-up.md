@@ -300,6 +300,8 @@ only way to see them work. What they are (licences read on 2026-12-20 from the p
 - **Recommendation:** none in the app while the training-data question is open. If the owner wants the answer first,
   measure MI-GAN on the host (no spend); shipping it would add ONNX Runtime and a 30 MB model (shared with a later
   tap-to-segment model) and needs the owner's decision on the training data.
+- **Measured since** (2026-12-20, the owner's follow-up): [on-device inpainting models](inpainting-models.md): LaMa
+  beats the app's fill on 8 of 9 photo cases (equal on the ninth), MI-GAN leaves ghost outlines.
 
 ## Is more spend worth it?
 Yes, a little, before the app's step is built (about 0.40 USD): instruction v2 with the scan's descriptions and places
