@@ -157,3 +157,11 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
 - Pushed `feat/manual-adjustment` (head 3db94ef) and opened PR #135
   (https://github.com/AlSherif/kritzel-theater/pull/135); runs: CI 50601790416, Platform 50601790433, CLA 50601790547
   (completed). This note stays local until the merge (no notes-only push).
+- PR #135 green on 3db94ef after one rerun of the failed Platform jobs (infrastructure and a timing flake: android-build
+  hit a Maven Central 429; `android-test (tablet 2/3)` failed in `integration_test/make_story_test.dart` line 67,
+  `clock.elapsed` 30.04 s against `lessThan(30 s)`; both passed on the rerun; the timing filed in `TASKS.md`).
+  Merged with a merge commit as ffa70c4; `feat/manual-adjustment` deleted locally after checking only this plan file
+  differed; the next plan's branch `feat/sample-stories` was created from `main` with these notes.
+- Done: the editor's stage (move, size, swap figures and the background, the background chooser, the figure chooser),
+  merged as PR #135 (ffa70c4). Open: the owner's device check (adjust a generated story on the phone and the tablet and
+  play it). Not to be resumed.
