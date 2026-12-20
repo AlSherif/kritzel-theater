@@ -151,3 +151,17 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   checks the sources (`requiresOnDeviceRecognition`, `createSpeechRecognizer` only on the allowed route, no logging);
   the channel guard test needed no new expectation (its rule is generic). Android availability: API 31+
   `isOnDeviceRecognitionAvailable`, on API 33+ narrowed by `checkRecognitionSupport`'s installed languages.
+- T4 done: `dictation/presentation/` `dictation_providers.dart` (`dictationProvider`, `dictationPreferencesProvider`,
+  `dictationLanguageFor`), `ensure_dictation.dart`, `dictation_button.dart`, `dictation_setting_card.dart`; part entry
+  `dictation/dictation.dart`; `audio.dart` exports the port types, `DictationButton`, `ensureDictation`,
+  `dictationProvider`, `dictationLanguageFor`; 22 strings in de/en; widget tests at four sizes (every route of the
+  state diagram, switching off, stop by tap and by a pause, permission refused, German) and the setting in the Voices
+  screen; `integration_test/dictation_test.dart` passes on an Android API 34 emulator (Pixel 7): `de-DE` →
+  deviceService (route on device only: none), `en-US` → onDevice. Decisions: the setting card is a widget of
+  `dictation` shown in `VoiceSettingsScreen`, so part `voices` now depends on `dictation` (`parts.audio`, level-2
+  diagram; reason: the screen is the plan's place for it, and the setting stays owned by `dictation`); the button
+  stops by itself 4 s after the last new words or 10 s without any (reason: iOS's buffer request never ends on
+  silence); live text under the button can be turned off for the prompt screen (`showLiveText`).
+- Running (2026-12-20): the full integration suite locally on own clones of the CI simulators ("KT-speech iPhone 18
+  Pro" 699669CD…, "KT-speech iPad Pro 13" 667B0FBD…, iOS 27.2), results in the scratchpad; the clones are deleted
+  afterwards.
