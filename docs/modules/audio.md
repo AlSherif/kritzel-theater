@@ -72,9 +72,10 @@ flowchart LR
     playback["playback<br/>AudioPlayback, Clip, DevicePlayback"]
     voices["voices<br/>VoiceSource, SpokenLine, RoutingVoice, own Piper voices, packs, clip cache,<br/>system voices, Personal Voice, voice preferences, Voices settings"]
     recordings["recordings (plan record-in-place)"]
-    dictation["dictation (plan speech-recognition)"]
+    dictation["dictation<br/>Dictation, dictationRoute, channels, setting, ensureDictation, DictationButton"]
   end
   voices -- "play clips" --> playback
+  voices -- "the dictation setting in the Voices settings" --> dictation
   recordings -.-> playback
 ```
 Dashed: parts that don't exist yet, with their allowed dependencies.
