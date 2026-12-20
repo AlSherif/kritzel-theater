@@ -110,3 +110,65 @@ Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story
 Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-bgclean`, branch `feat/background-clean-up-spike` from `origin/main`
+  de8cf59 (baseline c6e61ec; plans 1–4, the cut-out fix PR #123 and the lighting spike PR #124 merged since); clean
+  tree. Adjustments: branch and worktree as named in the launch (not `spike/background-clean-up` in
+  `../kritzel-theater-bg`); masks are the cut-out fix's EfficientSAM-S figures (recorded `model-masks`, as the review
+  makes them) instead of the old segmenter candidates (better masks are what the app now fills); the owner's need of
+  2026-12-20 added as cases: a sun, moon or star painted into the background removed (light sources of the lighting
+  spike's `lights.json`); the launch allows committing small images derived from the six photos (plan: synthetic
+  only); no merge by this session (the orchestrator watches CI). Key usage before: 1.0522 USD (limit 6).
+- T1 done: `test/eval/background_clean_up_eval.dart` (+ `_test`, `_dry_run_test`), `scripts/background_clean_up.py`;
+  12 cases (3 synthetic, 6 photos with every actor out, 3 painted light sources: the family's sun, the animals' sun,
+  the owl's star/spider). Image-only models are served only by OpenRouter's images endpoint (`POST /images`,
+  `input_references`, `provider.data_collection: deny`): the harness takes both request shapes (decision: needed to
+  measure a cheap model; recorded for the ADR-0016 draft).
+- T3 spend: probes 0.0467 USD (nano-banana-3 0.0377 on the family's sun; flux-3-image-klein 404 on chat, 0 USD, then
+  0.0090 on the images endpoint); main run 0.5181 USD (flux-3-image-klein 11 × 0.009 = 0.099; gemini-nano-banana-3
+  11 × ~0.038 = 0.419); total 0.5648 USD in 24 paid requests, all 200.
+- T3 more spend (a third model and a repeat, as the budget allowed): gemini-nano-banana-3 repeat on the 9 photo cases
+  0.3438 USD; openai/gpt-image-2.6-flare (images endpoint) on the 9 photo cases 0.4509 USD (probe included). Total of
+  the spike 1.3595 USD in 42 paid requests (per the answers' `usage.cost`); the key's usage read 2.2160 after (1.1638
+  over the start, lagging); no more paid requests planned.
+- T2 done: `scripts/background_clean_up.py` (venv outside the repo: numpy 2.5.5, opencv-contrib-python 5.1.0.95,
+  Apache-2.0): NS, FSR fast, shift-map, the app's fade at 25/15/0 % (re-applied to the app's 35 % fill), the AI
+  answers pasted with a tone match; LaMa and MI-GAN not measured (Decision 4: trained on Places2, whose terms are
+  non-commercial research only; reported as excluded); PatchMatch not measured (no allowlisted packaged build; the
+  app's exemplar fill is the patch-based method).
+- T4 done: `docs/evaluations/background-clean-up.md` with 12 small sheets in `docs/evaluations/background-clean-up/`
+  (1.2 MB, derived from the photos as the launch allows), index, log, TASKS.md (spike ticked, the follow-up line
+  annotated). Recommendation: optional AI clean-up step with Nano Banana 3 pasted with a tone match; fade 15 %.
+- Checks: format, analyze clean; `flutter test` 2448 passed, 9 skipped; boundaries 0 violations; SPDX 0 missing; OKF
+  validator conformant (2 known warnings). `/code-review` medium: 2 findings (an unreadable answer stopped the paid
+  run; unknown costs didn't count against the cap), both fixed with dry-run tests (8 pass).
+- Intent: rebase on `origin/main`, push `feat/background-clean-up-spike`, open the PR; no merge (the orchestrator
+  watches CI); the throwaway venv and downloads in the session scratchpad are deleted at the end.
+- Pushed `feat/background-clean-up-spike` at bb017a1 (rebased on `origin/main` 0b4c708, PR #125 merged meanwhile);
+  PR #128 https://github.com/AlSherif/kritzel-theater/pull/128; runs: CI 50560002420, Platform 50560002340, CLA
+  50560002331. Throwaway venv and downloads deleted; the local outputs stay in `build/eval/background/` for the owner.
+  Not merged by this session (the orchestrator watches CI and resumes). This note is committed locally, not pushed.
+- Owner's review (2026-12-20, via the orchestrator): GPT Image 2.6 flare raw as the default (except the removed huts),
+  Nano Banana 3 raw the other favourite, the app's fill stays 35 %, local fill for every cut figure first and the AI
+  step optional after it, the app recommends cutting every figure and marking irrelevant ones as background; question 4
+  on on-device models. Asked: a refined instruction, a guard and a rerun within the remaining ~0.64 USD.
+- Follow-up done: instruction v2 (`KRITZEL_EVAL_INSTRUCTION=2`: only what goes, the fixture's other items kept; a
+  `keep` list in the cases) with a dry-run test; GPT Image 2.6 flare v2 on 9 photo cases (0.4543 USD) and Nano Banana
+  3 v2 on 4 (0.1563 USD); total 1.9702 of 2.00. The huts went because of "every figure" (GPT v1 also removed the
+  hearts, the toy, the stick drawing: 4/9); v2: 0/9 unrequested removals, 3/9 leftovers (owl wing, family girl, crown
+  piece). Guard in `scripts/background_clean_up.py` (ECC alignment; lost strokes apart from the holes, edges left in
+  the holes; thresholds by eye on 49 answers): catches every unrequested removal seen, 3 of 4 big leftovers, no false
+  flag. Decision: the fixture names stay in the instruction (the app's descriptions with places are recommended, not
+  measured; budget). Committed sheets now show the raw answers (the owner judged raw). Evaluation, index, log and
+  TASKS.md updated; question 4 answered (LaMa, MI-GAN: licences read from their pages; not measured).
+- Checks: format, analyze clean; `flutter test test/eval` 31 passed, 9 skipped; boundaries 0; SPDX 0; OKF conformant
+  (2 known warnings). Intent: commit, rebase on `origin/main`, push, refresh the PR #128 body; no merge.
+- `/code-review` medium on the follow-up (the first launch reviewed the owner's checkout by mistake; its findings
+  concern files outside this branch and were not acted on): 7 findings, all fixed. In the guard: the sheet's border
+  no longer counts as the holes' rim; a flat hole has no "edges left"; an alignment that fails or shifts over 40 px or
+  scales over 3 % is its own verdict (`unaligned`); verdicts ok/removed/left/unaligned. In the harness: an
+  instruction other than v1 writes its own files (`v<n>` tag by default); a v2 run refuses inputs without a keep
+  list; a removed name is never also kept; synthetic sheets no longer repeat a tile. Two dry-run tests added (11
+  pass). The verdicts on the 49 answers didn't change.
+- Rebased on `origin/main` 190043f (PRs #126, #127 merged meanwhile; TASKS.md and docs/log.md kept both sides);
+  analyze, format, the eval and architecture tests, boundaries and OKF pass. Intent: force-push the branch (with
+  lease), refresh the PR #128 body; no merge.
