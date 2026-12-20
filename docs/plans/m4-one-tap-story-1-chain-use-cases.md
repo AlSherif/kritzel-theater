@@ -353,3 +353,5 @@ answers above (revision 1).
 - Pushed `feat/chain-use-cases` (head de785fe) and opened PR #151
   (https://github.com/AlSherif/kritzel-theater/pull/151); runs on de785fe: CI 50682240798, Platform 50682240786, CLA
   50682240822 (passed). Merge left to the coordinator; this notes commit stays local (no notes-only push on the head).
+- Done: PR #151 merged into `main` as b6fcb97 (merge commit, head de785fe, CI green) on 2026-12-20; branch
+  `feat/chain-use-cases` deleted locally and on the remote; these notes carried to `feat/one-tap-story`. Not to be resumed.
