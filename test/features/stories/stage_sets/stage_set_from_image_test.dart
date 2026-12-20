@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show aiAccountConnectedProvider;
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_plates.dart';
@@ -276,6 +280,69 @@ void main() {
     // The fixture images are not real images: drop their decoding errors.
     tester.takeException();
   });
+
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    testWidgets(
+        'a picture without cut-outs offers "Find the figures"; back with the '
+        "AI's draft preselected ($label, $locale)", (tester) async {
+      await h.fill(tester);
+      final blank =
+          (await tester.runAsync(() => h.library.addDrawing(libraryTestJpeg)))!;
+      await h.pump(
+          tester,
+          size,
+          Builder(
+              builder: (context) => TextButton(
+                  key: const ValueKey('openPage'),
+                  onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) =>
+                              StageSetFromImageScreen(drawing: blank.id))),
+                  child: const Text('open'))),
+          locale: locale,
+          extra: [
+            aiAccountConnectedProvider.overrideWith((ref) async => false)
+          ]);
+      await h.tapKey(tester, 'openPage');
+      final l10n = lookupAppLocalizations(Locale(locale));
+      expect(find.text(l10n.fromImageNoParts), findsOneWidget);
+      final button = find.byKey(const ValueKey('fromImageFindFigures'));
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      await h.tapKey(tester, 'fromImageFindFigures');
+      // The same "Find figures" as at the end of a scan; without an account no switch.
+      expect(find.byKey(const ValueKey('findFiguresStep')), findsOneWidget);
+      expect(find.text(l10n.findFiguresTitle), findsWidgets);
+      expect(find.byKey(const ValueKey('scanReviewFigures')), findsOneWidget);
+      expect(find.byKey(const ValueKey('findFiguresWithAi')), findsNothing);
+      // Meanwhile the scan and the review found and cut a cat and a tree.
+      await tester.runAsync(() async {
+        await h.library.applyAnalysis(
+            blank.id,
+            DrawingAnalysis(
+                formatVersion: 2,
+                model: 'test/model',
+                language: 'en',
+                drawing: DrawingFindings(title: 'Garden'),
+                figures: const []));
+        await h.library.saveFigures(blank.id, [
+          h.draft(DefaultRole.actor, 'Cat'),
+          h.draft(DefaultRole.fixed, 'Tree', x: 80),
+        ]);
+      });
+      await tester.tap(find.byType(BackButton));
+      await h.settle(tester);
+      final chooser = tester
+          .widget<DrawingFigureChooser>(find.byType(DrawingFigureChooser));
+      expect(chooser.figures.map((f) => f.name), ['Cat', 'Tree']);
+      expect(chooser.marked, {chooser.figures.first.id},
+          reason: 'the actor is taken out, the scenery stays painted');
+      expect(find.byKey(const ValueKey('fromImageAiChose')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fromImageFindFigures')), findsNothing);
+      // The fixture images are not real images: drop their decoding errors.
+      tester.takeException();
+    });
+  }
 
   for (final (size, label) in librarySizes) {
     testWidgets(

@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show aiAccountConnectedProvider;
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -111,7 +113,9 @@ void main() {
 
   Future<(DriftDrawingLibrary, _SeeingAnalyzer)> startApp(
       WidgetTester tester, Locale locale, List<Uint8List> photos,
-      {bool seesFirstAsTwo = false, FigureModel? model}) async {
+      {bool seesFirstAsTwo = false,
+      FigureModel? model,
+      bool connected = true}) async {
     tester.platformDispatcher.localesTestValue = [locale];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     // The parent's consent, as given before.
@@ -136,6 +140,8 @@ void main() {
             .overrideWithValue(_Source([for (final p in photos) _Photo(p)])),
         drawingAnalyzerProvider.overrideWithValue(analyzer),
         if (model != null) figureModelProvider.overrideWithValue(model),
+        // An AI account is connected (the key itself is never read here).
+        aiAccountConnectedProvider.overrideWith((ref) async => connected),
       ],
       child: const KritzelTheaterApp(),
     ));
@@ -165,22 +171,23 @@ void main() {
           await startApp(tester, locale, await photos(tester));
       await scanAll(tester, 2);
       expect(find.text(l10n.scanSaved(2)), findsOneWidget);
-      expect(find.text(l10n.scanAnalyze), findsOneWidget);
+      // One "Find figures" with the AI (plan one-tap-story).
+      expect(find.text(l10n.scanReviewFigures), findsOneWidget);
+      expect(find.text(l10n.findFiguresWithAi), findsOneWidget);
       expect(find.textContaining(l10n.aiSendNoticePictures(2)), findsOneWidget);
       await takeScreenshot(tester, 'ai-scan-notice-${locale.languageCode}');
 
-      await tapKey(tester, 'scanAnalyze');
-      for (var i = 0; i < 100 && analyzer.sent < 2; i++) {
+      // The AI first, then the review shows its names (and roles) on the figures it found.
+      await tapKey(tester, 'scanReviewFigures');
+      for (var i = 0;
+          i < 100 &&
+              (analyzer.sent < 2 ||
+                  find.byType(FigureReviewScreen).evaluate().isEmpty);
+          i++) {
         await settle(tester);
       }
       await settle(tester);
       expect(analyzer.sent, 2);
-      expect(find.byKey(const ValueKey('aiScanProgress')), findsOneWidget);
-      expect(find.byKey(const ValueKey('scanAnalyze')), findsNothing);
-      await takeScreenshot(tester, 'ai-scan-progress-${locale.languageCode}');
-
-      // The review shows the AI's names (and roles) on the figures it found.
-      await tapKey(tester, 'scanReviewFigures');
       expect(find.byType(FigureReviewScreen), findsOneWidget);
       final figures = controllerOf(tester).session!.figures;
       expect(figures, isNotEmpty);
@@ -327,7 +334,8 @@ void main() {
     const locale = Locale('en');
     final l10n = lookupAppLocalizations(locale);
     final (library, analyzer) =
-        await startApp(tester, locale, (await photos(tester)).take(1).toList());
+        await startApp(tester, locale, (await photos(tester)).take(1).toList(),
+            connected: false);
     await scanAll(tester, 1);
     // Without the AI: straight into the review and saved as found.
     await tapKey(tester, 'scanReviewFigures');
@@ -383,15 +391,18 @@ void main() {
         tester, locale, (await photos(tester)).take(1).toList(),
         seesFirstAsTwo: true, model: noFigureModel);
     await scanAll(tester, 1);
-    await tapKey(tester, 'scanAnalyze');
-    for (var i = 0; i < 100 && analyzer.sent < 1; i++) {
+    // A new photo: the AI first, then the review splits the first figure at the AI's two
+    // findings, on the device.
+    await tapKey(tester, 'scanReviewFigures');
+    for (var i = 0;
+        i < 100 &&
+            (analyzer.sent < 1 ||
+                find.byType(FigureReviewScreen).evaluate().isEmpty);
+        i++) {
       await settle(tester);
     }
     await settle(tester);
     expect(analyzer.sent, 1);
-
-    // A new photo: the review splits the first figure at the AI's two findings, on the device.
-    await tapKey(tester, 'scanReviewFigures');
     final figures = controllerOf(tester).session!.figures;
     final found = [
       for (final f in figures)

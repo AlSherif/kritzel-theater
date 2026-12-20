@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show aiAccountConnectedProvider;
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -138,6 +140,8 @@ void main() {
         drawingAnalyzerProvider
             .overrideWithValue(_SeeingAnalyzer(locale.languageCode)),
         stageSetAnalyzerProvider.overrideWithValue(describer),
+        // An AI account is connected (the key itself is never read here).
+        aiAccountConnectedProvider.overrideWith((ref) async => true),
       ],
       child: const KritzelTheaterApp(),
     ));
@@ -153,13 +157,14 @@ void main() {
     await tapKey(tester, 'scanPickPhotos');
     await tapKey(tester, 'scanSave');
     await tapKey(tester, 'scanSave');
-    await tapKey(tester, 'scanAnalyze');
+    // One "Find figures" with the AI (plan one-tap-story): the AI first, then the review.
+    await tapKey(tester, 'scanReviewFigures');
     final clock = Stopwatch()..start();
-    while ((await library.drawings()).any((d) => d.analysedAt == null) &&
+    while (((await library.drawings()).any((d) => d.analysedAt == null) ||
+            !shows(find.byType(FigureReviewScreen))) &&
         clock.elapsed < const Duration(seconds: 60)) {
       await settle(tester);
     }
-    await tapKey(tester, 'scanReviewFigures');
     while (shows(find.byType(FigureReviewScreen))) {
       await tapKey(tester, 'reviewSave');
     }

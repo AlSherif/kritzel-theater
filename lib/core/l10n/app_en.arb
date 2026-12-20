@@ -791,8 +791,6 @@
   "@aiSendNoticeCostUnderCent": {"description": "Send notice: the request costs less than 1 cent (0.01 USD)."},
   "figureNamedByAi": "Named by the AI",
   "@figureNamedByAi": {"description": "Below a figure's name: the AI scan gave it and the family hasn't changed it."},
-  "scanAnalyze": "Let the AI analyze and name the figures",
-  "@scanAnalyze": {"description": "Scan end step: sends each saved picture to the AI for names, roles and descriptions (owner's wording, 2026-12-15)."},
   "aiScanPicture": "Picture {number}",
   "@aiScanPicture": {"description": "AI scan progress: one row per picture of the scan session.", "placeholders": {"number": {"type": "int"}}},
   "aiScanWaiting": "Waiting",
@@ -1560,5 +1558,13 @@
   "editorNoFigures": "There are no figures yet. Scan a picture first.",
   "@editorNoFigures": {"description": "Story editor: the figure chooser when the library has no figures."},
   "screenChooserTitle": "Choose a background",
-  "@screenChooserTitle": {"description": "Background chooser: its title (paper or a stage set's scene)."}
+  "@screenChooserTitle": {"description": "Background chooser: its title (paper or a stage set's scene)."},
+  "findFiguresWithAi": "With the AI",
+  "@findFiguresWithAi": {"description": "Find figures: switch whether the AI scan runs first (plan one-tap-story); remembered on the device."},
+  "findFiguresWithAiHint": "The AI looks at the pictures first, then the phone cuts the figures out.",
+  "@findFiguresWithAiHint": {"description": "Find figures: the line under the switch \"With the AI\"."},
+  "findFiguresTitle": "Find the figures",
+  "@findFiguresTitle": {"description": "Title of the screen that finds the figures in one picture (from \"stage set from an image\")."},
+  "fromImageFindFigures": "Find the figures",
+  "@fromImageFindFigures": {"description": "Stage set from an image: button for a picture without cut-out figures; finds them (with the AI first when connected), then comes back here."}
 }
