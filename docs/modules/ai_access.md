@@ -33,7 +33,7 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
 **Public interface:** `lib/features/ai_access/ai_access.dart` (exports with `show`):
 - `AiGateway`: `complete(AiRequest) → Future<AiResult>` and `estimate(AiRequest) → Future<CostEstimate?>`.
 - `AiRequest` (`slot`, `instructions`, `parts`, `schemaName`, `jsonSchema`, `maxOutputTokens`, `fieldLimits`),
-  `AiPart` (`AiText`, `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`; `text` joins in M4).
+  `AiPart` (`AiText`, `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`: pictures in, structured answer out; `story`: text in, a long structured answer out, plan [script-author](../plans/m4-story-writing-5-script-author.md)).
 - `AiResult` (`json`, `model`, `usage`), `AiUsage` (`inputTokens`, `outputTokens`, `costUsd` when reported),
   `CostEstimate` (`minUsd` … `maxUsd`: the parts' input plus 0 … `maxOutputTokens` output).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
@@ -54,7 +54,11 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   limit" for a model without a price. The bundled default for `vision` is `meta/muse-ember-1.1` at `minimal` (owner,
   2026-12-16, from the AI scan evaluation); recommended in this order: `meta/muse-ember-1.1:free` (shown only while
   OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
-  `medium`. A recommended model missing from the live list is left out.
+  `medium`. A recommended model missing from the live list is left out. The `story` slot ("Stories" / "Geschichten",
+  "Writes and changes stories (text only)") lists models with structured outputs (images not needed) and prices them
+  per typical story (`typicalStoryRequest`: about 12,000 characters of instructions and input, 3,500 output tokens,
+  the story spike's medians); its bundled default is `meta/muse-ember-1.1` at `low` (decided 2026-12-18 from the story
+  spike), recommended `meta/muse-ember-1.1:free`, `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5`, all at `low`.
 - `ensureAiSend(context, slot:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
   send and "try again"): `ensureAiConsent`, then the cost gate (owner, 2026-12-17, architecture review A7). When the
   parent switched it on in the AI settings ("Ask a parent before paid requests", off by default, daily limit 0.50 USD,

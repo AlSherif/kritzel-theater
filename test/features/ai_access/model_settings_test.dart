@@ -26,6 +26,22 @@ void main() {
         await ModelSettings().modelFor(AiModelSlot.vision), defaults['vision']);
   });
 
+  test(
+      'the story slot: Muse Ember 1.1 at low, the free one first, Haiku 5.5 '
+      'as fallback (plan script-author, Decision 6)', () async {
+    final settings = ModelSettings();
+    expect(await settings.defaultFor(AiModelSlot.story), 'meta/muse-ember-1.1');
+    expect(await settings.recommendedFor(AiModelSlot.story), [
+      'meta/muse-ember-1.1:free',
+      'meta/muse-ember-1.1',
+      'anthropic/claude-haiku-5.5',
+    ]);
+    for (final model in await settings.recommendedFor(AiModelSlot.story)) {
+      expect(await settings.reasoningEffortFor(AiModelSlot.story, model), 'low',
+          reason: model);
+    }
+  });
+
   test('a chosen model wins, the default or null goes back to the default',
       () async {
     final settings =

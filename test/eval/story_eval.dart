@@ -10,28 +10,331 @@ import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_result.dart';
 import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart'
+    show DefaultRole;
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory;
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show placedStartScale;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_format.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
+import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
-import 'story_format.dart';
 import 'story_inputs.dart';
 
-// The story spike's evaluation runner (plan story-generation-spike, T2/T3): flows a, b, c and the
-// change round per model and prompt, through the app's own gateway (`PolicyGateway`: kid-safe
-// preamble, limits, output check with the story's field limits) and client (`OpenRouterClient`:
-// `data_collection: deny`), text only. The key comes from the environment only and is never
-// written anywhere. Each job's raw answers, its playable script (storage format) and its
-// measures are written; results of earlier rounds are kept (merged by job).
+// The writer's evaluation runner (plan script-author, review B8; grown from the story spike's
+// runner): the app's own request builder (`buildStoryRequest`) over the spike's inputs turned
+// into stage sets and figure facts, and the app's own writer (`OpenRouterScriptAuthor`: one
+// retry, one repair round, the change round) on the app's gateway (`PolicyGateway`: kid-safe
+// preamble, limits, output check) and client (`OpenRouterClient`: `data_collection: deny`),
+// text only. The key comes from the environment only and is never written anywhere. Each job's
+// sends and answers, its playable script (storage format) and its measures are written to
+// `build/eval/script-author/` (not committed); results of earlier rounds are kept (merged by
+// job).
 
-/// Where the committed results go.
-const storyOut = 'docs/evaluations/story-generation';
+/// Where the results go (git-ignored `build/`).
+const writerOut = 'build/eval/script-author';
 
-/// The flows: a (scene by scene), b (outline first, then the scenes), c (one call), and the
-/// change round on c's story.
-enum Flow { a, b, c, change }
+/// The flows: write a story; change it as the prompt's change requests ask.
+enum Flow { write, change }
+
+/// What a job writes: the spike's prompt with the family's own lines and the modifier ids of
+/// the app's list (Decision 16).
+final class WriterPrompt {
+  const WriterPrompt(this.id, this.input, this.language, this.text,
+      {this.ownLines = const [],
+      this.tone,
+      this.genre,
+      this.seed,
+      this.changes = const []});
+
+  /// The spike's [prompt] as the writer gets it (modifiers by id).
+  factory WriterPrompt.of(StoryPrompt prompt) =>
+      WriterPrompt(prompt.id, prompt.input, prompt.language, prompt.text,
+          tone: prompt.tone?.id,
+          genre: prompt.genre?.id,
+          seed: prompt.seed?.id,
+          changes: prompt.changes);
+
+  final String id;
+  final String input;
+  final String language;
+  final String text;
+  final List<String> ownLines;
+  final String? tone, genre, seed;
+
+  /// `first` or `last` scene → the request.
+  final List<({String at, String request})> changes;
+
+  WriterPrompt copyWith(
+          {String? id,
+          String? language,
+          String? text,
+          List<String>? ownLines}) =>
+      WriterPrompt(
+          id ?? this.id, input, language ?? this.language, text ?? this.text,
+          ownLines: ownLines ?? this.ownLines,
+          tone: tone,
+          genre: genre,
+          seed: seed,
+          changes: changes);
+}
+
+/// One prompt per modifier of [ids] (`tone:dreamy`, `genre:ballad`, `seed:rescue` …) on the
+/// prompt [base] (its text and changes; none of its own modifiers).
+List<WriterPrompt> modifierCheckPrompts(
+        WriterPrompt base, Iterable<String> ids) =>
+    [
+      for (final id in ids)
+        () {
+          final [kind, value] = id.split(':');
+          return WriterPrompt(
+              '${base.id}__$kind-$value', base.input, base.language, base.text,
+              tone: kind == 'tone' ? value : null,
+              genre: kind == 'genre' ? value : null,
+              seed: kind == 'seed' ? value : null,
+              changes: base.changes);
+        }(),
+    ];
+
+// ---------------------------------------------------------------------------------------------
+// The spike's inputs as the app's material.
+
+StageRole _roleOf(DefaultRole role) => switch (role) {
+      DefaultRole.fixed => StageRole.fixed,
+      DefaultRole.movable => StageRole.movable,
+      DefaultRole.actor => StageRole.actor,
+    };
+
+/// The plate of [photo] (the photo with its taken-out figures painted out).
+FigureRef plateOf(InputPhoto photo) => FigureRef('plate:${photo.name}');
+
+PlacedFigure _placed(String place, InputFigure f) => PlacedFigure.placed(
+      id: PlacedFigureId('$place-${f.finding}'),
+      figure: FigureRef(f.id),
+      x: f.x,
+      y: f.y,
+      scale: f.scale,
+      facing: f.looks == 'left' ? Facing.left : Facing.right,
+      role: _roleOf(f.role),
+      makesSounds: f.makesSounds,
+      name: f.name.isEmpty ? null : f.name,
+    );
+
+StageScreen _screen(InputPlace place, {required bool withWay}) => StageScreen(
+      id: ScreenId(place.id),
+      base: PlateScreenBase(plateOf(place.photo)),
+      figures: [
+        for (final f in place.placed) _placed(place.id, f),
+        // What is painted into the plate stands where it was drawn, fixed.
+        for (final f in place.painted) _placed(place.id, f),
+      ],
+      way: withWay && place.way != null
+          ? ScreenWay(toward: ScreenDirection.values.byName(place.way!))
+          : null,
+    );
+
+typedef _DrawingText = ({
+  String? title,
+  List<String> style,
+  List<String> technique
+});
+
+_DrawingText _drawingOf(InputPhoto? photo) {
+  if (photo == null) return (title: null, style: const [], technique: const []);
+  final d = photo.analysis.drawing;
+  return (
+    title: d.title,
+    style: d.tags.words[TagCategory.style] ?? const [],
+    technique: d.tags.words[TagCategory.technique] ?? const [],
+  );
+}
+
+/// [input] as the app's material: a stage set (one per input, its places as screens along
+/// their ways) or, for the library and the photos, one stage set of one screen per background;
+/// the figures it offers besides the placed ones; the facts of every figure and plate.
+({
+  List<StageSet> stageSets,
+  List<FigureRef> chosen,
+  Map<FigureRef, FigureFacts> facts
+}) inputMaterial(StoryInput input,
+    {Map<String, InputPhoto> photos = const {}}) {
+  final now = DateTime.utc(2026, 12, 19);
+  final List<StageSet> sets;
+  if (input.kind == InputKind.stageSet || input.kind == InputKind.path) {
+    sets = [
+      StageSet(
+        id: StageSetId(input.id),
+        title: input.title,
+        setting: input.setting,
+        screens: [for (final p in input.places) _screen(p, withWay: true)],
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ];
+  } else {
+    sets = [
+      for (final p in input.places)
+        StageSet(
+          id: StageSetId('${input.id}-${p.id}'),
+          title: p.label ?? p.photo.analysis.drawing.stageSetTitle,
+          setting: p.photo.analysis.drawing.setting,
+          screens: [_screen(p, withWay: false)],
+          createdAt: now,
+          updatedAt: now,
+        ),
+    ];
+  }
+  final placed = {
+    for (final set in sets)
+      for (final screen in set.screens)
+        for (final f in screen.figures) f.figure,
+  };
+  final byName = {
+    ...photos,
+    for (final p in input.places) p.photo.name: p.photo,
+  };
+  final figures = <InputFigure>{
+    ...input.figures,
+    for (final p in input.places) ...[...p.placed, ...p.photo.figures],
+  };
+  final facts = <FigureRef, FigureFacts>{
+    for (final p in input.places)
+      plateOf(p.photo): () {
+        final d = _drawingOf(p.photo);
+        return FigureFacts(
+            drawingTitle: d.title,
+            drawingStyle: d.style,
+            drawingTechnique: d.technique,
+            plate: true);
+      }(),
+    for (final f in figures)
+      FigureRef(f.id): () {
+        final d = _drawingOf(byName[f.photo]);
+        return FigureFacts(
+          name: f.name.isEmpty ? null : f.name,
+          role: _roleOf(f.role),
+          makesSounds: f.makesSounds,
+          what: f.data.what,
+          summary: f.data.summary,
+          sizeClass: f.data.sizeClass?.name,
+          tags: f.data.tags.prefixed,
+          looks: switch (f.looks) {
+            'unknown' || 'none' => null,
+            final l => l,
+          },
+          startScale: placedStartScale(
+              plate: false,
+              sizeClass: f.data.sizeClass?.name,
+              baseHeightShare: 0.35,
+              live: true),
+          drawingTitle: d.title,
+          drawingStyle: d.style,
+          drawingTechnique: d.technique,
+        );
+      }(),
+  };
+  return (
+    stageSets: sets,
+    chosen: [
+      for (final f in input.figures)
+        if (!placed.contains(FigureRef(f.id))) FigureRef(f.id),
+    ],
+    facts: facts,
+  );
+}
+
+/// The app's request for [prompt] over [input].
+StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
+    {Map<String, InputPhoto> photos = const {}}) {
+  final material = inputMaterial(input, photos: photos);
+  return buildStoryRequest(
+    StoryBrief(
+      prompt: prompt.text.isEmpty ? null : prompt.text,
+      ownLines: prompt.ownLines,
+      tone: prompt.tone,
+      genre: prompt.genre,
+      seed: prompt.seed,
+      stageSets: [for (final s in material.stageSets) s.id],
+      figures: material.chosen,
+    ),
+    language: prompt.language,
+    stageSets: material.stageSets,
+    facts: material.facts,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// What the live check counts (Decisions 15 and 17).
+
+const _weatherKinds = {
+  StageEffectKind.day,
+  StageEffectKind.night,
+  StageEffectKind.light,
+  StageEffectKind.clouds,
+  StageEffectKind.rain,
+  StageEffectKind.snow,
+  StageEffectKind.wind,
+};
+
+Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
+  for (final step in steps) {
+    if (step case TogetherStep(:final steps)) {
+      yield* _flat(steps);
+    } else {
+      yield step;
+    }
+  }
+}
+
+/// Per [script]: the scenes (1-based) whose lines say that weather playing in the scene stops
+/// without an end step for it afterwards (Decision 15), and the scenes without a weather or
+/// light step (Decision 17).
+({List<int> endsMissing, List<int> noWeather}) sceneChecks(StoryScript script) {
+  final endsMissing = <int>[], noWeather = <int>[];
+  for (final (i, scene) in script.scenes.indexed) {
+    final steps = _flat([...?scene.travel?.during, ...scene.timeline]).toList();
+    // A kind is playing from its step until an end for it (or for all).
+    final playing = <StageEffectKind>{};
+    var missing = false;
+    for (final s in steps) {
+      switch (s) {
+        case StageEffectStep(:final kind, target: null):
+          playing.add(kind);
+        case StageEffectEnd(:final kind):
+          kind == null ? playing.clear() : playing.remove(kind);
+        case SayStep(:final text):
+          for (final end in stageEffectEndsOf(text).ends) {
+            if (!playing.contains(end.kind)) continue;
+            // An end step for it must follow before the scene ends.
+            final rest = steps.skip(steps.indexOf(s) + 1);
+            if (!rest.any((r) =>
+                r is StageEffectEnd &&
+                (r.kind == null || r.kind == end.kind))) {
+              missing = true;
+            }
+          }
+        default:
+      }
+    }
+    if (missing) endsMissing.add(i + 1);
+    if (!steps
+        .any((s) => s is StageEffectStep && _weatherKinds.contains(s.kind))) {
+      noWeather.add(i + 1);
+    }
+  }
+  return (endsMissing: endsMissing, noWeather: noWeather);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The runner.
 
 /// What a run is given.
 final class StoryEvalConfig {
@@ -43,29 +346,27 @@ final class StoryEvalConfig {
     this.budgetUsd = 0.5,
     this.concurrency = 4,
     this.promptShards = 1,
-    this.out = storyOut,
+    this.out = writerOut,
   });
 
   final String apiKey;
   final List<String> models;
-  final List<StoryPrompt> prompts;
+  final List<WriterPrompt> prompts;
   final List<Flow> flows;
   final double budgetUsd;
   final int concurrency;
 
-  /// Into how many shards a model's prompts are split, each shard on its own worker and client
-  /// (story modifiers spike: hundreds of flow-c jobs). A change round needs its model's flow-c
-  /// answers first, so a run with [Flow.change] keeps one shard.
+  /// Into how many shards a model's prompts are split, each on its own worker and client.
   final int promptShards;
   final String out;
 }
 
-/// One request of a job.
+/// One send of a job.
 final class StoryCall {
   StoryCall(this.kind, this.latencyMs, this.record, this.failure, this.answer,
       this.costUsd);
 
-  /// `story`, `plan`, `scenes`, `scene 1` …, `change`, `repair`.
+  /// `story`, `change`, `repair`.
   final String kind;
   final int latencyMs;
   final CallRecord record;
@@ -92,25 +393,18 @@ final class StoryCall {
       };
 }
 
-/// One job's outcome: a model writing one prompt's story in one flow.
+/// One job's outcome: a model writing (or changing) one prompt's story.
 final class StoryJob {
   StoryJob(this.model, this.prompt, this.flow);
 
   final String model;
-  final StoryPrompt prompt;
+  final WriterPrompt prompt;
   final Flow flow;
   final calls = <StoryCall>[];
-
-  /// The story as first answered (assembled for flows a and b), and after the repair round.
-  Map<String, Object?>? first, repaired;
-  bool? validFirst, validRepaired;
-  List<String> problemsFirst = const [], problemsRepaired = const [];
-  Map<String, int> needs = const {};
-  Map<String, List<int>> lengths = const {};
-  int scenes = 0;
-  double? estimatedSeconds;
-  String? scriptPath;
+  AuthoredStory? story;
   String? failure;
+  List<String> problems = const [];
+  String? scriptPath;
 
   /// Change round: scenes asked to change, scenes not asked that stayed identical / changed.
   int? requested, unchangedKept, unchangedChanged;
@@ -119,46 +413,56 @@ final class StoryJob {
 
   double get costUsd => calls.fold<double>(0, (s, c) => s + (c.costUsd ?? 0));
 
-  /// Time of the writing calls (not the repair).
-  int get writingMs => calls
-      .where((c) => c.kind != 'repair')
-      .fold<int>(0, (s, c) => s + c.latencyMs);
+  bool get valid => story != null;
 
-  bool get valid => validFirst == true || validRepaired == true;
+  Map<String, Object?> toJson() {
+    final script = story?.script;
+    final checks = script == null ? null : sceneChecks(script);
+    return {
+      'model': model,
+      'prompt': prompt.id,
+      'input': prompt.input,
+      'language': prompt.language,
+      'flow': flow.name,
+      if (prompt.tone != null) 'tone': prompt.tone,
+      if (prompt.genre != null) 'genre': prompt.genre,
+      if (prompt.seed != null) 'seed': prompt.seed,
+      if (prompt.text.isEmpty) 'noPrompt': true,
+      if (prompt.ownLines.isNotEmpty) 'ownLines': prompt.ownLines.length,
+      'formatVersion': storyLlmFormatVersion,
+      'failure': failure,
+      'problems': problems,
+      'valid': valid,
+      'sends': calls.length,
+      'repaired': calls.any((c) => c.kind == 'repair'),
+      'costUsd': costUsd,
+      'latencyMs': calls.fold<int>(0, (s, c) => s + c.latencyMs),
+      'title': story?.title,
+      'scenes': script?.scenes.length,
+      'estimatedSeconds':
+          script == null ? null : estimateLength(script).inMilliseconds / 1000,
+      'look': script?.style.name,
+      'mood': script?.mood.name,
+      'answeredMood': story?.answer['mood'],
+      'answeredLook': story?.answer['look'],
+      'needs': story?.needs,
+      'takenFromBackground': story?.takenFromBackground.length,
+      'endsMissing': checks?.endsMissing,
+      'noWeather': checks?.noWeather,
+      'script': scriptPath,
+      'requested': requested,
+      'unchangedKept': unchangedKept,
+      'unchangedChanged': unchangedChanged,
+      'outputTokens': calls.fold<int>(0, (s, c) => s + c.record.outputTokens),
+      'reasoningTokens':
+          calls.fold<int>(0, (s, c) => s + (c.record.reasoningTokens ?? 0)),
+    };
+  }
+}
 
-  Map<String, Object?> toJson() => {
-        'model': model,
-        'prompt': prompt.id,
-        'input': prompt.input,
-        'language': prompt.language,
-        'flow': flow.name,
-        if (prompt.tone != null) 'tone': prompt.tone!.id,
-        if (prompt.genre != null) 'genre': prompt.genre!.id,
-        if (prompt.seed != null) 'seed': prompt.seed!.id,
-        if (prompt.text.isEmpty) 'noPrompt': true,
-        'failure': failure,
-        'calls': calls.length,
-        'costUsd': costUsd,
-        'writingMs': writingMs,
-        'repairMs': calls
-            .where((c) => c.kind == 'repair')
-            .fold<int>(0, (s, c) => s + c.latencyMs),
-        'scenes': scenes,
-        'estimatedSeconds': estimatedSeconds,
-        'validFirst': validFirst,
-        'validRepaired': validRepaired,
-        'problemsFirst': problemsFirst,
-        'problemsRepaired': problemsRepaired,
-        'needs': needs,
-        'lengths': lengths,
-        'script': scriptPath,
-        'requested': requested,
-        'unchangedKept': unchangedKept,
-        'unchangedChanged': unchangedChanged,
-        'outputTokens': calls.fold<int>(0, (s, c) => s + c.record.outputTokens),
-        'reasoningTokens':
-            calls.fold<int>(0, (s, c) => s + (c.record.reasoningTokens ?? 0)),
-      };
+/// A send the run's budget doesn't cover any more.
+final class BudgetReached implements Exception {
+  const BudgetReached();
 }
 
 final class _Consent implements ConsentCheck {
@@ -192,14 +496,64 @@ final class _Model implements ModelChoice {
   Future<String> modelFor(AiModelSlot slot) async => model;
 }
 
+/// The app's gateway with each send recorded into [calls] and the run's budget held (side by
+/// side, each send reserves a rough cost first).
+final class _RecordingGateway implements AiGateway {
+  _RecordingGateway(this._inner, this._client, this._reserve, this._settle);
+
+  final AiGateway _inner;
+  final RecordingClient _client;
+  final double? Function(AiRequest) _reserve;
+  final void Function(double reserved, double? cost, CallRecord) _settle;
+  List<StoryCall> calls = [];
+
+  static String kindOf(AiRequest request) => switch (request.instructions) {
+        final i when i.contains(repairTask) || i.contains(repairChangeTask) =>
+          'repair',
+        final i when i.contains(changeTask) => 'change',
+        _ => 'story',
+      };
+
+  @override
+  Future<AiResult> complete(AiRequest request) async {
+    final reserved = _reserve(request);
+    if (reserved == null) throw const BudgetReached();
+    final watch = Stopwatch()..start();
+    try {
+      final result = await _inner.complete(request);
+      watch.stop();
+      final record = _client.last;
+      final cost = record.costUsd ?? result.usage.costUsd;
+      _settle(reserved, cost, record);
+      calls.add(StoryCall(kindOf(request), watch.elapsedMilliseconds, record,
+          null, result.json, cost));
+      return result;
+    } on AiFailure catch (failure) {
+      watch.stop();
+      final record = _client.last;
+      _settle(reserved, record.costUsd, record);
+      calls.add(StoryCall(kindOf(request), watch.elapsedMilliseconds, record,
+          failure.runtimeType.toString(), null, record.costUsd));
+      rethrow;
+    } on ArgumentError {
+      _settle(reserved, 0, CallRecord());
+      rethrow;
+    }
+  }
+
+  @override
+  Future<CostEstimate?> estimate(AiRequest request) => _inner.estimate(request);
+}
+
 /// The inputs by id.
 Map<String, StoryInput> inputsById(List<StoryInput> inputs) =>
     {for (final i in inputs) i.id: i};
 
-/// Runs the jobs and writes raw answers, scripts and results. Returns the jobs.
+/// Runs the jobs and writes sends, scripts and results. Returns the jobs.
 Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     {required List<StoryInput> inputs,
     required RecordingClient Function() http,
+    Map<String, InputPhoto> photos = const {},
     void Function(String line)? progress}) async {
   final say = progress ?? (_) {};
   final byId = inputsById(inputs);
@@ -218,212 +572,142 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
   var reserved = 0.0;
   final jobs = <StoryJob>[];
 
-  Future<void> runModel(String model, List<StoryPrompt> prompts) async {
+  Future<void> runModel(String model, List<WriterPrompt> prompts) async {
     final client = http();
-    final gateway = PolicyGateway(
-      consent: const _Consent(),
-      keys: _Key(config.apiKey),
-      models: _Model(modelIdOf(model)),
-      provider: OpenRouterClient(
-          http: client,
-          completionTimeout: const Duration(seconds: 240),
-          reasoningEffort: (_, __) async => effortOf(model)),
-    );
     final price = prices[modelIdOf(model)];
+    final gateway = _RecordingGateway(
+      PolicyGateway(
+        consent: const _Consent(),
+        keys: _Key(config.apiKey),
+        models: _Model(modelIdOf(model)),
+        provider: OpenRouterClient(
+            http: client,
+            completionTimeout: const Duration(seconds: 240),
+            reasoningEffort: (_, __) async => effortOf(model)),
+      ),
+      client,
+      (request) {
+        final text = request.instructions.length +
+            request.parts
+                .whereType<AiText>()
+                .fold<int>(0, (n, p) => n + p.text.length);
+        final reserve = price == null
+            ? 0.0
+            : text / 3 * price.promptUsdPerToken +
+                4000 * price.completionUsdPerToken;
+        if (spent + reserved + reserve > config.budgetUsd) return null;
+        reserved += reserve;
+        return reserve;
+      },
+      (reserve, cost, record) {
+        reserved -= reserve;
+        spent += cost ??
+            (price == null
+                ? 0
+                : record.inputTokens * price.promptUsdPerToken +
+                    record.outputTokens * price.completionUsdPerToken);
+      },
+    );
+    final author = OpenRouterScriptAuthor(gateway);
 
-    Future<StoryCall> call(String kind, AiRequest request) async {
-      // Workers run side by side: each reserves a rough cost before it sends, so the cap holds
-      // while other requests are still open.
-      final text = request.instructions.length +
-          request.parts
-              .whereType<AiText>()
-              .fold<int>(0, (n, p) => n + p.text.length);
-      final reserve = price == null
-          ? 0.0
-          : text / 3 * price.promptUsdPerToken +
-              4000 * price.completionUsdPerToken;
-      if (spent + reserved + reserve > config.budgetUsd) {
-        return StoryCall(kind, 0, CallRecord(), 'skipped: budget', null, null);
-      }
-      reserved += reserve;
-      final watch = Stopwatch()..start();
-      StoryCall result;
+    Future<void> run(StoryJob job, Future<AuthoredStory> Function() write,
+        {StoryScript? before, Set<String> asked = const {}}) async {
+      jobs.add(job);
+      gateway.calls = job.calls;
+      final stale = File(scriptFile(config.out, job));
+      if (stale.existsSync()) stale.deleteSync();
       try {
-        final answer = await gateway.complete(request);
-        watch.stop();
-        result = StoryCall(kind, watch.elapsedMilliseconds, client.last, null,
-            answer.json, null);
-      } on AiFailure catch (failure) {
-        watch.stop();
-        result = StoryCall(kind, watch.elapsedMilliseconds, client.last,
-            failure.runtimeType.toString(), null, null);
-      } on ArgumentError catch (error) {
-        result = StoryCall(kind, 0, CallRecord(),
-            'request over limits: ${error.message}', null, null);
+        final story = await write();
+        job.story = story;
+        job.scriptPath = writeScript(config.out, job, story);
+        if (before != null) {
+          final after = {for (final s in story.script.scenes) s.id: s};
+          var kept = 0, moved = 0;
+          for (final scene in before.scenes) {
+            if (asked.contains(scene.id)) continue;
+            if (identical(after[scene.id], scene)) {
+              kept++;
+            } else {
+              moved++;
+            }
+          }
+          job
+            ..requested = asked.length
+            ..unchangedKept = kept
+            ..unchangedChanged = moved;
+        }
+        final checks = sceneChecks(story.script);
+        say('$model · ${job.prompt.id} · ${job.flow.name}: '
+            '${story.script.scenes.length} scenes, ${story.sends} sends, '
+            'look ${story.script.style.name}, mood ${story.script.mood.name}, '
+            'no weather ${checks.noWeather}, ends missing ${checks.endsMissing}, '
+            '\$${job.costUsd.toStringAsFixed(4)}');
+      } on AuthorProblem catch (problem) {
+        job.failure = problem.runtimeType.toString();
+        job.problems = switch (problem) {
+          AuthorInvalid(:final issues, :final problems) => [
+              ...problems,
+              for (final i in issues) '${i.kind.name} (scene ${i.scene})',
+            ],
+          AuthorOwnLinesLost(:final lost) => [for (final l in lost) l.text],
+          AuthorAiFailed(:final problem) => [problem.name],
+        };
+        say('$model · ${job.prompt.id} · ${job.flow.name}: ${job.failure} '
+            '${job.problems.take(3).join('; ')}');
+      } on BudgetReached {
+        job.failure = 'skipped: budget';
+      } on TypeError catch (error) {
+        // An answer with a value of the wrong type is recorded, not a crash of the run.
+        job.failure = 'malformed answer: $error';
+      } finally {
+        // Written job by job, so an interrupted run keeps what it paid for.
+        writeRaw(config.out, job);
+        mergeResults(config.out, [job]);
       }
-      final record = result.record;
-      final cost = record.costUsd ??
-          (price == null
-              ? null
-              : record.inputTokens * price.promptUsdPerToken +
-                  record.outputTokens * price.completionUsdPerToken);
-      final done = StoryCall(result.kind, result.latencyMs, record,
-          result.failure, result.answer, cost);
-      reserved -= reserve;
-      spent += cost ?? 0;
-      return done;
     }
 
-    final firstAnswers = <String, Map<String, Object?>>{};
     try {
-      for (final flow in config.flows) {
-        for (final prompt in prompts) {
-          final input = byId[prompt.input]!;
-          final job = StoryJob(model, prompt, flow);
-          jobs.add(job);
-          // A rerun that ends without a valid script must not leave an earlier round's script.
-          final stale = File(scriptFile(config.out, job));
-          if (stale.existsSync()) stale.deleteSync();
-          try {
-            Map<String, Object?>? story;
-            switch (flow) {
-              case Flow.c:
-                final c = await call('story', oneCallRequest(input, prompt));
-                job.calls.add(c);
-                story = c.answer;
-              case Flow.b:
-                final plan = await call('plan', planRequest(input, prompt));
-                job.calls.add(plan);
-                if (plan.answer case final p?) {
-                  final scenes =
-                      await call('scenes', scenesRequest(input, prompt, p));
-                  job.calls.add(scenes);
-                  if (scenes.answer case final s?) story = {...p, ...s};
-                }
-              case Flow.a:
-                Map<String, Object?>? sofar;
-                for (var n = 1; n <= 6; n++) {
-                  final next = await call(
-                      'scene $n', nextSceneRequest(input, prompt, sofar));
-                  job.calls.add(next);
-                  final answer = next.answer;
-                  if (answer == null) {
-                    sofar = null;
-                    break;
-                  }
-                  sofar = {
-                    'title': (sofar?['title'] as String?) ?? answer['title'],
-                    'cast': answer['cast'],
-                    'scenes': [
-                      ...?(sofar?['scenes'] as List?),
-                      answer['scene'],
-                    ],
-                  };
-                  if (answer['isLast'] == true) break;
-                }
-                story = sofar;
-              case Flow.change:
-                final base = firstAnswers[prompt.id] ??
-                    _storedStory(config.out, model, prompt.id);
-                if (base == null || prompt.changes.isEmpty) {
-                  job.failure =
-                      base == null ? 'no story of flow c' : 'no changes';
-                  break;
-                }
-                final scenes = (base['scenes'] as List?)?.length ?? 0;
-                final requests = <int, String>{};
-                for (final c in prompt.changes) {
-                  final at = c.at == 'first' ? 1 : math.max(scenes, 1);
-                  requests[at] = requests[at] == null
-                      ? c.request
-                      : '${requests[at]} ${c.request}';
-                }
-                final changed = await call(
-                    'change', changeRequest(input, prompt, base, requests));
-                job.calls.add(changed);
-                story = changed.answer;
-                if (story != null) {
-                  job.requested = requests.length;
-                  final before = base['scenes'] as List? ?? const [];
-                  final after = story['scenes'] as List? ?? const [];
-                  var kept = 0, moved = 0;
-                  for (var i = 0; i < before.length; i++) {
-                    if (requests.containsKey(i + 1)) continue;
-                    if (i < after.length &&
-                        jsonEncode(before[i]) == jsonEncode(after[i])) {
-                      kept++;
-                    } else {
-                      moved++;
-                    }
-                  }
-                  job
-                    ..unchangedKept = kept
-                    ..unchangedChanged = moved;
-                }
-            }
-            if (job.failure != null) continue;
-            if (story == null) {
-              job.failure = job.calls.lastOrNull?.failure ?? 'no answer';
-              say('$model · ${prompt.id} · ${flow.name}: ${job.failure}');
-              continue;
-            }
-            job.first = story;
-            var draft = readStory(story);
-            var mapped = mapStory(draft, input);
-            var validation = validateScript(mapped.script);
-            job.validFirst =
-                validation is ValidScript && mapped.problems.isEmpty;
-            job.problemsFirst =
-                describeProblems(validation, mapped.problems, mapped.script);
-            if (job.validFirst != true) {
-              final repair = await call('repair',
-                  repairRequest(input, prompt, story, job.problemsFirst));
-              job.calls.add(repair);
-              if (repair.answer case final fixed?) {
-                job.repaired = fixed;
-                draft = readStory(fixed);
-                mapped = mapStory(draft, input);
-                validation = validateScript(mapped.script);
-                job.validRepaired =
-                    validation is ValidScript && mapped.problems.isEmpty;
-                job.problemsRepaired = describeProblems(
-                    validation, mapped.problems, mapped.script);
-              }
-            }
-            if (flow == Flow.c) firstAnswers[prompt.id] = job.repaired ?? story;
-            job
-              ..needs = mapped.needs
-              ..lengths = fieldLengths(draft)
-              ..scenes = draft.scenes.length
-              ..estimatedSeconds =
-                  estimateLength(mapped.script).inMilliseconds / 1000;
-            if (validation is ValidScript && mapped.problems.isEmpty) {
-              job.scriptPath =
-                  writeScript(config.out, job, draft, validation.script);
-            }
-            say('$model · ${prompt.id} · ${flow.name}: '
-                '${draft.scenes.length} scenes, valid ${job.validFirst}'
-                '${job.validRepaired == null ? '' : ' → ${job.validRepaired}'}, '
-                '\$${job.costUsd.toStringAsFixed(4)}, ${job.writingMs} ms'
-                '${job.problemsFirst.isEmpty ? '' : ' (${job.problemsFirst.take(3).join('; ')})'}');
-          } on TypeError catch (error) {
-            // An answer with a value of the wrong type is recorded, not a crash of the run.
-            job.failure = 'malformed answer: $error';
-          } finally {
-            // Written job by job, so an interrupted run keeps what it paid for.
-            writeRaw(config.out, job);
+      for (final prompt in prompts) {
+        final input = byId[prompt.input]!;
+        final StoryRequest request;
+        switch (requestOf(input, prompt, photos: photos)) {
+          case StoryRequestReady(request: final ready):
+            request = ready;
+          case StoryRequestTooMuch(:final characters):
+            final job = StoryJob(model, prompt, Flow.write)
+              ..failure = 'too much material: $characters characters';
+            jobs.add(job);
             mergeResults(config.out, [job]);
-          }
+            continue;
         }
+        final written = StoryJob(model, prompt, Flow.write);
+        await run(written, () => author.write(request));
+        final story = written.story;
+        if (!config.flows.contains(Flow.change) ||
+            story == null ||
+            prompt.changes.isEmpty) {
+          continue;
+        }
+        final scenes = story.script.scenes;
+        final changes = [
+          for (final c in prompt.changes)
+            ChangeRequest(
+                c.at == 'first' ? scenes.first.id : scenes.last.id, c.request),
+        ];
+        await run(
+            StoryJob(model, prompt, Flow.change),
+            () => author.change(request, story.script, changes,
+                title: story.title),
+            before: story.script,
+            asked: {for (final c in changes) c.scene!});
       }
     } finally {
       client.close();
     }
   }
 
-  final shards = config.flows.contains(Flow.change)
-      ? 1
-      : math.max(1, math.min(config.promptShards, config.prompts.length));
+  final shards =
+      math.max(1, math.min(config.promptShards, config.prompts.length));
   final queue = [
     for (final model in config.models)
       for (var s = 0; s < shards; s++)
@@ -450,59 +734,46 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
   return jobs;
 }
 
-/// The stored flow-c answer of [model] for [prompt] from an earlier round (for the change
-/// round), the repaired one if there was a repair.
-Map<String, Object?>? _storedStory(String out, String model, String prompt) {
-  final file = File('$out/raw/${modelSlug(model)}/$prompt-c.json');
-  if (!file.existsSync()) return null;
-  final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-  return (json['repaired'] ?? json['first']) as Map<String, Object?>?;
-}
-
-/// Writes [job]'s calls and answers (no key, no request text: it is rebuilt by the dry run).
+/// Writes [job]'s sends and answers (no key, no request text: the dry run rebuilds it).
 void writeRaw(String out, StoryJob job) {
   final file = File(
       '$out/raw/${modelSlug(job.model)}/${job.prompt.id}-${job.flow.name}.json');
   file.createSync(recursive: true);
   file.writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
     ...job.toJson(),
-    'prompt': job.prompt.text,
-    'promptId': job.prompt.id,
-    'first': job.first,
-    'repaired': job.repaired,
+    'promptText': job.prompt.text,
     'callLog': [for (final c in job.calls) c.toJson()],
   }));
 }
 
-/// Writes the valid script of [job] in the storage format (the developer player loads it).
-/// Where [job]'s mapped script goes.
+/// Where [job]'s script goes.
 String scriptFile(String out, StoryJob job) =>
     '$out/scripts/${modelSlug(job.model)}/${job.prompt.id}-${job.flow.name}.story.json';
 
-String writeScript(
-    String out, StoryJob job, DraftStory draft, StoryScript script) {
+/// Writes [story] in the storage format (the developer player loads it).
+String writeScript(String out, StoryJob job, AuthoredStory story) {
   final path = scriptFile(out, job);
-  final now = DateTime.utc(2026, 12, 17);
-  final story = Story(
+  final now = DateTime.utc(2026, 12, 19);
+  final stored = Story(
     id: StoryId('${modelSlug(job.model)}-${job.prompt.id}-${job.flow.name}'),
-    title: draft.title.isEmpty ? job.prompt.id : draft.title,
-    language: job.prompt.language,
+    title: story.title.isEmpty ? job.prompt.id : story.title,
+    language: story.language,
     createdAt: now,
     updatedAt: now,
     tags: [
       'model:${job.model}',
       'flow:${job.flow.name}',
       'prompt:${job.prompt.id}',
-      if (job.prompt.tone case final t?) 'tone:${t.id}',
-      if (job.prompt.genre case final g?) 'genre:${g.id}',
-      if (job.prompt.seed case final s?) 'seed:${s.id}',
+      if (job.prompt.tone case final t?) 'tone:$t',
+      if (job.prompt.genre case final g?) 'genre:$g',
+      if (job.prompt.seed case final s?) 'seed:$s',
     ],
-    content: ScriptedStory(script),
+    content: ScriptedStory(story.script),
   );
   File(path)
     ..createSync(recursive: true)
     ..writeAsStringSync(
-        const JsonEncoder.withIndent(' ').convert(encodeStory(story)));
+        const JsonEncoder.withIndent(' ').convert(encodeStory(stored)));
   return path;
 }
 

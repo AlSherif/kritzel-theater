@@ -212,3 +212,145 @@ Approved by the owner 2026-12-19 (revision 3; coordinator's proposal, owner: "2.
 Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under "Owner's answers (revision 4)" (via the coordinator).
 
 ## Execution notes (nonbinding)
+- Start 2026-12-19, baseline c6e61ec, branch `feat/script-author` from `origin/main` 681cfd1 (plans 1–4 merged as PRs
+  #116, #120, #121, #122), with plan 4's notes and `Done` commits on top; worktree clean before the first edit.
+  Adjustments to what plans 1–4 delivered: the script is the part `stories/script`; `TagSet` lives in `resources`;
+  domain files are checked by their import closure (plan 2), so `writing/domain` imports no other module (failures
+  as its own `AuthorAiProblem`, mapped to `AiProblem` outside the domain, as `stage_sets` does); the brief is plan 4's
+  `StoryBrief` (stage sets, figures, own lines, modifier ids). The lighting spike (PR #124) brings weather looks with
+  format v4; until then the writer's rule is Decision 17 as written.
+- T1 done (66aea2b): `lib/features/stories/writing/` with `writing.dart` and `domain/`: `ScriptAuthor`,
+  `AuthoredStory`, `AuthorProblem` (sealed: `AuthorAiFailed(AuthorAiProblem)`, `AuthorInvalid(issues, problems)`,
+  `AuthorOwnLinesLost`), `ChangeRequest`, `OutlineEntry`; `StoryRequest` with `buildStoryRequest` (`StoryRequestReady`
+  / `StoryRequestTooMuch`), `FigureFacts`, `StoryPlace` (`p1` …), `StoryFigure` (`f1` …), the input text and its
+  narrowed form, `suggestedLook`, `figuresTakenFromBackground`; `parseOwnLines`/`lostOwnLines`; the modifier list
+  (8 tones, 7 genres, 21 seeds, `toneMoods`); `mergeChangedScenes`/`rolesOf`. Decisions: (1) `estimateCostUsd` is
+  async and nullable (`Future<double?>`), as the gateway's estimate is; (2) `change` takes an optional `title` so the
+  writer can keep the story's title; (3) the request's ids are opaque aliases (`p1`, `f1`) mapped back by the request,
+  shorter and safer for the model than 32-hex ids, and never library ids; (4) the builder takes the brief
+  (`StoryBrief`, plan 4) plus the stage sets and `FigureFacts` (pure; the catalog read is in `data/`); (5) no
+  character link in the input: `FigureFinding.sameAs` is reserved and unfilled, nothing to send yet; (6) the modifier
+  labels are data next to their instructions (as the plan's check asks); plan 7 shows them; (7) `PlacedFigureId` added
+  to the `stage_sets` entry's exports (the domain names it). Module page level-2 diagram: `writing` solid. Checks:
+  writing tests 23 passed, analyze clean, boundaries 0 (4 parts in `stories`), SPDX.
+- T2 done: `AiModelSlot.story` (text in, structured answer out: `fits` needs structured outputs only), default
+  `meta/muse-ember-1.1`, recommended `:free`, Muse Ember 1.1, Haiku 5.5, reasoning `low` for all three
+  (`models.json`); the AI settings show the slot ("Stories" / "Geschichten") with a price per story from
+  `typicalStoryRequest` (12,000 characters in, 3,500 tokens out: the spike's medians), `typicalRequestOf(slot)` for
+  the picker's order. Tests: the slot's defaults, fits, typical request; the settings' finders scoped per slot card
+  (two cards show the same default now), plus the story card's model and price; `ai_settings_test` (integration)
+  scoped the same way and checks the story card. Checks: `flutter test test/features/ai_access` 210 passed, analyze
+  clean.
+- T3 done: `writing/data/llm/` (format: schema with together groups and `end`, scene ids, places
+  and figures by the request's ids, story-level `look` and `mood`, fade/cut/pan only; the
+  instructions with the end-step rule and the weather/light step per scene; reader; mapping to
+  format v3 and back for the change round), `OpenRouterScriptAuthor` (one retry on
+  `AiInvalidOutput`, one repair round, own lines word for word, `ArgumentError` of a too long
+  follow-up → `AuthorInvalid`, estimate = 3 × the first request's max), `StoryMaterial` (brief →
+  request from `FigureCatalog` and `StageSetLibrary`), `scriptAuthorProvider` and
+  `storyMaterialProvider` in `writing/presentation`. Decisions: (8) retry on any `AiInvalidOutput`:
+  the gateway reports a cut-off answer and an unreadable one the same way, an `ai_access` change
+  to tell them apart is out of scope; (9) the estimate is three times the first request's
+  maximum: the repair's extra input is far below one full output cap; (10) the test answers are
+  written by hand in the new format (`test/fixtures/stories/llm/`, synthetic): the spike's
+  records are in the old shape; (11) a chosen figure gone from the library is left out of the
+  request, a placed one stays; (12) `placedStartScale` exported by `stage_sets.dart` (a pure
+  domain function) for the facts' start scale; (13) a change round still checks the family's
+  own lines (the caller passes a brief without lines the family dropped); (14) a missing or
+  unknown look plays paper and is counted as a need, the tone's mood wins over the answer's
+  (both kept in the answer). Checks: `flutter test test/features/stories/writing` 35 passed,
+  analyze clean, boundaries 0, SPDX 0.
+- T4 done: C8 guard `test/architecture/stories_tables_test.dart` (table getters, companions and
+  row classes only in their part's `data/`, the database files excepted; with a self-test).
+  B8: `test/eval/story_format.dart` deleted; `story_eval.dart` builds the app's request
+  (`buildStoryRequest`; the spike's inputs become stage sets with plate bases and placed
+  figures, and figure facts) and writes through `OpenRouterScriptAuthor` on a recording
+  gateway (budget, sends, answers), with the live check's counts (`sceneChecks`: lines that
+  stop weather without an end step, scenes without a weather or light step) into
+  `build/eval/script-author/` (not committed); `story_eval_test.dart` gains
+  `KRITZEL_WRITER_MODIFIERS`, `…_LANGUAGE`, `…_OWN_LINES`; the dry run checks every prompt
+  (316 with the modifier runs and the app's list) against the limits and for opaque ids only,
+  and runs a write, a repair and a change round on a fake OpenRouter. Decisions: (15) the
+  spike's committed records stay readable through a frozen reader
+  (`test/eval/story_spike_records.dart`: the old answer shape, for the developer player's
+  bundle, the effects inventory and the modifiers' signals): they can't be re-read in the new
+  shape; (16) `maxStoryInputCharacters` 14,000 (was 12,000): the longest instructions are about
+  5,000 characters, the spike's inputs 2,000 to 7,100; the whole library (14,500) is reported as
+  too much (the family picks fewer); (17) the prototype's mapping tests are replaced by the
+  app's (`story_llm_format_test.dart`: the end-step cases of the spike's dry run). The developer
+  player needs no change (it loads the storage format). Checks: `flutter test
+  test/features/stories/writing test/eval test/architecture` passed (65, 5 skipped live runs),
+  analyze clean.
+- T4b done: `EffectsLook {automatic, paper, crayon}` with `styleFor(story)` in
+  `theater/stage/domain/stage_style.dart`; `StagePreferences.effectsLook()/setEffectsLook`
+  (`theater.effectsLook`, default automatic, reads never fail); the stage settings show a third
+  choice group "How do the effects look?" / "Wie sehen die Effekte aus?" (as the story says,
+  paper cut-outs, crayon; l10n de/en); `TheaterScreen` reads it with the cue and caption (a
+  constructor override for tests) and, once the stage has loaded and before the show starts,
+  calls `TheaterGame.useStyle` (loads the crayon light shader when needed, drops it for paper);
+  the story is never changed. `TheaterProbe.effectsStyle` (tests only). Tests: preferences
+  (default, stored, unknown, unavailable), the effective style over both story styles, the
+  settings at phone and tablet sizes portrait and landscape (en, de) with the look tiles, the
+  saved look shown, the theater screen with four story/look combinations; the speaker cues
+  integration test picks "Crayon" and waits for crayon effects on the sample show. Checks:
+  `flutter test test/features/theater/stage` 209 passed, analyze clean.
+- T5 start: key usage before the live check 0.9431 USD (cap 0.70 → stop by 1.6431); outputs to
+  `build/eval/script-author/` (not committed).
+- T5 run 1 (write and change, one prompt per input, both models at `low`): 32 of 32 jobs valid
+  (16 written, 16 changed; one repair, Muse on path-invite; no retry); library-frog not sent
+  (14,510 characters, too much material, as decided); change rounds kept every untouched scene
+  identical (4 with an untouched scene, 0 changed); looks: crayon for the crayon drawings,
+  paper for the painted owl (both models); 0.0529 USD. Found: Haiku's meadow storm says "Der
+  Regen hört auf" after a new `day` without an end step (write and change), and two Haiku
+  scenes without a weather step (animals-party, cat-hearts scene 2); Muse's "the rain stops" at
+  the start of a new scene was a false count (the check now counts only weather playing in the
+  scene). One tightening (Decision 15): "write an end step right at that line: a new day or
+  light does not stop rain …", "the first step of every scene is one effect step …, weather
+  from an earlier scene does not carry over". Run 2 (the three prompts again, both models):
+  6 of 6 valid, no missing end, no scene without weather (Haiku now ends the rain); 0.0108 USD.
+- T5 runs 3–6 (each new modifier once per model on room-box; the 11 new seeds without a prompt,
+  as a family that gave none; own lines; a German story from English inputs): 32 of 32 valid,
+  no retry, no repair. Read as intended: `unbearablyBoring` (both: flat, repetitive, "Wie
+  langweilig", mood calm), `dreamy` (both: soft magic, a glowing star, calm), `ballad` (both
+  rhyme in couplets), rescue, fightTheDragon (a friendly dragon, mood exciting), thatsMine
+  (both quarrel and share), defense (the wind), attack (kind: pillow and tickle attack),
+  spellGoesWrong (the box grows, said backwards), swapped, treasureMap, somethingEscapes,
+  bigSecret, unexpectedVisitor; the kids' rules held in every one. Own lines
+  ("Lina: Was ist denn in der Kiste?", "Erzähler: Und dann wurde es ganz still.") kept word for
+  word and in order by both. owl-branch (English inputs) asked in German: both wrote German.
+  Left: 3 of 38 scenes in runs 2–6 without a weather step (Muse ballad scene 4, Haiku rescue
+  scene 2) and one missing end (Haiku defense, "the wind is gone"); not tightened again (the
+  plan's one tightening is used; the theater ends every effect at the next scene).
+- T5 spend: key usage 0.9431 → 1.0477 USD = 0.105 USD of the 0.70 USD cap (runs 0.0529 +
+  0.0108 + 0.0097 + 0.0303 + 0.0029 + 0.0024).
+- Decision 18: the asked limits (title 40, name 30, …) sit in the instructions, not the schema
+  (`PortableSchema` has no `maxLength`); the stored limits are checked after reading.
+- Decision 19: the writer is not offered the curtain transition (the stage plays fade, cut and
+  pan; one fewer choice to get wrong).
+- Decision 20: the spike's signal script (`story_signals`) is not run on the new runner's output;
+  it stays on the spike's frozen records, the new runner reports its own checks.
+- T6: docs done (stories.md "Writing (part)", theater.md, ai_access.md, architecture §5/§8/§9/§12,
+  ADR-0005/0016/0018 amendments, TASKS.md, log); OKF validator conformant (2 tolerated warnings).
+- Code review (`/code-review` medium, 6 findings): fixed 5: two new scenes with the same
+  number both kept (answer order, outline by first unused number); a change round keeps a
+  role's voice unless the answer's voice word differs (`voiceWordOf`); sizes go out over the
+  figure a role plays in the scene, as the mapping reads them; every `AuthorProblem` after an
+  answer carries the last answer, cost and sends (`AuthorOwnLinesLost` the valid story; the
+  owner's "never drop AI output"); `StoryMaterial` reads each screen's plate (its drawing's title
+  and look). Not changed (contract, documented on `change`): a change round checks the
+  request's own lines; a family changing one of its own lines changes the brief first (plan
+  prompt-screen).
+- Gates on the final state: dart format (0 changed), flutter analyze clean, flutter test 2,392
+  passed (5 skipped: the paid live runs), check_boundaries 0, check_spdx 0, check_licenses
+  (MIT, BSD, Apache only), build_runner current, OKF validator conformant. origin/main had no
+  new commits (no rebase needed). Intent: push `feat/script-author` and open the PR.
+- PR #125 opened (https://github.com/AlSherif/kritzel-theater/pull/125, head b4d5731); it then
+  conflicted with main (the cut-out fix, PR #123, merged meanwhile) in architecture.md §5 and
+  docs/log.md: origin/main merged in (no force push on a pushed branch), both sides kept (main's
+  `drawings` row, this branch's `stories` row; both log entries). Merged state: format, analyze,
+  boundaries, SPDX, OKF clean; flutter test 2,422 passed, 5 skipped. Intent: push the merge.
+- Runs on 7b33317 (the merge with the cut-out fix): CI 50551885900 success, Platform
+  50551885897 failure (one Android shard: Maven Central 429, infrastructure), CLA 50551883906
+  success. Main then took the lighting spike (PR #124, de8cf59): merged origin/main in (conflict
+  only in docs/log.md, both entries kept) and applied the lighting spike's Done line on top.
+  Quick gates rerun before the push; intent: push for a fresh run.

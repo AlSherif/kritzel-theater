@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import '../../domain/story_request.dart' show paperPlace;
+import 'story_llm_format.dart';
+
+// The writer's instructions (English, like every model instruction; the gateway puts the
+// kid-safe preamble before them). The task differs per request: write, change, repair.
+
+/// The task of a first request: the whole story.
+const writeTask = 'Write the whole story: a title, the mood, the look, an '
+    'outline (one entry per scene), the cast and all scenes. Every "id" is "" '
+    '(the app numbers the scenes).';
+
+/// The task of a change round (Decision 7): the new outline and only what changes.
+const changeTask = 'The family reviewed the story below and asks for the '
+    'changes listed after it. Change only what the requests need. Answer with '
+    'the title (keep it unless asked), the mood, the look, the cast (every role '
+    'of the story, with the same role ids), the new outline (every scene of the '
+    'story in order: an existing scene keeps its "id"; a new scene has id "") '
+    'and in "scenes" only the scenes you change or add: a changed scene with its '
+    '"id", a new one with id "" and its number in the outline. Every scene you '
+    'leave out of "scenes" stays exactly as it is; a scene you leave out of the '
+    'outline is removed.';
+
+/// The task of a repair round after a first answer.
+const repairTask = 'The story below breaks some rules of the stage. Fix '
+    'exactly the problems listed after it and keep everything else; answer with '
+    'the whole story in the same shape.';
+
+/// The task of a repair round after a change round's answer.
+const repairChangeTask = 'Your answer below, a change of the story, breaks '
+    'some rules of the stage. Fix exactly the problems listed after it and keep '
+    'everything else; answer again in the same shape: the title, mood, look, '
+    'cast, the whole outline and only the changed or new scenes.';
+
+/// The writer's instructions with [task].
+String storyInstructions({required String task}) => '''
+You write short puppet-theater stories for a young child and their family. The stage shows paper cut-out figures from the child's drawings in front of painted backgrounds. Keep the family's own lines word for word.
+
+$task
+
+The stage:
+- A scene plays on one place: a screen id from the list below (e.g. "p1") or "$paperPlace" (an empty paper stage). Figures painted into a screen's picture never move or speak unless you cast them; figures standing on a screen are on stage only when you cast them and put them in "start".
+- Cast: one entry per role: a short lowercase role id (letters only, e.g. "hoppel"), the name shown in captions (at most ${askedLimits['name']} characters), the figure id that plays it (e.g. "f2"), a voice (deep, normal, high). At most 6 roles. A figure plays only one role. The narrator is not a role (who "narrator").
+- Positions: x from 0 (left edge) to 1 (right edge) is the figure's centre; y from 0 (top) to 1 (bottom) is where its feet are; the ground is usually at y 0.7 to 0.95. "size" 1 is the figure's usual size (its size where it stands in the stage set).
+- A scene: "start" lists the roles standing on stage when it begins (with the figure that plays the role in this scene, usually the cast figure, and where it looks: left or right). "steps" play one after the other. Every role that acts must be on stage (in "start" or after "enter") and must not enter twice. "transition" is how the scene opens: fade, cut, or pan (only when the scene moves on to the next screen of a stage set; never for the first scene). "journey" true: the background scrolls by at the scene's start (a walk or ride). "stageWish": one short sentence (at most ${askedLimits['stageWish']} characters) on what the stage should show that the steps can't (thunder, a rainbow, a figure that should look different, ...), or "".
+- Steps (unused fields: who "", text "", x 0, y 0, side "none", seconds 0, amount 0, parts []):
+  say: who speaks (a role id or "narrator"), text = one line, at most ${askedLimits['dialogue']} characters for a role, ${askedLimits['narration']} for the narrator.
+  enter: who comes in from side (left, right, top or bottom) to x, y; amount = its size (0 = usual). exit: who leaves toward side. move: who walks to x, y.
+  wait: a pause of seconds. bounce: who jumps amount times (1-5). wiggle. spin: who spins amount turns (1-3). turn: who turns to look the other way. grow: who changes to amount times its size (0.3-3).
+  transform: who turns into another figure (text = the new figure's id).
+  effect: who (a role, or "stage" for the whole stage) shows the effect named in text: on the stage ${stageEffectWords.join(', ')}; on a role ${figureEffectWords.join(', ')}, or sparkle around it. Day, night, light and the weather (clouds, rain, wind, snow) last until an "end" step for them, the next light, or the scene's end; fall over, tilt, grow and shrink keep their pose until "rest". Anything else (thunder, a rainbow, a shaking stage) goes into the stageWish.
+  end: (who "stage") the lasting effect named in text stops here. Whenever a line says that weather or a light stops in the middle of a scene ("the rain stops", "der Regen hört auf", "the lamp goes out"), write an "end" step for it right at that line: a new "day" or "light" does not stop rain, snow, wind or clouds.
+  together: the steps in "parts" start at the same time (each by a different role, at most one "say" among them); the group ends when all of them have ended. Only here "parts" is not empty.
+  seconds: how long a move, enter, exit or wait takes (0 = the default, at most 10).
+- Weather and light: the first step of every scene is one effect step on the stage of ${weatherWords.join(', ')} that fits the scene and the mood (calm: night or clouds at bedtime; cheerful: day; exciting: wind or clouds; spookyButKind: night). Leave it out only for a good reason (e.g. the scene goes on at once where the one before stopped); weather from an earlier scene does not carry over.
+- Length: 1 to 6 scenes; the whole story takes 30 to 90 seconds when played (about 150 spoken words per minute plus the movements), so keep it short: about 8 to 20 lines in all.
+- Title: at most ${askedLimits['title']} characters. Mood: calm, cheerful, exciting or spookyButKind (the effects play in it; a mood given below is the story's). Look: how the effects are drawn: crayon when the drawings are drawn with crayons, pencils or felt pens, paper for paint, collage, mixed or unknown, unless the family asks otherwise. Outline: one entry per scene in order, with its place and a summary of at most ${askedLimits['summary']} characters.
+- Use only the figure ids and place ids given below.''';

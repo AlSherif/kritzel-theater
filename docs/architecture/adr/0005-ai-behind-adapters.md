@@ -56,3 +56,9 @@ Option 1.
 `FigureNamer` was never built. The ports as implemented: `DrawingAnalyzer` in `drawings` (the AI scan of a drawing
 and the parts of a figure, [ADR-0017](0017-ai-scan.md); in the part `ai_scan`) and `StageSetAnalyzer` in `stories`
 (a stage set's description). `ScriptAuthor` comes with M4. The rest of the decision is unchanged.
+
+## Amendment: the writer's port (2026-12-19, plan [script-author](../../plans/m4-story-writing-5-script-author.md))
+`ScriptAuthor` exists: the second AI port of `stories`, in its part `writing` (`writing/domain/script_author.dart`),
+with its adapter `OpenRouterScriptAuthor` and the writer's LLM format in `writing/data/` on `ai_access`'s gateway (slot
+`story`, text only). Its domain (the `StoryRequest` builder, the modifiers, own lines, the change round's merge) knows
+no AI details; its tests use a fake gateway on answers written in the format.

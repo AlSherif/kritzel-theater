@@ -1,0 +1,529 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import '../../library/library.dart' show StoryBrief;
+import '../../script/script.dart';
+import '../../stage_sets/stage_sets.dart'
+    show
+        PlacedFigure,
+        PlacedFigureId,
+        PlateScreenBase,
+        ScreenDirection,
+        ScreenId,
+        StageRole,
+        StageScreen,
+        StageSet,
+        StageSetId,
+        screenRefOf;
+import 'own_lines.dart';
+import 'story_modifiers.dart';
+
+/// The longest input text a request may carry, in characters: with the writer's longest
+/// instructions (about 5,000) it stays under the gateway's 20,000-character limit
+/// (`writing/data` checks the sum in a test). The spike's inputs measure 2,000 to 7,100; the
+/// whole library of six photos (14,500) is too much: the family picks fewer.
+const maxStoryInputCharacters = 14000;
+
+/// The place id of an empty paper stage (a scene that plays on no screen).
+const paperPlace = 'paper';
+
+/// What the writer knows of a library figure, as text only (plan script-author, Decision 3):
+/// never an image, never the drawing's id. Built by `writing/data` from `drawings`'
+/// `FigureCatalog`; tags in English as the AI scan stores them (`kind:animal`).
+final class FigureFacts {
+  FigureFacts({
+    this.name,
+    this.role = StageRole.actor,
+    this.makesSounds = true,
+    this.what,
+    this.summary,
+    this.sizeClass,
+    List<String> tags = const [],
+    this.looks,
+    this.startScale = 1,
+    this.drawingTitle,
+    List<String> drawingStyle = const [],
+    List<String> drawingTechnique = const [],
+    this.plate = false,
+  })  : tags = List.unmodifiable(tags),
+        drawingStyle = List.unmodifiable(drawingStyle),
+        drawingTechnique = List.unmodifiable(drawingTechnique);
+
+  /// The family's name for it; null while unnamed.
+  final String? name;
+
+  /// Its default role (the stage role it starts with when placed).
+  final StageRole role;
+  final bool makesSounds;
+
+  /// What it is, in a few words ("rabbit"), and a short description, in the scan's language.
+  final String? what;
+  final String? summary;
+
+  /// How big it is in its own world (`tiny` … `huge`).
+  final String? sizeClass;
+
+  /// Its description's tags (`category:word`) and the family's own tags.
+  final List<String> tags;
+
+  /// How it is drawn: `left`, `right` (a side view looking that way), `front` or `top`.
+  final String? looks;
+
+  /// The size it starts at when it comes on stage without a placement (from its size class).
+  final double startScale;
+
+  /// The title of the drawing it was cut out of.
+  final String? drawingTitle;
+
+  /// The `style:` and `technique:` words of its drawing (Decision 13: the look per story).
+  final List<String> drawingStyle;
+  final List<String> drawingTechnique;
+
+  /// Whether it is a background plate (a screen's base), not a figure to cast.
+  final bool plate;
+}
+
+/// A place a scene can play on: a screen of a chosen stage set, by its opaque [alias] (`p1` …).
+final class StoryPlace {
+  const StoryPlace(this.alias, this.stageSet, this.screen, this.number);
+
+  final String alias;
+  final StageSet stageSet;
+  final StageScreen screen;
+
+  /// The screen's place in its stage set's path, 1 first.
+  final int number;
+
+  /// How the story refers to it (ADR-0022).
+  ScreenRef get ref => screenRefOf(stageSet.id, screen.id);
+
+  /// The direction the camera pans or a travel goes into this screen from the one before; null
+  /// for the first screen.
+  StageDirection? get wayIn => switch (screen.way?.toward) {
+        null => null,
+        ScreenDirection.left => StageDirection.left,
+        ScreenDirection.right => StageDirection.right,
+        ScreenDirection.up => StageDirection.up,
+        ScreenDirection.down => StageDirection.down,
+      };
+
+  /// The screens a travel into this screen scrolls (its way's loop), 2 without one.
+  int get travelScreens => switch (screen.way?.loopScreens) {
+        final n? when n > 0 => n,
+        _ => 2,
+      };
+}
+
+/// A figure the story may cast, by its opaque [alias] (`f1` …): the family's chosen figures and
+/// the figures placed in the chosen stage sets.
+final class StoryFigure {
+  const StoryFigure(this.alias, this.ref, this.facts);
+
+  final String alias;
+  final FigureRef ref;
+
+  /// Null when the library has no facts for it (a figure deleted since it was placed).
+  final FigureFacts? facts;
+}
+
+/// A placed figure painted into its screen (fixed and silent) that a story casts: the review
+/// asks before it takes it out of the background (Decision 8, plan prompt-screen).
+final class BackgroundFigure {
+  const BackgroundFigure(this.stageSet, this.screen, this.placed, this.figure);
+
+  final StageSetId stageSet;
+  final ScreenId screen;
+  final PlacedFigureId placed;
+  final FigureRef figure;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BackgroundFigure &&
+      other.stageSet == stageSet &&
+      other.screen == screen &&
+      other.placed == placed &&
+      other.figure == figure;
+
+  @override
+  int get hashCode => Object.hash(stageSet, screen, placed, figure);
+}
+
+/// What the writer is asked (text only, Decision 3): the family's wish and the chosen stage sets
+/// and figures with their opaque ids. Built by [buildStoryRequest]; the same request serves the
+/// first send, a change round and the repair (the ids stay the same).
+final class StoryRequest {
+  StoryRequest._({
+    required this.brief,
+    required this.language,
+    required this.ownLines,
+    required this.tone,
+    required this.genre,
+    required this.seed,
+    required List<StoryPlace> places,
+    required List<StoryFigure> figures,
+    required Map<FigureRef, FigureFacts> plates,
+  })  : places = List.unmodifiable(places),
+        figures = List.unmodifiable(figures),
+        _plates = Map.unmodifiable(plates);
+
+  final StoryBrief brief;
+
+  /// The story's language (`de` or `en`, Decision 12): every text is written in it.
+  final String language;
+  final List<OwnLine> ownLines;
+  final StoryModifier? tone;
+  final StoryModifier? genre;
+  final StoryModifier? seed;
+  final List<StoryPlace> places;
+  final List<StoryFigure> figures;
+
+  /// The facts of the screens' plates, read for the drawings' look only.
+  final Map<FigureRef, FigureFacts> _plates;
+
+  /// The mood the tone sets (the spike's table); null = the writer picks it.
+  StoryMood? get mood => moodOfTone(tone?.id);
+
+  /// The place with [alias]; null for an unknown one (and for [paperPlace]).
+  StoryPlace? place(String alias) =>
+      places.where((p) => p.alias == alias).firstOrNull;
+
+  /// The figure with [alias]; null for an unknown one.
+  StoryFigure? figure(String alias) =>
+      figures.where((f) => f.alias == alias).firstOrNull;
+
+  /// The alias of the library figure [ref]; null when the request doesn't hold it.
+  String? aliasOf(FigureRef ref) =>
+      figures.where((f) => f.ref == ref).firstOrNull?.alias;
+
+  /// The place a [ScreenRef] names; null when no chosen stage set has it.
+  StoryPlace? placeOf(ScreenRef ref) =>
+      places.where((p) => p.ref == ref).firstOrNull;
+
+  /// The request's input as text (the writer's user message): the places, the figures, the
+  /// drawings' look and the family's wish. With [only] (a follow-up on a story: a change round,
+  /// a repair), the places and figures the story uses in full and the others by id and name, so
+  /// a large choice still fits next to the story.
+  String describe({({Set<String> places, Set<String> figures})? only}) =>
+      _describe(this, only);
+
+  /// The full input text ([describe] without a narrowing).
+  late final String inputText = describe();
+}
+
+/// What [buildStoryRequest] made: a request, or too much material for one request.
+sealed class StoryRequestBuild {
+  const StoryRequestBuild();
+}
+
+final class StoryRequestReady extends StoryRequestBuild {
+  const StoryRequestReady(this.request);
+
+  final StoryRequest request;
+}
+
+/// The chosen stage sets and figures don't fit one request ([characters] over [limit]): the
+/// family picks fewer (plan prompt-screen shows it).
+final class StoryRequestTooMuch extends StoryRequestBuild {
+  const StoryRequestTooMuch(this.characters, this.limit);
+
+  final int characters;
+  final int limit;
+}
+
+/// The request for [brief] in [language] over the chosen [stageSets] (the brief's, as stored
+/// now, in its order; gone ones left out) and the library's [facts] of every figure they hold
+/// and the brief names (plan script-author, Decision 3). The places are the stage sets' screens
+/// in path order (`p1` …); the figures (`f1` …) are the brief's chosen figures first (one
+/// without facts, gone from the library, left out), then the figures placed in the stage sets,
+/// each library figure once. Modifier ids this version doesn't
+/// know are left out of the request (the brief keeps them).
+StoryRequestBuild buildStoryRequest(
+  StoryBrief brief, {
+  required String language,
+  required List<StageSet> stageSets,
+  required Map<FigureRef, FigureFacts> facts,
+  int limit = maxStoryInputCharacters,
+}) {
+  final places = <StoryPlace>[
+    for (final set in stageSets)
+      for (final (i, screen) in set.screens.indexed)
+        StoryPlace('p?', set, screen, i + 1),
+  ];
+  final numbered = [
+    for (final (i, p) in places.indexed)
+      StoryPlace('p${i + 1}', p.stageSet, p.screen, p.number),
+  ];
+  final refs = <FigureRef>{
+    // A chosen figure the library no longer has is left out; a placed one stays (its
+    // placement names it and the flat image shows it).
+    for (final ref in brief.figures)
+      if (facts.containsKey(ref)) ref,
+    for (final set in stageSets)
+      for (final screen in set.screens)
+        for (final placed in screen.figures) placed.figure,
+  };
+  final figures = [
+    for (final (i, ref) in refs.indexed)
+      StoryFigure('f${i + 1}', ref, facts[ref]),
+  ];
+  final request = StoryRequest._(
+    brief: brief,
+    language: language,
+    ownLines: ownLinesOf(brief.ownLines),
+    tone: modifierOf(ModifierKind.tone, brief.tone),
+    genre: modifierOf(ModifierKind.genre, brief.genre),
+    seed: modifierOf(ModifierKind.seed, brief.seed),
+    places: numbered,
+    figures: figures,
+    plates: {
+      for (final place in numbered)
+        if (place.screen.base case PlateScreenBase(:final plate))
+          if (facts[plate] case final f?) plate: f,
+    },
+  );
+  final characters = request.inputText.length;
+  return characters > limit
+      ? StoryRequestTooMuch(characters, limit)
+      : StoryRequestReady(request);
+}
+
+/// The look the chosen drawings suggest (Decision 13): `crayon` when most drawings with a
+/// technique are drawn with crayons, pencils or felt pens, else `paper` (paint, collage, mixed
+/// or unknown). Sent as a hint; the writer decides.
+StoryStyle suggestedLook(StoryRequest request) {
+  var drawn = 0, other = 0;
+  for (final facts in _drawingFacts(request)) {
+    for (final word in facts.drawingTechnique) {
+      if (_drawnTechniques.contains(word)) {
+        drawn++;
+      } else {
+        other++;
+      }
+    }
+  }
+  return drawn > other ? StoryStyle.crayon : StoryStyle.paper;
+}
+
+const _drawnTechniques = {
+  'crayon',
+  'pencil',
+  'coloured_pencil',
+  'felt_pen',
+  'ballpoint_pen',
+  'chalk',
+  'ink',
+};
+
+/// One facts entry per drawing (by title and words) of the figures and plates the request holds.
+Iterable<FigureFacts> _drawingFacts(StoryRequest request) {
+  final seen = <String>{};
+  return [
+    for (final f in [
+      ...request.figures.map((f) => f.facts).whereType<FigureFacts>(),
+      ...request._plates.values,
+    ])
+      if (seen.add('${f.drawingTitle}|${f.drawingStyle}|${f.drawingTechnique}'))
+        f,
+  ];
+}
+
+String _num(double v) => v.toStringAsFixed(2);
+String _quote(String? s) => s == null || s.isEmpty ? '(none)' : '"$s"';
+
+String _languageName(String language) =>
+    language == 'de' ? 'German' : 'English';
+
+String _describe(
+    StoryRequest request, ({Set<String> places, Set<String> figures})? only) {
+  final out = StringBuffer();
+  final figureByRef = {for (final f in request.figures) f.ref: f};
+  String aliasOf(FigureRef ref) => figureByRef[ref]?.alias ?? '?';
+
+  String placedText(PlacedFigure p) {
+    final f = figureByRef[p.figure];
+    final name = p.name ?? f?.facts?.name;
+    return '${aliasOf(p.figure)} ${_quote(name)} '
+        '(${p.role.name}, ${p.makesSounds ? 'speaks' : 'silent'}'
+        '${p.description == null ? '' : ', ${_quote(p.description)}'}'
+        '${p.tags.isEmpty ? '' : ', tags ${p.tags.join(', ')}'}) '
+        'at x ${_num(p.x)}, y ${_num(p.y)}, size ${_num(p.scale)}';
+  }
+
+  if (request.places.isEmpty) {
+    out.writeln('No stage set: every scene plays on "$paperPlace" (an empty '
+        'paper stage).');
+  } else {
+    out.writeln('${only == null ? 'Places' : 'Places (those the story uses)'}'
+        ' (a scene plays on one; "$paperPlace" is an empty paper stage):');
+    StageSet? current;
+    for (final place in request.places) {
+      final set = place.stageSet;
+      if (!identical(set, current)) {
+        current = set;
+        out.writeln('Stage set ${_quote(set.title)}, setting '
+            '${_quote(set.setting)}'
+            '${set.tags.isEmpty ? '' : ', tags ${set.tags.join(', ')}'}. '
+            'Its screens are places in path order; a story usually plays '
+            'them in order (it may use fewer or come back).');
+      }
+      if (only != null && !only.places.contains(place.alias)) continue;
+      final plateTitle = switch (place.screen.base) {
+        PlateScreenBase(:final plate) => request._plates[plate]?.drawingTitle,
+        _ => null,
+      };
+      final way = place.wayIn;
+      out.writeln('- ${place.alias}: screen ${place.number}'
+          '${way == null ? '' : ', the way in goes ${way.name} from screen ${place.number - 1}'}'
+          '${switch (place.screen.base) {
+        PlateScreenBase() => ', painted from the drawing ${_quote(plateTitle)}',
+        _ => ', plain paper',
+      }}.');
+      final live = [
+        for (final p in place.screen.figures)
+          if (p.isLive) p
+      ];
+      final painted = [
+        for (final p in place.screen.figures)
+          if (!p.isLive) p
+      ];
+      if (live.isNotEmpty) {
+        out.writeln('  Standing on it (shown only when cast; put them in '
+            '"start" near their place): ${live.map(placedText).join('; ')}.');
+      }
+      if (painted.isNotEmpty) {
+        out.writeln('  Painted into the picture (never move or speak unless '
+            'cast): ${painted.map(placedText).join('; ')}.');
+      }
+    }
+  }
+  out.writeln();
+  if (request.figures.isEmpty) {
+    out.writeln('No figures: the narrator tells the story alone.');
+  } else {
+    out.writeln('${only == null ? 'Figures' : 'Figures (those the story uses)'}'
+        ' (id: name; what it is; default role; speaks or silent; size in its '
+        'world; drawn looking; description; tags):');
+    for (final figure in request.figures) {
+      if (only != null && !only.figures.contains(figure.alias)) continue;
+      final d = figure.facts;
+      if (d == null) {
+        out.writeln('- ${figure.alias}: (no description)');
+        continue;
+      }
+      out.writeln('- ${figure.alias}: ${_quote(d.name)}; ${d.what ?? '?'}; '
+          '${d.role.name}; ${d.makesSounds ? 'speaks' : 'silent'}; '
+          '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}; '
+          '${d.summary ?? ''}; ${d.tags.join(', ')}');
+    }
+  }
+  if (only != null) {
+    // Narrowed for size, but every id stays choosable: a repair of an unknown id or a change
+    // that brings in a new place or figure needs them.
+    final otherPlaces = [
+      for (final p in request.places)
+        if (!only.places.contains(p.alias)) '${p.alias} screen ${p.number}',
+    ];
+    final otherFigures = [
+      for (final f in request.figures)
+        if (!only.figures.contains(f.alias))
+          '${f.alias} ${_quote(f.facts?.name)}',
+    ];
+    if (otherPlaces.isNotEmpty) {
+      out.writeln();
+      out.writeln('Other places it may use: ${otherPlaces.join('; ')}.');
+    }
+    if (otherFigures.isNotEmpty) {
+      out.writeln();
+      out.writeln('Other figures it may use: ${otherFigures.join('; ')}.');
+    }
+  }
+  final style = <String>{}, technique = <String>{};
+  for (final f in _drawingFacts(request)) {
+    style.addAll(f.drawingStyle);
+    technique.addAll(f.drawingTechnique);
+  }
+  out.writeln();
+  out.writeln('The drawings: technique '
+      '${technique.isEmpty ? 'unknown' : technique.join(', ')}; style '
+      '${style.isEmpty ? 'unknown' : style.join(', ')} (suggested look: '
+      '${suggestedLook(request).name}).');
+  out.writeln();
+  out.write(describeWish(request));
+  return out.toString();
+}
+
+/// The family's wish as the request's last lines: the prompt (or that there is none), the own
+/// lines, then the writer inputs picked (story modifiers spike): a story idea, a tone with its
+/// mood, a genre; and the story's language.
+String describeWish(StoryRequest request) {
+  final out = StringBuffer();
+  final language = _languageName(request.language);
+  final prompt = request.brief.prompt?.trim() ?? '';
+  if (prompt.isEmpty) {
+    out.writeln('The family gave no prompt. Make up a story that fits these '
+        'figures and places.');
+  } else {
+    out.writeln('The family asks for: $prompt');
+  }
+  if (request.ownLines.isNotEmpty) {
+    out.writeln('The family wrote these lines; keep each word for word, in '
+        'this order, said by this speaker (add only staging and other lines '
+        'around them):');
+    for (final line in request.ownLines) {
+      out.writeln('- ${line.speaker ?? 'narrator'}: ${line.text}');
+    }
+  }
+  for (final (label, modifier) in [
+    ('Story idea', request.seed),
+    ('Tone (how the story feels)', request.tone),
+    ('Genre (what kind of story)', request.genre),
+  ]) {
+    if (modifier == null) continue;
+    out.writeln('$label: ${modifier.en}. ${modifier.instruction}');
+  }
+  if (request.mood case final mood?) out.writeln('Mood: ${mood.name}.');
+  out.writeln('Write every text of the story in $language, whatever the '
+      'language of the names and descriptions above (keep the figures\' names '
+      'as the family wrote them).');
+  return out.toString();
+}
+
+/// The placed figures painted into their screens (fixed and silent) that [script] casts in a
+/// scene playing on that screen (Decision 8): the figure of a role on stage or acting there, or
+/// one a role turns into. In scene order, each once.
+List<BackgroundFigure> figuresTakenFromBackground(
+    StoryScript script, StoryRequest request) {
+  final castFigure = {for (final c in script.cast) c.id: c.figure};
+  final taken = <BackgroundFigure>[];
+  for (final scene in script.scenes) {
+    final place = switch (scene.backdrop) {
+      ScreenBackdrop(:final screen) => request.placeOf(screen),
+      _ => null,
+    };
+    if (place == null) continue;
+    final figures = <FigureRef>{};
+    for (final p in scene.onStage) {
+      if (p.figure ?? castFigure[p.role] case final f?) figures.add(f);
+    }
+    void visit(TimelineStep step) {
+      switch (step) {
+        case TogetherStep(:final steps):
+          steps.forEach(visit);
+        case TransformStep(:final to):
+          figures.add(to);
+        case EnterStep(:final role):
+          if (castFigure[role] case final f?) figures.add(f);
+        default:
+          break;
+      }
+    }
+
+    [...?scene.travel?.during, ...scene.timeline].forEach(visit);
+    for (final placed in place.screen.figures) {
+      if (placed.isLive || !figures.contains(placed.figure)) continue;
+      final found = BackgroundFigure(
+          place.stageSet.id, place.screen.id, placed.id, placed.figure);
+      if (!taken.contains(found)) taken.add(found);
+    }
+  }
+  return taken;
+}

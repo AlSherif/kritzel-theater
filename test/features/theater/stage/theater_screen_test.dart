@@ -30,8 +30,9 @@ class NoImages implements TheaterImages {
 const fox = RoleId('fox');
 const hedgehog = RoleId('hedgehog');
 
-ValidScript shortShow() {
+ValidScript shortShow({StoryStyle style = StoryStyle.paper}) {
   final script = StoryScript(
+    style: style,
     cast: const [
       CastMember(id: fox, name: 'Fox', figure: FigureRef('fig-fox')),
       CastMember(id: hedgehog, name: 'Hedgehog', figure: FigureRef('fig-hh')),
@@ -79,7 +80,9 @@ void main() {
   Future<void> pumpHome(WidgetTester tester,
       {Size size = const Size(844, 390),
       Locale locale = const Locale('en'),
-      SpeakerCueStyle? cueStyle}) async {
+      SpeakerCueStyle? cueStyle,
+      StoryStyle style = StoryStyle.paper,
+      EffectsLook? effectsLook}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -102,11 +105,12 @@ void main() {
               onPressed: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => TheaterScreen(
-                  script: shortShow(),
+                  script: shortShow(style: style),
                   language: 'en-US',
                   images: const NoImages(),
                   voice: voice,
                   cueStyle: cueStyle,
+                  effectsLook: effectsLook,
                   onProbe: probes.add,
                 ),
               )),
@@ -358,6 +362,27 @@ void main() {
       voice.lines.last.done.complete();
       await pumpUntil(tester, find.byKey(const ValueKey('replay')));
     });
+
+    // The effects look (plan script-author, Decision 14): the story's style unless the stage
+    // setting says paper or crayon; the story itself is not changed.
+    for (final (story, stored, given, shown) in [
+      (StoryStyle.crayon, null, null, StoryStyle.crayon),
+      (StoryStyle.paper, 'crayon', null, StoryStyle.crayon),
+      (StoryStyle.crayon, 'paper', null, StoryStyle.paper),
+      (StoryStyle.crayon, 'paper', EffectsLook.automatic, StoryStyle.crayon),
+    ]) {
+      testWidgets(
+          'a ${story.name} story with the look ${given?.name ?? stored ?? 'unset'} '
+          'plays its effects in ${shown.name}', (tester) async {
+        SharedPreferences.setMockInitialValues(
+            {if (stored != null) 'theater.effectsLook': stored});
+        await pumpHome(tester, style: story, effectsLook: given);
+        await openTheater(tester);
+        expect(probes.single.effectsStyle, shown);
+        final screen = tester.widget<TheaterScreen>(find.byType(TheaterScreen));
+        expect(screen.script.script.style, story);
+      });
+    }
   });
 }
 

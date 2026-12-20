@@ -10,7 +10,8 @@ import '../domain/stage_style.dart';
 import 'stage_settings_section.dart';
 
 /// The family's stage settings ("Stage", in the settings hub next to `audio`'s "Voices"): the
-/// speaker cue style (none plus five) and the caption style (band or bubble) as big choice tiles,
+/// speaker cue style (none plus five), the caption style (band or bubble) and the effects look
+/// (as the story says, always paper, always crayon) as big choice tiles,
 /// with a live preview stage; phone portrait in one column, wider screens with tiles and preview
 /// side by side. Choices are saved at once.
 class StageSettingsScreen extends StatefulWidget {
@@ -34,6 +35,7 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
       widget.stagePreferences ?? StagePreferences();
   var _cueStyle = StagePreferences.defaultCueStyle;
   var _captionStyle = StagePreferences.defaultCaptionStyle;
+  var _effectsLook = StagePreferences.defaultEffectsLook;
   var _loaded = false;
 
   /// The last save, so saves run in order.
@@ -48,10 +50,12 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
   Future<void> _load() async {
     final cueStyle = await _preferences.cueStyle();
     final captionStyle = await _preferences.captionStyle();
+    final effectsLook = await _preferences.effectsLook();
     if (!mounted) return;
     setState(() {
       _cueStyle = cueStyle;
       _captionStyle = captionStyle;
+      _effectsLook = effectsLook;
       _loaded = true;
     });
   }
@@ -76,6 +80,11 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
     _save(() => _preferences.setCaptionStyle(style));
   }
 
+  void _chooseEffectsLook(EffectsLook look) {
+    setState(() => _effectsLook = look);
+    _save(() => _preferences.setEffectsLook(look));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -93,9 +102,11 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
                     child: StageSettingsSection(
                       cueStyle: _cueStyle,
                       captionStyle: _captionStyle,
+                      effectsLook: _effectsLook,
                       livePreview: widget.livePreview,
                       onCue: _chooseCue,
                       onCaption: _chooseCaption,
+                      onEffectsLook: _chooseEffectsLook,
                     ),
                   ),
                 ),

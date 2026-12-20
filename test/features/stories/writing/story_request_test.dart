@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+
+import 'writing_fixtures.dart';
+
+void main() {
+  test('places are the screens in path order, figures the chosen then placed',
+      () {
+    final request = meadowRequest();
+    expect(request.places.map((p) => p.alias), ['p1', 'p2']);
+    expect(request.place('p1')!.ref, const ScreenRef('set1/a'));
+    expect(request.place('p2')!.wayIn, StageDirection.right);
+    expect(request.place('p1')!.wayIn, isNull);
+    expect(request.place(paperPlace), isNull);
+    expect([
+      for (final f in request.figures) (f.alias, f.ref.id)
+    ], [
+      ('f1', 'cat'),
+      ('f2', 'rabbit'),
+      ('f3', 'ball'),
+      ('f4', 'tree'),
+      ('f5', 'owl'),
+    ]);
+    expect(request.aliasOf(const FigureRef('owl')), 'f5');
+    expect(request.placeOf(const ScreenRef('set1/b'))!.alias, 'p2');
+  });
+
+  test('the input is text only: names, roles, tags and the wish, no ids', () {
+    final text = meadowRequest(
+            brief: meadowBrief(
+                tone: 'spooky',
+                genre: 'ballad',
+                seed: 'rescue',
+                ownLines: ['Hoppel: Wo ist mein Ball?', 'Erzähler: Ende.']))
+        .inputText;
+    expect(
+        text,
+        contains('Stage set "Die Wiese", setting "eine Wiese im '
+            'Sommer", tags sommer'));
+    expect(text, contains('- p1: screen 1, painted from the drawing "Wiese"'));
+    expect(
+        text, contains('- p2: screen 2, the way in goes right from screen 1'));
+    expect(text, contains('f2 "Hoppel" (actor, speaks) at x 0.30, y 0.80'));
+    expect(text, contains('Painted into the picture'));
+    expect(text, contains('f4 "Baum" (fixed, silent)'));
+    expect(text, contains('- f1: "Mimi"; Katze; actor; speaks; small'));
+    expect(text, contains('kind:animal, character:cheeky'));
+    expect(text, contains('The family asks for: Hoppel sucht seinen Ball.'));
+    expect(text, contains('- Hoppel: Wo ist mein Ball?'));
+    expect(text, contains('- narrator: Ende.'));
+    expect(text, contains('Story idea: Rescue. Someone is trapped'));
+    expect(text, contains('Tone (how the story feels): A little spooky.'));
+    expect(text, contains('Genre (what kind of story): Ballad.'));
+    expect(text, contains('Mood: spookyButKind.'));
+    expect(text, contains('Write every text of the story in German'));
+    // Opaque ids only: no stage set, screen or library ids.
+    for (final id in ['set1', 'rabbit', 'plate-meadow', 'pr', 'cat']) {
+      expect(text, isNot(contains(RegExp('\\b$id\\b'))), reason: id);
+    }
+  });
+
+  test('the drawings\' style and technique tags of every chosen drawing', () {
+    final text = meadowRequest().inputText;
+    expect(text, contains('technique paint, crayon, felt_pen'));
+    expect(text, contains('style scribbly'));
+    expect(text, contains('suggested look: crayon'));
+  });
+
+  test('the suggested look follows the drawings\' techniques (Decision 13)',
+      () {
+    StoryStyle look(List<String> techniques) {
+      final facts = {
+        for (final (i, t) in techniques.indexed)
+          FigureRef('f$i'):
+              FigureFacts(drawingTitle: 'd$i', drawingTechnique: [t]),
+      };
+      final built = buildStoryRequest(StoryBrief(figures: [...facts.keys]),
+          language: 'en', stageSets: const [], facts: facts);
+      return suggestedLook((built as StoryRequestReady).request);
+    }
+
+    expect(look(['crayon', 'pencil', 'paint']), StoryStyle.crayon);
+    expect(look(['felt_pen']), StoryStyle.crayon);
+    expect(look(['paint', 'watercolour']), StoryStyle.paper);
+    expect(look([]), StoryStyle.paper);
+  });
+
+  test('without a prompt the writer makes one up; an unknown id is left out',
+      () {
+    final request = meadowRequest(
+        brief: meadowBrief(prompt: null, tone: 'gone'), language: 'en');
+    expect(request.tone, isNull);
+    expect(request.mood, isNull);
+    expect(request.inputText, contains('The family gave no prompt.'));
+    expect(request.inputText, isNot(contains('Mood:')));
+    expect(request.inputText, contains('in English'));
+  });
+
+  test('too much material is reported, not sent', () {
+    final built = buildStoryRequest(meadowBrief(),
+        language: 'de',
+        stageSets: [meadowSet()],
+        facts: meadowFacts,
+        limit: 200);
+    expect(built, isA<StoryRequestTooMuch>());
+    final tooMuch = built as StoryRequestTooMuch;
+    expect(tooMuch.limit, 200);
+    expect(tooMuch.characters, greaterThan(200));
+  });
+
+  test('a narrowed input lists the other places and figures by id', () {
+    final text =
+        meadowRequest().describe(only: (places: {'p1'}, figures: {'f2'}));
+    expect(text, contains('- p1:'));
+    expect(text, isNot(contains('- p2:')));
+    expect(text, contains('- f2: "Hoppel"'));
+    expect(text, isNot(contains('- f1:')));
+    expect(text, contains('Other places it may use: p2 screen 2.'));
+    expect(text, contains('f1 "Mimi"'));
+  });
+
+  test('a cast painted figure is taken from the background (Decision 8)', () {
+    final request = meadowRequest();
+    final script = StoryScript(cast: const [
+      CastMember(id: RoleId('baum'), name: 'Baum', figure: FigureRef('tree')),
+      CastMember(id: RoleId('eule'), name: 'Eule', figure: FigureRef('owl')),
+      CastMember(id: RoleId('mimi'), name: 'Mimi', figure: FigureRef('cat')),
+    ], scenes: [
+      Scene(
+          id: 'scene_1',
+          backdrop: ScreenBackdrop(request.place('p1')!.ref),
+          onStage: const [
+            Placement(role: RoleId('baum'), at: StagePoint(0.8, 0.9)),
+          ],
+          timeline: [
+            SayStep(const RoleSpeaker(RoleId('baum')), 'Hallo'),
+          ]),
+      Scene(
+          id: 'scene_2',
+          backdrop: ScreenBackdrop(request.place('p2')!.ref),
+          timeline: [
+            const EnterStep(RoleId('mimi'), StagePoint(0.5, 0.9)),
+            const EnterStep(RoleId('eule'), StagePoint(0.6, 0.5)),
+          ]),
+    ]);
+    // The owl makes sounds: it is live, not painted, so only the tree counts.
+    expect(figuresTakenFromBackground(script, request), [
+      const BackgroundFigure(StageSetId('set1'), ScreenId('a'),
+          PlacedFigureId('pt'), FigureRef('tree')),
+    ]);
+  });
+}

@@ -123,3 +123,10 @@ or dropped (2026-12-15). Now:
   consumer bug (`ArgumentError`) before anything is sent; `AnswerReader` reads an answer and keeps whatever it can't
   map; `AiProblem` with `aiProblemMessage` and `aiProblemNeedsSettings` gives every consumer the same failure message
   and way out, while the consumers keep their own domain failure types (their domain code imports no other module).
+
+## Amendment: one tap, every send (2026-12-19, plan [script-author](../../plans/m4-story-writing-5-script-author.md), review B7)
+A consumer's `maxCostUsd` for `ensureAiSend` covers **every send one tap may cause**, not just the first: the story
+writer sends up to three requests for one tap (the story, one retry when the answer is cut off or unreadable, one repair
+round when it breaks a rule), so its `estimateCostUsd` is three times the first request's upper estimate, and the cost
+gate decides once for the tap. The gateway still adds each paid request's reported cost to today's spend. The second
+model slot `story` (text in, a long structured answer out) joins `vision`; slots stay named by capability.
