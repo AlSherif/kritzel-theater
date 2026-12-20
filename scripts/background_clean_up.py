@@ -336,13 +336,19 @@ def sheet(tiles, holes, path, tile_width=360, columns=4, quality=78):
     cv2.imwrite(str(path), np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, quality])
 
 
+# The learned models' order on the inpainting spike's sheets: the recommended one first.
+LEARNED_ORDER = ['lama-fp16w', 'lama', 'lama-int8', 'mi-gan-512', 'lama-dilated-celebahq']
+
+
 def learned_sheet(tiles, results, holes, group, path):
     """The inpainting spike's committed sheet (plan inpainting-models-spike, Decision 6): the
     hole, the app's fill at 35 % (the owner's baseline), each learned model, and the owner's two
     AI favourites from the clean-up spike: GPT Image 2.6 flare raw and pasted (instruction v2
     where it ran, else v1) and Nano Banana 3 raw (v2 where it ran, else run 2, else v1)."""
     small = [(n, img) for n, img in tiles if n in {'before', 'truth', 'app 35 %'}]
-    small += [(n.replace('learned ', ''), img) for n, img in results.items() if n.startswith('learned ')]
+    learned = sorted((n for n in results if n.startswith('learned ')),
+                     key=lambda n: (LEARNED_ORDER.index(n[8:]) if n[8:] in LEARNED_ORDER else 99, n))
+    small += [(n[8:], results[n]) for n in learned]
     gpt = 'openai-gpt-image-2.6-flare'
     for stem in (f'{gpt}-v2', gpt):
         if f'AI {stem} raw' in results:
