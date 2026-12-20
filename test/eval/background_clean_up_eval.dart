@@ -219,7 +219,8 @@ Future<List<CleanUpCase>> realCases(TruthPhoto truth,
     bgr: bgr,
     hole: hole,
     remove: [for (final a in truth.actors) a.name],
-    keep: [for (final i in truth.items) i.name],
+    keep: keptWithout([for (final i in truth.items) i.name],
+        [for (final a in truth.actors) a.name]),
     maskSource: sources,
   ));
   for (final light in lights) {
@@ -239,11 +240,13 @@ Future<List<CleanUpCase>> realCases(TruthPhoto truth,
       bgr: bgr,
       hole: fits ? mask.pixels : inkInBox(bgr, w, h, light.box),
       remove: [light.name],
-      keep: [
+      keep: keptWithout([
         for (final a in truth.actors) a.name,
         for (final i in truth.items)
           if (boxIou(i.box, light.box) < 0.3) i.name,
-      ],
+      ], [
+        light.name
+      ]),
       maskSource: [
         '${light.name}: ${fits ? 'model figure' : 'ink in its box (no model figure)'}'
       ],
@@ -251,6 +254,12 @@ Future<List<CleanUpCase>> realCases(TruthPhoto truth,
   }
   return cases;
 }
+
+/// [names] without any of [removed] (a name in both would tell the model to remove and keep
+/// the same thing) and without repeats.
+List<String> keptWithout(List<String> names, List<String> removed) => [
+      ...{...names}.where((n) => !removed.contains(n))
+    ];
 
 void _or(Uint8List into, Uint8List mask) {
   for (var i = 0; i < into.length; i++) {
@@ -585,7 +594,8 @@ String slugOf(String model) =>
 /// counts every request recorded in [dir]'s `ai-runs.json` (the cap holds across runs), and a
 /// request whose cost is unknown (no answer, or an answer without `usage.cost`) counts with its
 /// estimate; only a refused request (4xx) counts nothing. Writes `ai-<model>[-<tag>].png` (the
-/// answer scaled to the drawing; [tag] tells a repeat run apart) and `ai-<model>[-<tag>]-pasted.png`
+/// answer scaled to the drawing; [tag] tells a repeat run apart, `v<n>` by default for an
+/// [instruction] other than 1) and `ai-<model>[-<tag>]-pasted.png`
 /// (pasted into the hole only) to each case's folder, and `ai-runs.json` (cost, time, status per
 /// request). An answer that can't be read is recorded as an error; the run goes on.
 Future<List<AiRun>> runAi({
@@ -600,6 +610,19 @@ Future<List<AiRun>> runAi({
   int instruction = 1,
   void Function(String line)? progress,
 }) async {
+  // An instruction other than v1 always writes its own files (never over the v1 answers).
+  final runTag = instruction != 1 && tag.isEmpty ? 'v$instruction' : tag;
+  if (instruction == 2) {
+    final stale = [
+      for (final c in cases)
+        if (c is _ReadCase && !c.hasKeepList) c.name
+    ];
+    if (stale.isNotEmpty) {
+      throw StateError(
+          'No keep list in ${stale.join(', ')}: write the inputs again '
+          '(KRITZEL_EVAL_BACKGROUND=1) before an instruction v2 run.');
+    }
+  }
   final transport = httpClient ?? http.Client();
   final client = OpenRouterClient(http: transport);
   final runs = <AiRun>[];
@@ -623,7 +646,7 @@ Future<List<AiRun>> runAi({
               'next request could pass the cap');
           return runs;
         }
-        final run = AiRun(tag.isEmpty ? model : '$model#$tag', c.name)
+        final run = AiRun(runTag.isEmpty ? model : '$model#$runTag', c.name)
           ..instruction = instruction;
         runs.add(run);
         final png = _png(c.bgr, c.width, c.height);
@@ -702,7 +725,7 @@ Future<List<AiRun>> runAi({
             run.changedOutside =
                 changedOutside(fill, c.bgr, hole, c.width, c.height, 8);
             final slug =
-                '${slugOf(modelIdOf(model))}${tag.isEmpty ? '' : '-$tag'}';
+                '${slugOf(modelIdOf(model))}${runTag.isEmpty ? '' : '-$runTag'}';
             File('$dir/${c.name}/ai-$slug.png')
                 .writeAsBytesSync(_png(fill, c.width, c.height));
             File('$dir/${c.name}/ai-$slug-pasted.png').writeAsBytesSync(_png(
@@ -761,7 +784,9 @@ CleanUpCase readCase(String name, {String dir = backgroundBuildDir}) {
     bgr: read('drawing.png', cv.IMREAD_COLOR),
     hole: dilated,
     remove: (info['remove']! as List).cast<String>(),
+    // Inputs written before the keep list have none; a v2 run checks [hasKeepList].
     keep: ((info['keep'] as List?) ?? const []).cast<String>(),
+    hasKeepList: info.containsKey('keep'),
     maskSource: (info['maskSource']! as List).cast<String>(),
   );
 }
@@ -778,7 +803,11 @@ final class _ReadCase extends CleanUpCase {
     required super.remove,
     required super.maskSource,
     super.keep,
+    required this.hasKeepList,
   });
+
+  /// The case's inputs carry a keep list (written since instruction v2).
+  final bool hasKeepList;
 
   @override
   Uint8List dilatedHole() => hole;

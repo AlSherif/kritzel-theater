@@ -82,7 +82,7 @@ Status: measured 2026-12-20 with plan [background-clean-up-spike](../plans/m4-st
 ## Results
 Side by side per case, cropped to the holes: the drawing with the hole outlined in magenta, the app's fill (35 %),
 then the **raw** AI answers (GPT Image 2.6 v2, Nano Banana 3 v2, GPT Image 2.6 v1, Nano Banana 3 v1 in two runs), each
-labelled with the guard's verdict; the synthetic sheets show the truth, Nano Banana 3 and FLUX.3 klein:
+labelled with the guard's verdict (ok, removed, left); the synthetic sheets show the truth, Nano Banana 3 and FLUX.3 klein:
 
 | | |
 | --- | --- |
@@ -163,27 +163,30 @@ every raw answer (`guard()` in `scripts/background_clean_up.py`, per case in `me
 - **Removed outside the holes:** the strokes of both (darker or more coloured than the paper, on a lightly blurred
   copy), outside the holes grown by 1.5 % of the long side and a 1 % border: drawing strokes with no answer stroke
   within 7 px are *lost*. `lostShare` is their share of the drawing's strokes there; `largestLostApart` the largest lost
-  piece (pieces closer than 15 px are one) that does not touch the holes' rim, in % of the sheet (a piece touching the
-  rim continues a removed figure: feet, a held rope).
+  piece (pieces closer than 15 px are one) that does not touch the grown holes' rim, in % of the sheet (a piece
+  touching that rim continues a removed figure: feet, a held rope; the sheet's border doesn't count as rim).
 - **Left in the holes:** the drawing's strongest edges in the holes (top 10 % of the gradient) that the answer still
-  has at half the strength within 2 px: `edgesLeft` (share) and `largestLeft` (largest piece, % of the sheet).
+  has at half the strength within 2 px (a flat hole without a visible edge has none): `edgesLeft` (share) and
+  `largestLeft` (largest piece, % of the sheet).
 - **Added** strokes are measured too (`addedShare`) but not judged: the ones seen are a continued sky scribble and the
   paper's shadow that GPT re-renders darker at the sheet's edge.
-- **Proposed rule:** flag when `largestLostApart` ≥ 0.015 % or `lostShare` ≥ 3 % (removed something unasked), or when
-  `edgesLeft` ≥ 8 % and `largestLeft` ≥ 0.03 % (left a thing). Thresholds set by eye on these 49 answers; to be checked
-  on more drawings.
+- **Proposed rule** (`flagged()`): *unaligned* when the alignment doesn't converge, shifts by over 40 px or scales by
+  over 3 % (the answer can't be checked, and as a raw plate it would move the drawing); *removed* when
+  `largestLostApart` ≥ 0.015 % or `lostShare` ≥ 3 %; *left* when `edgesLeft` ≥ 8 % and `largestLeft` ≥ 0.03 %; else
+  *ok*. Any verdict but ok is a flag. Thresholds set by eye on these 49 answers (all aligned); to be checked on more
+  drawings.
 
 ### Per case, instruction v2
 | Case | Model | By eye | Guard | Lost outside | Largest lost apart | Edges left | Largest left | Added | USD |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| family (5 people) | GPT Image 2.6 | sky continued; **the leftmost girl kept** | FLAG | 0.6 % | 0.007 | 11 % | 0.041 | 1.4 % | 0.0467 |
-| family (5 people) | Nano Banana 3 | sky continued; **the leftmost girl kept** | FLAG | 1.6 % | 0.000 | 11 % | 0.041 | 0.0 % | 0.0390 |
+| family (5 people) | GPT Image 2.6 | sky continued; **the leftmost girl kept** | left | 0.6 % | 0.007 | 11 % | 0.041 | 1.4 % | 0.0467 |
+| family (5 people) | Nano Banana 3 | sky continued; **the leftmost girl kept** | left | 1.6 % | 0.000 | 11 % | 0.041 | 0.0 % | 0.0390 |
 | family's sun | GPT Image 2.6 | sun gone, sky continued; nothing else changed | ok | 0.1 % | 0.004 | 0 % | 0.000 | 0.4 % | 0.0467 |
 | cat | GPT Image 2.6 | cat gone, **hearts kept**, scribble continued | ok | 0.1 % | 0.001 | 0 % | 0.000 | 0.2 % | 0.0507 |
 | girl in her room | GPT Image 2.6 | girl gone, **toy kept** | ok | 0.0 % | 0.000 | 0 % | 0.002 | 1.0 % | 0.0509 |
 | girl in her room | Nano Banana 3 | girl gone, toy kept | ok | 0.0 % | 0.000 | 0 % | 0.002 | 0.0 % | 0.0389 |
-| owl | GPT Image 2.6 | **the right wing left**, a few red specks; stick drawing kept | FLAG | 0.0 % | 0.000 | 22 % | 0.196 | 1.2 % | 0.0389 |
-| owl | Nano Banana 3 | wrinkled paper, hearts and leaf kept | ok | 0.7 % | 0.000 | 2 % | 0.065 | 0.0 % | 0.0388 |
+| owl | GPT Image 2.6 | **the right wing left**, a few red specks; stick drawing kept | left | 0.0 % | 0.000 | 22 % | 0.196 | 1.2 % | 0.0389 |
+| owl | Nano Banana 3 | wrinkled paper, hearts and leaf kept | ok | 0.7 % | 0.005 | 2 % | 0.065 | 0.0 % | 0.0388 |
 | owl's star | GPT Image 2.6 | star gone, heart completed | ok | 0.0 % | 0.004 | 1 % | 0.002 | 0.0 % | 0.0586 |
 | princesses | GPT Image 2.6 | crumpled paper; **a small piece of the right princess's crown left** (missed) | ok | 0.3 % | 0.000 | 1 % | 0.009 | 5.2 % | 0.0589 |
 | animals (5) | GPT Image 2.6 | fences closed, **box and house kept** | ok | 0.4 % | 0.006 | 3 % | 0.006 | 8.5 % | 0.0474 |
@@ -195,7 +198,7 @@ every raw answer (`guard()` in `scripts/background_clean_up.py`, per case in `me
 ### The guard on instruction v1
 The same rule on the earlier answers flags exactly the unrequested removals seen by eye: GPT Image on the animals (box
 and house; 3.4 % lost, a 0.050 % piece), the cat (the hearts; 6.6 %), the girl (the toy; a 0.032 % piece) and the owl
-(the stick drawing, and its brush strokes left); Nano Banana 3 (both runs) and FLUX.3 klein on the cat (the hearts);
+(the stick drawing, a 0.42 % piece; its brush strokes left too); Nano Banana 3 (both runs) and FLUX.3 klein on the cat (the hearts);
 and FLUX.3 klein's owl (both wings left; 39 % of the edges). It misses the thin rays FLUX.3 klein and GPT Image left
 of the family's sun. No answer judged clean by eye is flagged.
 

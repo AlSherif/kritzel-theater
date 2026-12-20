@@ -162,3 +162,10 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   TASKS.md updated; question 4 answered (LaMa, MI-GAN: licences read from their pages; not measured).
 - Checks: format, analyze clean; `flutter test test/eval` 31 passed, 9 skipped; boundaries 0; SPDX 0; OKF conformant
   (2 known warnings). Intent: commit, rebase on `origin/main`, push, refresh the PR #128 body; no merge.
+- `/code-review` medium on the follow-up (the first launch reviewed the owner's checkout by mistake; its findings
+  concern files outside this branch and were not acted on): 7 findings, all fixed. In the guard: the sheet's border
+  no longer counts as the holes' rim; a flat hole has no "edges left"; an alignment that fails or shifts over 40 px or
+  scales over 3 % is its own verdict (`unaligned`); verdicts ok/removed/left/unaligned. In the harness: an
+  instruction other than v1 writes its own files (`v<n>` tag by default); a v2 run refuses inputs without a keep
+  list; a removed name is never also kept; synthetic sheets no longer repeat a tile. Two dry-run tests added (11
+  pass). The verdicts on the 49 answers didn't change.

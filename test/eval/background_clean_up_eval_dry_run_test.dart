@@ -237,5 +237,54 @@ void main() {
               as List;
       expect(saved, hasLength(2));
     });
+
+    test('an instruction v2 run writes its own files and needs a keep list',
+        () async {
+      for (final c in synthetic) {
+        writeInputs(c, dir: dir.path);
+      }
+      final withKeep = [
+        for (final c in synthetic) readCase(c.name, dir: dir.path)
+      ];
+      final requests = <String>[];
+      final runs = await runAi(
+        apiKey: 'test',
+        models: const ['some/image-model'],
+        cases: withKeep.take(1).toList(),
+        budgetUsd: 1,
+        estimateUsd: const {'some/image-model': 0.1},
+        dir: dir.path,
+        instruction: 2,
+        httpClient: MockClient((request) async {
+          requests.add(request.body);
+          return http.Response('{}', 200);
+        }),
+      );
+      expect(runs.single.model, 'some/image-model#v2');
+      expect(requests.single, contains('Remove only this'));
+
+      // Inputs written before the keep list: the v2 run refuses to spend.
+      final info = File('${dir.path}/${synthetic.first.name}/case.json');
+      final json = jsonDecode(info.readAsStringSync()) as Map<String, Object?>
+        ..remove('keep');
+      info.writeAsStringSync(jsonEncode(json));
+      expect(
+          () => runAi(
+                apiKey: 'test',
+                models: const ['some/image-model'],
+                cases: [readCase(synthetic.first.name, dir: dir.path)],
+                budgetUsd: 1,
+                estimateUsd: const {'some/image-model': 0.1},
+                dir: dir.path,
+                instruction: 2,
+                httpClient: MockClient((request) async => fail('no request')),
+              ),
+          throwsStateError);
+    });
+  });
+
+  test('a name to remove is never also kept', () {
+    expect(keptWithout(['star', 'owl', 'star', 'branch'], ['star']),
+        ['owl', 'branch']);
   });
 }
