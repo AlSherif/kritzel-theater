@@ -130,3 +130,11 @@ writer sends up to three requests for one tap (the story, one retry when the ans
 round when it breaks a rule), so its `estimateCostUsd` is three times the first request's upper estimate, and the cost
 gate decides once for the tap. The gateway still adds each paid request's reported cost to today's spend. The second
 model slot `story` (text in, a long structured answer out) joins `vision`; slots stay named by capability.
+
+## Note: two slots in one gate (2026-12-20, plan [one-tap-story](../../plans/m4-one-tap-story-2-one-tap-story.md))
+One tap may send with more than one slot: the one-tap story scans every picture with `vision` and writes the story with
+`story`. `ensureAiSend(slot:, alsoSlots:, maxCostUsd:)` asks once for all of them: `maxCostUsd` is the sum of every
+send (the scans' estimates plus the writer's three sends at its largest request, `ScriptAuthor.maxCostUsd`, since the
+figures don't exist yet), and the parent is asked when any of the slots' models is paid and the sum passes the daily
+limit. `aiAccountConnectedProvider` says whether a key is stored (no network), for the screens that only offer the AI
+when an account exists.

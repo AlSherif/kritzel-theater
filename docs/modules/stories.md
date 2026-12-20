@@ -274,6 +274,33 @@ sequenceDiagram
   C->>Store: save(without the draft mark)
 ```
 
+### Create a story and the one-tap story
+Plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md) (2026-12-20). The home shows "Play a story" (the
+Stories tab) and "Create a story" on top, "Scan a drawing" and "Library" below, the sample show at the bottom.
+"Create a story" (the home, the Stories tab's button) opens one chooser (`CreateStoryScreen`, `stories.dart`'s
+`openCreateStory`; its entries are the list `createStoryWays`, which later plans extend): "One picture, one tap" and
+"From my library" (the maker). The way chosen last is remembered on the device (`CreateStoryChoices`,
+`shared_preferences` key `stories.createStory.last`), marked "Last time" and focused.
+
+**One picture, one tap** (`OneTapScreen` over `OneTapController`, the use case `OneTapStory` and its session
+`OneTapSession` in `writing/domain/`): the family takes or picks 1 to 6 photos (one screen each, the stage set limit)
+and may type a prompt ("Who is who, what should happen?") and pick the story's language. Each photo is straightened
+through `drawings`' chain `FindFigures` (the crop step, `askPaperCorners`, only when the paper isn't found). "Make the
+story" asks once (`ensureAiSend` with the slots `vision` and `story`, the scans' estimates plus the writer's bound
+`ScriptAuthor.maxCostUsd`), then runs without a stop: per picture the chain (the AI scan with the prompt as its hint,
+the cut with the AI's boxes, the figures saved), then one stage set from all pictures (`StageSetFromPictures`: the
+figures whose default role isn't `fixed` taken out, the rest painted; title and setting from the scan; a plate that
+can't be made falls back to the picture as it is), then the writer (`MakerInputs` with `StoryMaking.picture`, the
+brief, `StoryRequestSource`, `ScriptAuthor`) and the draft stored with the mark `made-from-picture`; the review opens.
+The screen shows one row per step and picture (waiting, running, done, failed, stopped). Failures fall back: a failed
+scan cuts without the AI; no figure leaves the stage set with the picture as its plate and the writer writes a
+narrator story; a writer failure keeps the figures and the stage set and offers "Try again" (writes again, asking
+again) and "Open the maker". "Stop" ends after the running step (while writing at once: a story that still arrives is
+stored as a draft); what was made stays.
+
+**Play a story:** the Stories tab's cards of a readable story that isn't a draft carry a 64 dp play button
+(`playStoryButton-<id>`, "Play <title>"); drafts keep their edit symbol.
+
 ## Story model
 `Story` (`library/domain/story.dart`) holds id, title, language (BCP 47), `createdAt`/`updatedAt` (UTC once stored), tags,
 `marks` (the app's system marks, `SystemMark` from `resources`: open words, the app acting on `draft` and `sample`;
@@ -397,6 +424,12 @@ migration v2 → v3 adds them; dump `drift_schemas/stories/drift_schema_v3.json`
 root wires it: `lib/main.dart` applies `usageOverrides()` (`lib/app/usage_wiring.dart`): `storiesUsageOverrides()`
 points `stage_sets`' `stageSetUsageProvider` at `storiesResourceUsageProvider`, and `drawings`' `resourceUsageProvider`
 gets the same. Unwired (tests), both answer "no users".
+
+**Measured on a large library** (review C9, plan one-tap-story, 2026-12-20): `stage_set_usage_size_test.dart` fills a
+`stories.sqlite` with 300 stage sets × 3 screens × 6 figures and 300 stories and asks `StoriesResourceUsage` on the
+host (`flutter test`, debug JIT; medians): a stage set 0.15 ms, a screen 0.21 ms, a figure 18.6 ms and a plate 17.7 ms
+(every stage set is read), `allUses` of a figure 25.7 ms. All stay under 100 ms, so no `stage_set_uses` index was built;
+it stays the remedy when a library grows past that.
 
 **Used stage sets** (ADR-0022, Decision 10): saving a stored stage set compares each stored screen with the edited one
 (as values: `changedScreens` and, for the dirty check, `sameScreens` in `stage_sets/domain/stage_set_changes.dart`, review C4; title, setting and tags don't count; a figure gone from the library is no change) and, when stories play a changed or dropped screen, asks
