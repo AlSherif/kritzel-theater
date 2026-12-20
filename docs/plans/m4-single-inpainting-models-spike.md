@@ -211,3 +211,7 @@ spike to evaluate them. As far as i know you said the models are free to use jus
 - T5 done: `docs/evaluations/inpainting-models.md` (+ 12 sheets, 1.1 MB), index, log, TASKS.md (ticked, follow-up line
   for LaMa since it is recommended), the pointer in the background clean-up report; sheets also copied to the
   coordinator's scratchpad (`inpaint/`, full sheets in `inpaint/full/`).
+- T6 review: `/code-review` (medium) found two issues, both fixed: a crop also wrote other groups' holes back (now
+  only its own group's; the model still sees every unfilled hole as unknown) and an empty crop would have crashed the
+  bench (`0` int; now `0.0`, and empty crops are skipped). The animals case (the only one with two groups) reran with
+  MI-GAN and LaMa fp16w: outputs identical bit for bit, so the measurements stand.
