@@ -2,7 +2,9 @@
 # Platform tests (plan docs/plans/m1-script-player-1-platform-ci.md): integration tests on an iOS simulator and an Android emulator,
 # phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK. The iOS
 # tablet suite runs as two parallel shards (ios-test (tablet 1/2) and (tablet 2/2), plan ci-hardening; owner,
-# 2026-12-14), so each has room for launch-hang retries. The Android phone and tablet suites run as three parallel
+# 2026-12-14), so each has room for launch-hang retries; the iOS phone suite too since 2026-12-20 (ios-test (phone
+# 1/2) and (phone 2/2)): in one job it no longer fitted into its time budget (nightly runs 50458849908 and
+# 50596372635 skipped 4 and 9 of 22 files, issue #68). The Android phone and tablet suites run as three parallel
 # shards each (android-test (phone 1/3) … (tablet 3/3); owner, 2026-12-16), so a pull request waits about half as
 # long for the same tests.
 # The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
@@ -77,12 +79,16 @@ jobs:
     strategy:
       fail-fast: false
       # The tablet suite took about 50 min in one job and left no room for launch-hang retries, so it runs as two
-      # shards (every 2nd file of the sorted list, run_integration_tests.sh $SHARD); `slug` names the artifacts.
+      # shards (every 2nd file of the sorted list, run_integration_tests.sh $SHARD); `slug` names the artifacts. The
+      # phone suite as well: 13 of its 22 files took 53 min, the rest was skipped for the time budget.
       matrix:
         include:
           - device: phone
-            shard: 1/1
-            slug: phone
+            shard: 1/2
+            slug: phone-1of2
+          - device: phone
+            shard: 2/2
+            slug: phone-2of2
           - device: tablet
             shard: 1/2
             slug: tablet-1of2
