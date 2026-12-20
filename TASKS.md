@@ -334,6 +334,11 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
 
   It runs alongside the extensibility spike and shapes the sound lines below: audio items with metadata, sound effects as steps, background music, audio snippets, the import, and speaker cues from a sound's metadata.
 - [ ] **The theater's own pieces as library items (owner, 2026-12-20, same section):** the weather and particle sprites and drawings, shown as figures in a "System" tab (or similar), and the default sounds as sounds. Families can add their own (a drawn lightning bolt, clouds), mark them as a weather or effect piece the writer and the stage can choose, and replace or add to the defaults (ADR-0026). The extensibility spike and the audio spike shape it; it builds on the open look and particle definitions of "Lighting & looks".
+- [ ] **Spike, later** (owner, 2026-12-20, FIRST_DRAFT.md "Story Wizard"): a "Story Wizard" button that guides the family through making a story.
+  - It asks one thing at a time: cut the figures? a suggested story? questions about one figure, all figures, or the setting.
+  - It builds the story prompt from the answers.
+  - It would be a guided way next to the three ways in "Create a story", built on the scan chain's use cases and the spoken screen hints.
+  - The spike settles the questions, their order, and how the answers become the prompt.
 - [ ] Research, later (owner, 2026-12-20: "Later we can maybe dynamically adjust effects via the ai to match a specificn scenes style and mood(research option for later)"): effects tuned by the AI to a scene's style and mood (e.g. a look definition or toolkit values asked per scene from the drawing's text metadata)
 - [ ] Script model: every sound has an actor (lines today; sound effects and music later; the backdrop or scene can be the actor), so speaker cues work for every sound; with the M4 script format change: the speaker-cue style per story → before the beta, with music and sound effects (owner, 2026-12-19; moved from M4)
 - [ ] Parent gate as a code or a maths question instead of press-and-hold (owner, 2026-12-17)

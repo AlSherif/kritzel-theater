@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-20
+* **Update**: the owner's idea "Story Wizard" is recorded as a later spike (FIRST_DRAFT.md, TASKS.md).
 * **Update**: the owner's decisions of 2026-12-20 on sounds and animation are recorded (FIRST_DRAFT.md, "Sounds like figures, the theater's own pieces, and animation before the beta"):
   * an audio spike in M5 before the beta: sounds like figures, classification on request, tags the writer calls, default sounds;
   * the theater's own weather and particle pieces and default sounds as library items families can extend;
