@@ -181,3 +181,4 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   attempt; the iOS channel answered `de-DE` and `en-US` onDevice on both. The simulator clones are deleted. Platform
   50562838264 attempt 2 green; PR #129 body updated with the iOS results. Not merged (the orchestrator merges).
 - Merged origin/main 0be339e (PRs #126, #128, #130; docs/log.md kept both sides) as 46da271 and pushed only the merge; gates after it: format, analyze, `flutter test` 2602 passed (9 skipped), boundaries, SPDX, OKF validator clean. PR #129 body links refreshed to 46da271.
+- Intent: merge PR #129 with a merge commit at head 46da271.
