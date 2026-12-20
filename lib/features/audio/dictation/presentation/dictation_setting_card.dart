@@ -36,9 +36,10 @@ class _DictationSettingCardState extends ConsumerState<DictationSettingCard> {
   }
 
   Future<void> _load() async {
-    final allowed =
-        await ref.read(dictationPreferencesProvider).allowDeviceService();
+    // Both read before the first await: `ref` may not be used once the card is gone.
+    final preferences = ref.read(dictationPreferencesProvider);
     final dictation = ref.read(dictationProvider);
+    final allowed = await preferences.allowDeviceService();
     final availability = {
       for (final (code, tag) in _languages)
         code: await dictation.availability(tag),
@@ -51,11 +52,10 @@ class _DictationSettingCardState extends ConsumerState<DictationSettingCard> {
   }
 
   Future<void> _set(bool allowed) async {
+    final preferences = ref.read(dictationPreferencesProvider);
     setState(() => _allowed = allowed);
     try {
-      await ref
-          .read(dictationPreferencesProvider)
-          .setAllowDeviceService(allowed);
+      await preferences.setAllowDeviceService(allowed);
     } on Object {
       if (mounted) setState(() => _allowed = !allowed);
     }
