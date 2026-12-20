@@ -83,11 +83,13 @@ class MiganWrap(nn.Module):
 
 
 def dft(n, rows):
-    """cos and sin of the DFT matrix [rows × n]."""
-    k = torch.arange(rows, dtype=torch.float64)[:, None]
-    j = torch.arange(n, dtype=torch.float64)[None, :]
-    a = 2 * math.pi * k * j / n
-    return torch.cos(a).float(), torch.sin(a).float()
+    """cos and sin of the DFT matrix [rows × n], computed in NumPy so the export stores them as
+    constants: traced, they became Range and double Cos/Sin nodes, which the mobile ONNX Runtime
+    (iOS) has no kernel for."""
+    import numpy as np
+    n, rows = int(n), int(rows)
+    a = 2 * math.pi * np.arange(rows, dtype=np.float64)[:, None] * np.arange(n, dtype=np.float64)[None, :] / n
+    return torch.from_numpy(np.cos(a).astype(np.float32)), torch.from_numpy(np.sin(a).astype(np.float32))
 
 
 def fourier_unit_as_matmul(self, x):
