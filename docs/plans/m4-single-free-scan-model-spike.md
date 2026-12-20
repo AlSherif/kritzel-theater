@@ -168,3 +168,14 @@ ADR-0025 the family sees the model's cut).
 Approved by the owner 2026-12-20 (revision 1): "yes add the Gemma spike. But also let's add the function to offer any
 free model that passes our requirements as a preferred choice in the app, so that people who don't want to pay can use
 it."
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-free` from `origin/main` 0be339e (plan baseline 40798f2; the commits
+  between touch only docs and the background clean-up harness, nothing this plan relies on). No pre-existing changes
+  in the worktree.
+- Discovery (public list, 2026-12-20): free vision models `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`
+  (both `response_format` only, one endpoint each: Google AI Studio), `nvidia/nemotron-3.5-super-vl:free`
+  (`structured_outputs` too; Nvidia), `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (no `response_format`;
+  Nvidia, status -5); the endpoints API has no data-policy field. `google/lyria-*` are not free (request price 0.08,
+  audio out); `openrouter/free` left out (non-goal). Free text models: `prime-intellect/intellect-4:free`,
+  `z-ai/glm-5.3:free`, `recursive/flint-v1.1:free`, `liquid/lfm-3-1.7b:free` and others.

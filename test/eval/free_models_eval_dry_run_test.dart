@@ -286,12 +286,15 @@ void main() {
         r'$.figures[0]: "heading" is missing',
         r'$.figures[0]: "extra" is not in the schema',
         r'$.figures[0].box: a list expected, got a text',
-        r'$.figures[0].role: "hero" is not one of actor, movable, fixed, unknown',
+        r'$.figures[0].role: "hero" is not one of fixed, movable, actor, unknown',
       ]);
     });
 
-    test('recorded answers of the paid Gemma 4 31B (strict mode) match', () {
-      final dir = Directory('docs/evaluations/ai-scan/google-gemma-4-31b-it');
+    test(
+        'recorded answers of the default model (strict mode, scan format 2) match',
+        () {
+      final dir =
+          Directory('docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal');
       final files = dir
           .listSync()
           .whereType<File>()
