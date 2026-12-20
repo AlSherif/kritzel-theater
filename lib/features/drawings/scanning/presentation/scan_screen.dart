@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import 'corner_editor.dart';
 import 'find_figures_step.dart';
+import 'paper_crop_screen.dart';
 import '../../library/library.dart';
 import 'scanning_providers.dart';
 import '../../review/review.dart';
@@ -208,48 +209,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         textAlign: TextAlign.center,
       ),
     );
-    return LayoutBuilder(builder: (context, constraints) {
-      final landscape = constraints.maxWidth > constraints.maxHeight * 1.2;
-      if (landscape) {
-        return Row(
-          children: [
-            Expanded(
-              child: Column(children: [hint, Expanded(child: editor)]),
-            ),
-            SizedBox(
-              width: 220,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final button in buttons.reversed) ...[
-                      button,
-                      const SizedBox(height: 12),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ],
-        );
-      }
-      return Column(
-        children: [
-          hint,
-          Expanded(child: editor),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 12,
-              children: buttons,
-            ),
-          ),
-        ],
-      );
-    });
+    return CropStepLayout(hint: hint, editor: editor, buttons: buttons);
   }
 
   Widget _summary(AppLocalizations l10n) {
