@@ -111,3 +111,7 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   sheet (stage sets' screens on `StageSetCanvas`, plus "Paper"); a "prop" in a script is a role (a stage set's movable
   figure cast by `stageSetCasting`), so "Swap prop" is the same "Swap figure" on that role; the rules don't forbid two
   roles with one figure, so that swap is allowed.
+- T1 done: `script_edits.dart` `moveStart`, `scaleStart`, `swapRoleFigure`, `swapSceneFigure`, `swapBackdrop` by
+  scene id; new refusals `noSuchScene`, `noSuchRole`, `notPlaced` (a role that enters later has no start), `offStage`,
+  `scaleOutOfRange`; each result checked like the line edits (no new blocking issue). Decisions: the role's cast figure
+  given to `swapSceneFigure` stores null (same meaning, one form); `swapBackdrop` leaves a travel's tile. 10 unit tests.
