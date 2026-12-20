@@ -31,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
+import 'support/typing.dart';
 
 /// The AI scan on a real device with the real OpenCV and a fake AI (no key, no request leaves
 /// the device): the fake "sees" what the segmenter finds and names each figure. (a) Two demo
@@ -245,8 +246,10 @@ void main() {
         await settle(tester);
         expect(
             find.text(l10n.aiResultsFigure(2, first.length)), findsOneWidget);
-        await tester.enterText(visible('figureName'), 'Lotta');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        // Typed so the device's own keyboard can't put the AI's name back before it is saved
+        // (nightly iOS phone runs: saved as 'Figure 2').
+        await typeInto(tester, visible('figureName'), 'Lotta',
+            submit: TextInputAction.done);
         await settle(tester);
         // The app bar's back goes to the previous page (plan ai-review-fixes), not out.
         await tester.tap(find.byType(BackButton));
