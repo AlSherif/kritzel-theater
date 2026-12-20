@@ -299,3 +299,26 @@ v4 and the marks set from the start (Decision 14), the AI scan's note (Decision 
 unknown fields and newer versions: the format work moved to plan 1 (its Decision 12), this plan sets the marks only.
 Approved by the owner 2026-12-20
 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/one-tap-story` at 20612fe (origin/main b6fcb97 = plan 1 merged as PR #151, plus plan 1's
+  two notes commits); baseline fe5f95c; worktree clean before the first edit.
+- T1 done (0894250): `FindFigures` port + `FindFiguresChain` (`scanning/domain/find_figures_use_case.dart`), events
+  `Analysing`, `Analysed(findings)`, `AnalysisFailed`, `Cutting`, ends `FiguresSaved`/`FiguresFound` (save off)/
+  `FindFailed`/`FindStopped` (added: a stop needs its own end), `done` future; `straighten(bytes, {corners})` (new
+  `StraightenPhoto.straighten`, so the caller keeps the photo for the crop step after `PaperNotFound`); model entries
+  `ai_scan/ai_scan_model.dart` and `review/review_model.dart` so `scanning/domain` stays pure; `findFiguresProvider`
+  exported. `AnalysisInput.hint` (≤ `maxScanHintLength` 1000, trimmed, blank = none), sent as a text part after the
+  image; the instructions got a "THE FAMILY'S WORDS" paragraph. The chain saves in "Cut more" mode (a drawing's saved
+  figures are left out and kept). Tests: chain with fakes (9), request with and without a hint.
+- T2 done (4e402c0, ai_access cd8988d): `FindFiguresStep` (`scanning/presentation/find_figures_step.dart`) at the end
+  of a scan: one "Find figures" (key `scanReviewFigures` kept), the switch "With the AI" (`findFiguresWithAi`,
+  `drawings.findFigures.withAi`, default on) only with an account; a run with a failed picture stays for "try again",
+  the next tap opens the review. `findFiguresIn` (exported) for "Stage set from an image": "Find the figures"
+  (`fromImageFindFigures`) on a picture without cut-outs, back with `draftHintOf`'s preselection. Decision: "connected"
+  is a new `aiAccountConnectedProvider` in `ai_access` (key stored, no network; refreshed on connect/disconnect), an
+  additive export, because no exported way said whether an account exists. `ensureAiSend(alsoSlots:)` done here too
+  (T3's path). `scanAnalyze` string removed. Tests: scan screen (AI first at the four sizes, switch off remembered,
+  German), from-image "Find the figures" (four sizes, en/de), cost gate two slots, connected provider; integration
+  `ai_scan_test`, `stage_set_drafts_test` adjusted. `flutter test test/features/drawings` 1,035 passed (before T2's
+  edits), `scanning` 102 passed after.
