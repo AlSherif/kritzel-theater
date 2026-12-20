@@ -51,3 +51,25 @@ final class NoResourceUsage implements ResourceUsage {
           ResourceKind kind) async =>
       const {};
 }
+
+/// The users of every one of [resources], each once, in order (review C9: the one loop the
+/// modules that own resources share before a delete or a change); with [kinds] only users of
+/// those kinds (e.g. only stories). A failing answer counts as none: the caller still asks the
+/// parent gate, it just names nobody.
+Future<List<ResourceUse>> usesOfAll(
+    ResourceUsage usage, Iterable<ResourceRef> resources,
+    {Set<ResourceKind>? kinds}) async {
+  final found = <ResourceRef, ResourceUse>{};
+  for (final resource in resources) {
+    try {
+      for (final use in await usage.usesOf(resource)) {
+        if (kinds == null || kinds.contains(use.user.kind)) {
+          found.putIfAbsent(use.user, () => use);
+        }
+      }
+    } catch (_) {
+      // Unknown users: nobody is named.
+    }
+  }
+  return [...found.values];
+}

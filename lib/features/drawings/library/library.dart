@@ -65,7 +65,7 @@ export 'presentation/library_providers.dart'
         drawingLibraryProvider,
         figureDeleterProvider,
         resourceUsageProvider;
-export 'presentation/usage_names.dart' show useName, usesOfAll;
+export 'presentation/usage_names.dart' show useName;
 export 'presentation/library_widgets.dart'
     show
         figuresFocusProvider,
