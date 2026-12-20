@@ -144,7 +144,20 @@ StoryBrief briefOf(MakerInputs inputs) {
 /// Whether [inputs] can be written: the own lines mode needs at least one line; everything
 /// else may be empty (the writer makes up a story from the chosen figures and places).
 bool canWrite(MakerInputs inputs) =>
-    !inputs.ownLinesMode || ownLineRows(inputs.ownLines).isNotEmpty;
+    withinMakerLimits(inputs) &&
+    (!inputs.ownLinesMode || ownLineRows(inputs.ownLines).isNotEmpty);
+
+/// Whether [inputs] stay within what the maker takes (and so within `StoryBriefLimits`, which
+/// the store checks only after the paid write): the prompt at most [maxMakerPromptLength], at
+/// most [maxMakerOwnLines] own lines of at most [maxMakerLineLength] each (in code points).
+bool withinMakerLimits(MakerInputs inputs) {
+  if (inputs.ownLinesMode) {
+    final rows = ownLineRows(inputs.ownLines);
+    return rows.length <= maxMakerOwnLines &&
+        rows.every((r) => r.runes.length <= maxMakerLineLength);
+  }
+  return inputs.prompt.trim().runes.length <= maxMakerPromptLength;
+}
 
 /// The story [authored] stored as a draft at once (Decision 5): made here, from [sources], with
 /// [brief] and the system mark `draft`, in [authored]'s language.

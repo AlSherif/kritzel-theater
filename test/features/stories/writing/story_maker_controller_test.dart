@@ -351,4 +351,92 @@ void main() {
       expect(newStoryId(), matches(RegExp(r'^[0-9a-f]{32}$')));
     });
   });
+
+  // Code review of plan prompt-screen: paid answers are never dropped, and nothing is saved
+  // twice or over a newer version.
+  test(
+      'a change round the family stopped waiting for still replaces the '
+      'reviewed story', () async {
+    final c = controller();
+    await c.write();
+    c.setSceneChange('s2', 'pond');
+    author.hold();
+    final sending = c.sendChanges();
+    await pumpEventQueue();
+    c.cancel();
+    expect(c.busy, isFalse);
+    author.release();
+    expect(await sending, isTrue);
+    final script = (c.story!.content as ScriptedStory).script;
+    expect(linesOf(script.scenes[1]).single.text, 'Changed: pond');
+    expect(c.hasChanges, isFalse);
+    await c.done();
+    final stored = await library.story(c.story!.id);
+    expect(
+        (stored!.content as ScriptedStory)
+            .script
+            .scenes[1]
+            .timeline
+            .whereType<SayStep>()
+            .single
+            .text,
+        'Changed: pond');
+  });
+
+  test('a write stopped while its own lines were lost is kept as a draft',
+      () async {
+    final c = controller();
+    final written = await FakeScriptAuthor().write(meadowRequest());
+    author.hold();
+    author.failNext = AuthorOwnLinesLost(
+        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        story: written);
+    final writing = c.write();
+    await pumpEventQueue();
+    c.cancel();
+    author.release();
+    expect(await writing, isFalse);
+    expect(c.problem, isNull);
+    expect((await library.stories()).single.isDraft, isTrue);
+  });
+
+  test('lost own lines in a change round can be kept, once', () async {
+    final c = controller();
+    await c.write();
+    final id = c.story!.id;
+    c.setSceneChange('s2', 'pond');
+    final changed =
+        await FakeScriptAuthor(title: 'Kept').write(meadowRequest());
+    author.failNext = AuthorOwnLinesLost(
+        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        story: changed);
+    expect(await c.sendChanges(), isFalse);
+    expect(c.problem, isA<MakerOwnLinesLost>());
+    final first = c.keepWithoutLostLines();
+    final second = c.keepWithoutLostLines();
+    expect(await first, isTrue);
+    expect(await second, isFalse);
+    expect(c.problem, isNull);
+    expect((c.story!.id, c.story!.title), (id, 'Kept'));
+    expect((await library.stories()).single.title, 'Kept');
+  });
+
+  test('the maker keeps own lines and the prompt within the brief limits', () {
+    MakerInputs lines(String text) =>
+        MakerInputs(ownLinesMode: true, ownLines: text, language: 'de');
+    expect(canWrite(lines(List.filled(maxMakerOwnLines, 'A: hi').join('\n'))),
+        isTrue);
+    expect(
+        canWrite(lines(List.filled(maxMakerOwnLines + 1, 'A: hi').join('\n'))),
+        isFalse);
+    expect(canWrite(lines('A: ${'x' * maxMakerLineLength}')), isFalse);
+    expect(
+        canWrite(
+            MakerInputs(prompt: 'x' * maxMakerPromptLength, language: 'de')),
+        isTrue);
+    expect(
+        canWrite(MakerInputs(
+            prompt: 'x' * (maxMakerPromptLength + 1), language: 'de')),
+        isFalse);
+  });
 }

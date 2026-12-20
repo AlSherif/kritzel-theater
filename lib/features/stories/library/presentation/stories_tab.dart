@@ -18,7 +18,8 @@ import 'story_stage.dart';
 
 /// Opens story [story] somewhere else (wired by the app: the writer's review, "Make a new story
 /// from this").
-typedef OpenStory = void Function(BuildContext context, StoryId story);
+/// Completes when what it opened is closed again (the tab opens one thing at a time).
+typedef OpenStory = Future<void> Function(BuildContext context, StoryId story);
 
 /// Which stories the Stories tab shows (plan prompt-screen, Decision 14).
 enum StoriesFilter { all, drafts, samples }
@@ -89,16 +90,20 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     }
   }
 
-  Future<void> _open(StorySummary story) async {
-    if (_playing) return;
+  Future<void> _open(StorySummary story) {
     final open = widget.onOpenDraft;
-    if (story.isDraft && open != null) {
-      open(context, story.id);
-      return;
-    }
+    return _once(story.isDraft && open != null
+        ? () => open(context, story.id)
+        : () => ref.read(storyStageProvider).playStory(context, story.id));
+  }
+
+  /// Runs [action] unless one is already running: a double tap opens one show, one review or
+  /// makes one new story.
+  Future<void> _once(Future<void> Function() action) async {
+    if (_playing) return;
     _playing = true;
     try {
-      await ref.read(storyStageProvider).playStory(context, story.id);
+      await action();
     } finally {
       _playing = false;
     }
@@ -228,7 +233,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
               onDelete: () => _delete(shown[index]),
               onMakeNewFrom: switch (widget.onMakeNewFrom) {
                 final make? when shown[index].problem == null => () =>
-                    make(context, shown[index].id),
+                    _once(() => make(context, shown[index].id)),
                 _ => null,
               },
             ),

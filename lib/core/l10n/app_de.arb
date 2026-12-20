@@ -717,5 +717,6 @@
   "drawingGroupStage": "Bühne",
   "figuresPickForStory": "Geschichte machen",
   "figuresPickHint": "Tippe die Figuren für die Geschichte an.",
-  "figuresMakeStory": "Geschichte machen ({count})"
+  "figuresMakeStory": "Geschichte machen ({count})",
+  "makerOwnLinesTooMuch": "Höchstens {lines} Zeilen mit je bis zu {characters} Zeichen."
 }

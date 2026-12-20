@@ -1438,5 +1438,7 @@
   "figuresPickHint": "Tap the figures for the story.",
   "@figuresPickHint": { "description": "Figures tab: hint while picking figures for a story." },
   "figuresMakeStory": "Make a story ({count})",
-  "@figuresMakeStory": { "description": "Figures tab: makes a story with the picked figures.", "placeholders": { "count": { "type": "int" } } }
+  "@figuresMakeStory": { "description": "Figures tab: makes a story with the picked figures.", "placeholders": { "count": { "type": "int" } } },
+  "makerOwnLinesTooMuch": "At most {lines} lines of up to {characters} characters each.",
+  "@makerOwnLinesTooMuch": { "description": "Maker: the own lines are too many or too long.", "placeholders": { "lines": { "type": "int" }, "characters": { "type": "int" } } }
 }

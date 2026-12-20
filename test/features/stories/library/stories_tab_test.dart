@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -243,8 +244,8 @@ void main() {
           size,
           StoriesTab(
             onMakeStory: (_) => made++,
-            onOpenDraft: (_, id) => opened.add(id.value),
-            onMakeNewFrom: (_, id) => madeFrom.add(id.value),
+            onOpenDraft: (_, id) async => opened.add(id.value),
+            onMakeNewFrom: (_, id) async => madeFrom.add(id.value),
           ),
           locale: 'en');
       await h.tapKey(tester, 'storiesMakeStory');
@@ -302,5 +303,36 @@ void main() {
     final stories = (await tester.runAsync(h.stories.stories))!;
     expect(stories.map((s) => s.id.value), isNot(contains('en')));
     expect(stories.firstWhere((s) => s.id.value == 'draft').basedOn, isNull);
+  });
+
+  testWidgets('a double tap opens one review and makes one new story',
+      (tester) async {
+    await seedMarks(tester);
+    final open = Completer<void>();
+    var opened = 0, made = 0;
+    await h.pump(
+        tester,
+        const Size(390, 844),
+        StoriesTab(
+          onOpenDraft: (_, __) {
+            opened++;
+            return open.future;
+          },
+          onMakeNewFrom: (_, __) async => made++,
+        ),
+        locale: 'en');
+    await tester.tap(find.byKey(const ValueKey('playStory-draft')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('playStory-draft')));
+    await tester.pump();
+    final copy = find.byKey(const ValueKey('makeNewFromStory-de'));
+    await tester.ensureVisible(copy);
+    await tester.tap(copy);
+    await tester.pump();
+    expect((opened, made), (1, 0), reason: 'the review is still open');
+    open.complete();
+    await h.settle(tester);
+    await h.tapKey(tester, 'makeNewFromStory-de');
+    expect(made, 1);
   });
 }

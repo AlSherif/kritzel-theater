@@ -279,11 +279,15 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     final controller = ownLines ? _lines : _prompt;
     void append(String said) {
       final text = controller.text.trimRight();
-      final joined = text.isEmpty
+      var joined = text.isEmpty
           ? said
           : ownLines
               ? '$text\n$said'
               : '$text $said';
+      // Said text skips the field's length cap: the prompt keeps to it here.
+      if (!ownLines && joined.runes.length > maxMakerPromptLength) {
+        joined = String.fromCharCodes(joined.runes.take(maxMakerPromptLength));
+      }
       controller.text = joined;
       controller.selection = TextSelection.collapsed(offset: joined.length);
       _update(ownLines
@@ -329,6 +333,11 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
                     decoration: InputDecoration(
                       labelText: l10n.makerOwnLinesLabel,
                       helperText: l10n.makerOwnLinesHelp,
+                      errorText: withinMakerLimits(inputs)
+                          ? null
+                          : l10n.makerOwnLinesTooMuch(
+                              maxMakerOwnLines, maxMakerLineLength),
+                      errorMaxLines: 3,
                       helperMaxLines: 3,
                       border: const OutlineInputBorder(),
                       alignLabelWithHint: true,
