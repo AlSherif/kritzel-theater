@@ -45,7 +45,6 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     language: widget.language,
   )..addListener(_changed);
   final _prompt = TextEditingController();
-  final _noticeKey = Object();
 
   void _changed() {
     if (mounted) setState(() {});
@@ -121,8 +120,9 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
               progress: count > 1
                   ? AppLocalizations.of(context).scanStep(index + 1, count)
                   : null);
+          // Back to straightening whatever the family chose: more photos may follow.
+          if (mounted) _c.straightening(true);
           if (corners == null || !mounted) return _skipped;
-          _c.straightening(true);
           return switch (await _c.straighten(bytes, corners: corners)) {
             Straightened(:final drawing) => drawing,
             _ => null,
@@ -138,27 +138,47 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
   static const _skipped = Object();
 
   /// One consent and cost question for every send, then the run; at the end the review.
+  /// While the gate is asked for "Make the story" (a second tap starts nothing).
+  var _starting = false;
+
   Future<void> _go() async {
-    if (!await ensureAiSend(context,
-            slot: AiModelSlot.vision,
-            alsoSlots: const {AiModelSlot.story},
-            maxCostUsd: _c.estimate) ||
-        !mounted) {
-      return;
+    if (_starting) return;
+    setState(() => _starting = true);
+    try {
+      if (!await ensureAiSend(context,
+              slot: AiModelSlot.vision,
+              alsoSlots: const {AiModelSlot.story},
+              maxCostUsd: _c.estimate) ||
+          !mounted) {
+        return;
+      }
+      final run = _c.start();
+      if (mounted) setState(() => _starting = false);
+      _done(await run);
+    } finally {
+      if (mounted && _starting) setState(() => _starting = false);
     }
-    _done(await _c.start());
   }
 
   Future<void> _writeAgain() async {
-    if (!await ensureAiSend(context,
-            slot: AiModelSlot.story,
-            maxCostUsd: () =>
-                ref.read(scriptAuthorProvider).maxCostUsd(_c.language)) ||
-        !mounted) {
-      return;
+    if (_starting) return;
+    setState(() => _starting = true);
+    try {
+      if (_c.againNeedsWriter &&
+          (!await ensureAiSend(context,
+                  slot: AiModelSlot.story,
+                  maxCostUsd: () =>
+                      ref.read(scriptAuthorProvider).maxCostUsd(_c.language)) ||
+              !mounted)) {
+        return;
+      }
+      final again = _c.writeAgain();
+      if (mounted) setState(() => _starting = false);
+      final end = await again;
+      if (end != null) _done(end);
+    } finally {
+      if (mounted && _starting) setState(() => _starting = false);
     }
-    final end = await _c.writeAgain();
-    if (end != null) _done(end);
   }
 
   void _done(OneTapEnd end) {
@@ -327,13 +347,22 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
             ]),
           ),
           const SizedBox(height: 12),
-          storySendNotice(_c.estimate, _noticeKey),
+          // Every picture goes to the AI scan, then the story's text to the writer.
+          AiSendNotice.estimated(
+            key: const ValueKey('oneTapNotice'),
+            pictures: pictures.length,
+            estimateKey: (pictures.length, _c.prompt, _c.language),
+            estimate: () async => switch (await _c.estimate()) {
+              final max? => CostEstimate(minUsd: max / 3, maxUsd: max),
+              null => null,
+            },
+          ),
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('oneTapGo'),
             style:
                 FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
-            onPressed: _go,
+            onPressed: _starting ? null : _go,
             icon: const Icon(Icons.auto_stories, size: 32),
             label: Text(l10n.oneTapGo),
           ),
@@ -352,7 +381,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
 
   Widget _progress(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final session = _c.run?.session;
+    final session = _c.session;
     final end = _c.end;
     final rows = session?.rows ?? const <OneTapRow>[];
     return writingColumn(ListView(
@@ -361,7 +390,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       children: [
         for (final row in rows) _row(context, row),
         const SizedBox(height: 16),
-        if (_c.phase == OneTapPhase.running && (session?.canStop ?? false))
+        if (_c.canStop)
           OutlinedButton.icon(
             key: const ValueKey('oneTapStop'),
             style: OutlinedButton.styleFrom(
@@ -390,7 +419,8 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
                   OneTapWriteFailure.notSaved => const MakerNotSaved(),
                   OneTapWriteFailure.failed => const MakerFailed(),
                 },
-                onRetry: _writeAgain,
+                onRetry: _starting ? null : _writeAgain,
+                retryNotSaved: failed.story != null,
               ),
               const SizedBox(height: 12),
               Wrap(spacing: 12, runSpacing: 12, children: [
@@ -398,7 +428,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
                   key: const ValueKey('oneTapToMaker'),
                   style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, writingButtonHeight)),
-                  onPressed: () => _toMaker(failed),
+                  onPressed: _starting ? null : () => _toMaker(failed),
                   icon: const Icon(Icons.edit_note),
                   label: Text(l10n.createFromLibrary),
                 ),

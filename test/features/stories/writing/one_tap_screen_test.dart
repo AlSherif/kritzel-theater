@@ -275,6 +275,78 @@ void main() {
   });
 
   testWidgets(
+      'declining the gate keeps the pictures; the notice names them; "Make '
+      'the story" takes one tap while the gate is asked', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final l10n = AppLocalizationsEn();
+    await pumpHome(tester, librarySizes.first.$1);
+    await openOneTap(tester);
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await h.tapKey(tester, 'oneTapPickPhotos');
+    expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+    await h.tapKey(tester, 'parentGateCancel');
+    expect(find.byKey(const ValueKey('oneTapPictures')), findsOneWidget);
+    // The picture goes to the AI scan: the notice says so, not "text only".
+    await tester.ensureVisible(find.byKey(const ValueKey('oneTapNotice')));
+    expect(find.textContaining(l10n.aiSendNoticePictures(1)), findsOneWidget);
+    expect(find.textContaining(l10n.aiSendNoticeText), findsNothing);
+    expect(chain.hints, isEmpty);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('oneTapGo')));
+    await tester.tap(find.byKey(const ValueKey('oneTapGo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+    expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('oneTapGo')))
+            .onPressed,
+        isNull);
+    await h.tapKey(tester, 'parentGateCancel');
+    expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('oneTapGo')))
+            .onPressed,
+        isNotNull);
+    expect(author.requests, isEmpty);
+  });
+
+  testWidgets(
+      'while "try again" writes, the failure and its buttons are gone and the '
+      'writing row runs', (tester) async {
+    await pumpHome(tester, librarySizes[1].$1);
+    await openOneTap(tester);
+    author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await h.tapKey(tester, 'oneTapPickPhotos');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
+    author.hold();
+    await tester.ensureVisible(find.byKey(const ValueKey('writingRetry')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('writingRetry')));
+    for (var i = 0; i < 500 && author.requests.length < 2; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    expect(author.requests, hasLength(2));
+    expect(find.byKey(const ValueKey('writingProblem')), findsNothing);
+    expect(find.byKey(const ValueKey('oneTapToMaker')), findsNothing);
+    expect(find.byKey(const ValueKey('oneTapStop')), findsNothing);
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('oneTapRow-writing-all')),
+            matching: find.byType(CircularProgressIndicator)),
+        findsOneWidget);
+    author.release();
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+  });
+
+  testWidgets(
       'stop while writing keeps the stage set; the late story is a draft',
       (tester) async {
     await pumpHome(tester, librarySizes[3].$1);

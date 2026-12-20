@@ -237,7 +237,18 @@ final class OneTapStory {
     run._row(OneTapStep.writing, null, OneTapState.running);
     final end =
         await write(stageSet, pictures, prompt: prompt, language: language);
-    if (run._ended) return;
+    if (run._ended) {
+      // Stopped while writing: a story that arrived but wasn't stored gets one more try (it is
+      // paid for; the family has moved on, so nothing else is shown).
+      if (end case OneTapWriteFailed(:final story?)) {
+        try {
+          await _library.save(story);
+        } on Object {
+          // Nothing else to do, as the maker after "Stop waiting".
+        }
+      }
+      return;
+    }
     run._row(OneTapStep.writing, null,
         end is OneTapDone ? OneTapState.done : OneTapState.failed);
     run._end(end);
@@ -316,6 +327,18 @@ final class OneTapStory {
     final [draft] =
         _stageSets.draft(choices, hints: hints, now: _clock().toUtc());
     return (await _stageSets.save(draft)).stageSet;
+  }
+
+  /// Stores the story that was written but not stored ([OneTapWriteFailure.notSaved]) again,
+  /// without asking the writer (it is paid for).
+  Future<OneTapEnd> keep(OneTapWriteFailed failed) async {
+    final story = failed.story;
+    if (story == null) return failed;
+    try {
+      return OneTapDone(await _library.save(story), failed.stageSet);
+    } on Object {
+      return failed;
+    }
   }
 
   /// Writes the story on [stageSet] (made from [pictures]) with [prompt] in [language] and
