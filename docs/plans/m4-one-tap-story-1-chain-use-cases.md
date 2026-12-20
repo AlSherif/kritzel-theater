@@ -341,3 +341,12 @@ answers above (revision 1).
   `newer_version.json`, bad `newer_broken.json`, `bad_mark.json`, `too_many_marks.json`), codec/schema/drift/tab/
   edit/runner/editor tests. `flutter test test/features/stories test/features/resources test/features/theater
   test/features/editor test/app test/tool`: 1,290 passed, 1 failed (my new runner test, fixed; 18 passed after).
+- T8 checks (local, on 1744c12): `dart format --set-exit-if-changed` clean, `flutter analyze` no issues, full `flutter test`
+  2,943 passed, 9 skipped (on 4db541b; the review fixes' files rerun after: writing + story uses all passed),
+  `check_boundaries.py` 0 violations, `check_spdx.py` 0, `check_licenses.sh` passed, `fetch_assets.py --check` 20
+  pinned files verified, OKF validator conformant (2 warnings, as on main). `/code-review` medium on the branch: 4
+  findings, all confirmed and fixed in 1744c12 (the review screen goes on with the new story an edit of a newer app's
+  story was saved as; `newVersionOf` keeps at most 16 marks; `rolesOf` counts every string of an opaque step, so a
+  change round keeps its cast; `storyUses` counts `recording`/`figure`/`to` strings of an opaque step). No build_runner
+  change (no drift table changed). Integration tests not run locally (no native or iOS-specific change; Android on CI).
+- Push intent: push `feat/chain-use-cases` to origin and open the PR (merging is left to the coordinator).
