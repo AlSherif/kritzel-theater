@@ -52,8 +52,7 @@ void main() {
           figure('Mia'): [story('a', 'Dragon trip')],
         });
         await h.pump(tester, size, const FiguresTab(),
-            locale: locale,
-            figureUsage: usage);
+            locale: locale, figureUsage: usage);
 
         // The fox's sheet: its stage sets and stories (an untitled one by its label).
         await h.tapKey(tester, 'figure-${h.figures['Fox']!.id.value}');
@@ -171,8 +170,7 @@ void main() {
         figure('Fox'): [story('a', 'Dragon trip'), stageSet('m', 'Meadow')],
       });
       await h.pump(tester, size, const ImagesTab(),
-          locale: 'en',
-          figureUsage: usage);
+          locale: 'en', figureUsage: usage);
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
       await h.tapKey(tester, 'drawingDelete');
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
