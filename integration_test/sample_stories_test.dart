@@ -73,6 +73,13 @@ void main() {
     await settle(tester);
   }
 
+  /// Taps the home's "Play the sample show" (the theater never settles: no settle after it).
+  Future<void> tapPlay(WidgetTester tester) async {
+    await waitFor(tester, find.byKey(const ValueKey('playSampleShow')));
+    await tester.tap(find.byKey(const ValueKey('playSampleShow')));
+    await tester.pump();
+  }
+
   Future<void> holdGate(WidgetTester tester) async {
     final hold = await tester.startGesture(
         tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
@@ -132,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The home plays the English sample story.
-    await tapKey(tester, 'playSampleShow');
+    await tapPlay(tester);
     await waitFor(tester, find.byType(TheaterScreen));
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'en-US');
@@ -160,7 +167,7 @@ void main() {
     expect(await tester.runAsync(() => stories.story(english)), isNull);
     Navigator.of(tester.element(find.byType(LibraryHomeScreen))).pop();
     await settle(tester);
-    await tapKey(tester, 'playSampleShow');
+    await tapPlay(tester);
     await waitFor(tester, find.byType(TheaterScreen));
     await closeShow(tester);
     expect(tester.takeException(), isNull);
