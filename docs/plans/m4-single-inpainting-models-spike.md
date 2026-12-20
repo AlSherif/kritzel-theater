@@ -248,3 +248,10 @@ spike to evaluate them. As far as i know you said the models are free to use jus
 - Pushed `4a0cb2b` before noticing `origin/main` had moved (PRs #132, #133); merged it in (`e3c601c`; conflicts in
   FIRST_DRAFT.md and docs/log.md, both sides kept) and reran the gates on the merge: format, analyze, `flutter test`
   (2,676 passed, 9 skipped), boundaries, SPDX, validator (2 known warnings). Intent: push again, refresh the PR body.
+- Pushed `8f8cd37`; PR #131 body refreshed (head-SHA links, the owner's decisions, the three exported models); runs:
+  CI 50585882827, Platform 50585882828, CLA 50585880704. Not merged by this session. This note is committed locally
+  only (no notes-only push).
+- Merged PR #131 with a merge commit (`0061b48`, head `8f8cd37`, CI, Platform and CLA green); worktree, branch, the
+  throwaway venv and the downloads (`~/kritzel-eval/inpainting`) removed; the spike's own simulator and emulator were
+  deleted after their runs.
+- Done: merged as PR #131 on 2026-12-20; LaMa big-lama fp16w decided by the owner (optional download before the beta). Not to be resumed.
