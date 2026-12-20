@@ -154,3 +154,6 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   needed (no drift change). iOS (no native change; the affected files on own simulator clones, iOS 27.2, deleted
   afterwards): `manual_adjustment_test` and `record_in_place_test` pass on an iPhone 18 Pro and an iPad Pro 13-inch
   (M5). Intent: push `feat/manual-adjustment` to `origin` and open the PR against `main`.
+- Pushed `feat/manual-adjustment` (head 3db94ef) and opened PR #135
+  (https://github.com/AlSherif/kritzel-theater/pull/135); runs: CI 50601790416, Platform 50601790433, CLA 50601790547
+  (completed). This note stays local until the merge (no notes-only push).
