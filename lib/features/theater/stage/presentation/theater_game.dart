@@ -843,7 +843,8 @@ class TheaterGame extends FlameGame implements StagePort {
             WaitStep() ||
             TogetherStep() ||
             StageEffectStep() ||
-            StageEffectEnd():
+            StageEffectEnd() ||
+            OpaqueStep():
         throw ArgumentError.value(step, 'step', 'not a figure step');
     }
   }

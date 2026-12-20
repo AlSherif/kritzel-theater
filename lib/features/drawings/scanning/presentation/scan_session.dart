@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../library/library.dart';
 import '../domain/paper_corners.dart';
 import '../domain/scan_ports.dart';
+import '../domain/straighten_photo_use_case.dart';
 
 /// Where a scan session stands.
 enum ScanPhase {
@@ -40,11 +41,13 @@ class ScanSession extends ChangeNotifier {
     required PaperScanner scanner,
     required DrawingLibrary library,
   })  : _source = source,
-        _scanner = scanner,
+        _straighten = StraightenPhoto(scanner: scanner, library: library),
         _library = library;
 
   final PhotoSource _source;
-  final PaperScanner _scanner;
+
+  /// The find and store steps (the use case); the round's rules stay here.
+  final StraightenPhoto _straighten;
   final DrawingLibrary _library;
 
   ScanPhase _phase = ScanPhase.pick;
@@ -198,7 +201,7 @@ class ScanSession extends ChangeNotifier {
       final photo = _queue[_index];
       try {
         final bytes = await photo.readBytes();
-        final detection = await _scanner.findPaper(bytes);
+        final detection = await _straighten.findPaper(bytes);
         // Closed meanwhile: [cancel] discarded the photo.
         if (_closed) return;
         if (_backPending) {
@@ -269,10 +272,10 @@ class ScanSession extends ChangeNotifier {
     if (_phase != ScanPhase.adjust || photo == null || corners == null) return;
     _set(ScanPhase.saving);
     try {
-      final jpeg = await _scanner.straighten(photo, corners);
+      final drawing =
+          await _straighten.store(photo, corners, cancelled: () => _closed);
       // Closed meanwhile: the family left the flow, so nothing is saved.
-      if (_closed) return;
-      final drawing = await _library.addDrawing(jpeg);
+      if (drawing == null) return;
       final earlier = _savedFor[_index];
       _savedFor[_index] = drawing;
       final at = earlier == null ? -1 : _saved.indexOf(earlier);

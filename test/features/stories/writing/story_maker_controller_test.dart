@@ -13,6 +13,8 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story.dart'
+    show newStoryId;
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';

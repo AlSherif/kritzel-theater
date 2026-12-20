@@ -69,6 +69,28 @@ void main() {
     expect(merged.cast.single.name, 'Anna');
   });
 
+  test('a role only a step this version can\'t read names stays in the cast',
+      () {
+    // ADR-0026: the opaque step may need `b`; a change round of another scene keeps it.
+    final kept = Scene(id: 's2', timeline: [
+      OpaqueStep(JsonExtras(const {
+        'type': 'dance',
+        'with': {
+          'roles': ['b']
+        },
+      })),
+    ]);
+    final withOpaque = StoryScript(cast: [a, b], scenes: [s1, kept]);
+    expect(rolesOf(kept), contains(b.id));
+    final merged = mergeChangedScenes(withOpaque,
+        order: const [SceneEntry.existing('s1'), SceneEntry.existing('s2')],
+        changed: {'s1': scene('s1', a.id, 'one, again')},
+        cast: const [],
+        mood: StoryMood.cheerful,
+        style: StoryStyle.paper);
+    expect(merged.cast.map((c) => c.id), [a.id, b.id]);
+  });
+
   test('rolesOf finds every role a scene uses', () {
     final s = Scene(id: 'x', onStage: const [
       Placement(role: RoleId('p'), at: StagePoint(0.5, 0.9)),

@@ -267,3 +267,27 @@ drawing to show or play a stage set.
 When the build carries the cut-out model, the cut assist cuts the open findings with a box with EfficientSAM-S on the
 device instead of the steps of its amendment above, and without the model those steps run with a repair after them
 ([ADR-0025](0025-cut-assist-on-device-model.md)). The scan contract, the record and matching are unchanged.
+
+## Amendment: the scan's steps are use cases (2026-12-20, plan chain-use-cases)
+Following ADR-0002's use case rule (amendment of 2026-12-20; review D1), each step of the scan runs as a use case in
+the `domain/` of the part that owns it, plain Dart with its ports as constructor arguments and typed results, without
+a `BuildContext`, a `Navigator`, a widget or a `Ref`:
+1. **Straightening a photo** (`scanning/domain/straighten_photo_use_case.dart`, `StraightenPhoto`): the paper found
+   (`findPaper`), straightened and stored (`store`), or both for one picked photo (`call`: `Straightened`,
+   `PaperNotFound`, `PhotoUnreadable`; the photo is discarded in every case). `ScanSession` keeps the queue, back and
+   skip and calls it for its find and save steps.
+2. **The AI scan of one drawing** (`ai_scan/domain/analyze_drawing_use_case.dart`, `AnalyzeDrawing`): the cost
+   (`estimate`) and the scan (`call`: checked that the answer can be stored, sent, stored and applied the moment it
+   arrives; `Analysed` or `AnalyzeFailed` with the `AnalysisFailure`). `AiScanRun` keeps the list, stop and "try
+   again" and calls it per picture. Consent and the cost gate stay with the caller (`ensureAiSend`).
+3. **Figure proposals and their save** (`review/domain/figure_proposals_use_case.dart`, `FigureProposals`): the drawing
+   prepared, its saved figures at the working size, fresh proposals (the segmenter's candidates, those already there
+   left out, the cut assist with the stored scan and the on-device model, its fallback; cancellable: `cancelled`
+   reaches the model's run) and the save (cut out, stored, the AI's values applied, the background plate refreshed).
+   `ReviewController` keeps the editing session, the tools and the notes. `ReviewMode` moved to this file.
+
+The part map is unchanged (`scanning → library, ai_scan, review`; `review → library, ai_scan`; `ai_scan → library`), so
+the chain "find the figures in a photo" is composed one level up, in `scanning`, by plan
+[one-tap-story](../../plans/m4-one-tap-story-2-one-tap-story.md), which also exports it from `drawings.dart`. The
+providers that build the use cases live in each part's `presentation/`. The scan contract, the record and its rules are
+unchanged.
