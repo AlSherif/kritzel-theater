@@ -66,7 +66,8 @@ void main() {
       () {
     final text =
         meadowRequest(brief: meadowBrief(tone: 'unbearablyBoring')).inputText;
-    expect(text,
+    expect(
+        text,
         contains('Tone (how the story feels): Unbearably boring. Make it so '
             'boring that it hurts, and funny again because of it'));
     expect(text, contains('the narrator explains tiny, ordinary things'));
