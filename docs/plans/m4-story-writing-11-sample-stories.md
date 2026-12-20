@@ -166,3 +166,14 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   image on contact sheets and every AI text in `texts.txt` (scratchpad `samples_privacy/`), all drawings, no
   photographs of people, no handwriting, no real names; flagged for the owner: the Star of David on three figures of
   the princesses drawing. Pending the owner's confirmation.
+- T4 done: `test/app/sample_home_test.dart` (the home plays the installed sample story in the app language on phone
+  and tablet, portrait and landscape; the English one for an English device; the built-in show when it was deleted;
+  the home reads the manifest through `DefaultAssetBundle`), `app_test` gives its sample-button tests an empty story
+  library (with the pack in the assets the home now looks the story up), the Stories tab's Samples filter is plan 7's
+  (its widget tests stay); `integration_test/sample_stories_test.dart` (a fresh install installs the real pack offline,
+  the home plays the English sample, the Samples filter lists them, one is deleted behind the parent gate and stays
+  deleted after the install runs again, the home then plays the built-in show).
+- T5 done: `docs/modules/stories.md` and `drawings.md` (Samples, public interface), `resources.md` (`SampleFiles`),
+  architecture §5 rows, §8 "Samples", §12 "Sample pack" and "Sample", `TASKS.md` (the task ticked; follow-ups: rename a
+  role in the editor, role names in the story language from the writer, an origin for sample drawings),
+  `docs/log.md`; OKF validator conformant (the 2 known warnings).
