@@ -1665,6 +1665,16 @@ What follows:
   This follows ADR-0026. Its shape (what may be added, how an upload is checked) comes from the extensibility spike, together with the audio spike.
 - **Figure animation, at least the basics, before the beta:** the M6 work moves ahead of the private beta, starting with the figure parts spike and the animation research. They also settle what "basic" covers. Transformation, the figure editor and video can follow after the beta.
 
+### Story Wizard (owner, 2026-12-20): **IDEA, a spike later**
+Owner (verbatim):
+> Idea for later: button "Story Wizard" which guides you through the generation, it can for example ask you if you want
+> the figures cut. then it can ask you if you want a suggested story, then might ask you about one of the figures or all
+> of the figures and the setting and build a story prompt from the answer. Spike probably.
+
+Notes for the spike:
+- It would be a guided way next to the three ways in "Create a story" (batch "One-tap story").
+- It steps through the scan chain's use cases one question at a time.
+- It turns the answers into the story prompt.
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),
