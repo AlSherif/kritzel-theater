@@ -11,8 +11,9 @@
 /// and plays them through the [StoryStage] port, which the theater implements and the
 /// composition root wires ([storyStageOverrides]), and opens the story editor through the
 /// [StoryEditing] port the `editor` module implements ([storyEditingOverrides]); the editor
-/// loads and saves through [StoryLibrary] ([storyLibraryProvider]) and edits with the script's
-/// pure edit operations; [storiesResourceUsageProvider] answers "where
+/// loads and saves through [StoryLibrary] ([storyLibraryProvider]), edits with the script's
+/// pure edit operations, shows a scene's start made playable ([playableStoriesProvider]) and
+/// swaps a scene's background with [showScreenChooser]; [storiesResourceUsageProvider] answers "where
 /// is this used" for the composition root to wire ([storiesUsageOverrides], ADR-0020). Stage
 /// sets (ADR-0015) live in `stories.sqlite`: the library's Stage sets tab ([StageSetsTab]) and a
 /// stage set made from an image ([StageSetFromImageScreen]). What the theater reads: a stored
@@ -77,6 +78,7 @@ export 'stage_sets/domain/stage_set_catalog.dart'
 export 'stage_sets/domain/stage_set_show.dart'
     show ShowFigure, StageSetCasting, stageSetCasting;
 export 'stage_sets/presentation/show_stage.dart' show ShowStage;
+export 'stage_sets/presentation/screen_chooser.dart' show showScreenChooser;
 export 'stage_sets/presentation/stage_set_canvas.dart'
     show ScreenCountBadge, StageSetCanvas;
 export 'stage_sets/presentation/stage_set_from_image_screen.dart'
