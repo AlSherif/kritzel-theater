@@ -1445,6 +1445,26 @@ Decisions:
     by a small service, which is still a backend), a demo with the sample stories and no AI, or the "AI hosting at
     fixed cost" line (7.1, M5), which already weighs a backend.
 
+On-device models for the AI scan and the writer, asked the same day after the inpainting spike:
+
+> "Now we have good options for local models. Can we use any local model for the ai image scane or even for the story
+> generation?"
+
+and, after the proposal of a spike in the offline batch:
+
+> "yes add the spike, wait for the offline batch"
+
+- **On-device AI (spike, in the offline batch)** (`TASKS.md`, "Offline batch"; it replaces the line on an on-device
+  classifier for descriptive tags): (a) the AI scan with 2–3 small vision models with permissive code and weight
+  licences (e.g. Moondream 2, SmolVLM, Florence-2, Phi vision; what is current then) on the six real photos against
+  `expected.json`, scored like the AI scan evaluation (names, tags, roles, title, boxes feeding EfficientSAM, JSON
+  validity); (b) the story writer with Apple's on-device Foundation Models (iOS, Apple Intelligence devices; guided
+  generation) and 1–2 open 3–4 B text models (e.g. Qwen3, Phi-4-mini; the Llama and Gemma licences are not on the
+  allowlist; Gemini Nano needs Google Play Services, so an optional flavor at most) with the writer's inputs and LLM
+  format v1; runtimes llama.cpp or ONNX Runtime GenAI; size, memory and speed on the simulators, the owner's phone
+  check open; 0 USD. *Goal:* an offline and free option next to the paid models, not a replacement. *When:* it waits
+  for the offline batch (not now).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
