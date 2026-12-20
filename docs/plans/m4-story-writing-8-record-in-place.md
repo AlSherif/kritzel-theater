@@ -173,3 +173,28 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   passes it with an optional `playback` (`TheaterScreen.playback`, `TheaterStoryStage(playback:)`, for tests);
   `usage_wiring.dart` wires `recordingUsageProvider` to the stories' answer. Tests: the runner with a real library
   over a temp folder (trim honoured, a deleted recording speaks).
+- T4 done: `lib/features/editor/` (`EditorSession`, `StoryEditorController`, `StoryEditorScreen` with the line sheet,
+  `EditorStoryEditing`), `stories`' `StoryEditing` port (`story_editing.dart`, `UnwiredStoryEditing`,
+  `storyEditingOverrides`; `Story.withContent`), `lib/app/editor_wiring.dart` applied in `main.dart`; "Edit" on the
+  Stories tab's readable cards (`editStory-<id>`) and in the review (`reviewEdit`; the review reloads the draft when
+  the editor closes). Decisions: the editor uses `stories` and `audio` only (theater through `StoryStage.playDraft`,
+  drawings with plan 9); recordings made in a session that no stored story uses are deleted when the editor closes
+  (`RecordingTidier` in `audio`, asked against the stored stories), so an unsaved or undone take leaves nothing; an
+  unchanged text is no edit. Tests: session unit tests, the screen at four sizes, the tab and review "Edit".
+- T5 done: `SoundsTab` replaces the placeholder in `library_home_screen.dart` (string `soundsPlaceholder` removed; the
+  rename dialog owns its controller, found by its test); C4 `stage_set_changes.dart` (`sameScreen`, `sameScreens`,
+  `changedScreens`: structural comparison functions instead of `==`/`hashCode` on the model, which would change the
+  identity semantics other code relies on) used by the stage set editor's dirty check and `_askUsed`; C9 `usesOfAll`
+  in `resources` (used by `drawings`' tabs, `stories`' `storiesUsing`, `audio`'s Sounds tab). Tests for each. iOS
+  microphone text (Info.plist, en/de InfoPlist.strings) names recording lines (Decision 7); Android's `RECORD_AUDIO`
+  exists since plan 6.
+- T6 written: `integration_test/record_in_place_test.dart` (the acceptance walk, with the Sounds tab's list, rename,
+  play and delete with users folded in: decision, one walk instead of a second file `sounds_test.dart`, to spare the
+  Android platform run; the recorder is a stand-in writing a file, `--dart-define=KRITZEL_REAL_RECORDER=true` uses the
+  device's microphone). `library_views_test.dart` expects the `SoundsTab`.
+- T7 done: ADR-0019 and ADR-0023 amendments, ADR-0022 note, ADR index; `docs/modules/editor.md` (new) and the modules
+  index; `audio.md` (part `recordings`, level 2 solid), `stories.md` (edit operations, `StoryEditing`, C4),
+  `theater.md` (`RecordedClips`, trimmed clips), `resources.md` (`usesOfAll`), `drawings.md`; architecture §3
+  (microphone), §4, §5 level 1 (`editor` solid, `editor → stories`, `editor → audio`; `audio → resources` "refs, tags,
+  usage") and rows, §8 (recordings' privacy; `audio.sqlite`), §9, §11, §12; `CLAUDE.md` "Project specifics"; `TASKS.md`;
+  `docs/log.md`. Docs validator conformant (the 2 known warnings).
