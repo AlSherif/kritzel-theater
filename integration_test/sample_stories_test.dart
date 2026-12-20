@@ -149,9 +149,16 @@ void main() {
     await tapKey(tester, 'library');
     await tapKey(tester, 'libraryTab-stories');
     await tapKey(tester, 'storiesFilter-samples');
-    for (final id in manifest.stories.take(2)) {
+    // The tab's own vertical list (on a phone the last scrollable is a row of chips).
+    final list = find
+        .descendant(
+            of: find.byKey(const ValueKey('libraryStories')),
+            matching: find.byType(Scrollable))
+        .first;
+    for (final id in [english.value]) {
       await tester.scrollUntilVisible(find.byKey(ValueKey('story-$id')), 200,
-          scrollable: find.byType(Scrollable).last);
+          scrollable: list);
+      await settle(tester);
     }
     expect(find.byKey(ValueKey('story-${english.value}')), findsOneWidget);
     await binding.takeScreenshot('sample-stories');
