@@ -177,3 +177,8 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   architecture §5 rows, §8 "Samples", §12 "Sample pack" and "Sample", `TASKS.md` (the task ticked; follow-ups: rename a
   role in the editor, role names in the story language from the writer, an origin for sample drawings),
   `docs/log.md`; OKF validator conformant (the 2 known warnings).
+- Code review (medium, on this worktree's branch): 2 findings, both confirmed and fixed: stage sets and stories were
+  installed (and remembered) even when a sample drawing of the same run failed, so they waited for nothing (now
+  `stories`' part waits until every open drawing is in; test "stage sets and stories wait while a sample drawing
+  fails"); the home played a sample story whose figures the family had deleted with their drawing (now it needs every
+  cast figure in `drawings`' `FigureCatalog`, else the built-in show; widget test).
