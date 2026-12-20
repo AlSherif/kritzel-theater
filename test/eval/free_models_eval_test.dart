@@ -126,7 +126,11 @@ void main() {
     final budget = double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.01');
     expect(budget, lessThanOrEqualTo(0.01),
         reason: 'the spike spends nothing; 0.01 USD is only the tripwire');
-    final pacer = Pacer();
+    // KRITZEL_FREE_SPACING_S: a longer spacing for a second process alongside a running one
+    // (together under OpenRouter's 20 free requests a minute).
+    final pacer = Pacer(
+        spacing:
+            Duration(seconds: int.parse(env['KRITZEL_FREE_SPACING_S'] ?? '4')));
     switch (step) {
       case 'key':
         final client = http.Client();
