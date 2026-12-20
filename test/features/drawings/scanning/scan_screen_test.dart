@@ -497,6 +497,56 @@ void main() {
     expect([for (final p in photos) p.discarded], [1, 1]);
   });
 
+  testWidgets(
+      'a photo scanned after the AI ran is offered to the AI too (with the one '
+      'that failed)', (tester) async {
+    DrawingAnalysis owl() => DrawingAnalysis(
+            formatVersion: 2,
+            model: 'test/model',
+            language: 'en',
+            drawing: DrawingFindings(),
+            figures: [
+              FigureFinding(box: NormRect(0.1, 0.1, 0.5, 0.9), name: 'Owl'),
+            ]);
+    final analyzer = FakeAnalyzer([const AnalysisOffline(), owl(), owl()]);
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844),
+        photos: [_FakePhoto(_jpeg)],
+        analyzer: analyzer,
+        connected: true);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('scanSave')));
+    await settle(tester);
+    final find0 = find.byKey(const ValueKey('scanReviewFigures'));
+    await tester.ensureVisible(find0);
+    await tester.pumpAndSettle();
+    await tester.tap(find0);
+    await settle(tester);
+    expect(analyzer.sent, hasLength(1));
+    expect(find.text('No internet connection.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('scanAnalyzeNotice')), findsNothing);
+
+    // More photos: the new one hasn't been sent, so the AI is offered again.
+    await tester.ensureVisible(find.byKey(const ValueKey('scanMore')));
+    await tester.tap(find.byKey(const ValueKey('scanMore')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('scanSave')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('findFiguresWithAi')), findsOneWidget);
+    expect(find.byKey(const ValueKey('scanAnalyzeNotice')), findsOneWidget);
+    expect(find.textContaining('2 pictures and a little text'), findsOneWidget);
+    await tester.ensureVisible(find0);
+    await tester.pumpAndSettle();
+    await tester.tap(find0);
+    await settle(tester);
+    expect(analyzer.sent, hasLength(3));
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the AI step in German; "Stop" ends after the running picture',
       (tester) async {
     final analyzer = FakeAnalyzer([
