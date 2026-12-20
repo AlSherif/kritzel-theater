@@ -132,7 +132,7 @@ Approved by the owner 2026-12-20 with the answers above.
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 6 (writer-looks) puts defaults per tone (looks, weather, season, time of day) next to the tone texts this plan
 may revise: it reads the tones from `story_modifiers.dart` as they are after this plan, and its live check's "each of the
-8 tones once" uses the revised texts. The samples' rewrite after "Lighting & looks" (in format v5, since plan 2 took v4; "with the story
+8 tones once" uses the revised texts. The samples' rewrite after "Lighting & looks" (in format v5, since plan 1 took v4; "with the story
 modifiers round 2") uses them too.
 
 ## Review

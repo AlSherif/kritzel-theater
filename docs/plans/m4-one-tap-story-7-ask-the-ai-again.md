@@ -130,7 +130,8 @@ dependency. VCS writes as the batch pipeline describes. Blocking questions: none
 ## Owner answers (2026-12-20)
 None of its own (the defaults follow the owner's wording and ADR-0017's rules). On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan (ADR-0026):
 the assessment's parser keeps what it can't map in the record's extras as the scan parser does, and the AI results'
-note on unknown elements (plan 2) counts them too.
+note on unknown elements (plan 2) counts them too; the stored assessment record follows rule (2) (the owner's "yes",
+2026-12-20): unknown fields kept and written back, a newer record read as far as understood, tested with both.
 
 Approved by the owner 2026-12-20 with the answers above.
 

@@ -119,8 +119,9 @@ flowchart LR
 ### T1 — Request, answer and records
 - Paths: `lib/features/drawings/ai_scan/data/ai/parts_request.dart`, `parts_response.dart`,
   `library/domain/drawing_analysis.dart`, `library/domain/metadata.dart`, `library/domain/apply_rules.dart`,
-  `library/data/parts_record_codec.dart`, `metadata_codec.dart`, fixtures and tests (parser, codecs with v1/v2 and
-  v2/v3 fixtures, apply and undo).
+  `library/data/parts_record_codec.dart`, `metadata_codec.dart` (both keep unknown fields and read newer versions as
+  far as understood, ADR-0026), fixtures and tests (parser, codecs with v1/v2 and v2/v3 fixtures, an unknown field, a
+  newer record, apply and undo).
 - Check: `flutter test test/features/drawings`.
 - Stop if: the description's version bump needs a drift schema change (report the larger scope).
 
@@ -176,7 +177,9 @@ Owner answers (2026-12-20): questions 11 and 12, quoted at the top.
 2. **A mouth set by hand:** waits for an improved editor (a TASKS.md line, added with these plans); for now a found mouth can be removed.
 3. **Robustness:** On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan (ADR-0026): the parts readers (per figure and per drawing) keep what they
    can't map in the answer's extras, as the scan parser does, and a mouth box they can't use is kept there, never
-   dropped; the parts record v2 and the description v3 keep unknown fields' values they read.
+   dropped. The parts record v2 and the description v3 codecs follow ADR-0026's rule (2) (the owner's "yes",
+   2026-12-20): unknown fields kept in an extras map and written back unchanged, a newer record read as far as it is
+   understood and never rewritten in a lower version; tests with an unknown field and a newer record (T1).
 
 Approved by the owner 2026-12-20 with the answers above.
 

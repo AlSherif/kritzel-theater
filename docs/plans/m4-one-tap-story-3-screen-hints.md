@@ -165,7 +165,8 @@ adds a sentence for "One idea, one tap").
 2. **Which screens:** the family's screens, not the settings, the parent gate, the consent or a running show, as
    recommended.
 3. **Robustness:** On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan: the hints' memory and setting keep screen ids they don't know (a hint
-   removed in a later version, or a newer app's) and ignore them (ADR-0026).
+   removed in a later version, or a newer app's) and ignore them (ADR-0026); the memory is a plain set of ids with no
+   fields or version, so rule (2) has nothing more to keep there.
 
 Approved by the owner 2026-12-20 with the answers above.
 

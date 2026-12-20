@@ -43,7 +43,7 @@ paid requests.
     below the stored ones, one retry and one repair round as the writer's, the estimate counting all three sends) on the
     `story` slot; use case `writing/domain/translate_story_use_case.dart`: read the story → translate → `withTexts` → a
     new story (new id, `basedOn` the original, the other language, the `draft` mark, the original's other marks kept,
-    the unknown ones included (plan 2's open marks, ADR-0026), the brief and sources copied, every
+    the unknown ones included (plan 1's open marks and kept fields, ADR-0026), the brief and sources copied, every
     `SayStep.recording` removed) → stored → returned.
   - **Where:** "Translate into English" / "Ins Deutsche übersetzen" in a story's menu in the Stories tab and in the
     review (send notice with the estimate, `ensureAiSend`, progress, failure messages and "Try again" as the writer's);
@@ -162,8 +162,10 @@ none.
 
 ## Owner answers (2026-12-20)
 Owner answers (2026-12-20): questions 9 and 10 as recommended; question 8 ("the stories themselves know via tag/mark"):
-a translation is made from a story, not a new way of creating one, so it keeps its original's marks (plan 2's open
-marks, Decision 14), unknown ones included. On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed"
+a translation is made from a story, not a new way of creating one, so it keeps its original's marks (plan 1's open
+marks, plan 2's Decision 14), unknown ones included, and its unknown fields (plan 1's extras; owner, 2026-12-20:
+"yes" to keeping unknown fields); the text walk `storyTexts` translates known text fields only and copies the rest
+unchanged; translating a newer version's story makes a new story anyway (plan 1's rule). On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed"
 
 Approved by the owner 2026-12-20 with the answers above.
 
@@ -174,12 +176,12 @@ Approved by the owner 2026-12-20 with the answers above.
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 3 (script-format-v4): every text field v4 adds must join `storyTexts` (the fixture walk fails otherwise), and
 its new value types get value equality so the edit operations can return `Unchanged`. Its plan 6 (writer-looks) keeps
-Decision 8's sentence on cast names. Its plan 3 becomes format v5 (plan 2 took v4).
+Decision 8's sentence on cast names. Its plan 3 becomes format v5 (plan 1 took v4).
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the text rules live with
 the contract in `stories/script` (ADR-0023: every rule of a valid story in `stories/script`), the translator is a port of
 `writing` with its own adapter (no second client: it uses the gateway), a translation is a new story in the chain (no
 format change). Revised the same day after the owner's answers (revision 1, before the approval): both open
-decisions settled as recommended; a translation keeps its original's marks (plan 2's open marks). Approved by the
+decisions settled as recommended; a translation keeps its original's marks (plan 1's open marks), and its unknown fields. Approved by the
 owner 2026-12-20 with the answers above (revision 1).
