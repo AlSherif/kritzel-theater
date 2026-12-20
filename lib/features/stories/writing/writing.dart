@@ -56,7 +56,7 @@ export 'domain/story_request.dart'
         paperPlace,
         suggestedLook;
 export 'domain/story_session.dart'
-    show MakerInputs, briefOf, canWrite, newStoryId, newVersionOf;
+    show MakerInputs, briefOf, canWrite, newVersionOf;
 export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'presentation/story_maker_screen.dart' show StoryMakerScreen;

@@ -7,7 +7,6 @@ import '../features/stories/stories.dart' show storyEditingOverrides;
 
 /// Wires the story editor `stories`' screens open (plan record-in-place, Decision 2;
 /// ADR-0023): the `editor` module's [EditorStoryEditing] behind `stories`' `StoryEditing`
-/// port, so `stories` doesn't use `editor`. Applied by `lib/main.dart`'s scope and by the
-/// integration tests that edit from a `stories` screen, like `stageOverrides()`.
+/// port, so `stories` doesn't use `editor`. Part of `appOverrides()`.
 List<Override> editorOverrides() =>
     storyEditingOverrides(const EditorStoryEditing());

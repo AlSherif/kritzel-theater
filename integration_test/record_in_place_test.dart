@@ -9,8 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
-import 'package:kritzel_theater/app/editor_wiring.dart';
-import 'package:kritzel_theater/app/usage_wiring.dart';
+import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/audio/recordings/data/audio_database.dart';
 import 'package:kritzel_theater/features/audio/recordings/data/drift_recording_library.dart';
@@ -205,10 +204,8 @@ void main() {
           recorderProvider.overrideWithValue(_FileRecorder.new),
         if (!_realRecorder)
           recordingPlaybackProvider.overrideWithValue(() => listen),
-        ...usageOverrides(),
-        ...storyStageOverrides(
-            TheaterStoryStage(voice: voice, playback: playback)),
-        ...editorOverrides(),
+        ...appOverrides(
+            stage: TheaterStoryStage(voice: voice, playback: playback)),
       ],
       child: const KritzelTheaterApp(),
     ));

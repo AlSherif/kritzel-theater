@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../library/library.dart';
+import '../domain/analyze_drawing_use_case.dart';
 import '../domain/drawing_analyzer.dart';
 
 /// Where one picture of an AI scan stands.
@@ -50,12 +51,11 @@ class AiScanRun extends ChangeNotifier {
     required DrawingAnalyzer analyzer,
     required DrawingLibrary library,
     required this.language,
-  })  : _analyzer = analyzer,
-        _library = library,
+  })  : _analyze = AnalyzeDrawing(analyzer: analyzer, library: library),
         _items = [for (final d in drawings) AiScanItem(d)];
 
-  final DrawingAnalyzer _analyzer;
-  final DrawingLibrary _library;
+  /// The scan of one picture (the use case); the list, stop and "try again" stay here.
+  final AnalyzeDrawing _analyze;
 
   /// The language the AI writes texts in ('de' or 'en').
   final String language;
@@ -105,12 +105,7 @@ class AiScanRun extends ChangeNotifier {
       final skip =
           only != null ? i != only : _items[i].status == AiScanStatus.done;
       if (skip) continue;
-      final AnalysisCost? cost;
-      try {
-        cost = await _analyzer.estimate(await _input(i));
-      } on Object {
-        return null;
-      }
+      final cost = await _analyze.estimate(() => _input(i));
       if (cost == null) return null;
       min += cost.minUsd;
       max += cost.maxUsd;
@@ -158,14 +153,8 @@ class AiScanRun extends ChangeNotifier {
 
   Future<AnalysisInput> _input(int index) async {
     if (_inputs[index] case final input?) return input;
-    final drawing = _items[index].drawing;
-    final bytes = await _library.drawingBytes(drawing.id);
-    if (bytes == null) throw const AnalysisImageUnusable();
-    return _inputs[index] = AnalysisInput(
-        jpeg: bytes,
-        width: drawing.widthPx,
-        height: drawing.heightPx,
-        language: language);
+    return _inputs[index] =
+        await _analyze.inputOf(_items[index].drawing, language);
   }
 
   Future<void> _send(int index) async {
@@ -173,29 +162,14 @@ class AiScanRun extends ChangeNotifier {
     _running = true;
     _items[index] = AiScanItem(drawing, status: AiScanStatus.running);
     _changed();
-    AiScanItem item;
-    try {
-      // Nothing is paid for that couldn't be stored (architecture review A8).
-      if (!await _library.canStoreAnalysis(drawing.id)) {
-        throw StateError('The scan record was written by a newer version');
-      }
-      final analysis = await _analyzer.analyze(await _input(index));
-      // Stored even when the family left meanwhile: the answer is paid for.
-      final result = await _library.applyAnalysis(drawing.id, analysis);
-      item = AiScanItem(drawing, status: AiScanStatus.done, result: result);
-    } on AnalysisFailure catch (failure) {
-      item = AiScanItem(drawing, status: AiScanStatus.failed, failure: failure);
-    } on StateError {
-      // The record or description it would replace is a newer version's: left as it is.
-      item = AiScanItem(drawing,
-          status: AiScanStatus.failed, failure: const AnalysisNotStored());
-    } on Object {
-      // No details are logged: they could describe the family's drawing. The drawing was
-      // deleted meanwhile, or its file can't be read.
-      item = AiScanItem(drawing,
-          status: AiScanStatus.failed, failure: const AnalysisImageUnusable());
-    }
-    _items[index] = item;
+    final outcome =
+        await _analyze(drawing, language: language, input: () => _input(index));
+    _items[index] = switch (outcome) {
+      Analysed(:final result) =>
+        AiScanItem(drawing, status: AiScanStatus.done, result: result),
+      AnalyzeFailed(:final failure) =>
+        AiScanItem(drawing, status: AiScanStatus.failed, failure: failure),
+    };
     _running = false;
     _changed();
   }

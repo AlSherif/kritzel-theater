@@ -1,0 +1,404 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 4,
+  "story": {
+    "id": "s-unknown",
+    "title": "Every type",
+    "language": "en",
+    "createdAt": "2026-12-08T09:30:15.123456Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [
+      "a",
+      "b"
+    ],
+    "marks": [
+      "draft",
+      "one-picture",
+      "sample"
+    ],
+    "sources": [
+      "d-1",
+      "d-2"
+    ],
+    "origin": "imported",
+    "basedOn": "s-first",
+    "brief": {
+      "prompt": "A cat and a dog find a rainbow.",
+      "ownLines": [
+        "Cat: Meow.",
+        "Narrator: The end."
+      ],
+      "tone": "funny",
+      "genre": "fairyTale",
+      "seed": "aNewFriend",
+      "stageSets": [
+        "set-1"
+      ],
+      "figures": [
+        "f-cat",
+        "f-dog"
+      ],
+      "hint": "made with one tap"
+    },
+    "content": {
+      "type": "scripted",
+      "script": {
+        "mood": "dreamy",
+        "style": "crayon",
+        "cast": [
+          {
+            "id": "cat",
+            "name": "Cat",
+            "figure": "f-cat",
+            "voice": {
+              "pitch": 1.25,
+              "speed": 0.75,
+              "accent": "soft"
+            },
+            "mouth": {
+              "x": 0.5,
+              "y": 0.4
+            }
+          },
+          {
+            "id": "dog",
+            "name": "Dog",
+            "figure": "f-dog",
+            "voice": {
+              "pitch": 1.0,
+              "speed": 1.0
+            }
+          }
+        ],
+        "scenes": [
+          {
+            "id": "one",
+            "transition": {
+              "type": "cut",
+              "easing": "bounce"
+            },
+            "backdrop": {
+              "type": "image",
+              "drawing": "d-1",
+              "filter": "sepia"
+            },
+            "onStage": [
+              {
+                "role": "cat",
+                "at": {
+                  "x": 0.25,
+                  "y": 0.75,
+                  "z": 0.1
+                },
+                "facing": "left",
+                "scale": 2.5,
+                "figure": "f-kitten",
+                "glow": true
+              }
+            ],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "say",
+                "speaker": {
+                  "type": "narrator",
+                  "whisper": true
+                },
+                "text": "Once.",
+                "recording": null,
+                "emphasis": "loud"
+              },
+              {
+                "type": "mouthOpen",
+                "role": "cat",
+                "durationMs": 300,
+                "wide": true
+              },
+              {
+                "type": "say",
+                "speaker": {
+                  "type": "role",
+                  "role": "cat"
+                },
+                "text": "Meow.",
+                "recording": "m-1"
+              },
+              {
+                "type": "enter",
+                "role": "dog",
+                "to": {
+                  "x": 0.5,
+                  "y": 1.0
+                },
+                "from": "up",
+                "scale": 0.5,
+                "durationMs": 1200
+              },
+              {
+                "type": "exit",
+                "role": "dog",
+                "toward": "down",
+                "durationMs": 900
+              },
+              {
+                "type": "move",
+                "role": "cat",
+                "to": {
+                  "x": 0.0,
+                  "y": 0.5
+                },
+                "durationMs": 700
+              },
+              {
+                "type": "wait",
+                "durationMs": 250
+              },
+              {
+                "type": "together",
+                "steps": [
+                  {
+                    "type": "bounce",
+                    "role": "cat",
+                    "times": 4,
+                    "durationMs": 1100
+                  },
+                  {
+                    "type": "wiggle",
+                    "role": "dog",
+                    "durationMs": 800
+                  },
+                  {
+                    "type": "sparkleTrail",
+                    "role": "cat"
+                  }
+                ],
+                "sync": "start"
+              },
+              {
+                "type": "spin",
+                "role": "cat",
+                "turns": 2,
+                "durationMs": 1300
+              },
+              {
+                "type": "flip",
+                "role": "cat",
+                "durationMs": 200
+              },
+              {
+                "type": "scale",
+                "role": "cat",
+                "factor": 0.75,
+                "durationMs": 600
+              },
+              {
+                "type": "figureEffect",
+                "role": "cat",
+                "kind": "fallOver",
+                "strength": 0.9,
+                "direction": "left",
+                "durationMs": 1000
+              },
+              {
+                "type": "figureEffect",
+                "role": "cat",
+                "kind": "rest",
+                "strength": 0.6,
+                "direction": null,
+                "durationMs": 400
+              },
+              {
+                "type": "transform",
+                "role": "cat",
+                "to": "f-tiger",
+                "look": "spin",
+                "durationMs": 1500
+              },
+              {
+                "type": "stageEffect",
+                "kind": "sparkle",
+                "target": "cat",
+                "intensity": 0.3,
+                "colour": "#FFFFC94D",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.25
+                },
+                "direction": 82.5,
+                "durationMs": 2000
+              },
+              {
+                "type": "stageEffect",
+                "kind": "rain",
+                "target": null,
+                "intensity": 0.6,
+                "colour": null,
+                "at": null,
+                "direction": null,
+                "durationMs": null
+              },
+              {
+                "type": "stageEffectEnd",
+                "kind": "rain"
+              },
+              {
+                "type": "stageEffectEnd",
+                "kind": null
+              }
+            ],
+            "stageWish": "A rainbow over the hill",
+            "look": "moonlit"
+          },
+          {
+            "id": "two",
+            "transition": {
+              "type": "fade",
+              "durationMs": 1500
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "gradient",
+                "top": "#80ABCDEF",
+                "bottom": "#00000001",
+                "texture": "paper-grain"
+              },
+              "items": [
+                {
+                  "figure": "f-tree",
+                  "at": {
+                    "x": 0.1,
+                    "y": 0.9
+                  },
+                  "scale": 2.0,
+                  "facing": "asDrawn",
+                  "blur": 2
+                }
+              ]
+            },
+            "onStage": [],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "wait",
+                "durationMs": 1000
+              }
+            ],
+            "stageWish": null
+          },
+          {
+            "id": "three",
+            "transition": {
+              "type": "curtain",
+              "durationMs": 2500
+            },
+            "backdrop": {
+              "type": "screen",
+              "screen": "set-1/screen-2"
+            },
+            "onStage": [
+              {
+                "role": "cat",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.8
+                },
+                "facing": "right",
+                "scale": 1.0,
+                "figure": null
+              },
+              {
+                "role": "dog",
+                "at": {
+                  "x": 0.8,
+                  "y": 0.8
+                },
+                "facing": "right",
+                "scale": 1.0,
+                "figure": null
+              }
+            ],
+            "travel": {
+              "tile": {
+                "type": "image",
+                "drawing": "d-tile"
+              },
+              "screens": 3,
+              "toward": "up",
+              "durationMs": 7000,
+              "travellers": [
+                "cat"
+              ],
+              "during": [
+                {
+                  "type": "wait",
+                  "durationMs": 500
+                }
+              ]
+            },
+            "timeline": [],
+            "stageWish": null
+          },
+          {
+            "id": "four",
+            "transition": {
+              "type": "pan",
+              "toward": "down",
+              "durationMs": 1800
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [],
+            "travel": {
+              "tile": {
+                "type": "canvas",
+                "fill": {
+                  "type": "solid",
+                  "color": "#FFFFF8E7"
+                },
+                "items": [
+                  {
+                    "figure": "f-bush",
+                    "at": {
+                      "x": 0.5,
+                      "y": 0.5
+                    },
+                    "scale": 1.0,
+                    "facing": "right"
+                  }
+                ]
+              },
+              "screens": 1,
+              "toward": "right",
+              "durationMs": 3000,
+              "travellers": [],
+              "during": [],
+              "wobble": 0.2
+            },
+            "timeline": [],
+            "stageWish": null
+          }
+        ],
+        "lighting": {
+          "ambient": 0.4,
+          "lamps": [
+            1,
+            2
+          ]
+        }
+      },
+      "pages": null
+    },
+    "lookPack": "night-market"
+  },
+  "exportedBy": {
+    "app": "kritzel-theater",
+    "build": 42
+  }
+}

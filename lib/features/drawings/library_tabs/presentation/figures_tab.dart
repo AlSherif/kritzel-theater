@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
+import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import '../../ai_scan/ai_scan.dart';
@@ -385,10 +386,21 @@ class FiguresTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the gate is passed.
     final deleter = ref.read(figureDeleterProvider);
-    final uses = await usesOfAll(ref.read(resourceUsageProvider), [
-      ResourceRef(figure.isPlate ? ResourceKind.plate : ResourceKind.figure,
-          figure.id.value)
-    ]);
+    final List<ResourceUse> uses;
+    try {
+      uses = await usesOfAll(
+          ref.read(resourceUsageProvider),
+          [
+            ResourceRef(
+                figure.isPlate ? ResourceKind.plate : ResourceKind.figure,
+                figure.id.value)
+          ],
+          failOnUnknown: true);
+    } on UsageUnknown {
+      // Not deleted without knowing who uses it (review D6).
+      if (context.mounted) showUsageUnknown(context);
+      return;
+    }
     if (!context.mounted) return;
     // Its users keep working without it (a placeholder figure, a paper base).
     if (await confirmByParent(context,

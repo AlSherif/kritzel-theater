@@ -304,17 +304,18 @@ class _StoryCard extends StatelessWidget {
                       label: Text(story.language.toUpperCase()),
                       visualDensity: VisualDensity.compact,
                     ),
-                    for (final mark in story.marks)
+                    // Only the marks this version knows show; others are kept (ADR-0026).
+                    for (final (mark, icon, label) in [
+                      for (final mark in story.marks)
+                        if (mark == SystemMark.draft)
+                          (mark, Icons.edit_note, l10n.markDraft)
+                        else if (mark == SystemMark.sample)
+                          (mark, Icons.star_outline, l10n.markSample),
+                    ])
                       Chip(
                         key: ValueKey('storyMark-$id-${mark.name}'),
-                        avatar: Icon(switch (mark) {
-                          SystemMark.draft => Icons.edit_note,
-                          SystemMark.sample => Icons.star_outline,
-                        }),
-                        label: Text(switch (mark) {
-                          SystemMark.draft => l10n.markDraft,
-                          SystemMark.sample => l10n.markSample,
-                        }),
+                        avatar: Icon(icon),
+                        label: Text(label),
                         visualDensity: VisualDensity.compact,
                         backgroundColor: theme.colorScheme.tertiaryContainer,
                       ),
@@ -352,10 +353,16 @@ class _StoryCard extends StatelessWidget {
                           story.title.isEmpty ? l10n.storyUnnamed : story.title,
                           maxLines: 1,
                           textAlign: TextAlign.start),
-                      Text(problem ?? date,
-                          key: problem == null
-                              ? null
-                              : ValueKey('storyProblem-$id'),
+                      Text(
+                          problem ??
+                              (story.madeByNewerVersion
+                                  ? l10n.storyMadeByNewerVersion
+                                  : date),
+                          key: problem != null
+                              ? ValueKey('storyProblem-$id')
+                              : story.madeByNewerVersion
+                                  ? ValueKey('storyNewer-$id')
+                                  : null,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall),

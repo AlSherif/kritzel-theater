@@ -8,7 +8,9 @@ import 'story_versions.dart' show rebaseAfterDelete;
 
 /// Why a stored story can't be read here (its row still shows in the list).
 enum StoryRowProblem {
-  /// Written by a newer app version: shown, never overwritten; the app needs an update.
+  /// Written by a newer app version and its known parts don't read here: shown, never
+  /// overwritten; the app needs an update. (A newer story whose known parts read is listed and
+  /// played as far as understood, [StorySummary.madeByNewerVersion].)
   newerVersion,
 
   /// The stored document is damaged.
@@ -27,6 +29,7 @@ final class StorySummary {
     Iterable<SystemMark> marks = const [],
     this.basedOn,
     this.problem,
+    this.madeByNewerVersion = false,
   })  : sources = List.unmodifiable(sources),
         marks = SystemMark.sorted(marks);
 
@@ -53,6 +56,10 @@ final class StorySummary {
 
   /// Null when the story can be read and played.
   final StoryRowProblem? problem;
+
+  /// Whether a newer app version made the story: it plays as far as this version understands
+  /// it ("Made by a newer version of the app; some things may be missing", ADR-0026).
+  final bool madeByNewerVersion;
 }
 
 /// A story that uses a resource: its id and title (for "Used in").
@@ -89,8 +96,9 @@ abstract interface class StoryLibrary {
   /// Every stored story, newest first (by creation), those that can't be read here included.
   Future<List<StorySummary>> stories();
 
-  /// The story [id], migrated from an older storage format; null for an unknown id. Throws
-  /// [StoryUnreadable] for a story of a newer format or a damaged one.
+  /// The story [id], migrated from an older storage format or read as far as understood from a
+  /// newer one; null for an unknown id. Throws [StoryUnreadable] for a damaged story or a newer
+  /// one whose known parts don't read.
   Future<Story?> story(StoryId id);
 
   /// Stores [story] (creates it, or replaces the stored one with its id) with what it uses
@@ -100,7 +108,9 @@ abstract interface class StoryLibrary {
   /// throws [StoryNotSaved] if it is invalid, and [StoryUnreadable] if the stored story of that
   /// id was written by a newer app version (it is never overwritten). A brief over
   /// [StoryBriefLimits] is refused with an [ArgumentError] (the screens never let it get that
-  /// long).
+  /// long). A stored story a newer app version wrote and this version can read is never
+  /// overwritten either: the edit is stored as a new story based on it, which keeps what this
+  /// version doesn't know and the newer version (ADR-0026); the returned story has its id.
   Future<Story> save(Story story);
 
   /// Deletes the story and its uses. The stories based on it are rebased in the same

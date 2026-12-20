@@ -5,60 +5,16 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/roomy_title.dart';
-import '../domain/stage_set.dart';
+import '../domain/stage_set_from_pictures_use_case.dart';
 import '../domain/stage_set_plates.dart';
-import 'stage_set_editor_screen.dart' show startingRole;
 import 'stage_sets_providers.dart';
 
 /// How long the plate preview waits after a change of the parts taken out before painting.
 const plateChoiceDebounce = Duration(milliseconds: 500);
-
-/// What "Next" chose: the new background [plate], the parts it paints out ([takenOut]) and
-/// those parts placed as [takenOutFigures] places them.
-typedef PlateChoice = ({
-  Figure plate,
-  Set<FigureId> takenOut,
-  List<PlacedFigure> parts,
-});
-
-/// The [takenOut] ones of [cutOuts] (cut out of [drawing]) placed on a screen showing [drawing]
-/// at their original places ([originalPlaces]; larger ones behind smaller ones), each with its
-/// figure's default role and "makes sounds" ([startingRole]) and its name. A part whose default
-/// role is fixed becomes movable: taking it out of the background means it should stay live
-/// (ADR-0015 as amended 2026-12-11). Scales are clamped to the live range.
-List<PlacedFigure> takenOutFigures(
-    Drawing drawing, List<Figure> cutOuts, Set<FigureId> takenOut) {
-  final chosen = [
-    for (final f in cutOuts)
-      if (takenOut.contains(f.id)) f
-  ]..sort((a, b) =>
-      (b.box.width * b.box.height).compareTo(a.box.width * a.box.height));
-  final byId = {for (final f in chosen) f.id: f};
-  return [
-    for (final place
-        in originalPlaces(drawing, chosen).take(StageSetLimits.maxFigures))
-      _placed(byId[place.figure]!, place),
-  ];
-}
-
-PlacedFigure _placed(Figure figure, SetupFigure place) {
-  final (:role, :makesSounds) = startingRole(figure);
-  return PlacedFigure.placed(
-    figure: FigureRef(figure.id.value),
-    x: place.x,
-    y: place.y,
-    scale: place.scale,
-    facing: place.facing == StageFacing.left ? Facing.left : Facing.right,
-    role: role == StageRole.fixed ? StageRole.movable : role,
-    makesSounds: makesSounds,
-    name: figure.name,
-  );
-}
 
 /// "Make a stage set" from an image (ADR-0015): the drawing with its cut-outs outlined and
 /// numbered ([DrawingFigureChooser]); a tap takes a part out (hatched) or puts it back. A
@@ -99,6 +55,8 @@ class _StageSetFromImageScreenState
     extends ConsumerState<StageSetFromImageScreen> {
   late final FigureCatalog _library = ref.read(figureCatalogProvider);
   late final BackgroundPlates _plates = ref.read(backgroundPlatesProvider);
+  late final StageSetFromPictures _fromPictures =
+      ref.read(stageSetFromPicturesProvider);
   late final PlateTidier _tidier = ref.read(plateTidierProvider);
   _Data? _data;
   var _missing = false;
@@ -201,46 +159,25 @@ class _StageSetFromImageScreenState
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
-    Figure? plate;
+    PlateChoice? choice;
     try {
-      plate = await _plates.makePlate(data.drawing.id, takenOut);
-    } catch (_) {
-      plate = null;
+      choice = await _fromPictures.choose(data.drawing, data.cutOuts, takenOut);
+    } on PlateNotMade {
+      choice = null;
     }
     if (!mounted) {
       // Left while the plate was made: nothing will use it.
-      if (plate?.plate is ChosenRemoved) {
-        await _tidier.deleteUnused([plate!.id.value]);
+      if (choice?.plate.plate is ChosenRemoved) {
+        await _tidier.deleteUnused([choice!.plate.id.value]);
       }
       return;
     }
-    if (plate == null) {
+    if (choice == null) {
       setState(() => _making = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
       return;
     }
-    // Only the parts painted out stand on the stage (a part without a mask stays in the image).
-    final Set<FigureId> painted;
-    switch (plate.plate) {
-      case ChosenRemoved(:final removed):
-        painted = removed;
-      default:
-        painted = {
-          for (final id in takenOut)
-            if (await _hasMask(id)) id
-        };
-    }
-    if (!mounted) return;
-    final parts = takenOutFigures(data.drawing, data.cutOuts, painted);
-    navigator.pop<PlateChoice>((plate: plate, takenOut: painted, parts: parts));
-  }
-
-  Future<bool> _hasMask(FigureId id) async {
-    try {
-      return await _library.hasMask(id);
-    } catch (_) {
-      return false;
-    }
+    navigator.pop<PlateChoice>(choice);
   }
 
   @override
