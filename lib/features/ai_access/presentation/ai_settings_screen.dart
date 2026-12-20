@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/core/widgets/search_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/ai_connection.dart';
@@ -751,13 +752,9 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: TextField(
+                  child: SearchField(
                     key: const ValueKey('aiModelSearch'),
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: l10n.aiSearchModels,
-                      border: const OutlineInputBorder(),
-                    ),
+                    hintText: l10n.aiSearchModels,
                     onChanged: (value) => setState(() => _query = value),
                   ),
                 ),

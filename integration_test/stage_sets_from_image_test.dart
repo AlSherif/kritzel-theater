@@ -261,10 +261,10 @@ void main() {
         await takeScreenshot(tester, 'images-several-$lang');
         await tapKey(tester, 'imagesMakeStageSet');
         await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
-        expect(find.text('Image 1 of 2'), findsOneWidget);
+        expect(find.text('Picture 1 of 2'), findsOneWidget);
         await tapFigure(tester, mia.id);
         await tapKey(tester, 'fromImageNext');
-        await waitFor(tester, find.text('Image 2 of 2'),
+        await waitFor(tester, find.text('Picture 2 of 2'),
             limit: const Duration(minutes: 2));
         await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
         await tapKey(tester, 'fromImageNext');

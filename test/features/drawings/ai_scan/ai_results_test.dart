@@ -16,8 +16,10 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_results_pager.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/drawing_fields.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/figure_deleter.dart'
+    show FigureDeleter;
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart'
-    show FigureDeleter, figureDeleterProvider;
+    show figureDeleterProvider;
 import 'package:kritzel_theater/features/drawings/library_tabs/presentation/figure_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

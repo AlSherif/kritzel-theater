@@ -5,8 +5,11 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart'
+    show DescriptionSource, DrawingDescription;
 import 'package:kritzel_theater/features/drawings/library/presentation/library_widgets.dart';
 import 'package:kritzel_theater/features/drawings/library_tabs/presentation/figure_sheet.dart';
+import 'package:kritzel_theater/core/widgets/tile_label.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -87,10 +90,37 @@ void main() {
         expect(find.byKey(ValueKey('plateBadge-${plate.id.value}')),
             findsOneWidget);
       }
-      expect(find.text('Background'), findsWidgets);
       expect(find.byKey(ValueKey('deleteFigure-${automatic.id.value}')),
           findsNothing);
       expect(find.byKey(ValueKey('deleteFigure-${chosen.id.value}')),
+          findsOneWidget);
+      // Told apart by name (exploration U30); the badge shows only the kind.
+      final day = const DefaultMaterialLocalizations()
+          .formatShortMonthDay(h.room.createdAt.toLocal());
+      String nameOf(Figure plate) => tester
+          .widget<TileLabel>(find.descendant(
+              of: find.byKey(ValueKey('figure-${plate.id.value}')),
+              matching: find.byType(TileLabel)))
+          .text;
+      expect(nameOf(automatic), startsWith('Background of $day'));
+      expect(nameOf(chosen), startsWith('Background 2 of $day'));
+      for (final plate in [automatic, chosen]) {
+        expect(
+            find.descendant(
+                of: find.byKey(ValueKey('plateBadge-${plate.id.value}')),
+                matching: find.byType(Text)),
+            findsNothing);
+      }
+      // The automatic plate says why it has no delete button.
+      await tester.scrollUntilVisible(
+          find.byKey(ValueKey('plateInfo-${automatic.id.value}')), 100,
+          scrollable: h.scrollableOf('libraryFigures'));
+      expect(
+          find.byKey(ValueKey('plateInfo-${chosen.id.value}')), findsNothing);
+      await h.tapKey(tester, 'plateInfo-${automatic.id.value}');
+      expect(
+          find.text('This background is made from its picture and goes when '
+              'the picture is deleted.'),
           findsOneWidget);
       // First within their drawing: before Mia, the drawing's first cut-out.
       final order = [
@@ -106,6 +136,31 @@ void main() {
         expect(order.indexOf('figure-${automatic.id.value}'),
             lessThan(order.indexOf('figure-${h.figures['Mia']!.id.value}')));
       }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'a plate is named after its picture\'s title, in German too '
+        '($label)', (tester) async {
+      await h.fill(tester);
+      late Figure automatic;
+      final black = cv.Mat.zeros(2, 3, cv.MatType.CV_8UC3);
+      final plateJpeg = Uint8List.fromList(cv.imencode('.jpg', black).$2);
+      black.dispose();
+      await tester.runAsync(() async {
+        automatic = await h.library
+            .storePlate(h.room.id, plateJpeg, const AllCutOutsRemoved());
+        await h.library.setDrawingDescription(
+            h.room.id,
+            DrawingDescription(
+                title: 'Wald', source: DescriptionSource.family));
+      });
+      await h.pump(tester, size, const FiguresTab(), locale: 'de');
+      await tester.scrollUntilVisible(
+          find.byKey(ValueKey('plateInfo-${automatic.id.value}')), 100,
+          scrollable: h.scrollableOf('libraryFigures'));
+      expect(find.text('Hintergrund zu Wald'), findsOneWidget);
+      expect(find.byTooltip('Gehört zu seinem Bild'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -335,7 +390,7 @@ void main() {
           'figureSection-${h.room.id.value}',
           'figure-${h.figures['Tree']!.id.value}');
       await h.scrollToTop(tester, 'libraryFigures');
-      expect(find.textContaining('Drawing from'), findsWidgets);
+      expect(find.textContaining('Picture from'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }

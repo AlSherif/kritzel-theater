@@ -47,7 +47,8 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   settings, or 10 USD of credits for 1,000 free requests a day); a short-term limit keeps "try again in a moment".
 - `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
   consent given on a date or not, give or withdraw it; the cost gate's switch, daily limit and today's spend; model per slot with prices; disconnect; opened from the app's
-  settings hub behind the parent gate). The model picker lists the slot's recommended models first, in the order of
+  settings hub behind the parent gate). The model picker's search is the shared `SearchField` (`lib/core/widgets`, an
+  "X" clears it; plan [library-polish](../plans/m4-single-library-polish.md)). The model picker lists the slot's recommended models first, in the order of
   `"recommended"` in `assets/ai_access/models.json` (marked "Recommended", the default "Default"), then the other
   fitting models cheapest first; beside each its price for a typical picture (sized like the AI scan: about 1,500
   tokens of instructions, one image, 2,000 output tokens; from OpenRouter's live model list), or "free, with a daily

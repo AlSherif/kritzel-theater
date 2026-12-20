@@ -964,13 +964,13 @@ void main() {
       await tapImage(tester, 50, 75);
       await tapTool(tester, 'reviewDelete');
       await saveReview(tester);
-      expect(find.text('Figures: drawing 2 of 2'), findsOneWidget);
+      expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
       expect(await saved(drawing), hasLength(2));
 
       // Back without changes: drawing 1 again, with its saved figures.
       await tester.tap(find.byType(BackButton));
       await settle(tester);
-      expect(find.text('Figures: drawing 1 of 2'), findsOneWidget);
+      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
       expect(controllerOf(tester).drawing.id, drawing.id);
       final figures = controllerOf(tester).session!.figures;
       expect(figures, hasLength(2));
@@ -978,7 +978,7 @@ void main() {
           {for (final f in await saved(drawing)) f.id});
       // Saving again replaces them: no duplicates.
       await saveReview(tester);
-      expect(find.text('Figures: drawing 2 of 2'), findsOneWidget);
+      expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
       expect(await saved(drawing), hasLength(2));
 
       // Back with changes: the question; "Discard" drops them and goes back.
@@ -994,7 +994,7 @@ void main() {
       expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('reviewLeaveDiscard')));
       await settle(tester);
-      expect(find.text('Figures: drawing 1 of 2'), findsOneWidget);
+      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
       expect(await saved(second), isEmpty);
 
       // Drawing 1, drawing 2 not reviewed: back asks; "Continue" stays, "Stop" leaves.
@@ -1004,12 +1004,12 @@ void main() {
       expect(question, findsOneWidget);
       expect(
           find.text('1 picture is saved but its figures aren\'t cut yet. '
-              'You can cut them later in the Images tab.'),
+              'You can cut them later in the Pictures tab.'),
           findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('leaveUnreviewedContinue')));
       await settle(tester);
       expect(question, findsNothing);
-      expect(find.text('Figures: drawing 1 of 2'), findsOneWidget);
+      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('leaveUnreviewedStop')));
@@ -1027,7 +1027,7 @@ void main() {
       await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
           size: size);
       await saveReview(tester);
-      expect(find.text('Figures: drawing 2 of 2'), findsOneWidget);
+      expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
       tester
           .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
           .removeCurrentSnackBar();
@@ -1038,7 +1038,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('reviewLeaveSave')));
       await settle(tester);
-      expect(find.text('Figures: drawing 1 of 2'), findsOneWidget);
+      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
       expect(await tester.runAsync(() => library.figures(drawing: second.id)),
           hasLength(2));
       // Every drawing was reviewed: back leaves without the question.
@@ -1158,7 +1158,7 @@ void main() {
     expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('reviewSkip')));
     await settle(tester);
-    expect(find.text('Figures: drawing 2 of 2'), findsOneWidget);
+    expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
     expect(controllerOf(tester).drawing.id, second.id);
     await tester.tap(find.byKey(const ValueKey('reviewSkip')));
     await settle(tester);

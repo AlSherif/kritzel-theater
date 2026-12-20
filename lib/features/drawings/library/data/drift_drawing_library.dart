@@ -4,38 +4,45 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show LazyDatabase;
 import 'package:drift/native.dart';
+import 'dart:typed_data';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../domain/apply_rules.dart';
 import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
-import '../domain/finding_match.dart';
+import '../domain/figure_deleter.dart';
 import '../domain/figure_orientation.dart';
 import '../domain/ids.dart';
 import '../domain/metadata.dart';
-import '../domain/saved_backdrop.dart';
-import '../domain/stage_layout.dart';
 import '../domain/stored_analysis.dart';
+import 'backdrop_handover_access.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';
-import 'analysis_codec.dart';
-import 'metadata_codec.dart';
-import 'parts_record_codec.dart';
 import 'imaging/opencv_metadata.dart';
+import 'library_access.dart';
+import 'metadata_access.dart';
+import 'parts_record_access.dart';
+import 'plate_refresh_file.dart';
 import 'row_codec.dart';
+import 'scan_record_access.dart';
+
+export 'metadata_access.dart' show MeasuredCut, PendingMeasuring;
 
 /// [DrawingLibrary] on a drift database (`drawings.sqlite`) plus a file folder (ADR-0004).
 ///
-/// Files are written before the rows that point to them and deleted after the rows are gone, so
-/// a crash leaves at most an unreferenced file, never a row pointing to a half file.
+/// It owns the files, the transactions and the change stream; every query goes through one
+/// drift accessor per concern over the one database (architecture review A11): [LibraryAccess]
+/// (drawings, figures, tags), [MetadataAccess], [ScanRecordAccess], [PartsRecordAccess] and
+/// [BackdropHandoverAccess]. Files are written before the rows that point to them and deleted
+/// after the rows are gone, so a crash leaves at most an unreferenced file, never a row pointing
+/// to a half file.
 class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   DriftDrawingLibrary(
     this._db,
@@ -73,6 +80,16 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   final DrawingsDatabase _db;
   final DrawingFiles _files;
   final DrawingInspector _inspect;
+  late final _rows = LibraryAccess(_db);
+  late final _metadata = MetadataAccess(_db);
+  late final _scan = ScanRecordAccess(_db, _rows, _metadata);
+  late final _parts = PartsRecordAccess(_db, _rows, _metadata);
+  late final _handover = BackdropHandoverAccess(_db, _rows);
+
+  /// The drawings whose automatic plate is still to be painted again after a delete
+  /// (architecture review B9), in a file of the library's folder.
+  late final PlateRefreshMarks plateRefreshMarks =
+      FilePlateRefreshMarks(_files);
 
   /// Measures added drawings (ADR-0014); null: they are left unmeasured (tests).
   final DrawingMeasurer? _measure;
@@ -115,14 +132,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       // After the inspection, not beside it: one full decode at a time.
       final measured = await _measureOrNull(jpeg);
       await _db.transaction(() async {
-        await _db.into(_db.drawings).insert(drawingToRow(drawing));
+        await _rows.insertDrawing(drawing);
         if (measured != null) {
-          await _db.into(_db.drawingMetadataEntries).insert(
-              DrawingMetadataEntriesCompanion.insert(
-                  drawingId: drawing.id.value,
-                  measuredJson: Value(encodeMeasuredDrawing(measured)),
-                  measuredVersion: const Value(measuredVersion),
-                  updatedAt: _now()));
+          await _metadata.insertMeasuredDrawing(drawing.id, measured, _now());
         }
       });
     });
@@ -167,33 +179,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     return drawing;
   }
 
-  /// The backdrop each flat image belongs to.
-  Future<Map<String, BackdropId>> _flatOwners() async => {
-        for (final row in await (_db.select(_db.backdrops)
-              ..where((t) => t.flatDrawingId.isNotNull()))
-            .get())
-          row.flatDrawingId!: BackdropId(row.id),
-      };
-
   @override
   Future<List<Drawing>> drawings() async {
-    final rows = await (_db.select(_db.drawings)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.createdAt),
-            (t) => OrderingTerm.desc(t.rowId),
-          ]))
-        .get();
-    final owners = await _flatOwners();
-    final analysed = {
-      for (final row in await (_db.selectOnly(_db.drawingAnalyses)
-            ..addColumns([
-              _db.drawingAnalyses.drawingId,
-              _db.drawingAnalyses.analysedAt
-            ]))
-          .get())
-        row.read(_db.drawingAnalyses.drawingId)!:
-            row.read(_db.drawingAnalyses.analysedAt),
-    };
+    final rows = await _rows.drawingRows();
+    final owners = await _handover.flatOwners();
+    final analysed = await _scan.analysedAtByDrawing();
     return [
       for (final row in rows)
         drawingFromRow(row,
@@ -203,19 +193,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
 
   @override
   Future<Drawing?> drawing(DrawingId id) async {
-    final row = await (_db.select(_db.drawings)
-          ..where((t) => t.id.equals(id.value)))
-        .getSingleOrNull();
+    final row = await _rows.drawingRow(id);
     if (row == null) return null;
-    final owner = await (_db.select(_db.backdrops)
-          ..where((t) => t.flatDrawingId.equals(id.value)))
-        .getSingleOrNull();
-    final analysis = await (_db.select(_db.drawingAnalyses)
-          ..where((t) => t.drawingId.equals(id.value)))
-        .getSingleOrNull();
     return drawingFromRow(row,
-        flatOf: owner == null ? null : BackdropId(owner.id),
-        analysedAt: analysis?.analysedAt);
+        flatOf: await _handover.flatOwner(id),
+        analysedAt: await _scan.analysedAt(id));
   }
 
   @override
@@ -263,41 +245,18 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   @override
   Future<void> deleteDrawing(DrawingId id) async {
     final (drawingIds, figureIds) = await _db.transaction(() async {
-      final drawingIds = <String>[];
-      var frontier = [id.value];
-      while (frontier.isNotEmpty) {
-        final found = await (_db.select(_db.drawings)
-              ..where((t) => t.id.isIn(frontier)))
-            .map((row) => row.id)
-            .get();
-        drawingIds.addAll(found);
-        frontier = await (_db.select(_db.drawings)
-              ..where((t) => t.sourceId.isIn(found)))
-            .map((row) => row.id)
-            .get();
-      }
+      final drawingIds = await _rows.drawingTree(id);
       // Backdrops based on these drawings go with them (by cascade), and so do their flat
       // images.
-      final flats = await (_db.select(_db.backdrops)
-            ..where((t) =>
-                t.sourceDrawingId.isIn(drawingIds) &
-                t.flatDrawingId.isNotNull()))
-          .map((row) => row.flatDrawingId!)
-          .get();
+      final flats = await _handover.flatsBasedOn(drawingIds);
       drawingIds.addAll(flats.where((f) => !drawingIds.contains(f)));
-      final figureIds = await (_db.select(_db.figures)
-            ..where((t) => t.drawingId.isIn(drawingIds)))
-          .map((row) => row.id)
-          .get();
+      final figureIds = await _rows.figureIdsOf(drawingIds);
       // Figures go with their drawings (and derived drawings with their source) by cascade.
-      await (_db.delete(_db.drawings)..where((t) => t.id.isIn(drawingIds)))
-          .go();
+      await _rows.deleteDrawings(drawingIds);
       return (drawingIds, figureIds);
     });
     if (drawingIds.isEmpty) return;
-    for (final drawing in drawingIds) {
-      await _files.delete(await _files.drawingFiles(DrawingId(drawing)));
-    }
+    await _deleteDrawingFiles(drawingIds);
     for (final figure in figureIds) {
       await _files.delete(await _files.figureFiles(FigureId(figure)));
     }
@@ -306,104 +265,20 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
 
   // Figures.
 
-  @override
-  Future<List<Figure>> saveFigures(
-      DrawingId drawing, List<FigureDraft> drafts) async {
-    // Every file is staged first and only moved into place after the rows are committed, so a
-    // failed save changes no file of a kept figure.
-    final ids = [
-      for (final draft in drafts) draft.id ?? FigureId(newRandomId(_random)),
-    ];
+  /// Stages each draft's sprite and mask under [ids], runs [write] in a transaction and moves
+  /// the files into place only after it committed, so a failed write changes no file of a kept
+  /// figure.
+  Future<T> _withStagedFiles<T>(List<FigureId> ids, List<FigureDraft> drafts,
+      Future<T> Function() write) async {
     final staged = <(File, File)>[];
-    final List<Figure> saved;
-    final Set<FigureId> removed;
+    final T result;
     try {
       for (var i = 0; i < drafts.length; i++) {
         final [sprite, mask, _] = await _files.figureFiles(ids[i]);
         staged.add((await _files.stage(sprite, drafts[i].spritePng), sprite));
         staged.add((await _files.stage(mask, drafts[i].maskPng), mask));
       }
-      (saved, removed) = await _db.transaction(() async {
-        // Read and check inside the transaction, so overlapping saves of one drawing see each
-        // other's figures.
-        final owner = await this.drawing(drawing);
-        if (owner == null) {
-          throw ArgumentError('Unknown drawing: ${drawing.value}');
-        }
-        final existing = {
-          for (final figure in await figures(drawing: drawing))
-            figure.id: figure,
-        };
-        final keptIds = <FigureId>{};
-        for (final draft in drafts) {
-          if (!draft.box.fitsIn(owner.widthPx, owner.heightPx)) {
-            throw ArgumentError(
-                '${draft.box} lies outside the ${owner.widthPx} × ${owner.heightPx} drawing');
-          }
-          if (draft.id case final id?) {
-            if (!existing.containsKey(id)) {
-              throw ArgumentError('Not a figure of this drawing: ${id.value}');
-            }
-            if (!keptIds.add(id)) {
-              throw ArgumentError('Figure listed twice: ${id.value}');
-            }
-          }
-        }
-        final now = _now();
-        final saved = [
-          for (var i = 0; i < drafts.length; i++)
-            _withMarks(
-                Figure(
-                  id: ids[i],
-                  drawing: drawing,
-                  defaultRole: drafts[i].defaultRole,
-                  name: drafts[i].name,
-                  makesSounds: drafts[i].makesSounds,
-                  orientation: drafts[i].orientation,
-                  box: drafts[i].box,
-                  createdAt: existing[ids[i]]?.createdAt ?? now,
-                  tags: existing[ids[i]]?.tags ?? const [],
-                  foundByAi: drafts[i].foundByAi ||
-                      (existing[ids[i]]?.foundByAi ?? false),
-                ),
-                drafts[i].familyEdited,
-                existing[ids[i]]),
-        ];
-        final removed =
-            existing.keys.where((id) => !keptIds.contains(id)).toSet();
-        // The kept figures' metadata, re-inserted below: the delete takes it along by cascade.
-        final previous = {
-          for (final row in await (_db.select(_db.figureMetadataEntries)
-                ..where((t) =>
-                    t.figureId.isIn([for (final id in keptIds) id.value])))
-              .get())
-            row.figureId: row,
-        };
-        // Delete and re-insert, so row order follows the drafts. Plates stay.
-        await (_db.delete(_db.figures)
-              ..where(
-                  (t) => t.drawingId.equals(drawing.value) & t.plate.isNull()))
-            .go();
-        // (The delete took the kept figures' tags along by cascade.)
-        await _db.batch((batch) {
-          batch.insertAll(_db.figures, saved.map(figureToRow).toList());
-          batch.insertAll(_db.figureTags, [
-            for (final figure in saved)
-              for (final tag in figure.tags)
-                FigureTagsCompanion.insert(figureId: figure.id.value, tag: tag),
-          ]);
-          // A kept figure keeps its description; its measured look is the new cut's (none:
-          // measured again in the background).
-          batch.insertAll(_db.figureMetadataEntries, [
-            for (var i = 0; i < drafts.length; i++)
-              if (_figureMetadataRow(
-                      ids[i], drafts[i].measured, previous[ids[i].value], now)
-                  case final row?)
-                row,
-          ]);
-        });
-        return (saved, removed);
-      });
+      result = await _db.transaction(write);
     } catch (_) {
       await _files.discard([for (final (temp, _) in staged) temp]);
       rethrow;
@@ -411,6 +286,31 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     for (final (temp, file) in staged) {
       await _files.commit(temp, file);
     }
+    return result;
+  }
+
+  @override
+  Future<List<Figure>> saveFigures(
+      DrawingId drawing, List<FigureDraft> drafts) async {
+    final ids = [
+      for (final draft in drafts) draft.id ?? FigureId(newRandomId(_random)),
+    ];
+    final (saved, removed) = await _withStagedFiles(ids, drafts, () async {
+      final now = _now();
+      // The kept figures' metadata, written again below: the replace takes it along by cascade.
+      final previous = await _metadata.figureRows([
+        for (final d in drafts)
+          if (d.id case final id?) id
+      ]);
+      // Read and checked inside the transaction, so overlapping saves of one drawing see each
+      // other's figures.
+      final result = await _rows.saveCutOuts(drawing, ids, drafts, now);
+      // A kept figure keeps its description; its measured look is the new cut's (none:
+      // measured again in the background).
+      await _metadata.insertFigureMetadata(
+          ids, [for (final d in drafts) d.measured], previous, now);
+      return result;
+    });
     for (final id in removed) {
       await _files.delete(await _files.figureFiles(id));
     }
@@ -418,92 +318,22 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     return saved;
   }
 
-  /// [figure] with the family's marks: [marks] (the draft's), and for a kept figure
-  /// ([previous]) its own plus every field whose value changes.
-  static Figure _withMarks(
-          Figure figure, Set<FigureField> marks, Figure? previous) =>
-      figure.withFamilyEdited({
-        ...marks,
-        if (previous != null) ...previous.familyEdited,
-        if (previous != null) ...previous.changedFields(figure),
-      });
-
-  FigureMetadataEntriesCompanion? _figureMetadataRow(FigureId id,
-      MeasuredLook? measured, FigureMetadataRow? previous, DateTime now) {
-    if (measured == null && previous?.descriptionJson == null) return null;
-    return FigureMetadataEntriesCompanion.insert(
-      figureId: id.value,
-      measuredJson:
-          Value(measured == null ? null : encodeMeasuredLook(measured)),
-      measuredVersion: Value(measured == null ? null : measuredVersion),
-      descriptionJson: Value(previous?.descriptionJson),
-      descriptionSource: Value(previous?.descriptionSource),
-      updatedAt: now,
-    );
-  }
-
   @override
   Future<List<Figure>> addFigures(
       DrawingId drawing, List<FigureDraft> drafts) async {
+    for (final draft in drafts) {
+      if (draft.id != null) {
+        throw ArgumentError('Added figures are new: ${draft.id!.value}');
+      }
+    }
     final ids = [for (final _ in drafts) FigureId(newRandomId(_random))];
-    final staged = <(File, File)>[];
-    final List<Figure> added;
-    try {
-      for (final draft in drafts) {
-        if (draft.id != null) {
-          throw ArgumentError('Added figures are new: ${draft.id!.value}');
-        }
-      }
-      for (var i = 0; i < drafts.length; i++) {
-        final [sprite, mask, _] = await _files.figureFiles(ids[i]);
-        staged.add((await _files.stage(sprite, drafts[i].spritePng), sprite));
-        staged.add((await _files.stage(mask, drafts[i].maskPng), mask));
-      }
-      added = await _db.transaction(() async {
-        final owner = await this.drawing(drawing);
-        if (owner == null) {
-          throw ArgumentError('Unknown drawing: ${drawing.value}');
-        }
-        for (final draft in drafts) {
-          if (!draft.box.fitsIn(owner.widthPx, owner.heightPx)) {
-            throw ArgumentError(
-                '${draft.box} lies outside the ${owner.widthPx} × ${owner.heightPx} drawing');
-          }
-        }
-        final now = _now();
-        final added = [
-          for (var i = 0; i < drafts.length; i++)
-            Figure(
-              id: ids[i],
-              drawing: drawing,
-              defaultRole: drafts[i].defaultRole,
-              name: drafts[i].name,
-              makesSounds: drafts[i].makesSounds,
-              orientation: drafts[i].orientation,
-              box: drafts[i].box,
-              createdAt: now,
-              familyEdited: drafts[i].familyEdited,
-              foundByAi: drafts[i].foundByAi,
-            ),
-        ];
-        await _db.batch((batch) {
-          batch.insertAll(_db.figures, added.map(figureToRow).toList());
-          batch.insertAll(_db.figureMetadataEntries, [
-            for (var i = 0; i < drafts.length; i++)
-              if (_figureMetadataRow(ids[i], drafts[i].measured, null, now)
-                  case final row?)
-                row,
-          ]);
-        });
-        return added;
-      });
-    } catch (_) {
-      await _files.discard([for (final (temp, _) in staged) temp]);
-      rethrow;
-    }
-    for (final (temp, file) in staged) {
-      await _files.commit(temp, file);
-    }
+    final added = await _withStagedFiles(ids, drafts, () async {
+      final now = _now();
+      final added = await _rows.addCutOuts(drawing, ids, drafts, now);
+      await _metadata.insertFigureMetadata(
+          ids, [for (final d in drafts) d.measured], const {}, now);
+      return added;
+    });
     if (added.isNotEmpty) _changed();
     return added;
   }
@@ -523,7 +353,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       throw ArgumentError('A plate (${inspected.width} × ${inspected.height}) '
           'has its drawing\'s size (${owner.widthPx} × ${owner.heightPx})');
     }
-    final measured = await _measurePlateOrNull(drawing, owner, jpeg);
+    final whole =
+        PixelBox(x: 0, y: 0, width: owner.widthPx, height: owner.heightPx);
+    final measured = await _measurePlateOrNull(drawing, whole, jpeg);
     final newId = FigureId(newRandomId(_random));
     // The id is known only inside the transaction (an automatic plate replaces the existing
     // one), so the file is staged under a fresh name and committed to the right one afterwards.
@@ -531,64 +363,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final Figure stored;
     try {
       stored = await _db.transaction(() async {
-        final plates = await figures(drawing: drawing, withPlates: true);
-        final automatic = plates.where((f) => f.isAutomaticPlate).firstOrNull;
-        Figure? previous;
-        if (replace != null) {
-          previous =
-              plates.where((f) => f.id == replace && f.isPlate).firstOrNull;
-          if (previous == null) {
-            throw ArgumentError(
-                'Not a plate of this drawing: ${replace.value}');
-          }
-        } else if (recipe is AllCutOutsRemoved) {
-          previous = automatic;
-        }
-        if (previous != null &&
-            previous.isAutomaticPlate != (recipe is AllCutOutsRemoved)) {
-          throw ArgumentError('The automatic plate keeps its recipe');
-        }
-        if (previous == null &&
-            recipe is AllCutOutsRemoved &&
-            automatic != null) {
-          throw ArgumentError('The drawing has an automatic plate');
-        }
         final now = _now();
-        final plate = Figure(
-          id: previous?.id ?? newId,
-          drawing: drawing,
-          defaultRole: DefaultRole.fixed,
-          name: previous?.name,
-          makesSounds: false,
-          orientation: FigureOrientation.none,
-          box: PixelBox(
-              x: 0, y: 0, width: owner.widthPx, height: owner.heightPx),
-          createdAt: previous?.createdAt ?? now,
-          tags: previous?.tags ?? const [],
-          plate: recipe,
-          // The family's name stays theirs (the AI scan never overwrites it).
-          familyEdited: previous?.familyEdited ?? const {},
-        );
-        // An upsert, not a replace: replacing the row would delete its tags and metadata by
-        // cascade.
-        await _db.into(_db.figures).insertOnConflictUpdate(figureToRow(plate));
+        final plate = await _rows.writePlate(drawing, recipe,
+            replace: replace, newId: newId, box: whole, now: now);
         // The new sprite's look replaces the old one; a description stays.
-        final json = measured == null ? null : encodeMeasuredLook(measured);
-        await _db.into(_db.figureMetadataEntries).insert(
-              FigureMetadataEntriesCompanion.insert(
-                figureId: plate.id.value,
-                measuredJson: Value(json),
-                measuredVersion:
-                    Value(measured == null ? null : measuredVersion),
-                updatedAt: now,
-              ),
-              onConflict: DoUpdate((_) => FigureMetadataEntriesCompanion(
-                    measuredJson: Value(json),
-                    measuredVersion:
-                        Value(measured == null ? null : measuredVersion),
-                    updatedAt: Value(now),
-                  )),
-            );
+        await _metadata.setMeasuredLook(plate.id, measured, now);
         return plate;
       });
     } catch (_) {
@@ -606,16 +385,14 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   /// The plate's look, or null if measuring isn't set up or failed (the background measuring
   /// tries again).
   Future<MeasuredLook?> _measurePlateOrNull(
-      DrawingId drawing, Drawing owner, Uint8List jpeg) async {
+      DrawingId drawing, PixelBox whole, Uint8List jpeg) async {
     final measure = _measurePlate;
     if (measure == null) return null;
     try {
       final source = await drawingBytes(drawing);
       if (source == null) return null;
-      final box =
-          PixelBox(x: 0, y: 0, width: owner.widthPx, height: owner.heightPx);
-      final result =
-          await measure((jpeg: source, drawing: false, sprites: [(box, jpeg)]));
+      final result = await measure(
+          (jpeg: source, drawing: false, sprites: [(whole, jpeg)]));
       return result.figures.single;
     } on Object {
       return null;
@@ -623,57 +400,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   }
 
   @override
-  Future<List<Figure>> figures(
-      {DrawingId? drawing, bool withPlates = false}) async {
-    final query = _db.select(_db.figures)
-      ..orderBy([(t) => OrderingTerm.asc(t.rowId)]);
-    if (drawing != null) {
-      query.where((t) => t.drawingId.equals(drawing.value));
-    }
-    if (!withPlates) query.where((t) => t.plate.isNull());
-    final rows = await query.get();
-    final tags = await _figureTags(drawing == null ? null : rows);
-    return [
-      for (final row in rows)
-        figureFromRow(row, tags: tags[row.id] ?? const []),
-    ];
-  }
+  Future<List<Figure>> figures({DrawingId? drawing, bool withPlates = false}) =>
+      _rows.readFigures(drawing: drawing, withPlates: withPlates);
 
   @override
-  Future<Figure?> figure(FigureId id) async {
-    final row = await (_db.select(_db.figures)
-          ..where((t) => t.id.equals(id.value)))
-        .getSingleOrNull();
-    if (row == null) return null;
-    return figureFromRow(row, tags: (await _figureTags([row]))[row.id] ?? []);
-  }
-
-  /// The tags of the figures of [rows] (null: of every figure), by figure id.
-  Future<Map<String, List<String>>> _figureTags(List<FigureRow>? rows) async {
-    final query = _db.select(_db.figureTags);
-    if (rows != null) {
-      query.where((t) => t.figureId.isIn([for (final row in rows) row.id]));
-    }
-    final tags = <String, List<String>>{};
-    for (final row in await query.get()) {
-      (tags[row.figureId] ??= []).add(row.tag);
-    }
-    return tags;
-  }
-
-  /// The tags of the backdrops of [rows] (null: of every backdrop), by backdrop id.
-  Future<Map<String, List<String>>> _backdropTags(
-      List<BackdropRow>? rows) async {
-    final query = _db.select(_db.backdropTags);
-    if (rows != null) {
-      query.where((t) => t.backdropId.isIn([for (final row in rows) row.id]));
-    }
-    final tags = <String, List<String>>{};
-    for (final row in await query.get()) {
-      (tags[row.backdropId] ??= []).add(row.tag);
-    }
-    return tags;
-  }
+  Future<Figure?> figure(FigureId id) => _rows.readFigure(id);
 
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async =>
@@ -688,440 +419,150 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   @override
   Future<bool> hasMask(FigureId id) async => await maskBytes(id) != null;
 
-  @override
-  Future<Figure> updateFigure(FigureId id,
-      {DefaultRole? defaultRole,
-      String? name,
-      bool? makesSounds,
-      FigureOrientation? orientation,
-      bool byFamily = true}) async {
-    final updated = await _db.transaction(() async {
+  /// Runs [write] on [id]'s figure in a transaction (an [ArgumentError] if it is unknown) and
+  /// tells the listeners.
+  Future<T> _onFigure<T>(
+      FigureId id, Future<T> Function(Figure current) write) async {
+    final result = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
-      if (current.isPlate &&
-          (defaultRole != null || makesSounds != null || orientation != null)) {
-        throw ArgumentError('A background plate keeps its role and view');
-      }
-      final updated = current.withChanges(
-          defaultRole: defaultRole,
-          name: name,
-          makesSounds: makesSounds,
-          orientation: orientation,
-          byFamily: byFamily);
-      await (_db.update(_db.figures)..where((t) => t.id.equals(id.value)))
-          .write(figureToRow(updated));
-      return updated;
+      return write(current);
     });
     _changed();
-    return updated;
+    return result;
   }
 
   @override
-  Future<void> deleteFigure(FigureId id) async {
+  Future<Figure> updateFigure(FigureId id,
+          {DefaultRole? defaultRole,
+          String? name,
+          bool? makesSounds,
+          FigureOrientation? orientation,
+          bool byFamily = true}) =>
+      _onFigure(id, (current) async {
+        if (current.isPlate &&
+            (defaultRole != null ||
+                makesSounds != null ||
+                orientation != null)) {
+          throw ArgumentError('A background plate keeps its role and view');
+        }
+        final updated = current.withChanges(
+            defaultRole: defaultRole,
+            name: name,
+            makesSounds: makesSounds,
+            orientation: orientation,
+            byFamily: byFamily);
+        await _rows.writeFigure(updated);
+        return updated;
+      });
+
+  @override
+  Future<void> deleteFigure(FigureId id) =>
+      _deleteFigure(id, (figure) => _rows.deleteFigure(figure.id));
+
+  @override
+  Future<void> putBackIntoBackground(FigureId id) =>
+      _deleteFigure(id, _scan.putBack);
+
+  /// Deletes [id]'s row with [delete] in a transaction (nothing if it is unknown; an
+  /// [ArgumentError] for the automatic plate), then its files.
+  Future<void> _deleteFigure(
+      FigureId id, Future<void> Function(Figure figure) delete) async {
     final deleted = await _db.transaction(() async {
       final current = await figure(id);
       if (current == null) return false;
       if (current.isAutomaticPlate) {
         throw ArgumentError('The automatic plate goes with its drawing');
       }
-      await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
+      await delete(current);
       return true;
     });
     if (!deleted) return;
     await _files.delete(await _files.figureFiles(id));
-    _changed();
-  }
-
-  @override
-  Future<void> putBackIntoBackground(FigureId id) async {
-    final deleted = await _db.transaction(() async {
-      final current = await figure(id);
-      if (current == null) return false;
-      if (current.isAutomaticPlate) {
-        throw ArgumentError('The automatic plate goes with its drawing');
-      }
-      await _refuseNewerAnalysis(current.drawing);
-      final record = await analysis(current.drawing);
-      final rejected = record == null ? null : rejectFinding(record, id);
-      if (rejected == null) {
-        throw ArgumentError('Not matched to a finding: ${id.value}');
-      }
-      await (_db.delete(_db.figures)..where((t) => t.id.equals(id.value))).go();
-      await _db.into(_db.drawingAnalyses).insertOnConflictUpdate(
-          storedAnalysisToRow(current.drawing, rejected));
-      return true;
-    });
-    if (!deleted) return;
-    await _files.delete(await _files.figureFiles(id));
-    _changed();
-  }
-
-  // Legacy saved backdrops (ADR-0013), read only by the handover.
-
-  Future<List<SavedBackdrop>> _legacyBackdrops() async {
-    final rows = await (_db.select(_db.backdrops)
-          ..orderBy([
-            (t) => OrderingTerm.desc(t.createdAt),
-            (t) => OrderingTerm.desc(t.rowId),
-          ]))
-        .get();
-    final tags = await _backdropTags(null);
-    return [
-      for (final row in rows)
-        backdropFromRow(row, tags: tags[row.id] ?? const []),
-    ];
-  }
-
-  Future<SavedBackdrop?> _legacyBackdrop(BackdropId id) async {
-    final row = await (_db.select(_db.backdrops)
-          ..where((t) => t.id.equals(id.value)))
-        .getSingleOrNull();
-    if (row == null) return null;
-    return backdropFromRow(row,
-        tags: (await _backdropTags([row]))[row.id] ?? const []);
-  }
-
-  Future<void> _deleteLegacyBackdrop(BackdropId id) async {
-    final flat = await _db.transaction(() async {
-      final current = await _legacyBackdrop(id);
-      if (current == null) return null;
-      await (_db.delete(_db.backdrops)..where((t) => t.id.equals(id.value)))
-          .go();
-      if (current.flat case final flat?) {
-        await (_db.delete(_db.drawings)..where((t) => t.id.equals(flat.value)))
-            .go();
-        return [flat.value];
-      }
-      return <String>[];
-    });
-    if (flat == null) return;
-    await _deleteDrawingFiles(flat);
     _changed();
   }
 
   // Handover of saved backdrops to stories (ADR-0015).
 
   @override
-  Future<List<LegacyBackdrop>> pending() async {
-    final pending = <LegacyBackdrop>[];
-    for (final backdrop in (await _legacyBackdrops()).reversed) {
-      LegacyFigure? legacy(Figure? figure,
-              {BackdropItemId? id,
-              required double x,
-              required double y,
-              required double scale,
-              required StageFacing facing}) =>
-          figure == null
-              ? null
-              : (
-                  id: id,
-                  figure: figure.id,
-                  x: x,
-                  y: y,
-                  scale: scale,
-                  facing: facing,
-                  name: figure.name,
-                  role: figure.defaultRole,
-                  makesSounds: figure.makesSounds,
-                );
-      final LegacyBase base;
-      switch (backdrop.base) {
-        case PaperBase(:final fill):
-          base = LegacyPaper(fill);
-        case final DrawingBase drawingBase:
-          final source = await drawing(drawingBase.drawing);
-          if (source == null) continue;
-          final kept = [
-            for (final figure in await figures(drawing: drawingBase.drawing))
-              if (drawingBase.choiceFor(figure) == BaseFigureChoice.keep)
-                figure,
-          ];
-          final byId = {for (final figure in kept) figure.id: figure};
-          base = LegacyDrawing(drawingBase.drawing, [
-            for (final place in originalPlaces(source, kept))
-              legacy(byId[place.figure],
-                  x: place.x,
-                  y: place.y,
-                  scale: place.scale,
-                  facing: place.facing)!,
-          ]);
-      }
-      pending.add(LegacyBackdrop(
-        id: backdrop.id,
-        name: backdrop.name,
-        tags: backdrop.tags,
-        createdAt: backdrop.createdAt,
-        updatedAt: backdrop.updatedAt,
-        base: base,
-        items: [
-          for (final item in backdrop.items)
-            if (legacy(await figure(item.figure),
-                    id: item.id,
-                    x: item.x,
-                    y: item.y,
-                    scale: item.scale,
-                    facing: item.facing)
-                case final found?)
-              found,
-        ],
-      ));
-    }
-    return pending;
-  }
+  Future<List<LegacyBackdrop>> pending() => _handover.pending();
 
   @override
-  Future<void> finish(BackdropId id) => _deleteLegacyBackdrop(id);
+  Future<void> finish(BackdropId id) async {
+    final flat = await _db.transaction(() => _handover.deleteBackdrop(id));
+    if (flat == null) return;
+    await _deleteDrawingFiles(flat);
+    _changed();
+  }
 
   // Tags.
 
   @override
-  Future<Figure> setFigureTags(FigureId id, List<String> tags) async {
-    final updated = await _db.transaction(() async {
-      final current = await figure(id);
-      if (current == null) throw ArgumentError('Unknown figure: ${id.value}');
-      final updated = current.withChanges(tags: tags);
-      await (_db.delete(_db.figureTags)
-            ..where((t) => t.figureId.equals(id.value)))
-          .go();
-      await _db.batch((batch) => batch.insertAll(_db.figureTags, [
-            for (final tag in updated.tags)
-              FigureTagsCompanion.insert(figureId: id.value, tag: tag),
-          ]));
-      return updated;
-    });
-    _changed();
-    return updated;
-  }
+  Future<Figure> setFigureTags(FigureId id, List<String> tags) =>
+      _onFigure(id, (current) async {
+        final updated = current.withChanges(tags: tags);
+        await _rows.replaceTags(id, updated.tags);
+        return updated;
+      });
 
   @override
-  Future<List<TagCount>> allTags() async {
-    // An item's tags are unique case-insensitively, so each row is one item carrying the tag.
-    final figureTags = await _db.select(_db.figureTags).get();
-    return countTags([
-      for (final row in figureTags) [row.tag],
-    ]);
-  }
+  Future<List<TagCount>> allTags() async => countTags([
+        for (final tag in await _rows.allTagValues()) [tag]
+      ]);
 
   // Metadata.
 
   @override
-  Future<FigureMetadata?> figureMetadata(FigureId id) async {
-    final row = await (_db.select(_db.figureMetadataEntries)
-          ..where((t) => t.figureId.equals(id.value)))
-        .getSingleOrNull();
-    return row == null ? null : figureMetadataFromRow(row);
-  }
+  Future<FigureMetadata?> figureMetadata(FigureId id) =>
+      _metadata.figureMetadata(id);
 
   @override
-  Future<DrawingMetadata?> drawingMetadata(DrawingId id) async {
-    final row = await (_db.select(_db.drawingMetadataEntries)
-          ..where((t) => t.drawingId.equals(id.value)))
-        .getSingleOrNull();
-    return row == null ? null : drawingMetadataFromRow(row);
-  }
-
-  /// Whether [id]'s stored description can't be read by this version (a newer format).
-  Future<bool> _figureDescriptionUnreadable(FigureId id) async {
-    final row = await (_db.select(_db.figureMetadataEntries)
-          ..where((t) => t.figureId.equals(id.value)))
-        .getSingleOrNull();
-    return row?.descriptionJson != null &&
-        figureMetadataFromRow(row!).description == null;
-  }
-
-  /// Whether [id]'s stored description can't be read by this version (a newer format).
-  Future<bool> _drawingDescriptionUnreadable(DrawingId id) async {
-    final row = await (_db.select(_db.drawingMetadataEntries)
-          ..where((t) => t.drawingId.equals(id.value)))
-        .getSingleOrNull();
-    return row?.descriptionJson != null &&
-        drawingMetadataFromRow(row!).description == null;
-  }
+  Future<DrawingMetadata?> drawingMetadata(DrawingId id) =>
+      _metadata.drawingMetadata(id);
 
   @override
   Future<FigureDescription> setFigureDescription(
-      FigureId id, FigureDescription description,
-      {bool byFamily = true}) async {
-    final stored = await _db.transaction(() async {
-      if (await figure(id) == null) {
-        throw ArgumentError('Unknown figure: ${id.value}');
-      }
-      // A description this version can't read (a newer format) is never replaced: the write
-      // would lose every field it couldn't read (code review of PR #86).
-      if (await _figureDescriptionUnreadable(id)) {
-        throw StateError('The description was written by a newer version');
-      }
-      final previous = (await figureMetadata(id))?.description;
-      final next = byFamily
-          ? figureDescriptionByFamily(previous, description)
-          : (previous?.mergedWith(description) ?? description);
-      await _writeFigureDescription(id, next);
-      return next;
-    });
-    _changed();
-    return stored;
-  }
+          FigureId id, FigureDescription description, {bool byFamily = true}) =>
+      _onFigure(
+          id,
+          (_) => _metadata.setFigureDescription(id, description,
+              byFamily: byFamily, now: _now()));
 
   @override
   Future<DrawingDescription> setDrawingDescription(
       DrawingId id, DrawingDescription description,
       {bool byFamily = true}) async {
     final stored = await _db.transaction(() async {
-      if (await drawing(id) == null) {
+      if (await _rows.drawingRow(id) == null) {
         throw ArgumentError('Unknown drawing: ${id.value}');
       }
-      // As for a figure: a description this version can't read is never replaced.
-      if (await _drawingDescriptionUnreadable(id)) {
-        throw StateError('The description was written by a newer version');
-      }
-      final previous = (await drawingMetadata(id))?.description;
-      final next = byFamily
-          ? drawingDescriptionByFamily(previous, description)
-          : (previous?.mergedWith(description) ?? description);
-      await _writeDrawingDescription(id, next);
-      return next;
+      return _metadata.setDrawingDescription(id, description,
+          byFamily: byFamily, now: _now());
     });
     _changed();
     return stored;
   }
 
-  Future<void> _writeFigureDescription(
-      FigureId id, FigureDescription description) async {
-    final (json, source) = encodeFigureDescription(description);
-    final now = _now();
-    await _db.into(_db.figureMetadataEntries).insert(
-          FigureMetadataEntriesCompanion.insert(
-            figureId: id.value,
-            descriptionJson: Value(json),
-            descriptionSource: Value(source),
-            updatedAt: now,
-          ),
-          onConflict: DoUpdate((_) => FigureMetadataEntriesCompanion(
-                descriptionJson: Value(json),
-                descriptionSource: Value(source),
-                updatedAt: Value(now),
-              )),
-        );
-  }
-
-  Future<void> _writeDrawingDescription(
-      DrawingId id, DrawingDescription description) async {
-    final (json, source) = encodeDrawingDescription(description);
-    final now = _now();
-    await _db.into(_db.drawingMetadataEntries).insert(
-          DrawingMetadataEntriesCompanion.insert(
-            drawingId: id.value,
-            descriptionJson: Value(json),
-            descriptionSource: Value(source),
-            updatedAt: now,
-          ),
-          onConflict: DoUpdate((_) => DrawingMetadataEntriesCompanion(
-                descriptionJson: Value(json),
-                descriptionSource: Value(source),
-                updatedAt: Value(now),
-              )),
-        );
-  }
-
   // The AI scan's record.
 
   @override
-  Future<StoredAnalysis?> analysis(DrawingId id) async {
-    final row = await (_db.select(_db.drawingAnalyses)
-          ..where((t) => t.drawingId.equals(id.value)))
-        .getSingleOrNull();
-    final stored = row == null ? null : storedAnalysisFromRow(row);
-    if (stored == null) return null;
-    // A finding whose figure was deleted since is open again, so a new cut of it can take it
-    // (code review).
-    return reopenDeletedFindings(stored,
-        {for (final f in await figures(drawing: id, withPlates: true)) f.id});
-  }
-
-  /// Whether [drawing]'s scan record was written by a newer version.
-  Future<bool> _newerAnalysis(DrawingId drawing) async {
-    final row = await (_db.select(_db.drawingAnalyses)
-          ..where((t) => t.drawingId.equals(drawing.value)))
-        .getSingleOrNull();
-    return row != null && isNewerAnalysisRecord(row);
-  }
-
-  /// Throws a [StateError] if [drawing]'s scan record was written by a newer version: it is
-  /// never replaced (architecture review A8; as the descriptions, plan figure-parts).
-  Future<void> _refuseNewerAnalysis(DrawingId drawing) async {
-    if (await _newerAnalysis(drawing)) {
-      throw StateError('The scan record was written by a newer version');
-    }
-  }
+  Future<StoredAnalysis?> analysis(DrawingId id) => _scan.analysis(id);
 
   @override
   Future<bool> canStoreAnalysis(DrawingId drawing) async =>
-      !await _newerAnalysis(drawing);
-
-  /// Whether figure [id]'s parts record was written by a newer version.
-  Future<bool> _newerParts(FigureId id) async {
-    final row = await (_db.select(_db.figurePartAnalyses)
-          ..where((t) => t.figureId.equals(id.value)))
-        .getSingleOrNull();
-    return row != null && isNewerPartsRecord(row);
-  }
-
-  @override
-  Future<bool> canStoreParts(FigureId id) async =>
-      !await _figureDescriptionUnreadable(id) && !await _newerParts(id);
+      !await _scan.newer(drawing);
 
   @override
   Future<StoredAnalysis> applyAnalysis(
       DrawingId drawing, DrawingAnalysis analysis,
       {DateTime? analysedAt}) async {
     final stored = await _db.transaction(() async {
-      final owner = await this.drawing(drawing);
+      final owner = await _rows.drawingRow(drawing);
       if (owner == null) {
         throw ArgumentError('Unknown drawing: ${drawing.value}');
       }
-      await _refuseNewerAnalysis(drawing);
-      final previous = await this.analysis(drawing);
-      // Plates aren't matched: their box is the whole drawing, which would take any big
-      // finding away from the figure it means (code review).
-      final figures = await this.figures(drawing: drawing);
-      final matches = matchFindings([
-        for (final f in figures)
-          normalizedBox(f.box, owner.widthPx, owner.heightPx),
-      ], [
-        for (final f in analysis.figures) f.box
-      ]);
-      final (:after, change: drawingChange) = applyDrawingFindings(
-          (await drawingMetadata(drawing))?.description,
-          analysis.drawing,
-          previous?.applied,
-          descriptionReadable: !await _drawingDescriptionUnreadable(drawing));
-      if (drawingChange != null) {
-        await _writeDrawingDescription(drawing, after!);
-      }
-      final applied = <AppliedFigure>[];
-      for (final (i, figure) in figures.indexed) {
-        final finding = matches[i];
-        if (finding == null) continue;
-        applied.add(await _applyFinding(figure, analysis.figures[finding],
-            finding, previous?.applied.of(figure.id)));
-      }
-      final used = matches.values.toSet();
-      final stored = StoredAnalysis(
-        analysis: analysis,
-        analysedAt: (analysedAt ?? _clock()).toUtc(),
-        applied: AppliedAnalysis(
-          drawing: drawingChange,
-          figures: applied,
-          unmatched: [
-            for (var j = 0; j < analysis.figures.length; j++)
-              if (!used.contains(j)) j,
-          ],
-        ),
-      );
-      await _db
-          .into(_db.drawingAnalyses)
-          .insertOnConflictUpdate(storedAnalysisToRow(drawing, stored));
-      return stored;
+      return _scan.apply(owner, analysis, (analysedAt ?? _clock()).toUtc(),
+          now: _now());
     });
     _changed();
     return stored;
@@ -1130,162 +571,38 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   @override
   Future<StoredAnalysis?> applyAnalysisTo(
       DrawingId drawing, Map<FigureId, int> matches) async {
-    final stored = await _db.transaction(() async {
-      final record = await analysis(drawing);
-      if (record == null) return null;
-      final findings = record.analysis.figures;
-      final applied = [...record.applied.figures];
-      final used = {for (final f in applied) f.finding};
-      for (final MapEntry(key: id, value: finding) in matches.entries) {
-        if (finding < 0 ||
-            finding >= findings.length ||
-            used.contains(finding) ||
-            record.applied.rejected.contains(finding) ||
-            record.applied.of(id) != null) {
-          continue;
-        }
-        final figure = await this.figure(id);
-        if (figure == null || figure.drawing != drawing) continue;
-        applied
-            .add(await _applyFinding(figure, findings[finding], finding, null));
-        used.add(finding);
-      }
-      final updated = StoredAnalysis(
-        analysis: record.analysis,
-        analysedAt: record.analysedAt,
-        applied: AppliedAnalysis(
-          drawing: record.applied.drawing,
-          figures: applied,
-          unmatched: [
-            for (final j in record.applied.unmatched)
-              if (!used.contains(j)) j,
-          ],
-          rejected: record.applied.rejected,
-        ),
-      );
-      await _db
-          .into(_db.drawingAnalyses)
-          .insertOnConflictUpdate(storedAnalysisToRow(drawing, updated));
-      return updated;
-    });
+    final stored = await _db
+        .transaction(() => _scan.applyTo(drawing, matches, now: _now()));
     if (stored != null) _changed();
     return stored;
-  }
-
-  /// Applies [finding] (index [index]) to [figure] inside the running transaction by the rules
-  /// of [applyFinding], and stores what changed.
-  Future<AppliedFigure> _applyFinding(Figure figure, FigureFinding finding,
-      int index, AppliedFigure? previous) async {
-    final result = applyFinding(
-        figure,
-        (await figureMetadata(figure.id))?.description,
-        finding,
-        index,
-        previous,
-        descriptionReadable: !await _figureDescriptionUnreadable(figure.id));
-    if (result.figure case final updated?) {
-      await (_db.update(_db.figures)
-            ..where((t) => t.id.equals(figure.id.value)))
-          .write(figureToRow(updated));
-    }
-    if (result.description case final description?) {
-      await _writeFigureDescription(figure.id, description);
-    }
-    return result.applied;
   }
 
   // Parts (plan figure-parts).
 
   @override
-  Future<StoredParts?> partsRecord(FigureId id) async {
-    final row = await (_db.select(_db.figurePartAnalyses)
-          ..where((t) => t.figureId.equals(id.value)))
-        .getSingleOrNull();
-    return row == null ? null : storedPartsFromRow(row);
-  }
+  Future<StoredParts?> partsRecord(FigureId id) => _parts.record(id);
+
+  @override
+  Future<bool> canStoreParts(FigureId id) async =>
+      !await _metadata.figureDescriptionUnreadable(id) &&
+      !await _parts.newer(id);
 
   @override
   Future<StoredParts> applyParts(FigureId id, FigureParts parts,
       {DateTime? analysedAt}) async {
-    final stored = await _db.transaction(() async {
-      final figure = await this.figure(id);
-      if (figure == null) throw ArgumentError('Unknown figure: ${id.value}');
-      if (figure.isPlate) {
-        throw ArgumentError('A background plate has no parts: ${id.value}');
-      }
-      if (await _figureDescriptionUnreadable(id)) {
-        throw StateError('The description was written by a newer version');
-      }
-      // A parts record of a newer version is never replaced (architecture review A8).
-      if (await _newerParts(id)) {
-        throw StateError('The parts record was written by a newer version');
-      }
-      final current = (await figureMetadata(id))?.description;
-      final previous = await partsRecord(id);
-      final stored = StoredParts(
-        result: parts,
-        analysedAt: (analysedAt ?? _clock()).toUtc(),
-        before: previous?.firstBefore(current) ?? current?.parts ?? const [],
-      );
-      // Asked for, so it replaces the parts the family changed too (their mark goes).
-      final base = current ?? FigureDescription(source: DescriptionSource.ai);
-      await _writeFigureDescription(
-          id,
-          base
-              .withFieldFrom(
-                  FigureDescriptionField.parts,
-                  FigureDescription(
-                      parts: parts.parts, source: DescriptionSource.ai))
-              .copyWith(editedByFamily: {
-            for (final f in base.editedByFamily)
-              if (f != FigureDescriptionField.parts) f,
-          }));
-      await _db
-          .into(_db.figurePartAnalyses)
-          .insertOnConflictUpdate(storedPartsToRow(id, stored));
-      return stored;
-    });
+    final stored = await _db.transaction(() => _parts.apply(id, parts,
+        analysedAt: (analysedAt ?? _clock()).toUtc(), now: _now()));
     _changed();
     return stored;
   }
 
-  /// For the background measuring ([MetadataBackfill]): per drawing (oldest first; never a
-  /// saved backdrop's flat image) whether it and which of its figures have no measurement of
-  /// the current rules. Drawings with nothing to measure are left out.
-  Future<List<PendingMeasuring>> pendingMeasuring() async {
-    final drawingRows = await (_db.select(_db.drawings)
-          ..where((t) => t.origin.equals(backdropImageOrigin).not())
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.rowId),
-          ]))
-        .get();
-    final drawingMeasured = {
-      for (final row in await _db.select(_db.drawingMetadataEntries).get())
-        if (!needsMeasuring(row.measuredJson, row.measuredVersion))
-          row.drawingId,
-    };
-    final figureMeasured = {
-      for (final row in await _db.select(_db.figureMetadataEntries).get())
-        if (!needsMeasuring(row.measuredJson, row.measuredVersion))
-          row.figureId,
-    };
-    final figuresByDrawing = <String, List<Figure>>{};
-    for (final figure in await figures(withPlates: true)) {
-      if (figureMeasured.contains(figure.id.value)) continue;
-      (figuresByDrawing[figure.drawing.value] ??= []).add(figure);
-    }
-    return [
-      for (final row in drawingRows)
-        if (!drawingMeasured.contains(row.id) ||
-            figuresByDrawing.containsKey(row.id))
-          (
-            drawing: DrawingId(row.id),
-            measureDrawing: !drawingMeasured.contains(row.id),
-            figures: figuresByDrawing[row.id] ?? const [],
-          ),
-    ];
-  }
+  // The background measuring ([MetadataBackfill]).
+
+  /// Per drawing (oldest first; never a saved backdrop's flat image) whether it and which of
+  /// its figures have no measurement of the current rules. Drawings with nothing to measure are
+  /// left out.
+  Future<List<PendingMeasuring>> pendingMeasuring() =>
+      _metadata.pendingMeasuring(_rows);
 
   /// Stores background measurements of [drawing] and of its [figures], each only if it still
   /// has no measurement of the current rules (a save or add meanwhile wrote a newer one) and
@@ -1294,71 +611,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   Future<void> storeMeasurements(DrawingId drawing,
       {MeasuredDrawing? measured,
       Map<FigureId, MeasuredCut> figures = const {}}) async {
-    var wrote = false;
-    await _db.transaction(() async {
-      final now = _now();
-      if (measured != null && await this.drawing(drawing) != null) {
-        final row = await (_db.select(_db.drawingMetadataEntries)
-              ..where((t) => t.drawingId.equals(drawing.value)))
-            .getSingleOrNull();
-        if (row == null ||
-            needsMeasuring(row.measuredJson, row.measuredVersion)) {
-          await _db.into(_db.drawingMetadataEntries).insert(
-                DrawingMetadataEntriesCompanion.insert(
-                  drawingId: drawing.value,
-                  measuredJson: Value(encodeMeasuredDrawing(measured)),
-                  measuredVersion: const Value(measuredVersion),
-                  updatedAt: now,
-                ),
-                onConflict: DoUpdate((_) => DrawingMetadataEntriesCompanion(
-                      measuredJson: Value(encodeMeasuredDrawing(measured)),
-                      measuredVersion: const Value(measuredVersion),
-                      updatedAt: Value(now),
-                    )),
-              );
-          wrote = true;
-        }
-      }
-      if (figures.isEmpty) return;
-      // A figure re-cut since it was measured has another box: its old look is not stored.
-      final existing = {
-        for (final row in await (_db.select(_db.figures)
-              ..where((t) =>
-                  t.drawingId.equals(drawing.value) &
-                  t.id.isIn([for (final id in figures.keys) id.value])))
-            .get())
-          if (figureFromRow(row).box == figures[FigureId(row.id)]?.box) row.id,
-      };
-      final rows = {
-        for (final row in await (_db.select(_db.figureMetadataEntries)
-              ..where((t) => t.figureId.isIn(existing)))
-            .get())
-          row.figureId: row,
-      };
-      for (final MapEntry(key: id, value: (:look, box: _)) in figures.entries) {
-        if (!existing.contains(id.value)) continue;
-        final row = rows[id.value];
-        if (row != null &&
-            !needsMeasuring(row.measuredJson, row.measuredVersion)) {
-          continue;
-        }
-        final json = encodeMeasuredLook(look);
-        await _db.into(_db.figureMetadataEntries).insert(
-              FigureMetadataEntriesCompanion.insert(
-                figureId: id.value,
-                measuredJson: Value(json),
-                measuredVersion: const Value(measuredVersion),
-                updatedAt: now,
-              ),
-              onConflict: DoUpdate((_) => FigureMetadataEntriesCompanion(
-                    measuredJson: Value(json),
-                    measuredVersion: const Value(measuredVersion),
-                    updatedAt: Value(now),
-                  )),
-            );
-        wrote = true;
-      }
-    });
+    final wrote = await _db.transaction(() => _metadata.storeMeasurements(
+        _rows, drawing,
+        measured: measured, figures: figures, now: _now()));
     if (wrote) _changed();
   }
 
@@ -1367,15 +622,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   @override
   Future<void> deleteAll() async {
     await _db.transaction(() async {
-      await _db.delete(_db.drawingAnalyses).go();
-      await _db.delete(_db.figurePartAnalyses).go();
-      await _db.delete(_db.figureMetadataEntries).go();
-      await _db.delete(_db.drawingMetadataEntries).go();
-      await _db.delete(_db.backdropTags).go();
-      await _db.delete(_db.figureTags).go();
-      await _db.delete(_db.backdrops).go();
-      await _db.delete(_db.figures).go();
-      await _db.delete(_db.drawings).go();
+      await _scan.deleteAll();
+      await _parts.deleteAll();
+      await _metadata.deleteAll();
+      await _handover.deleteAll();
+      await _rows.deleteAll();
     });
     await _files.deleteAll();
     _changed();
@@ -1386,13 +637,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   /// when the library is first used; idempotent. Returns how many were deleted.
   Future<int> removeActorFreeDrawings() async {
     final ids = await _db.transaction(() async {
-      final ids = await (_db.select(_db.drawings)
-            ..where((t) => t.origin.equals(withoutActorsOrigin)))
-          .map((row) => row.id)
-          .get();
-      if (ids.isNotEmpty) {
-        await (_db.delete(_db.drawings)..where((t) => t.id.isIn(ids))).go();
-      }
+      final ids = await _rows.drawingIdsOfOrigin(withoutActorsOrigin);
+      if (ids.isNotEmpty) await _rows.deleteDrawings(ids);
       return ids;
     });
     if (ids.isEmpty) return 0;
@@ -1407,16 +653,6 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     }
   }
 }
-
-/// A figure's background measurement and the box of the cut it measured.
-typedef MeasuredCut = ({MeasuredLook look, PixelBox box});
-
-/// A drawing with something to measure ([DriftDrawingLibrary.pendingMeasuring]).
-typedef PendingMeasuring = ({
-  DrawingId drawing,
-  bool measureDrawing,
-  List<Figure> figures,
-});
 
 /// Whether [bytes] start like a JPEG file (SOI marker).
 bool _isJpeg(Uint8List bytes) =>

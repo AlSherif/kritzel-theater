@@ -20,13 +20,18 @@ typedef _Contents = ({
 
   /// Who uses each used figure (stage sets and stories), by its id.
   Map<String, List<ResourceUse>> uses,
+
+  /// The titles of the drawings with plates that have one (plates are named after them).
+  Map<DrawingId, String> titles,
 });
 
 /// The library's Figures tab (a body without a Scaffold; the app shell hosts it): every
 /// cut-out and background plate (plates first in their drawing), all together, by drawing or
 /// by tag, or, once stories use figures, by story. Tapping a figure opens its sheet (name, tags,
 /// where it is used; no parent gate); deleting is behind the parent gate, which names who uses
-/// the figure, and the automatic plate goes only with its drawing.
+/// the figure, and the automatic plate goes only with its drawing (its tile says so behind an
+/// info button). A plate without a name of its own is named after its picture ("Background of
+/// Dec 18", "Background 2 of Forest"; exploration U30).
 class FiguresTab extends ConsumerWidget {
   const FiguresTab({super.key});
 
@@ -38,12 +43,19 @@ class FiguresTab extends ConsumerWidget {
     final usage = ref.watch(resourceUsageProvider);
     return LibraryLoader<_Contents>(
       alsoOn: usage.changes,
-      load: (library) async => (
-        drawings: await library.drawings(),
-        figures: platesFirst(await library.figures(withPlates: true)),
-        tags: await library.allTags(),
-        uses: await _uses(usage),
-      ),
+      load: (library) async {
+        final figures = platesFirst(await library.figures(withPlates: true));
+        return (
+          drawings: await library.drawings(),
+          figures: figures,
+          tags: await library.allTags(),
+          uses: await _uses(usage),
+          titles: await _titles(library, {
+            for (final f in figures)
+              if (f.isPlate) f.drawing,
+          }),
+        );
+      },
       builder: (context, contents) =>
           _body(context, ref, view, focus, contents),
     );
@@ -63,6 +75,24 @@ class FiguresTab extends ConsumerWidget {
     }
   }
 
+  /// The titles of [drawings] that have one; a failed read shows the date.
+  static Future<Map<DrawingId, String>> _titles(
+      DrawingLibrary library, Set<DrawingId> drawings) async {
+    final titles = <DrawingId, String>{};
+    for (final drawing in drawings) {
+      try {
+        final title = (await library.drawingMetadata(drawing))
+            ?.description
+            ?.title
+            ?.trim();
+        if (title != null && title.isNotEmpty) titles[drawing] = title;
+      } on Object {
+        // Named by its date.
+      }
+    }
+    return titles;
+  }
+
   Widget _body(BuildContext context, WidgetRef ref, LibraryView view,
       DrawingId? focus, _Contents contents) {
     final l10n = AppLocalizations.of(context);
@@ -70,7 +100,10 @@ class FiguresTab extends ConsumerWidget {
       return libraryEmpty(
           context, l10n.libraryNoFigures, const ValueKey('libraryNoFigures'));
     }
-    Widget tile(Figure figure) => _figureTile(context, ref, figure, contents);
+    final plateNames = plateNamesOf(
+        context, contents.figures, contents.drawings, contents.titles);
+    Widget tile(Figure figure) =>
+        _figureTile(context, ref, figure, contents, plateNames[figure.id]);
     List<Widget> tiles(List<Figure> figures) => [
           for (final figure in figures) tile(figure),
         ];
@@ -170,8 +203,8 @@ class FiguresTab extends ConsumerWidget {
     return null;
   }
 
-  Widget _figureTile(
-      BuildContext context, WidgetRef ref, Figure figure, _Contents contents) {
+  Widget _figureTile(BuildContext context, WidgetRef ref, Figure figure,
+      _Contents contents, String? plateName) {
     final l10n = AppLocalizations.of(context);
     return Card(
       key: ValueKey('figure-${figure.id.value}'),
@@ -189,15 +222,24 @@ class FiguresTab extends ConsumerWidget {
                       child: FigureSprite(figure: figure.id),
                     ),
                   ),
+                  // The kind only; the name is below (exploration U30).
                   if (figure.isPlate)
                     Positioned(
                       left: 8,
                       top: 8,
-                      child: Chip(
+                      child: Tooltip(
                         key: ValueKey('plateBadge-${figure.id.value}'),
-                        avatar: const Icon(Icons.wallpaper, size: 18),
-                        label: Text(l10n.figureBackgroundBadge),
-                        visualDensity: VisualDensity.compact,
+                        message: l10n.figureBackgroundBadge,
+                        child: Material(
+                          shape: const CircleBorder(),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(Icons.wallpaper, size: 18),
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -213,17 +255,31 @@ class FiguresTab extends ConsumerWidget {
                     size: 24),
                 const SizedBox(width: 6),
                 Expanded(
-                  // A single word (a role) shrinks rather than "Mova…" (U16).
+                  // A single word (a role) shrinks rather than "Mova…" (U16); a plate's name
+                  // may take two lines.
                   child: TileLabel(
                       figure.name ??
+                          plateName ??
                           (figure.isPlate
                               ? l10n.figureBackgroundBadge
                               : roleLabel(l10n, figure.defaultRole)),
-                      maxLines: 1,
+                      maxLines: figure.isPlate ? 2 : 1,
                       textAlign: TextAlign.start),
                 ),
-                // The automatic plate goes only with its drawing.
-                if (!figure.isAutomaticPlate)
+                if (figure.isAutomaticPlate)
+                  // The automatic plate goes only with its drawing: say so instead.
+                  IconButton(
+                    key: ValueKey('plateInfo-${figure.id.value}'),
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    tooltip: l10n.plateGoesWithPicture,
+                    icon: const Icon(Icons.info_outline),
+                    onPressed: () => ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(
+                          content: Text(l10n.plateGoesWithPictureDetail))),
+                  )
+                else
                   IconButton(
                     key: ValueKey('deleteFigure-${figure.id.value}'),
                     constraints:
@@ -323,4 +379,36 @@ class FiguresTab extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The names of the plates among [figures] that have none of their own, by figure id: each
+/// named after its picture ([titles], else its date) and numbered among its picture's plates,
+/// the automatic plate first (exploration U30): "Background of Dec 18", "Background 2 of
+/// Dec 18".
+Map<FigureId, String> plateNamesOf(BuildContext context, List<Figure> figures,
+    List<Drawing> drawings, Map<DrawingId, String> titles) {
+  final l10n = AppLocalizations.of(context);
+  final dates = drawingDateLabels(context, drawings);
+  final byDrawing = <DrawingId, List<Figure>>{};
+  for (final figure in figures) {
+    if (figure.isPlate) (byDrawing[figure.drawing] ??= []).add(figure);
+  }
+  final names = <FigureId, String>{};
+  for (final MapEntry(key: drawing, value: plates) in byDrawing.entries) {
+    final ordered = [
+      ...plates.where((p) => p.isAutomaticPlate),
+      ...plates.where((p) => !p.isAutomaticPlate),
+    ];
+    for (final (i, plate) in ordered.indexed) {
+      if (plate.name != null) continue;
+      final number = i + 1;
+      names[plate.id] = switch ((titles[drawing], dates[drawing])) {
+        (final title?, _) => l10n.plateNameTitled(number, title),
+        (null, final date?) => l10n.plateNameDated(number, date),
+        // A plate whose picture isn't listed (it can't be told apart anyway).
+        (null, null) => l10n.figureBackgroundBadge,
+      };
+    }
+  }
+  return names;
 }

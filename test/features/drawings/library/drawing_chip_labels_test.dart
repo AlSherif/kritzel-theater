@@ -12,9 +12,9 @@ void main() {
   for (final (locale, first, second, other) in [
     (
       'en',
-      'Drawing from Dec 14 (1)',
-      'Drawing from Dec 14 (2)',
-      'Drawing from Dec 3'
+      'Picture from Dec 14 (1)',
+      'Picture from Dec 14 (2)',
+      'Picture from Dec 3'
     ),
     (
       'de',

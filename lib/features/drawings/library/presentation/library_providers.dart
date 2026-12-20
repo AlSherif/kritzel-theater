@@ -14,7 +14,7 @@ import '../domain/actor_free.dart';
 import '../domain/backdrop_handover.dart';
 import '../domain/background_plates.dart';
 import '../domain/drawing_library.dart';
-import '../domain/figure.dart';
+import '../domain/figure_deleter.dart';
 import '../domain/figure_catalog.dart';
 import '../domain/ids.dart';
 
@@ -22,13 +22,15 @@ import '../domain/ids.dart';
 /// in-memory database and a temporary folder).
 ///
 /// When it is first used, the M2.5 actor-free drawings are deleted (plan default-roles), the
-/// scanned drawings without an automatic background plate get one (ADR-0015), then the drawings
+/// scanned drawings without an automatic background plate get one and the plates still marked
+/// after a delete are painted again (ADR-0015, architecture review B9), then the drawings
 /// and figures without a measurement of the current rules are measured (ADR-0014), and last the
 /// old PNG thumbnails become JPEG (plan scan-session), all in the background.
 final drawingLibraryProvider = Provider<DrawingLibrary>((ref) {
   final library = DriftDrawingLibrary.onDevice();
   final plates = PlateBackfill(
-      library, BackgroundPlates(library, const OpenCvActorRemover()));
+      library, BackgroundPlates(library, const OpenCvActorRemover()),
+      marks: library.plateRefreshMarks);
   final measuring = MetadataBackfill(library);
   final thumbnails = ThumbnailBackfill(library);
   // One after the other: all decode whole drawings. The plates first, so they are measured in
@@ -62,46 +64,20 @@ final backgroundPlatesProvider = Provider<BackgroundPlates>((ref) =>
     BackgroundPlates(
         ref.watch(drawingLibraryProvider), ref.watch(actorRemoverProvider)));
 
+/// Which drawings' automatic plates are still to be painted again after a delete (architecture
+/// review B9): the library's file, or marks kept in memory for a test's fake library.
+final plateRefreshMarksProvider = Provider<PlateRefreshMarks>(
+    (ref) => switch (ref.watch(drawingLibraryProvider)) {
+          final DriftDrawingLibrary library => library.plateRefreshMarks,
+          _ => MemoryPlateRefreshMarks(),
+        });
+
 /// Deletes a figure the one way the library tabs and the AI results share (plan
-/// ai-review-fixes, Decision 1): [delete].
+/// ai-review-fixes, Decision 1): [FigureDeleter].
 final figureDeleterProvider = Provider<FigureDeleter>((ref) => FigureDeleter(
-    ref.watch(drawingLibraryProvider), ref.watch(backgroundPlatesProvider)));
-
-/// Deletes figures: the Figures tab's delete (behind the parent gate) and the AI results'
-/// "Not a figure: back to the background" (a correction of the scan, no gate).
-class FigureDeleter {
-  FigureDeleter(this._library, this._plates);
-
-  final DrawingLibrary _library;
-  final BackgroundPlates _plates;
-
-  /// Deletes [figure] (its record, files, tags, metadata and parts record) and, for a cut-out,
-  /// paints its drawing's automatic plate again in the background: one cut-out fewer is painted
-  /// out, so its area shows the drawing again. Stage sets that showed it skip it. Throws an
-  /// [ArgumentError] for the automatic plate, which goes only with its drawing.
-  Future<void> delete(Figure figure) async {
-    await _library.deleteFigure(figure.id);
-    if (!figure.isPlate) {
-      unawaited(_plates.refresh(figure.drawing).then((_) {}, onError: (_) {}));
-    }
-  }
-
-  /// "Not a figure: back to the background" (plan exploration-fixes, Decision 1): deletes
-  /// [figure] like [delete] and records its AI finding as rejected, so the cut assist never
-  /// offers it again for that scan ([DrawingLibrary.putBackIntoBackground]). A figure not
-  /// matched to a finding (e.g. found by the AI but its finding no longer in the record) is
-  /// deleted like [delete]. The plate is painted again as by [delete].
-  Future<void> putBackIntoBackground(Figure figure) async {
-    final record = await _library.analysis(figure.drawing);
-    if (record?.applied.of(figure.id) == null || figure.isAutomaticPlate) {
-      return delete(figure);
-    }
-    await _library.putBackIntoBackground(figure.id);
-    if (!figure.isPlate) {
-      unawaited(_plates.refresh(figure.drawing).then((_) {}, onError: (_) {}));
-    }
-  }
-}
+    ref.watch(drawingLibraryProvider),
+    ref.watch(backgroundPlatesProvider),
+    ref.watch(plateRefreshMarksProvider)));
 
 /// The handover of the M2.5 saved backdrops to `stories` (ADR-0015): the library itself, or none
 /// when a test's library has no legacy tables.
