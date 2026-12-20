@@ -184,8 +184,21 @@ void main() {
       expect(controller.unsaved, isFalse);
     });
 
-    test('swapping a role\'s figure for its own is no change', () {
+    test('a change to what is there already is no change', () {
       controller.swapFigure(fox, const FigureRef('f'));
+      controller.moveRole(fox, const StagePoint(0.5, 0.9));
+      controller.scaleRole(fox, 1.0);
+      controller.swapFigureInScene(fox, null);
+      controller.swapFigureInScene(fox, const FigureRef('f'));
+      controller.swapSceneBackdrop(Backdrop.paper);
+      expect(controller.session!.canUndo, isFalse);
+      expect(controller.unsaved, isFalse);
+      controller.swapFigureInScene(fox, const FigureRef('cub'));
+      controller.swapFigureInScene(fox, const FigureRef('cub'));
+      controller.swapSceneBackdrop(const ScreenBackdrop(ScreenRef('s/a')));
+      controller.swapSceneBackdrop(const ScreenBackdrop(ScreenRef('s/a')));
+      controller.undo();
+      controller.undo();
       expect(controller.session!.canUndo, isFalse);
     });
 
