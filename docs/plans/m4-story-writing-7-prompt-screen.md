@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Story writing · 7/11 · Make a story: the prompt screen, the review and the change round"
-description: "The family's first AI story flow (story type a): one 'Make a story' screen in stories/writing, opened from the Stories tab and from the Pictures, Stage sets and Figures tabs (pre-filled; reuse rule); pictures become stage sets through the existing 'stage set from an image' flow first; prompt by typing or dictation (plan 6), tone, genre and seeds (plan 3), own lines; the send notice and cost gate; then the review of the whole draft (title, cast, outline, scenes with their lines), playing the draft in the theater (StoryStage.playDraft), change requests per scene or for the whole story (the writer's change round), the question before a fixed figure leaves the background, and saving to the library with its brief. Revision 2 (owner, 2026-12-19): a written story is kept at once as a draft (a stored story with the system mark draft, so it survives a restart), the Stories tab filters by marks, every story offers 'Make a new story from this' (based on), deleting a story rebases the stories based on it (story store schema v4 with migration), and the family picks the story's language. Exploration U24 (the picture's action sheet grouped) because it gains an action. Owner device check with their key."
+description: "The family's first AI story flow (story type a): one 'Make a story' screen in stories/writing, opened from the Stories tab and from the Pictures, Stage sets and Figures tabs (pre-filled; reuse rule); pictures become stage sets through the existing 'stage set from an image' flow first; prompt by typing or dictation (plan 6), tone, genre and seeds (plan 3), own lines; the send notice and cost gate; then the review of the whole draft (title, cast, outline, scenes with their lines), playing the draft in the theater (StoryStage.playDraft), change requests per scene or for the whole story (the writer's change round), the question before a fixed figure leaves the background, and saving to the library with its brief. Revision 2 (owner, 2026-12-19): a written story is kept at once as a draft (a stored story with the system mark draft, so it survives a restart), the Stories tab filters by marks, every story offers 'Make a new story from this' (based on), deleting a story rebases the stories based on it (story store schema v4 with migration), and the family picks the story's language. Exploration U24 (the picture's action sheet grouped) because it gains an action. Owner device check with their key. Revision 3 (owner, 2026-12-20): the 'Unbearably boring' tone's instruction text is revised to be sarcastically funny, so boring that it hurts, with a small live check (up to 0.05 USD)."
 tags: [plan, stories, writing, ui, ai, flow, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T22:00:00Z }
 contract_version: 3
 plan_id: prompt-screen
 milestone: M4
 batch: "Story writing"
-revision: 2
+revision: 3
 mode: detailed
 baseline: c6e61ec
 ---
@@ -96,7 +96,32 @@ flowchart LR
 - Throwing away a draft from its own review needs no parent gate; deleting from the Stories tab keeps the gate (owner,
   2026-12-19: "1. ok").
 
+## Owner's answers (revision 3)
+The owner's writer feedback of 2026-12-20 (FIRST_DRAFT.md, "Lighting & looks (owner, 2026-12-20)" and "Story
+modifiers"), verbatim: "\"Unbearably boring\" is supposed to be funny, don'T just make it boring but make it so boring
+that it hurts, so that is sarcastically funny again, if you can manage that. also not all stories need to be soft, we
+don'T have only tiny kids, but i guess we will adress that with the audience setting."
+- → Task T1b. Reason for this plan as its home: the instruction texts live with the writer (plan 5, merged as PR #125;
+  it was already in CI when the feedback came), and this plan is the next one where the modifiers meet the family (the tone chips of the
+  maker); the sample stories of plan 11 then use the revised text. "Not all stories need to be soft" belongs to the
+  audience setting (before the beta, `TASKS.md`), not here.
+
 ## Tasks
+### T1b — "Unbearably boring", sarcastically funny (revision 3)
+- The English instruction text of the tone `unbearablyBoring` in `stories/writing/domain/` (the modifier list): the
+  story is so boring that it hurts and becomes funny again: the narrator over-explains trivial things with great
+  seriousness, nothing happens at length, the figures notice how little happens and sigh about it, exciting setups
+  fizzle into nothing, a running gag of tedium; still child-friendly, still a whole story with a beginning and an end;
+  the default weather stays grey (`cloudy`) until format v4 gives the tone its own look (batch "Lighting & looks").
+  The labels ("Unbearably boring" / "Unerträglich langweilig") stay; if the maker shows a one-line explanation under
+  the tone chips, it says the same in German and English (l10n).
+- Live check: at most **0.05 USD** on the owner's key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat
+  ~/.config/kritzel-eval/openrouter.key)"`, never printed; usage before and after in the execution notes): one story
+  with the tone per model of the `story` slot on one base eval input, read with the modifiers spike's rubric (reads as
+  intended: so boring it is funny; valid; mood calm); one tightening of the text within the budget if it only reads as
+  boring. Record the result in `docs/evaluations/story-modifiers.md` ("Revised: unbearably boring").
+- Check: the writer's unit tests (the text is in the request); the live check within 0.05 USD.
+
 ### T1 — Controller and rules
 - Paths: `lib/features/stories/writing/{domain,presentation}/…`, unit tests (state transitions: write, busy, cancel,
   problem, change round, taken-from-background answers, save, leave).
@@ -146,13 +171,17 @@ Stories tab.
 ## Authority
 Repository edits as listed, including `drawings` (tabs, callback type), `lib/app` and the `stories.sqlite` schema v4
 with its migration. No new dependency. VCS writes as
-the batch pipeline describes. AI budget for the agent: none (fake gateway); the owner's device check uses their key.
+the batch pipeline describes. AI budget for the agent: up to 0.05 USD for T1b's live check (revision 3; otherwise the fake
+gateway); the owner's device check uses their key.
 Blocking questions: none (the owner answered on 2026-12-19, including the draft throw-away without a gate).
 
 ## Review
 Revision 1 — self-review; submitted for approval with the batch.
 Revision 2 — the owner's answers of 2026-12-19 (FIRST_DRAFT.md, "Batch \"Story writing\": the owner's answers"): the batch has 11 plans (sample stories added last); the changes to this plan are listed under "Owner's answers (revision 2)".
 
-Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I approve as proposed".
+Approved by the owner 2026-12-19 (revision 2): "1. ok 2.picture is okay. I approve as proposed".
+Revision 3 — the owner's writer feedback of 2026-12-20 on "Unbearably boring" (T1b, the 0.05 USD live check), placed here by
+the coordinator's planning of the batch "Lighting & looks"; approved by the owner 2026-12-20 ("The rest you got right,
+go ahead, make the plans and implement as planned.").
 
 ## Execution notes (nonbinding)
