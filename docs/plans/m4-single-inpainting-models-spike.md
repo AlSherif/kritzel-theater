@@ -221,3 +221,12 @@ spike to evaluate them. As far as i know you said the models are free to use jus
 - Pushed `107e362`, PR #131 (https://github.com/AlSherif/kritzel-theater/pull/131); runs: Platform 50574021362, CI
   50574021404, CLA 50574021445. This note is committed locally only (no notes-only push); it goes with the merge-time
   patch.
+- Round 2 (the owner's answers 2026-12-20, verbatim "1. yes 2. yes 3. optional download before the beta 4. yes"):
+  `torch` in the throwaway venv; `ae66bef` (the on-device AI spike line, FIRST_DRAFT.md answer, log line: checked) and
+  `01c6310` (`scripts/inpainting_export.py`, harness and bench take a model's own size) committed; the manga LaMa
+  (fp32, fp16 weights), AOT-GAN (the authors' file refused `weights_only=True`, not loaded; the HF mirror's tensors
+  found byte for byte in it, loaded) and MI-GAN 256 exported and measured on the host (sheets, metrics.json, tables).
+  The previous session stopped during the iOS bench of the manga LaMa; resumed 2026-12-20 by a new session: the
+  uncommitted report, FIRST_DRAFT.md, TASKS.md, index, log and background clean-up edits reviewed and kept; the
+  device bench for the three reruns on the stopped session's own devices ("Inpaint bench 2 iPhone 18 Pro",
+  AVD `Inpaint_bench2`), deleted after.
