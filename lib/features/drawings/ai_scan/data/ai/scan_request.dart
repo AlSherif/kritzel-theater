@@ -31,16 +31,30 @@ const scanMaxLongSide = 1280;
 const languageNames = {'de': 'German', 'en': 'English'};
 
 /// The request for one drawing: [jpeg] is the prepared image (long side ≤ [scanMaxLongSide]),
-/// [language] the app's language ('de' or 'en').
-AiRequest scanRequest(Uint8List jpeg, String language) => AiRequest(
+/// [language] the app's language ('de' or 'en'); the family's [hint] (plan one-tap-story,
+/// Decision 4) goes as a text part after the image ([scanHintText]).
+AiRequest scanRequest(Uint8List jpeg, String language, {String? hint}) =>
+    AiRequest(
       slot: AiModelSlot.vision,
       instructions: scanInstructions(language),
-      parts: [AiImage(jpeg, 'image/jpeg')],
+      parts: [
+        AiImage(jpeg, 'image/jpeg'),
+        if (scanHintText(hint) case final text?) AiText(text),
+      ],
       schemaName: scanSchemaName,
       jsonSchema: scanSchema,
       maxOutputTokens: scanMaxOutputTokens,
       fieldLimits: scanFieldLimits,
     );
+
+/// The text part that carries the family's [hint] (null: none, or blank). The family's words are
+/// quoted as they typed them; the instructions say how to use them.
+String? scanHintText(String? hint) {
+  final text = hint?.trim() ?? '';
+  if (text.isEmpty) return null;
+  return 'The family wrote this about the drawing (it may name figures and say who they are):\n'
+      '"""\n$text\n"""';
+}
 
 /// The longest texts stored per answer field (architecture review A3): a figure's name, and the
 /// stage set title and setting a stage set takes over (`AnalysisLimits.maxTextLength`, which
@@ -82,6 +96,8 @@ DRAWING, as a whole:
 - tags, as for the figures: from the list: style (how it looks beyond being a child's drawing; an empty list if nothing stands out), mood (the feeling it gives), technique (what it was made with); in your own words: theme (what it is about: family, animals, friendship, …), setting (where it takes place: meadow, bedroom, zoo, …).
 - stageSetTitle: a short title for a puppet theater scene made from this drawing, at most ${AnalysisLimits.askedTitleLength} characters.
 - setting: where a story with this drawing would take place, in a few words, at most ${AnalysisLimits.askedSettingLength} characters ("a meadow under a rainbow").
+
+THE FAMILY'S WORDS: a text after the image may say what the family wrote about the drawing. When it clearly gives a name to a figure that is drawn (by what it is, its colour or where it is), use that name for it; when it says what a drawn figure is or does in the story (a hero, a friend who talks, a house where they live), use that for its role. Never add a figure that is not drawn, and ignore what does not fit the drawing.
 
 Write every name, what, title, summary and setting in $name, with its own letters (in German ä, ö, ü and ß, not ae, oe or ue); every tag word in English, once. Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
 }

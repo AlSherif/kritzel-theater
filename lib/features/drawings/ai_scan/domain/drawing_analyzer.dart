@@ -54,21 +54,38 @@ void _checkImage(Uint8List bytes, int width, int height, String language) {
   }
 }
 
-/// What a scan gets: the stored straightened drawing ([jpeg], [width] × [height] pixels) and
-/// the app's language at scan time ('de' or 'en').
+/// The longest hint a scan takes, in characters (the story maker's prompt limit; plan
+/// one-tap-story).
+const maxScanHintLength = 1000;
+
+/// What a scan gets: the stored straightened drawing ([jpeg], [width] × [height] pixels), the
+/// app's language at scan time ('de' or 'en') and, optionally, the family's [hint] (plan
+/// one-tap-story, Decision 4: the one-tap prompt, which may name figures and their roles; sent
+/// as text with the picture, never stored). A blank hint is none.
 final class AnalysisInput {
   AnalysisInput(
       {required this.jpeg,
       required this.width,
       required this.height,
-      required this.language}) {
+      required this.language,
+      String? hint})
+      : hint = (hint == null || hint.trim().isEmpty) ? null : hint.trim() {
     _checkImage(jpeg, width, height, language);
+    if ((this.hint?.runes.length ?? 0) > maxScanHintLength) {
+      throw ArgumentError.value(
+          hint, 'hint', 'at most $maxScanHintLength characters');
+    }
   }
 
   final Uint8List jpeg;
   final int width;
   final int height;
   final String language;
+  final String? hint;
+
+  /// This input with [hint] (the same image and language).
+  AnalysisInput withHint(String? hint) => AnalysisInput(
+      jpeg: jpeg, width: width, height: height, language: language, hint: hint);
 }
 
 /// What the parts request gets: one figure cut out of the straightened drawing ([image]: its
