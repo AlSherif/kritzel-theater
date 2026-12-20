@@ -135,3 +135,11 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   answers pasted with a tone match; LaMa and MI-GAN not measured (Decision 4: trained on Places2, whose terms are
   non-commercial research only; reported as excluded); PatchMatch not measured (no allowlisted packaged build; the
   app's exemplar fill is the patch-based method).
+- T4 done: `docs/evaluations/background-clean-up.md` with 12 small sheets in `docs/evaluations/background-clean-up/`
+  (1.2 MB, derived from the photos as the launch allows), index, log, TASKS.md (spike ticked, the follow-up line
+  annotated). Recommendation: optional AI clean-up step with Nano Banana 3 pasted with a tone match; fade 15 %.
+- Checks: format, analyze clean; `flutter test` 2448 passed, 9 skipped; boundaries 0 violations; SPDX 0 missing; OKF
+  validator conformant (2 known warnings). `/code-review` medium: 2 findings (an unreadable answer stopped the paid
+  run; unknown costs didn't count against the cap), both fixed with dry-run tests (8 pass).
+- Intent: rebase on `origin/main`, push `feat/background-clean-up-spike`, open the PR; no merge (the orchestrator
+  watches CI); the throwaway venv and downloads in the session scratchpad are deleted at the end.
