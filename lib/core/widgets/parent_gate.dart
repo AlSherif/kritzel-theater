@@ -24,11 +24,21 @@ Future<bool> confirmByParent(BuildContext context,
   return confirmed ?? false;
 }
 
-class _ParentGateDialog extends StatelessWidget {
+class _ParentGateDialog extends StatefulWidget {
   const _ParentGateDialog({required this.action, this.detail});
 
   final String action;
   final String? detail;
+
+  @override
+  State<_ParentGateDialog> createState() => _ParentGateDialogState();
+}
+
+class _ParentGateDialogState extends State<_ParentGateDialog> {
+  /// Keeps the hold button (its state and the finger on it) when the layout switches between
+  /// beside and below the texts, e.g. when the device turns while it is held (a phone leaving
+  /// the landscape theater): without it the press was lost and the gate never opened.
+  final _hold = GlobalKey();
 
   /// A screen less high than this (a phone in landscape) puts the circle beside the texts.
   static const _shortScreen = 560.0;
@@ -46,18 +56,21 @@ class _ParentGateDialog extends StatelessWidget {
     // A phone in landscape: the circle beside the texts, as big as the height allows (plan
     // exploration-fixes, U23).
     final short = height < _shortScreen;
-    final hold = HoldToConfirmButton(
-      key: const ValueKey('parentGateHold'),
-      label: l10n.parentGateHold,
-      dimension: short
-          ? (height - _around).clamp(HoldToConfirmButton.minDimension,
-              HoldToConfirmButton.maxDimension)
-          : HoldToConfirmButton.maxDimension,
-      onConfirmed: () => Navigator.of(context).pop(true),
+    final hold = KeyedSubtree(
+      key: _hold,
+      child: HoldToConfirmButton(
+        key: const ValueKey('parentGateHold'),
+        label: l10n.parentGateHold,
+        dimension: short
+            ? (height - _around).clamp(HoldToConfirmButton.minDimension,
+                HoldToConfirmButton.maxDimension)
+            : HoldToConfirmButton.maxDimension,
+        onConfirmed: () => Navigator.of(context).pop(true),
+      ),
     );
     final texts = [
-      Text(action, style: Theme.of(context).textTheme.titleMedium),
-      if (detail case final detail?) ...[
+      Text(widget.action, style: Theme.of(context).textTheme.titleMedium),
+      if (widget.detail case final detail?) ...[
         const SizedBox(height: 8),
         Text(detail,
             key: const ValueKey('parentGateDetail'),
@@ -141,6 +154,8 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
   }
 
   void _release() {
+    // The finger may lift after the dialog closed (e.g. Cancel tapped with another finger).
+    if (!mounted) return;
     if (_progress.status != AnimationStatus.completed) _progress.reset();
   }
 
