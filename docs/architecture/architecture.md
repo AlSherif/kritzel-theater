@@ -85,6 +85,10 @@ The app offers no API to other processes. Its only file format crossing devices 
   start as the show draws it, with drag and pinch; plan manual-adjustment) and `drawings`' figure chooser, and owns
   no stories; `stories`' screens open it through the
   `StoryEditing` port the shell wires.
+- **Robustness and extensibility** (ADR-0026, the owner's rule for the whole application, 2026-12-20): readers accept
+  and keep well-formed values, fields and steps they don't know, open a newer version's document as far as they
+  understand it, reject only what is broken or unsafe and report unknown elements; new vocabularies are open ids or
+  definition files, not closed enums, wherever that is safe.
 - **Each module owns its data** (ADR-0004): its own drift database and file folder; other modules refer to its data by id.
 - **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`DrawingAnalyzer` in `drawings`, `StageSetAnalyzer` and `ScriptAuthor` in `stories`),
   implemented by adapters in the consuming module's `data/`. Every adapter that calls a provider goes through
@@ -287,6 +291,15 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   guard (each table of `drawings.sqlite` queried only by its one accessor) and the search field guard (every search is
   `SearchField`).
 
+- **Robustness and extensibility** ([ADR-0026](adr/0026-robustness-and-extensibility.md)): every reader of a saved
+  format, an import, an AI answer or a definition file keeps what it doesn't know. Open vocabularies (system marks,
+  tags, definition ids) accept any well-formed value; an unknown field of a known object goes into an extras map beside
+  the typed model and is written back unchanged; an unknown step is an opaque step, valid, kept by every edit and
+  skipped by the theater. A document of a newer version opens as far as the app understands it, with a notice, and an
+  edit of it is saved as a new story in its chain, never as a downgrade. Readers reject only malformed or unsafe input
+  (wrong types, patterns, limits). Unknown elements are reported to the family on import and after an AI scan. First
+  built in the story format v4 (`stories`, plan [chain-use-cases](../plans/m4-one-tap-story-1-chain-use-cases.md)).
+
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
 - [ADR-0002](adr/0002-module-layout.md): feature modules by domain, Flutter layers inside, barrel files, boundary check.
@@ -313,6 +326,7 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
 - [ADR-0023](adr/0023-theater-performs-stories-keep-formats.md): module structure: the theater performs (parts `performance`, `stage`, `effects`; uses `stories`, `drawings`, `audio`; owns Play, Try on stage and Play through), `stories` keeps the formats (`story_script` became its part `script`) and reaches the theater only through the `StoryStage` port the shell wires; a narrow `StageSetCatalog` and the playable story for the theater; an `editor` module that owns no stories (built 2026-12-20 by plan record-in-place, with the `StoryEditing` port); domain purity over the import closure (accepted 2026-12-19).
 - [ADR-0024](adr/0024-speech-recognized-on-the-device.md): speech is recognized on the device (part `dictation` of `audio`, own channels: iOS `requiresOnDeviceRecognition`, Android `createOnDeviceSpeechRecognizer`); the platform's recognition service only when a parent switched the setting on (off by default, behind the parent gate from the microphone), an on-device recognizer always first; the owner's exception to the kids' privacy rule; no `speech_to_text` plugin (accepted 2026-12-19, built 2026-12-20).
 - [ADR-0025](adr/0025-cut-assist-on-device-model.md): the cut assist cuts the AI's findings with EfficientSAM-S (fp32, Apache-2.0) on the device through `flutter_onnxruntime`, box prompts grown with ink and arbitrated between findings, the model-free repair as the fallback; bundled now from the repository's release `cut-out-model-v1`, pinned by SHA-256 (`lib/core/pinned_assets.dart`, shared with the voice packs), the optional download before the beta; licence, provenance and the SA-1B note with the files (accepted 2026-12-19).
+- [ADR-0026](adr/0026-robustness-and-extensibility.md): robustness and extensibility for the whole application: readers accept and keep unknown well-formed values, fields (extras) and steps (opaque), open newer versions as far as understood (an edit becomes a new story in the chain), reject only what is broken or unsafe, report unknown elements; open ids or definition files instead of closed enums; first in the story format v4 (accepted 2026-12-20).
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
