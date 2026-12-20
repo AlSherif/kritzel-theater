@@ -1632,6 +1632,49 @@ Decisions (2026-12-08): recordings are the child's voice, so they stay on the de
 leave the device only in a shared `.story` bundle behind the parent gate. One internal format: AAC in `.m4a`, mono
 (both platforms record and play it natively). Conversion uses the platform decoders; ffmpeg is out (LGPL/GPL).
 
+### Sounds like figures, the theater's own pieces, and animation before the beta (owner, 2026-12-20): **DECIDED: spikes before the beta**
+Owner (verbatim):
+> I am missing a plan /spike to improve audio, just like drawings we should be able upload sound effects, or record them
+> and have the classified if we want. They should have special tags which the story writer can use to call them. tags
+> can classify them as dialogue or soundeffect , metainfo can hold the text or what type of sound (tags too) and if it's
+> funny, scare, serious. it could be matching sounds to moods or weathers etc. too. let's have a spike for that.
+
+> Another idea: how about all sprites and drawings that the theatre uses for weather and particle effects are also
+> visible as figures under a "system" tab (or similar). And there we can add our own, for example add a custom lightnig
+> figure, or clouds and mark them so they can be seen and chosen by the writer as such a weather effect or whatever.
+> same for sounds: we should have some default sounds that match our effects (thunder, magic sparcle, giggle whatever).
+> And those can be extended or replaced too.
+
+> run the audio spike in M5 before the beta, but run the figure animation there too. we want at least the basic
+> animation ability before the beta.
+
+What follows:
+- **Audio spike, before the beta (M5):** sounds become library items like figures.
+  - **Getting sounds in:** upload or record a sound effect, a piece of music or a line.
+  - **Classification, only when the family asks for it:** on the device first (a sound classifier, and speech-to-text for the text); the AI only after consent and with `data_collection: deny`, because recordings can hold children's voices.
+  - **Tags:** the kind of sound (dialogue, sound effect, music), what it sounds like, a mood (funny, scary, serious) and what it fits (weather, mood, scene).
+  - **Metadata:** the text.
+  - **The writer** calls sounds by these tags.
+  - **Default sounds** for the theater's effects (thunder, magic sparkle, giggle, …), own or CC0, that a family can replace or add to.
+  - The spike shapes the open M5 sound lines: audio items with metadata, sound effects as steps with an actor, background music, audio snippets, the import, and speaker cues from a sound's metadata.
+- **The theater's own pieces as library items:** the sprites and drawings the theater uses for weather and particles show up as figures in a "System" tab (or similar), and the default sounds as sounds. A family can:
+  - add its own piece (a drawn lightning bolt, its own clouds);
+  - mark it as a weather or effect piece, so the writer and the stage can choose it;
+  - replace or add to the defaults.
+
+  This follows ADR-0026. Its shape (what may be added, how an upload is checked) comes from the extensibility spike, together with the audio spike.
+- **Figure animation, at least the basics, before the beta:** the M6 work moves ahead of the private beta, starting with the figure parts spike and the animation research. They also settle what "basic" covers. Transformation, the figure editor and video can follow after the beta.
+
+### Story Wizard (owner, 2026-12-20): **IDEA, a spike later**
+Owner (verbatim):
+> Idea for later: button "Story Wizard" which guides you through the generation, it can for example ask you if you want
+> the figures cut. then it can ask you if you want a suggested story, then might ask you about one of the figures or all
+> of the figures and the setting and build a story prompt from the answer. Spike probably.
+
+Notes for the spike:
+- It would be a guided way next to the three ways in "Create a story" (batch "One-tap story").
+- It steps through the scan chain's use cases one question at a time.
+- It turns the answers into the story prompt.
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),
