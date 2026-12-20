@@ -182,3 +182,12 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   `stories`' part waits until every open drawing is in; test "stage sets and stories wait while a sample drawing
   fails"); the home played a sample story whose figures the family had deleted with their drawing (now it needs every
   cast figure in `drawings`' `FigureCatalog`, else the built-in show; widget test).
+- Checks: `dart format` clean, `flutter analyze` clean, `flutter test` 2830 passed (9 skipped), boundaries 0
+  violations, SPDX 0 missing, licences allowlisted, OKF conformant (2 known warnings); no drift change (build_runner
+  not needed). iOS (no native change; the affected files on my own clones of the iPhone 18 Pro and iPad Pro 13-inch
+  (M5), iOS 27.2, deleted afterwards): `sample_stories_test` passed on both (its first iPhone run showed my helper
+  settling after Play, fixed), `sample_show_test` and `app_test` passed on the iPhone. Size: the pack adds
+  10,874,537 bytes (compressed) to the arm64 release APK and 11.1 MB to the iOS Runner.app (130 files, 11,086,574
+  bytes). `make_story_test`'s 30 s wait: not touched here, left as its TASKS.md line.
+- Intent: push `feat/sample-stories` (`git push -u origin feat/sample-stories`) and open the PR; not merging (the
+  orchestrator watches CI and resumes this plan for the merge and the batch close-out).
