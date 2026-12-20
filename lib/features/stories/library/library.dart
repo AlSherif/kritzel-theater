@@ -20,5 +20,7 @@ export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;
 export 'domain/story_versions.dart' show rebaseAfterDelete, versionOf;
 export 'presentation/stories_tab.dart' show StoriesTab;
+export 'presentation/story_editing.dart'
+    show StoryEditing, storyEditingProvider;
 export 'presentation/story_providers.dart' show storyLibraryProvider;
 export 'presentation/story_stage.dart' show StoryStage, storyStageProvider;
