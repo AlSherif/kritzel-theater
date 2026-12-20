@@ -7,6 +7,14 @@
 # failed or no screenshot was written. With $SHARD=k/n (optional) it runs only every n-th file of the sorted list,
 # starting with the k-th (k = 1..n), so a long suite can be split over parallel jobs.
 #
+# Build once: with $APP_BINARY (the APK or Runner.app built from $TEST_ENTRY, default
+# integration_test/suite_entry.dart, written by write_test_entry.sh) every file runs on that binary:
+# `flutter drive --use-application-binary=$APP_BINARY --target=$TEST_ENTRY` with KRITZEL_TEST_FILE=<file name>, which
+# the driver (test_driver/integration_test.dart) selects in the app before the tests start. Each file still gets a
+# fresh install, its own result, retries and time. A missing binary or entry fails at once (exit 2); an attempt whose
+# log shows a build anyway ("Running Gradle task", "Running Xcode build") gets a results line and a warning. Without
+# $APP_BINARY each `flutter drive` builds its own file (--target=<file>), as before.
+#
 # Hang guards. A test that fails is never retried; only an attempt without any result is:
 # - Result reported, drive still running ($RESULT_GRACE seconds, default 60): the log already holds the final
 #   result (the device's test reporter "All tests passed!" / "Some tests failed.", or the driver's "All tests
@@ -36,6 +44,8 @@ launch_timeout="${LAUNCH_TIMEOUT:-}"
 launch_retries="${LAUNCH_RETRIES:-2}"
 result_grace="${RESULT_GRACE:-60}"
 time_budget="${TIME_BUDGET:-}"
+app_binary="${APP_BINARY:-}"
+test_entry="${TEST_ENTRY:-integration_test/suite_entry.dart}"
 reset_timeout=300
 mkdir -p "$SCREENSHOT_DIR" "$log_dir"
 results="$SCREENSHOT_DIR/results.txt"
@@ -175,6 +185,17 @@ if [ "${#all_files[@]}" -eq 0 ]; then
   echo "No integration tests in integration_test/" >&2
   exit 1
 fi
+if [ -n "$app_binary" ]; then
+  if [ ! -e "$app_binary" ]; then
+    echo "::error::APP_BINARY $app_binary does not exist (build $test_entry first)"
+    exit 2
+  fi
+  if [ ! -f "$test_entry" ]; then
+    echo "::error::the test entry $test_entry does not exist (.github/scripts/write_test_entry.sh writes it)"
+    exit 2
+  fi
+  echo "app built once: $app_binary" >> "$results"
+fi
 files=()
 if [ -n "${SHARD:-}" ]; then
   shard_re='^([0-9]+)/([0-9]+)$'
@@ -222,10 +243,20 @@ for file in "${files[@]}"; do
     echo "::group::flutter drive $file (attempt $attempt, log $log)"
     shots_before=$(count_shots)
     rc=0
-    run_bounded "$attempt_timeout" "$log" \
-      flutter drive -v --driver=test_driver/integration_test.dart --target="$file" -d "$device" || rc=$?
+    if [ -n "$app_binary" ]; then
+      run_bounded "$attempt_timeout" "$log" env KRITZEL_TEST_FILE="$name" \
+        flutter drive -v --use-application-binary="$app_binary" --driver=test_driver/integration_test.dart \
+        --target="$test_entry" -d "$device" || rc=$?
+    else
+      run_bounded "$attempt_timeout" "$log" \
+        flutter drive -v --driver=test_driver/integration_test.dart --target="$file" -d "$device" || rc=$?
+    fi
     cat "$log"
     echo "::endgroup::"
+    if [ -n "$app_binary" ] && grep -q -E 'Running Gradle task|Running Xcode build' "$log"; then
+      echo "  app rebuilt despite APP_BINARY: $file (attempt $attempt)" >> "$results"
+      echo "::warning file=$file::attempt $attempt on $device: flutter drive built the app although APP_BINARY was set"
+    fi
     took=$((SECONDS - file_start))
     if [ "$rc" -eq 126 ] && [ -n "$reported_status" ]; then
       note="result reported, drive did not exit; $reported_note"
