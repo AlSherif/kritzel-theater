@@ -6,13 +6,17 @@ A family is the cache key without its trailing content hash (a run of at least 1
 `native-android-x64-Linux-X64-flutter-3.50.2-<hash of pubspec>` keeps only its newest dependency state. Keys without
 such a hash are left alone. Newest means most recently created, not most recently used: after a dependency change a
 job still restores the older entry as its fallback (and an older pull request keeps using it), which would make the
-older entry look newer than the one just saved for the current dependencies. Run with `--self-test` to check the selection (CI job `checks`).
+older entry look newer than the one just saved for the current dependencies. Retired families, which no workflow
+writes any more, go entirely: setup-java's Gradle caches (`setup-java-…`), replaced on 2026-12-20 by platform.yml's
+own `gradle-caches-…` and `gradle-wrapper-…` (they were only a fallback during the switch).
+Run with `--self-test` to check the selection (CI job `checks`).
 """
 import json
 import re
 import sys
 
 _HASH_SUFFIX = re.compile(r"-[0-9a-f]{16,}$")
+_RETIRED = ("setup-java-",)
 
 
 def family(key):
@@ -22,17 +26,18 @@ def family(key):
 
 
 def outdated(caches):
-    """Ids of every cache that isn't the newest of its family."""
+    """Ids of every cache of a retired family or that isn't the newest of its family."""
+    retired = [c["id"] for c in caches if c["key"].startswith(_RETIRED)]
     newest = {}
     for cache in caches:
         fam = family(cache["key"])
-        if fam is None:
+        if fam is None or cache["id"] in retired:
             continue
         best = newest.get(fam)
         if best is None or cache["createdAt"] > best["createdAt"]:
             newest[fam] = cache
     keep = {c["id"] for c in newest.values()}
-    return [c["id"] for c in caches if family(c["key"]) is not None and c["id"] not in keep]
+    return [c["id"] for c in caches if c["id"] in retired or (family(c["key"]) is not None and c["id"] not in keep)]
 
 
 def _self_test():
@@ -50,8 +55,15 @@ def _self_test():
     assert family("flutter-linux-stable-3.50.2-x64-" + "d" * 40) == "flutter-linux-stable-3.50.2-x64"
     assert family("short-abc123") is None
     got = sorted(outdated(caches))
-    assert got == [1, 3, 4], got
+    assert got == [1, 3, 4, 6], got
     assert outdated([]) == []
+    # A retired family goes entirely, its newest entry and a wrapper entry included.
+    retired = [
+        {"id": 20, "key": "setup-java-Linux-x64-gradle-" + "2" * 64, "createdAt": "2026-12-17T00:00:00Z"},
+        {"id": 21, "key": "setup-java-Linux-x64-gradle-wrapper-" + "3" * 64, "createdAt": "2026-12-14T00:00:00Z"},
+        {"id": 22, "key": "gradle-caches-Linux-flutter-3.50.2-" + "4" * 64, "createdAt": "2026-12-20T00:00:00Z"},
+    ]
+    assert outdated(retired) == [20, 21], outdated(retired)
     # The older dependency state was restored as a fallback after the newer one was saved: still the older one goes.
     fallback = [
         {"id": 10, "key": "native-ios-sim-macOS-ARM64-flutter-3.50.2-" + "a" * 64, "createdAt": "2026-12-01T00:00:00Z",
