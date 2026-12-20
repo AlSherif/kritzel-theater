@@ -4,7 +4,8 @@
 # that, per target file name, passes, fails, hangs after printing a result line, hangs without output (always or
 # only on the first attempt) or hangs before the VM Service URL; checks the runner's exit status, results.txt and
 # how often the fake $DEVICE_RESET ran; the $SHARD selection; the build-once mode ($APP_BINARY: the fake takes the
-# file from $KRITZEL_TEST_FILE) and the entry generator write_test_entry.sh. Short timeouts, about a minute in all.
+# file from $KRITZEL_TEST_FILE; selection hangs and errors, an app restart) and the entry generator
+# write_test_entry.sh. Short timeouts, about a minute in all.
 # Runs under macOS bash 3.2 and Linux bash 5 (the `checks` job in ci.yml).
 # Usage: .github/scripts/test_run_integration_tests.sh (from anywhere)
 set -euo pipefail
@@ -65,7 +66,7 @@ case "$name" in
   hang_test) exec sleep 300 ;;
   no_answer_once_test) # the driver's selection got no answer from the app, once
     if [ "$n" -eq 1 ]; then
-      echo 'Could not select the integration test file "no_answer_once_test" (KRITZEL_TEST_FILE) in the app: TimeoutException: no ext.kritzel.selectTestFile within 120s (no answer from the app)' >&2
+      echo 'Could not select the integration test file "no_answer_once_test" (KRITZEL_TEST_FILE) in the app: TimeoutException: no answer to ext.kritzel.selectTestFile within 120s (no answer from the app)' >&2
       exit 1
     fi
     shot
@@ -74,6 +75,14 @@ case "$name" in
   select_error_test) # the app answered: an unknown file
     echo 'Could not select the integration test file "select_error_test" (KRITZEL_TEST_FILE) in the app: Invalid params: Unknown test file' >&2
     exit 1 ;;
+  restart_once_test | restart_test) # the app restarted after the selection (restart_once_test: only the first time)
+    if [ "$name" = restart_test ] || [ "$n" -eq 1 ]; then
+      echo "The app restarted (isolate 1 exited) while running the integration test file \"$name\"; a new attempt runs it in a new process (app restarted)" >&2
+      exit 1
+    fi
+    shot
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
   rebuild_test) # with --use-application-binary flutter drive should never build
     echo "[ +100 ms] Running Gradle task 'assembleDebug'..."
     shot
@@ -210,6 +219,12 @@ expect_line prebuilt_launch_hang '^not retrying integration_test/launch_hang_tes
 run_case prebuilt_rebuild 0 0 rebuild_test -- "$prebuilt"
 expect_line prebuilt_rebuild '^  app rebuilt despite APP_BINARY: integration_test/rebuild_test\.dart \(attempt 1\)$'
 expect_line prebuilt_rebuild '^passed integration_test/rebuild_test\.dart '
+
+run_case prebuilt_restart 1 3 restart_once_test restart_test -- "$reset" "$prebuilt"
+expect_line prebuilt_restart '^app restart \(the app restarted after the test file was selected\): integration_test/restart_once_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line prebuilt_restart '^passed integration_test/restart_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_line prebuilt_restart '^device reset, retrying integration_test/restart_test\.dart \(attempt 3\)$'
+expect_line prebuilt_restart '^not retrying integration_test/restart_test\.dart: retries for this kind of hang used up$'
 
 run_case prebuilt_missing 2 0 pass_test -- "$reset" APP_BINARY=missing.apk
 if [ -e "$work/prebuilt_missing/state/pass_test.calls" ]; then fail "prebuilt_missing: flutter drive ran"; fi
