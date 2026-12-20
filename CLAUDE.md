@@ -229,10 +229,17 @@ All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_
 `checks`): the iOS phone and tablet suites run in two shards each (`ios-test (phone 1/2)` … `(tablet 2/2)`), the Android phone and
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
-device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries.
-Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI runs it:
-`flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
-(`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks).
+device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries. Each
+device job builds the app once: `.github/scripts/write_test_entry.sh` writes `integration_test/suite_entry.dart`
+(gitignored; it imports every test file), the warm step builds it, and every file runs on that binary
+(`APP_BINARY`: `flutter drive --use-application-binary`, the driver selects the file through `KRITZEL_TEST_FILE`) with
+a fresh install, its own result and retries as before (plan device-tests-build-once).
+Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI ran it
+before: `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
+(`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks), or the whole suite the way
+CI runs it now: `.github/scripts/write_test_entry.sh && flutter build ios --simulator --debug --target
+integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/Runner.app LAUNCH_TIMEOUT=120
+.github/scripts/run_integration_tests.sh <udid> build/screenshots/local` (`SHARD=k/n` for a part).
 
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
