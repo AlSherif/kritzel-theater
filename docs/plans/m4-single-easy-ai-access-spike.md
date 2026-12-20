@@ -235,3 +235,4 @@ the beta so that people can even use the story generation."
   (secondary reports); break-even far beyond 1,000 families.
 - T7 done: COPPA amendments (effective 2025-06-23, compliance 2026-04-22), DSA trader status on the App Store; GDPR
   Art. 8 and IP addresses from general knowledge, marked unverified, for the lawyer.
+- T8 report written: `docs/evaluations/easy-ai-access.md`; isaqb check (planning mode) done inline, findings I1–I8 in the report.
