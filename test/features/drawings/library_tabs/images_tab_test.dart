@@ -71,6 +71,41 @@ void main() {
     });
 
     testWidgets(
+        'the actions are grouped; "Make a story" hands the picture on ($label)',
+        (tester) async {
+      List<DrawingId>? made;
+      await h.fill(tester);
+      await h.pump(
+          tester,
+          size,
+          ImagesTab(
+              onTryOnStage: (_, __) {},
+              onShowFigures: (_, __) {},
+              onMakeStory: (_, {pictures = const [], figures = const []}) =>
+                  made = pictures));
+      await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      for (final key in [
+        'drawingGroupLook',
+        'drawingGroupCut',
+        'drawingGroupAi',
+        'drawingGroupStage',
+      ]) {
+        expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+      }
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      // In their groups' order, delete last.
+      expect(top('drawingShowFigures') < top('drawingCutMore'), isTrue);
+      expect(top('drawingCutMore') < top('drawingAnalyze'), isTrue);
+      await tester.ensureVisible(find.byKey(const ValueKey('drawingDelete')));
+      await tester.pumpAndSettle();
+      expect(top('drawingAnalyze') < top('drawingTryOnStage'), isTrue);
+      expect(top('drawingMakeStory') < top('drawingDelete'), isTrue);
+      await h.tapKey(tester, 'drawingMakeStory');
+      expect(made, [h.sheet.id]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
         'several images → one stage set: numbered in tap order, a limit, '
         'cancel ($label)', (tester) async {
       List<DrawingId>? made;

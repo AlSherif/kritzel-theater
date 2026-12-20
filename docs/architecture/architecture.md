@@ -123,6 +123,7 @@ flowchart LR
   theater -- "voices, playback" --> audio
   stories -- "FigureCatalog, plates, flat images, backdrop handover" --> drawings
   stories -- "AI: write script, describe stage sets" --> ai_access
+  stories -- "dictation (the story wish)" --> audio
   stories -- "refs, tags, usage" --> resources
   drawings -- "refs, tags, usage" --> resources
   audio -- "refs" --> resources

@@ -22,6 +22,11 @@ import 'stage_sets_providers.dart';
 /// Plays a show with a stage set (wired by the app: the try-on-stage screen).
 typedef TryStageSet = void Function(BuildContext context, StageSetId stageSet);
 
+/// "Make a story" on a stage set (wired by the app: the writer's maker, pre-filled; plan
+/// prompt-screen, Decision 1).
+typedef MakeStoryOnStageSet = void Function(
+    BuildContext context, StageSetId stageSet);
+
 /// The Stage sets tab's view, kept while the app runs.
 final stageSetsViewProvider =
     NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
@@ -53,13 +58,17 @@ SliverGridDelegate _grid(BuildContext context) =>
 /// "New stage set" and the stage sets, all together, by the drawing of their background plate
 /// or by tag. A stage set with several screens shows an "N screens" badge, one the AI
 /// described a small mark. A stage set's sheet edits its tags and offers try on stage, "Play
-/// through" (several screens), edit, "Let the AI describe this stage set" (plan
-/// stage-set-drafts), duplicate and edit, rename and delete (behind the parent gate).
+/// through" (several screens), "Make a story" (plan prompt-screen), edit, "Let the AI describe
+/// this stage set" (plan stage-set-drafts), duplicate and edit, rename and delete (behind the
+/// parent gate).
 class StageSetsTab extends ConsumerStatefulWidget {
-  const StageSetsTab({super.key, this.onTry});
+  const StageSetsTab({super.key, this.onTry, this.onMakeStory});
 
   /// Null: no "try on stage" action.
   final TryStageSet? onTry;
+
+  /// Null: no "Make a story" action.
+  final MakeStoryOnStageSet? onMakeStory;
 
   @override
   ConsumerState<StageSetsTab> createState() => _StageSetsTabState();
@@ -274,6 +283,9 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
               if (set.screens.length > 1)
                 libraryActionTile(context, 'stageSetPlayThrough',
                     Icons.play_circle, l10n.stageSetPlayThrough),
+              if (widget.onMakeStory != null)
+                libraryActionTile(context, 'stageSetMakeStory',
+                    Icons.auto_stories, l10n.makeStory),
               libraryActionTile(
                   context, 'stageSetEdit', Icons.edit, l10n.layoutEdit),
               libraryActionTile(context, 'stageSetDescribe', Icons.auto_awesome,
@@ -293,6 +305,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     switch (action) {
       case 'stageSetTry':
         widget.onTry?.call(context, set.id);
+      case 'stageSetMakeStory':
+        widget.onMakeStory?.call(context, set.id);
       case 'stageSetPlayThrough':
         final messenger = ScaffoldMessenger.of(context);
         try {

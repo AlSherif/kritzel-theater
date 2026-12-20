@@ -1,0 +1,565 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../../library/library.dart';
+import '../../script/script.dart';
+import '../../stage_sets/stage_sets.dart';
+import '../domain/story_request.dart';
+import '../domain/story_session.dart';
+import 'story_maker_controller.dart';
+import 'story_maker_screen.dart';
+import 'writing_providers.dart';
+import 'writing_widgets.dart';
+
+/// The review of a written story (plan prompt-screen, Decision 4): its title (editable), the
+/// question per painted figure the story casts, who plays (each role's figure), what happens
+/// (the outline), then the scenes as cards (the screen, the lines in order, the stage wish
+/// small) with a change field each and one for the whole story; "Play the story" plays the
+/// draft in the theater ([StoryStage.playDraft]); "Change the story" sends one change round
+/// (send notice, consent and cost gate first); "Done" makes it a normal story; "Write again"
+/// goes back to the maker with the same inputs; "Make a new story from this" and "Throw away
+/// this draft" (a plain Yes/No, no parent gate: the family's unfinished work). Leaving keeps
+/// the draft. Takes over [controller] (and disposes it).
+class StoryReviewScreen extends ConsumerStatefulWidget {
+  const StoryReviewScreen({super.key, required this.controller});
+
+  final StoryMakerController controller;
+
+  @override
+  ConsumerState<StoryReviewScreen> createState() => _StoryReviewScreenState();
+}
+
+/// Opens [story] (a draft) in the review where the family left it.
+Future<void> openStoryInReview(BuildContext context, Story story) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final controller = StoryMakerController(
+    author: container.read(scriptAuthorProvider),
+    material: container.read(storyMaterialProvider),
+    library: container.read(storyLibraryProvider),
+    stageSets: container.read(stageSetLibraryProvider),
+    inputs: MakerInputs.ofBrief(story.brief ?? StoryBrief(),
+        language: story.language, sources: story.sources),
+  );
+  unawaited(controller.open(story));
+  await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => StoryReviewScreen(controller: controller)));
+}
+
+/// The longest title the family types in the review (the writer is asked for 40; a stored
+/// title may be longer, up to the stored limit).
+const maxReviewTitleLength = 60;
+
+class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
+  StoryMakerController get _c => widget.controller;
+  late final _title = TextEditingController(text: _c.story?.title ?? '');
+  final _titleFocus = FocusNode();
+  final _sceneFields = <String, TextEditingController>{};
+  final _whole = TextEditingController();
+  var _playing = false;
+  Map<StageSetId, StageSet> _sets = const {};
+  Map<FigureId, Figure> _figures = const {};
+  StoryRequest? _request;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.addListener(_changed);
+    _titleFocus.addListener(() {
+      if (!_titleFocus.hasFocus) _rename();
+    });
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _c.removeListener(_changed);
+    _c.dispose();
+    _title.dispose();
+    _titleFocus.dispose();
+    _whole.dispose();
+    for (final c in _sceneFields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _lastTitle;
+  Story? _loadedFor;
+
+  void _changed() {
+    if (!mounted) return;
+    final story = _c.story;
+    final title = story?.title;
+    // A change round may retitle the story; the field follows unless the family is typing.
+    if (title != null && title != _lastTitle && !_titleFocus.hasFocus) {
+      _title.text = title;
+    }
+    _lastTitle = title;
+    setState(() {});
+    // A new story (or one changed by a round, or a painted figure taken out): read again.
+    if (!identical(story, _loadedFor)) _load();
+  }
+
+  Future<void> _load() async {
+    _loadedFor = _c.story;
+    try {
+      final sets = await ref.read(stageSetLibraryProvider).stageSets();
+      final figures =
+          await ref.read(figureCatalogProvider).figures(withPlates: true);
+      final request = switch (await _c.request()) {
+        StoryRequestReady(:final request) => request,
+        _ => null,
+      };
+      if (!mounted) return;
+      setState(() {
+        _sets = {for (final s in sets) s.id: s};
+        _figures = {for (final f in figures) f.id: f};
+        _request = request;
+      });
+    } on Object {
+      // The cards show what they can.
+    }
+  }
+
+  Future<void> _rename() async {
+    final text = _title.text.trim();
+    if (text.isEmpty) {
+      _title.text = _c.story?.title ?? '';
+      return;
+    }
+    await _c.rename(text);
+  }
+
+  Future<void> _play() async {
+    final story = _c.story;
+    if (story == null || _playing) return;
+    _playing = true;
+    try {
+      await ref.read(storyStageProvider).playDraft(context, story);
+    } finally {
+      _playing = false;
+    }
+  }
+
+  Future<void> _sendChanges() async {
+    if (!_c.hasChanges || _c.busy) return;
+    FocusScope.of(context).unfocus();
+    if (!await ensureAiSend(context,
+            slot: AiModelSlot.story, maxCostUsd: _c.estimateChange) ||
+        !mounted) {
+      return;
+    }
+    if (await _c.sendChanges() && mounted) {
+      _whole.clear();
+      for (final c in _sceneFields.values) {
+        c.clear();
+      }
+    }
+  }
+
+  Future<void> _done() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    await _rename();
+    if (await _c.done()) {
+      messenger.showSnackBar(SnackBar(
+          key: const ValueKey('reviewDoneNote'),
+          content: Text(l10n.reviewDoneNote)));
+      navigator.pop();
+    }
+  }
+
+  Future<void> _writeAgain() async {
+    await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => StoryMakerScreen(inputs: _c.inputs)));
+  }
+
+  Future<void> _newVersion() async {
+    final navigator = Navigator.of(context);
+    await _rename();
+    final copy = await _c.newVersion();
+    if (copy == null || !mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final controller = StoryMakerController(
+      author: container.read(scriptAuthorProvider),
+      material: container.read(storyMaterialProvider),
+      library: container.read(storyLibraryProvider),
+      stageSets: container.read(stageSetLibraryProvider),
+      inputs: _c.inputs,
+    );
+    unawaited(controller.open(copy));
+    await navigator.pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => StoryReviewScreen(controller: controller)));
+  }
+
+  Future<void> _throwAway() async {
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('reviewThrowAwayDialog'),
+        title: Text(l10n.reviewThrowAwayQuestion),
+        actions: [
+          TextButton(
+            key: const ValueKey('reviewThrowAwayNo'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.no),
+          ),
+          FilledButton(
+            key: const ValueKey('reviewThrowAwayYes'),
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.yes),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    if (await _c.throwAway()) navigator.pop();
+  }
+
+  TextEditingController _fieldOf(String scene) => _sceneFields[scene] ??=
+      TextEditingController(text: _c.sceneChange(scene));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final story = _c.story;
+    if (story == null) {
+      return Scaffold(
+          appBar: AppBar(title: Text(l10n.reviewTitle)),
+          body: const Center(child: CircularProgressIndicator()));
+    }
+    final script = switch (story.content) {
+      ScriptedStory(:final script) => script,
+    };
+    final problem = _c.problem;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.reviewTitle),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.tonalIcon(
+              key: const ValueKey('reviewDone'),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+              onPressed: _c.busy ? null : _done,
+              icon: const Icon(Icons.check),
+              label: Text(l10n.reviewDone),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Stack(children: [
+          ListView(
+            key: const ValueKey('storyReview'),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              writingColumn(Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    key: const ValueKey('reviewStoryTitle'),
+                    controller: _title,
+                    focusNode: _titleFocus,
+                    maxLength: maxReviewTitleLength,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                    decoration: InputDecoration(
+                        labelText: l10n.reviewStoryTitle,
+                        border: const OutlineInputBorder()),
+                    onSubmitted: (_) => _rename(),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    key: const ValueKey('reviewPlay'),
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 64),
+                        textStyle: Theme.of(context).textTheme.titleLarge),
+                    onPressed: _c.busy ? null : _play,
+                    icon: const Icon(Icons.play_arrow, size: 36),
+                    label: Text(l10n.reviewPlay),
+                  ),
+                  if (problem != null) ...[
+                    const SizedBox(height: 12),
+                    WritingProblemCard(
+                        problem: problem,
+                        onRetry: _c.hasChanges ? _sendChanges : null),
+                  ],
+                  for (final figure in _c.toAsk) _question(context, figure),
+                  for (final name in _c.keptInBackground)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(l10n.reviewKeptNote(name),
+                          key: ValueKey('reviewKept-$name'),
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                  if (script.cast.isNotEmpty) ...[
+                    writingHeading(context, l10n.reviewCast),
+                    Wrap(
+                      key: const ValueKey('reviewCast'),
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final member in script.cast)
+                          Chip(
+                            key: ValueKey('reviewRole-${member.id.value}'),
+                            avatar: SizedBox.square(
+                                dimension: 28,
+                                child: FigureSprite(
+                                    figure: FigureId(member.figure.id))),
+                            label: Text(member.name),
+                          ),
+                      ],
+                    ),
+                  ],
+                  if (_c.outline.isNotEmpty) ...[
+                    writingHeading(context, l10n.reviewOutline),
+                    for (final (i, entry) in _c.outline.indexed)
+                      Padding(
+                        key: ValueKey('reviewOutline-${entry.scene}'),
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text('${i + 1}. ${entry.summary}'),
+                      ),
+                  ],
+                  for (final (i, scene) in script.scenes.indexed)
+                    _sceneCard(context, script, scene, i + 1),
+                  ..._changeSection(context, story),
+                  ..._moreSection(context),
+                ],
+              )),
+            ],
+          ),
+          if (_c.busy)
+            WritingBusy(message: l10n.reviewChanging, onStop: _c.cancel),
+        ]),
+      ),
+    );
+  }
+
+  Widget _question(BuildContext context, BackgroundFigure figure) {
+    final l10n = AppLocalizations.of(context);
+    final request = _request;
+    final name =
+        (request == null ? null : backgroundFigureName(figure, request)) ??
+            _figures[FigureId(figure.figure.id)]?.name;
+    final shown = name ?? l10n.reviewBackgroundUnnamed;
+    final key = '${figure.screen.value}-${figure.placed.value}';
+    return Card(
+      key: ValueKey('reviewQuestion-$key'),
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              SizedBox.square(
+                  dimension: 48,
+                  child: FigureSprite(figure: FigureId(figure.figure.id))),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(l10n.reviewBackgroundQuestion(shown),
+                      style: Theme.of(context).textTheme.titleMedium)),
+            ]),
+            const SizedBox(height: 4),
+            Text(l10n.reviewBackgroundUsedElsewhere,
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 12),
+            Wrap(spacing: 12, runSpacing: 8, children: [
+              FilledButton(
+                key: ValueKey('reviewTakeOut-$key'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: () =>
+                    _c.answerBackground(figure, takeOut: true, name: shown),
+                child: Text(l10n.reviewTakeOut),
+              ),
+              OutlinedButton(
+                key: ValueKey('reviewKeepIn-$key'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: () =>
+                    _c.answerBackground(figure, takeOut: false, name: shown),
+                child: Text(l10n.reviewKeepIn),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sceneCard(
+      BuildContext context, StoryScript script, Scene scene, int number) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final screen = switch (scene.backdrop) {
+      ScreenBackdrop(:final screen) => screenOfRef(screen),
+      _ => null,
+    };
+    final set = screen == null ? null : _sets[screen.set];
+    final stageScreen =
+        set?.screens.where((s) => s.id == screen!.screen).firstOrNull;
+    final field = _fieldOf(scene.id);
+    return Card(
+      key: ValueKey('reviewScene-${scene.id}'),
+      margin: const EdgeInsets.only(top: 16),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 120,
+                child: AspectRatio(
+                  aspectRatio: StageFrame.aspectRatio,
+                  child: stageScreen != null
+                      ? StageSetCanvas(screen: stageScreen, figures: _figures)
+                      : DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: const Color(0xFFFFF8E7),
+                              border: Border.all(color: theme.dividerColor)),
+                          child: Center(
+                              child: Text(l10n.reviewOnPaper,
+                                  style: theme.textTheme.bodySmall)),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.reviewScene(number),
+                          style: theme.textTheme.titleMedium),
+                      if (set != null)
+                        Text(set.title ?? l10n.stageSetUnnamed,
+                            style: theme.textTheme.bodySmall),
+                    ]),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            for (final line in linesOf(scene))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(
+                      text:
+                          '${speakerName(line, script) ?? l10n.reviewNarrator}: ',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  TextSpan(text: line.text),
+                ])),
+              ),
+            if (scene.stageWish case final wish? when wish.trim().isNotEmpty)
+              Text(wish,
+                  key: ValueKey('reviewStageWish-${scene.id}'),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(fontStyle: FontStyle.italic)),
+            if (_c.canChange) ...[
+              const SizedBox(height: 8),
+              TextField(
+                key: ValueKey('reviewSceneChange-${scene.id}'),
+                controller: field,
+                minLines: 1,
+                maxLines: 4,
+                maxLength: maxMakerLineLength,
+                decoration: InputDecoration(
+                  labelText: l10n.reviewSceneChange,
+                  border: const OutlineInputBorder(),
+                  counterText: '',
+                ),
+                onChanged: (text) => _c.setSceneChange(scene.id, text),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _changeSection(BuildContext context, Story story) {
+    final l10n = AppLocalizations.of(context);
+    if (!_c.canChange) {
+      return [
+        const SizedBox(height: 16),
+        Text(l10n.reviewNoChangeRound,
+            key: const ValueKey('reviewNoChangeRound')),
+      ];
+    }
+    return [
+      const SizedBox(height: 16),
+      TextField(
+        key: const ValueKey('reviewWholeChange'),
+        controller: _whole,
+        minLines: 1,
+        maxLines: 4,
+        maxLength: maxMakerLineLength,
+        decoration: InputDecoration(
+          labelText: l10n.reviewWholeChange,
+          border: const OutlineInputBorder(),
+          counterText: '',
+        ),
+        onChanged: _c.setWholeChange,
+      ),
+      const SizedBox(height: 12),
+      storySendNotice(
+          _c.estimateChange, (story.id, story.updatedAt, _c.hasChanges)),
+      const SizedBox(height: 8),
+      FilledButton.icon(
+        key: const ValueKey('reviewSendChanges'),
+        style: FilledButton.styleFrom(
+            minimumSize: const Size(0, writingButtonHeight)),
+        onPressed: _c.hasChanges && !_c.busy ? _sendChanges : null,
+        icon: const Icon(Icons.edit_note),
+        label: Text(l10n.reviewSendChanges),
+      ),
+    ];
+  }
+
+  List<Widget> _moreSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      const SizedBox(height: 24),
+      const Divider(),
+      Wrap(spacing: 12, runSpacing: 8, children: [
+        OutlinedButton.icon(
+          key: const ValueKey('reviewWriteAgain'),
+          style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, writingButtonHeight)),
+          onPressed: _c.busy ? null : _writeAgain,
+          icon: const Icon(Icons.refresh),
+          label: Text(l10n.reviewWriteAgain),
+        ),
+        OutlinedButton.icon(
+          key: const ValueKey('reviewNewVersion'),
+          style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, writingButtonHeight)),
+          onPressed: _c.busy ? null : _newVersion,
+          icon: const Icon(Icons.call_split),
+          label: Text(l10n.makeNewFromStory),
+        ),
+        if (_c.story?.marks.contains(SystemMark.draft) ?? false)
+          TextButton.icon(
+            key: const ValueKey('reviewThrowAway'),
+            style: TextButton.styleFrom(
+                minimumSize: const Size(0, writingButtonHeight)),
+            onPressed: _c.busy ? null : _throwAway,
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.reviewThrowAway),
+          ),
+      ]),
+    ];
+  }
+}
