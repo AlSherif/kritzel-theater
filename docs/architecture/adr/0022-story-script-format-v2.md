@@ -173,7 +173,9 @@ The first implementation of [ADR-0026](0026-robustness-and-extensibility.md) in 
    "Make a new story from this", the change round's merge and the store keep them.
 3. **Unknown steps.** A step whose `type` this version doesn't know is an `OpaqueStep` (its JSON as read): valid for
    `validateScript`, kept by every edit, named in the story editor ("a step this app can't show"), skipped by the
-   theater, not sent to the writer in a change round (an unchanged scene keeps it).
+   theater, not sent to the writer in a change round (an unchanged scene keeps it, and the round keeps every cast
+   member whose id appears in it). What it may name counts as used (a string under `recording` as a recording,
+   under `figure` or `to` as a figure), so a delete warns about it.
 4. **Unknown mood or style.** It plays as `cheerful` or `paper` and is written back as read (kept in the script's
    extras under its own key). Other closed lists outside steps (facing, directions, transition, backdrop, fill and
    content types, origin) have no safe fallback and still reject the document.

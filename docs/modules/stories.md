@@ -82,7 +82,8 @@ the theater ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
 - Backdrops: sealed `Backdrop` = `ImageBackdrop(DrawingRef)` (a whole scanned drawing or a flat image) | `CanvasBackdrop(Fill, BackdropItem[])` | `ScreenBackdrop(ScreenRef)` (a stage set screen; the opaque reference is resolved by `stories` before playing, an unresolved one plays paper); `Backdrop.paper` is the empty paper canvas. Sealed `Fill` = `SolidFill` | `GradientFill` (ARGB ints).
 - Transitions: sealed `SceneTransition` = `Cut` | `Fade` | `Curtain` (default) | `Pan`.
 - Timeline: sealed `TimelineStep` = `SayStep` (`Narrator` or `RoleSpeaker`, text, optional `ClipRef` recording) | `EnterStep` (`from` a direction, at its `scale` 0.1–3, default 1.0; format v3) | `ExitStep` (`toward` a direction) | `MoveStep` | `WaitStep` | sealed `GestureStep` (`BounceStep`, `WiggleStep`, `SpinStep`, `FlipStep`, `ScaleStep`, `FigureEffectStep` with `FigureEffectKind`, `TransformStep` with `TransformLook`) | `StageEffectStep` (`StageEffectKind`: sparkle, night, day, light, rain, wind, clouds, snow; a sparkle may target a role) | `StageEffectEnd` | `TogetherStep` | `OpaqueStep` (a step this version can't play, its JSON kept as `JsonExtras`;
-valid, kept by the edits, skipped by the theater; format v4, ADR-0026). Every object of the model carries `extras`
+valid, kept by the edits, skipped by the theater; what it may name counts in `storyUses` and `rolesOf`; format v4,
+ADR-0026). Every object of the model carries `extras`
 (`JsonExtras`, `json_extras.dart`: unknown keys with value equality); `unknownStepsIn(scene)` counts a scene's
 opaque steps for the story editor.
 - References into other modules' data are opaque ids: `FigureRef`, `DrawingRef` (drawings), `ClipRef` (a recorded line: the id of a recording in `audio`, resolved by the theater's `TheaterClips` port), `ScreenRef` (a stage set screen, owned and resolved by `stories`).
