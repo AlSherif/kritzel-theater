@@ -14,7 +14,8 @@
 // KRITZEL_SAMPLES_OUT (default assets/samples), KRITZEL_SAMPLES_BUDGET_USD (default 0.40),
 // KRITZEL_SAMPLES_SPENT (spent in earlier runs), KRITZEL_SAMPLES_MODEL (default the app's story
 // model, meta/muse-ember-1.1 at low effort), KRITZEL_SAMPLES_ONLY (comma-separated story ids
-// to write).
+// to write), KRITZEL_SAMPLES_SHEETS (a folder for the privacy check's contact sheets and
+// texts).
 
 import 'dart:convert';
 import 'dart:io';
@@ -29,6 +30,7 @@ import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_
 
 import 'sample_build.dart';
 import 'sample_recipe.dart';
+import 'sample_sheet.dart';
 
 void main() {
   final env = Platform.environment;
@@ -94,6 +96,10 @@ void main() {
       stdout.writeln(
           'Pack: ${drawings.length} drawings, ${sets.length} stage sets, '
           '${stories.length} stories → ${out.path}');
+      if (env['KRITZEL_SAMPLES_SHEETS'] case final sheets?) {
+        writeContactSheets(out, Directory(sheets));
+        stdout.writeln('Contact sheets → $sheets');
+      }
     } finally {
       await libs.close();
       await temp.delete(recursive: true);

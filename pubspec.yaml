@@ -55,6 +55,10 @@ flutter:
     - assets/voices/en-hifi-tts-92-medium/
     - assets/cut_out/cut_out.lock.json
     - assets/cut_out/efficientsam-s/
+    # The sample pack (plan sample-stories): built by tool/sample_stories, installed once at the first start.
+    - assets/samples/
+    - assets/samples/drawings/
+    - assets/samples/stories/
   # The effects spike's light shader (plan effects-spike, Decision 3): crayon-hatched night.
   shaders:
     - shaders/paper_light.frag
