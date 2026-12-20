@@ -282,11 +282,11 @@ void main() {
         '($label)', (tester) async {
       await h.fill(tester);
       await run(tester, size, [h.sheet.id, h.room.id]);
-      expect(find.text('Image 1 of 2'), findsOneWidget);
+      expect(find.text('Picture 1 of 2'), findsOneWidget);
       await toggle(tester, 'Ball');
       await h.tapKey(tester, 'fromImageNext');
       expect(find.byType(StageSetEditorScreen), findsNothing);
-      expect(find.text('Image 2 of 2'), findsOneWidget);
+      expect(find.text('Picture 2 of 2'), findsOneWidget);
       await toggle(tester, 'Mia');
       await h.tapKey(tester, 'fromImageNext');
       expect(find.byType(StageSetEditorScreen), findsOneWidget);
@@ -315,11 +315,11 @@ void main() {
     await run(tester, const Size(390, 844), [h.sheet.id, h.room.id]);
     await toggle(tester, 'Ball');
     await h.tapKey(tester, 'fromImageNext');
-    expect(find.text('Image 2 of 2'), findsOneWidget);
+    expect(find.text('Picture 2 of 2'), findsOneWidget);
     final [first] = await platesOf(tester, h.sheet.id);
     await tester.tap(find.byType(BackButton));
     await h.settle(tester);
-    expect(find.text('Image 1 of 2'), findsOneWidget);
+    expect(find.text('Picture 1 of 2'), findsOneWidget);
     expect(
         tester
             .widget<DrawingFigureChooser>(find.byType(DrawingFigureChooser))
@@ -329,7 +329,7 @@ void main() {
     await toggle(tester, 'Ball');
     await toggle(tester, 'Sun');
     await h.tapKey(tester, 'fromImageNext');
-    expect(find.text('Image 2 of 2'), findsOneWidget);
+    expect(find.text('Picture 2 of 2'), findsOneWidget);
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));

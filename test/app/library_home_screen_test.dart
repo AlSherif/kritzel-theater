@@ -53,7 +53,7 @@ void main() {
           tester.getCenter(find.byKey(ValueKey('libraryTab-$tab'))).dx
       ];
       expect([...xs]..sort(), xs, reason: 'left to right in this order');
-      for (final text in ['Stories', 'Figures', 'Stage sets', 'Images']) {
+      for (final text in ['Stories', 'Figures', 'Stage sets', 'Pictures']) {
         expect(find.text(text), findsOneWidget);
       }
       expect(tabBar(tester).controller!.index, 1);
@@ -215,7 +215,7 @@ void main() {
     await h.tapKey(tester, 'libraryTab-images');
     await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
     await h.tapKey(tester, 'drawingShowStageSets');
-    expect(find.text('Nothing made from this image yet.'), findsOneWidget);
+    expect(find.text('Nothing made from this picture yet.'), findsOneWidget);
     // The room has figures: no note there.
     await h.tapKey(tester, 'libraryTab-images');
     await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
