@@ -151,3 +151,11 @@ Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.
   fixes: format, analyze clean; `flutter test test/features/drawings test/features/stories/stage_sets` 1201 passed.
 - Intent: rebase on `origin/main`, push `feat/library-polish`, open the PR (no merge: the coordinator watches CI).
 - Pushed 9124f3b; PR #126 (https://github.com/AlSherif/kritzel-theater/pull/126); runs: CI 50554905708, Platform 50554905709, CLA 50554905760. This note is committed locally only (no notes-only push while CI runs).
+- Rebased on `origin/main` 40798f2 (PRs #124, #125, #127) at the coordinator's request. Conflicts kept both sides:
+  `app_de.arb` (main's new `aiSlotStory*` strings, our "Bilder" in `aiSlotVisionHint`), `TASKS.md` (main ticked "The
+  look per story", we ticked "Clear a search"), `docs/log.md` (both 2026-12-20 entries). Plan 5's C8 test
+  (`stories_tables_test.dart`, table ownership across `stories`' parts in `stories.sqlite`) and our
+  `drawings_tables_test.dart` (one accessor per table in `drawings.sqlite`) check different databases: both kept as they
+  are. Gates after the rebase: format, analyze clean; boundaries 0 violations; SPDX 0 missing; OKF validator conformant
+  (2 old warnings); drift code current; `flutter test test/features/drawings test/features/stories test/core
+  test/architecture` 1615 passed. Intent: force-push with lease, refresh the PR body's links.
