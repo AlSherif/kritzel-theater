@@ -71,7 +71,7 @@ class _BenchState extends State<_Bench> {
           : '${(await getApplicationDocumentsDirectory()).path}/inpainting-bench';
       final bench = jsonDecode(File('$dir/bench.json').readAsStringSync())
           as Map<String, dynamic>;
-      final size = bench['size'] as int;
+      final benchSize = bench['size'] as int;
       final wanted = _modelsDefine
           .split(',')
           .map((m) => m.trim())
@@ -87,6 +87,8 @@ class _BenchState extends State<_Bench> {
           continue;
         }
         final migan = m['kind'] == 'migan';
+        // The model's input size (MI-GAN 256: 256), else the bench's.
+        final size = (m['size'] as int?) ?? benchSize;
         final watch = Stopwatch()..start();
         final session = await OnnxRuntime().createSession(file);
         final loadMs = watch.elapsedMilliseconds;
