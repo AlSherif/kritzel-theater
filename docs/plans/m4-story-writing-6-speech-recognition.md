@@ -139,3 +139,15 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   The availability on the simulators and the emulators is read by `integration_test/dictation_test.dart` (the real
   channel's `availability` and `route` for de-DE/en-US go into the job summary) instead of a separate probe app
   (reason: the same reading then runs in CI on every Android run).
+- T2 done: `dictation/domain/dictation.dart` (`Dictation` port, `DictationAvailability`, `DictationRoute`, `dictationRoute`, `DictationText`, `DictationFailure`, `NoDictation`), `data/dictation_preferences.dart`; route tests for all 6 combinations. Adjustment: `listen(language, {onDeviceOnly = true})` gets the route's choice as a named parameter defaulting to on-device only (reason: the adapter must know whether the device service is allowed, and the safe default needs no caller to remember it).
+- T3 done: `ios/Runner/AudioDictationChannel.swift` (+ AppDelegate, pbxproj, `NSMicrophoneUsageDescription` and
+  `NSSpeechRecognitionUsageDescription` in Info.plist and de/en `InfoPlist.strings`),
+  `android/…/AudioDictationChannel.kt` (+ `MainActivity` registration and permission result, `RECORD_AUDIO`,
+  `RecognitionService` query), `dictation/data/dictation_channel.dart` (`DictationChannel`, `deviceDictation()`).
+  `flutter build apk --debug` and `flutter build ios --simulator --debug` pass. Decisions: one method channel both
+  ways (native calls `text`/`error`/`done` back on it) instead of an extra event channel (reason: one channel per
+  file under the home rule, the guard's `kritzel/<module>/<name>` form); a `route` method answers what `start` would
+  use, so the integration test checks the native guarantee on real devices; `native_dictation_guard_test.dart`
+  checks the sources (`requiresOnDeviceRecognition`, `createSpeechRecognizer` only on the allowed route, no logging);
+  the channel guard test needed no new expectation (its rule is generic). Android availability: API 31+
+  `isOnDeviceRecognitionAvailable`, on API 33+ narrowed by `checkRecognitionSupport`'s installed languages.
