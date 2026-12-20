@@ -359,6 +359,8 @@ Round 2 $1.35, the sweep $0.46, the repeat $0.11; with round 1 and the tuning ru
 - **Raw answers:** `docs/evaluations/ai-scan/<model>/<photo>.json` and `<photo>-parts.json` (answer as returned, parsed result, tokens, finish reason, time, cost). **Overlays** (local only, not committed): `build/eval/ai-scan-boxes/<model>/<photo>.png` (answer boxes red, expected actors green, items blue) and `build/eval/ai-scan-parts/<model>/<photo>-<n>.png`.
 
 ## Free models: data policy
+Measured again on 2026-12-20 with every free model of the day: [Free models](free-models.md) (no free vision model passes; Gemma `:free` accepts deny but its provider was busy all day).
+
 | Model | Qualifies | Detail |
 |---|---|---|
 | `meta/muse-ember-1.1:free@minimal` | yes | answered with data_collection: deny |
