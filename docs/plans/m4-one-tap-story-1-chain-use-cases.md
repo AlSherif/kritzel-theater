@@ -278,3 +278,13 @@ split is mechanical. Revised the same day with the owner's robustness rule: ADR-
 docs-only task (T6); then with the owner's "yes" to keeping unknown fields and opening newer versions: rule (2)
 rewritten, the story format v4 here as T7 (Decision 12), size L → L+. Approved by the owner 2026-12-20 with the
 answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/chain-use-cases` from `origin/main` 6908c8a (baseline fe5f95c; since then only CI,
+  docs and #144's editor keyboard fix, which T3 keeps); worktree clean before the first edit; assets present.
+- T1 done: `StraightenPhoto` (`scanning/domain/straighten_photo_use_case.dart`: `findPaper`, `store`, `call` with
+  `Straightened`/`PaperNotFound`/`PhotoUnreadable`, null when cancelled) and `AnalyzeDrawing`
+  (`ai_scan/domain/analyze_drawing_use_case.dart`: `inputOf`, `estimate`, `call` → `Analysed`/`AnalyzeFailed`);
+  `ScanSession` and `AiScanRun` keep their constructors and build the use cases from their ports (so their tests stay
+  unchanged); providers `straightenPhotoProvider`, `analyzeDrawingProvider` for plan 2. `flutter test
+  test/features/drawings/{scanning,ai_scan,library_tabs}` 340 passed.
