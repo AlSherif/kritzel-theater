@@ -307,21 +307,25 @@ and the file together, and clears `takes/` when it first opens (takes left by a 
 
 **Recording.** `RecordRecorder` (over the `record` package, BSD-3-Clause) is the only code that touches the microphone;
 on iOS the session plays through the speaker and allows Bluetooth. A refused permission or a missing microphone is a
-`RecorderFailure`; the sheet explains it. The take stops at 60 s and when the app leaves the foreground.
+`RecorderFailure`; the sheet explains it. The take stops at 60 s, when the app leaves the foreground, and when the
+system ends it (a call; `Recorder.interrupted`), with the length recorded until then.
 
 **The record sheet** (`showRecordSheet`, full sheet, `recordSheet`): the line's text large and its speaker; a big
 record button with a timer and a level meter; then listen, trim with two handles (`RangeSlider`, at least 0.3 s
 kept), record again, delete (only for a recording that exists) and "Use this". Closing without "Use this" discards the
 take. A recording that can't be found says so and offers to record again. Results: `RecordingKept(id, isNew)` (a new
-recording named after the line, `recordingNameFor`, or the trim of the old one changed), `RecordingRemoved` (the line
-loses its recording; the recording stays in the Sounds tab) or null.
+recording named after the line, `recordingNameFor`; a changed trim of the line's recording keeps a copy with the new
+trim, `RecordingLibrary.duplicate`, so the editor can undo or discard it and other stories keep the old one; or the
+line's recording unchanged), `RecordingRemoved` (the line loses its recording; the recording stays in the Sounds tab)
+or null. "Delete" after "Record again" throws the new take away and shows the line's recording again.
 
 **The Sounds tab** (`SoundsTab`, the library's fifth tab): the recordings newest first with play/stop, name, tags and
 "Used in …" (from `ResourceUsage`); rename, tags (the family's tag rules from `resources`), and delete behind the
 parent gate naming the stories that use it ("The voice speaks that line again."). An empty tab says how to make one.
 
 **Tidying.** An editor session remembers the recordings it made; when it closes, `RecordingTidier` deletes those that
-no stored story uses (an unsaved change keeps nothing). A recording kept in the Sounds tab but used nowhere stays.
+no stored story uses (an unsaved change keeps nothing), after a save still in flight. Unwired,
+`recordingUsageProvider` can't answer, so the tidier keeps everything and the Sounds tab names no users. A recording kept in the Sounds tab but used nowhere stays.
 
 Tests: the domain (names, tags, trim), the drift library over a temp folder (add, update, delete, takes, clips),
 the record sheet and the Sounds tab at phone and tablet sizes with a fake recorder and player, the tidier, and
