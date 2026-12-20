@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/audio/dictation/data/dictation_channel.dart';
+import 'package:kritzel_theater/features/audio/dictation/data/dictation_preferences.dart';
+import 'package:kritzel_theater/features/audio/dictation/dictation.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Dictation on a real device (iOS simulator, Android emulator; ADR-0024).
+///
+/// 1. The runner's channel `kritzel/audio/dictation` answers: what can listen in German and
+///    English goes into the job summary, and its `route` (what `start` would use) never names
+///    the device's service unless the app allowed it (the native half of the guarantee). It
+///    never starts listening: the system's permission prompts would stop the test.
+/// 2. With a fake dictation (provider override) that only the device's service could serve: the
+///    microphone explains, "Ask a grown-up" opens the parent gate, holding it saves the setting
+///    on and listening starts with the device's service; the app's Voices settings (through the
+///    settings hub and its gate) show the switch on, switching it off is saved, and the next tap
+///    explains again.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  final summary = <String>[];
+  void report(String line) {
+    summary.add(line);
+    binding.reportData = {...?binding.reportData, 'summary': summary};
+  }
+
+  testWidgets('the device\'s dictation channel answers and stays on device',
+      (tester) async {
+    final channel = DictationChannel();
+    for (final language in const ['de-DE', 'en-US']) {
+      final available = await channel.availability(language);
+      final onDeviceOnly = await channel.route(language, onDeviceOnly: true);
+      final allowed = await channel.route(language, onDeviceOnly: false);
+      report('dictation $language on ${defaultTargetPlatform.name}: '
+          '${available.name} (route on device only: ${onDeviceOnly.name}, '
+          'allowed: ${allowed.name})');
+      expect(onDeviceOnly, isNot(DictationAvailability.deviceService),
+          reason: 'on the device only never uses the device service');
+      expect(
+          onDeviceOnly,
+          available == DictationAvailability.onDevice
+              ? DictationAvailability.onDevice
+              : DictationAvailability.none);
+      expect(allowed, available);
+    }
+  });
+
+  testWidgets('explain, parent gate, setting on; off again in Voices',
+      (tester) async {
+    const locale = Locale('en');
+    tester.platformDispatcher.localesTestValue = [locale];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final l10n = lookupAppLocalizations(locale);
+    final preferences = DictationPreferences();
+    await preferences.setAllowDeviceService(false);
+    addTearDown(() => preferences.setAllowDeviceService(false));
+    final dictation = _ServiceOnlyDictation();
+
+    Finder key(String value) => find.byKey(ValueKey(value));
+    bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+    Future<void> waitFor(String what, Finder finder,
+        {Duration limit = const Duration(seconds: 30)}) async {
+      final clock = Stopwatch()..start();
+      while (!shows(finder)) {
+        if (clock.elapsed > limit) fail('$what: not within $limit');
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> holdGate() async {
+      await waitFor('parent gate', key('parentGateHold'));
+      final hold =
+          await tester.startGesture(tester.getCenter(key('parentGateHold')));
+      for (var i = 0; i < 22; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await hold.up();
+      await tester.pumpAndSettle();
+    }
+
+    final heard = <String>[];
+    Widget harness() => ProviderScope(
+          overrides: [dictationProvider.overrideWithValue(dictation)],
+          child: MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Center(child: DictationButton(onText: heard.add)),
+            ),
+          ),
+        );
+
+    // The microphone explains; the parent allows it.
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+    await tester.tap(key('dictationButton'));
+    await waitFor('explanation', key('dictationExplain'));
+    expect(find.text(l10n.dictationExplainTitle), findsOneWidget);
+    await tester.tap(key('dictationAskGrownUp'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.dictationGateAction), findsOneWidget);
+    await holdGate();
+    expect(await preferences.allowDeviceService(), isTrue);
+    expect(dictation.listens, [('en-US', false)]);
+    await tester.tap(key('dictationButton'));
+    await tester.pumpAndSettle();
+    expect(heard, ['Once upon a time']);
+    report('mic: explained, parent gate, setting saved on, listened');
+
+    // The Voices settings show it on; the parent switches it off.
+    await tester.pumpWidget(ProviderScope(
+      overrides: [dictationProvider.overrideWithValue(dictation)],
+      child: const KritzelTheaterApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(key('settings'));
+    await tester.pumpAndSettle();
+    await holdGate();
+    await waitFor('settings hub', key('settingsVoices'));
+    await tester.ensureVisible(key('settingsVoices'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('settingsVoices'));
+    await waitFor('voice settings', key('dictationAllowDeviceService'),
+        limit: const Duration(minutes: 1));
+    await tester.ensureVisible(key('dictationAllowDeviceService'));
+    await tester.pumpAndSettle();
+    final tile = key('dictationAllowDeviceService');
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    expect(
+        find.text(
+            l10n.dictationStatusDeviceService(l10n.dictationLanguageEnglish)),
+        findsOneWidget);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    expect(await preferences.allowDeviceService(), isFalse);
+    report('voices: the switch showed on and was switched off');
+
+    // The next tap explains again.
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+    await tester.tap(key('dictationButton'));
+    await waitFor('explanation again', key('dictationExplain'));
+    await tester.tap(key('dictationTypeInstead'));
+    await tester.pumpAndSettle();
+    expect(dictation.listens, hasLength(1));
+  });
+}
+
+/// Only the device's service could listen; hears one sentence until stopped.
+class _ServiceOnlyDictation implements Dictation {
+  final listens = <(String, bool)>[];
+  StreamController<DictationText>? _current;
+
+  @override
+  Future<DictationAvailability> availability(String language) async =>
+      DictationAvailability.deviceService;
+
+  @override
+  Stream<DictationText> listen(String language, {bool onDeviceOnly = true}) {
+    listens.add((language, onDeviceOnly));
+    final controller = _current = StreamController<DictationText>()
+      ..add(const DictationText('Once upon a time', isFinal: false));
+    return controller.stream;
+  }
+
+  @override
+  Future<void> stop() async => _current?.close();
+}

@@ -1,23 +1,26 @@
 ---
 type: Module
 title: audio
-description: The family's sounds and voices - plays clips as they are and speaks lines with the app's own voices, the device's text-to-speech or the parent's Personal Voice, with the family's voice choices and the Voices settings (ADR-0019); parts playback and voices, later recordings and dictation.
-tags: [module, generic, audio, voices, speech-synthesis]
+description: The family's sounds and voices - plays clips as they are, speaks lines with the app's own voices, the device's text-to-speech or the parent's Personal Voice, with the family's voice choices and the Voices settings (ADR-0019), and turns speech into text on the device (ADR-0024); parts playback, voices and dictation, later recordings.
+tags: [module, generic, audio, voices, speech-synthesis, dictation, speech-to-text]
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T12:00:00Z }
 ---
 
 # audio
 **Responsibility:** the family's sounds and voices: plays a sound file as it is (a rendered line, later a recorded one)
 and speaks a line with the app's own voices, the device's text-to-speech or the parent's Personal Voice, as the family
 chose; keeps those choices and hosts the Voices settings
-([ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)). Knows no stories, scripts, theater or AI.
+([ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)); turns speech into text on the device, the
+device's recognition service only by a parent's choice
+([ADR-0024](../architecture/adr/0024-speech-recognized-on-the-device.md)). Knows no stories, scripts, theater or AI.
 **Owns data:** the family's voice choices in `shared_preferences` (`theater.voice.<language code>`,
 `theater.narratorVoice.<language code>`, `theater.tempo`: legacy names kept from when the voices were the theater's,
 owner 2026-12-19); the own voices' packs (bundled assets `assets/voices/<pack>/`, fetched at build time; on Android
 unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and the rendered clips
 (`<app cache>/theater/voice-clips/`, at most 50 MB); the paths keep their `theater/` folder so nothing is copied again
-([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)). Later (plan record-in-place): the recordings
+([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)); the parent's dictation setting
+`audio.dictation.allowDeviceService` (`shared_preferences`, absent = off). Later (plan record-in-place): the recordings
 (`audio.sqlite`, `<app documents>/audio/`).
 **Public interface:** `lib/features/audio/audio.dart`:
 - `VoiceSource` (port: `prepare(lines)`, `speak(SpokenLine)`, `stop`) with `VoiceUnavailable`; `SpokenLine(text,
@@ -32,11 +35,17 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
   only `catalog`, `preferences`, `preview` and `personalVoice`; the packs come from `voicePacksProvider`).
 - `AudioPlayback` (port: `play(Clip)`, `stop`) with `Clip` (`path`, `ClipFormat` `wav`/`m4a`, `duration`) and
   `PlaybackUnavailable`; `DevicePlayback` (the player of this device, one per show, `dispose` frees it).
+- `Dictation` (port: `availability(language)` → `DictationAvailability` `onDevice | deviceService | none`;
+  `listen(language, {onDeviceOnly = true})` → a stream of `DictationText` (partial, then final), errors
+  `DictationFailure(DictationProblem)`; `stop`) with `NoDictation`; `dictationRoute(availability, allowDeviceService:)`
+  → `DictationRoute`; `dictationProvider` (tests override it), `dictationLanguageFor(languageCode)`;
+  `ensureDictation(context, language)` (for a microphone tap: the route, or explains and asks the parent gate) and
+  `DictationButton` (the big microphone with live text, for the prompt screen).
 
 **Depends on:** `resources` (allowed, not used yet; recordings will use its refs and tags). Packages in `data/`:
 `flutter_tts`, `flutter_onnxruntime`, `audioplayers`, `shared_preferences`, `path_provider`, `crypto`; the iOS
-runner's channel `kritzel/audio/personal_voice` (architecture §8).
-**Used by:** `theater` (speaks a show's lines with `deviceVoiceProvider` and plays recorded clips with `DevicePlayback`;
+runner's channel `kritzel/audio/personal_voice` and both runners' channel `kritzel/audio/dictation` (architecture §8).
+**Used by:** `stories` (the prompt screen's `DictationButton`, plan prompt-screen), `theater` (speaks a show's lines with `deviceVoiceProvider` and plays recorded clips with `DevicePlayback`;
 `TheaterClips` returns audio `Clip`s), `stories` (only the `VoiceSource` type of its test parameters, until plan
 theater-performance moves the play screens), `lib/main.dart` (licences) and `lib/app` (the settings hub's "Voices").
 **Invariants:** `audio` imports no other module but `resources` (no script, story, theater or AI type); a line is
@@ -44,8 +53,9 @@ synthesized on the device only: a voice that needs the network or isn't installe
 ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)); a clip plays unchanged (never re-pitched or
 re-timed); a line's shape stays within `VoiceLimits` (the same values as the script's voice bounds, a theater test
 checks it); the voice packs are constructed in exactly one place (`voicePacksProvider`); nothing logs text, phonemes or
-audio.
-**Internal layout:** two parts so far ([Structure (level 2)](#structure-level-2)):
+audio; speech is recognized on the device, the device's recognition service only when the parent's setting is on
+(`dictationRoute`; the channels never start it otherwise, ADR-0024).
+**Internal layout:** three parts so far ([Structure (level 2)](#structure-level-2)):
 - `playback/`: `domain/audio_playback.dart` (`AudioPlayback`, `Clip`, `ClipFormat`, `PlaybackUnavailable`),
   `data/audio_player_playback.dart` (`AudioPlayerPlayback` over `audioplayers`), `presentation/device_playback.dart`
   (`DevicePlayback`); entry `playback/playback.dart`.
@@ -58,12 +68,17 @@ audio.
   `PersonalVoiceChannel` (`devicePersonalVoice()`), `VoicePreferences`; `presentation/` `voice_providers.dart`
   (`voicePacksProvider`, `ownVoiceProvider`, `deviceVoiceProvider`), `VoiceSettingsScreen` with `PersonalVoiceCard`,
   `voice_licences.dart`; entry `voices/voices.dart`.
+- `dictation/`: `domain/dictation.dart` (`Dictation`, `DictationAvailability`, `DictationRoute`, `dictationRoute`,
+  `DictationText`, `DictationProblem`, `DictationFailure`, `NoDictation`); `data/` `DictationChannel`
+  (`deviceDictation()`), `DictationPreferences`; `presentation/` `dictation_providers.dart`, `ensureDictation`,
+  `DictationButton`, `DictationSettingCard`; entry `dictation/dictation.dart`.
 
 ## Structure (level 2)
 Refines the `audio` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
 Each part is a folder `lib/features/audio/<part>/` with its own layers and an entry `<part>/<part>.dart`; `audio.dart`
 exports from the parts' files directly. `python3 scripts/check_boundaries.py` enforces the parts (config `parts.audio`
-in `architecture-rules.json`, `recordings` and `dictation` included before their folders exist).
+in `architecture-rules.json`, `recordings` included before its folder exists). `voices` uses `dictation` only to show
+its `DictationSettingCard` in the Voices settings.
 
 ```mermaid
 %% arch:level-2 audio
@@ -72,9 +87,10 @@ flowchart LR
     playback["playback<br/>AudioPlayback, Clip, DevicePlayback"]
     voices["voices<br/>VoiceSource, SpokenLine, RoutingVoice, own Piper voices, packs, clip cache,<br/>system voices, Personal Voice, voice preferences, Voices settings"]
     recordings["recordings (plan record-in-place)"]
-    dictation["dictation (plan speech-recognition)"]
+    dictation["dictation<br/>Dictation, dictationRoute, channels, setting, ensureDictation, DictationButton"]
   end
   voices -- "play clips" --> playback
+  voices -- "the dictation setting in the Voices settings" --> dictation
   recordings -.-> playback
 ```
 Dashed: parts that don't exist yet, with their allowed dependencies.
@@ -198,3 +214,69 @@ during the line's setup ends it at once); an unavailable language, a failed line
 within 10 s throws `VoiceUnavailable`, and the next line tries the engine setup again. On iOS it
 sets the playback audio category (audible with the silent switch on); the Android manifest declares the `TTS_SERVICE`
 query (Android 11+).
+
+## Dictation (part `dictation`)
+**The rule** ([ADR-0024](../architecture/adr/0024-speech-recognized-on-the-device.md), owner 2026-12-19). Speech is
+recognized on the device. The device's recognition service, which may send the voice to Apple or Google, listens only
+when a parent switched the setting "Allow the device's speech recognition" on; even then an on-device recognizer is
+used when one exists for the language. `dictationRoute(availability, allowDeviceService:)` (pure, tested for every
+combination): `onDevice` → listen on the device; `deviceService` → listen with the service when allowed, otherwise
+`explain`; `none` → explain that this device can't listen. Recognized text is text in the app: it becomes the prompt
+and leaves the device only through `ai_access`, like typed text. The language is the app's (`de-DE`, `en-US`).
+
+**The channels.** `DictationChannel` (`data/`) speaks to `kritzel/audio/dictation` on both runners, one method channel
+both ways: Dart calls `availability {language}`, `route {language, onDeviceOnly}` (what `start` would use; the
+integration test's native check), `start {language, onDeviceOnly, session}` (errors `permissionDenied`,
+`unavailable`, `failed`) and `stop`; the runner calls back `text {session, text, final}`, `error {session, code}` and
+`done {session}`; events of an older session are ignored, and an error after some words ends with those words.
+- iOS (`ios/Runner/AudioDictationChannel.swift`): `SFSpeechRecognizer(locale:)`; `onDevice` when
+  `supportsOnDeviceRecognition`, `deviceService` when only `isAvailable`. `start` asks for speech recognition and the
+  microphone (the system prompts, first time only), switches the audio session to record and back, and feeds the
+  microphone into a `SFSpeechAudioBufferRecognitionRequest` with `requiresOnDeviceRecognition = true` on the on-device
+  route (partial results, punctuation).
+- Android (`android/…/AudioDictationChannel.kt`, registered by `MainActivity`, which forwards the permission result):
+  `onDevice` when `SpeechRecognizer.isOnDeviceRecognitionAvailable` (API 31+) and, on API 33+, the language is among
+  `checkRecognitionSupport`'s installed on-device languages; `deviceService` when `isRecognitionAvailable`. `start`
+  asks for `RECORD_AUDIO`, then uses only `createOnDeviceSpeechRecognizer` on the on-device route and
+  `createSpeechRecognizer` only when the app passed `onDeviceOnly: false`; "prefer offline" is never used. The
+  manifest declares `RECORD_AUDIO` and the `RecognitionService` query.
+- Neither logs text nor opens a connection itself (`native_dictation_guard_test.dart` reads both sources).
+
+**The setting.** `DictationPreferences` (`data/`) stores `audio.dictation.allowDeviceService` (absent = off; reads
+never fail). `DictationSettingCard` ("Speaking instead of typing") sits at the end of `VoiceSettingsScreen`, behind the
+settings hub's parent gate: the switch with "May send the voice to Apple or Google" (no gate of its own) and per app
+language what can listen on this device ("recognized on this device", "only with the device's speech service", "not
+available").
+
+**The microphone.** `ensureDictation(context, language)` reads the availability and the setting at every tap
+(switching it off takes effect at the next tap): on the device, or allowed → the route; `explain` → a dialog
+("Speak instead of typing?", the voice may go to Apple or Google, typing always works) with "Type instead" and "Ask a
+grown-up", which opens `confirmByParent`; passing it saves the setting on and listens with the device's service;
+`none` → "This device can't listen", typing works. `DictationButton` (72 dp, `dictationButton`) turns into a stop
+button while listening, shows the words heard so far below it ("Listening…" before the first; `showLiveText`), hands
+partial text to `onPartial` and the final text to `onText`, stops on a tap, 4 s after the last new words or 10 s
+without any (iOS's buffer request never ends on silence), and shows a short message for a refused permission, a
+language that can't listen now, no speech or another error. It never hides: where nothing can listen it explains.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Tap
+  Tap --> OnDevice: on-device recognizer for the language
+  Tap --> Allowed: none on device, setting on, device service exists
+  Tap --> Explain: none on device, setting off, device service exists
+  Tap --> NoMic: no recognizer at all
+  Explain --> Gate: Ask a grown-up
+  Gate --> Allowed: gate passed, setting saved on
+  Gate --> [*]: cancelled
+  Explain --> [*]: Type instead
+  OnDevice --> Listening
+  Allowed --> Listening: device service (may use the network)
+  Listening --> [*]: text to the caller
+  NoMic --> [*]: explains, type instead
+```
+
+Tests: the route table, the preferences, the channel adapter over a mock channel, the native source guard, the
+button and the setting at phone and tablet sizes with a fake `Dictation`, and `integration_test/dictation_test.dart`
+(the real channel's availability and route per language in the job summary; the explain → gate → setting flow and the
+switch in the Voices settings with a fake). Real speech is checked on the owner's devices (iPhone in flight mode,
+an Android phone).
