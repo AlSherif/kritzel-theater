@@ -4,6 +4,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import 'story.dart';
+import 'story_versions.dart' show rebaseAfterDelete;
 
 /// Why a stored story can't be read here (its row still shows in the list).
 enum StoryRowProblem {
@@ -23,8 +24,11 @@ final class StorySummary {
     required this.createdAt,
     required this.updatedAt,
     List<DrawingRef> sources = const [],
+    Iterable<SystemMark> marks = const [],
+    this.basedOn,
     this.problem,
-  }) : sources = List.unmodifiable(sources);
+  })  : sources = List.unmodifiable(sources),
+        marks = SystemMark.sorted(marks);
 
   final StoryId id;
   final String title;
@@ -37,6 +41,15 @@ final class StorySummary {
   /// The drawings the story was made from (the first is its card's picture); empty for a story
   /// that can't be read here.
   final List<DrawingRef> sources;
+
+  /// The story's system marks (a draft, a sample), also for a story that can't be read here.
+  final List<SystemMark> marks;
+
+  /// The story it was made from ("Make a new story from this"); null for a first version.
+  final StoryId? basedOn;
+
+  /// Whether the story is a draft (the family hasn't finished it yet).
+  bool get isDraft => marks.contains(SystemMark.draft);
 
   /// Null when the story can be read and played.
   final StoryRowProblem? problem;
@@ -85,10 +98,15 @@ abstract interface class StoryLibrary {
   /// now; returns the story as stored. Its script is checked with `validateScript` first (a
   /// screen reference is a valid backdrop whatever it names, so the check needs no resolving);
   /// throws [StoryNotSaved] if it is invalid, and [StoryUnreadable] if the stored story of that
-  /// id was written by a newer app version (it is never overwritten).
+  /// id was written by a newer app version (it is never overwritten). A brief over
+  /// [StoryBriefLimits] is refused with an [ArgumentError] (the screens never let it get that
+  /// long).
   Future<Story> save(Story story);
 
-  /// Deletes the story and its uses. Unknown ids are ignored.
+  /// Deletes the story and its uses. The stories based on it are rebased in the same
+  /// transaction ([rebaseAfterDelete]: onto the story it was based on, so the chain persists;
+  /// plan prompt-screen, Decision 11); one that can't be read here keeps its link. Unknown ids
+  /// are ignored.
   Future<void> delete(StoryId id);
 
   /// Deletes every story.

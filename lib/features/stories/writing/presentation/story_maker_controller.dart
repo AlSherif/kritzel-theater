@@ -1,0 +1,583 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show AiProblem;
+import 'package:flutter/foundation.dart' show ChangeNotifier;
+
+import '../../library/library.dart';
+import '../../script/script.dart';
+import '../../stage_sets/stage_sets.dart';
+import '../data/story_material.dart';
+import '../domain/own_lines.dart';
+import '../domain/script_author.dart';
+import '../domain/story_request.dart';
+import '../domain/story_session.dart';
+
+/// Why the session can't go on as asked (shown with a friendly message, Decision 7).
+sealed class MakerProblem {
+  const MakerProblem();
+}
+
+/// The chosen stage sets and figures don't fit one request: the family picks fewer.
+final class MakerTooMuch extends MakerProblem {
+  const MakerTooMuch();
+}
+
+/// The AI request failed ([problem], with the free models' reset time).
+final class MakerAiFailed extends MakerProblem {
+  const MakerAiFailed(this.problem, {this.dailyLimitResetsAt});
+
+  final AiProblem problem;
+  final DateTime? dailyLimitResetsAt;
+}
+
+/// The story didn't come out right after the repair round.
+final class MakerInvalid extends MakerProblem {
+  const MakerInvalid();
+}
+
+/// The family's own [lost] lines are not in the story; [story] is the valid story without
+/// them, which the family may keep (never dropped: it was paid for).
+final class MakerOwnLinesLost extends MakerProblem {
+  const MakerOwnLinesLost(this.lost, this.story);
+
+  final List<OwnLine> lost;
+  final AuthoredStory? story;
+}
+
+/// The draft couldn't be stored (it stays in this session).
+final class MakerNotSaved extends MakerProblem {
+  const MakerNotSaved();
+}
+
+/// Something else went wrong (the libraries couldn't be read).
+final class MakerFailed extends MakerProblem {
+  const MakerFailed();
+}
+
+/// The session of "Make a story" and its review (plan prompt-screen, T1): the family's
+/// [inputs], the [story] the writer wrote (stored at once as a draft, Decision 5), its
+/// [outline], the painted figures it casts that still wait for the family's answer
+/// ([toAsk]), the change requests typed so far, whether the writer is [busy] and the last
+/// [problem]. The pure rules are `writing/domain`'s (`story_session.dart`); the screens ask
+/// for consent and the cost gate before calling [write] or [sendChanges].
+class StoryMakerController extends ChangeNotifier {
+  StoryMakerController({
+    required ScriptAuthor author,
+    required StoryMaterial material,
+    required StoryLibrary library,
+    required StageSetLibrary stageSets,
+    required MakerInputs inputs,
+    DateTime Function() clock = DateTime.now,
+    String Function() newId = newStoryId,
+  })  : _author = author,
+        _material = material,
+        _library = library,
+        _stageSets = stageSets,
+        _inputs = inputs,
+        _clock = clock,
+        _newId = newId;
+
+  final ScriptAuthor _author;
+  final StoryMaterial _material;
+  final StoryLibrary _library;
+  final StageSetLibrary _stageSets;
+  final DateTime Function() _clock;
+  final String Function() _newId;
+
+  MakerInputs _inputs;
+  MakerInputs get inputs => _inputs;
+
+  Story? _story;
+
+  /// The draft (or a story reopened in the review); null before anything was written.
+  Story? get story => _story;
+
+  List<OutlineEntry> _outline = const [];
+
+  /// The written story's outline; empty for a story reopened from the library (the outline is
+  /// the writer's answer, not part of the story).
+  List<OutlineEntry> get outline => _outline;
+
+  List<BackgroundFigure> _toAsk = const [];
+
+  /// The painted figures the story casts that the family hasn't answered for yet.
+  List<BackgroundFigure> get toAsk => _toAsk;
+
+  final _keepInBackground = <String>[];
+
+  /// The painted figures the family keeps in the background: sent with the next change round.
+  List<String> get keptInBackground => List.unmodifiable(_keepInBackground);
+
+  final _sceneChanges = <String, String>{};
+  var _wholeChange = '';
+
+  /// What the family wants changed in scene [scene] so far.
+  String sceneChange(String scene) => _sceneChanges[scene] ?? '';
+  String get wholeChange => _wholeChange;
+
+  var _busy = false;
+  bool get busy => _busy;
+
+  MakerProblem? _problem;
+  MakerProblem? get problem => _problem;
+
+  var _disposed = false;
+
+  /// Each send's number: a send the family stopped waiting for keeps its story quietly.
+  var _generation = 0;
+
+  ({String key, Future<StoryRequestBuild> build})? _request;
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void update(MakerInputs inputs) {
+    _inputs = inputs;
+    _problem = null;
+    _notify();
+  }
+
+  void clearProblem() {
+    _problem = null;
+    _notify();
+  }
+
+  /// The request for the current inputs (or, in the review, for the story's brief), built once
+  /// per brief.
+  Future<StoryRequestBuild> request() {
+    final story = _story;
+    final brief = story?.brief ?? briefOf(_inputs);
+    final language = story?.language ?? _inputs.language;
+    final key = _keyOf(brief, language);
+    final cached = _request;
+    if (cached != null && cached.key == key) return cached.build;
+    final build = _material.build(brief, language: language);
+    _request = (key: key, build: build);
+    // A failed build is built again next time.
+    build.then<void>((_) {}, onError: (Object _) {
+      if (_request?.key == key) _request = null;
+    });
+    return build;
+  }
+
+  static String _keyOf(StoryBrief b, String language) => [
+        language,
+        b.prompt,
+        b.ownLines.join('\u0001'),
+        b.tone,
+        b.genre,
+        b.seed,
+        b.stageSets.map((s) => s.value).join(','),
+        b.figures.map((f) => f.id).join(','),
+      ].join('\u0002');
+
+  /// What one tap on "Write" may cost at most; null when unknown (or too much material).
+  Future<double?> estimateWrite() async {
+    try {
+      return switch (await request()) {
+        StoryRequestReady(:final request) =>
+          await _author.estimateCostUsd(request),
+        StoryRequestTooMuch() => null,
+      };
+    } on Object {
+      return null;
+    }
+  }
+
+  /// What one change round with the typed changes may cost at most; null when unknown.
+  Future<double?> estimateChange() async {
+    final story = _story;
+    if (story == null) return null;
+    try {
+      return switch (await request()) {
+        StoryRequestReady(:final request) => await _author.estimateCostUsd(
+            request,
+            changing: _scriptOf(story),
+            changes: _changes(story)),
+        StoryRequestTooMuch() => null,
+      };
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Whether the inputs fit one request: the maker asks before the send (and before the
+  /// consent), so nothing is asked for that can't be sent; when they don't, [problem] says so.
+  Future<bool> fits() async {
+    final bool fits;
+    try {
+      fits = await request() is StoryRequestReady;
+    } on Object {
+      // Read again (and reported) by the write itself.
+      return true;
+    }
+    if (!fits) {
+      _problem = const MakerTooMuch();
+      _notify();
+    }
+    return fits;
+  }
+
+  /// Writes the story (Decision 3): the request, the writer, then the draft stored at once
+  /// (Decision 5). True when a story was written (also when only storing it failed: it stays in
+  /// the session, and [problem] says so).
+  Future<bool> write() async {
+    if (_busy) return false;
+    final generation = ++_generation;
+    _problem = null;
+    _busy = true;
+    _notify();
+    final brief = briefOf(_inputs);
+    final StoryRequest request;
+    final List<DrawingRef> sources;
+    try {
+      switch (await this.request()) {
+        case StoryRequestReady(request: final ready):
+          request = ready;
+        case StoryRequestTooMuch():
+          return _fail(generation, const MakerTooMuch());
+      }
+      sources = {
+        ..._inputs.pictures,
+        ...await _material.drawingsOf(_inputs.stageSets),
+      }.toList();
+    } on Object {
+      return _fail(generation, const MakerFailed());
+    }
+    AuthoredStory authored;
+    try {
+      authored = await _author.write(request);
+    } on AuthorProblem catch (problem) {
+      if (generation != _generation &&
+          problem is AuthorOwnLinesLost &&
+          problem.story != null) {
+        // Stopped waiting: the paid story (without the lost line) is kept quietly as a draft.
+        return _keep(generation, problem.story!, brief, sources);
+      }
+      return _fail(generation, _problemOf(problem));
+    } on Object {
+      return _fail(generation, const MakerFailed());
+    }
+    return _keep(generation, authored, brief, sources);
+  }
+
+  /// Keeps the story without the family's lost lines (they were told which): a written story
+  /// is stored as a draft like any other; a change round's result replaces the reviewed story.
+  Future<bool> keepWithoutLostLines() async {
+    final problem = _problem;
+    if (_busy || problem is! MakerOwnLinesLost || problem.story == null) {
+      return false;
+    }
+    final authored = problem.story!;
+    _problem = null;
+    _busy = true;
+    _notify();
+    final current = _story;
+    if (current != null) {
+      return _applyChange(current, authored);
+    }
+    final sources = {
+      ..._inputs.pictures,
+      ...await _safeDrawings(),
+    }.toList();
+    return _keep(++_generation, authored, briefOf(_inputs), sources);
+  }
+
+  Future<List<DrawingRef>> _safeDrawings() async {
+    try {
+      return await _material.drawingsOf(_inputs.stageSets);
+    } on Object {
+      return const [];
+    }
+  }
+
+  Future<bool> _keep(int generation, AuthoredStory authored, StoryBrief brief,
+      List<DrawingRef> sources) async {
+    final now = _clock().toUtc();
+    final draft = draftOf(authored,
+        id: StoryId(_newId()), brief: brief, sources: sources, now: now);
+    if (generation != _generation) {
+      // The family stopped waiting: the paid story is kept quietly under "Drafts".
+      try {
+        await _library.save(draft);
+      } on Object {
+        // Nothing else to do: the family has moved on.
+      }
+      return false;
+    }
+    _story = draft;
+    _outline = authored.outline;
+    _toAsk = authored.takenFromBackground;
+    _keepInBackground.clear();
+    _sceneChanges.clear();
+    _wholeChange = '';
+    await _save(draft);
+    _busy = false;
+    _notify();
+    return true;
+  }
+
+  bool _fail(int generation, MakerProblem problem) {
+    if (generation != _generation) return false;
+    _busy = false;
+    _problem = problem;
+    _notify();
+    return false;
+  }
+
+  static MakerProblem _problemOf(AuthorProblem problem) => switch (problem) {
+        AuthorAiFailed(problem: final p, :final dailyLimitResetsAt) =>
+          MakerAiFailed(AiProblem.values.byName(p.name),
+              dailyLimitResetsAt: dailyLimitResetsAt),
+        AuthorInvalid() => const MakerInvalid(),
+        AuthorOwnLinesLost(:final lost, :final story) =>
+          MakerOwnLinesLost(lost, story),
+      };
+
+  /// Stops waiting for the writer: the session goes back to the inputs. A story that still
+  /// arrives is stored as a draft (it is paid for; owner: never drop AI output).
+  void cancel() {
+    if (!_busy) return;
+    _generation++;
+    _busy = false;
+    _notify();
+  }
+
+  /// Opens [story] in the review where the family left it (a draft, or a new version just
+  /// made): its inputs from its brief; the painted figures it casts are asked for once its
+  /// request is read.
+  Future<void> open(Story story) async {
+    _story = story;
+    _outline = const [];
+    _toAsk = const [];
+    _keepInBackground.clear();
+    _sceneChanges.clear();
+    _wholeChange = '';
+    _problem = null;
+    _inputs = MakerInputs.ofBrief(story.brief ?? StoryBrief(),
+        language: story.language, sources: story.sources);
+    _notify();
+    if (story.brief == null) return;
+    try {
+      if (await request() case StoryRequestReady(:final request)) {
+        if (!identical(_story, story)) return;
+        _toAsk = figuresTakenFromBackground(_scriptOf(story), request);
+        _notify();
+      }
+    } on Object {
+      // Nothing to ask: the change round says so when it can't read the request.
+    }
+  }
+
+  /// Whether a change round is possible: the story has a brief to write from.
+  bool get canChange => _story?.brief != null;
+
+  void setSceneChange(String scene, String text) {
+    _sceneChanges[scene] = text;
+    _notify();
+  }
+
+  void setWholeChange(String text) {
+    _wholeChange = text;
+    _notify();
+  }
+
+  /// Whether the family asked for any change (or keeps a painted figure in the background).
+  bool get hasChanges {
+    final story = _story;
+    return story != null && _changes(story).isNotEmpty;
+  }
+
+  List<ChangeRequest> _changes(Story story) => [
+        ...changeRequestsOf(_sceneChanges, _wholeChange,
+            [for (final s in _scriptOf(story).scenes) s.id]),
+        for (final name in _keepInBackground)
+          ChangeRequest(null, keepInBackgroundRequest(name)),
+      ];
+
+  static StoryScript _scriptOf(Story story) => switch (story.content) {
+        ScriptedStory(:final script) => script,
+      };
+
+  /// The change round (Decision 4): every change typed, sent as one round; the untouched scenes
+  /// stay as they are. The draft is stored again. True when the story changed.
+  Future<bool> sendChanges() async {
+    final story = _story;
+    if (_busy || story == null) return false;
+    final changes = _changes(story);
+    if (changes.isEmpty) return false;
+    final generation = ++_generation;
+    _problem = null;
+    _busy = true;
+    _notify();
+    final StoryRequest request;
+    try {
+      switch (await this.request()) {
+        case StoryRequestReady(request: final ready):
+          request = ready;
+        case StoryRequestTooMuch():
+          return _fail(generation, const MakerTooMuch());
+      }
+    } on Object {
+      return _fail(generation, const MakerFailed());
+    }
+    AuthoredStory authored;
+    try {
+      authored = await _author.change(request, _scriptOf(story), changes,
+          title: story.title);
+    } on AuthorProblem catch (problem) {
+      if (generation != _generation &&
+          problem is AuthorOwnLinesLost &&
+          problem.story != null) {
+        return _changedWhileAway(story, problem.story!);
+      }
+      return _fail(generation, _problemOf(problem));
+    } on Object {
+      return _fail(generation, const MakerFailed());
+    }
+    if (generation != _generation) return _changedWhileAway(story, authored);
+    return _applyChange(story, authored);
+  }
+
+  /// A change round the family stopped waiting for still arrived (it was paid for): it
+  /// replaces the story the review shows, as it is now (a rename meanwhile is kept), or, when
+  /// the session moved on to another story, the stored one quietly.
+  Future<bool> _changedWhileAway(Story asked, AuthoredStory authored) async {
+    final current = _story;
+    if (current != null && current.id == asked.id && !_busy) {
+      final renamed = current.title != asked.title;
+      return _applyChange(current, authored, keepTitle: renamed);
+    }
+    try {
+      await _library.save(
+          storyWith(asked, title: authored.title, script: authored.script));
+    } on Object {
+      // The family has moved on.
+    }
+    return false;
+  }
+
+  /// [authored] (a change round's answer) replaces [story]'s title and script; the typed
+  /// changes are done; stored at once.
+  Future<bool> _applyChange(Story story, AuthoredStory authored,
+      {bool keepTitle = false}) async {
+    final changed = storyWith(story,
+        title: keepTitle ? story.title : authored.title,
+        script: authored.script);
+    _story = changed;
+    if (authored.outline.isNotEmpty) _outline = authored.outline;
+    _toAsk = authored.takenFromBackground;
+    _keepInBackground.clear();
+    _sceneChanges.clear();
+    _wholeChange = '';
+    await _save(changed);
+    _busy = false;
+    _notify();
+    return true;
+  }
+
+  /// The family's answer for the painted figure [figure] (Decision 4): [takeOut] makes it an
+  /// actor in its stage set (stored now); otherwise the next change round keeps it in the
+  /// background, by [name].
+  Future<void> answerBackground(BackgroundFigure figure,
+      {required bool takeOut, required String name}) async {
+    _toAsk = [
+      for (final f in _toAsk)
+        if (f != figure) f
+    ];
+    _notify();
+    if (!takeOut) {
+      if (!_keepInBackground.contains(name)) _keepInBackground.add(name);
+      _notify();
+      return;
+    }
+    try {
+      final set = await _stageSets.stageSet(figure.stageSet);
+      if (set == null) return;
+      await _stageSets
+          .save(takenOutOfBackground(set, figure.screen, figure.placed));
+      // The request describes the stage set as it is now.
+      _request = null;
+    } on Object {
+      _problem = const MakerNotSaved();
+      _notify();
+    }
+  }
+
+  /// Renames the story (stored at once).
+  Future<void> rename(String title) async {
+    final story = _story;
+    if (story == null || title.trim() == story.title) return;
+    final renamed = storyWith(story, title: title.trim());
+    _story = renamed;
+    _notify();
+    await _save(renamed);
+    _notify();
+  }
+
+  /// "Done" (Decision 5): the draft becomes a normal story. True when stored.
+  Future<bool> done() async {
+    final story = _story;
+    if (story == null) return false;
+    final finished = finishedOf(story);
+    final saved = await _save(finished);
+    if (saved) _story = finished;
+    _notify();
+    return saved;
+  }
+
+  /// "Throw away this draft" (Decision 6): deletes it. True when gone.
+  Future<bool> throwAway() async {
+    final story = _story;
+    if (story == null) return false;
+    try {
+      await _library.delete(story.id);
+      return true;
+    } on Object {
+      _problem = const MakerFailed();
+      _notify();
+      return false;
+    }
+  }
+
+  /// "Make a new story from this" (Decision 12): a new draft based on the story, stored at
+  /// once; null when it couldn't be stored.
+  Future<Story?> newVersion() async {
+    final story = _story;
+    if (story == null) return null;
+    return makeNewVersion(_library, story,
+        id: StoryId(_newId()), now: _clock());
+  }
+
+  Future<bool> _save(Story story) async {
+    try {
+      final stored = await _library.save(story);
+      if (identical(_story, story)) _story = stored;
+      if (_problem is MakerNotSaved) _problem = null;
+      return true;
+    } on Object {
+      _problem = const MakerNotSaved();
+      return false;
+    }
+  }
+}
+
+/// A new draft based on [story] (Decision 12) under [id], stored; null when it couldn't be.
+Future<Story?> makeNewVersion(StoryLibrary library, Story story,
+    {required StoryId id, required DateTime now}) async {
+  try {
+    return await library.save(newVersionOf(story, id: id, now: now.toUtc()));
+  } on Object {
+    return null;
+  }
+}

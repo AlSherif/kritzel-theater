@@ -87,8 +87,8 @@ class StageSetDescriptions extends Table {
 
 /// The family's stories (plan story-store, schema 3; owned by the `library` part, ADR-0018): one
 /// row per story, the whole story in the storage format (`story_storage_codec.dart`, ADR-0006)
-/// in `document_json`, written in version `format_version`. Title, language and dates are
-/// copies for the list, so a story of a newer format still shows.
+/// in `document_json`, written in version `format_version`. Title, language, dates, marks and
+/// `based_on` (schema 4) are copies for the list, so a story of a newer format still shows.
 @DataClassName('StoryRow')
 class Stories extends Table {
   TextColumn get id => text()();
@@ -98,6 +98,15 @@ class Stories extends Table {
   DateTimeColumn get updatedAt => dateTime()();
   TextColumn get documentJson => text()();
   IntColumn get formatVersion => integer()();
+
+  /// The story's system marks (schema 4, plan prompt-screen): their names, sorted and
+  /// comma-separated (`draft`, `draft,sample`); empty for none. A copy from the document for
+  /// listing and filtering, like the title.
+  TextColumn get marks => text().withDefault(const Constant(''))();
+
+  /// The story it was based on (schema 4): a copy of the document's `basedOn`; null for a first
+  /// version.
+  TextColumn get basedOn => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -146,7 +155,7 @@ class StoriesDatabase extends _$StoriesDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/stories/`, helpers for the migration test).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -168,6 +177,30 @@ class StoriesDatabase extends _$StoriesDatabase {
       await m.createTable(schema.stories);
       await m.createTable(schema.storyUses);
       await m.createIndex(schema.storyUsesByRef);
+    },
+    // v4 (plan prompt-screen): the stories' marks and `based_on` as columns, filled from the
+    // stored documents (format v3 keeps them in `$.story`; older documents have neither, so
+    // their rows stay empty and null). Read with SQLite's JSON functions, not the codec: a
+    // document that isn't valid JSON keeps empty columns and stays as it is (never dropped).
+    from3To4: (m, schema) async {
+      await m.addColumn(schema.stories, schema.stories.marks);
+      await m.addColumn(schema.stories, schema.stories.basedOn);
+      await m.database.customStatement('''
+        UPDATE stories SET
+          based_on = CASE
+            WHEN json_type(document_json, '\$.story.basedOn') = 'text'
+            THEN json_extract(document_json, '\$.story.basedOn') END,
+          marks = CASE
+            WHEN json_type(document_json, '\$.story.marks') = 'array'
+            THEN coalesce((
+              SELECT group_concat(value, ',') FROM (
+                SELECT DISTINCT value
+                FROM json_each(document_json, '\$.story.marks')
+                WHERE type = 'text' ORDER BY value)), '')
+            ELSE '' END
+        WHERE json_valid(document_json)
+          AND json_type(document_json, '\$.story') = 'object'
+      ''');
     },
   );
 }

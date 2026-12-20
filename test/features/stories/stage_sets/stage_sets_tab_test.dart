@@ -59,6 +59,25 @@ void main() {
     });
   }
 
+  for (final (size, label) in [librarySizes.first, librarySizes.last]) {
+    testWidgets('"Make a story" shows with its callback ($label)',
+        (tester) async {
+      await h.fill(tester);
+      await saveSet(tester, 'a', title: 'Garden');
+      StageSetId? made;
+      await h.pump(
+          tester, size, StageSetsTab(onMakeStory: (_, id) => made = id));
+      await h.tapKey(tester, 'stageSet-a');
+      await h.tapKey(tester, 'stageSetMakeStory');
+      expect(made, const StageSetId('a'));
+      // Without its callback there is none.
+      await h.pump(tester, size, const StageSetsTab());
+      await h.tapKey(tester, 'stageSet-a');
+      expect(find.byKey(const ValueKey('stageSetMakeStory')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('empty: invites a new stage set (German)', (tester) async {
     await h.pump(tester, const Size(390, 844), const StageSetsTab(),
         locale: 'de');
