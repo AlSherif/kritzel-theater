@@ -1,8 +1,8 @@
 ---
 type: Module
 title: audio
-description: The family's sounds and voices - plays clips as they are, speaks lines with the app's own voices, the device's text-to-speech or the parent's Personal Voice, with the family's voice choices and the Voices settings (ADR-0019), and turns speech into text on the device (ADR-0024); parts playback, voices and dictation, later recordings.
-tags: [module, generic, audio, voices, speech-synthesis, dictation, speech-to-text]
+description: The family's sounds and voices - plays clips as they are, speaks lines with the app's own voices, the device's text-to-speech or the parent's Personal Voice, with the family's voice choices and the Voices settings (ADR-0019), turns speech into text on the device (ADR-0024) and keeps the family's recordings (record a line in place, the Sounds tab); parts playback, voices, dictation and recordings.
+tags: [module, generic, audio, voices, speech-synthesis, dictation, speech-to-text, recordings]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T12:00:00Z }
 ---
@@ -13,15 +13,17 @@ and speaks a line with the app's own voices, the device's text-to-speech or the 
 chose; keeps those choices and hosts the Voices settings
 ([ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)); turns speech into text on the device, the
 device's recognition service only by a parent's choice
-([ADR-0024](../architecture/adr/0024-speech-recognized-on-the-device.md)). Knows no stories, scripts, theater or AI.
+([ADR-0024](../architecture/adr/0024-speech-recognized-on-the-device.md)); records, keeps and plays the family's
+recordings (plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md)). Knows no stories, scripts, theater
+or AI.
 **Owns data:** the family's voice choices in `shared_preferences` (`theater.voice.<language code>`,
 `theater.narratorVoice.<language code>`, `theater.tempo`: legacy names kept from when the voices were the theater's,
 owner 2026-12-19); the own voices' packs (bundled assets `assets/voices/<pack>/`, fetched at build time; on Android
 unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and the rendered clips
 (`<app cache>/theater/voice-clips/`, at most 50 MB); the paths keep their `theater/` folder so nothing is copied again
 ([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)); the parent's dictation setting
-`audio.dictation.allowDeviceService` (`shared_preferences`, absent = off). Later (plan record-in-place): the recordings
-(`audio.sqlite`, `<app documents>/audio/`).
+`audio.dictation.allowDeviceService` (`shared_preferences`, absent = off); the recordings (`audio.sqlite`, files
+`<app documents>/audio/<id>.m4a`, unkept takes in `<app documents>/audio/takes/`).
 **Public interface:** `lib/features/audio/audio.dart`:
 - `VoiceSource` (port: `prepare(lines)`, `speak(SpokenLine)`, `stop`) with `VoiceUnavailable`; `SpokenLine(text,
   language, speaker)` with `LineSpeaker` (`NarratorSpeaker`, `RoleLineSpeaker(role, shape)`), `VoiceShape(pitch,
@@ -33,7 +35,8 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
   by `main` with `container.read(voicePacksProvider)`).
 - `VoiceSettingsScreen()` ("Voices": tempo, voice per language, narrator voice, Personal Voice, "Listen"; for tests
   only `catalog`, `preferences`, `preview` and `personalVoice`; the packs come from `voicePacksProvider`).
-- `AudioPlayback` (port: `play(Clip)`, `stop`) with `Clip` (`path`, `ClipFormat` `wav`/`m4a`, `duration`) and
+- `AudioPlayback` (port: `play(Clip)`, `stop`) with `Clip` (`path`, `ClipFormat` `wav`/`m4a`, `duration`, the trim
+  points `start` and `end`, `playedLength`) and
   `PlaybackUnavailable`; `DevicePlayback` (the player of this device, one per show, `dispose` frees it).
 - `Dictation` (port: `availability(language)` → `DictationAvailability` `onDevice | deviceService | none`;
   `listen(language, {onDeviceOnly = true})` → a stream of `DictationText` (partial, then final), errors
@@ -41,21 +44,31 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
   → `DictationRoute`; `dictationProvider` (tests override it), `dictationLanguageFor(languageCode)`;
   `ensureDictation(context, language)` (for a microphone tap: the route, or explains and asks the parent gate) and
   `DictationButton` (the big microphone with live text, for the prompt screen).
+- Recordings: `Recording` (`RecordingId`, name, tags, `RecordingKind` `line`/`sound`, duration, trim points,
+  `playedLength`), `RecordingLimits`; `RecordingCatalog` (read port: `changes`, `recordings`, `recording`, `clipOf`;
+  what the theater reads, through `recordingCatalogProvider`); `Recorder` (port) with `RecorderFailure(RecorderProblem)`
+  and `recorderProvider`; `showRecordSheet(context, text:, speaker:, recording:)` → `RecordingKept(id, isNew)` |
+  `RecordingRemoved` | null (the record sheet: record, listen, re-record, trim, delete), `recordingNameFor`;
+  `SoundsTab` (the library's Sounds tab body); `RecordingTidier` (`deleteUnused(ids)`: what no stored story uses) with
+  `recordingTidierProvider`; `recordingUsageProvider` (`ResourceUsage` for recordings, wired by the shell to `stories`'
+  answer) and `recordingPlaybackProvider` (the sheet's and the tab's player; tests override it).
 
-**Depends on:** `resources` (allowed, not used yet; recordings will use its refs and tags). Packages in `data/`:
-`flutter_tts`, `flutter_onnxruntime`, `audioplayers`, `shared_preferences`, `path_provider`, `crypto`; the iOS
+**Depends on:** `resources` (refs, tags, `ResourceUsage` and `usesOfAll` for the recordings). Packages in `data/`:
+`flutter_tts`, `flutter_onnxruntime`, `audioplayers`, `record`, `drift`, `shared_preferences`, `path_provider`, `crypto`; the iOS
 runner's channel `kritzel/audio/personal_voice` and both runners' channel `kritzel/audio/dictation` (architecture §8).
-**Used by:** `stories` (the prompt screen's `DictationButton`, plan prompt-screen), `theater` (speaks a show's lines with `deviceVoiceProvider` and plays recorded clips with `DevicePlayback`;
-`TheaterClips` returns audio `Clip`s), `stories` (only the `VoiceSource` type of its test parameters, until plan
-theater-performance moves the play screens), `lib/main.dart` (licences) and `lib/app` (the settings hub's "Voices").
+**Used by:** `stories` (the prompt screen's `DictationButton`, plan prompt-screen), `theater` (speaks a show's lines
+with `deviceVoiceProvider` and plays recorded clips with `DevicePlayback`; its `RecordedClips` answers `TheaterClips`
+from `RecordingCatalog`), `editor` (the record sheet, the tidier), `lib/main.dart` (licences) and `lib/app` (the
+settings hub's "Voices", the library's Sounds tab, the usage wiring).
 **Invariants:** `audio` imports no other module but `resources` (no script, story, theater or AI type); a line is
 synthesized on the device only: a voice that needs the network or isn't installed is never chosen or listed
 ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)); a clip plays unchanged (never re-pitched or
 re-timed); a line's shape stays within `VoiceLimits` (the same values as the script's voice bounds, a theater test
 checks it); the voice packs are constructed in exactly one place (`voicePacksProvider`); nothing logs text, phonemes or
 audio; speech is recognized on the device, the device's recognition service only when the parent's setting is on
-(`dictationRoute`; the channels never start it otherwise, ADR-0024).
-**Internal layout:** three parts so far ([Structure (level 2)](#structure-level-2)):
+(`dictationRoute`; the channels never start it otherwise, ADR-0024); recordings never leave the device and are never
+logged; a recording is at most 60 s; its file is never re-encoded (trim points are stored and honoured by playback).
+**Internal layout:** four parts ([Structure (level 2)](#structure-level-2)):
 - `playback/`: `domain/audio_playback.dart` (`AudioPlayback`, `Clip`, `ClipFormat`, `PlaybackUnavailable`),
   `data/audio_player_playback.dart` (`AudioPlayerPlayback` over `audioplayers`), `presentation/device_playback.dart`
   (`DevicePlayback`); entry `playback/playback.dart`.
@@ -72,13 +85,16 @@ audio; speech is recognized on the device, the device's recognition service only
   `DictationText`, `DictationProblem`, `DictationFailure`, `NoDictation`); `data/` `DictationChannel`
   (`deviceDictation()`), `DictationPreferences`; `presentation/` `dictation_providers.dart`, `ensureDictation`,
   `DictationButton`, `DictationSettingCard`; entry `dictation/dictation.dart`.
+- `recordings/`: `domain/` `recording.dart`, `recording_catalog.dart` (`RecordingCatalog`, `RecordingLibrary`),
+  `recorder.dart`, `recording_tidier.dart`; `data/` `audio_database.dart` (drift, `audio.sqlite`),
+  `drift_recording_library.dart`, `record_recorder.dart` (`RecordRecorder` over the `record` package);
+  `presentation/` `recording_providers.dart`, `record_sheet.dart`, `sounds_tab.dart`; entry `recordings/recordings.dart`.
 
 ## Structure (level 2)
 Refines the `audio` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
 Each part is a folder `lib/features/audio/<part>/` with its own layers and an entry `<part>/<part>.dart`; `audio.dart`
 exports from the parts' files directly. `python3 scripts/check_boundaries.py` enforces the parts (config `parts.audio`
-in `architecture-rules.json`, `recordings` included before its folder exists). `voices` uses `dictation` only to show
-its `DictationSettingCard` in the Voices settings.
+in `architecture-rules.json`). `voices` uses `dictation` only to show its `DictationSettingCard` in the Voices settings.
 
 ```mermaid
 %% arch:level-2 audio
@@ -86,14 +102,13 @@ flowchart LR
   subgraph audio_["audio (level-1 block; public entry audio.dart)"]
     playback["playback<br/>AudioPlayback, Clip, DevicePlayback"]
     voices["voices<br/>VoiceSource, SpokenLine, RoutingVoice, own Piper voices, packs, clip cache,<br/>system voices, Personal Voice, voice preferences, Voices settings"]
-    recordings["recordings (plan record-in-place)"]
+    recordings["recordings<br/>Recording, RecordingCatalog, Recorder, audio.sqlite, record sheet, Sounds tab"]
     dictation["dictation<br/>Dictation, dictationRoute, channels, setting, ensureDictation, DictationButton"]
   end
   voices -- "play clips" --> playback
   voices -- "the dictation setting in the Voices settings" --> dictation
-  recordings -.-> playback
+  recordings -- "listen, play" --> playback
 ```
-Dashed: parts that don't exist yet, with their allowed dependencies.
 
 ## Voices (part `voices`)
 **Spoken lines** ([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)). A voice gets a
@@ -280,3 +295,36 @@ button and the setting at phone and tablet sizes with a fake `Dictation`, and `i
 (the real channel's availability and route per language in the job summary; the explain → gate → setting flow and the
 switch in the Voices settings with a fake). Real speech is checked on the owner's devices (iPhone in flight mode,
 an Android phone).
+
+## Recordings (part `recordings`)
+Plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md); ADR-0019's amendment.
+
+**Data.** `audio.sqlite` (`AudioDatabase`, drift, schema 1, dump in `drift_schemas/audio/`): `recordings` (id, name,
+description, transcript (null for now), kind `line`/`sound`, duration, format, `trim_start_ms`, `trim_end_ms`, origin,
+created) and `recording_tags` (foreign key with cascade). One file per recording, `<app documents>/audio/<id>.m4a`
+(AAC-LC, mono, 44.1 kHz, 64 kbit/s). `DriftRecordingLibrary` moves a kept take from `takes/` into place, deletes the row
+and the file together, and clears `takes/` when it first opens (takes left by a crash).
+
+**Recording.** `RecordRecorder` (over the `record` package, BSD-3-Clause) is the only code that touches the microphone;
+on iOS the session plays through the speaker and allows Bluetooth. A refused permission or a missing microphone is a
+`RecorderFailure`; the sheet explains it. The take stops at 60 s and when the app leaves the foreground.
+
+**The record sheet** (`showRecordSheet`, full sheet, `recordSheet`): the line's text large and its speaker; a big
+record button with a timer and a level meter; then listen, trim with two handles (`RangeSlider`, at least 0.3 s
+kept), record again, delete (only for a recording that exists) and "Use this". Closing without "Use this" discards the
+take. A recording that can't be found says so and offers to record again. Results: `RecordingKept(id, isNew)` (a new
+recording named after the line, `recordingNameFor`, or the trim of the old one changed), `RecordingRemoved` (the line
+loses its recording; the recording stays in the Sounds tab) or null.
+
+**The Sounds tab** (`SoundsTab`, the library's fifth tab): the recordings newest first with play/stop, name, tags and
+"Used in …" (from `ResourceUsage`); rename, tags (the family's tag rules from `resources`), and delete behind the
+parent gate naming the stories that use it ("The voice speaks that line again."). An empty tab says how to make one.
+
+**Tidying.** An editor session remembers the recordings it made; when it closes, `RecordingTidier` deletes those that
+no stored story uses (an unsaved change keeps nothing). A recording kept in the Sounds tab but used nowhere stays.
+
+Tests: the domain (names, tags, trim), the drift library over a temp folder (add, update, delete, takes, clips),
+the record sheet and the Sounds tab at phone and tablet sizes with a fake recorder and player, the tidier, and
+`integration_test/record_in_place_test.dart` (the acceptance walk with a stand-in recorder;
+`--dart-define=KRITZEL_REAL_RECORDER=true` records with the simulator's microphone).
+

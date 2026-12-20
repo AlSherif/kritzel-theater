@@ -59,3 +59,25 @@ only performs. The engine was about 4,000 lines of `theater`, built behind ports
 - `TheaterScreen` reads its default voice from `audio`'s providers, so it needs a `ProviderScope` (the app has one; the
   developer player got one).
 - "Delete all data" asks `audio` too once it holds recordings.
+
+## Amendment: recordings built (2026-12-20, plan [record-in-place](../../plans/m4-story-writing-8-record-in-place.md))
+- **The part `recordings`** (`audio/recordings`, used by the other parts only through `recordings/recordings.dart`;
+  `recordings → playback`): `audio.sqlite` (drift, schema 1: `recordings` with id, name, description, transcript (null
+  for now), kind hint `line`/`sound`, duration, format, trim start and end, origin, created; `recording_tags`), one file
+  per recording in `<app documents>/audio/<id>.m4a` (AAC-LC, mono, 44.1 kHz, 64 kbit/s, at most 60 s); unkept takes in
+  `<app documents>/audio/takes/`, cleared when the library first opens.
+- **The recorder** is the `record` package (BSD-3-Clause; AVFoundation on iOS, MediaCodec/MediaRecorder on Android, no
+  Play Services) behind `audio`'s own `Recorder` port, only in `recordings/data`; no own channel. Recording stops when
+  the app leaves the foreground.
+- **Trim** points are stored with the recording and honoured by playback (`Clip.start`/`end`, `playedLength`); the file
+  is never re-encoded.
+- **Read and write:** `RecordingCatalog` (read: recordings, one recording, its clip) is what the theater reads;
+  `RecordingLibrary` adds, changes and deletes. The record sheet (`showRecordSheet`: record, listen, re-record, trim
+  with two handles, delete) and the Sounds tab body (`SoundsTab`: list, play, name, tags, "Used in", delete behind the
+  parent gate naming its users) are `audio`'s screens.
+- **Usage:** `audio` asks `ResourceUsage` (wired by the shell to `stories`' answer, `story_uses` indexes
+  `SayStep.recording`); `RecordingTidier` deletes the recordings an editor session made that no stored story uses.
+  A deleted recording leaves its `ClipRef` in the story; the line speaks with the voice again (ADR-0022).
+- Recordings never leave the device and are never logged; the microphone permission text names recording lines.
+- "Delete all data" doesn't exist yet; when it comes it asks `audio` too.
+

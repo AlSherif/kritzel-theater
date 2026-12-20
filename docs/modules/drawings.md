@@ -808,7 +808,7 @@ suggestion chips (most used first, filtered by what is typed); every change is w
 write's result is shown; a failed write shows the stored tags again), and a tag typed but not added is kept when the
 sheet closes, like a typed name. Editing names and tags needs no parent gate (organising); deleting a drawing or a
 figure is behind it (`confirmByParent` in `lib/core`: hold a button for 2 s). Its dialog names the users first
-(`usesOfAll`, `usedInText`: "Used in “Meadow”, “Dragon trip” and 2 more."; a drawing: its own users and those of its
+(`usesOfAll` from `resources`, `usedInText`: "Used in “Meadow”, “Dragon trip” and 2 more."; a drawing: its own users and those of its
 figures and plates, which go with it), then the delete proceeds; the users fall back (a placeholder figure, paper). A figure is deleted through
 `FigureDeleter` (the delete and, for a cut-out, the plate painted again), shared with the AI results' "back to the
 background", which needs no gate (a correction of the scan). Plans
