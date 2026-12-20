@@ -11,20 +11,3 @@ String useName(AppLocalizations l10n, ResourceUse use) =>
     (use.user.kind == ResourceKind.stageSet
         ? l10n.stageSetUnnamed
         : l10n.storyUnnamed);
-
-/// The users of every one of [resources], each once, in order; a failing answer counts as none
-/// (the delete still asks the parent gate).
-Future<List<ResourceUse>> usesOfAll(
-    ResourceUsage usage, Iterable<ResourceRef> resources) async {
-  final found = <ResourceRef, ResourceUse>{};
-  for (final resource in resources) {
-    try {
-      for (final use in await usage.usesOf(resource)) {
-        found.putIfAbsent(use.user, () => use);
-      }
-    } catch (_) {
-      // Unknown users: the dialog just doesn't name them.
-    }
-  }
-  return [...found.values];
-}
