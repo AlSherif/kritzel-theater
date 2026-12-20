@@ -27,7 +27,8 @@ final libraryTabProvider =
 
 /// The family's library, opened from the home: one tab per kind of thing (stories, figures,
 /// stage sets, images, sounds). The modules provide the tab bodies; Sounds is a placeholder
-/// until audio items arrive (M4).
+/// until audio items arrive (M4). "Make a story" from the Stories tab, a stage set, picked
+/// figures or a picture opens the stories module's writer (plan prompt-screen).
 class LibraryHomeScreen extends ConsumerStatefulWidget {
   const LibraryHomeScreen(
       {super.key,
@@ -51,6 +52,17 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
 }
+
+// The writer's doors (plan prompt-screen, Decision 1): the tabs don't use the writer.
+void _makeStory(BuildContext context) => openStoryMaker(context);
+
+void _makeStoryOn(BuildContext context, StageSetId stageSet) =>
+    openStoryMaker(context, stageSets: [stageSet]);
+
+void _makeStoryWith(BuildContext context,
+        {List<DrawingId> pictures = const [],
+        List<FigureId> figures = const []}) =>
+    openStoryMaker(context, pictures: pictures, figures: figures);
 
 void _tryOnStage(BuildContext context, DrawingId drawing) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -142,11 +154,16 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
           children: [
             for (final tab in LibraryTab.values)
               switch (tab) {
-                LibraryTab.stories => const StoriesTab(),
-                LibraryTab.figures => const FiguresTab(),
-                LibraryTab.stageSets =>
-                  StageSetsTab(onTry: widget.onTryStageSet),
+                LibraryTab.stories => const StoriesTab(
+                    onMakeStory: _makeStory,
+                    onOpenDraft: openStoryDraft,
+                    onMakeNewFrom: makeNewStoryFrom),
+                LibraryTab.figures =>
+                  const FiguresTab(onMakeStory: _makeStoryWith),
+                LibraryTab.stageSets => StageSetsTab(
+                    onTry: widget.onTryStageSet, onMakeStory: _makeStoryOn),
                 LibraryTab.images => ImagesTab(
+                    onMakeStory: _makeStoryWith,
                     onTryOnStage: widget.onTryOnStage,
                     onMakeStageSet: widget.onMakeStageSet,
                     onMakeStageSetDrafts: widget.onMakeStageSetDrafts,

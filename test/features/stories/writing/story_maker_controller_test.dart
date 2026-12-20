@@ -1,0 +1,442 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The maker's session (plan prompt-screen, T1): writing stores a draft at once, busy and
+// cancel (a story that still arrives is kept), problems, the change round touches only the
+// scenes asked for, the answers for painted figures, rename, done, throw away, a new version,
+// and the session's pure rules. Synthetic figures only.
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show AiProblem;
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_session.dart';
+import 'package:kritzel_theater/features/stories/writing/presentation/story_maker_controller.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+
+import 'fake_script_author.dart';
+import 'writing_fixtures.dart';
+
+final class _Catalog implements FigureCatalog {
+  @override
+  Future<Figure?> figure(FigureId id) async => switch (id.value) {
+        'plate-meadow' || 'rabbit' || 'tree' => Figure(
+            id: id,
+            drawing: const DrawingId('meadow'),
+            defaultRole: DefaultRole.fixed,
+            name: id.value == 'rabbit' ? 'Hoppel' : null,
+            box: PixelBox(x: 0, y: 0, width: 10, height: 10),
+            createdAt: created,
+            plate:
+                id.value == 'plate-meadow' ? const AllCutOutsRemoved() : null,
+          ),
+        _ => null,
+      };
+
+  @override
+  Future<FigureMetadata?> figureMetadata(FigureId id) async => null;
+
+  @override
+  Future<DrawingMetadata?> drawingMetadata(DrawingId id) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _Sets implements StageSetLibrary {
+  final sets = {'set1': meadowSet()};
+
+  @override
+  Future<StageSet?> stageSet(StageSetId id) async => sets[id.value];
+
+  @override
+  Future<StageSet> save(StageSet set) async => sets[set.id.value] = set;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  late DriftStoryLibrary library;
+  late FakeScriptAuthor author;
+  late _Sets sets;
+  var ids = 0;
+
+  setUp(() {
+    library = DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+    author = FakeScriptAuthor();
+    sets = _Sets();
+    ids = 0;
+  });
+  tearDown(() => library.close());
+
+  StoryMakerController controller(
+          {List<StageSetId> stageSets = const [StageSetId('set1')],
+          String prompt = 'Hoppel sucht seinen Ball.'}) =>
+      StoryMakerController(
+        author: author,
+        material: StoryMaterial(_Catalog(), sets),
+        library: library,
+        stageSets: sets,
+        inputs: MakerInputs(
+            stageSets: stageSets,
+            pictures: const [DrawingRef('picked')],
+            prompt: prompt,
+            tone: 'funny',
+            language: 'de'),
+        clock: () => DateTime.utc(2026, 12, 20),
+        newId: () => 'story-${ids++}',
+      );
+
+  test('writing stores the story at once as a draft with its brief', () async {
+    final c = controller();
+    expect(await c.write(), isTrue);
+    expect(c.busy, isFalse);
+    expect(c.problem, isNull);
+    final story = c.story!;
+    expect(story.marks, [SystemMark.draft]);
+    expect(story.title, 'The lost ball');
+    expect(story.language, 'de');
+    expect(story.origin, ResourceOrigin.madeHere);
+    // The picked picture, then the drawing behind the stage set's plate.
+    expect(story.sources, const [DrawingRef('picked'), DrawingRef('meadow')]);
+    expect(story.brief!.prompt, 'Hoppel sucht seinen Ball.');
+    expect(story.brief!.tone, 'funny');
+    expect(story.brief!.stageSets, const [StageSetId('set1')]);
+    expect(c.outline.map((o) => o.scene), ['s1', 's2']);
+    final stored = (await library.stories()).single;
+    expect(stored.id, const StoryId('story-0'));
+    expect(stored.isDraft, isTrue);
+    expect(author.requests.single.language, 'de');
+  });
+
+  test('busy while writing; cancel goes back, and the late story is kept',
+      () async {
+    final c = controller();
+    author.hold();
+    final writing = c.write();
+    await pumpEventQueue();
+    expect(c.busy, isTrue);
+    c.cancel();
+    expect(c.busy, isFalse);
+    expect(c.story, isNull);
+    author.release();
+    expect(await writing, isFalse);
+    expect(c.story, isNull);
+    // Paid for: kept quietly under "Drafts".
+    final kept = (await library.stories()).single;
+    expect(kept.isDraft, isTrue);
+  });
+
+  test('an AI failure is the problem; trying again writes', () async {
+    final c = controller();
+    author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+    expect(await c.write(), isFalse);
+    expect((c.problem as MakerAiFailed).problem, AiProblem.offline);
+    expect(await library.stories(), isEmpty);
+    expect(await c.write(), isTrue);
+    expect(c.problem, isNull);
+  });
+
+  test(
+      'an invalid story and lost own lines are problems; the story without '
+      'the lost line can be kept', () async {
+    final c = controller();
+    author.failNext = AuthorInvalid(const [], const ['unknown place']);
+    await c.write();
+    expect(c.problem, isA<MakerInvalid>());
+    final written = await FakeScriptAuthor().write(meadowRequest());
+    author.failNext = AuthorOwnLinesLost(
+        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        story: written);
+    await c.write();
+    final lost = c.problem as MakerOwnLinesLost;
+    expect(lost.lost.single.text, 'Wo ist mein Ball?');
+    expect(await c.keepWithoutLostLines(), isTrue);
+    expect(c.story!.marks, [SystemMark.draft]);
+  });
+
+  test('too much material is said before anything is sent', () async {
+    final c = controller(prompt: 'x' * (maxStoryInputCharacters + 10));
+    expect(await c.write(), isFalse);
+    expect(c.problem, isA<MakerTooMuch>());
+    expect(author.requests, isEmpty);
+    expect(await c.estimateWrite(), isNull);
+    expect(await c.fits(), isFalse);
+  });
+
+  test('the change round changes only the scene asked for and stores it',
+      () async {
+    final c = controller();
+    await c.write();
+    final before = switch (c.story!.content) {
+      ScriptedStory(:final script) => script,
+    };
+    expect(c.hasChanges, isFalse);
+    c.setSceneChange('s2', 'The owl finds it.');
+    expect(c.hasChanges, isTrue);
+    expect(await c.estimateChange(), 0.004);
+    expect(await c.sendChanges(), isTrue);
+    final after = switch (c.story!.content) {
+      ScriptedStory(:final script) => script,
+    };
+    expect(identical(after.scenes[0], before.scenes[0]), isTrue);
+    expect((after.scenes[1].timeline.single as SayStep).text,
+        'Changed: The owl finds it.');
+    expect(author.changes.single.single.scene, 's2');
+    expect(c.sceneChange('s2'), isEmpty);
+    expect(c.story!.marks, [SystemMark.draft]);
+    final stored = (await library.story(c.story!.id))!;
+    expect(
+        (switch (stored.content) {
+          ScriptedStory(:final script) => script,
+        })
+            .scenes[1]
+            .timeline
+            .whereType<SayStep>()
+            .single
+            .text,
+        'Changed: The owl finds it.');
+  });
+
+  test(
+      'a painted figure: yes takes it out of the background, no keeps it '
+      'with the next change round', () async {
+    final tree = BackgroundFigure(const StageSetId('set1'), const ScreenId('a'),
+        const PlacedFigureId('pt'), const FigureRef('tree'));
+    final owl = BackgroundFigure(const StageSetId('set1'), const ScreenId('b'),
+        const PlacedFigureId('po'), const FigureRef('owl'));
+    author.takeFromBackground = [tree, owl];
+    final c = controller();
+    await c.write();
+    expect(c.toAsk, [tree, owl]);
+    await c.answerBackground(tree, takeOut: true, name: 'Baum');
+    final placed = sets.sets['set1']!.screens.first.figures
+        .firstWhere((f) => f.id == const PlacedFigureId('pt'));
+    expect((placed.role, placed.makesSounds), (StageRole.actor, true));
+    await c.answerBackground(owl, takeOut: false, name: 'Eule');
+    expect(c.toAsk, isEmpty);
+    expect(c.keptInBackground, ['Eule']);
+    expect(c.hasChanges, isTrue);
+    author.takeFromBackground = const [];
+    await c.sendChanges();
+    expect(author.changes.single.single.scene, isNull);
+    expect(author.changes.single.single.text, contains('"Eule"'));
+    expect(c.keptInBackground, isEmpty);
+  });
+
+  test('rename, done and throw away', () async {
+    final c = controller();
+    await c.write();
+    await c.rename('  Der Ball  ');
+    expect((await library.story(c.story!.id))!.title, 'Der Ball');
+    expect(await c.done(), isTrue);
+    expect(c.story!.marks, isEmpty);
+    expect((await library.stories()).single.isDraft, isFalse);
+    expect(await c.throwAway(), isTrue);
+    expect(await library.stories(), isEmpty);
+  });
+
+  test('a new version is a draft based on the story; the original stays',
+      () async {
+    final c = controller();
+    await c.write();
+    await c.done();
+    final copy = (await c.newVersion())!;
+    expect(copy.id, isNot(c.story!.id));
+    expect(copy.basedOn, c.story!.id);
+    expect(copy.marks, [SystemMark.draft]);
+    expect(copy.brief!.prompt, c.story!.brief!.prompt);
+    expect((await library.story(c.story!.id))!.marks, isEmpty);
+    expect(await library.stories(), hasLength(2));
+  });
+
+  test('a reopened draft asks again for the painted figures it casts',
+      () async {
+    final c = controller();
+    await c.write();
+    final draft = c.story!;
+    // The story casts the tree, painted into screen a.
+    final script = switch (draft.content) {
+      ScriptedStory(:final script) => script,
+    };
+    final withTree = storyWith(draft,
+        script: StoryScript(
+          cast: [
+            CastMember(
+                id: const RoleId('tree'),
+                name: 'Baum',
+                figure: const FigureRef('tree')),
+          ],
+          scenes: [
+            Scene(
+              id: 's1',
+              backdrop: script.scenes.first.backdrop,
+              onStage: const [
+                Placement(role: RoleId('tree'), at: StagePoint(0.8, 0.9)),
+              ],
+              timeline: const [SayStep(RoleSpeaker(RoleId('tree')), 'Hallo.')],
+            ),
+          ],
+        ));
+    final reopened = controller();
+    await reopened.open(withTree);
+    expect(reopened.inputs.prompt, 'Hoppel sucht seinen Ball.');
+    expect(reopened.inputs.language, 'de');
+    expect(reopened.outline, isEmpty);
+    expect(reopened.toAsk.single.placed, const PlacedFigureId('pt'));
+  });
+
+  group('rules', () {
+    test(
+        'the brief takes the prompt or the own lines, a seed only without a '
+        'prompt', () {
+      final idea = MakerInputs(
+          prompt: '  Ein Ball.  ',
+          seed: 'rescue',
+          tone: 'calm',
+          language: 'de');
+      expect(briefOf(idea).prompt, 'Ein Ball.');
+      expect(briefOf(idea).seed, isNull);
+      expect(briefOf(idea.copyWith(prompt: '')).seed, 'rescue');
+      final lines = idea.copyWith(
+          ownLinesMode: true, ownLines: 'Hoppel: Hallo!\n\n  Ende.  ');
+      expect(briefOf(lines).prompt, isNull);
+      expect(briefOf(lines).ownLines, ['Hoppel: Hallo!', 'Ende.']);
+      expect(briefOf(lines).seed, 'rescue');
+      expect(canWrite(lines), isTrue);
+      expect(canWrite(lines.copyWith(ownLines: ' \n ')), isFalse);
+      expect(canWrite(idea.copyWith(prompt: '')), isTrue);
+    });
+
+    test('inputs come back from a brief', () {
+      final inputs = MakerInputs.ofBrief(
+          StoryBrief(
+              ownLines: const ['A: b'],
+              genre: 'ballad',
+              stageSets: const [StageSetId('set1')]),
+          language: 'en',
+          sources: const [DrawingRef('d')]);
+      expect(inputs.ownLinesMode, isTrue);
+      expect(inputs.ownLines, 'A: b');
+      expect(inputs.genre, 'ballad');
+      expect(inputs.pictures, const [DrawingRef('d')]);
+    });
+
+    test('change requests per scene in order, the whole story last', () {
+      final requests = changeRequestsOf(
+          {'s2': ' Mehr Regen ', 's1': '', 'gone': 'x'},
+          'Kürzer',
+          ['s1', 's2']);
+      expect([for (final r in requests) (r.scene, r.text)],
+          [('s2', 'Mehr Regen'), (null, 'Kürzer')]);
+    });
+
+    test('surprise picks another seed', () {
+      expect(surpriseSeed('lostAndFound', (_) => 0), isNot('lostAndFound'));
+      expect(storySeeds.map((s) => s.id),
+          contains(surpriseSeed(null, (n) => n - 1)));
+    });
+
+    test('a new story id is 32 hex digits', () {
+      expect(newStoryId(), matches(RegExp(r'^[0-9a-f]{32}$')));
+    });
+  });
+
+  // Code review of plan prompt-screen: paid answers are never dropped, and nothing is saved
+  // twice or over a newer version.
+  test(
+      'a change round the family stopped waiting for still replaces the '
+      'reviewed story', () async {
+    final c = controller();
+    await c.write();
+    c.setSceneChange('s2', 'pond');
+    author.hold();
+    final sending = c.sendChanges();
+    await pumpEventQueue();
+    c.cancel();
+    expect(c.busy, isFalse);
+    author.release();
+    expect(await sending, isTrue);
+    final script = (c.story!.content as ScriptedStory).script;
+    expect(linesOf(script.scenes[1]).single.text, 'Changed: pond');
+    expect(c.hasChanges, isFalse);
+    await c.done();
+    final stored = await library.story(c.story!.id);
+    expect(
+        (stored!.content as ScriptedStory)
+            .script
+            .scenes[1]
+            .timeline
+            .whereType<SayStep>()
+            .single
+            .text,
+        'Changed: pond');
+  });
+
+  test('a write stopped while its own lines were lost is kept as a draft',
+      () async {
+    final c = controller();
+    final written = await FakeScriptAuthor().write(meadowRequest());
+    author.hold();
+    author.failNext = AuthorOwnLinesLost(
+        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        story: written);
+    final writing = c.write();
+    await pumpEventQueue();
+    c.cancel();
+    author.release();
+    expect(await writing, isFalse);
+    expect(c.problem, isNull);
+    expect((await library.stories()).single.isDraft, isTrue);
+  });
+
+  test('lost own lines in a change round can be kept, once', () async {
+    final c = controller();
+    await c.write();
+    final id = c.story!.id;
+    c.setSceneChange('s2', 'pond');
+    final changed =
+        await FakeScriptAuthor(title: 'Kept').write(meadowRequest());
+    author.failNext = AuthorOwnLinesLost(
+        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        story: changed);
+    expect(await c.sendChanges(), isFalse);
+    expect(c.problem, isA<MakerOwnLinesLost>());
+    final first = c.keepWithoutLostLines();
+    final second = c.keepWithoutLostLines();
+    expect(await first, isTrue);
+    expect(await second, isFalse);
+    expect(c.problem, isNull);
+    expect((c.story!.id, c.story!.title), (id, 'Kept'));
+    expect((await library.stories()).single.title, 'Kept');
+  });
+
+  test('the maker keeps own lines and the prompt within the brief limits', () {
+    MakerInputs lines(String text) =>
+        MakerInputs(ownLinesMode: true, ownLines: text, language: 'de');
+    expect(canWrite(lines(List.filled(maxMakerOwnLines, 'A: hi').join('\n'))),
+        isTrue);
+    expect(
+        canWrite(lines(List.filled(maxMakerOwnLines + 1, 'A: hi').join('\n'))),
+        isFalse);
+    expect(canWrite(lines('A: ${'x' * maxMakerLineLength}')), isFalse);
+    expect(
+        canWrite(
+            MakerInputs(prompt: 'x' * maxMakerPromptLength, language: 'de')),
+        isTrue);
+    expect(
+        canWrite(MakerInputs(
+            prompt: 'x' * (maxMakerPromptLength + 1), language: 'de')),
+        isFalse);
+  });
+}

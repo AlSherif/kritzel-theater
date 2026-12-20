@@ -54,6 +54,50 @@ void main() {
   }
 
   for (final (size, label) in librarySizes) {
+    testWidgets('picks figures for a story ($label)', (tester) async {
+      await h.fill(tester);
+      List<FigureId>? made;
+      await h.pump(
+          tester,
+          size,
+          FiguresTab(
+              onMakeStory: (_, {pictures = const [], figures = const []}) =>
+                  made = figures));
+      await h.tapKey(tester, 'figuresPickForStory');
+      expect(find.byKey(const ValueKey('figuresPickBar')), findsOneWidget);
+      expect(
+          tester
+              .widget<FilledButton>(
+                  find.byKey(const ValueKey('figuresMakeStory')))
+              .onPressed,
+          isNull);
+      final mia = h.figures['Mia']!.id.value,
+          ball = h.figures['Ball']!.id.value;
+      Future<void> tap(String id) async {
+        final tile = find.byKey(ValueKey('figure-$id'));
+        await tester.scrollUntilVisible(tile, 100,
+            scrollable: h.scrollableOf('libraryFigures'));
+        // Near its top: the tile may show only partly.
+        await tester.tapAt(tester.getTopLeft(tile) + const Offset(24, 24));
+        await h.settle(tester);
+      }
+
+      await tap(mia);
+      // Picking doesn't open the sheet.
+      expect(find.byType(FigureSheet), findsNothing);
+      expect(find.byKey(ValueKey('figurePicked-$mia')), findsOneWidget);
+      await tap(ball);
+      await tap(ball);
+      expect(find.byKey(ValueKey('figurePicked-$ball')), findsNothing);
+      await tap(ball);
+      expect(find.text('Make a story (2)'), findsOneWidget);
+      await h.tapKey(tester, 'figuresMakeStory');
+      expect(made, [h.figures['Mia']!.id, h.figures['Ball']!.id]);
+      // Picking ends; tapping opens the sheet again.
+      expect(find.byKey(const ValueKey('figuresPickBar')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the tab lists the figures with their role icons ($label)',
         (tester) async {
       await h.fill(tester);

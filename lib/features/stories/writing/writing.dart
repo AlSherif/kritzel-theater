@@ -5,8 +5,9 @@
 /// format, its schema, instructions, parser and mapping to format v3); the [StoryRequest] the
 /// writer is asked, built from a story's brief over the chosen stage sets and the library's
 /// figure facts (text only); the modifier list (tones, genres, story seeds); the family's own
-/// lines; the change round's merge that keeps untouched scenes. The prompt and review screens
-/// come with plan prompt-screen. Uses the parts `script`, `stage_sets` and `library`.
+/// lines; the change round's merge that keeps untouched scenes; "Make a story" and the review
+/// (plan prompt-screen: the maker's session, its screens and the doors the library's tabs are
+/// given). Uses the parts `script`, `stage_sets` and `library`.
 ///
 /// The entry the other parts of `stories` use (the module's own public entry is `stories.dart`;
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "Writing (part)".
@@ -54,5 +55,11 @@ export 'domain/story_request.dart'
         maxStoryInputCharacters,
         paperPlace,
         suggestedLook;
+export 'domain/story_session.dart'
+    show MakerInputs, briefOf, canWrite, newStoryId, newVersionOf;
+export 'presentation/story_doors.dart'
+    show makeNewStoryFrom, openStoryDraft, openStoryMaker;
+export 'presentation/story_maker_screen.dart' show StoryMakerScreen;
+export 'presentation/story_review_screen.dart' show StoryReviewScreen;
 export 'presentation/writing_providers.dart'
     show scriptAuthorProvider, storyMaterialProvider;

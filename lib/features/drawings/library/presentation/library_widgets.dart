@@ -32,6 +32,11 @@ typedef MakeStageSetDrafts = void Function(
     BuildContext context, List<DrawingId> drawings,
     {required bool onePerPhoto});
 
+/// "Make a story" with [pictures] or [figures] (wired by the app: the stories module's writer,
+/// pre-filled; a picture first becomes a stage set; plan prompt-screen, Decision 1).
+typedef MakeStory = void Function(BuildContext context,
+    {List<DrawingId> pictures, List<FigureId> figures});
+
 /// Shows in another library tab what was made from [drawing] (wired by the app: the Figures or
 /// the Stage sets tab in its by-image view, starting at that image).
 typedef ShowFromDrawing = void Function(

@@ -15,6 +15,10 @@ final class _Stage implements StoryStage {
       calls.add('story ${story.value}');
 
   @override
+  Future<void> playDraft(BuildContext context, Story story) async =>
+      calls.add('draft ${story.id.value}');
+
+  @override
   Future<void> playStageSet(BuildContext context, StageSet set,
           {required bool Function(FigureRef figure) available,
           List<ShowFigure> extras = const [],
@@ -42,6 +46,19 @@ void main() {
     final notWired = throwsA(isA<StateError>()
         .having((e) => e.message, 'message', 'StoryStage not wired'));
     expect(() => stage.playStory(context, const StoryId('x')), notWired);
+    expect(
+        () => stage.playDraft(
+            context,
+            Story(
+                id: const StoryId('d'),
+                title: 'Draft',
+                language: 'en',
+                createdAt: DateTime.utc(2026),
+                updatedAt: DateTime.utc(2026),
+                content: ScriptedStory(StoryScript(cast: const [], scenes: [
+                  Scene(id: 'one', timeline: const [SayStep(Narrator(), 'Hi.')])
+                ])))),
+        notWired);
     expect(() => stage.playStageSet(context, set, available: (_) => true),
         notWired);
     expect(() => stage.tryOnStage(context), notWired);

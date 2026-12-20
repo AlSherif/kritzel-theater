@@ -33,7 +33,8 @@ final class StoryModifier {
 }
 
 /// The tones (plan script-author, Decision 16: the spike's measured texts, the revised
-/// `exciting`, `dreamy` from the reserve and the owner's `unbearablyBoring`). Pick none or one.
+/// `exciting`, `dreamy` from the reserve and the owner's `unbearablyBoring`, revised to be
+/// sarcastically funny, plan prompt-screen T1b). Pick none or one.
 const storyTones = [
   StoryModifier(ModifierKind.tone, 'funny',
       en: 'Funny',
@@ -81,11 +82,18 @@ const storyTones = [
   StoryModifier(ModifierKind.tone, 'unbearablyBoring',
       en: 'Unbearably boring',
       de: 'Unerträglich langweilig',
-      instruction: 'Make it comically, unbearably boring: the characters talk '
-          'at length about tiny dull things, wait, yawn and repeat '
-          'themselves, and every hint of excitement fizzles out at once. '
-          'The joke is that nothing happens; keep it short and gentle, so the '
-          'boredom itself is funny.'),
+      // Revised (owner, 2026-12-20): so boring that it hurts, and funny again because of it.
+      instruction: 'Make it so boring that it hurts, and funny again because '
+          'of it: the narrator explains tiny, ordinary things at great length '
+          'and with deep seriousness; for long stretches nothing happens at '
+          'all; the characters notice how little happens, sigh and politely '
+          'complain about it; every exciting setup (a strange noise, a closed '
+          'door, a map) fizzles into nothing at once, and even what the '
+          'family asks for happens in the dullest way possible; one tedious '
+          'thing (a counted step, a remark said again) comes back again and '
+          'again as a running gag. Grey clouds hang over every scene. Keep it '
+          'kind and child-friendly, and still a whole story with a beginning '
+          'and an end.'),
 ];
 
 /// The genres (Decision 16: the spike's six and the owner's `ballad`). Pick none or one.
