@@ -90,21 +90,54 @@ void main() {
           client.close();
         }
         stdout.writeln('Free models listed: ${candidates.length}');
+        // KRITZEL_FREE_PROBE_ONLY probes these again; the others keep their earlier probes.
+        final only = list(env['KRITZEL_FREE_PROBE_ONLY']).toSet();
+        final file = File('$rawRoot/candidates.json');
+        final earlier = <String, Map<String, Object?>>{
+          if (only.isNotEmpty && file.existsSync())
+            for (final c in ((jsonDecode(file.readAsStringSync())
+                as Map)['candidates'] as List))
+              (c as Map)['id'] as String: c.cast<String, Object?>(),
+        };
+        final probed = [
+          for (final c in candidates)
+            if (only.isEmpty ||
+                only.contains(c.id) ||
+                !earlier.containsKey(c.id))
+              c,
+        ];
         final events = <RateLimitEvent>[];
-        final probes = await probeCandidates(key!, candidates,
+        final probes = await probeCandidates(key!, probed,
             inner: http.Client.new,
             pacer: pacer,
             progress: stdout.writeln,
             onRateLimit: events.add);
         logLimits(events, 'probe');
-        File('$rawRoot/candidates.json')
+        final now = DateTime.now().toUtc().toIso8601String();
+        Map<String, Object?> entry(FreeCandidate c) {
+          final i = probed.indexOf(c);
+          final before = earlier[c.id];
+          if (i < 0) return before!;
+          return {
+            ...c.toJson(),
+            'probedAt': now,
+            'probes': probes[i].toJson(),
+            if (before != null)
+              'earlierProbes': [
+                ...((before['earlierProbes'] as List?) ?? const []),
+                {
+                  'at': before['probedAt'],
+                  ...(before['probes'] as Map).cast<String, Object?>()
+                },
+              ],
+          };
+        }
+
+        file
           ..createSync(recursive: true)
           ..writeAsStringSync('${const JsonEncoder.withIndent('  ').convert({
-                'at': DateTime.now().toUtc().toIso8601String(),
-                'candidates': [
-                  for (final (i, c) in candidates.indexed)
-                    {...c.toJson(), 'probes': probes[i].toJson()},
-                ],
+                'listedAt': now,
+                'candidates': [for (final c in candidates) entry(c)],
               })}\n');
       case 'scan':
         final only = list(env['KRITZEL_EVAL_PHOTOS']).toSet();
@@ -159,10 +192,12 @@ void main() {
             budgetUsd: budget,
             concurrency: 1,
             out: '$local/writer',
+            completionTimeout: outerCompletionTimeout,
           ),
           inputs: buildInputs(loadInputPhotos()),
           http: () {
-            final transport = FreeTransport(http.Client(), pacer: pacer);
+            final transport = FreeTransport(http.Client(),
+                pacer: pacer, attemptTimeout: const Duration(seconds: 240));
             transports.add(transport);
             return RecordingClient(transport, key);
           },

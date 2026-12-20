@@ -53,6 +53,10 @@ const defaultBackoff = [
   Duration(minutes: 10),
 ];
 
+/// The app client's timeout around a request in the eval: long enough for the back-off waits
+/// (each send has its own [FreeTransport.attemptTimeout]).
+const outerCompletionTimeout = Duration(hours: 1);
+
 /// At least this long between two requests (under OpenRouter's 20 free requests a minute).
 const defaultSpacing = Duration(seconds: 4);
 
@@ -291,13 +295,16 @@ enum LimitKind {
 /// One 429 the transport met.
 final class RateLimitEvent {
   RateLimitEvent(this.at, this.model, this.kind, this.message,
-      {this.provider, this.limit, this.remaining, this.resetAt});
+      {this.provider, this.raw, this.limit, this.remaining, this.resetAt});
 
   final DateTime at;
   final String model;
   final LimitKind kind;
   final String message;
   final String? provider;
+
+  /// The provider's own error (`error.metadata.raw`), cut to 300 characters.
+  final String? raw;
   final int? limit, remaining;
   final DateTime? resetAt;
 
@@ -307,6 +314,7 @@ final class RateLimitEvent {
         'kind': kind.name,
         'message': message,
         if (provider != null) 'provider': provider,
+        if (raw != null) 'raw': raw,
         if (limit != null) 'limit': limit,
         if (remaining != null) 'remaining': remaining,
         if (resetAt != null) 'resetAt': resetAt!.toUtc().toIso8601String(),
@@ -356,8 +364,17 @@ RateLimitEvent classifyRateLimit(String model, Map<String, String> headers,
     _ when limit != null && limit <= 20 => LimitKind.perMinute,
     _ => LimitKind.unknown,
   };
+  final rawValue = metadata is Map ? metadata['raw'] : null;
+  final raw = rawValue == null
+      ? null
+      : (rawValue is String ? rawValue : jsonEncode(rawValue));
   return RateLimitEvent(now, model, kind, message,
-      provider: provider, limit: limit, remaining: remaining, resetAt: resetAt);
+      provider: provider,
+      raw:
+          raw == null || raw.length <= 300 ? raw : '${raw.substring(0, 300)} …',
+      limit: limit,
+      remaining: remaining,
+      resetAt: resetAt);
 }
 
 /// Keeps at least [spacing] between two sends of every transport sharing it.
@@ -427,7 +444,8 @@ final class FreeTransport extends http.BaseClient {
       this.backoff = defaultBackoff,
       Future<void> Function(Duration)? sleep,
       DateTime Function()? clock,
-      this.onRateLimit})
+      this.onRateLimit,
+      this.attemptTimeout = const Duration(seconds: 120)})
       : pacer = pacer ?? Pacer(),
         _sleep = sleep ?? Future.delayed,
         _clock = clock ?? DateTime.now;
@@ -439,6 +457,10 @@ final class FreeTransport extends http.BaseClient {
   final Future<void> Function(Duration) _sleep;
   final DateTime Function() _clock;
   final void Function(RateLimitEvent event)? onRateLimit;
+
+  /// Each send's own timeout (the app client's 120 s): the client above gets a long timeout,
+  /// so that the back-off waits between the sends don't count against it.
+  final Duration attemptTimeout;
 
   /// Chat requests sent (each retry counts).
   int sent = 0;
@@ -495,8 +517,8 @@ final class FreeTransport extends http.BaseClient {
         ..headers.addAll(request.headers)
         ..body = encoded;
       final watch = Stopwatch()..start();
-      final response = await _inner.send(copy);
-      final bytes = await response.stream.toBytes();
+      final response = await _inner.send(copy).timeout(attemptTimeout);
+      final bytes = await response.stream.toBytes().timeout(attemptTimeout);
       watch.stop();
       sent++;
       lastAttemptMs = watch.elapsedMilliseconds;
@@ -786,7 +808,10 @@ final class FreeLine {
       consent: const _Consent(),
       keys: _Key(apiKey),
       models: _Model(model),
-      provider: OpenRouterClient(http: recording),
+      // The transport times each send out after 120 s (the app's timeout); this one only
+      // covers the back-off waits between them (Decision 6: up to 27.5 minutes).
+      provider: OpenRouterClient(
+          http: recording, completionTimeout: outerCompletionTimeout),
     );
   }
 

@@ -1,0 +1,14 @@
+{"step":"probe","at":"2026-12-20T02:32:48.956424Z","model":"~z-ai/glm-latest:free","kind":"upstream","message":"Provider returned error","provider":"Decart"}
+{"step":"probe","at":"2026-12-20T02:33:19.463332Z","model":"~z-ai/glm-latest:free","kind":"upstream","message":"Provider returned error","provider":"Decart"}
+{"step":"probe","at":"2026-12-20T02:34:45.169903Z","model":"z-ai/glm-5.3:free","kind":"upstream","message":"Provider returned error","provider":"Decart"}
+{"step":"probe","at":"2026-12-20T02:35:15.672442Z","model":"z-ai/glm-5.3:free","kind":"upstream","message":"Provider returned error","provider":"Decart"}
+{"step":"probe","at":"2026-12-20T02:37:00.663109Z","model":"google/gemma-4-26b-a4b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:37:30.820761Z","model":"google/gemma-4-26b-a4b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:38:56.916206Z","model":"google/gemma-4-26b-a4b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:39:27.054621Z","model":"google/gemma-4-26b-a4b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:39:31.043855Z","model":"google/gemma-4-26b-a4b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:40:56.849344Z","model":"google/gemma-4-31b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:41:27.019708Z","model":"google/gemma-4-31b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:42:56.876834Z","model":"google/gemma-4-31b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:43:27.017693Z","model":"google/gemma-4-31b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}
+{"step":"probe","at":"2026-12-20T02:43:31.005168Z","model":"google/gemma-4-31b-it:free","kind":"upstream","message":"Provider returned error","provider":"Google AI Studio"}

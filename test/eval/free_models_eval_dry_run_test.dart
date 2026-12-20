@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -234,6 +235,18 @@ void main() {
       expect(daily.lastHitDailyLimit, isTrue);
       expect(daily.events.single.limit, 50);
       expect(daily.events.single.resetAt, isNotNull);
+    });
+
+    test('each send has its own timeout; the client\'s covers the waits',
+        () async {
+      final t = FreeTransport(
+          MockClient((r) => Completer<http.Response>().future),
+          pacer: Pacer(spacing: Duration.zero),
+          attemptTimeout: const Duration(milliseconds: 20));
+      await expectLater(post(t, appBody), throwsA(isA<TimeoutException>()));
+      final worst = defaultBackoff.fold(Duration.zero, (a, b) => a + b) +
+          const Duration(seconds: 120) * (defaultBackoff.length + 1);
+      expect(outerCompletionTimeout, greaterThan(worst));
     });
 
     test('the pacer keeps the spacing between sends', () async {
