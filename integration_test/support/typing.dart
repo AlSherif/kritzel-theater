@@ -21,34 +21,68 @@ import 'package:material_ui/material_ui.dart';
 Future<void> typeInto(WidgetTester tester, Finder finder, String text,
     {Duration limit = const Duration(seconds: 30),
     TextInputAction? submit}) async {
-  // Resolved once: a finder that depends on the layout (e.g. `hitTestable`) may find nothing
-  // while the keyboard moves things.
-  final element = finder.evaluate().first;
-  final field = find.byElementPredicate((e) => identical(e, element),
-      description: '$finder');
+  final field = _Field(finder);
   String current() => tester
       .state<EditableTextState>(find.descendant(
           of: field, matching: find.byType(EditableText), matchRoot: true))
       .textEditingValue
       .text;
   final clock = Stopwatch()..start();
+  // The field can be gone after any pump (replaced while [finder] finds nothing): then the
+  // pass starts again, waiting for it at the top.
+  bool found() => field.tryEvaluate();
   do {
+    if (!found()) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+      continue;
+    }
     await tester.ensureVisible(field);
     await tester.pumpAndSettle();
+    if (!found()) continue;
     await tester.showKeyboard(field);
     await settleKeyboard(tester);
+    if (!found()) continue;
     await tester.enterText(field, text);
     await settleKeyboard(tester);
-    if (current() != text) continue;
+    if (!found() || current() != text) continue;
     if (submit != null) {
       await tester.testTextInput.receiveAction(submit);
       await tester.pump();
     }
     FocusManager.instance.primaryFocus?.unfocus();
     await settleKeyboard(tester);
-    if (current() == text) return;
+    if (found() && current() == text) return;
   } while (clock.elapsed < limit);
-  fail('$finder never kept "$text" (holds "${current()}")');
+  fail(found()
+      ? '$finder never kept "$text" (holds "${current()}")'
+      : '$finder found nothing');
+}
+
+/// The first field [finder] finds, found again each time it is used: opening the keyboard can
+/// rebuild the layout around the field and so replace its element (the stage set editor on an
+/// iPhone turns to its wide layout). While [finder] finds nothing (one that depends on the
+/// layout, e.g. `hitTestable`, while the keyboard moves the page), the element it found last,
+/// as long as that is still mounted.
+class _Field extends ChainedFinder {
+  _Field(this.finder) : super(finder);
+
+  final Finder finder;
+  Element? _last;
+
+  @override
+  String describeMatch(Plurality plurality) => finder.describeMatch(plurality);
+
+  @override
+  String get description => describeMatch(Plurality.many);
+
+  @override
+  Iterable<Element> filter(Iterable<Element> parentCandidates) {
+    final found = parentCandidates.firstOrNull ?? _last;
+    if (found == null || !found.mounted) return const [];
+    _last = found;
+    return [found];
+  }
 }
 
 /// Pumps in real time until the keyboard's inset has stayed the same for a while (at least

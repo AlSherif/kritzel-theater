@@ -933,8 +933,14 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                         : null,
                   );
                   final panel = _panel(context, data);
+                  // The keyboard doesn't count: on a phone in portrait it leaves less height
+                  // than width, and turning to the wide layout would rebuild the field being
+                  // typed into, which loses its focus and closes the keyboard again. Its
+                  // height is read above the Scaffold, which takes it out of its body.
+                  final keyboard = MediaQuery.viewInsetsOf(this.context).bottom;
+                  final height = constraints.maxHeight + keyboard;
                   // Tablet or landscape: the path under the canvas, the panel beside them.
-                  if (constraints.maxWidth > constraints.maxHeight) {
+                  if (constraints.maxWidth > height) {
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -952,14 +958,24 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                       ],
                     );
                   }
-                  // Phone portrait: the path scrolls sideways above the panel.
+                  // Phone portrait: the path scrolls sideways above the panel. While the
+                  // keyboard is open only the panel shows (the canvas and the path kept, so
+                  // nothing is rebuilt): above the keyboard of a small phone or at a large
+                  // text size they would leave the field no room.
+                  final typing = keyboard > 0;
                   return Column(children: [
-                    Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                        child: canvas),
-                    Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: path),
+                    Visibility(
+                        visible: !typing,
+                        maintainState: true,
+                        child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                            child: canvas)),
+                    Visibility(
+                        visible: !typing,
+                        maintainState: true,
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: path)),
                     Expanded(child: panel),
                   ]);
                 }),
