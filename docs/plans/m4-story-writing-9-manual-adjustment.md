@@ -149,3 +149,8 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   gesture applied when a finger was added was dropped by the rebuild (kept while fingers are down); a one-finger drag
   beside the figures moved the chosen role (only a pinch falls back to it); stage changes to what is there already
   counted as edits (the controller returns the script unchanged).
+- Checks after the review fixes: full `flutter test` 2804 passed / 9 skipped (a first full run found the English
+  string "Scan a drawing", fixed to "picture"); format, analyze, boundaries, SPDX, licences clean; `build_runner` not
+  needed (no drift change). iOS (no native change; the affected files on own simulator clones, iOS 27.2, deleted
+  afterwards): `manual_adjustment_test` and `record_in_place_test` pass on an iPhone 18 Pro and an iPad Pro 13-inch
+  (M5). Intent: push `feat/manual-adjustment` to `origin` and open the PR against `main`.
