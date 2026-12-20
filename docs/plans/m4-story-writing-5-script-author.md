@@ -354,3 +354,10 @@ Approved by the owner 2026-12-19 (revision 4): the owner's answers quoted under 
   success. Main then took the lighting spike (PR #124, de8cf59): merged origin/main in (conflict
   only in docs/log.md, both entries kept) and applied the lighting spike's Done line on top.
   Quick gates rerun before the push; intent: push for a fresh run.
+- Runs on 83f7d84 (the merge with the lighting spike): CI 50556387394, Platform 50556387343,
+  CLA 50556387552, all green.
+- Merged PR #125 with a merge commit (0b4c708, `--match-head-commit 83f7d84`); the remote branch
+  was deleted on merge, the local one deleted with `-D` after checking that it held nothing
+  beyond `origin/main`; the next plan's branch `feat/speech-recognition` starts from `origin/main`.
+- Done: delivered 2026-12-20 as PR #125 (merge 0b4c708); the owner's device check of the effects
+  look setting is open, the writer's screens come with plan prompt-screen. Not to be resumed.
