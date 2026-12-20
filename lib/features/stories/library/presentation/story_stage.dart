@@ -14,6 +14,11 @@ abstract interface class StoryStage implements ShowStage {
   /// Plays the stored story [story] in its own language; tells the family with a snack bar if
   /// it can't be played. Completes when the show is closed (or at once when it can't play).
   Future<void> playStory(BuildContext context, StoryId story);
+
+  /// Plays [story] as it is, without loading it (plan prompt-screen, Decision 9: a draft in
+  /// the review, also one that couldn't be stored): the same play path as [playStory], in the
+  /// story's own language. Completes when the show is closed (or at once when it can't play).
+  Future<void> playDraft(BuildContext context, Story story);
 }
 
 /// The stage before the app shell wired one: every call throws `StateError('StoryStage not
@@ -23,6 +28,10 @@ class UnwiredStoryStage extends UnwiredShowStage implements StoryStage {
 
   @override
   Future<void> playStory(BuildContext context, StoryId story) =>
+      throw StateError('StoryStage not wired');
+
+  @override
+  Future<void> playDraft(BuildContext context, Story story) =>
       throw StateError('StoryStage not wired');
 }
 

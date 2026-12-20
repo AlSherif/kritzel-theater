@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story modifiers: tones, genres and story seeds"
-description: The story modifiers spike of M4 (plan story-modifiers-spike). Eight tones, eight genres and ten story seeds sent with the story spike's prototype writer through the real ai_access gateway (data_collection deny, text only) on its nine inputs from the six real photos, with Muse Ember 1.1 and Haiku 5.5 at low effort, flow c; 522 stories against a base asked twice (the noise floor) and a no-prompt case. Measured by reading (a rubric) and by cheap signals (mood chosen, lines, effects, punctuation, rhymes, marker words, word distance to the unmodified story). Recommends six tones, six genres and all ten seeds with labels and instruction texts, the fixed table tone to StoryMood, and the names tone, genre, story seed, story mood and effect style (review C6). Spend 0.90 of 1.20 USD.
+description: 'The story modifiers spike of M4 (plan story-modifiers-spike). Eight tones, eight genres and ten story seeds sent with the story spike''s prototype writer through the real ai_access gateway (data_collection deny, text only) on its nine inputs from the six real photos, with Muse Ember 1.1 and Haiku 5.5 at low effort, flow c; 522 stories against a base asked twice (the noise floor) and a no-prompt case. Measured by reading (a rubric) and by cheap signals (mood chosen, lines, effects, punctuation, rhymes, marker words, word distance to the unmodified story). Recommends six tones, six genres and all ten seeds with labels and instruction texts, the fixed table tone to StoryMood, and the names tone, genre, story seed, story mood and effect style (review C6). Spend 0.90 of 1.20 USD. Revised 2026-12-20 (plan prompt-screen): "unbearably boring" made so boring that it hurts and is funny again, checked live on both story models (0.0065 USD).'
 tags: [evaluation, stories, writing, ai, openrouter, story-generation, tone, genre, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:30:00Z }
 ---
@@ -240,6 +240,33 @@ The table also feeds `EffectMood` for the lighting spike's strength steps (the f
 - **Language:** labels in German and English; the instruction stays English (as every model instruction) and the
   model writes in the story's language (rhymes worked in both).
 - **Sample stories** (plan sample-stories) showcase each tone and genre at least once from this list.
+
+### Revised: unbearably boring
+The owner's feedback of 2026-12-20 ("make it so boring that it hurts, so that is sarcastically funny again"), plan
+[prompt-screen](../plans/m4-story-writing-7-prompt-screen.md), T1b. The new instruction (`unbearablyBoring`, mood calm,
+labels unchanged): "Make it so boring that it hurts, and funny again because of it: the narrator explains tiny,
+ordinary things at great length and with deep seriousness; for long stretches nothing happens at all; the characters
+notice how little happens, sigh and politely complain about it; every exciting setup (a strange noise, a closed door, a
+map) fizzles into nothing at once, and even what the family asks for happens in the dullest way possible; one tedious
+thing (a counted step, a remark said again) comes back again and again as a running gag. Grey clouds hang over every
+scene. Keep it kind and child-friendly, and still a whole story with a beginning and an end."
+
+Live check (2026-12-20, the app's writer on `room-box`, German, one story per model of the `story` slot at `low`):
+- *Run 1* (the text without the last clause): both valid at once, mood calm, clouds first in every scene. Muse Ember
+  1.1 (3 scenes) read as intended (rubric 2: "Jetzt erklären wir den Deckel. Er liegt oben auf der Kiste. Das nennt
+  man oben." – "Ich bin müde vom Zuhören." – "Wie spannend."); Haiku 5.5 (1 scene) mostly only boring (rubric 1: the
+  narrator lists the furniture, the girl sighs, but the hedgehog the prompt asks for is found as an ordinary surprise,
+  no running gag). `meta/muse-ember-1.1:free` is no longer offered for free ("This model is unavailable for free";
+  `modelUnsupported`, nothing paid): not checked.
+- *The one tightening:* "even what the family asks for happens in the dullest way possible" and the running gag
+  made concrete ("a counted step, a remark said again").
+- *Run 2:* both valid at once, mood calm, clouds first in every scene, both read as intended (rubric 2). Haiku: the
+  narrator describes the lamp's bulb ("Sie leuchtet ein bisschen, nicht sehr viel, aber ein bisschen"), "Oh je, die
+  Lampe leuchtet immer noch.", the box holds a button "genau wie die Knöpfe an den Schubladen", "Wie überraschend.
+  Eins, zwei, drei." as the running gag. Muse Ember (2 scenes): "Schritt eins. Schritt zwei. Das war es fast schon."
+  three times, "Ein Knopf! Welch ein Ereignis.", "Fast gar nichts ist passiert, und das war wunderschön langweilig."
+  The kids' rules held in all four.
+- *Spend:* 0.0065 USD by the runner (0.0032 + 0.0033) of the plan's 0.05 USD; key usage 3.0223 → 3.0289 USD.
 
 ## How to watch the stories
 The developer player (see [story generation](story-generation.md#how-to-watch-the-stories)) also bundles these

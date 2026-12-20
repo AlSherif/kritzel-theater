@@ -15,11 +15,13 @@
 /// stage set made from an image ([StageSetFromImageScreen]). What the theater reads: a stored
 /// story made ready to play ([playableStoriesProvider]), the stage sets through the narrow
 /// [StageSetCatalog] ([stageSetCatalogProvider]), who plays in a stage set's show
-/// ([stageSetCasting], [ShowFigure]) and the stage set canvas for its chooser.
+/// ([stageSetCasting], [ShowFigure]) and the stage set canvas for its chooser. The writer's
+/// doors ([openStoryMaker], [openStoryDraft], [makeNewStoryFrom], plan prompt-screen) are
+/// passed by the composition root to the library's tabs, which don't use the writer.
 ///
 /// Inside, the module has parts (ADR-0018): `script` (the script model and its validation),
 /// `stage_sets` (stage sets, their database, editor, tab and AI) and `library` (the Story model,
-/// its storage format, the story store and the Stories tab), later `writing` and `sharing`; each
+/// its storage format, the story store and the Stories tab), `writing` (the writer, "Make a story" and the review), later `sharing`; each
 /// a folder with its own layers and an entry `<part>/<part>.dart` that the other parts use;
 /// `scripts/check_boundaries.py` enforces them. See docs/modules/stories.md, "Structure (level
 /// 2)".
@@ -35,7 +37,7 @@ export 'library/domain/story.dart'
         StoryBriefLimits,
         StoryContent,
         StoryId;
-export 'library/presentation/stories_tab.dart' show StoriesTab;
+export 'library/presentation/stories_tab.dart' show OpenStory, StoriesTab;
 export 'library/presentation/story_providers.dart'
     show
         playableStoriesProvider,
@@ -72,4 +74,13 @@ export 'stage_sets/presentation/stage_set_from_images.dart'
 export 'stage_sets/presentation/stage_sets_providers.dart'
     show stageSetCatalogProvider;
 export 'stage_sets/presentation/stage_sets_tab.dart'
-    show StageSetsTab, TryStageSet, showStageSetsOf, stageSetsFocusProvider;
+    show
+        MakeStoryOnStageSet,
+        StageSetsTab,
+        TryStageSet,
+        showStageSetsOf,
+        stageSetsFocusProvider;
+export 'writing/presentation/story_doors.dart'
+    show makeNewStoryFrom, openStoryDraft, openStoryMaker;
+export 'writing/presentation/story_maker_screen.dart' show StoryMakerScreen;
+export 'writing/presentation/writing_providers.dart' show scriptAuthorProvider;

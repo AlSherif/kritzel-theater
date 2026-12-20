@@ -1,0 +1,303 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// "Make a story" and the review (plan prompt-screen, T2) at phone and tablet sizes: the inputs,
+// the wish typed or said, tone and language, writing (stored as a draft at once), the cover
+// with "Stop waiting", a failure with "Try again", the review's scenes, a change round on one
+// scene, play, done, throw away, "Write again" and a new story from this. A fake writer and a
+// fake dictation: nothing leaves the device. Synthetic figures only.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/audio/audio.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../audio/dictation/dictation_fakes.dart';
+import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
+import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/real_io.dart';
+import 'fake_script_author.dart';
+
+/// Records what it was asked to play.
+final class _Stage implements StoryStage {
+  final played = <Story>[];
+
+  @override
+  Future<void> playStory(BuildContext context, StoryId story) async {}
+
+  @override
+  Future<void> playDraft(BuildContext context, Story story) async =>
+      played.add(story);
+
+  @override
+  Future<void> playStageSet(BuildContext context, StageSet set,
+      {required bool Function(FigureRef figure) available,
+      List<ShowFigure> extras = const [],
+      bool stored = true}) async {}
+
+  @override
+  Future<void> tryOnStage(BuildContext context, {StageSetId? stageSet}) async {}
+}
+
+void main() {
+  final h = LibraryTabHarness.install();
+  late FakeScriptAuthor author;
+  late FakeDictation dictation;
+  late _Stage stage;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(aiTestConsent);
+    author = FakeScriptAuthor();
+    dictation = FakeDictation(DictationAvailability.onDevice);
+    stage = _Stage();
+  });
+
+  Future<void> saveSet(WidgetTester tester) =>
+      tester.runAsync(() => h.stageSets.save(StageSet(
+            id: const StageSetId('garden'),
+            title: 'Garden',
+            screens: [
+              StageScreen(base: const PaperScreenBase(), figures: [
+                PlacedFigure(
+                    figure: FigureRef(h.figures['Mia']!.id.value),
+                    x: 0.5,
+                    y: 0.8,
+                    role: StageRole.actor,
+                    makesSounds: true),
+              ]),
+            ],
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          )));
+
+  List<Object> extra() => [
+        scriptAuthorProvider.overrideWithValue(author),
+        dictationProvider.overrideWithValue(dictation),
+        storyStageProvider.overrideWithValue(stage),
+      ];
+
+  Future<void> pumpMaker(WidgetTester tester, Size size,
+      {String locale = 'en', MakerInputs? inputs}) async {
+    await h.fill(tester);
+    await saveSet(tester);
+    final maker = StoryMakerScreen(
+        inputs: inputs ??
+            MakerInputs(
+                stageSets: const [StageSetId('garden')],
+                figures: [FigureRef(h.figures['Ball']!.id.value)],
+                language: locale));
+    // Opened on top of another screen, as from the library.
+    await h.pump(
+        tester,
+        size,
+        Builder(
+            builder: (context) => TextButton(
+                key: const ValueKey('openMaker'),
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => maker)),
+                child: const Text('open'))),
+        locale: locale,
+        extra: extra().cast());
+    await h.tapKey(tester, 'openMaker');
+  }
+
+  Future<void> write(WidgetTester tester) async {
+    await h.tapKey(tester, 'makerWrite');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets('writes a story from the inputs and reviews it ($label)',
+        (tester) async {
+      await pumpMaker(tester, size);
+      expect(
+          find.byKey(const ValueKey('makerStageSet-garden')), findsOneWidget);
+      expect(find.text('Garden'), findsOneWidget);
+      expect(find.byKey(ValueKey('makerFigure-${h.figures['Ball']!.id.value}')),
+          findsOneWidget);
+      // Without a prompt the story ideas show.
+      expect(find.byKey(const ValueKey('makerChips-seed')), findsOneWidget);
+      await tester.enterText(
+          find.byKey(const ValueKey('makerPrompt')), 'Mia looks for her ball.');
+      await tester.pump();
+      expect(find.byKey(const ValueKey('makerChips-seed')), findsNothing);
+      await h.tapKey(tester, 'maker-tone-funny');
+      await write(tester);
+
+      final request = author.requests.single;
+      expect(request.language, 'en');
+      expect(request.brief.prompt, 'Mia looks for her ball.');
+      final stored = (await tester.runAsync(h.stories.stories))!.single;
+      expect(stored.isDraft, isTrue);
+      expect(stored.title, 'The lost ball');
+      // The review: title, cast, outline, the scenes.
+      expect(
+          tester
+              .widget<TextField>(find.byKey(const ValueKey('reviewStoryTitle')))
+              .controller!
+              .text,
+          'The lost ball');
+      expect(find.byKey(const ValueKey('reviewScene-s1')), findsOneWidget);
+      await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('reviewScene-s2')), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byKey(const ValueKey('storyReview')),
+                  matching: find.byType(Scrollable))
+              .first);
+      expect(find.byKey(const ValueKey('reviewScene-s2')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('changes one scene, plays the draft and saves it ($label)',
+        (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      final s2 = find.byKey(const ValueKey('reviewSceneChange-s2'));
+      await tester.ensureVisible(s2);
+      await tester.enterText(s2, 'The ball rolls into the pond.');
+      await tester.pump();
+      await h.tapKey(tester, 'reviewSendChanges');
+      expect(author.changes.single.single.scene, 's2');
+      expect(find.textContaining('Changed: The ball rolls into the pond.'),
+          findsOneWidget);
+      // Scene 1 stays as it was.
+      expect(find.textContaining('Changed:'), findsOneWidget);
+
+      await h.tapKey(tester, 'reviewPlay');
+      expect(stage.played.single.marks, [SystemMark.draft]);
+
+      await h.tapKey(tester, 'reviewDone');
+      expect(find.byKey(const ValueKey('reviewDoneNote')), findsOneWidget);
+      final stored = (await tester.runAsync(h.stories.stories))!.single;
+      expect(stored.isDraft, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('stop waiting goes back; a failure offers try again ($label)',
+        (tester) async {
+      await pumpMaker(tester, size);
+      author.hold();
+      final write = find.byKey(const ValueKey('makerWrite'));
+      await tester.ensureVisible(write);
+      await tester.pumpAndSettle();
+      await tester.tap(write);
+      await pumpUntilRealIo(tester,
+          () => find.byKey(const ValueKey('writingBusy')).evaluate().isNotEmpty,
+          what: 'the writer to start');
+      await tester.tap(find.byKey(const ValueKey('writingStop')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+      expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
+      author.release();
+      await h.settle(tester);
+      // The late story is kept as a draft; the maker stays.
+      expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
+
+      author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+      await h.tapKey(tester, 'makerWrite');
+      expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
+      expect(find.byKey(const ValueKey('writingSettings')), findsNothing);
+      await h.tapKey(tester, 'writingRetry');
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in [librarySizes.first, librarySizes.last]) {
+    testWidgets('a said wish goes into the prompt ($label)', (tester) async {
+      await pumpMaker(tester, size);
+      await h.tapKey(tester, 'dictationButton');
+      dictation.hear('A dragon visits', isFinal: true);
+      await dictation.end();
+      await h.settle(tester);
+      expect(
+          tester
+              .widget<TextField>(find.byKey(const ValueKey('makerPrompt')))
+              .controller!
+              .text,
+          'A dragon visits');
+      expect(dictation.listens.single.$1, 'en-US');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('own lines, story language and surprise me ($label)',
+        (tester) async {
+      await pumpMaker(tester, size, locale: 'de');
+      expect(find.text('Geschichte schreiben'), findsOneWidget);
+      await h.tapKey(tester, 'makerSurprise');
+      await h.tapKey(tester, 'makerLanguage-en');
+      await h.tapKey(tester, 'makerModeOwnLines');
+      // Own lines without a line can't be written.
+      expect(
+          tester
+              .widget<FilledButton>(find.byKey(const ValueKey('makerWrite')))
+              .onPressed,
+          isNull);
+      await tester.enterText(find.byKey(const ValueKey('makerOwnLines')),
+          'Mia: Where is my ball?');
+      await tester.pump();
+      await write(tester);
+      final request = author.requests.single;
+      expect(request.language, 'en');
+      expect(request.ownLines, isNotEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('throws a draft away after a plain yes ($label)',
+        (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      await h.tapKey(tester, 'reviewThrowAway');
+      expect(
+          find.byKey(const ValueKey('reviewThrowAwayDialog')), findsOneWidget);
+      expect(find.byKey(const ValueKey('parentGateHold')), findsNothing);
+      await h.tapKey(tester, 'reviewThrowAwayYes');
+      expect(await tester.runAsync(h.stories.stories), isEmpty);
+      expect(find.byKey(const ValueKey('storyReview')), findsNothing);
+    });
+
+    testWidgets('write again goes back to the maker with the inputs ($label)',
+        (tester) async {
+      await pumpMaker(tester, size);
+      await tester.enterText(
+          find.byKey(const ValueKey('makerPrompt')), 'A picnic.');
+      await tester.pump();
+      await write(tester);
+      await h.tapKey(tester, 'reviewWriteAgain');
+      expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
+      expect(
+          tester
+              .widget<TextField>(find.byKey(const ValueKey('makerPrompt')))
+              .controller!
+              .text,
+          'A picnic.');
+    });
+
+    testWidgets('a new story from this is a new draft based on it ($label)',
+        (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      await h.tapKey(tester, 'reviewDone');
+      final original = (await tester.runAsync(h.stories.stories))!.single;
+      // Opened from the Stories tab's card, through the door the app wires.
+      await h.pump(
+          tester,
+          size,
+          const StoriesTab(
+              onOpenDraft: openStoryDraft, onMakeNewFrom: makeNewStoryFrom),
+          extra: extra().cast());
+      await h.tapKey(tester, 'makeNewFromStory-${original.id.value}');
+      expect(find.byType(StoryReviewScreen), findsOneWidget);
+      final stories = (await tester.runAsync(h.stories.stories))!;
+      expect(stories, hasLength(2));
+      final copy = stories.firstWhere((s) => s.id != original.id);
+      expect(copy.basedOn, original.id);
+      expect(copy.isDraft, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

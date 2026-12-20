@@ -22,9 +22,6 @@ Future<void> playStoredStory(
     {VoiceSource? voice}) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final navigator = Navigator.of(context);
-  void cannotPlay() =>
-      messenger.showSnackBar(SnackBar(content: Text(l10n.storyCannotPlay)));
   final PlayableStory playable;
   try {
     final found = await providers.read(playableStoriesProvider).byId(id);
@@ -32,9 +29,40 @@ Future<void> playStoredStory(
     playable = found;
   } catch (_) {
     // Unreadable (newer, damaged) or the database failed: nothing to play.
-    cannotPlay();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.storyCannotPlay)));
     return;
   }
+  if (!context.mounted) return;
+  await _play(context, providers, playable, voice: voice);
+}
+
+/// Plays [story] as it is, without loading it (plan prompt-screen, Decision 9: a draft in the
+/// review): made playable by `stories` ([PlayableStories.of]), then the same path as
+/// [playStoredStory].
+Future<void> playDraftStory(
+    BuildContext context, ProviderContainer providers, Story story,
+    {VoiceSource? voice}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final PlayableStory playable;
+  try {
+    playable = await providers.read(playableStoriesProvider).of(story);
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.storyCannotPlay)));
+    return;
+  }
+  if (!context.mounted) return;
+  await _play(context, providers, playable, voice: voice);
+}
+
+/// Checks [playable]'s script with `validateScript` and plays it in the theater with the
+/// voices of the story's language; a script that breaks a rule shows a snack bar instead.
+Future<void> _play(
+    BuildContext context, ProviderContainer providers, PlayableStory playable,
+    {VoiceSource? voice}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
   switch (validateScript(playable.script)) {
     case ValidScript valid:
       await navigator.push(MaterialPageRoute<void>(
@@ -49,6 +77,6 @@ Future<void> playStoredStory(
       ));
     case InvalidScript():
       // Stored under older limits (ADR-0006): kept, not played.
-      cannotPlay();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.storyCannotPlay)));
   }
 }

@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,14 +16,35 @@ import '../domain/story_library.dart';
 import 'story_providers.dart';
 import 'story_stage.dart';
 
-/// The library's Stories tab (a body without a Scaffold; the app shell hosts it): the stored
-/// stories as cards (the first source picture, or paper, the title, the language and the date),
-/// newest first. Tapping a card plays the story in its own language (in the theater, through
-/// [StoryStage]); deleting is behind the
-/// parent gate. A story of a newer app version or a damaged one shows, but doesn't play. Without
-/// stories it says where they will come from (the story writer).
+/// Opens story [story] somewhere else (wired by the app: the writer's review, "Make a new story
+/// from this").
+/// Completes when what it opened is closed again (the tab opens one thing at a time).
+typedef OpenStory = Future<void> Function(BuildContext context, StoryId story);
+
+/// Which stories the Stories tab shows (plan prompt-screen, Decision 14).
+enum StoriesFilter { all, drafts, samples }
+
+/// The library's Stories tab (a body without a Scaffold; the app shell hosts it): "Make a
+/// story" ([onMakeStory]), a filter row (all, drafts, and samples once there are any), then the
+/// stored stories as cards (the first source picture, or paper, the title, the language, the
+/// marks as chips and the date), newest first. Tapping a story plays it in its own language (in
+/// the theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
+/// Every card offers "Make a new story from this" ([onMakeNewFrom]); deleting is behind the
+/// parent gate, which says how many stories were made from it (they are rebased). A story of a
+/// newer app version or a damaged one shows, but doesn't play. Without stories it says where
+/// they come from. The writer's doors come from the app shell: this part doesn't use `writing`.
 class StoriesTab extends ConsumerStatefulWidget {
-  const StoriesTab({super.key});
+  const StoriesTab(
+      {super.key, this.onMakeStory, this.onOpenDraft, this.onMakeNewFrom});
+
+  /// Null: no "Make a story" button.
+  final void Function(BuildContext context)? onMakeStory;
+
+  /// Null: a draft plays like any story.
+  final OpenStory? onOpenDraft;
+
+  /// Null: no "Make a new story from this".
+  final OpenStory? onMakeNewFrom;
 
   @override
   ConsumerState<StoriesTab> createState() => _StoriesTabState();
@@ -38,6 +60,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   var _failed = false;
   // A play is starting or running: further taps wait for it (no second theater on a double tap).
   var _playing = false;
+  var _filter = StoriesFilter.all;
 
   @override
   bool get wantKeepAlive => true;
@@ -67,11 +90,20 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     }
   }
 
-  Future<void> _play(StoryId id) async {
+  Future<void> _open(StorySummary story) {
+    final open = widget.onOpenDraft;
+    return _once(story.isDraft && open != null
+        ? () => open(context, story.id)
+        : () => ref.read(storyStageProvider).playStory(context, story.id));
+  }
+
+  /// Runs [action] unless one is already running: a double tap opens one show, one review or
+  /// makes one new story.
+  Future<void> _once(Future<void> Function() action) async {
     if (_playing) return;
     _playing = true;
     try {
-      await ref.read(storyStageProvider).playStory(context, id);
+      await action();
     } finally {
       _playing = false;
     }
@@ -79,7 +111,12 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
 
   Future<void> _delete(StorySummary story) async {
     final l10n = AppLocalizations.of(context);
-    if (await confirmByParent(context, action: l10n.deleteStoryQuestion)) {
+    final basedOn = (_stories ?? const <StorySummary>[])
+        .where((s) => s.basedOn == story.id && s.id != story.id)
+        .length;
+    if (await confirmByParent(context,
+        action: l10n.deleteStoryQuestion,
+        detail: basedOn == 0 ? null : l10n.deleteStoryBasedOn(basedOn))) {
       await _library.delete(story.id);
     }
   }
@@ -94,6 +131,14 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
           : const Center(child: CircularProgressIndicator());
     }
     final l10n = AppLocalizations.of(context);
+    final make = widget.onMakeStory;
+    Widget makeButton() => FilledButton.icon(
+          key: const ValueKey('storiesMakeStory'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
+          onPressed: () => make!(context),
+          icon: const Icon(Icons.auto_stories, size: 32),
+          label: Text(l10n.makeStory),
+        );
     if (stories.isEmpty) {
       return Center(
         child: SingleChildScrollView(
@@ -110,23 +155,87 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
+              if (make != null) ...[
+                const SizedBox(height: 24),
+                makeButton(),
+              ],
             ],
           ),
         ),
       );
     }
+    final samples = stories.any((s) => s.marks.contains(SystemMark.sample));
+    final filter = _filter == StoriesFilter.samples && !samples
+        ? StoriesFilter.all
+        : _filter;
+    final shown = [
+      for (final story in stories)
+        if (switch (filter) {
+          StoriesFilter.all => true,
+          StoriesFilter.drafts => story.isDraft,
+          StoriesFilter.samples => story.marks.contains(SystemMark.sample),
+        })
+          story,
+    ];
     return CustomScrollView(
       key: const ValueKey('libraryStories'),
       slivers: [
         SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          sliver: SliverToBoxAdapter(
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (make != null) makeButton(),
+                Wrap(
+                  key: const ValueKey('storiesFilter'),
+                  spacing: 8,
+                  children: [
+                    for (final (value, label) in [
+                      (StoriesFilter.all, l10n.storiesFilterAll),
+                      (StoriesFilter.drafts, l10n.storiesFilterDrafts),
+                      if (samples)
+                        (StoriesFilter.samples, l10n.storiesFilterSamples),
+                    ])
+                      ChoiceChip(
+                        key: ValueKey('storiesFilter-${value.name}'),
+                        label: Text(label),
+                        selected: filter == value,
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        onSelected: (_) => setState(() => _filter = value),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (shown.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(l10n.storiesNoneInFilter,
+                  key: const ValueKey('storiesNoneInFilter'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium),
+            ),
+          ),
+        SliverPadding(
           padding: const EdgeInsets.all(12),
           sliver: SliverGrid.builder(
             gridDelegate: libraryGridOf(context, childAspectRatio: 0.9),
-            itemCount: stories.length,
+            itemCount: shown.length,
             itemBuilder: (context, index) => _StoryCard(
-              story: stories[index],
-              onPlay: () => _play(stories[index].id),
-              onDelete: () => _delete(stories[index]),
+              story: shown[index],
+              onOpen: () => _open(shown[index]),
+              onDelete: () => _delete(shown[index]),
+              onMakeNewFrom: switch (widget.onMakeNewFrom) {
+                final make? when shown[index].problem == null => () =>
+                    _once(() => make(context, shown[index].id)),
+                _ => null,
+              },
             ),
           ),
         ),
@@ -139,11 +248,15 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
 /// instead of playing when it can't be read here.
 class _StoryCard extends StatelessWidget {
   const _StoryCard(
-      {required this.story, required this.onPlay, required this.onDelete});
+      {required this.story,
+      required this.onOpen,
+      required this.onDelete,
+      this.onMakeNewFrom});
 
   final StorySummary story;
-  final VoidCallback onPlay;
+  final VoidCallback onOpen;
   final VoidCallback onDelete;
+  final VoidCallback? onMakeNewFrom;
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +275,7 @@ class _StoryCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('playStory-$id'),
-        onTap: problem == null ? onPlay : null,
+        onTap: problem == null ? onOpen : null,
         child: Column(
           children: [
             Expanded(
@@ -175,23 +288,44 @@ class _StoryCard extends StatelessWidget {
                 Positioned(
                   left: 8,
                   top: 8,
-                  child: Chip(
-                    key: ValueKey('storyLanguage-$id'),
-                    label: Text(story.language.toUpperCase()),
-                    visualDensity: VisualDensity.compact,
-                  ),
+                  right: 8,
+                  child: Wrap(spacing: 6, runSpacing: 6, children: [
+                    Chip(
+                      key: ValueKey('storyLanguage-$id'),
+                      label: Text(story.language.toUpperCase()),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    for (final mark in story.marks)
+                      Chip(
+                        key: ValueKey('storyMark-$id-${mark.name}'),
+                        avatar: Icon(switch (mark) {
+                          SystemMark.draft => Icons.edit_note,
+                          SystemMark.sample => Icons.star_outline,
+                        }),
+                        label: Text(switch (mark) {
+                          SystemMark.draft => l10n.markDraft,
+                          SystemMark.sample => l10n.markSample,
+                        }),
+                        visualDensity: VisualDensity.compact,
+                        backgroundColor: theme.colorScheme.tertiaryContainer,
+                      ),
+                  ]),
                 ),
                 if (problem == null)
                   Positioned(
                     right: 8,
                     bottom: 8,
                     child: Tooltip(
-                      message: l10n.playStory,
+                      message: story.isDraft
+                          ? l10n.storyReviewTitle
+                          : l10n.playStory,
                       child: CircleAvatar(
                         radius: 24,
                         backgroundColor: theme.colorScheme.primary,
-                        child: Icon(Icons.play_arrow,
-                            size: 32, color: theme.colorScheme.onPrimary),
+                        child: Icon(
+                            story.isDraft ? Icons.edit : Icons.play_arrow,
+                            size: 32,
+                            color: theme.colorScheme.onPrimary),
                       ),
                     ),
                   ),
@@ -219,6 +353,15 @@ class _StoryCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onMakeNewFrom != null)
+                  IconButton(
+                    key: ValueKey('makeNewFromStory-$id'),
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    tooltip: l10n.makeNewFromStory,
+                    icon: const Icon(Icons.call_split),
+                    onPressed: onMakeNewFrom,
+                  ),
                 IconButton(
                   key: ValueKey('deleteStory-$id'),
                   constraints:

@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+
+/// A writer for the maker's tests (no request leaves the device): writes a story of two scenes
+/// from the request (on its first two places, or paper), the request's first figure cast as
+/// "hero" when there is one; a change round rewrites only the scenes asked for (scene `s2` →
+/// "Changed: …") and keeps the others as they are. [failNext] makes the next call throw;
+/// [hold] keeps calls waiting until [release]. Records what it was asked.
+class FakeScriptAuthor implements ScriptAuthor {
+  FakeScriptAuthor({this.title = 'The lost ball', this.estimate = 0.004});
+
+  final String title;
+  final double? estimate;
+
+  final requests = <StoryRequest>[];
+  final changes = <List<ChangeRequest>>[];
+  AuthorProblem? failNext;
+  Completer<void>? _hold;
+
+  /// The painted figures the next story casts.
+  List<BackgroundFigure> takeFromBackground = const [];
+
+  /// Calls wait until [release].
+  void hold() => _hold = Completer<void>();
+  void release() {
+    _hold?.complete();
+    _hold = null;
+  }
+
+  Future<void> _wait() async {
+    final hold = _hold;
+    if (hold != null) await hold.future;
+    final fail = failNext;
+    if (fail != null) {
+      failNext = null;
+      throw fail;
+    }
+  }
+
+  @override
+  Future<AuthoredStory> write(StoryRequest request) async {
+    requests.add(request);
+    await _wait();
+    final hero = request.figures.firstOrNull;
+    Backdrop placeOf(int i) => i < request.places.length
+        ? ScreenBackdrop(request.places[i].ref)
+        : Backdrop.paper;
+    final script = StoryScript(
+      cast: [
+        if (hero != null)
+          CastMember(
+              id: const RoleId('hero'),
+              name: hero.facts?.name ?? 'Hero',
+              figure: hero.ref),
+      ],
+      scenes: [
+        Scene(
+          id: 's1',
+          backdrop: placeOf(0),
+          onStage: [
+            if (hero != null)
+              const Placement(role: RoleId('hero'), at: StagePoint(0.4, 0.9)),
+          ],
+          timeline: [
+            const SayStep(Narrator(), 'Once upon a time.'),
+            if (hero != null)
+              const SayStep(RoleSpeaker(RoleId('hero')), 'Where is my ball?'),
+          ],
+        ),
+        Scene(
+          id: 's2',
+          backdrop: placeOf(1),
+          timeline: const [SayStep(Narrator(), 'And there it was.')],
+        ),
+      ],
+      mood: request.mood ?? StoryMood.cheerful,
+    );
+    return AuthoredStory(
+      script: script,
+      title: title,
+      language: request.language,
+      outline: const [
+        OutlineEntry('s1', 'The ball is lost.'),
+        OutlineEntry('s2', 'The ball is found.'),
+      ],
+      takenFromBackground: takeFromBackground,
+      answer: const {'fake': true},
+      model: 'fake/writer',
+      costUsd: 0.002,
+    );
+  }
+
+  @override
+  Future<AuthoredStory> change(
+      StoryRequest request, StoryScript current, List<ChangeRequest> changes,
+      {String? title}) async {
+    requests.add(request);
+    this.changes.add(changes);
+    await _wait();
+    final asked = {
+      for (final c in changes)
+        if (c.scene case final scene?) scene: c.text
+    };
+    final whole = [
+      for (final c in changes)
+        if (c.scene == null) c.text
+    ];
+    final script = mergeChangedScenes(
+      current,
+      order: [for (final s in current.scenes) SceneEntry.existing(s.id)],
+      changed: {
+        for (final scene in current.scenes)
+          if (asked[scene.id] case final text?)
+            scene.id: Scene(
+              id: scene.id,
+              backdrop: scene.backdrop,
+              timeline: [SayStep(const Narrator(), 'Changed: $text')],
+            ),
+      },
+      cast: const [],
+      mood: current.mood,
+      style: current.style,
+    );
+    return AuthoredStory(
+      script: script,
+      title: whole.isEmpty ? (title ?? this.title) : '${title ?? this.title}!',
+      language: request.language,
+      outline: const [],
+      answer: const {'fake': true},
+      costUsd: 0.001,
+    );
+  }
+
+  @override
+  Future<double?> estimateCostUsd(StoryRequest request,
+          {StoryScript? changing,
+          List<ChangeRequest> changes = const []}) async =>
+      estimate;
+}

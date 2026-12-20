@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math';
+
+import 'package:kritzel_theater/features/resources/resources.dart';
+
+import '../../library/library.dart'
+    show ScriptedStory, Story, StoryBrief, StoryBriefLimits, StoryId;
+import '../../script/script.dart';
+import '../../stage_sets/stage_sets.dart'
+    show PlacedFigureId, ScreenId, StageRole, StageSet, StageSetId;
+import 'script_author.dart';
+import 'story_modifiers.dart';
+import 'story_request.dart';
+
+/// The longest prompt the maker lets a family enter, in characters (the stored limit,
+/// [StoryBriefLimits.maxPromptLength], keeps a safe margin above it).
+const maxMakerPromptLength = 1000;
+
+/// The longest of the family's own lines the maker takes, and how many (the stored limits keep
+/// a margin above them).
+const maxMakerLineLength = 300;
+const maxMakerOwnLines = 40;
+
+/// A new story id: 32 random hex digits, like every id the app makes.
+String newStoryId([Random? random]) {
+  final source = random ?? Random.secure();
+  return [
+    for (var i = 0; i < 16; i++)
+      source.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join();
+}
+
+/// What the family picked and typed on the "Make a story" screen (plan prompt-screen, Decision
+/// 3): the inputs (stage sets, figures and the [pictures] behind them, for the story's card),
+/// the wish (a [prompt], or [ownLines] in [ownLinesMode]), the writer inputs and the story's
+/// [language]. Immutable.
+final class MakerInputs {
+  MakerInputs({
+    List<StageSetId> stageSets = const [],
+    List<FigureRef> figures = const [],
+    List<DrawingRef> pictures = const [],
+    this.prompt = '',
+    this.ownLines = '',
+    this.ownLinesMode = false,
+    this.tone,
+    this.genre,
+    this.seed,
+    required this.language,
+  })  : stageSets = List.unmodifiable(stageSets),
+        figures = List.unmodifiable(figures),
+        pictures = List.unmodifiable(pictures);
+
+  final List<StageSetId> stageSets;
+  final List<FigureRef> figures;
+
+  /// The drawings the story is made from (a picked picture, the drawings behind picked stage
+  /// sets' plates): the story's `sources`.
+  final List<DrawingRef> pictures;
+  final String prompt;
+
+  /// The family's own lines as typed: one per row, `Name: line` (a row without a name is the
+  /// narrator's).
+  final String ownLines;
+
+  /// Whether the family writes its own lines instead of an idea.
+  final bool ownLinesMode;
+  final String? tone;
+  final String? genre;
+  final String? seed;
+
+  /// `de` or `en` (Decision 13).
+  final String language;
+
+  /// Whether a story seed can be picked: only while there is no prompt (the modifiers spike
+  /// measured seeds without one).
+  bool get seedAllowed => ownLinesMode || prompt.trim().isEmpty;
+
+  MakerInputs copyWith({
+    List<StageSetId>? stageSets,
+    List<FigureRef>? figures,
+    List<DrawingRef>? pictures,
+    String? prompt,
+    String? ownLines,
+    bool? ownLinesMode,
+    String? Function()? tone,
+    String? Function()? genre,
+    String? Function()? seed,
+    String? language,
+  }) =>
+      MakerInputs(
+        stageSets: stageSets ?? this.stageSets,
+        figures: figures ?? this.figures,
+        pictures: pictures ?? this.pictures,
+        prompt: prompt ?? this.prompt,
+        ownLines: ownLines ?? this.ownLines,
+        ownLinesMode: ownLinesMode ?? this.ownLinesMode,
+        tone: tone == null ? this.tone : tone(),
+        genre: genre == null ? this.genre : genre(),
+        seed: seed == null ? this.seed : seed(),
+        language: language ?? this.language,
+      );
+
+  /// The inputs of a story written before (its [brief], [language] and [sources]): "Write
+  /// again" and a reopened draft start from them.
+  factory MakerInputs.ofBrief(StoryBrief brief,
+          {required String language, List<DrawingRef> sources = const []}) =>
+      MakerInputs(
+        stageSets: brief.stageSets,
+        figures: brief.figures,
+        pictures: sources,
+        prompt: brief.prompt ?? '',
+        ownLines: brief.ownLines.join('\n'),
+        ownLinesMode: brief.ownLines.isNotEmpty,
+        tone: brief.tone,
+        genre: brief.genre,
+        seed: brief.seed,
+        language: language,
+      );
+}
+
+/// The rows of [text] that hold a line: trimmed, empty rows left out.
+List<String> ownLineRows(String text) => [
+      for (final row in text.split('\n'))
+        if (row.trim().isNotEmpty) row.trim(),
+    ];
+
+/// The brief [inputs] make (what the writer is asked and the story keeps): the prompt in the
+/// idea mode, the own lines in the own lines mode (each word for word), a seed only where it
+/// can be picked ([MakerInputs.seedAllowed]).
+StoryBrief briefOf(MakerInputs inputs) {
+  final prompt = inputs.prompt.trim();
+  return StoryBrief(
+    prompt: inputs.ownLinesMode || prompt.isEmpty ? null : prompt,
+    ownLines: inputs.ownLinesMode ? ownLineRows(inputs.ownLines) : const [],
+    tone: inputs.tone,
+    genre: inputs.genre,
+    seed: inputs.seedAllowed ? inputs.seed : null,
+    stageSets: inputs.stageSets,
+    figures: inputs.figures,
+  );
+}
+
+/// Whether [inputs] can be written: the own lines mode needs at least one line; everything
+/// else may be empty (the writer makes up a story from the chosen figures and places).
+bool canWrite(MakerInputs inputs) =>
+    withinMakerLimits(inputs) &&
+    (!inputs.ownLinesMode || ownLineRows(inputs.ownLines).isNotEmpty);
+
+/// Whether [inputs] stay within what the maker takes (and so within `StoryBriefLimits`, which
+/// the store checks only after the paid write): the prompt at most [maxMakerPromptLength], at
+/// most [maxMakerOwnLines] own lines of at most [maxMakerLineLength] each (in code points).
+bool withinMakerLimits(MakerInputs inputs) {
+  if (inputs.ownLinesMode) {
+    final rows = ownLineRows(inputs.ownLines);
+    return rows.length <= maxMakerOwnLines &&
+        rows.every((r) => r.runes.length <= maxMakerLineLength);
+  }
+  return inputs.prompt.trim().runes.length <= maxMakerPromptLength;
+}
+
+/// The story [authored] stored as a draft at once (Decision 5): made here, from [sources], with
+/// [brief] and the system mark `draft`, in [authored]'s language.
+Story draftOf(AuthoredStory authored,
+        {required StoryId id,
+        required StoryBrief brief,
+        required List<DrawingRef> sources,
+        required DateTime now}) =>
+    Story(
+      id: id,
+      title: authored.title,
+      language: authored.language,
+      createdAt: now,
+      updatedAt: now,
+      marks: const [SystemMark.draft],
+      sources: sources,
+      origin: ResourceOrigin.madeHere,
+      brief: brief,
+      content: ScriptedStory(authored.script),
+    );
+
+/// [story] with the fields given changed (the rest kept): after a change round its [script]
+/// and [title], a rename, or its [marks].
+Story storyWith(Story story,
+        {String? title,
+        StoryScript? script,
+        Iterable<SystemMark>? marks,
+        StoryBrief? brief}) =>
+    Story(
+      id: story.id,
+      title: title ?? story.title,
+      language: story.language,
+      createdAt: story.createdAt,
+      updatedAt: story.updatedAt,
+      tags: story.tags,
+      marks: marks ?? story.marks,
+      sources: story.sources,
+      origin: story.origin,
+      basedOn: story.basedOn,
+      brief: brief ?? story.brief,
+      content: script == null ? story.content : ScriptedStory(script),
+    );
+
+/// [story] finished ("Done"): a normal story, without the `draft` mark.
+Story finishedOf(Story story) => storyWith(story, marks: [
+      for (final m in story.marks)
+        if (m != SystemMark.draft) m
+    ]);
+
+/// "Make a new story from this" (Decision 12): a copy of [story] under [id], based on it, with
+/// the `draft` mark (and no `sample` mark: the copy is the family's), the same brief, sources
+/// and script. The original is never changed.
+Story newVersionOf(Story story, {required StoryId id, required DateTime now}) =>
+    Story(
+      id: id,
+      title: story.title,
+      language: story.language,
+      createdAt: now,
+      updatedAt: now,
+      tags: story.tags,
+      marks: const [SystemMark.draft],
+      sources: story.sources,
+      origin: ResourceOrigin.madeHere,
+      basedOn: story.id,
+      brief: story.brief,
+      content: story.content,
+    );
+
+/// The change round's requests from what the family typed (Decision 4): one per scene with
+/// text, in [sceneOrder], then the whole story's ([whole]); empty texts left out.
+List<ChangeRequest> changeRequestsOf(
+    Map<String, String> perScene, String whole, List<String> sceneOrder) {
+  return [
+    for (final scene in sceneOrder)
+      if (perScene[scene]?.trim() case final text? when text.isNotEmpty)
+        ChangeRequest(scene, text),
+    if (whole.trim().isNotEmpty) ChangeRequest(null, whole.trim()),
+  ];
+}
+
+/// The change the writer is asked for when the family keeps a painted figure in the
+/// background (Decision 4: "no"): it stays fixed and silent. English, like every instruction.
+String keepInBackgroundRequest(String name) =>
+    'Leave "$name" painted into the background: it does not come on stage, '
+    'move, speak or act in any scene; cast another figure or the narrator '
+    'instead.';
+
+/// [set] with the painted figure [placed] on [screen] taken out of the background (Decision 4:
+/// "yes"): it becomes an actor that may speak, so the theater plays it as a figure of its own
+/// (and no longer paints it into the screen). Unchanged when the figure is gone.
+StageSet takenOutOfBackground(
+    StageSet set, ScreenId screen, PlacedFigureId placed) {
+  return set.withChanges(screens: [
+    for (final s in set.screens)
+      if (s.id != screen)
+        s
+      else
+        s.withChanges(figures: [
+          for (final f in s.figures)
+            f.id == placed ? f.withRole(StageRole.actor) : f,
+        ]),
+  ]);
+}
+
+/// The name a painted figure goes by in the review's question: its name on the screen, else
+/// the library's, else null (the screen says "this figure").
+String? backgroundFigureName(BackgroundFigure figure, StoryRequest request) {
+  final place = request.places
+      .where((p) =>
+          p.stageSet.id == figure.stageSet && p.screen.id == figure.screen)
+      .firstOrNull;
+  final placed =
+      place?.screen.figures.where((f) => f.id == figure.placed).firstOrNull;
+  return placed?.name ??
+      request.figure(request.aliasOf(figure.figure) ?? '')?.facts?.name;
+}
+
+/// The seed "Surprise me" picks: one of [storySeeds] other than [current], by [pick] (an index
+/// below the count; tests pass a fixed one).
+String surpriseSeed(String? current, int Function(int count) pick) {
+  final choices = [
+    for (final s in storySeeds)
+      if (s.id != current) s.id
+  ];
+  return choices[pick(choices.length)];
+}
+
+/// The speaker of [step]'s line as the review shows it: the role's name, or null for the
+/// narrator.
+String? speakerName(SayStep step, StoryScript script) => switch (step.speaker) {
+      RoleSpeaker(:final role) =>
+        script.cast.where((c) => c.id == role).firstOrNull?.name ?? role.value,
+      _ => null,
+    };
+
+/// Every line of [scene], in order, with nested steps unpacked.
+List<SayStep> linesOf(Scene scene) {
+  final lines = <SayStep>[];
+  void visit(TimelineStep step) {
+    switch (step) {
+      case SayStep():
+        lines.add(step);
+      case TogetherStep(:final steps):
+        steps.forEach(visit);
+      default:
+        break;
+    }
+  }
+
+  [...?scene.travel?.during, ...scene.timeline].forEach(visit);
+  return lines;
+}
