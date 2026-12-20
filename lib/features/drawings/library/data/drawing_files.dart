@@ -46,6 +46,11 @@ class DrawingFiles {
   Future<List<File>> figureFiles(FigureId figure) async =>
       [await sprite(figure), await mask(figure), await plateSprite(figure)];
 
+  /// The drawings whose automatic plate is still to be painted again (`PlateRefreshMarks`),
+  /// one id per line.
+  Future<File> plateRefreshMarks() async =>
+      File('${(await root).path}/plates_to_repaint.txt');
+
   Future<File> _file(String folder, String name) async =>
       File('${(await root).path}/$folder/$name');
 

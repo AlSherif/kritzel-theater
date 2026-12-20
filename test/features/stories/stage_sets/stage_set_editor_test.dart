@@ -158,7 +158,7 @@ void main() {
           findsOneWidget);
       expect(
           find.descendant(
-              of: chip(h.sheet), matching: find.textContaining('Drawing from')),
+              of: chip(h.sheet), matching: find.textContaining('Picture from')),
           findsOneWidget);
       expect(chip(empty), findsNothing);
       final thumbnail = tester.getSize(find.descendant(

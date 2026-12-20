@@ -99,3 +99,70 @@ Approved by the owner 2026-12-19 (revision 1): "1. ok 2.picture is okay. I appro
 Approved by the owner 2026-12-19 (revision 2; coordinator's proposal, owner: "2.yes" / "Either way it should suffice").
 
 ## Execution notes (nonbinding)
+- Start 2026-12-20: worktree `../kritzel-theater-polish` from `origin/main` 51ab696 (baseline c6e61ec; the commits since
+  are plans 1–4 of the batch and the cut-out fix, none touches `drawings/library/data` or the plate tiles); branch
+  `feat/library-polish` (the coordinator's setup; the plan's T4 said `refactor/library-polish`, CLAUDE.md names
+  `feat/<plan_id>`). No pre-existing changes in the worktree.
+- T1 done (d7dcd9e): five accessors in `library/data` — `LibraryAccess` (drawings, figures, figure tags),
+  `MetadataAccess`, `ScanRecordAccess`, `PartsRecordAccess`, `BackdropHandoverAccess`; `DriftDrawingLibrary` 1,426 →
+  about 650 lines (ports, files, transactions, change stream; no query of its own). Adjustment: all accessors stay in
+  `library/data`, not in `ai_scan/data`: the scan and parts records' types and the `DrawingLibrary` port that serves
+  them are `library`'s, and `library` may use no other part (`parts.drawings`), so an accessor in `ai_scan` would make
+  a cycle; "every table keeps its owner" holds. The class ends at about 650, not 500, lines: what is left is the port
+  surface, files and transactions; splitting it further would split the class itself, which the plan doesn't ask.
+  `drawings_tables_test.dart` written here (plan script-author's C8 test is not on `main` yet). Checks:
+  `build_runner` clean (no change to `drawings_database.g.dart` or `drift_schemas/`), `flutter analyze` clean,
+  `flutter test test/features/drawings/library test/features/drawings/migration_test.dart
+  test/features/drawings/ai_scan` 500 passed.
+- T2 done (f4c53d3): `FigureDeleter` in `library/domain/figure_deleter.dart` with the port `PlateRefreshMarks`;
+  `FilePlateRefreshMarks` (`plates_to_repaint.txt` in the library's folder, one id per line; no schema change) marks
+  the drawing before a cut-out's delete and clears it once the plate is painted; `PlateBackfill` repaints marked
+  drawings (and clears marks of deleted ones). Decision: mark before the delete, not only on failure, so a refresh lost
+  to the app's end is redone too. `figure_deleter_test.dart` 10 tests pass.
+- T3b done (a2e2498): `SearchField` in `lib/core/widgets/search_field.dart` (search icon; while it holds text a 48 px
+  "X", tooltip "Clear search" / "Suche löschen", that clears, calls `onChanged('')` and keeps the focus); the caller's
+  key stays on the widget (finders and `enterText` reach the field inside), the X is keyed `<key>-clear`. The model
+  picker uses it (key `aiModelSearch` unchanged, no finder changed). Tests: `test/core/widgets/search_field_test.dart`
+  (4 sizes × en/de + a caller's controller), `test/architecture/search_field_guard_test.dart` (an `InputDecoration`
+  with `Icons.search`, `SearchBar` or `SearchAnchor` outside the shared file fails; positive controls included);
+  `flutter test test/features/ai_access test/core test/architecture` 266 passed.
+- T3 done (ea982d8): U29 — 32 English strings say "picture" (tab "Pictures", "Scan a picture", "By picture",
+  "Picture 1 of 2", …), three German strings "Bild" instead of "Zeichnung"; `test/core/l10n_words_test.dart` (the key
+  `tagWordLineDrawing`, a drawing style the AI tags, is the one exception). U30 — `plateNamesOf` (Figures tab): a
+  plate without a name of its own reads "Background of <title or short date>", numbered from 2 among its picture's
+  plates with the automatic one first; the badge is an icon with "Background" as its tooltip (the kind only); the
+  automatic plate has `plateInfo-<id>` ("Goes with its picture", a tap shows why) where the others have their delete.
+  Decision: the short date ("Dec 18", same-day pictures numbered as the chips do: `drawingDateLabels`, split out of
+  `drawingChipLabels`), not "Picture from Dec 18", to keep the tile label short; a plate's label may take two lines.
+  Test finders updated in 10 files (one integration test: `stage_sets_from_image_test.dart`, "Picture 1/2 of 2").
+- T4 docs: `drawings.md` (structure, "Data access", plates and `FigureDeleter`, the tabs' words and plate names),
+  `ai_access.md` (the picker's search), architecture §8 (`SearchField`, the two new guards), §11 (A11 done), §12
+  (Drawing shown as "picture" / "Bild"); `TASKS.md` U29, U30, A11 (with B9), clear a search ticked; `docs/log.md`.
+- Gates before the review (832efea): format, `flutter analyze`, boundary check (0 violations), SPDX, OKF validator
+  (conformant, 2 old warnings), `flutter test` 2403 passed, 5 skipped (main at 51ab696: 2373 passed, 5 skipped, CI run
+  50550797267; +30 new tests).
+- `/code-review` medium: 3 findings, all confirmed and fixed (ba21900): (1) a marks file that can't be read or written
+  blocked every delete → the mark is best-effort, the file is read with `allowMalformed`; (2) a marks read error stopped
+  the whole plate backfill → marks read in their own try, missing plates are made anyway; (3) a refresh joined after a
+  run's last check could clear a newer delete's mark with a stale plate → `BackgroundPlates` counts calls per run and
+  checks once more when one came during a check, and closes the run synchronously after its last check (a later call
+  starts a new run); the deleter clears a mark only after its last refresh of the drawing and marks again on failure.
+  New tests in `figure_deleter_test.dart` (the race test fails without the fix: checked by a mutation). After the
+  fixes: format, analyze clean; `flutter test test/features/drawings test/features/stories/stage_sets` 1201 passed.
+- Intent: rebase on `origin/main`, push `feat/library-polish`, open the PR (no merge: the coordinator watches CI).
+- Pushed 9124f3b; PR #126 (https://github.com/AlSherif/kritzel-theater/pull/126); runs: CI 50554905708, Platform 50554905709, CLA 50554905760. This note is committed locally only (no notes-only push while CI runs).
+- Rebased on `origin/main` 40798f2 (PRs #124, #125, #127) at the coordinator's request. Conflicts kept both sides:
+  `app_de.arb` (main's new `aiSlotStory*` strings, our "Bilder" in `aiSlotVisionHint`), `TASKS.md` (main ticked "The
+  look per story", we ticked "Clear a search"), `docs/log.md` (both 2026-12-20 entries). Plan 5's C8 test
+  (`stories_tables_test.dart`, table ownership across `stories`' parts in `stories.sqlite`) and our
+  `drawings_tables_test.dart` (one accessor per table in `drawings.sqlite`) check different databases: both kept as they
+  are. Gates after the rebase: format, analyze clean; boundaries 0 violations; SPDX 0 missing; OKF validator conformant
+  (2 old warnings); drift code current; `flutter test test/features/drawings test/features/stories test/core
+  test/architecture` 1615 passed. Intent: force-push with lease, refresh the PR body's links.
+- Force-pushed 619ee61 (rebased on 40798f2); PR body links refreshed; runs: CI 50562165291, Platform 50562165251,
+  CLA 50562161874, all green (iOS jobs skipped on PRs, as configured).
+- Merged PR #126 (https://github.com/AlSherif/kritzel-theater/pull/126) with a merge commit 190043f at the
+  coordinator's request after all checks passed at 619ee61; branch `feat/library-polish` deleted locally and on the
+  remote, worktree `../kritzel-theater-polish` removed.
+- Done: library polish (A11 drift accessors, B9 plate refresh marks, the shared SearchField with a clear X, U29/U30
+  "picture" wording and plate names) merged as PR #126; the owner's device checks are open. Not to be resumed.
