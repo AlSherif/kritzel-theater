@@ -48,7 +48,7 @@ Future<void> openStoryInReview(BuildContext context, Story story) async {
     library: container.read(storyLibraryProvider),
     stageSets: container.read(stageSetLibraryProvider),
     inputs: MakerInputs.ofBrief(story.brief ?? StoryBrief(),
-        language: story.language, sources: story.sources),
+        language: story.language, sources: story.sources, marks: story.marks),
   );
   unawaited(controller.open(story));
   await Navigator.of(context).push(MaterialPageRoute<void>(

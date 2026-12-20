@@ -29,6 +29,7 @@ export 'domain/script_author.dart'
         ScriptAuthor,
         mergeChangedScenes,
         rolesOf;
+export 'domain/story_making.dart' show StoryMaking;
 export 'domain/story_modifiers.dart'
     show
         ModifierKind,
