@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 /// A writer for the maker's tests (no request leaves the device): writes a story of two scenes
 /// from the request (on its first two places, or paper), the request's first figure cast as
 /// "hero" when there is one; a change round rewrites only the scenes asked for (scene `s2` →
-/// "Changed: <text>") and keeps the others as they are. [failNext] makes the next call throw;
+/// "Changed: …") and keeps the others as they are. [failNext] makes the next call throw;
 /// [hold] keeps calls waiting until [release]. Records what it was asked.
 class FakeScriptAuthor implements ScriptAuthor {
   FakeScriptAuthor({this.title = 'The lost ball', this.estimate = 0.004});
