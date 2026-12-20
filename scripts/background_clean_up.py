@@ -12,8 +12,9 @@ the repository); run it with `python -I`:
 Per case folder (`drawing.png`, `hole.png` dilated as the app's remover sees it, `app.png` the
 app's fill, `telea.png`, `truth.png` for the synthetic cases, `ai-<model>[-pasted].png` from the
 AI run) it writes the classical methods (`ns.png`, `fsr-fast.png`, `shiftmap.png`), the paler
-fades of the app's fill (`fade-25.png`, `fade-15.png`, `fade-0.png`), `metrics.json` and a
-sheet `<sheets>/<case>.jpg`.
+fades of the app's fill (`fade-25.png`, `fade-15.png`, `fade-0.png`), `metrics.json` (with the
+guard for every raw AI answer of a photo case: `guard()`, `flagged()`) and a sheet
+`<sheets>/<case>.jpg`.
 """
 
 import argparse
@@ -108,6 +109,121 @@ def matched_paste(drawing, answer, holes, feather=4.0):
     a = np.minimum(1.0, dist / feather)[..., None]
     out = a * corrected + (1 - a) * drawing.astype(np.float32)
     return np.where(holes[..., None] > 0, np.round(out), drawing).astype(np.uint8)
+
+
+def align(drawing, answer, work=800):
+    """The affine warp that lays [answer] (already scaled to the drawing's size) onto the
+    drawing (ECC on a grey copy with a long side of `work`), as a 2 x 3 matrix at full size; the
+    identity when ECC doesn't converge. Image models re-render the sheet a little shifted."""
+    h, w = drawing.shape[:2]
+    f = work / max(w, h)
+    small = lambda img: cv2.GaussianBlur(cv2.cvtColor(
+        cv2.resize(img, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY), (0, 0), 1.5)
+    warp = np.eye(2, 3, dtype=np.float32)
+    try:
+        _, warp = cv2.findTransformECC(small(drawing), small(answer), warp, cv2.MOTION_AFFINE,
+                                       (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), None, 5)
+    except cv2.error:
+        warp = np.eye(2, 3, dtype=np.float32)
+    warp = warp.copy()
+    warp[:, 2] /= f
+    return warp
+
+
+def guard(drawing, answer, holes):
+    """How much a whole-sheet answer removed or added outside the holes (the guard for a raw
+    answer): the answer aligned to the drawing (`align`), the strokes of both (`ink`, on a
+    slightly blurred copy), then outside the holes grown by 1.5 % of the long side: strokes
+    of the drawing with no stroke of the answer within 7 px (lost) and the reverse (added),
+    specks below 3 x 3 px dropped. Returns the shares of the drawing's strokes lost and added,
+    the largest lost and added piece as a share of the sheet in % (a removed hut is one piece),
+    the largest lost piece apart from the holes (`largestLostApart`: not a leftover of a removed
+    figure, so something the answer removed unasked), the share of the removed things' strokes
+    still unchanged inside the holes (`edgesLeft`: a figure the answer kept) and the
+    alignment's shift and scale."""
+    h, w = holes.shape
+    warp = align(drawing, answer)
+    aligned = cv2.warpAffine(answer, warp, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
+                             borderMode=cv2.BORDER_REPLICATE)
+    long = max(w, h)
+    grow = int(0.015 * long)
+    outside = cv2.dilate(holes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1, 2 * grow + 1))) == 0
+    # A border strip is left out (the warp replicates the edge there).
+    margin = int(0.01 * long)
+    outside[:margin, :] = outside[-margin:, :] = False
+    outside[:, :margin] = outside[:, -margin:] = False
+    paper = float(np.percentile(drawing.mean(axis=2), 90))
+    blur = lambda img: cv2.GaussianBlur(img, (0, 0), 1.5)
+    ink_d = ink(blur(drawing), paper) & outside
+    ink_a = ink(blur(aligned), paper) & outside
+    near = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    opening = np.ones((3, 3), np.uint8)
+    lost = cv2.morphologyEx((ink_d & (cv2.dilate(ink_a.astype(np.uint8), near) == 0)).astype(np.uint8),
+                            cv2.MORPH_OPEN, opening)
+    added = cv2.morphologyEx((ink_a & (cv2.dilate(ink_d.astype(np.uint8), near) == 0)).astype(np.uint8),
+                             cv2.MORPH_OPEN, opening)
+
+    # The rim of the left-out zone: a piece touching it continues a removed figure's strokes past
+    # its mask (feet, a held rope) and is a wanted removal; a piece apart from it is not.
+    rim = cv2.dilate((~outside).astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool) & outside
+
+    def largest(mask, apart=False):
+        # Pieces closer than 15 px count as one (a hut's strokes).
+        joined = cv2.dilate(mask, near)
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(joined, connectivity=8)
+        best = 0
+        for label in range(1, n):
+            piece = labels == label
+            if apart and (piece & rim).any():
+                continue
+            best = max(best, int(mask[piece].sum()))
+        return best / (w * h)
+
+    # Inside the holes: the removed thing's edges the answer still shows (a wing or a person it
+    # left). The drawing's strongest edges in the holes (top 10 % of the gradient), kept where
+    # the answer has an edge at least half as strong within 2 px; then the share of them and
+    # the largest such piece in % of the sheet. A continued background scribble meets the
+    # figure's edges only in specks, which the opening drops.
+    inside = cv2.erode(holes, np.ones((9, 9), np.uint8)) > 0
+
+    def edges(img):
+        grey = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (0, 0), 1.5).astype(np.float32)
+        return cv2.magnitude(cv2.Sobel(grey, cv2.CV_32F, 1, 0), cv2.Sobel(grey, cv2.CV_32F, 0, 1))
+
+    edge_d, edge_a = edges(drawing), cv2.dilate(edges(aligned), np.ones((5, 5), np.uint8))
+    if inside.any():
+        strong = inside & (edge_d >= np.percentile(edge_d[inside], 90))
+    else:
+        strong = inside
+    kept = cv2.morphologyEx((strong & (edge_a >= 0.5 * edge_d)).astype(np.uint8),
+                            cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    figure_left = float(kept.sum()) / max(1, int(strong.sum()))
+    strokes = max(1, int(ink_d.sum()))
+    scale = float(np.sqrt(abs(np.linalg.det(warp[:, :2]))))
+    return {
+        'lostShare': round(float(lost.sum()) / strokes, 3),
+        'addedShare': round(float(added.sum()) / strokes, 3),
+        'largestLost': round(100 * largest(lost), 3),
+        'largestLostApart': round(100 * largest(lost, apart=True), 3),
+        'edgesLeft': round(figure_left, 3),
+        'largestLeft': round(100 * largest(kept), 3),
+        'largestAdded': round(100 * largest(added), 3),
+        'shift': [round(float(warp[0, 2]), 1), round(float(warp[1, 2]), 1)],
+        'scale': round(scale, 4),
+    }
+
+
+def flagged(g):
+    """The proposed guard (calibrated by eye on this spike's 49 photo answers): an answer removed
+    something it wasn't asked to when a lost piece apart from the holes covers at least 0.015 %
+    of the sheet (a small heart) or at least 3 % of the drawing's strokes outside the holes are
+    gone; it left a thing it should remove when at least 8 % of the strongest edges in the
+    holes are still there and their largest piece covers at least 0.03 % of the sheet. Added
+    strokes are not checked: the ones seen were a continued scribble or a re-rendered shadow.
+    The app then tries the other model and, if that is flagged too, keeps the local fill."""
+    removed = g['largestLostApart'] >= 0.015 or g['lostShare'] >= 0.03
+    left = g['edgesLeft'] >= 0.08 and g['largestLeft'] >= 0.03
+    return removed or left
 
 
 def ink(img, paper_level):
@@ -244,6 +360,12 @@ def main():
                 times[f'AI {stem} matched'] = int(1000 * (time.perf_counter() - start))
         case_metrics = {name: metrics(img, drawing, holes, truth, group) for name, img in results.items()}
         case_metrics['drawing (before)'] = metrics(drawing, drawing, holes, truth, group)
+        if group != 'synthetic':
+            for name, img in results.items():
+                if name.startswith('AI ') and name.endswith(' raw'):
+                    g = guard(drawing, img, holes)
+                    g['flagged'] = flagged(g)
+                    case_metrics[name]['guard'] = g
         summary[info['name']] = {'group': group, 'holeShare': round(info['holeShare'], 4),
                                  'maskSource': info['maskSource'], 'ms': times, 'metrics': case_metrics}
         (folder / 'metrics.json').write_text(json.dumps(summary[info['name']], indent=2))
@@ -258,15 +380,29 @@ def main():
         tiles += [(n, img) for n, img in results.items() if n.startswith('AI ') and n.endswith(' matched')]
         sheet(tiles, holes, sheets / f"{info['name']}.jpg")
         if args.compact:
-            # The committed sheet: the app's fill, its palest fades, Telea and the AI answers
-            # pasted into the hole with their tone matched (as the app would take them), smaller.
-            keep = {'before', 'truth', 'app 35 %', 'fade 15 %', 'fade 0 %', 'telea'}
-            small = [(n, img) for n, img in tiles
-                     if n in keep or (n.startswith('AI ') and n.endswith(' matched'))]
-            small = [(n.replace('AI black-forest-labs-flux-3-image-klein', 'AI FLUX klein')
-                      .replace('AI google-gemini-nano-banana-3', 'AI Nano Banana 3')
-                      .replace('AI openai-gpt-image-2.6-flare', 'AI GPT Image 2.6'), img)
-                     for n, img in small]
+            # The committed sheet (after the owner's review of 2026-12-20, who judged the raw
+            # answers): the app's fill and the raw answers of GPT Image 2.6 and Nano Banana 3, the
+            # refined instruction's (v2) first; the guard's verdict in the label.
+            order = ['openai-gpt-image-2.6-flare-v2', 'google-gemini-nano-banana-3-v2',
+                     'openai-gpt-image-2.6-flare', 'google-gemini-nano-banana-3-run2',
+                     'google-gemini-nano-banana-3']
+            small = [(n, img) for n, img in tiles if n in {'before', 'truth', 'app 35 %'}]
+            for stem in order:
+                name = f'AI {stem} raw'
+                if name not in results:
+                    continue
+                label = (stem.replace('openai-gpt-image-2.6-flare', 'GPT Image 2.6')
+                         .replace('google-gemini-nano-banana-3', 'Nano Banana 3')
+                         .replace('-v2', ' v2').replace('-run2', ' run 2'))
+                g = case_metrics[name].get('guard')
+                if g is not None:
+                    label += ' - guard: ' + ('FLAG' if g['flagged'] else 'ok')
+                small.append((label, results[name]))
+            if group == 'synthetic':
+                small += [(n.replace('AI black-forest-labs-flux-3-image-klein', 'AI FLUX klein')
+                           .replace('AI google-gemini-nano-banana-3', 'AI Nano Banana 3'), img)
+                          for n, img in tiles if n.startswith('AI ') and n.endswith(' raw')
+                          and 'nano' not in n]
             pathlib.Path(args.compact).mkdir(parents=True, exist_ok=True)
             sheet(small, holes, pathlib.Path(args.compact) / f"{info['name']}.jpg",
                   tile_width=300, columns=4, quality=70)

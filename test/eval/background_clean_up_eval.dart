@@ -50,8 +50,9 @@ const aiSheetLongSide = 1536;
 const removableLightKinds = {'sun', 'moon', 'star'};
 
 /// One hole to fill: the drawing (BGR, [width] × [height]), the hole (0 or 255 per pixel,
-/// before the remover's dilation), what it held ([remove], for the AI's instruction) and, for
-/// a synthetic case, the drawing without the figure ([truth]).
+/// before the remover's dilation), what it held ([remove], for the AI's instruction), what the
+/// sheet holds besides and must stay ([keep], for the refined instruction) and, for a synthetic
+/// case, the drawing without the figure ([truth]).
 final class CleanUpCase {
   CleanUpCase({
     required this.name,
@@ -62,6 +63,7 @@ final class CleanUpCase {
     required this.hole,
     required this.remove,
     required this.maskSource,
+    this.keep = const [],
     this.truth,
   });
 
@@ -74,6 +76,10 @@ final class CleanUpCase {
   final Uint8List bgr;
   final Uint8List hole;
   final List<String> remove;
+
+  /// The other things on the sheet (expected.json's items and, for a light case, its actors):
+  /// the refined instruction names them as kept.
+  final List<String> keep;
 
   /// How the hole was made (per removed thing), for the report.
   final List<String> maskSource;
@@ -213,6 +219,7 @@ Future<List<CleanUpCase>> realCases(TruthPhoto truth,
     bgr: bgr,
     hole: hole,
     remove: [for (final a in truth.actors) a.name],
+    keep: [for (final i in truth.items) i.name],
     maskSource: sources,
   ));
   for (final light in lights) {
@@ -232,6 +239,11 @@ Future<List<CleanUpCase>> realCases(TruthPhoto truth,
       bgr: bgr,
       hole: fits ? mask.pixels : inkInBox(bgr, w, h, light.box),
       remove: [light.name],
+      keep: [
+        for (final a in truth.actors) a.name,
+        for (final i in truth.items)
+          if (boxIou(i.box, light.box) < 0.3) i.name,
+      ],
       maskSource: [
         '${light.name}: ${fits ? 'model figure' : 'ink in its box (no model figure)'}'
       ],
@@ -342,6 +354,7 @@ Map<String, Object?> writeInputs(CleanUpCase c,
     'width': c.width,
     'height': c.height,
     'remove': c.remove,
+    'keep': c.keep,
     'maskSource': c.maskSource,
     'holeShare': holePixels / c.hole.length,
     'appHoles': [for (final f in holes) f.name],
@@ -352,12 +365,29 @@ Map<String, Object?> writeInputs(CleanUpCase c,
   return info;
 }
 
-/// The instruction an image model gets for [c] (Decision 2: remove the named things, keep the
-/// paper and the drawn background, invent nothing).
-String instructionFor(CleanUpCase c) {
-  final things = c.remove.length == 1
-      ? c.remove.single
-      : '${c.remove.take(c.remove.length - 1).join(', ')} and ${c.remove.last}';
+/// [items] as an English list ("a, b and c").
+String _listed(List<String> items) => items.length == 1
+    ? items.single
+    : '${items.take(items.length - 1).join(', ')} and ${items.last}';
+
+/// The instruction an image model gets for [c]. [version] 1 (Decision 2: remove the named
+/// things, keep the paper and the drawn background, invent nothing; "every figure" for the
+/// photos); version 2 (after the owner's review, 2026-12-20: GPT Image removed the animals'
+/// box and house): only the named things, and the other things on the sheet ([CleanUpCase.keep])
+/// named as kept.
+String instructionFor(CleanUpCase c, {int version = 1}) {
+  final things = _listed(c.remove);
+  if (version == 2) {
+    final keep = c.keep.isEmpty
+        ? ''
+        : ' Keep every other drawn thing exactly where and as it is, in particular: '
+            '${_listed(c.keep)}.';
+    return 'Remove only ${c.remove.length == 1 ? 'this' : 'these'} from this '
+        '${c.group == 'synthetic' ? 'image' : 'photo of a child\'s drawing'}: $things.$keep '
+        'Where a removed thing was, continue the paper and the background drawn around it '
+        '(colours, scribbles, lines, paper texture) in the same crayon, paint or pencil style. '
+        'Remove, add or move nothing else; keep the framing and size; add no text.';
+  }
   final what = switch (c.group) {
     'light' => 'Remove $things from this photo of a child\'s drawing',
     'synthetic' => 'Remove $things from this image',
@@ -520,6 +550,9 @@ final class AiRun {
   int status = 0;
   double costUsd = 0;
 
+  /// The instruction's version ([instructionFor]).
+  int instruction = 1;
+
   /// The cost is the request's estimate (no cost came back).
   bool costEstimated = false;
   int ms = 0;
@@ -534,6 +567,7 @@ final class AiRun {
         'status': status,
         'costUsd': costUsd,
         if (costEstimated) 'costEstimated': true,
+        if (instruction != 1) 'instruction': instruction,
         'ms': ms,
         if (provider != null) 'provider': provider,
         if (error != null) 'error': error,
@@ -563,6 +597,7 @@ Future<List<AiRun>> runAi({
   http.Client? httpClient,
   String dir = backgroundBuildDir,
   String tag = '',
+  int instruction = 1,
   void Function(String line)? progress,
 }) async {
   final transport = httpClient ?? http.Client();
@@ -588,15 +623,18 @@ Future<List<AiRun>> runAi({
               'next request could pass the cap');
           return runs;
         }
-        final run = AiRun(tag.isEmpty ? model : '$model#$tag', c.name);
+        final run = AiRun(tag.isEmpty ? model : '$model#$tag', c.name)
+          ..instruction = instruction;
         runs.add(run);
         final png = _png(c.bgr, c.width, c.height);
         final jpeg = aiImageSync(png, maxLongSide: aiSheetLongSide);
         final images = usesImagesApi(model);
         final id = modelIdOf(model);
         final body = images
-            ? imagesApiBody(client, id, jpeg, instructionFor(c))
-            : imageRequestBody(client, id, jpeg, instructionFor(c));
+            ? imagesApiBody(
+                client, id, jpeg, instructionFor(c, version: instruction))
+            : imageRequestBody(
+                client, id, jpeg, instructionFor(c, version: instruction));
         final watch = Stopwatch()..start();
         http.Response response;
         try {
@@ -723,6 +761,7 @@ CleanUpCase readCase(String name, {String dir = backgroundBuildDir}) {
     bgr: read('drawing.png', cv.IMREAD_COLOR),
     hole: dilated,
     remove: (info['remove']! as List).cast<String>(),
+    keep: ((info['keep'] as List?) ?? const []).cast<String>(),
     maskSource: (info['maskSource']! as List).cast<String>(),
   );
 }
@@ -738,6 +777,7 @@ final class _ReadCase extends CleanUpCase {
     required super.hole,
     required super.remove,
     required super.maskSource,
+    super.keep,
   });
 
   @override

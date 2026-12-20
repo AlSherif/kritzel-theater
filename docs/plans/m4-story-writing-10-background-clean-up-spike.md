@@ -147,3 +147,18 @@ Approved by the owner 2026-12-19 (revision {r}): "1. ok 2.picture is okay. I app
   PR #128 https://github.com/AlSherif/kritzel-theater/pull/128; runs: CI 50560002420, Platform 50560002340, CLA
   50560002331. Throwaway venv and downloads deleted; the local outputs stay in `build/eval/background/` for the owner.
   Not merged by this session (the orchestrator watches CI and resumes). This note is committed locally, not pushed.
+- Owner's review (2026-12-20, via the orchestrator): GPT Image 2.6 flare raw as the default (except the removed huts),
+  Nano Banana 3 raw the other favourite, the app's fill stays 35 %, local fill for every cut figure first and the AI
+  step optional after it, the app recommends cutting every figure and marking irrelevant ones as background; question 4
+  on on-device models. Asked: a refined instruction, a guard and a rerun within the remaining ~0.64 USD.
+- Follow-up done: instruction v2 (`KRITZEL_EVAL_INSTRUCTION=2`: only what goes, the fixture's other items kept; a
+  `keep` list in the cases) with a dry-run test; GPT Image 2.6 flare v2 on 9 photo cases (0.4543 USD) and Nano Banana
+  3 v2 on 4 (0.1563 USD); total 1.9702 of 2.00. The huts went because of "every figure" (GPT v1 also removed the
+  hearts, the toy, the stick drawing: 4/9); v2: 0/9 unrequested removals, 3/9 leftovers (owl wing, family girl, crown
+  piece). Guard in `scripts/background_clean_up.py` (ECC alignment; lost strokes apart from the holes, edges left in
+  the holes; thresholds by eye on 49 answers): catches every unrequested removal seen, 3 of 4 big leftovers, no false
+  flag. Decision: the fixture names stay in the instruction (the app's descriptions with places are recommended, not
+  measured; budget). Committed sheets now show the raw answers (the owner judged raw). Evaluation, index, log and
+  TASKS.md updated; question 4 answered (LaMa, MI-GAN: licences read from their pages; not measured).
+- Checks: format, analyze clean; `flutter test test/eval` 31 passed, 9 skipped; boundaries 0; SPDX 0; OKF conformant
+  (2 known warnings). Intent: commit, rebase on `origin/main`, push, refresh the PR #128 body; no merge.

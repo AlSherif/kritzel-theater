@@ -91,6 +91,25 @@ void main() {
     expect(text, contains('Invent nothing'));
   });
 
+  test('the refined instruction names only what goes and lists what stays', () {
+    final c = CleanUpCase(
+      name: 'x',
+      group: 'figures',
+      width: 1,
+      height: 1,
+      bgr: Uint8List(3),
+      hole: Uint8List(1),
+      remove: const ['bunny', 'frog'],
+      keep: const ['box', 'house', 'sun'],
+      maskSource: const [],
+    );
+    final text = instructionFor(c, version: 2);
+    expect(text, startsWith('Remove only these'));
+    expect(text, contains('bunny and frog'));
+    expect(text, contains('in particular: box, house and sun.'));
+    expect(text, isNot(contains('every figure')));
+  });
+
   test('the first image of an image answer is read; anything else is null', () {
     final png = _png(Uint8List(3 * 4), 2, 2);
     final body = {
