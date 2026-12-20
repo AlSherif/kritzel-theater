@@ -251,6 +251,8 @@ void main() {
         bool gateOn = true,
         double spent = 0,
         String model = 'paid/model',
+        String? storyModel,
+        Set<AiModelSlot> alsoSlots = const {},
         double? estimate = 0.02}) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -272,7 +274,8 @@ void main() {
           consentStoreProvider.overrideWithValue(
               ConsentStore(provider: openRouterBaseUrl.toString())),
           modelSettingsProvider.overrideWithValue(ModelSettings(
-              defaults: () async => '{"vision": "$model", "story": "$model"}')),
+              defaults: () async =>
+                  '{"vision": "$model", "story": "${storyModel ?? model}"}')),
         ],
         child: MaterialApp(
           locale: locale,
@@ -284,7 +287,7 @@ void main() {
                 child: FilledButton(
                   key: const ValueKey('send'),
                   onPressed: () async => result.add(
-                      '${await ensureAiSend(context, slot: AiModelSlot.vision, maxCostUsd: () async => estimate)}'),
+                      '${await ensureAiSend(context, slot: AiModelSlot.vision, alsoSlots: alsoSlots, maxCostUsd: () async => estimate)}'),
                   child: const Text('send'),
                 ),
               ),
@@ -344,6 +347,30 @@ void main() {
       expect(find.byKey(const ValueKey('parentGate')), findsNothing);
       expect(result, ['true']);
       await pump(tester, model: 'meta/muse-ember-1.1:free', spent: 3);
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+      expect(result, ['true']);
+    });
+
+    testWidgets(
+        'two slots in one gate (plan one-tap-story): a paid one of them asks',
+        (tester) async {
+      const free = 'meta/muse-ember-1.1:free';
+      // The vision model is free, the story model paid: the sum over the limit asks.
+      await pump(tester,
+          model: free,
+          storyModel: 'paid/model',
+          alsoSlots: {AiModelSlot.story});
+      expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('parentGateCancel')));
+      await tester.pumpAndSettle();
+      expect(result, ['false']);
+      // Without the story slot only the free vision model counts: no gate.
+      await pump(tester, model: free, storyModel: 'paid/model');
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+      expect(result, ['true']);
+      // Both free: no gate.
+      await pump(tester,
+          model: free, storyModel: free, alsoSlots: {AiModelSlot.story});
       expect(find.byKey(const ValueKey('parentGate')), findsNothing);
       expect(result, ['true']);
     });
