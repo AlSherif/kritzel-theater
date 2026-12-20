@@ -62,8 +62,8 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 - **Batches:** current: the M4 batch "One-tap story" (approved by the owner 2026-12-20 with the answers recorded in
   the plans: "otherwise let's continue as proposed"; revision 1 of each plan, `docs/plans/m4-one-tap-story-*`, 8 plans:
   chain-use-cases → one-tap-story → screen-hints → story-types-b-c → versions-and-translation → mouths →
-  ask-the-ai-again → modifiers-round-2 (with the batch close-out); budget 0.80 USD; one additive story format bump to v4
-  (open system marks, plan 2) and ADR-0026 "Robustness and extensibility" (plan 1); it starts once `main` is green),
+  ask-the-ai-again → modifiers-round-2 (with the batch close-out); budget 0.80 USD; one story format bump to v4 and
+  ADR-0026 "Robustness and extensibility", both in plan 1 (open system marks, unknown fields kept, newer versions opened); it starts once `main` is green),
   its architecture review, then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
   it runs; see `TASKS.md`), then the single plan tablet-effects (`docs/plans/m4-single-tablet-effects.md`), then the
   architecture review of "Lighting & looks". "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
