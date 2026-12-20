@@ -174,6 +174,11 @@ Owner answers (2026-12-20): questions 11 and 12, quoted at the top.
 1. **Mouths for the one-tap story's actors:** asked for every actor (Decision 2), in one request per drawing if it
    measures as good as one per figure (Decision 10); the budget grows from 0.05 to 0.10 USD.
 2. **A mouth set by hand:** waits for an improved editor (a TASKS.md line, added with these plans); for now a found mouth can be removed.
+3. **Robustness:** On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan (ADR-0026): the parts readers (per figure and per drawing) keep what they
+   can't map in the answer's extras, as the scan parser does, and a mouth box they can't use is kept there, never
+   dropped; the parts record v2 and the description v3 keep unknown fields' values they read.
+
+Approved by the owner 2026-12-20 with the answers above.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 2 (glow-tags) checks whether `metadata_codec.dart`'s stored form names tag categories: after this plan the
@@ -183,8 +188,8 @@ keeps its glow on the base sprite; the mouth layer draws above it.
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the mouth is owned by
 `drawings` (a description field under the parts rules), reaches the theater only through `TheaterImages`, and its
-mechanics sit in `figure_component.dart` (D9). Revised the same day after the owner's answers (still revision 1, not
-yet approved): one request with all parts plus the mouth, the parts step for every actor in plan 2's chain with the
+mechanics sit in `figure_component.dart` (D9). Revised the same day after the owner's answers (revision 1, before the approval): one request with all parts plus the mouth, the parts step for every actor in plan 2's chain with the
 gate's bound, the per-drawing request measured against the per-figure one (Decision 10), budget 0.10 USD. The
 per-drawing request stays inside `drawings/ai_scan` behind `DrawingAnalyzer` (no new arrow), and a stored result is
-the same per-figure record, so the choice changes no format. Awaiting the owner's approval with the batch.
+the same per-figure record, so the choice changes no format. Approved by the owner 2026-12-20 with the answers above
+(revision 1).

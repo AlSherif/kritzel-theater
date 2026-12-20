@@ -124,16 +124,19 @@ Owner answers (2026-12-20): question 13: "do it your way, then report on the cho
    (Decision 4); the report's "Chosen texts" and the PR list them for the owner, who can remove any later.
 2. **The close-out moves here** (questions 14 and 15: "Better to move it?", then "Measurements later as suggested."):
    the tablet measurement left the batch, so this plan is the last and closes it (T5).
+3. **Robustness:** On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan: the modifier ids stay open strings in the brief (an unknown id is kept, as
+   today); the close-out lists in `TASKS.md` which closed lists this batch left for the extensibility spike.
+
+Approved by the owner 2026-12-20 with the answers above.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 6 (writer-looks) puts defaults per tone (looks, weather, season, time of day) next to the tone texts this plan
 may revise: it reads the tones from `story_modifiers.dart` as they are after this plan, and its live check's "each of the
-8 tones once" uses the revised texts. The samples' v4 rewrite after "Lighting & looks" ("with the story modifiers round
-2") uses them too.
+8 tones once" uses the revised texts. The samples' rewrite after "Lighting & looks" (in format v5, since plan 2 took v4; "with the story
+modifiers round 2") uses them too.
 
 ## Review
 Revision 1 — self-review (2026-12-20); no structural change (eval code in `test/eval`, texts in `writing`'s domain), so
-the `isaqb-software-architect` check found nothing to decide. Revised the same day after the owner's answer (still
-revision 1, not yet approved): the session applies what measures better and reports the chosen texts; then the batch
-close-out (T5), since the tablet measurement became a single plan after "Lighting & looks". Awaiting the owner's
-approval with the batch.
+the `isaqb-software-architect` check found nothing to decide. Revised the same day after the owner's answer (revision 1, before the approval): the session applies what measures better and reports the chosen texts; then the batch
+close-out (T5), since the tablet measurement became a single plan after "Lighting & looks". Approved by the owner
+2026-12-20 with the answers above (revision 1).

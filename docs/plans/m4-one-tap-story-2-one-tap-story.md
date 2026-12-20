@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "M4 · One-tap story · 2/8 · A story from a picture in one tap"
-description: "The one-tap story (review D1, the owner's 'fully automated story from image flow, with an optional prompt'): the home gets two big buttons on top, 'Play a story' (the Stories tab, each story with a prominent play button) and 'Create a story' (a chooser of the ways to create a story: 'One picture, one tap' and 'Build from your library', the last choice remembered on the device, also behind the Stories tab's button; plan 4 adds 'One idea, one tap'), the sample show moves to the bottom; 'One picture, one tap' opens one screen with an optional prompt (typed or said) that may name figures and roles; after a photo is taken or picked (the crop step only when the paper isn't found) one consent and cost question covers every send, then the flow runs on its own: AI scan with the prompt as a hint, the cut assist with the on-device model, a stage set, the writer; at the end the story's review opens. drawings exports the chain 'find the figures in a photo' as a port (scanning composes plan 1's steps, a progress stream, cancellable, every failure falling back; plan 6 adds the parts step with the mouth for every actor); stories/writing gets its own one-tap session, use case and controller (D9). The manual path gets the same one flow: 'Find figures' after a scan, and a picture without figures in 'stage set from an image', run the AI scan first when an AI account is connected. ensureAiSend covers two slots. C9 measured. Live check within 0.10 USD."
+description: "The one-tap story (review D1, the owner's 'fully automated story from image flow, with an optional prompt'): the home gets two big buttons on top, 'Play a story' (the Stories tab, each story with a prominent play button) and 'Create a story' (a chooser of the ways to create a story: 'One picture, one tap' and 'Build from your library', the last choice remembered on the device, also behind the Stories tab's button; plan 4 adds 'One idea, one tap'), the sample show moves to the bottom; 'One picture, one tap' opens one screen with an optional prompt (typed or said) that may name figures and roles; after a photo is taken or picked (the crop step only when the paper isn't found) one consent and cost question covers every send, then the flow runs on its own: AI scan with the prompt as a hint, the cut assist with the on-device model, a stage set, the writer; at the end the story's review opens. drawings exports the chain 'find the figures in a photo' as a port (scanning composes plan 1's steps, a progress stream, cancellable, every failure falling back; plan 6 adds the parts step with the mouth for every actor); stories/writing gets its own one-tap session, use case and controller (D9). The manual path gets the same one flow: 'Find figures' after a scan, and a picture without figures in 'stage set from an image', run the AI scan first when an AI account is connected. ensureAiSend covers two slots. Open system marks (ADR-0026): SystemMark becomes an open, well-formed word, unknown marks are kept everywhere, story format v4 (additive: the migration changes only the version), and stories record how they were made (made-from-picture, made-from-picks). A short note on the AI results lists what the AI said that the app doesn't use. C9 measured. Live check within 0.10 USD."
 tags: [plan, drawings, stories, writing, ai-scan, one-tap, ui, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
 contract_version: 3
@@ -50,10 +50,36 @@ new exported port, a change to the scan request, paid requests.
     story" button (key `storiesMakeStory`) opens the same chooser and is renamed "Create a story" (one flow, CLAUDE.md
     "Reuse screens and flows"); the doors that open the maker with a pick (a figure's or a stage set's "Make a story")
     stay direct.
-  - **How the story was made:** the one-tap session knows its way (`StoryMaking.picture`; the type lives in
-    `writing/domain`, plan 4 adds `idea` and the library switch); it feeds the device memory. A system mark on the
-    stored story for the way needs a story format bump (Decision 14), so the marks join the format with the batch
-    "Lighting & looks"' v4; this plan stores none.
+  - **How the story was made:** the session knows its way (`StoryMaking` in `writing/domain`: `picture` here, `picks`
+    for the builder; plan 4 adds `idea` and the library switch); it feeds the device memory and the story's system
+    marks: a one-tap story is stored with `made-from-picture`, a story from the builder with `made-from-picks` (set in
+    `draftOf`), both kept through "Write again" and the change round (Decision 14).
+  - **Open system marks** (Decision 14, ADR-0026): `SystemMark` (`resources/domain/system_marks.dart`) stops being a
+    closed enum and becomes `extension type const SystemMark(String id)` with `SystemMark.isWellFormed` (pattern
+    `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, at most 40 characters) and `SystemMarkLimits` (at most 16 marks on one resource),
+    the limits only against broken or hostile input; the known marks are constants: `SystemMarks.draft` and
+    `SystemMarks.sample` in `resources` (shared by kinds), `StoryMarks.madeFromPicture` (`made-from-picture`),
+    `madeFromPicks` (`made-from-picks`), `madeFromIdea` (`made-from-idea`) and `withLibraryThings`
+    (`with-library-things`) in `stories/library/domain/story_marks.dart` (plan 4 sets the last two). Every reader
+    accepts a well-formed unknown mark and keeps it through load, save, copy ("Make a new story from this"),
+    translation (plan 5) and export; the drift `marks` column (`marksOf`) keeps every well-formed name instead of
+    dropping unknown ones; features react only to the marks they know (`isDraft`, the samples filter, the sample
+    pack's checks); the Stories tab shows chips only for `draft` and `sample`. A derived story keeps the original's
+    marks except those the app knows to differ (`draft` follows the new story's state; a way's mark is set by the way
+    that made it).
+  - **Story format v4** (additive; CLAUDE.md's hard rule): `storyFormatVersion = 4`; `story.v4.schema.json` where
+    `systemMark` is a string with the pattern and length (no list of values) and `marks` has `maxItems: 16`; the
+    migration v3 → v4 changes only the version number (v1 and v2 go through v3 as today), so old stories, the sample
+    pack (stored in v3) and fixtures load unchanged; fixtures `test/fixtures/stories/v4/` with an unknown mark
+    (`x-from-a-newer-app`) that round-trips; a malformed mark (`Draft`, `a b`, 41 characters) and a 17th mark are
+    rejected at their path.
+  - **What the AI said that the app doesn't use** (ADR-0026, rule 4): the scan parser already keeps every unmapped
+    value in the extras of the analysis, the drawing and each figure and unknown tag categories in `TagSet.extra`
+    (ADR-0017, nothing cut or dropped); a pure summary `ai_scan/domain/scan_unknowns.dart` (`scanUnknownsOf(analysis)`:
+    how many and which field names, per figure) feeds a short note on the AI results (`ai_results_pager.dart`): "The
+    AI also said N things the app doesn't use yet" / "Die KI hat noch N Dinge gesagt, die die App noch nicht nutzt",
+    tap for the list (field names and values as text). Nothing is shown during a one-tap run (no screens until the
+    review); its scans show the note when their picture's AI results are opened.
   - **The one-tap screen** (`stories/writing/presentation/one_tap_screen.dart`): an optional prompt field (the maker's
     limits, `DictationButton` as in the maker), the story language (default the app's), "Take a photo" and "Pick
     photos" (1 to `StageSetLimits.maxScreens` pictures; each becomes one screen of one stage set, ways to the right).
@@ -153,7 +179,8 @@ sequenceDiagram
 | 11. Live check | `test/eval/one_tap_eval.dart` (skipped without a key, never in CI, with a dry-run test): the six real photos through the chain with the app's adapters (the model's recorded host masks or the real model on the host, as the cut-out eval does) and the writer, once without and once with a prompt naming one figure; counts: findings, whole figures, names taken from the prompt, valid stories, cost per run; at most **0.10 USD** | Proves the chain on real drawings | owner |
 | 12. Docs | ADR-0017 amendment (the chain, the hint), ADR-0016 note (two slots in one gate), architecture §6 runtime view "One-tap story" (the diagram above without markings), `drawings.md`, `stories.md` ("Writing (part)", the chooser, the play button), `ai_access.md`, glossary ("one-tap story"), `FIRST_DRAFT.md` (the home's new order, the owner's answer of 2026-12-20, with the date), `TASKS.md`, `docs/log.md` | Diagram of how it works after the change goes to the docs | isaqb |
 | 13. Home and the chooser | "Play a story" and "Create a story" on top, the sample show at the bottom; "Play a story" is the normal Stories tab with a real play button on each card; "Create a story" is one chooser in `writing` (its entries a list later plans extend), reached from the home and from the Stories tab's button; the chooser and the one-tap screen are pushed by the shell through `stories.dart`'s `openCreateStory` (the tabs don't use `writing`) | The owner's answer to question 5 (2026-12-20); one chooser instead of a third home button, so the home stays two choices and every way to create a story sits in one place | owner |
-| 14. How a story was made, recorded later | The stored story gets system marks for its way (`madeFromPicture`, `madeFromPicks`, `madeFromIdea`, plus `withLibraryThings` when the AI could add from the library) through `SystemMark` (`resources`), the reserved set of `draft` and `sample`. The code says a new mark needs a format bump: the v3 schema enumerates `draft` and `sample`, the codec rejects an unknown mark at its path, and `system_marks.dart` says "a new mark is added by a format bump of each kind that stores it". This batch makes no format change (review: one bump, v4, in "Lighting & looks"), so its plan 3 (script-format-v4) adds the four marks to v4 and `draftOf` sets them from the session's `StoryMaking`; stories made before that carry none (only the owner's devices, before the beta). The marks don't show as chips on the card (the card's mark switch gets a case for them that shows nothing). `SystemMark` stays in `resources` (review D7: moved with the samples' v4 rewrite, not here) | The owner: "the stories themselves know via tag/mark"; rejected: a story format bump v4 here and v5 in "Lighting & looks" (two bumps in a row for an unused mark), a family tag (tags are the family's and go to the AI), a side table in `stories.sqlite` (not in the document, so lost on export, and folded back later) | owner, review, rule |
+| 14. Open marks and how a story was made | `SystemMark` becomes an open, well-formed word with known constants; unknown marks are kept through every load, save, copy, translation and export, the drift column included; story format v4 is additive (schema: a pattern instead of a list of values; the migration changes only the version); the one-tap way sets `made-from-picture`, the builder `made-from-picks`, plan 4 `made-from-idea` and `with-library-things`; the open type stays in `resources`: an open mark is a well-formedness rule and a few shared words, identical for every kind (ADR-0020's admission rule), so figures and stage sets can store marks later without a move (D7's move is withdrawn; an ADR-0020 amendment notes it) | The owner: "we should do them like system tags, they should be easily extensible and not require a change of format" and "Robustness as a rule for the whole application" (ADR-0026). Today's marks need a bump for each new mark (the v3 schema lists `draft` and `sample`, the codec rejects others, `marksOf` drops them); this one additive bump is the last a new mark needs. "Lighting & looks" then bumps to v5. Rejected: deferring the marks to that batch (stories made in between would carry none) | owner, ADR-0026 |
+| 15. The AI scan's note here | The summary function and the note on the AI results go into this plan | The scan chain is built here, the extras are already stored, so it is a pure summary and one widget (small); one-tap runs show nothing extra, their scans show it later on the picture's AI results | ADR-0026, owner |
 
 ## Tasks
 ### T1 — The chain in `drawings`
@@ -194,6 +221,26 @@ sequenceDiagram
   phone and tablet, German and English; stop while writing; a photo without paper; a failed scan).
 - Check: the file on an Android phone and tablet emulator locally; CI runs it.
 
+### T4b — Open marks and story format v4
+- Paths: `lib/features/resources/domain/system_marks.dart` (the open type, `isWellFormed`, limits, `SystemMarks`),
+  `resources/resources.dart` (exports), `lib/features/stories/library/domain/story_marks.dart` (new),
+  `library/domain/story.dart`, `story_library.dart`, `library/data/story_storage_codec.dart` (marks as open words,
+  `storyFormatVersion = 4`, the v3 → v4 migration), `library/data/schema/story.v4.schema.json` (new),
+  `library/data/drift_story_library.dart` (`marksOf` keeps every well-formed name), `pack_sample_stories.dart` (known
+  marks only), `library/presentation/stories_tab.dart` (chips for known marks only), `writing/domain/story_session.dart`
+  (`draftOf` sets the way's mark, a derived story keeps the original's other marks), fixtures `test/fixtures/stories/v4/`,
+  codec, migration, schema and drift tests (unknown mark round-trips; malformed and too many rejected; v1–v3 load),
+  ADR-0022 amendment "v4: open system marks", ADR-0020 amendment (the open mark in `resources`), `stories.md`
+  ("Storage format v4").
+- Check: `flutter test test/features/stories test/features/resources`; the JSON Schema test over every fixture.
+
+### T4c — The AI scan's note
+- Paths: `lib/features/drawings/ai_scan/domain/scan_unknowns.dart` (new, pure), `ai_scan/presentation/
+  ai_results_pager.dart`, l10n, unit tests (no extras, extras at each level, unknown tag categories), widget tests at the
+  four sizes in both languages; `integration_test/ai_scan_test.dart` gets a recorded answer with one unknown field and
+  sees the note.
+- Check: `flutter test test/features/drawings/ai_scan`.
+
 ### T5 — C9 measurement
 - Paths: `test/features/stories/stage_sets/stage_set_usage_size_test.dart` (new), and only if Decision 9's threshold is
   passed: `stories/stage_sets/data/stories_database.dart` (schema 5, `stage_set_uses`), `drift_stage_set_library.dart`,
@@ -217,7 +264,8 @@ the tablet, with and without a prompt naming a figure; the manual "Find figures"
 
 ## Authority
 Repository edits as listed (`drawings`, `stories`, `ai_access` (the gate's parameter), `lib/app`, l10n, tests,
-integration tests, `test/eval/**`, docs, `TASKS.md`); a `stories.sqlite` schema 5 only under Decision 9. Agreed
+integration tests, `test/eval/**`, docs, `TASKS.md`, `resources`' system marks); the story format v4 (Decision 14,
+additive, with schema, fixtures and migration); a `stories.sqlite` schema 5 only under Decision 9. Agreed
 extension: paid OpenRouter requests with the six real test photos (the straightened paper area only, `data_collection:
 deny`; the owner allowed these photos, 2026-12-19) and text, within **0.10 USD** on the owner's key. No new dependency.
 VCS writes as the batch pipeline describes. Blocking questions: none (the owner answered the open decisions, below).
@@ -239,23 +287,30 @@ Owner answers (2026-12-20): questions 3 and 4 as recommended; question 5: "play 
    go into resources and add different resources and even scan a new image and build new figures and stagesets and
    still return to continue preparing for the story. Your question: the device can remember the last choice on
    creation and the stories themselves know via tag/mark." This plan: the chooser's first two entries with the device
-   memory (Decision 13), the way in the session, the marks with v4 (Decision 14); plan 4: the third entry, the switch
-   and the trip into the library.
+   memory (Decision 13), the way in the session and its mark (Decision 14); plan 4: the third entry, the switch and
+   the trip into the library.
+6. **Open marks and robustness:** on the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed"
+   This plan: open marks with the additive format v4 and the marks of how a story was made (Decision 14), the AI
+   scan's note (Decision 15); the rule is ADR-0026 (plan 1).
+
+Approved by the owner 2026-12-20 with the answers above.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 2 (glow-tags) changes the scan request this plan extends with the hint: it adds its light and glow words and
 the sky-body sentence next to the hint text. Sky bodies cut as `fixed` figures stay painted on the one-tap plate
 (Decision 3); its plan 5 (lights-and-toolkit) takes light figures out of the flat images, so the one-tap stage sets get
 them as layers there.
-Its plan 3 (script-format-v4) adds the system marks `madeFromPicture`, `madeFromPicks`, `madeFromIdea` and
-`withLibraryThings` to the v4 schema's `systemMark` enum and to `SystemMark` (Decision 14), with a fixture per mark;
-`draftOf` sets them from the session's `StoryMaking`; a translation (plan 5) keeps its original's marks.
+Its plan 3 (script-format-v4) becomes format **v5**: this plan already took v4 (open system marks, Decision 14), so
+its migration is v4 → v5 and its schema `story.v5.schema.json`; the marks are done and need nothing there. Under
+ADR-0026 its new step kinds should follow rule (3): an unknown step kept as an opaque step and skipped when playing.
+Its ADR "Looks are data" takes the next free number after ADR-0026.
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the chain is a port of
 `drawings` composed in `scanning` (no new part arrow), the orchestrator lives in `writing` with its own session (D9),
 the gate's summed estimate uses a writer bound because the figures don't exist yet, `StoryMaterial` is reached through
-a domain port so the use case stays pure. Revised the same day after the owner's answers (still revision 1, not yet
-approved): the home's two buttons and the "Create a story" chooser (Decision 13), the play button on the Stories tab's
+a domain port so the use case stays pure. Revised the same day after the owner's answers (revision 1, before the approval): the home's two buttons and the "Create a story" chooser (Decision 13), the play button on the Stories tab's
 cards, the parts step left to plan 6; then with the answer to question 8: the entries' labels, the device memory of
-the last choice, the way in the session and the marks deferred to v4 (Decision 14). Awaiting the owner's approval with the batch.
+the last choice, the way in the session; then with the owner's robustness rule: open marks with the additive format
+v4 and the marks set from the start (Decision 14), the AI scan's note (Decision 15). Approved by the owner 2026-12-20
+with the answers above (revision 1).

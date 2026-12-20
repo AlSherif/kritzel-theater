@@ -79,4 +79,5 @@ suggested."
 ## Review
 Revision 1 — self-review (2026-12-20); no structural change, so the `isaqb-software-architect` check found nothing to
 decide. Moved out of the batch "One-tap story" the same day (was its plan 9 with the batch close-out; the close-out
-moved to plan 8, [modifiers-round-2](m4-one-tap-story-8-modifiers-round-2.md)). Awaiting the owner's approval.
+moved to plan 8, [modifiers-round-2](m4-one-tap-story-8-modifiers-round-2.md)). Approved by the owner 2026-12-20 with the
+answers above ("Measurements later as suggested."; "otherwise let's continue as proposed"), revision 1.

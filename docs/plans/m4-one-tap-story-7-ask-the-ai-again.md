@@ -127,8 +127,12 @@ migration; generated drift code; l10n; tests; `test/eval/**`; docs). Agreed exte
 cut-outs of the six real test photos (`data_collection: deny`), within **0.05 USD** on the owner's key. No new
 dependency. VCS writes as the batch pipeline describes. Blocking questions: none.
 
-## Open decisions (owner)
-None of its own (the defaults follow the owner's wording and ADR-0017's rules).
+## Owner answers (2026-12-20)
+None of its own (the defaults follow the owner's wording and ADR-0017's rules). On the marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" For this plan (ADR-0026):
+the assessment's parser keeps what it can't map in the record's extras as the scan parser does, and the AI results'
+note on unknown elements (plan 2) counts them too.
+
+Approved by the owner 2026-12-20 with the answers above.
 
 ## Notes for the batch "Lighting & looks" (after this batch)
 Its plan 2 (glow-tags) asks the scan for `light` and `glow` words and for sky bodies as fixed figures: the per-figure
@@ -139,4 +143,4 @@ assessment record's format version (to 2, with a migration) are part of that pla
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the request is a second
 operation of the existing `DrawingAnalyzer` port in `ai_scan`, the record is owned by `drawings`' library like the
 parts record, the process is a use case in `ai_scan/domain`, the screens are the existing AI results and figure sheet
-(reuse rule). Awaiting the owner's approval with the batch.
+(reuse rule). Approved by the owner 2026-12-20 with the answers above (revision 1).

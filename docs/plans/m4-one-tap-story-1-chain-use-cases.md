@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "M4 · One-tap story · 1/8 · The scan chain as use cases"
-description: "Review D1's groundwork, without a visible change: the steps of the scan chain move out of screens and ChangeNotifiers into use cases (ADR-0002 amendment): in drawings the straightening of a photo (scanning), one AI scan of a drawing (ai_scan) and the figure proposals and their save with the cut assist (review); in stories the core of 'stage set from pictures' (the plates, the taken-out figures, the save with its flat images) without a BuildContext; the existing screens and controllers call them. The stage set editor screen (1,529 lines) is split into its panels (D9). One appOverrides() in lib/app for main.dart and the tests, a test that every port provider is wired, fail-safe unwired defaults (D6). A docs and checker pass (D8): architecture §4 and §11, CLAUDE.md's parts of stories, material_ui, record, audioplayers and url_launcher in domainForbidden with a self-test case. No AI spend, no format change."
+description: "Review D1's groundwork, without a visible change: the steps of the scan chain move out of screens and ChangeNotifiers into use cases (ADR-0002 amendment): in drawings the straightening of a photo (scanning), one AI scan of a drawing (ai_scan) and the figure proposals and their save with the cut assist (review); in stories the core of 'stage set from pictures' (the plates, the taken-out figures, the save with its flat images) without a BuildContext; the existing screens and controllers call them. The stage set editor screen (1,529 lines) is split into its panels (D9). One appOverrides() in lib/app for main.dart and the tests, a test that every port provider is wired, fail-safe unwired defaults (D6). A docs and checker pass (D8): architecture §4 and §11, CLAUDE.md's parts of stories, material_ui, record, audioplayers and url_launcher in domainForbidden with a self-test case. A docs-only ADR-0026 'Robustness and extensibility' (the owner's rule for the whole application, 2026-12-20) with a principle line in CLAUDE.md and the architecture doc. No AI spend, no format change."
 tags: [plan, drawings, stories, app, architecture, use-cases, refactor, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T22:00:00Z }
 contract_version: 3
@@ -51,10 +51,14 @@ The other seven plans refer to this section.
   Paid live checks only within the plan's cap on the owner's key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat
   ~/.config/kritzel-eval/openrouter.key)"`, never printed), the key's usage noted before and after in the execution notes;
   stop at the cap.
-- **Formats:** no script or story storage format change in this batch (the batch "Lighting & looks" bumps to v4 after
-  it; the system marks for how a story was made wait for that bump, plan 2's Decision 14). Other persisted records
-  (drift schemas, the parts record, a description format) may change with a version bump,
-  a migration and tests, decided and documented by the executing session.
+- **Formats:** one story storage format change in this batch: plan 2's additive v4 (open system marks; the migration
+  changes only the version number). No other script or story format change; the batch "Lighting & looks" bumps to v5
+  after it. Other persisted records (drift schemas, the parts record, a description format) may change with a version
+  bump, a migration and tests, decided and documented by the executing session.
+- **Robustness and extensibility** (ADR-0026, written by this plan, owner 2026-12-20): every reader this batch adds or
+  changes (a saved format, an import, an AI answer, a definition file) accepts and keeps well-formed values it doesn't
+  know (marks, tags, ids, kinds with a fallback), ignores them where it can't use them, and rejects only what is
+  broken or unsafe; new vocabularies are open ids with known constants, not closed enums, wherever that is safe.
 - **Delivery:** the batch pipeline of `CLAUDE.md` (branch `feat/<plan_id>`, resumable execution notes, `/code-review`
   at medium effort, PR from `pr-summary` with head-commit links, CI green, merge commit, next plan's branch).
 
@@ -150,7 +154,8 @@ flowchart LR
 | 7. Fail-safe defaults | `resourceUsageProvider` and `stageSetUsageProvider` default to `UnwiredResourceUsage` (new in `resources/domain/resource_usage.dart`, pure), whose `usesOf` throws `StateError('not wired')`; every delete path already treats an error as "can't check" (verify; fix a path that doesn't, so nothing is deleted on an error); `NoResourceUsage` stays for tests; the recordings' default stays as it is (it already keeps everything) | An unwired entry point must never delete a used figure or stage set | review D6 |
 | 8. Wiring test | `test/app/app_overrides_test.dart`: a `ProviderContainer(overrides: appOverrides())` resolves `storyStageProvider`, `storyEditingProvider`, `showStageProvider`, `resourceUsageProvider`, `stageSetUsageProvider` and `recordingUsageProvider` to non-`Unwired…`, non-`NoResourceUsage` implementations; `usage_wiring_test.dart` and `stage_wiring_test.dart` are folded into it | review D6 | review |
 | 9. Checker | `domainForbidden` gains `material_ui|record|audioplayers|url_launcher` in the package alternation; `--self-test` gains a fixture domain file importing `package:material_ui/material_ui.dart` that must be reported | No domain file imports them today (checked by the review), but the checker would not see it | review D8 |
-| 10. ADR | An ADR-0017 amendment "The scan's steps are use cases" (this plan: the three step use cases and who calls them; plan 2 adds the chain); ADR-0015 note (the stage set core); no new ADR (the rule is ADR-0002's amendment) | Decisions belong in ADRs; the rule itself is already recorded | isaqb |
+| 10. ADR | An ADR-0017 amendment "The scan's steps are use cases" (this plan: the three step use cases and who calls them; plan 2 adds the chain); ADR-0015 note (the stage set core); the use case rule needs no new ADR (ADR-0002's amendment) | Decisions belong in ADRs; the rule itself is already recorded | isaqb |
+| 11. ADR-0026 "Robustness and extensibility" | A new ADR (the next free number, 0026; the batch "Lighting & looks"' "Looks are data" then takes the next one), status accepted (the owner, 2026-12-20), written by T6, docs only. Its content, settled here with the `isaqb-software-architect` view in planning mode: **(1) Accept and keep:** every reader of a saved format, an import, an AI answer or a definition file accepts a well-formed value it doesn't know in an open vocabulary (system marks, tags, definition ids, kinds that have a safe fallback), keeps it unchanged through load, save, copy, translation and export, and ignores it where it can't use it; features react only to the values they know. **(2) Reject only what is broken or unsafe:** malformed JSON, a wrong type, a value outside its pattern, limits passed (limits exist only against broken or hostile input), a document of a newer version than the app reads (shown as "made by a newer app" and kept, never overwritten); unknown keys inside a known version stay a broken file, because new keys come with a version bump. **(3) Plays only what is valid:** the theater plays only scripts validated by `stories/script`; an unknown stage step (a later format's kind) is kept in the file as an opaque step and skipped when the story plays (adopted by the next format bump that touches steps: v5 of "Lighting & looks"). **(4) Tell the family:** unknown elements are reported, never silently lost: on story import (with `.story` sharing, before the beta) a short list of what this app version doesn't know, and after an AI scan a short note on what the AI said that the app doesn't use (plan 2); never cut or drop AI output (owner's rule, 2026-12-15). **(5) Open by default:** a new vocabulary is an open id with a pattern and known constants, or a definition file (ADR "Looks are data"), not a closed enum, wherever an unknown value has a safe meaning; a closed enum stays only where every value needs its own code, and then rule (3) or a documented fallback applies; the extensibility spike reviews the remaining closed lists app-wide. **(6) Where it applies now:** open system marks (plan 2, format v4), the AI scan's kept extras and unknown tag categories (already so, ADR-0017) with plan 2's note, look ids (the batch "Lighting & looks"); a table of the known closed lists for the spike. Consequences: more fixtures (unknown values round-trip), slightly larger readers; a newer app's files keep working in older ones as far as their values go | The owner's two messages of 2026-12-20 (quoted under "Owner answers"); an ADR because it constrains every reader and format of every module (CLAUDE.md "Decisions"); written in plan 1 so it applies from the batch's first reader change on | owner, isaqb |
 
 ## Tasks
 ### T1 — Straighten and analyze as use cases
@@ -197,7 +202,17 @@ flowchart LR
   drawings.md` and `stories.md` (the use cases in "Structure (level 2)"), `docs/log.md`, `TASKS.md`.
 - Check: `python3 scripts/check_boundaries.py` and `--self-test`; the OKF validator (2 known warnings).
 
-### T6 — Delivery
+### T6 — ADR-0026 "Robustness and extensibility" (docs only)
+- Paths: `docs/architecture/adr/0026-robustness-and-extensibility.md` (new, Decision 11's content, with the owner's
+  two messages of 2026-12-20 quoted), `docs/architecture/adr/index.md`, `docs/architecture/architecture.md` (§4 a
+  principle line, §8 a crosscutting concept "Robustness and extensibility", §9 the ADR row), `CLAUDE.md` "Architecture"
+  (a principle line: "**Robustness and extensibility (owner, 2026-12-20, ADR-0026):** readers accept and keep
+  well-formed values they don't know and reject only what is broken or unsafe; unknown elements are reported, never
+  silently dropped; new vocabularies are open ids or definition files, not closed enums, wherever that is safe."),
+  `docs/log.md`.
+- Check: the OKF validator (2 known warnings); `python3 scripts/check_boundaries.py` (the docs comparison).
+
+### T7 — Delivery
 - Batch pipeline: branch `feat/chain-use-cases`, `/code-review` medium, PR, CI green, merge, next branch
   `feat/one-tap-story`. No local iOS run (no native change).
 
@@ -208,17 +223,23 @@ Nothing to accept on a device (no visible change).
 
 ## Authority
 Repository edits as listed (`drawings`, `stories`, `resources`, `lib/app`, `lib/main.dart`, tests, integration tests'
-wiring calls, `architecture-rules.json`, the checker's self-test, `CLAUDE.md` as T5 says, docs). No AI spend, no new
-dependency, no format change. VCS writes as the batch pipeline describes. Blocking questions: none.
+wiring calls, `architecture-rules.json`, the checker's self-test, `CLAUDE.md` as T5 and T6 say, docs, the new
+ADR-0026). No AI spend, no new dependency, no format change. VCS writes as the batch pipeline describes. Blocking questions: none.
 
-## Open decisions (owner)
+## Owner answers (2026-12-20)
 None of its own. Owner answers (2026-12-20): questions 1 and 2 as recommended (the split of the first item; the budget
 of 0.75 USD, which grows to 0.80 USD with question 11's parts step in plan 6, see that plan); questions 14 and 15:
 "Better to move it?", then "Measurements later as suggested.": the tablet measurement left the batch, which now has 8
-plans, plan 8 closing it; question 8: the ways of creating a story are choices, not settings (plans 2 and 4).
+plans, plan 8 closing it; question 8: the ways of creating a story are choices, not settings (plans 2 and 4). On the
+marks, first: "First how are the marks implmented? we should do them like system tags, they should be easily extensible and not require a change of format, Why do they require a change of format? We want to follow the Robustness principle, we want to accept new different tags, even system tags easily, whether they are used is a different question. Also we are open to extension always, as much as we can."; then, after the coordinator's proposal: "Robustness as a rule for the whole application. On story import and possibly AI scan, we can notify the user of unknown elements. As mentionen before, everything should be set up so as to be easily extensible. otherwise let's continue as proposed" Hence ADR-0026 (Decision 11, T6) and plan
+2's open marks with format v4.
+
+Approved by the owner 2026-12-20 with the answers above.
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the step use cases
 follow the part map without new part arrows; the chain is composed one level up in plan 2 (no unused scaffolding);
 `UnwiredResourceUsage` sits in `resources` beside `ResourceUsage` (identical for every kind, ADR-0020); the editor
-split is mechanical. Awaiting the owner's approval with the batch.
+split is mechanical. Revised the same day with the owner's robustness rule: ADR-0026's content (Decision 11) and its
+docs-only task (T6); the shared format rule now names plan 2's additive v4. Approved by the owner 2026-12-20 with the
+answers above (revision 1).
