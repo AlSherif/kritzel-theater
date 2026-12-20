@@ -322,3 +322,23 @@ with the answers above (revision 1).
   German), from-image "Find the figures" (four sizes, en/de), cost gate two slots, connected provider; integration
   `ai_scan_test`, `stage_set_drafts_test` adjusted. `flutter test test/features/drawings` 1,035 passed (before T2's
   edits), `scanning` 102 passed after.
+- T4b done (8b06aca): `StoryMarks` (`library/domain/story_marks.dart`: `made-from-picture`, `made-from-picks`,
+  `made-from-idea`, `with-library-things`, `keptBy`), `StoryMaking` (`writing/domain/story_making.dart`);
+  `MakerInputs.making`/`keptMarks`, `draftOf(making:, kept:)`; `newVersionOf` keeps every mark but draft and sample.
+  The builder's stories now carry `made-from-picks` (maker tests updated).
+- T3 done (bb9318d drawings, 28a601b stories): `OneTapSession`, `OneTapStory` (+ `OneTapRun`, ends `OneTapDone`/
+  `OneTapStopped`/`OneTapWriteFailed`/`OneTapFailed`), `StoryRequestSource` port (implemented by `StoryMaterial`),
+  `ScriptAuthor.maxCostUsd` (the largest request × 3), `OneTapController`, `OneTapScreen`, `CreateStoryScreen` +
+  `createStoryWays` + `openCreateStory`, `CreateStoryChoices` (`stories.createStory.last`), home and Stories tab.
+  Decisions: (1) the draft rule takes out every non-fixed cut-out on every picture, analysed or not (one tap has no
+  step to choose them); (2) "Stop" while writing ends the run at once, the use case still stores a late story as a
+  draft; (3) after a writer failure: "Try again" and "Build from your library" with the stage set preselected,
+  instead of "Open the stage set" (stories reaches the stage set editor only inside `stage_sets`; the maker is the
+  existing flow); (4) straightened pictures stay in the library when the gate is declined: the screen keeps them with
+  "Make the story" and "Other pictures"; (5) the crop step for one photo is a new `drawings` export
+  `askPaperCorners` (the scan's corner editor and buttons, shared `CropStepLayout`); (6) German labels use the app's
+  word "Kulisse" for stage set; (7) the play button is an `IconButton.filled` (64 dp) in its own semantics node;
+  (8) small shared helpers: `storyReviewRoute`, `makerProblemOf`, `openWritingAiSettings`. No new port to wire in
+  `appOverrides()` (the one-tap provider is built from wired ones). Tests: use case with a fake chain on real stores
+  (9), screen and chooser at the four sizes (en/de alternating, 19), home order and doors, Stories tab play button;
+  `flutter test test/features/stories test/features/ai_access test/app` 1,119 passed.
