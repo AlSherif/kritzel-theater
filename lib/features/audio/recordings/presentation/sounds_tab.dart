@@ -116,36 +116,10 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
   }
 
   Future<void> _rename(Recording recording) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: recording.name);
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        key: const ValueKey('soundRenameDialog'),
-        title: Text(l10n.soundRename),
-        content: TextField(
-          key: const ValueKey('soundRenameField'),
-          controller: controller,
-          autofocus: true,
-          maxLength: RecordingLimits.maxNameLength,
-          onSubmitted: (text) => Navigator.of(context).pop(text),
-        ),
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const ValueKey('soundRenameSave'),
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-            onPressed: () => Navigator.of(context).pop(controller.text),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
+      builder: (context) => _RenameDialog(name: recording.name),
     );
-    controller.dispose();
     if (name == null) return;
     await _guard(() => _library.update(recording.withChanges(name: name)));
   }
@@ -370,6 +344,56 @@ class _TagsDialogState extends State<_TagsDialog> {
             _add();
             Navigator.of(context).pop(_tags);
           },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// The name of a recording to change; closes with the name typed (the dialog owns its text
+/// controller, so the closing animation never uses a disposed one).
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.name});
+
+  final String name;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final _controller = TextEditingController(text: widget.name);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      key: const ValueKey('soundRenameDialog'),
+      title: Text(l10n.soundRename),
+      content: TextField(
+        key: const ValueKey('soundRenameField'),
+        controller: _controller,
+        autofocus: true,
+        maxLength: RecordingLimits.maxNameLength,
+        onSubmitted: (text) => Navigator.of(context).pop(text),
+      ),
+      actions: [
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('soundRenameSave'),
+          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+          onPressed: () => Navigator.of(context).pop(_controller.text),
           child: Text(l10n.save),
         ),
       ],

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show SoundsTab;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,7 +82,8 @@ void main() {
       expect(find.byType(ImagesTab), findsOneWidget);
       expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-sounds');
-      expect(find.byKey(const ValueKey('soundsPlaceholder')), findsOneWidget);
+      expect(find.byType(SoundsTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('soundsEmpty')), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-stories');
       expect(find.byType(StoriesTab), findsOneWidget);
       expect(find.byKey(const ValueKey('storiesEmpty')), findsOneWidget);
@@ -98,8 +100,8 @@ void main() {
       await h.tapKey(tester, 'libraryTab-sounds');
       expect(find.text('Geräusche'), findsOneWidget);
       expect(
-          find.text(
-              'Hier findest du bald die Geräusche für deine Geschichten.'),
+          find.text('Noch keine Töne. Öffne eine Geschichte zum Bearbeiten '
+              'und nimm einen Satz auf!'),
           findsOneWidget);
       expect(tester.takeException(), isNull);
     });

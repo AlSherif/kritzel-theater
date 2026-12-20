@@ -29,6 +29,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../audio/recordings/recording_fakes.dart';
+
 import '../../../support/real_io.dart';
 
 /// Shared setup of the library tab tests (`figures_tab_test.dart`, `images_tab_test.dart`,
@@ -248,6 +250,8 @@ class LibraryTabHarness {
         actorRemoverProvider.overrideWithValue(remover),
         figureCutterProvider.overrideWithValue(cutter),
         figureModelProvider.overrideWithValue(noFigureModel),
+        // The Sounds tab: no recordings.
+        ...recordingOverrides(FakeRecordingLibrary()),
       ];
 
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size].

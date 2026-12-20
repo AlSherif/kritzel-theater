@@ -11,13 +11,13 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show SoundsTab;
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
-import 'package:kritzel_theater/features/stories/library/presentation/story_providers.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
@@ -168,7 +168,7 @@ void main() {
         await tapKey(tester, 'libraryTab-$tab');
         await binding.takeScreenshot('library-tab-$tab-$locale');
       }
-      expect(find.byKey(const ValueKey('soundsPlaceholder')), findsOneWidget);
+      expect(find.byType(SoundsTab), findsOneWidget);
       await tapKey(tester, 'libraryTab-figures');
 
       // The fox gets a tag in its sheet, the owl the same tag from the suggestions.
