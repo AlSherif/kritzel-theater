@@ -68,6 +68,21 @@ List<ScriptLine> linesWithPaths(Scene scene) {
   return lines;
 }
 
+/// How many steps of [scene] this app version can't show ([OpaqueStep]s, nested ones included):
+/// the story editor names them and keeps them (ADR-0026, rule 3).
+int unknownStepsIn(Scene scene) {
+  int count(List<TimelineStep> steps) => steps.fold(
+      0,
+      (n, step) =>
+          n +
+          switch (step) {
+            OpaqueStep() => 1,
+            TogetherStep(:final steps) => count(steps),
+            _ => 0,
+          });
+  return count([...?scene.travel?.during, ...scene.timeline]);
+}
+
 /// The line at [path] in [script]; null when the path names no line.
 SayStep? lineAt(StoryScript script, LinePath path) {
   final scene = script.scenes.where((s) => s.id == path.scene).firstOrNull;
@@ -154,21 +169,28 @@ EditResult setLineText(StoryScript script, LinePath path, String text) {
   if (trimmed.runes.length > ScriptLimits.maxLineLength) {
     return EditRefused(EditRefusal.textTooLong);
   }
-  return _replaceLine(script, path,
-      (line) => SayStep(line.speaker, trimmed, recording: line.recording));
+  return _replaceLine(
+      script,
+      path,
+      (line) => SayStep(line.speaker, trimmed,
+          recording: line.recording, extras: line.extras));
 }
 
 /// Lets the line at [path] play the recording [clip] instead of the voice.
 EditResult attachRecording(StoryScript script, LinePath path, ClipRef clip) =>
-    _replaceLine(script, path,
-        (line) => SayStep(line.speaker, line.text, recording: clip));
+    _replaceLine(
+        script,
+        path,
+        (line) => SayStep(line.speaker, line.text,
+            recording: clip, extras: line.extras));
 
 /// Lets the line at [path] be spoken by the voice again.
 EditResult removeRecording(StoryScript script, LinePath path) {
   final line = lineAt(script, path);
   if (line == null) return EditRefused(EditRefusal.noSuchLine);
   if (line.recording == null) return EditRefused(EditRefusal.noRecording);
-  return _replaceLine(script, path, (line) => SayStep(line.speaker, line.text));
+  return _replaceLine(script, path,
+      (line) => SayStep(line.speaker, line.text, extras: line.extras));
 }
 
 /// [script] from its scene at [index] on, for "Play from this scene": the scenes before are left
@@ -188,6 +210,7 @@ StoryScript scriptFromScene(StoryScript script, int index) {
       travel: first.travel,
       timeline: first.timeline,
       stageWish: first.stageWish,
+      extras: first.extras,
     );
   }
   return _withScenes(script, scenes);
@@ -234,11 +257,13 @@ EditResult swapRoleFigure(StoryScript script, RoleId role, FigureRef figure) {
                   id: member.id,
                   name: member.name,
                   figure: figure,
-                  voice: member.voice),
+                  voice: member.voice,
+                  extras: member.extras),
         ],
         scenes: script.scenes,
         mood: script.mood,
         style: script.style,
+        extras: script.extras,
       ));
 }
 
@@ -295,7 +320,12 @@ Placement _placement(Placement p,
         required double scale,
         required FigureRef? figure}) =>
     Placement(
-        role: p.role, at: at, facing: p.facing, scale: scale, figure: figure);
+        role: p.role,
+        at: at,
+        facing: p.facing,
+        scale: scale,
+        figure: figure,
+        extras: p.extras);
 
 /// [scene] with a new [backdrop] or [onStage]; the rest as it is.
 Scene _scene(Scene scene, {Backdrop? backdrop, List<Placement>? onStage}) =>
@@ -307,6 +337,7 @@ Scene _scene(Scene scene, {Backdrop? backdrop, List<Placement>? onStage}) =>
       travel: scene.travel,
       timeline: scene.timeline,
       stageWish: scene.stageWish,
+      extras: scene.extras,
     );
 
 /// [after] as the edit's result, unless it brings in a blocking issue [before] didn't have.
@@ -329,7 +360,8 @@ EditResult _replaceLine(
       copy[first] = edited;
     } else {
       final together = copy[first] as TogetherStep;
-      copy[first] = TogetherStep([...together.steps]..[path.steps[1]] = edited);
+      copy[first] = TogetherStep([...together.steps]..[path.steps[1]] = edited,
+          extras: together.extras);
     }
     return copy;
   }
@@ -352,18 +384,24 @@ EditResult _replaceLine(
                 duration: travel.duration,
                 during: replaced(travel.during),
                 travellers: travel.travellers,
+                extras: travel.extras,
               ),
             final travel => travel,
           },
           timeline: path.travel ? scene.timeline : replaced(scene.timeline),
           stageWish: scene.stageWish,
+          extras: scene.extras,
         ),
   ];
   return _checked(script, _withScenes(script, scenes));
 }
 
 StoryScript _withScenes(StoryScript script, List<Scene> scenes) => StoryScript(
-    cast: script.cast, scenes: scenes, mood: script.mood, style: script.style);
+    cast: script.cast,
+    scenes: scenes,
+    mood: script.mood,
+    style: script.style,
+    extras: script.extras);
 
 /// The blocking issues of [after] whose kind [before] didn't have: an edit never makes a story
 /// break a rule it kept (a stored story that already breaks a later, tighter limit stays

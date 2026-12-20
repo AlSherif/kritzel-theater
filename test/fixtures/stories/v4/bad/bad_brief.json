@@ -1,0 +1,58 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 4,
+  "story": {
+    "id": "s-minimal",
+    "title": "Minimal",
+    "language": "en",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [],
+    "marks": [],
+    "sources": [],
+    "origin": "madeHere",
+    "basedOn": null,
+    "brief": {
+      "prompt": null,
+      "ownLines": "Cat: Meow.",
+      "tone": null,
+      "genre": null,
+      "seed": null,
+      "stageSets": [],
+      "figures": []
+    },
+    "content": {
+      "type": "scripted",
+      "script": {
+        "mood": "cheerful",
+        "style": "paper",
+        "cast": [],
+        "scenes": [
+          {
+            "id": "only",
+            "transition": {
+              "type": "cut"
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "wait",
+                "durationMs": 1000
+              }
+            ],
+            "stageWish": null
+          }
+        ]
+      }
+    }
+  }
+}

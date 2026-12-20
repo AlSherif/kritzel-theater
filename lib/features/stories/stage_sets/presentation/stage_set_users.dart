@@ -6,10 +6,13 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/used_in.dart';
 
 /// The stories that use any of [resources] (stage sets or screens), each once, in order; a
-/// failing answer counts as none.
+/// failing answer counts as none, unless [failOnUnknown] (a delete): then it throws
+/// [UsageUnknown].
 Future<List<ResourceUse>> storiesUsing(
-        ResourceUsage usage, Iterable<ResourceRef> resources) =>
-    usesOfAll(usage, resources, kinds: const {ResourceKind.story});
+        ResourceUsage usage, Iterable<ResourceRef> resources,
+        {bool failOnUnknown = false}) =>
+    usesOfAll(usage, resources,
+        kinds: const {ResourceKind.story}, failOnUnknown: failOnUnknown);
 
 /// The "Used in …" line of a delete dialog for [uses] (plan story-store, Decision 5); null for
 /// none.

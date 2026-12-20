@@ -190,7 +190,23 @@ void main() {
             language: 'en',
             createdAt: DateTime.utc(2026, 12, 3),
             updatedAt: DateTime.utc(2026, 12, 3),
-            documentJson: '{}',
+            // A newer story whose known parts don't read here.
+            documentJson: jsonEncode({
+              'format': storyFormatId,
+              'version': storyFormatVersion + 1,
+              'story': {'id': 'future'},
+            }),
+            formatVersion: storyFormatVersion + 1,
+          ));
+      await h.storiesDb
+          .into(h.storiesDb.stories)
+          .insert(StoriesCompanion.insert(
+            id: 's-newer',
+            title: 'Newer but readable',
+            language: 'en',
+            createdAt: DateTime.utc(2026, 12, 2),
+            updatedAt: DateTime.utc(2026, 12, 2),
+            documentJson: jsonEncode(good(newerFixture)),
             formatVersion: storyFormatVersion + 1,
           ));
       await h.storiesDb
@@ -208,6 +224,14 @@ void main() {
     await h.pump(tester, const Size(1366, 1024), const StoriesTab(),
         locale: 'en', extra: storyStageOverrides(const TheaterStoryStage()));
     expect(find.text('Needs a newer app version'), findsOneWidget);
+    // A newer story that reads says so; its unknown mark shows no chip (ADR-0026).
+    expect(find.byKey(const ValueKey('storyNewer-s-newer')), findsOneWidget);
+    expect(
+        find.text(
+            'Made by a newer version of the app; some things may be missing'),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('storyMark-s-newer-favourite')),
+        findsNothing);
     await h.tapKey(tester, 'playStory-future');
     expect(find.byType(TheaterScreen), findsNothing);
     await h.tapKey(tester, 'playStory-s-invalid');

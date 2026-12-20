@@ -278,3 +278,75 @@ split is mechanical. Revised the same day with the owner's robustness rule: ADR-
 docs-only task (T6); then with the owner's "yes" to keeping unknown fields and opening newer versions: rule (2)
 rewritten, the story format v4 here as T7 (Decision 12), size L → L+. Approved by the owner 2026-12-20 with the
 answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/chain-use-cases` from `origin/main` 6908c8a (baseline fe5f95c; since then only CI,
+  docs and #144's editor keyboard fix, which T3 keeps); worktree clean before the first edit; assets present.
+- T1 done: `StraightenPhoto` (`scanning/domain/straighten_photo_use_case.dart`: `findPaper`, `store`, `call` with
+  `Straightened`/`PaperNotFound`/`PhotoUnreadable`, null when cancelled) and `AnalyzeDrawing`
+  (`ai_scan/domain/analyze_drawing_use_case.dart`: `inputOf`, `estimate`, `call` → `Analysed`/`AnalyzeFailed`);
+  `ScanSession` and `AiScanRun` keep their constructors and build the use cases from their ports (so their tests stay
+  unchanged); providers `straightenPhotoProvider`, `analyzeDrawingProvider` for plan 2. `flutter test
+  test/features/drawings/{scanning,ai_scan,library_tabs}` 340 passed.
+- T2 done: `FigureProposals` (`review/domain/figure_proposals_use_case.dart`: `prepare` → `PreparedDrawing`,
+  `savedFigures`, `proposeFigures(drawing, prepared, {firstKey, references, previous, aiFoundOnly, cancelled})`,
+  `saveFigures(drawing, bytes, figures, {mode})` → `SavedFigures`); `ReviewMode` moved to it (re-exported by
+  `review_controller.dart`, so `review.dart` and the tests are unchanged); `assistCut` takes `cancelled` and passes it
+  to the model's run (Decision 3). Decision: `proposeFigures` takes the prepared drawing (the controller keeps it for
+  "Find figures again"), so the plan's `{mode, references}` became `references`/`previous` (mode only decides which
+  references the caller passes). Tests: fakes for each port plus one real photo with the recorded scan answer and the
+  recorded model masks (model path and fallback equal the eval's `assistCut`). `flutter test
+  test/features/drawings/review` 293 passed (the cut-out eval's 18/18 model, ≥17/18 fallback assertions included).
+- T3 done (3b77056): `StageSetFromPictures` (`choose`, `draft`, `save`) in `stories/stage_sets/domain/
+  stage_set_from_pictures_use_case.dart` with `PlateChoice`, `startingRole`, `takenOutFigures` and `PlateNotMade` moved
+  there, and `stageSetsShowing` (`picture_stage_sets.dart`); the from-image screen, `makeStageSetFromImages` and the
+  editor's save call it. The editor screen split into `presentation/editor/` (layout, toolbar, tools, figure panel,
+  pickers, fields, dialogs, `PaperPreset`): 1,545 → about 1,070 lines; #144's keyboard layout kept (the layout gets the
+  screen's own `viewInsets`). Decision: the editor's save now stores, then paints the flats, then tidies the plates
+  (before: store, tidy, paint), because `save` paints with the stored stage set; the tidy step stays in the screen.
+  `flutter test test/features/stories` 681 passed.
+- T4 done (c349f4e): `appOverrides({stage})` in `lib/app/app_overrides.dart` used by `main.dart` and the integration
+  tests that build the app (make_story, stories, sample_stories, manual_adjustment, record_in_place, wide_stage_sets;
+  the last also gets an in-memory story library so its stage set deletes stay hermetic); `UnwiredResourceUsage` and
+  `UsageUnknown` in `resources`, `usesOfAll(failOnUnknown:)`; the figures, images and stage sets tabs stop a delete with
+  "Couldn't check where this is used" (`showUsageUnknown`, l10n `usageUnknown`). The old `stage_wiring_test` and
+  `usage_wiring_test` became `test/app/app_overrides_test.dart` (every port wired, unwired ones fail safe,
+  `recordingUsageProvider` included). The library tab harness passes "used nowhere" by default (`figureUsage`,
+  `stageSetUsage`). Decision: the Sounds tab (`audio`) is outside the plan's paths and keeps its delete; follow-up in
+  `TASKS.md`. Full suite before the harness fix: 5 delete tests failed as expected; after it `flutter test
+  test/features/drawings/library_tabs test/features/stories/stage_sets test/app test/features/resources` 444 passed.
+- T5 done (f8d2091): `domainForbidden` + self-test cases (the four packages against the repository's own list),
+  ADR-0017 amendment, ADR-0015 note, architecture §4/§11 (sizes measured with `wc -l` without generated files: stories
+  18,440, theater 10,650, audio 6,690, drawings 25,450), CLAUDE.md parts line, module pages, log, TASKS follow-up.
+  `check_boundaries` 0 violations, `--self-test` passed, OKF validator conformant (2 known warnings).
+- T6 done (0d51ed1): ADR-0026 with the owner's messages quoted, ADR index, architecture §4/§8/§9, CLAUDE.md principle
+  line, log.
+- T7 done (341e4ca, docs 678317f): story format v4. `SystemMark` is an extension type on `String` (open, `isWellFormed`,
+  `maxCount` 16, `known`, `isKnown`); `JsonExtras` (`script/domain/json_extras.dart`) on every model object the codec
+  reads (envelope via `Story.documentExtras`, story, brief, content, script, cast member, voice, scene, placement,
+  point, backdrop, canvas item, fill, transition, travel, step, speaker); `OpaqueStep`; `Story.newerFormatVersion`,
+  `copyWith`, `StoryContent.withScript`; the codec reads v1–v3 strictly as before and v4 leniently, a newer version as
+  far as understood (a broken known step → opaque, anything else → `newerVersion` at its path); v3 → v4 only bumps the
+  version; schema v4 generated from v3 (no `additionalProperties: false`, opaque branch, marks by pattern). The store
+  keeps a row a newer app wrote (`format_version` = the writer's version) and saves an edit of it as a new story
+  (`newId`, default `newStoryId`, moved from `writing/domain/story_session.dart` to `library/domain/story.dart`);
+  delete never rebases such a row. Stories tab: chips for known marks only, "Made by a newer version of the app; some
+  things may be missing" (`storyNewer-<id>`); the review shows it too (`reviewNewerVersion`); the editor names opaque
+  steps (`editorUnknownSteps`, `unknownStepsIn`); the theater skips them; the writer's change round doesn't send them.
+  Decisions: the known marks stay `SystemMark.draft`/`.sample` (static members of the extension type) instead of the
+  plan's `SystemMarks.draft` (fewer changes, same meaning); `pack_sample_stories` unchanged (it already acts only on the
+  known marks; rejecting unknown marks there would go against rule 1); an unknown mood/style is kept in the script's
+  extras under its own key and written back only while the model keeps the default; "Make a new story from this" keeps
+  unknown marks besides `draft`. Tests: fixtures `test/fixtures/stories/v4/` (v3 ones migrated, `unknown_parts.json`,
+  `newer_version.json`, bad `newer_broken.json`, `bad_mark.json`, `too_many_marks.json`), codec/schema/drift/tab/
+  edit/runner/editor tests. `flutter test test/features/stories test/features/resources test/features/theater
+  test/features/editor test/app test/tool`: 1,290 passed, 1 failed (my new runner test, fixed; 18 passed after).
+- T8 checks (local, on 1744c12): `dart format --set-exit-if-changed` clean, `flutter analyze` no issues, full `flutter test`
+  2,943 passed, 9 skipped (on 4db541b; the review fixes' files rerun after: writing + story uses all passed),
+  `check_boundaries.py` 0 violations, `check_spdx.py` 0, `check_licenses.sh` passed, `fetch_assets.py --check` 20
+  pinned files verified, OKF validator conformant (2 warnings, as on main). `/code-review` medium on the branch: 4
+  findings, all confirmed and fixed in 1744c12 (the review screen goes on with the new story an edit of a newer app's
+  story was saved as; `newVersionOf` keeps at most 16 marks; `rolesOf` counts every string of an opaque step, so a
+  change round keeps its cast; `storyUses` counts `recording`/`figure`/`to` strings of an opaque step). No build_runner
+  change (no drift table changed). Integration tests not run locally (no native or iOS-specific change; Android on CI).
+- Push intent: push `feat/chain-use-cases` to origin and open the PR (merging is left to the coordinator).

@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         GestureStep,
         MoveStep,
         Narrator,
+        OpaqueStep,
         RoleId,
         RoleSpeaker,
         SayStep,
@@ -147,6 +148,9 @@ class TimelineRunner {
         await _guard(_stage.animate(step));
       case StageEffectStep() || StageEffectEnd():
         await _guard(_stage.effect(step));
+      case OpaqueStep():
+        // A step this app version can't play is skipped (ADR-0026, rule 3).
+        break;
     }
   }
 

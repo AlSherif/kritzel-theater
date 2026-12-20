@@ -61,7 +61,7 @@ class StoryEditorController extends ChangeNotifier {
   Story? get edited {
     final story = _story, session = _session;
     if (story == null || session == null) return null;
-    return story.withContent(ScriptedStory(session.script));
+    return story.withContent(story.content.withScript(session.script));
   }
 
   /// Loads the story; a story that is gone, newer or damaged can't be edited
@@ -303,8 +303,11 @@ class StoryEditorController extends ChangeNotifier {
   }
 
   /// The story as edited from its scene at [index] on ("Play from this scene").
-  Story fromScene(int index) => edited!
-      .withContent(ScriptedStory(scriptFromScene(_session!.script, index)));
+  Story fromScene(int index) {
+    final story = edited!;
+    return story.withContent(
+        story.content.withScript(scriptFromScene(_session!.script, index)));
+  }
 
   void _notify() {
     if (_disposed) return;

@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// The versioned storage format of a [Story] (ADR-0006, ADR-0022): the JSON of saved stories and
-/// of the story inside a `.story` bundle. Schemas: `schema/story.v3.schema.json` (written now),
-/// `schema/story.v2.schema.json` and `schema/story.v1.schema.json` (read through the migrations
-/// v1 → v2 → v3).
+/// The versioned storage format of a [Story] (ADR-0006, ADR-0022, ADR-0026): the JSON of saved
+/// stories and of the story inside a `.story` bundle. Schemas: `schema/story.v4.schema.json`
+/// (written now), `schema/story.v3.schema.json`, `v2` and `v1` (read through the migrations
+/// v1 → v2 → v3 → v4).
 ///
-/// Rules: every key is written and required on read (nullable ones as `null`), unknown keys are
-/// rejected, no model defaults are filled in. Decoding checks shape and types only; script rules
-/// belong to `validateScript`, at save and at play.
+/// Rules: every known key is written and required on read (nullable ones as `null`), no model
+/// defaults are filled in. From version 4 on (ADR-0026) an unknown key is kept in its object's
+/// `extras` and written back unchanged, a step of an unknown type is kept as an [OpaqueStep],
+/// system marks are open words, and an unknown mood or style plays as the default and is
+/// written back as read; documents of versions 1 to 3 are read as strictly as before (an unknown
+/// key or value is rejected). A document of a newer version is read as far as this version
+/// understands it ([Story.newerFormatVersion]): a known step that doesn't read becomes an
+/// [OpaqueStep], anything else that doesn't read rejects it as [StoryFormatProblem.newerVersion].
+/// Decoding checks shape and types only; script rules belong to `validateScript`, at save and
+/// at play.
 library;
 
 import 'dart:convert';
@@ -22,14 +29,15 @@ import '../domain/story.dart';
 const storyFormatId = 'kritzel-theater.story';
 
 /// The version [encodeStory] writes and the newest one [decodeStory] reads.
-const storyFormatVersion = 3;
+const storyFormatVersion = 4;
 
 /// Why [decodeStory] rejected a document.
 enum StoryFormatProblem {
   /// Not a story document at all (not an object, or another `format`).
   notAStory,
 
-  /// A story from a newer app version; the app needs an update to read it.
+  /// A story from a newer app version whose known parts don't read here; the app needs an
+  /// update to read it.
   newerVersion,
 
   /// A story document with a wrong shape or type.
@@ -56,11 +64,25 @@ final class StoryFormatException implements Exception {
 ///
 /// Throws [ArgumentError] naming the path for a value JSON or the format can't hold: a non-finite
 /// number or a color outside 32-bit ARGB.
-Map<String, Object?> encodeStory(Story story) => {
+///
+/// A story of a newer version ([Story.newerFormatVersion]) is written with that version, never
+/// downgraded (ADR-0026).
+Map<String, Object?> encodeStory(Story story) => _withExtras({
       'format': storyFormatId,
-      'version': storyFormatVersion,
+      'version': story.newerFormatVersion ?? storyFormatVersion,
       'story': _Encoder().story(story, r'$.story'),
-    };
+    }, story.documentExtras);
+
+/// [known] followed by the [extras] whose keys it doesn't hold.
+Map<String, Object?> _withExtras(
+        Map<String, Object?> known, JsonExtras extras) =>
+    extras.isEmpty
+        ? known
+        : {
+            ...known,
+            for (final MapEntry(:key, :value) in extras.values.entries)
+              if (!known.containsKey(key)) key: value,
+          };
 
 /// Decodes a storage document as returned by `jsonDecode`, migrating older versions.
 ///
@@ -79,15 +101,21 @@ Story decodeStory(Object? json) {
     throw const StoryFormatException(
         StoryFormatProblem.invalid, r'$.version', 'expected an integer');
   }
-  if (version > storyFormatVersion) {
-    throw const StoryFormatException(StoryFormatProblem.newerVersion,
-        r'$.version', 'written by a newer app version');
-  }
   if (version < 1) {
     throw const StoryFormatException(
         StoryFormatProblem.invalid, r'$.version', 'expected a version >= 1');
   }
-  return _Decoder().document(_migrate(json, version));
+  if (version > storyFormatVersion) {
+    // Read as far as this version understands it (ADR-0026, rule 2).
+    try {
+      return _Decoder(strict: false, newerVersion: version).document(json);
+    } on StoryFormatException catch (e) {
+      throw StoryFormatException(StoryFormatProblem.newerVersion, e.path,
+          'written by a newer app version: ${e.message}');
+    }
+  }
+  return _Decoder(strict: version < 4, newerVersion: null)
+      .document(_migrate(json, version));
 }
 
 /// Upgrades a document of an older [version] to [storyFormatVersion], one step per version.
@@ -95,6 +123,8 @@ Map<String, Object?> _migrate(Map<String, Object?> document, int version) {
   var migrated = document;
   if (version < 2) migrated = _V1ToV2().document(migrated);
   if (version < 3) migrated = _V2ToV3().document(migrated);
+  // v3 → v4 (ADR-0026) changes only the version: v4 adds no key, it keeps unknown ones.
+  if (version < 4) migrated = {...migrated, 'version': 4};
   return migrated;
 }
 
@@ -118,7 +148,7 @@ String _child(String path, String key) =>
 // Encoder
 
 class _Encoder {
-  Map<String, Object?> story(Story story, String path) => {
+  Map<String, Object?> story(Story story, String path) => _withExtras({
         'id': story.id.value,
         'title': story.title,
         'language': story.language,
@@ -134,9 +164,9 @@ class _Encoder {
           final brief => this.brief(brief),
         },
         'content': content(story.content, '$path.content'),
-      };
+      }, story.extras);
 
-  Map<String, Object?> brief(StoryBrief brief) => {
+  Map<String, Object?> brief(StoryBrief brief) => _withExtras({
         'prompt': brief.prompt,
         'ownLines': [...brief.ownLines],
         'tone': brief.tone,
@@ -144,19 +174,27 @@ class _Encoder {
         'seed': brief.seed,
         'stageSets': [for (final set in brief.stageSets) set.value],
         'figures': [for (final figure in brief.figures) figure.id],
-      };
+      }, brief.extras);
 
   Map<String, Object?> content(StoryContent content, String path) =>
       switch (content) {
-        ScriptedStory(:final script) => {
+        ScriptedStory(:final script, :final extras) => _withExtras({
             'type': 'scripted',
             'script': this.script(script, '$path.script'),
-          },
+          }, extras),
       };
 
-  Map<String, Object?> script(StoryScript script, String path) => {
-        'mood': script.mood.name,
-        'style': script.style.name,
+  Map<String, Object?> script(StoryScript script, String path) => _withExtras({
+        // An unknown mood or style read from a v4 document plays as the default and is
+        // written back as read (ADR-0026, rule 2a).
+        'mood': switch (script.extras['mood']) {
+          final String raw when script.mood == StoryMood.cheerful => raw,
+          _ => script.mood.name,
+        },
+        'style': switch (script.extras['style']) {
+          final String raw when script.style == StoryStyle.paper => raw,
+          _ => script.style.name,
+        },
         'cast': [
           for (final (i, member) in script.cast.indexed)
             castMember(member, '$path.cast[$i]'),
@@ -165,41 +203,45 @@ class _Encoder {
           for (final (i, scene) in script.scenes.indexed)
             this.scene(scene, '$path.scenes[$i]'),
         ],
-      };
+      }, script.extras);
 
-  Map<String, Object?> castMember(CastMember member, String path) => {
+  Map<String, Object?> castMember(CastMember member, String path) =>
+      _withExtras({
         'id': member.id.value,
         'name': member.name,
         'figure': member.figure.id,
-        'voice': {
+        'voice': _withExtras({
           'pitch': number(member.voice.pitch, '$path.voice.pitch'),
           'speed': number(member.voice.speed, '$path.voice.speed'),
-        },
-      };
+        }, member.voice.extras),
+      }, member.extras);
 
   Map<String, Object?> scene(Scene scene, String path) {
     final travel = scene.travel;
-    return {
+    return _withExtras({
       'id': scene.id,
       'transition': transition(scene.transition),
       'backdrop': backdrop(scene.backdrop, '$path.backdrop'),
       'onStage': [
         for (final (i, placement) in scene.onStage.indexed)
-          {
+          _withExtras({
             'role': placement.role.value,
             'at': point(placement.at, '$path.onStage[$i].at'),
             'facing': placement.facing.name,
             'scale': number(placement.scale, '$path.onStage[$i].scale'),
             'figure': placement.figure?.id,
-          },
+          }, placement.extras),
       ],
       'travel': travel == null ? null : this.travel(travel, '$path.travel'),
       'timeline': steps(scene.timeline, '$path.timeline'),
       'stageWish': scene.stageWish,
-    };
+    }, scene.extras);
   }
 
   Map<String, Object?> transition(SceneTransition transition) =>
+      _withExtras(_transition(transition), transition.extras);
+
+  Map<String, Object?> _transition(SceneTransition transition) =>
       switch (transition) {
         Cut() => {'type': 'cut'},
         Fade(:final duration) => {
@@ -218,6 +260,9 @@ class _Encoder {
       };
 
   Map<String, Object?> backdrop(Backdrop backdrop, String path) =>
+      _withExtras(_backdrop(backdrop, path), backdrop.extras);
+
+  Map<String, Object?> _backdrop(Backdrop backdrop, String path) =>
       switch (backdrop) {
         ImageBackdrop(:final drawing) => {
             'type': 'image',
@@ -232,17 +277,20 @@ class _Encoder {
             'fill': this.fill(fill, '$path.fill'),
             'items': [
               for (final (i, item) in items.indexed)
-                {
+                _withExtras({
                   'figure': item.figure.id,
                   'at': point(item.at, '$path.items[$i].at'),
                   'scale': number(item.scale, '$path.items[$i].scale'),
                   'facing': item.facing.name,
-                },
+                }, item.extras),
             ],
           },
       };
 
-  Map<String, Object?> fill(Fill fill, String path) => switch (fill) {
+  Map<String, Object?> fill(Fill fill, String path) =>
+      _withExtras(_fill(fill, path), fill.extras);
+
+  Map<String, Object?> _fill(Fill fill, String path) => switch (fill) {
         SolidFill(:final argb) => {
             'type': 'solid',
             'color': color(argb, '$path.color'),
@@ -254,26 +302,37 @@ class _Encoder {
           },
       };
 
-  Map<String, Object?> travel(Travel travel, String path) => {
+  Map<String, Object?> travel(Travel travel, String path) => _withExtras({
         'tile': backdrop(travel.tile, '$path.tile'),
         'screens': travel.screens,
         'toward': travel.toward.name,
         'durationMs': travel.duration.inMilliseconds,
         'travellers': [for (final role in travel.travellers) role.value],
         'during': steps(travel.during, '$path.during'),
-      };
+      }, travel.extras);
 
   List<Object?> steps(List<TimelineStep> steps, String path) => [
         for (final (i, s) in steps.indexed) step(s, '$path[$i]'),
       ];
 
   Map<String, Object?> step(TimelineStep step, String path) => switch (step) {
+        // Kept as read (ADR-0026, rule 3).
+        OpaqueStep(:final json) => {...json.values},
+        _ => _withExtras(_step(step, path), step.extras),
+      };
+
+  Map<String, Object?> _step(TimelineStep step, String path) => switch (step) {
         SayStep(:final speaker, :final text, :final recording) => {
             'type': 'say',
-            'speaker': switch (speaker) {
-              Narrator() => {'type': 'narrator'},
-              RoleSpeaker(:final role) => {'type': 'role', 'role': role.value},
-            },
+            'speaker': _withExtras(
+                switch (speaker) {
+                  Narrator() => {'type': 'narrator'},
+                  RoleSpeaker(:final role) => {
+                      'type': 'role',
+                      'role': role.value
+                    },
+                },
+                speaker.extras),
             'text': text,
             'recording': recording?.id,
           },
@@ -386,12 +445,13 @@ class _Encoder {
             'type': 'together',
             'steps': this.steps(steps, '$path.steps'),
           },
+        OpaqueStep() => throw StateError('written by step'),
       };
 
-  Map<String, Object?> point(StagePoint point, String path) => {
+  Map<String, Object?> point(StagePoint point, String path) => _withExtras({
         'x': number(point.x, '$path.x'),
         'y': number(point.y, '$path.y'),
-      };
+      }, point.extras);
 
   double number(double value, String path) {
     if (!value.isFinite) {
@@ -416,19 +476,61 @@ Never _invalid(String path, String message) =>
     throw StoryFormatException(StoryFormatProblem.invalid, path, message);
 
 /// A JSON object whose keys have been checked against the expected ones.
-extension type const _Object._(({Map<String, Object?> map, String path}) _) {
+extension type const _Object._(
+    ({Map<String, Object?> map, String path, List<String> keys}) _) {
   Object? operator [](String key) => _.map[key];
 
   String at(String key) => '${_.path}.$key';
+
+  /// The keys this version doesn't know, with their values (ADR-0026; empty in a strict read).
+  JsonExtras get extras => JsonExtras({
+        for (final MapEntry(:key, :value) in _.map.entries)
+          if (!_.keys.contains(key)) key: value,
+      });
 }
 
+/// The step types this version knows; any other is kept as an [OpaqueStep] (format v4).
+const _stepTypes = {
+  'say': ['speaker', 'text', 'recording'],
+  'enter': ['role', 'to', 'from', 'scale', 'durationMs'],
+  'exit': ['role', 'toward', 'durationMs'],
+  'move': ['role', 'to', 'durationMs'],
+  'wait': ['durationMs'],
+  'bounce': ['role', 'times', 'durationMs'],
+  'wiggle': ['role', 'durationMs'],
+  'spin': ['role', 'turns', 'durationMs'],
+  'flip': ['role', 'durationMs'],
+  'scale': ['role', 'factor', 'durationMs'],
+  'figureEffect': ['role', 'kind', 'strength', 'direction', 'durationMs'],
+  'transform': ['role', 'to', 'look', 'durationMs'],
+  'stageEffect': [
+    'kind',
+    'target',
+    'intensity',
+    'colour',
+    'at',
+    'direction',
+    'durationMs',
+  ],
+  'stageEffectEnd': ['kind'],
+  'together': ['steps'],
+};
+
 class _Decoder {
+  _Decoder({required this.strict, required this.newerVersion});
+
+  /// Versions 1 to 3: unknown keys, steps, marks, moods and styles are rejected as before.
+  final bool strict;
+
+  /// The version of a document from a newer app, read as far as understood; null otherwise.
+  final int? newerVersion;
+
   Story document(Map<String, Object?> json) {
     final doc = object(json, r'$', const ['format', 'version', 'story']);
-    return story(doc['story'], doc.at('story'));
+    return story(doc['story'], doc.at('story'), doc.extras);
   }
 
-  Story story(Object? json, String path) {
+  Story story(Object? json, String path, JsonExtras documentExtras) {
     final o = object(json, path, const [
       'id',
       'title',
@@ -458,17 +560,29 @@ class _Decoder {
           (json, path) => StoryId(string(json, path))),
       brief: nullable(o['brief'], o.at('brief'), brief),
       content: content(o['content'], o.at('content')),
+      extras: o.extras,
+      documentExtras: documentExtras,
+      newerFormatVersion: newerVersion,
     );
   }
 
-  /// The story's system marks: each a known mark, each once.
+  /// The story's system marks, each once: from version 4 on any well-formed word, at most
+  /// [SystemMark.maxCount] (ADR-0026); before only the known ones.
   List<SystemMark> marks(Object? json, String path) {
     final seen = <SystemMark>{};
-    return list(json, path, (json, path) {
-      final mark = enumValue(SystemMark.values, json, path);
+    final marks = list(json, path, (json, path) {
+      final name = string(json, path);
+      final mark = SystemMark(name);
+      if (strict ? !mark.isKnown : !SystemMark.isWellFormed(name)) {
+        _invalid(path, strict ? 'unknown mark' : 'not a well-formed mark');
+      }
       if (!seen.add(mark)) _invalid(path, 'duplicate mark');
       return mark;
     });
+    if (marks.length > SystemMark.maxCount) {
+      _invalid(path, 'more than ${SystemMark.maxCount} marks');
+    }
+    return marks;
   }
 
   StoryBrief brief(Object? json, String path) {
@@ -491,6 +605,7 @@ class _Decoder {
           (json, path) => StageSetId(string(json, path))),
       figures: list(o['figures'], o.at('figures'),
           (json, path) => FigureRef(string(json, path))),
+      extras: o.extras,
     );
   }
 
@@ -499,16 +614,28 @@ class _Decoder {
     final (_, o) = variant(json, path, const {
       'scripted': ['script'],
     });
-    return ScriptedStory(script(o['script'], o.at('script')));
+    return ScriptedStory(script(o['script'], o.at('script')), extras: o.extras);
   }
 
   StoryScript script(Object? json, String path) {
     final o = object(json, path, const ['mood', 'style', 'cast', 'scenes']);
+    // An unknown mood or style plays as the default and is kept as read (ADR-0026, rule 2a).
+    final raw = <String, Object?>{};
+    T open<T extends Enum>(List<T> values, String key, T fallback) {
+      final json = o[key];
+      if (strict || values.any((v) => v.name == json)) {
+        return enumValue(values, json, o.at(key));
+      }
+      raw[key] = string(json, o.at(key));
+      return fallback;
+    }
+
     return StoryScript(
-      mood: enumValue(StoryMood.values, o['mood'], o.at('mood')),
-      style: enumValue(StoryStyle.values, o['style'], o.at('style')),
+      mood: open(StoryMood.values, 'mood', StoryMood.cheerful),
+      style: open(StoryStyle.values, 'style', StoryStyle.paper),
       cast: list(o['cast'], o.at('cast'), castMember),
       scenes: list(o['scenes'], o.at('scenes'), scene),
+      extras: JsonExtras({...o.extras.values, ...raw}),
     );
   }
 
@@ -522,7 +649,9 @@ class _Decoder {
       voice: Voice(
         pitch: number(voice['pitch'], voice.at('pitch')),
         speed: number(voice['speed'], voice.at('speed')),
+        extras: voice.extras,
       ),
+      extras: o.extras,
     );
   }
 
@@ -545,6 +674,7 @@ class _Decoder {
       travel: travel == null ? null : this.travel(travel, o.at('travel')),
       timeline: list(o['timeline'], o.at('timeline'), step),
       stageWish: nullable(o['stageWish'], o.at('stageWish'), string),
+      extras: o.extras,
     );
   }
 
@@ -555,14 +685,19 @@ class _Decoder {
       'curtain': ['durationMs'],
       'pan': ['toward', 'durationMs'],
     });
+    final extras = o.extras;
     return switch (type) {
-      'cut' => const Cut(),
-      'fade' => Fade(duration: duration(o['durationMs'], o.at('durationMs'))),
-      'curtain' =>
-        Curtain(duration: duration(o['durationMs'], o.at('durationMs'))),
+      'cut' => extras.isEmpty ? const Cut() : Cut(extras: extras),
+      'fade' => Fade(
+          duration: duration(o['durationMs'], o.at('durationMs')),
+          extras: extras),
+      'curtain' => Curtain(
+          duration: duration(o['durationMs'], o.at('durationMs')),
+          extras: extras),
       _ => Pan(
           toward: direction(o['toward'], o.at('toward')),
           duration: duration(o['durationMs'], o.at('durationMs')),
+          extras: extras,
         ),
     };
   }
@@ -574,13 +709,15 @@ class _Decoder {
       'canvas': ['fill', 'items'],
     });
     return switch (type) {
-      'image' =>
-        ImageBackdrop(DrawingRef(string(o['drawing'], o.at('drawing')))),
-      'screen' =>
-        ScreenBackdrop(ScreenRef(string(o['screen'], o.at('screen')))),
+      'image' => ImageBackdrop(
+          DrawingRef(string(o['drawing'], o.at('drawing'))),
+          extras: o.extras),
+      'screen' => ScreenBackdrop(ScreenRef(string(o['screen'], o.at('screen'))),
+          extras: o.extras),
       _ => CanvasBackdrop(
           fill: fill(o['fill'], o.at('fill')),
           items: list(o['items'], o.at('items'), backdropItem),
+          extras: o.extras,
         ),
     };
   }
@@ -591,10 +728,11 @@ class _Decoder {
       'gradient': ['top', 'bottom'],
     });
     return switch (type) {
-      'solid' => SolidFill(color(o['color'], o.at('color'))),
+      'solid' => SolidFill(color(o['color'], o.at('color')), extras: o.extras),
       _ => GradientFill(
           topArgb: color(o['top'], o.at('top')),
           bottomArgb: color(o['bottom'], o.at('bottom')),
+          extras: o.extras,
         ),
     };
   }
@@ -606,6 +744,7 @@ class _Decoder {
       at: point(o['at'], o.at('at')),
       scale: number(o['scale'], o.at('scale')),
       facing: facing(o['facing'], o.at('facing')),
+      extras: o.extras,
     );
   }
 
@@ -619,6 +758,7 @@ class _Decoder {
       scale: number(o['scale'], o.at('scale')),
       figure: nullable(o['figure'], o.at('figure'),
           (json, path) => FigureRef(string(json, path))),
+      extras: o.extras,
     );
   }
 
@@ -639,35 +779,32 @@ class _Decoder {
       travellers: list(o['travellers'], o.at('travellers'),
           (json, path) => RoleId(string(json, path))),
       during: list(o['during'], o.at('during'), step),
+      extras: o.extras,
     );
   }
 
+  /// A step of a type this version doesn't know is kept as an [OpaqueStep] (from version 4
+  /// on); in a newer document so is a known step that doesn't read (ADR-0026, rule 3).
   TimelineStep step(Object? json, String path) {
-    final (type, o) = variant(json, path, const {
-      'say': ['speaker', 'text', 'recording'],
-      'enter': ['role', 'to', 'from', 'scale', 'durationMs'],
-      'exit': ['role', 'toward', 'durationMs'],
-      'move': ['role', 'to', 'durationMs'],
-      'wait': ['durationMs'],
-      'bounce': ['role', 'times', 'durationMs'],
-      'wiggle': ['role', 'durationMs'],
-      'spin': ['role', 'turns', 'durationMs'],
-      'flip': ['role', 'durationMs'],
-      'scale': ['role', 'factor', 'durationMs'],
-      'figureEffect': ['role', 'kind', 'strength', 'direction', 'durationMs'],
-      'transform': ['role', 'to', 'look', 'durationMs'],
-      'stageEffect': [
-        'kind',
-        'target',
-        'intensity',
-        'colour',
-        'at',
-        'direction',
-        'durationMs',
-      ],
-      'stageEffectEnd': ['kind'],
-      'together': ['steps'],
-    });
+    if (!strict && json is Map<String, Object?>) {
+      final type = json['type'];
+      if (type is String && !_stepTypes.containsKey(type)) {
+        return OpaqueStep(JsonExtras(json));
+      }
+      if (newerVersion != null) {
+        try {
+          return _knownStep(json, path);
+        } on StoryFormatException {
+          return OpaqueStep(JsonExtras(json));
+        }
+      }
+    }
+    return _knownStep(json, path);
+  }
+
+  TimelineStep _knownStep(Object? json, String path) {
+    final (type, o) = variant(json, path, _stepTypes);
+    final extras = o.extras;
     RoleId role() => RoleId(string(o['role'], o.at('role')));
     Duration ms() => duration(o['durationMs'], o.at('durationMs'));
     switch (type) {
@@ -678,39 +815,48 @@ class _Decoder {
         return SayStep(speaker, text,
             recording: recording == null
                 ? null
-                : ClipRef(string(recording, o.at('recording'))));
+                : ClipRef(string(recording, o.at('recording'))),
+            extras: extras);
       case 'enter':
         final r = role();
         final to = point(o['to'], o.at('to'));
         return EnterStep(r, to,
             from: direction(o['from'], o.at('from')),
             scale: number(o['scale'], o.at('scale')),
-            duration: ms());
+            duration: ms(),
+            extras: extras);
       case 'exit':
         final r = role();
         return ExitStep(r,
-            toward: direction(o['toward'], o.at('toward')), duration: ms());
+            toward: direction(o['toward'], o.at('toward')),
+            duration: ms(),
+            extras: extras);
       case 'move':
         final r = role();
-        return MoveStep(r, point(o['to'], o.at('to')), duration: ms());
+        return MoveStep(r, point(o['to'], o.at('to')),
+            duration: ms(), extras: extras);
       case 'wait':
-        return WaitStep(ms());
+        return WaitStep(ms(), extras: extras);
       case 'bounce':
         final r = role();
         return BounceStep(r,
-            times: integer(o['times'], o.at('times')), duration: ms());
+            times: integer(o['times'], o.at('times')),
+            duration: ms(),
+            extras: extras);
       case 'wiggle':
-        return WiggleStep(role(), duration: ms());
+        return WiggleStep(role(), duration: ms(), extras: extras);
       case 'spin':
         final r = role();
         return SpinStep(r,
-            turns: integer(o['turns'], o.at('turns')), duration: ms());
+            turns: integer(o['turns'], o.at('turns')),
+            duration: ms(),
+            extras: extras);
       case 'flip':
-        return FlipStep(role(), duration: ms());
+        return FlipStep(role(), duration: ms(), extras: extras);
       case 'scale':
         final r = role();
         return ScaleStep(r, number(o['factor'], o.at('factor')),
-            duration: ms());
+            duration: ms(), extras: extras);
       case 'figureEffect':
         final r = role();
         return FigureEffectStep(
@@ -719,6 +865,7 @@ class _Decoder {
           strength: number(o['strength'], o.at('strength')),
           direction: nullable(o['direction'], o.at('direction'), side),
           duration: ms(),
+          extras: extras,
         );
       case 'transform':
         final r = role();
@@ -727,6 +874,7 @@ class _Decoder {
           FigureRef(string(o['to'], o.at('to'))),
           look: enumValue(TransformLook.values, o['look'], o.at('look')),
           duration: ms(),
+          extras: extras,
         );
       case 'stageEffect':
         return StageEffectStep(
@@ -738,12 +886,16 @@ class _Decoder {
           at: nullable(o['at'], o.at('at'), point),
           direction: nullable(o['direction'], o.at('direction'), number),
           duration: nullable(o['durationMs'], o.at('durationMs'), duration),
+          extras: extras,
         );
       case 'stageEffectEnd':
-        return StageEffectEnd(nullable(o['kind'], o.at('kind'),
-            (json, path) => enumValue(StageEffectKind.values, json, path)));
+        return StageEffectEnd.kept(
+            nullable(o['kind'], o.at('kind'),
+                (json, path) => enumValue(StageEffectKind.values, json, path)),
+            extras: extras);
       default:
-        return TogetherStep(list(o['steps'], o.at('steps'), step));
+        return TogetherStep(list(o['steps'], o.at('steps'), step),
+            extras: extras);
     }
   }
 
@@ -753,29 +905,34 @@ class _Decoder {
       'role': ['role'],
     });
     return switch (type) {
-      'narrator' => const Narrator(),
-      _ => RoleSpeaker(RoleId(string(o['role'], o.at('role')))),
+      'narrator' =>
+        o.extras.isEmpty ? const Narrator() : Narrator(extras: o.extras),
+      _ =>
+        RoleSpeaker(RoleId(string(o['role'], o.at('role'))), extras: o.extras),
     };
   }
 
   StagePoint point(Object? json, String path) {
     final o = object(json, path, const ['x', 'y']);
-    return StagePoint(number(o['x'], o.at('x')), number(o['y'], o.at('y')));
+    return StagePoint(number(o['x'], o.at('x')), number(o['y'], o.at('y')),
+        extras: o.extras);
   }
 
   // --- Shapes and scalars ---
 
-  /// [json] as an object with exactly [keys]: a missing key fails at its path, then an unknown
-  /// key at its path.
+  /// [json] as an object with [keys]: a missing key fails at its path; an unknown key fails
+  /// at its path in a [strict] read and is kept in [_Object.extras] otherwise (ADR-0026).
   _Object object(Object? json, String path, List<String> keys) {
     if (json is! Map<String, Object?>) _invalid(path, 'expected an object');
     for (final key in keys) {
       if (!json.containsKey(key)) _invalid('$path.$key', 'missing key');
     }
-    for (final key in json.keys) {
-      if (!keys.contains(key)) _invalid(_child(path, key), 'unknown key');
+    if (strict) {
+      for (final key in json.keys) {
+        if (!keys.contains(key)) _invalid(_child(path, key), 'unknown key');
+      }
     }
-    return _Object._((map: json, path: path));
+    return _Object._((map: json, path: path, keys: keys));
   }
 
   /// [json] as an object with a `"type"` discriminator naming one of [variants], each with its

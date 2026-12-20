@@ -5,12 +5,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../library/library.dart';
-import '../domain/cut_assist.dart';
+import '../domain/figure_proposals_use_case.dart';
 import '../domain/mask.dart';
 import '../domain/mask_ops.dart';
 import '../domain/review.dart';
 import '../domain/review_ports.dart';
 import '../domain/segmenter.dart';
+
+export '../domain/figure_proposals_use_case.dart' show ReviewMode;
 
 /// The review's tools; one is active at a time.
 enum ReviewTool {
@@ -49,18 +51,6 @@ enum BrushSize {
 
 enum ReviewPhase { loading, editing, busy, failed }
 
-/// What a review round does with the drawing's figures.
-enum ReviewMode {
-  /// "Edit cut-outs": the saved figures are edited (or found, if none are saved); save
-  /// replaces them.
-  edit,
-
-  /// "Cut more from this image": the saved figures are shown as references outside the
-  /// session; fresh candidates (without those matching a saved figure) are edited and save
-  /// adds them.
-  more,
-}
-
 /// What the hint line says besides the tool's own hint.
 enum ReviewNote {
   selectOne,
@@ -94,11 +84,13 @@ class ReviewController extends ChangeNotifier {
     this.aiFoundOnly = false,
     BackgroundPlates? plates,
   })  : assert(!aiFoundOnly || mode == ReviewMode.more),
-        _library = library,
-        _segmenter = segmenter,
         _cutter = cutter,
-        _model = model,
-        _plates = plates;
+        _proposals = FigureProposals(
+            library: library,
+            segmenter: segmenter,
+            cutter: cutter,
+            model: model,
+            plates: plates);
 
   final Drawing drawing;
   final ReviewMode mode;
@@ -107,16 +99,13 @@ class ReviewController extends ChangeNotifier {
   /// proposes only the figures for the AI's open findings (cut in their box, split off a merge,
   /// or a new local figure matching one).
   final bool aiFoundOnly;
-  final DrawingLibrary _library;
-  final Segmenter _segmenter;
+
+  /// The image work of the editing tools (refine, separate).
   final FigureCutter _cutter;
 
-  /// The cut assist's on-device model (plan cut-out-fix); never available by default.
-  final FigureModel _model;
-
-  /// Re-renders the drawing's automatic background plate after a save (ADR-0015); null: not
-  /// done (tests).
-  final BackgroundPlates? _plates;
+  /// Finding, proposing and saving figures (the use case); the editing session, the tools and
+  /// the notes stay here.
+  final FigureProposals _proposals;
 
   List<ReviewFigure> _references = const [];
 
@@ -191,44 +180,23 @@ class ReviewController extends ChangeNotifier {
     _phase = ReviewPhase.loading;
     _changed();
     try {
-      final bytes = await _library.drawingBytes(drawing.id);
-      if (bytes == null) throw StateError('missing drawing file');
-      final image = await _cutter.prepare(bytes);
-      final saved = await _library.figures(drawing: drawing.id);
+      final prepared = await _proposals.prepare(drawing);
       final figures = <ReviewFigure>[];
       if (mode == ReviewMode.more) {
-        final references = await _savedFigures(saved, image);
-        figures.addAll(_proposals(await _withAnalysis(
-            withoutExisting(
-                await _find(bytes, image, references.length), references),
-            image,
-            references)));
+        final references = await _proposals.savedFigures(drawing, prepared);
+        figures.addAll((await _proposals.proposeFigures(drawing, prepared,
+            firstKey: references.length,
+            references: references,
+            aiFoundOnly: aiFoundOnly))!);
         _references = references;
-      } else if (saved.isNotEmpty) {
-        var key = 0;
-        for (final figure in saved) {
-          // A missing mask file is rebuilt from the sprite's alpha. A figure that can't be
-          // read fails the load: leaving it out would delete it on save.
-          final png = await _library.maskBytes(figure.id) ??
-              await _library.spriteBytes(figure.id);
-          if (png == null) throw StateError('missing figure files');
-          final mask = await _cutter.readMask(png);
-          if (mask.width != figure.box.width ||
-              mask.height != figure.box.height) {
-            throw StateError('figure mask of the wrong size');
-          }
-          figures.add(reviewFigureFromSaved(key++, figure, mask,
-              drawingWidth: drawing.widthPx,
-              drawingHeight: drawing.heightPx,
-              width: image.width,
-              height: image.height));
-        }
+      } else if (prepared.saved.isNotEmpty) {
+        figures.addAll(await _proposals.savedFigures(drawing, prepared));
       } else {
-        figures.addAll(
-            await _withAnalysis(await _find(bytes, image, 0), image, const []));
+        figures.addAll((await _proposals.proposeFigures(drawing, prepared))!);
       }
-      _drawingBytes = bytes;
-      _image = image;
+      _prepared = prepared;
+      _drawingBytes = prepared.bytes;
+      _image = prepared.image;
       _session = ReviewSession(figures);
       _phase = ReviewPhase.editing;
     } on Object {
@@ -238,78 +206,13 @@ class ReviewController extends ChangeNotifier {
     _changed();
   }
 
-  /// [fresh] figures with the drawing's stored analysis, for the findings no saved figure was
-  /// matched to: the cut assist (plan ai-cut-assist, [assistCut]; with the on-device model when
-  /// it is in the build, plan cut-out-fix) joins pieces of one finding,
-  /// splits figures holding findings, gives the AI's names and roles to the figures matching a finding (plan ai-scan)
-  /// and cuts the findings no figure shows inside their boxes; [references] are the saved
-  /// figures shown besides. The family sees it all before saving. Without an analysis the
-  /// figures stay as they are.
-  Future<List<ReviewFigure>> _withAnalysis(List<ReviewFigure> fresh,
-      ReviewImage image, List<ReviewFigure> references) async {
-    final record = await _library.analysis(drawing.id);
-    if (record == null || record.unmatchedFindings.isEmpty) return fresh;
-    try {
-      return await assistCut(
-          fresh, record.analysis.figures, record.unmatchedFindings,
-          image: image, cutter: _cutter, others: references, model: _model);
-    } on Object {
-      // The assist only adds to the review: if a split or a cut fails, the figures found on
-      // the device take the AI's names as before (no details logged: they could describe the
-      // drawing).
-      return withFindings(
-          fresh, record.analysis.figures, record.unmatchedFindings,
-          width: image.width, height: image.height);
-    }
-  }
-
-  /// [figures], or with [aiFoundOnly] only those showing one of the AI's findings.
-  List<ReviewFigure> _proposals(List<ReviewFigure> figures) => aiFoundOnly
-      ? [
-          for (final f in figures)
-            if (f.ai != null) f
-        ]
-      : figures;
-
-  /// The [saved] figures at the working size, with keys from 0.
-  Future<List<ReviewFigure>> _savedFigures(
-      List<Figure> saved, ReviewImage image) async {
-    final figures = <ReviewFigure>[];
-    for (final figure in saved) {
-      final png = await _library.maskBytes(figure.id) ??
-          await _library.spriteBytes(figure.id);
-      if (png == null) throw StateError('missing figure files');
-      final mask = await _cutter.readMask(png);
-      if (mask.width != figure.box.width || mask.height != figure.box.height) {
-        throw StateError('figure mask of the wrong size');
-      }
-      figures.add(reviewFigureFromSaved(figures.length, figure, mask,
-          drawingWidth: drawing.widthPx,
-          drawingHeight: drawing.heightPx,
-          width: image.width,
-          height: image.height));
-    }
-    return figures;
-  }
-
-  Future<List<ReviewFigure>> _find(
-      Uint8List bytes, ReviewImage image, int firstKey) async {
-    final candidates = await _segmenter.segment(bytes);
-    return figuresFromCandidates(candidates,
-        drawingWidth: drawing.widthPx,
-        drawingHeight: drawing.heightPx,
-        width: image.width,
-        height: image.height,
-        firstKey: firstKey);
-  }
+  /// The drawing as loaded, for "Find figures again".
+  PreparedDrawing? _prepared;
 
   /// "Find figures again": replaces every figure with fresh candidates (one undo step).
   Future<void> findAgain() async {
-    final session = _session, bytes = _drawingBytes, image = _image;
-    if (_phase != ReviewPhase.editing ||
-        session == null ||
-        bytes == null ||
-        image == null) {
+    final session = _session, prepared = _prepared;
+    if (_phase != ReviewPhase.editing || session == null || prepared == null) {
       return;
     }
     _phase = ReviewPhase.busy;
@@ -320,11 +223,11 @@ class ReviewController extends ChangeNotifier {
       // match one already there keep its library id, default role and name.
       // New figures that carry over nothing take the AI's open findings too, with the cut
       // assist (plans ai-scan, ai-cut-assist).
-      final fresh = await _find(bytes, image, session.takeKey());
-      session.replaceAll(_proposals(await _withAnalysis(
-          carryOver(withoutExisting(fresh, _references), session.figures),
-          image,
-          _references)));
+      session.replaceAll((await _proposals.proposeFigures(drawing, prepared,
+          firstKey: session.takeKey(),
+          references: _references,
+          previous: session.figures,
+          aiFoundOnly: aiFoundOnly))!);
     } on Object {
       // Keep the figures as they were.
     }
@@ -531,39 +434,10 @@ class ReviewController extends ChangeNotifier {
     _note = null;
     _changed();
     try {
-      final figures = session.figures;
-      final cuts =
-          await _cutter.cutOut(bytes, [for (final f in figures) f.mask]);
-      final kept = [
-        for (var i = 0; i < figures.length; i++)
-          if (cuts[i] case final cut?) (figures[i], cut),
-      ];
-      final drafts = [
-        for (final (figure, cut) in kept) draftOf(figure, cut),
-      ];
-      final changed = mode == ReviewMode.edit || drafts.isNotEmpty;
-      final List<Figure> stored;
-      if (mode == ReviewMode.more) {
-        stored = drafts.isEmpty
-            ? const []
-            : await _library.addFigures(drawing.id, drafts);
-      } else {
-        stored = await _library.saveFigures(drawing.id, drafts);
-      }
-      // The AI's values go in through the library, which records them (plan ai-scan).
-      final matches = {
-        for (final (i, (figure, _)) in kept.indexed)
-          if (figure.ai case final ai?) stored[i].id: ai.finding,
-      };
-      if (matches.isNotEmpty) {
-        await _library.applyAnalysisTo(drawing.id, matches);
-      }
+      final saved = await _proposals
+          .saveFigures(drawing, bytes, session.figures, mode: mode);
       session.markSaved();
-      _savedCount = drafts.length;
-      if (_plates case final plates? when changed) {
-        // Not awaited: the plate follows in the background; a failure is left to the backfill.
-        unawaited(plates.refresh(drawing.id).then((_) {}, onError: (_) {}));
-      }
+      _savedCount = saved.count;
       _phase = ReviewPhase.editing;
       _changed();
       return true;

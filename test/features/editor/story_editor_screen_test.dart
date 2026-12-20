@@ -142,6 +142,47 @@ void main() {
     });
   }
 
+  testWidgets(
+      'names the steps this version can\'t show and keeps them on save '
+      '(ADR-0026)', (tester) async {
+    final story = stories.storiesById[const StoryId('s1')]!;
+    final script = stored();
+    final first = script.scenes.first;
+    stories.storiesById[const StoryId('s1')] =
+        story.withContent(story.content.withScript(StoryScript(
+      cast: script.cast,
+      mood: script.mood,
+      style: script.style,
+      scenes: [
+        Scene(
+          id: first.id,
+          transition: first.transition,
+          backdrop: first.backdrop,
+          onStage: first.onStage,
+          travel: first.travel,
+          timeline: [
+            ...first.timeline,
+            OpaqueStep(JsonExtras(const {'type': 'dance'})),
+            OpaqueStep(JsonExtras(const {'type': 'twirl'})),
+          ],
+          stageWish: first.stageWish,
+        ),
+        ...script.scenes.skip(1),
+      ],
+    )));
+    await pump(tester);
+    await tester.scrollUntilVisible(key('editorUnknownSteps'), 200,
+        scrollable: find.descendant(
+            of: key('editorLines'), matching: find.byType(Scrollable)));
+    expect(find.text('2 steps this app can\'t show'), findsOneWidget);
+    await tap(tester, 'editorLine-0');
+    await tester.enterText(key('editorLineField'), 'Changed.');
+    await tap(tester, 'editorLineDone');
+    await tap(tester, 'editorSave');
+    expect(
+        stored().scenes.first.timeline.whereType<OpaqueStep>(), hasLength(2));
+  });
+
   testWidgets('undo and redo; leaving with changes asks', (tester) async {
     await pump(tester);
     expect(tester.widget<IconButton>(key('editorUndo')).onPressed, isNull);

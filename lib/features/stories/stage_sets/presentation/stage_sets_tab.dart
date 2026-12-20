@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../domain/stage_set.dart';
@@ -348,8 +349,16 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         }
       case 'stageSetDelete':
         // Its stories play paper where it was (ADR-0022, Decision 10).
-        final uses = await storiesUsing(
-            usage, [ResourceRef(ResourceKind.stageSet, set.id.value)]);
+        final List<ResourceUse> uses;
+        try {
+          uses = await storiesUsing(
+              usage, [ResourceRef(ResourceKind.stageSet, set.id.value)],
+              failOnUnknown: true);
+        } on UsageUnknown {
+          // Not deleted without knowing which stories play it (review D6).
+          if (context.mounted) showUsageUnknown(context);
+          return;
+        }
         if (!context.mounted) return;
         if (await confirmByParent(context,
             action: l10n.deleteStageSetQuestion,

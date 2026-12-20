@@ -71,6 +71,94 @@ void main() {
     });
   });
 
+  group('what this version doesn\'t know (ADR-0026)', () {
+    final opaque =
+        OpaqueStep(JsonExtras(const {'type': 'dance', 'role': 'fox'}));
+    StoryScript withUnknown() {
+      final script = sampleScript();
+      final meadow = script.scenes[0];
+      return StoryScript(
+        cast: script.cast,
+        mood: script.mood,
+        style: script.style,
+        extras: JsonExtras(const {'lighting': 'dim'}),
+        scenes: [
+          Scene(
+            id: meadow.id,
+            transition: meadow.transition,
+            backdrop: meadow.backdrop,
+            onStage: [
+              for (final p in meadow.onStage)
+                Placement(
+                    role: p.role,
+                    at: p.at,
+                    facing: p.facing,
+                    scale: p.scale,
+                    figure: p.figure,
+                    extras: JsonExtras(const {'glow': true})),
+            ],
+            timeline: [
+              for (final step in meadow.timeline)
+                if (step
+                    case SayStep(:final speaker, :final text, :final recording))
+                  SayStep(speaker, text,
+                      recording: recording,
+                      extras: JsonExtras(const {'emphasis': 'loud'}))
+                else
+                  step,
+              opaque,
+            ],
+            extras: JsonExtras(const {'look': 'moonlit'}),
+          ),
+          ...script.scenes.skip(1),
+        ],
+      );
+    }
+
+    test('every edit keeps the extras and the opaque steps', () {
+      final script = withUnknown();
+      expect(valid(script), isTrue);
+      expect(unknownStepsIn(script.scenes[0]), 1);
+      final path = LinePath('meadow', [2]);
+      final fox = script.cast.first;
+      for (final after in [
+        edited(setLineText(script, path, 'Hi!')),
+        edited(attachRecording(script, path, const ClipRef('r-1'))),
+        edited(moveStart(script, 'meadow', fox.id, const StagePoint(0.4, 0.8))),
+        edited(scaleStart(script, 'meadow', fox.id, 1.2)),
+        edited(swapRoleFigure(script, fox.id, const FigureRef('f-other'))),
+        edited(swapBackdrop(script, 'meadow', Backdrop.paper)),
+      ]) {
+        expect(after.extras, script.extras);
+        final meadow = after.scenes[0];
+        expect(meadow.extras['look'], 'moonlit');
+        expect(meadow.onStage.every((p) => p.extras['glow'] == true), isTrue);
+        expect(meadow.timeline.last, opaque);
+        expect(lineAt(after, path)!.extras['emphasis'], 'loud');
+      }
+    });
+
+    test('extras compare by value', () {
+      expect(
+          JsonExtras(const {
+            'a': [
+              1,
+              {'b': 2}
+            ]
+          }),
+          JsonExtras(const {
+            'a': [
+              1,
+              {'b': 2}
+            ]
+          }));
+      expect(JsonExtras(const {'a': 1}), isNot(JsonExtras(const {'a': 2})));
+      expect(JsonExtras(const {}), JsonExtras.empty);
+      expect(OpaqueStep(JsonExtras(const {'type': 'x'})),
+          OpaqueStep(JsonExtras(const {'type': 'x'})));
+    });
+  });
+
   group('setLineText', () {
     test(
         'changes only that line, in the timeline, a together step and a '

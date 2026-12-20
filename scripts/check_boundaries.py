@@ -644,6 +644,15 @@ def _self_test():
     expect("a direct forbidden import is reported once, by the direct rule",
            run({"lib/features/m/a/domain/t.dart": "import 'package:flutter/widgets.dart';\nclass T {}\n"}),
            "domain/ imports technical library 'package:flutter/widgets.dart'")
+    # The repository's own list (review D8): the UI library and the plugins a domain file must not
+    # import are reported, like Flutter itself.
+    real = json.loads((Path(__file__).resolve().parent.parent / "architecture-rules.json").read_text())
+    for package in ["material_ui/material_ui.dart", "record/record.dart", "audioplayers/audioplayers.dart",
+                    "url_launcher/url_launcher.dart"]:
+        expect(f"the repository's domainForbidden reports {package}",
+               run({"lib/features/m/a/domain/t.dart": f"import 'package:{package}';\nclass T {{}}\n"},
+                   cfg_changes={"domainForbidden": real["domainForbidden"]}),
+               f"domain/ imports technical library 'package:{package}'")
     expect("modules without parts are unchanged",
            run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
            "imports internals of 'm' (a/domain/t.dart)")

@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'json_extras.dart';
 import 'script_limits.dart';
 import 'story_script.dart';
 import 'timeline_step.dart';
 
 /// The static backdrop of a scene (or the repeating tile of a travel).
 sealed class Backdrop {
-  const Backdrop();
+  const Backdrop({this.extras = JsonExtras.empty});
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 
   /// Empty paper: a canvas with the paper fill and no items.
   static final paper = CanvasBackdrop();
@@ -14,7 +18,7 @@ sealed class Backdrop {
 
 /// A whole scanned drawing filling the stage.
 final class ImageBackdrop extends Backdrop {
-  const ImageBackdrop(this.drawing);
+  const ImageBackdrop(this.drawing, {super.extras});
 
   final DrawingRef drawing;
 }
@@ -23,14 +27,17 @@ final class ImageBackdrop extends Backdrop {
 /// playing (into an [ImageBackdrop] of the screen's current flat image, or paper when the screen
 /// is gone); a screen that reaches the theater unresolved plays paper.
 final class ScreenBackdrop extends Backdrop {
-  const ScreenBackdrop(this.screen);
+  const ScreenBackdrop(this.screen, {super.extras});
 
   final ScreenRef screen;
 }
 
 /// A canvas: a fill, optionally composed of placed figures. No items = empty canvas.
 final class CanvasBackdrop extends Backdrop {
-  CanvasBackdrop({this.fill = Fill.paper, List<BackdropItem> items = const []})
+  CanvasBackdrop(
+      {this.fill = Fill.paper,
+      List<BackdropItem> items = const [],
+      super.extras})
       : items = List.unmodifiable(items);
 
   final Fill fill;
@@ -41,21 +48,25 @@ final class CanvasBackdrop extends Backdrop {
 
 /// How a canvas is filled. Colors are ARGB ints (domain code can't use `dart:ui`).
 sealed class Fill {
-  const Fill();
+  const Fill({this.extras = JsonExtras.empty});
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 
   static const paper = SolidFill(0xFFFFF8E7);
 }
 
 /// One color.
 final class SolidFill extends Fill {
-  const SolidFill(this.argb);
+  const SolidFill(this.argb, {super.extras});
 
   final int argb;
 }
 
 /// A vertical gradient from top to bottom.
 final class GradientFill extends Fill {
-  const GradientFill({required this.topArgb, required this.bottomArgb});
+  const GradientFill(
+      {required this.topArgb, required this.bottomArgb, super.extras});
 
   final int topArgb;
   final int bottomArgb;
@@ -68,6 +79,7 @@ class BackdropItem {
     required this.at,
     this.scale = 1.0,
     this.facing = Facing.right,
+    this.extras = JsonExtras.empty,
   });
 
   final FigureRef figure;
@@ -77,18 +89,24 @@ class BackdropItem {
   final double scale;
 
   final Facing facing;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }
 
 /// How a scene is entered.
 sealed class SceneTransition {
-  const SceneTransition();
+  const SceneTransition({this.extras = JsonExtras.empty});
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 
   Duration get duration;
 }
 
 /// Switches the view at once.
 final class Cut extends SceneTransition {
-  const Cut();
+  const Cut({super.extras});
 
   @override
   Duration get duration => Duration.zero;
@@ -96,7 +114,7 @@ final class Cut extends SceneTransition {
 
 /// Fades through the paper color.
 final class Fade extends SceneTransition {
-  const Fade({this.duration = TimingDefaults.fade});
+  const Fade({this.duration = TimingDefaults.fade, super.extras});
 
   @override
   final Duration duration;
@@ -104,7 +122,7 @@ final class Fade extends SceneTransition {
 
 /// The stage curtain closes and opens.
 final class Curtain extends SceneTransition {
-  const Curtain({this.duration = TimingDefaults.curtain});
+  const Curtain({this.duration = TimingDefaults.curtain, super.extras});
 
   @override
   final Duration duration;
@@ -119,7 +137,9 @@ final class Curtain extends SceneTransition {
 /// travel pans to the travel's tile.
 final class Pan extends SceneTransition {
   const Pan(
-      {this.toward = StageDirection.right, this.duration = TimingDefaults.pan});
+      {this.toward = StageDirection.right,
+      this.duration = TimingDefaults.pan,
+      super.extras});
 
   final StageDirection toward;
 
@@ -143,6 +163,7 @@ class Travel {
     Duration? duration,
     List<TimelineStep> during = const [],
     List<RoleId> travellers = const [],
+    this.extras = JsonExtras.empty,
   })  : duration = duration ?? TimingDefaults.travelPerScreen * screens,
         during = List.unmodifiable(during),
         travellers = List.unmodifiable(travellers);
@@ -163,4 +184,7 @@ class Travel {
 
   /// Steps that start with the scroll.
   final List<TimelineStep> during;
+
+  /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
+  final JsonExtras extras;
 }

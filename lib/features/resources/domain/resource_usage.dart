@@ -52,13 +52,43 @@ final class NoResourceUsage implements ResourceUsage {
       const {};
 }
 
+/// [ResourceUsage] when nothing is wired in (the default of the modules' usage providers,
+/// review D6): "where is this used" can't be answered, so every question fails
+/// (`StateError('not wired')`) and a delete that asks first doesn't go ahead
+/// ([usesOfAll] with `failOnUnknown`); views that only show uses show none. The composition
+/// root wires the real answer (`lib/app/app_overrides.dart`).
+final class UnwiredResourceUsage implements ResourceUsage {
+  const UnwiredResourceUsage();
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  Future<List<ResourceUse>> usesOf(ResourceRef resource) =>
+      Future.error(StateError('not wired'));
+
+  @override
+  Future<Map<ResourceRef, List<ResourceUse>>> allUses(ResourceKind kind) =>
+      Future.error(StateError('not wired'));
+}
+
+/// Where a resource is used couldn't be found out ([usesOfAll] with `failOnUnknown`): a delete
+/// doesn't go ahead.
+final class UsageUnknown implements Exception {
+  const UsageUnknown();
+
+  @override
+  String toString() => 'UsageUnknown';
+}
+
 /// The users of every one of [resources], each once, in order (review C9: the one loop the
 /// modules that own resources share before a delete or a change); with [kinds] only users of
-/// those kinds (e.g. only stories). A failing answer counts as none: the caller still asks the
-/// parent gate, it just names nobody.
+/// those kinds (e.g. only stories). A failing answer counts as none (the caller still asks the
+/// parent gate, it just names nobody), unless [failOnUnknown]: then it throws [UsageUnknown],
+/// as every delete asks (review D6: nothing is deleted without knowing its users).
 Future<List<ResourceUse>> usesOfAll(
     ResourceUsage usage, Iterable<ResourceRef> resources,
-    {Set<ResourceKind>? kinds}) async {
+    {Set<ResourceKind>? kinds, bool failOnUnknown = false}) async {
   final found = <ResourceRef, ResourceUse>{};
   for (final resource in resources) {
     try {
@@ -68,6 +98,7 @@ Future<List<ResourceUse>> usesOfAll(
         }
       }
     } catch (_) {
+      if (failOnUnknown) throw const UsageUnknown();
       // Unknown users: nobody is named.
     }
   }
