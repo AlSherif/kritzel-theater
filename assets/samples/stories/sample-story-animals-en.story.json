@@ -1,0 +1,523 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-animals-en",
+  "title": "Hoppel and the Storm",
+  "language": "en",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-animals"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "A storm comes up: rain and wind. Hoppel hops out of the enclosure, and the other animals bring him back together before the rain gets stronger.",
+   "ownLines": [],
+   "tone": "exciting",
+   "genre": "fable",
+   "seed": null,
+   "stageSets": [
+    "sample-set-animals"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "sample-animals-2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "sample-animals-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "sample-animals-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rotkaeppchen",
+      "name": "Redcap",
+      "figure": "sample-animals-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "sample-animals-5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-animals/sample-set-animals-0"
+      },
+      "onStage": [
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.55,
+         "y": 0.45
+        },
+        "facing": "right",
+        "scale": 0.37459599224305107,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "left",
+        "scale": 0.28093083387201034,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.71,
+         "y": 0.58
+        },
+        "facing": "right",
+        "scale": 0.11648351648351651,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.13513251454427927,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Wind rattles the fence. Hoppel's ears wiggle — oh no, he is hopping toward the loose gate!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.9,
+         "y": 0.65
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "I just want to see beyond the fence!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Hoppel, stop! The storm is coming fast!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Quick, friends, we must bring him back!",
+        "recording": null
+       }
+      ],
+      "stageWish": "A soft rumble of thunder far away in the clouds."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-animals/sample-set-animals-0"
+      },
+      "onStage": [
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.55,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 0.37459599224305107,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.48,
+         "y": 0.54
+        },
+        "facing": "right",
+        "scale": 0.28093083387201034,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.9,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.71,
+         "y": 0.58
+        },
+        "facing": "right",
+        "scale": 0.11648351648351651,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.6
+        },
+        "facing": "right",
+        "scale": 0.13513251454427927,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "rain",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Rain taps, tap, tap. Hoppel waits by the fence, and the wind pushes hard.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "brauni",
+        "to": {
+         "x": 0.76,
+         "y": 0.62
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.68,
+         "y": 0.6
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "I have you! Pull, Quaki, pull!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "hoppel",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Slippery mud! We almost slipped!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hurry! The rain is getting stronger!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-animals/sample-set-animals-0"
+      },
+      "onStage": [
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.76,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.37459599224305107,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.68,
+         "y": 0.6
+        },
+        "facing": "right",
+        "scale": 0.28093083387201034,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.9,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "rotkaeppchen",
+        "at": {
+         "x": 0.71,
+         "y": 0.58
+        },
+        "facing": "right",
+        "scale": 0.11648351648351651,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.6
+        },
+        "facing": "right",
+        "scale": 0.13513251454427927,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rotkaeppchen"
+        },
+        "text": "Wait! I have a clever idea! Piepsi, hop with me!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "rotkaeppchen",
+          "to": {
+           "x": 0.55,
+           "y": 0.55
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "bounce",
+          "role": "piepsi",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "say",
+          "speaker": {
+           "type": "role",
+           "role": "hoppel"
+          },
+          "text": "Hop, hop, follow us home!",
+          "recording": null
+         }
+        ]
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.35,
+         "y": 0.55
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "piepsi",
+        "to": {
+         "x": 0.45,
+         "y": 0.55
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Thank you! I am safe inside now.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Friends together can do so much!",
+        "recording": null
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "rain"
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "wind"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "At last, the rain stops and everyone is safe.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Lesson: Stay safe with friends, and do not rush out alone.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

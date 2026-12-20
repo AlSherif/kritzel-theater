@@ -1,0 +1,277 @@
+{
+ "format": 1,
+ "id": "sample-cat",
+ "analysis": {
+  "analysedAt": "2026-12-20T00:00:00.000Z",
+  "result": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Die kleine Katze",
+    "summary": "Auf der rechten Seite sitzt eine kleine, niedliche Katze mit großen Augen und Streifen. Um ihren Kopf sind drei kleine rote Herzen. Unter ihr ist ein grauer Bodenstrich.",
+    "tags": {
+     "mood": [
+      "cute",
+      "gentle",
+      "sleepy"
+     ],
+     "setting": [
+      "plain"
+     ],
+     "style": [
+      "cute"
+     ],
+     "technique": [
+      "pencil",
+      "crayon"
+     ],
+     "theme": [
+      "animal",
+      "love",
+      "friendship"
+     ]
+    },
+    "stageSetTitle": "Die kleine Katze mit den Herzen",
+    "setting": "ein grauer Bodenstrich unter der kleinen Katze",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.591,
+      0.211,
+      0.837,
+      0.633
+     ],
+     "name": "die kleine Katze",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "kleine Katze mit Streifen",
+     "summary": "Eine niedliche Katze sitzt von vorne, mit großen dunklen Augen, rosa Wangen und orangenen Streifen auf Kopf und Körper. Ihr Schwanz steht an der Seite hoch.",
+     "tags": {
+      "character": [
+       "sleepy",
+       "friendly"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "cat"
+      ],
+      "mood": [
+       "cute",
+       "sleepy"
+      ],
+      "pose": [
+       "sitting"
+      ]
+     },
+     "colours": [
+      "orange",
+      "pink",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.653,
+      0.162,
+      0.682,
+      0.2
+     ],
+     "name": "das kleine Herz",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "tiny",
+     "what": "kleines rotes Herz",
+     "summary": "Ein kleines rotes Herz schwebt über dem Kopf der Katze.",
+     "tags": {
+      "form": [
+       "heart_shaped"
+      ],
+      "kind": [
+       "symbol",
+       "heart"
+      ],
+      "mood": [
+       "sleepy"
+      ]
+     },
+     "colours": [
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.535,
+      0.28,
+      0.559,
+      0.315
+     ],
+     "name": "das kleine Herz",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "tiny",
+     "what": "kleines rotes Herz",
+     "summary": "Ein kleines rotes Herz schwebt links neben dem Kopf der Katze.",
+     "tags": {
+      "form": [
+       "heart_shaped"
+      ],
+      "kind": [
+       "symbol",
+       "heart"
+      ],
+      "mood": [
+       "sleepy"
+      ]
+     },
+     "colours": [
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.811,
+      0.275,
+      0.836,
+      0.311
+     ],
+     "name": "das kleine Herz",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "tiny",
+     "what": "kleines rotes Herz",
+     "summary": "Ein kleines rotes Herz schwebt rechts neben dem Kopf der Katze.",
+     "tags": {
+      "form": [
+       "heart_shaped"
+      ],
+      "kind": [
+       "symbol",
+       "heart"
+      ],
+      "mood": [
+       "sleepy"
+      ]
+     },
+     "colours": [
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-cat-0",
+   "box": [
+    916,
+    256,
+    421,
+    528
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-cat-1",
+   "box": [
+    1033,
+    205,
+    43,
+    37
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-cat-2",
+   "box": [
+    845,
+    339,
+    34,
+    40
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-cat-3",
+   "box": [
+    1269,
+    333,
+    31,
+    40
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-cat-plate",
+   "removed": [
+    "sample-cat-0",
+    "sample-cat-1",
+    "sample-cat-2",
+    "sample-cat-3"
+   ]
+  }
+ ]
+}

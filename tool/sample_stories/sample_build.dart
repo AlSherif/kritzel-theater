@@ -1,0 +1,442 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:drift/native.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/library/data/pack_sample_drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/sample_drawing_codec.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
+    show FigureField;
+import 'package:kritzel_theater/features/drawings/library/domain/sample_drawings.dart';
+import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_figure_cutter.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/data/pack_sample_stories.dart';
+import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_from_image_screen.dart'
+    show takenOutFigures;
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart';
+
+import '../../test/eval/cut_out/cut_out_paths.dart';
+import '../../test/eval/cut_out/recorded_model.dart';
+import '../../test/support/real_photos.dart';
+import 'sample_polish.dart';
+import 'sample_recipe.dart';
+
+// The sample pack's build (plan sample-stories, Decision 1), with the app's own code:
+// 1. drawings: each real photo straightened as the scan does, its recorded AI scan answer of the
+//    default model, the cut assist with the cut-out model's recorded masks and the review's
+//    drafts (`draftOf`); the plates its stage sets stand on painted with the app's fill;
+// 2. the drawings installed through `drawings`' sample port into libraries in a temporary
+//    folder, the stage sets made as "make a stage set" makes them (the scan's draft hints);
+// 3. stories written by the app's writer from each recipe's brief (paid; the answers kept
+//    outside the repository), or read back from those answers;
+// 4. each story polished with the editor's edit operations, stored with the `sample` mark and
+//    origin demo (the store checks it), then the pack written with its manifest.
+
+/// The temporary libraries the build stores into, as the app does on a device.
+final class SampleLibraries {
+  SampleLibraries._(
+      this.root, this.drawings, this.db, this.stageSets, this.stories);
+
+  static Future<SampleLibraries> open(Directory root) async {
+    final drawings = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => Directory('${root.path}/drawings')),
+        clock: () => sampleDate);
+    final db = StoriesDatabase(NativeDatabase.memory());
+    return SampleLibraries._(
+      root,
+      drawings,
+      db,
+      DriftStageSetLibrary(db, () async => Directory('${root.path}/stories'),
+          clock: () => sampleDate, closeDatabase: false),
+      DriftStoryLibrary(db, clock: () => sampleDate),
+    );
+  }
+
+  final Directory root;
+  final DriftDrawingLibrary drawings;
+  final StoriesDatabase db;
+  final DriftStageSetLibrary stageSets;
+  final DriftStoryLibrary stories;
+
+  late final material = StoryMaterial(drawings, stageSets);
+
+  Future<void> close() async {
+    await drawings.close();
+    await stageSets.close();
+    await stories.close();
+  }
+}
+
+/// The figures [recipe]'s screens take out of drawing [drawing], by finding: the scan's draft
+/// (every finding not fixed) plus the recipe's fixed ones.
+Set<int> takenOutFindings(DrawingAnalysis analysis, ScreenRecipe screen) => {
+      for (final (i, f) in analysis.figures.indexed)
+        if ((f.role ?? DefaultRole.fixed) != DefaultRole.fixed) i,
+      ...screen.alsoOut,
+    };
+
+/// The plate id of the screens that take [removed] out of [drawing] (all its cut-outs: its
+/// automatic plate).
+String plateId(String drawing, Set<int> removed, Set<int> all) =>
+    removed.containsAll(all)
+        ? '$drawing-plate'
+        : '$drawing-plate-${(removed.toList()..sort()).join('-')}';
+
+/// Step 1: the sample drawings, per photo of [photos].
+Future<List<SampleDrawing>> buildSampleDrawings(
+    {List<PhotoRecipe> photos = photoRecipes,
+    void Function(String)? say}) async {
+  final truths = {for (final t in loadTruth()) t.name: t};
+  final drawings = <SampleDrawing>[];
+  for (final recipe in photos) {
+    final run = SheetRun.of(truths[recipe.photo]!);
+    final analysis = recordedScan(recordedModels.first.dir, recipe.photo)!;
+    final figures = [
+      for (final f in await run.assisted(analysis,
+          model: RecordedFigureModel(
+              modelMasksDir, recipe.photo, analysis.figures)))
+        if (f.ai != null) f,
+    ]..sort((a, b) => a.ai!.finding.compareTo(b.ai!.finding));
+    final cuts = cutOutSync(run.drawing, [for (final f in figures) f.mask]);
+    final cutOuts = <SampleCutOut>[];
+    for (final (i, figure) in figures.indexed) {
+      final cut = cuts[i];
+      if (cut == null) continue;
+      final finding = figure.ai!.finding;
+      var draft = draftOf(figure, cut);
+      if (recipe.familyNames[finding] case final name?) {
+        draft = FigureDraft(
+          spritePng: draft.spritePng,
+          maskPng: draft.maskPng,
+          box: draft.box,
+          defaultRole: draft.defaultRole,
+          name: name,
+          makesSounds: draft.makesSounds,
+          orientation: draft.orientation,
+          familyEdited: {...draft.familyEdited, FigureField.name},
+          foundByAi: draft.foundByAi,
+        );
+      }
+      cutOuts.add((
+        id: FigureId(recipe.figure(finding)),
+        draft: draft,
+        finding: finding
+      ));
+    }
+    final cutFindings = {for (final c in cutOuts) c.finding!};
+    // The plates its stage sets' screens stand on.
+    final plates = <String, SamplePlate>{};
+    for (final set in stageSetRecipes) {
+      for (final screen in set.screens.where((s) => s.drawing == recipe.id)) {
+        final removed =
+            takenOutFindings(analysis, screen).intersection(cutFindings);
+        final id = plateId(recipe.id, removed, cutFindings);
+        if (plates.containsKey(id)) continue;
+        final masks = [
+          for (final c in cutOuts)
+            if (removed.contains(c.finding))
+              (box: c.draft.box, maskPng: c.draft.maskPng),
+        ];
+        plates[id] = (
+          id: FigureId(id),
+          jpeg: removeActorsSync(run.drawing, masks),
+          removed: {for (final f in removed) FigureId(recipe.figure(f))},
+        );
+      }
+    }
+    say?.call('${recipe.id}: ${cutOuts.length} cut-outs of '
+        '${analysis.figures.length} findings, ${plates.length} plates');
+    drawings.add(SampleDrawing(
+      id: DrawingId(recipe.id),
+      jpeg: run.drawing,
+      analysis: analysis,
+      analysedAt: sampleDate,
+      cutOuts: cutOuts,
+      plates: plates.values.toList(),
+    ));
+  }
+  return drawings;
+}
+
+/// The pack's drawings' part: files by path in the pack.
+Map<String, Uint8List> drawingFiles(List<SampleDrawing> drawings) => {
+      for (final d in drawings)
+        ...() {
+          final encoded = encodeSampleDrawing(d);
+          return {
+            'drawings/${d.id.value}.json': _json(encoded.json),
+            for (final MapEntry(:key, :value) in encoded.files.entries)
+              'drawings/$key': value,
+          };
+        }(),
+    };
+
+/// Step 2a: [drawings] installed through `drawings`' sample port.
+Future<void> installDrawings(
+    SampleLibraries libs, List<SampleDrawing> drawings) async {
+  final files = drawingFiles(drawings);
+  final there = await PackSampleDrawings(libs.drawings,
+          BackgroundPlates(libs.drawings, const OpenCvActorRemover()))
+      .install((path) async => files['drawings/$path']!,
+          [for (final d in drawings) d.id.value]);
+  if (there.length != drawings.length) {
+    throw StateError(
+        'Installed ${there.length} of ${drawings.length} drawings');
+  }
+}
+
+/// Step 2b: the stage sets of [recipes], made from the installed drawings as "make a stage set"
+/// makes them, and stored.
+Future<List<StageSet>> makeStageSets(SampleLibraries libs,
+    {List<StageSetRecipe> recipes = stageSetRecipes}) async {
+  final sets = <StageSet>[];
+  for (final recipe in recipes) {
+    final screens = <StageScreen>[];
+    for (final (i, screen) in recipe.screens.indexed) {
+      final drawing = (await libs.drawings.drawing(DrawingId(screen.drawing)))!;
+      final record = (await libs.drawings.analysis(drawing.id))!;
+      final cutOuts = await libs.drawings.figures(drawing: drawing.id);
+      final cutFindings = {
+        for (final f in cutOuts)
+          int.parse(f.id.value.substring(screen.drawing.length + 1)),
+      };
+      final removed =
+          takenOutFindings(record.analysis, screen).intersection(cutFindings);
+      final plate = plateId(screen.drawing, removed, cutFindings);
+      final taken = {for (final f in removed) FigureId('${screen.drawing}-$f')};
+      screens.add(StageScreen(
+        id: ScreenId('${recipe.id}-$i'),
+        base: PlateScreenBase(FigureRef(plate)),
+        figures: [
+          for (final (j, placed)
+              in takenOutFigures(drawing, cutOuts, taken).indexed)
+            PlacedFigure(
+              id: PlacedFigureId('${recipe.id}-$i-$j'),
+              figure: placed.figure,
+              x: placed.x,
+              y: placed.y,
+              scale: placed.scale,
+              facing: placed.facing,
+              role: placed.role,
+              makesSounds: placed.makesSounds,
+              name: placed.name,
+            ),
+        ],
+        way: i == 0 ? null : ScreenWay(toward: ScreenDirection.right),
+      ));
+    }
+    final first = (await libs.drawings
+            .drawingMetadata(DrawingId(recipe.screens.first.drawing)))
+        ?.description;
+    sets.add(await libs.stageSets.save(StageSet(
+      id: StageSetId(recipe.id),
+      title: recipe.title ?? first?.stageSetTitle,
+      setting: recipe.setting ?? first?.setting,
+      screens: screens,
+      createdAt: sampleDate,
+      updatedAt: sampleDate,
+    )));
+  }
+  return sets;
+}
+
+/// One written story as kept outside the repository: what was asked and what the writer
+/// answered (the mapped script in the storage format, the answer as the model wrote it).
+Map<String, Object?> answerRecord(StoryRecipe recipe, String language,
+        StoryBrief brief, AuthoredStory story) =>
+    {
+      'story': recipe.storyId(language),
+      'language': language,
+      'brief': {
+        'prompt': brief.prompt,
+        'ownLines': brief.ownLines,
+        'tone': brief.tone,
+        'genre': brief.genre,
+        'seed': brief.seed,
+        'stageSets': [for (final s in brief.stageSets) s.value],
+      },
+      'title': story.title,
+      'storyLanguage': story.language,
+      'outline': [
+        for (final o in story.outline) {'scene': o.scene, 'summary': o.summary}
+      ],
+      'takenFromBackground': story.takenFromBackground.length,
+      'needs': story.needs,
+      'model': story.model,
+      'costUsd': story.costUsd,
+      'sends': story.sends,
+      'answer': story.answer,
+      'script': encodeStory(Story(
+        id: StoryId(recipe.storyId(language)),
+        title: story.title,
+        language: story.language,
+        createdAt: sampleDate,
+        updatedAt: sampleDate,
+        content: ScriptedStory(story.script),
+      )),
+    };
+
+/// Step 3 (paid): writes the stories of [recipes] with [author] into [answers] (one JSON per
+/// story id); a story already answered there is not written again. Stops before a write whose
+/// estimate would pass [budgetUsd] (with what was [spent] before). Returns the spend.
+Future<double> writeStories(
+    SampleLibraries libs, ScriptAuthor author, Directory answers,
+    {List<StoryRecipe> recipes = storyRecipes,
+    double budgetUsd = 0.40,
+    double spent = 0,
+    void Function(String)? say}) async {
+  answers.createSync(recursive: true);
+  for (final recipe in recipes) {
+    for (final language in recipe.languages) {
+      final file = File('${answers.path}/${recipe.storyId(language)}.json');
+      if (file.existsSync()) continue;
+      final brief = recipe.brief(language);
+      final build = await libs.material.build(brief, language: language);
+      if (build is! StoryRequestReady) {
+        say?.call('${recipe.storyId(language)}: too much material ($build)');
+        continue;
+      }
+      final estimate = await author.estimateCostUsd(build.request) ?? 0.05;
+      if (spent + estimate > budgetUsd) {
+        say?.call('Budget: stopped before ${recipe.storyId(language)} '
+            '(${spent.toStringAsFixed(4)} spent, estimate ${estimate.toStringAsFixed(4)})');
+        return spent;
+      }
+      try {
+        final story = await author.write(build.request);
+        spent += story.costUsd ?? estimate;
+        file.writeAsStringSync(const JsonEncoder.withIndent(' ')
+            .convert(answerRecord(recipe, language, brief, story)));
+        say?.call('${recipe.storyId(language)}: "${story.title}", '
+            '${story.script.scenes.length} scenes, ${story.sends} sends, '
+            '\$${(story.costUsd ?? 0).toStringAsFixed(4)} (total \$${spent.toStringAsFixed(4)})');
+      } on AuthorProblem catch (problem) {
+        // Kept too (never dropped): what the writer answered and why the app refused it.
+        spent += problem.costUsd ?? 0;
+        File('${answers.path}/${recipe.storyId(language)}.problem.json')
+            .writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
+          'story': recipe.storyId(language),
+          'problem': problem.runtimeType.toString(),
+          'detail': problem.toString(),
+          'costUsd': problem.costUsd,
+          'sends': problem.sends,
+          'answer': problem.answer,
+        }));
+        say?.call('${recipe.storyId(language)}: ${problem.runtimeType} '
+            '(total \$${spent.toStringAsFixed(4)})');
+      }
+    }
+  }
+  return spent;
+}
+
+/// Step 4: the stories of [recipes] read from [answers], polished ([samplePolish]) and stored
+/// as samples. A recipe without an answer is left out (named in [missing]).
+Future<List<Story>> buildStories(SampleLibraries libs, Directory answers,
+    {List<StoryRecipe> recipes = storyRecipes,
+    List<String>? missing,
+    void Function(String)? say}) async {
+  final stories = <Story>[];
+  for (final recipe in recipes) {
+    for (final language in recipe.languages) {
+      final id = recipe.storyId(language);
+      final file = File('${answers.path}/$id.json');
+      if (!file.existsSync()) {
+        missing?.add(id);
+        continue;
+      }
+      final record =
+          jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      final written = decodeStory(record['script']);
+      var script = (written.content as ScriptedStory).script;
+      for (final edit in samplePolish[id] ?? const <SampleEdit>[]) {
+        script = switch (edit.apply(script)) {
+          Edited(:final script) => script,
+          EditRefused(:final reason) => throw StateError(
+              '$id: the polish "${edit.what}" was refused ($reason)'),
+        };
+      }
+      final brief = recipe.brief(language);
+      final sources = await libs.material.drawingsOf(brief.stageSets);
+      final story = await libs.stories.save(Story(
+        id: StoryId(id),
+        title: sampleTitles[id] ?? written.title,
+        language: written.language,
+        createdAt: sampleDate,
+        updatedAt: sampleDate,
+        marks: const [SystemMark.sample],
+        sources: sources,
+        origin: ResourceOrigin.demo,
+        brief: brief,
+        content: ScriptedStory(script),
+      ));
+      say?.call('$id: "${story.title}" stored');
+      stories.add(story);
+    }
+  }
+  return stories;
+}
+
+/// The pack's stories' part: files by path in the pack.
+Map<String, Uint8List> storyFiles(List<StageSet> sets, List<Story> stories) => {
+      for (final s in sets)
+        'stories/${sampleStageSetFile(s.id.value)}':
+            _json(encodeSampleStageSet(s)),
+      for (final s in stories)
+        'stories/${sampleStoryFile(s.id.value)}': _json(encodeStory(s)),
+    };
+
+/// Writes the pack into [out] (replacing it): the files and `manifest.json` with each file's
+/// size and SHA-256; the home plays [home] per language.
+void writePack(Directory out,
+    {required List<SampleDrawing> drawings,
+    required List<StageSet> sets,
+    required List<Story> stories,
+    required Map<String, String> home}) {
+  if (out.existsSync()) out.deleteSync(recursive: true);
+  final files = {...drawingFiles(drawings), ...storyFiles(sets, stories)};
+  final paths = files.keys.toList()..sort();
+  for (final path in paths) {
+    File('${out.path}/$path')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(files[path]!);
+  }
+  File('${out.path}/manifest.json').writeAsBytesSync(_json({
+    'format': 1,
+    'pack': samplePackVersion,
+    'drawings': [for (final d in drawings) d.id.value],
+    'stageSets': [for (final s in sets) s.id.value],
+    'stories': [for (final s in stories) s.id.value],
+    'home': home,
+    'files': [
+      for (final path in paths)
+        {
+          'path': path,
+          'bytes': files[path]!.length,
+          'sha256': sha256.convert(files[path]!).toString(),
+        },
+    ],
+  }));
+}
+
+Uint8List _json(Object? value) => Uint8List.fromList(
+    utf8.encode('${const JsonEncoder.withIndent(' ').convert(value)}\n'));

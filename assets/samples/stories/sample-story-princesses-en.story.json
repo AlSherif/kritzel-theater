@@ -1,0 +1,485 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-princesses-en",
+  "title": "The Tiny Magician's Big Mix-Up",
+  "language": "en",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-princesses"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The very small figure flies in from above and wants to do magic. The spell goes wrong: a princess becomes huge, the big heart comes up from below, and everyone laughs.",
+   "ownLines": [],
+   "tone": "funny",
+   "genre": "slapstick",
+   "seed": null,
+   "stageSets": [
+    "sample-set-princesses"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "klein",
+      "name": "the tiny magician",
+      "figure": "sample-princesses-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "prinzessin",
+      "name": "the princess with the bag",
+      "figure": "sample-princesses-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "maedchen",
+      "name": "the girl with the braid",
+      "figure": "sample-princesses-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pony",
+      "name": "the girl with the ponytail",
+      "figure": "sample-princesses-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "the big heart",
+      "figure": "sample-princesses-6",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.57,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pony",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 1.7749110320284698,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "One sunny day, a tiny magician comes flying down!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "klein",
+        "to": {
+         "x": 0.46,
+         "y": 0.75
+        },
+        "from": "up",
+        "scale": 0.8591764107778342,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Hello! I want to do a magic trick!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Ooh, a trick! Please make something sparkly!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "klein",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Abracadabra... and lots of giggles!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.57,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pony",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 1.7749110320284698,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.7388917132689374,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Now I will make the biggest bubble ever!",
+        "recording": null
+       },
+       {
+        "type": "scale",
+        "role": "prinzessin",
+        "factor": 3.0,
+        "durationMs": 500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Whoa! I am growing and growing!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.72,
+         "y": 0.85
+        },
+        "from": "down",
+        "scale": 0.8451957295373667,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herz"
+        },
+        "text": "Boing! I popped up from below!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "herz",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Oops! That was not the bubble!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.57,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pony",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 1.7749110320284698,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.46,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 0.7388917132689374,
+        "figure": null
+       },
+       {
+        "role": "herz",
+        "at": {
+         "x": 0.72,
+         "y": 0.85
+        },
+        "facing": "left",
+        "scale": 0.2873665480427046,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "say",
+          "speaker": {
+           "type": "role",
+           "role": "maedchen"
+          },
+          "text": "Ha, ha, ha! You are so tall now!",
+          "recording": null
+         },
+         {
+          "type": "bounce",
+          "role": "klein",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "pony",
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herz",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "figureEffect",
+        "role": "prinzessin",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "I feel like the biggest, brightest star!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Magic is funniest when it goes wrong!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "klein",
+        "kind": "bow",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Everyone laughs, and the tiny magician takes a bow!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

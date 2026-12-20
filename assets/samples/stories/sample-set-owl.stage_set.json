@@ -1,0 +1,86 @@
+{
+ "format": 1,
+ "id": "sample-set-owl",
+ "title": "Die Eule und die Herbstblätter",
+ "setting": "ein Ast mit bunten Herbstblättern",
+ "tags": [],
+ "createdAt": "2026-12-20T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-owl-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-owl-plate-0-1-2-3-4"
+   },
+   "figures": [
+    {
+     "id": "sample-set-owl-0-0",
+     "figure": "sample-owl-0",
+     "x": 0.5041326530612246,
+     "y": 0.8914285714285715,
+     "scale": 2.5329446064139947,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die Eule",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-owl-0-1",
+     "figure": "sample-owl-1",
+     "x": 0.6804591836734695,
+     "y": 0.3069387755102041,
+     "scale": 0.8606413994169096,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das rote Blatt",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-owl-0-2",
+     "figure": "sample-owl-4",
+     "x": 0.6343112244897959,
+     "y": 0.9322448979591837,
+     "scale": 0.641399416909621,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das rosa Blatt",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-owl-0-3",
+     "figure": "sample-owl-2",
+     "x": 0.34249999999999997,
+     "y": 0.27183673469387754,
+     "scale": 0.47580174927113705,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Blatt",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-owl-0-4",
+     "figure": "sample-owl-3",
+     "x": 0.3450255102040816,
+     "y": 0.886530612244898,
+     "scale": 0.4151603498542274,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das Herzblatt",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

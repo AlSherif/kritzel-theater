@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/app_language.dart';
 import 'app/editor_wiring.dart';
+import 'app/sample_install.dart';
 import 'app/stage_wiring.dart';
 import 'app/usage_wiring.dart';
 import 'features/audio/audio.dart';
@@ -17,7 +20,8 @@ import 'features/drawings/drawings.dart' show registerCutOutModelLicence;
 /// ([stageOverrides]) and the story editor as the one `stories`' screens open
 /// ([editorOverrides]); the own voices' credits go on the licences page, from the same voice
 /// packs the app speaks with ([voicePacksProvider]), and the cut-out model's
-/// ([registerCutOutModelLicence]). The rest of the wiring
+/// ([registerCutOutModelLicence]). After the first frame the sample pack's new samples are
+/// installed ([runSampleInstall], plan sample-stories). The rest of the wiring
 /// (router) lives in [KritzelTheaterApp].
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,4 +38,7 @@ Future<void> main() async {
     container: container,
     child: const KritzelTheaterApp(),
   ));
+  // The sample pack's new samples, after the first frame: never blocks the start.
+  WidgetsBinding.instance
+      .addPostFrameCallback((_) => unawaited(runSampleInstall(container)));
 }

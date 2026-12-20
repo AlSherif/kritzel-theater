@@ -1,0 +1,556 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-owl-en",
+  "title": "Owl Detective and the Wind",
+  "language": "en",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-owl"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "On a windy night the leaves fall from the branch. The owl finds out who did it: it is only the wind.",
+   "ownLines": [],
+   "tone": "spooky",
+   "genre": "detective",
+   "seed": null,
+   "stageSets": [
+    "sample-set-owl"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "paper",
+    "cast": [
+     {
+      "id": "owl",
+      "name": "the owl",
+      "figure": "sample-owl-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "red",
+      "name": "the red leaf",
+      "figure": "sample-owl-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pink",
+      "name": "the pink leaf",
+      "figure": "sample-owl-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "small",
+      "name": "the little leaf",
+      "figure": "sample-owl-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "heart",
+      "name": "the heart leaf",
+      "figure": "sample-owl-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-owl/sample-set-owl-0"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "red",
+        "at": {
+         "x": 0.68,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.7401516034985423,
+        "figure": null
+       },
+       {
+        "role": "pink",
+        "at": {
+         "x": 0.63,
+         "y": 0.93
+        },
+        "facing": "right",
+        "scale": 0.41049562682215746,
+        "figure": null
+       },
+       {
+        "role": "small",
+        "at": {
+         "x": 0.34,
+         "y": 0.27
+        },
+        "facing": "left",
+        "scale": 0.22838483965014578,
+        "figure": null
+       },
+       {
+        "role": "heart",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1743673469387755,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "One windy night, the colourful leaves trembled on the branch.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Rustle, rustle! Who is shaking my branch?",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "red",
+          "to": {
+           "x": 0.66,
+           "y": 0.52
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "small",
+          "to": {
+           "x": 0.36,
+           "y": 0.48
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "wiggle",
+          "role": "pink",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "heart",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Down floated the red leaf. Down went the little leaf, too!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "My leaves are falling! I must find out who did it.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-owl/sample-set-owl-0"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "red",
+        "at": {
+         "x": 0.66,
+         "y": 0.52
+        },
+        "facing": "right",
+        "scale": 0.7401516034985423,
+        "figure": null
+       },
+       {
+        "role": "pink",
+        "at": {
+         "x": 0.63,
+         "y": 0.93
+        },
+        "facing": "right",
+        "scale": 0.41049562682215746,
+        "figure": null
+       },
+       {
+        "role": "small",
+        "at": {
+         "x": 0.36,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.22838483965014578,
+        "figure": null
+       },
+       {
+        "role": "heart",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1743673469387755,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Detective Owl looked for clues along the branch.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "owl",
+        "to": {
+         "x": 0.4,
+         "y": 0.89
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Pink leaf, did you see who shook the branch?",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "pink",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "heart",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "red",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Hmm. You only wiggle. What made that whooshing sound?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Whoosh! Something swooshed through the dark leaves.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-owl/sample-set-owl-0"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.4,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "red",
+        "at": {
+         "x": 0.66,
+         "y": 0.52
+        },
+        "facing": "right",
+        "scale": 0.7401516034985423,
+        "figure": null
+       },
+       {
+        "role": "pink",
+        "at": {
+         "x": 0.63,
+         "y": 0.93
+        },
+        "facing": "right",
+        "scale": 0.41049562682215746,
+        "figure": null
+       },
+       {
+        "role": "small",
+        "at": {
+         "x": 0.36,
+         "y": 0.48
+        },
+        "facing": "left",
+        "scale": 0.22838483965014578,
+        "figure": null
+       },
+       {
+        "role": "heart",
+        "at": {
+         "x": 0.35,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1743673469387755,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Ah ha! No feet on the branch. It must be the wind!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "spin",
+          "role": "red",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "small",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "pink",
+          "times": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "heart",
+          "times": 1,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It was only the wind, pushing and playing with the leaves!",
+        "recording": null
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "wind"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Thank you, Wind. Now I will rest, cosy and warm.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "owl",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And the leaves settled down, and Owl slept peacefully.",
+        "recording": null
+       }
+      ],
+      "stageWish": "A soft moonlight glow around the cosy owl."
+     }
+    ]
+   }
+  }
+ }
+}

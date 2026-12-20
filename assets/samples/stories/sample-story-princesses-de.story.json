@@ -1,0 +1,502 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-princesses-de",
+  "title": "Die kleine Zauberin wackelt los",
+  "language": "de",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-princesses"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die ganz kleine Figur kommt von oben hereingeflogen und will zaubern. Der Zauber geht schief: Eine Prinzessin wird riesig, das große Herz kommt von unten herauf, und alle lachen.",
+   "ownLines": [],
+   "tone": "funny",
+   "genre": "slapstick",
+   "seed": null,
+   "stageSets": [
+    "sample-set-princesses"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "prinzessin",
+      "name": "die Prinzessin mit Tasche",
+      "figure": "sample-princesses-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "grosse",
+      "name": "die große Figur rechts",
+      "figure": "sample-princesses-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "das Mädchen mit Zopf",
+      "figure": "sample-princesses-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pferd",
+      "name": "das Mädchen mit Pferdeschwanz",
+      "figure": "sample-princesses-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "die ganz kleine Figur",
+      "figure": "sample-princesses-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "das große Herz",
+      "figure": "sample-princesses-6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.57,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "grosse",
+        "at": {
+         "x": 0.72,
+         "y": 0.96
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 1.7749110320284698,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Alle stehen brav da. Wo bleibt denn die kleine Zauberin?",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "kleine",
+        "to": {
+         "x": 0.46,
+         "y": 0.62
+        },
+        "from": "up",
+        "scale": 0.8591764107778342,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Tada! Ich fliege herein! Jetzt will ich zaubern!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kleine",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Hokus pokus! Das klingt nach einem lustigen Krach!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "pferd",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.57,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "grosse",
+        "at": {
+         "x": 0.72,
+         "y": 0.96
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 1.7749110320284698,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 0.62
+        },
+        "facing": "left",
+        "scale": 0.7388917132689374,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Und jetzt, Prinzessin: Werde ganz riesig groß!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "kleine",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "scale",
+        "role": "prinzessin",
+        "factor": 3.0,
+        "durationMs": 500
+       },
+       {
+        "type": "spin",
+        "role": "prinzessin",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Hilfe! Meine Krone ist ja plötzlich ganz winzig!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Ups! Das war nicht mein Plan! Hihi!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.57,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "grosse",
+        "at": {
+         "x": 0.72,
+         "y": 0.96
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 1.7749110320284698,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 0.62
+        },
+        "facing": "left",
+        "scale": 0.7388917132689374,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Nochmal! Großes Herz, hokus pokus, komm von unten herauf!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.34,
+         "y": 0.58
+        },
+        "from": "down",
+        "scale": 0.33807829181494664,
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "herz",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "scale",
+        "role": "prinzessin",
+        "factor": 3.0,
+        "durationMs": 500
+       },
+       {
+        "type": "figureEffect",
+        "role": "prinzessin",
+        "kind": "fallOver",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 900
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "zopf",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "pferd",
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "grosse",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "say",
+          "speaker": {
+           "type": "role",
+           "role": "kleine"
+          },
+          "text": "Alle lachen! Hihi, haha, hoho!",
+          "recording": null
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und die große Prinzessin lacht am allerlautesten!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

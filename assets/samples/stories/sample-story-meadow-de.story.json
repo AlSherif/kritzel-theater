@@ -1,0 +1,528 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-meadow-de",
+  "title": "Die Sonne geht unter und auf",
+  "language": "de",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-meadow"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die große Sonne geht am Abend unter, es wird Nacht und Sterne funkeln. Die fünf Freunde wünschen sich etwas. Am Morgen geht die Sonne wieder auf und es wird ein heller Tag.",
+   "ownLines": [],
+   "tone": "dreamy",
+   "genre": "fairyTale",
+   "seed": null,
+   "stageSets": [
+    "sample-set-meadow"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "sonne",
+      "name": "die große Sonne",
+      "figure": "sample-meadow-5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "sample-meadow-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kind",
+      "name": "das Kind in Blau",
+      "figure": "sample-meadow-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "das Mädchen mit dem hohen Zopf",
+      "figure": "sample-meadow-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "die kleine Schwester",
+      "figure": "sample-meadow-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleinste",
+      "name": "die ganz kleine Schwester",
+      "figure": "sample-meadow-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.42
+        },
+        "facing": "left",
+        "scale": 1.4185013876040704,
+        "figure": null
+       },
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "kleinste",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es war einmal ein sonniger Tag unter Regenbogen und Wolke.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Schaut, die Sonne geht langsam unter. Gute Nacht, liebe Sonne!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "sonne",
+        "to": {
+         "x": 0.79,
+         "y": 0.92
+        },
+        "durationMs": 5000
+       },
+       {
+        "type": "exit",
+        "role": "sonne",
+        "toward": "down",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Jetzt wird es Abend. Wir wünschen uns etwas für morgen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.72
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.33,
+         "y": 0.68
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.59,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "kleinste",
+        "at": {
+         "x": 0.68,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Ich wünsche mir einen hellen Morgen zum Spielen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich wünsche mir, dass die Sonne wieder lacht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinste"
+        },
+        "text": "Und ich wünsche mir einen warmen, schönen Tag für alle.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "schwester",
+          "times": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "kind",
+          "times": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "zopf",
+          "times": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "klein",
+          "times": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "kleinste",
+          "times": 1,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Dann wurde es ganz still, und die Sterne hörten ihre Wünsche.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Viele kleine Sterne funkeln am dunklen Himmel."
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "kleinste",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "sonne",
+        "to": {
+         "x": 0.79,
+         "y": 0.42
+        },
+        "from": "down",
+        "scale": 1.4185013876040704,
+        "durationMs": 4000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "sonne",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Seht nur, die Sonne ist wieder da! Es wird ein heller Tag.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Unser Wunsch ist wahr geworden. Guten Morgen, Sonne!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "zopf",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "klein",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "kleinste",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am Morgen geht die Sonne wieder auf, und alle fünf Freunde tanzen fröhlich in den hellen Tag.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

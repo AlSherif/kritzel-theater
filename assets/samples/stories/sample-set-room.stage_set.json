@@ -1,0 +1,47 @@
+{
+ "format": 1,
+ "id": "sample-set-room",
+ "title": "Im Zimmer",
+ "setting": "ein Zimmer mit Schrank und Fenstern",
+ "tags": [],
+ "createdAt": "2026-12-20T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-room-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-room-plate-0-8"
+   },
+   "figures": [
+    {
+     "id": "sample-set-room-0-0",
+     "figure": "sample-room-0",
+     "x": 0.5129127358490566,
+     "y": 0.6446540880503144,
+     "scale": 0.7852650494159928,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das Mädchen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-room-0-1",
+     "figure": "sample-room-8",
+     "x": 0.5521816037735849,
+     "y": 0.6150943396226415,
+     "scale": 0.14555256064690025,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die kleine Kiste",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

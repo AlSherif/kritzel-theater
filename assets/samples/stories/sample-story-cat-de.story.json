@@ -1,0 +1,481 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 3,
+ "story": {
+  "id": "sample-story-cat-de",
+  "title": "Die kleine Katze schläft ein",
+  "language": "de",
+  "createdAt": "2026-12-20T00:00:00.000Z",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-cat"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die kleine Katze wird müde. Wolken ziehen auf, es schneit leise, und die Herzen schweben um sie herum, bis sie einschläft.",
+   "ownLines": [],
+   "tone": "calm",
+   "genre": "rhyme",
+   "seed": null,
+   "stageSets": [
+    "sample-set-cat"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "sample-cat-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz1",
+      "name": "das kleine Herz",
+      "figure": "sample-cat-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz2",
+      "name": "das kleine Herz",
+      "figure": "sample-cat-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz3",
+      "name": "das kleine Herz",
+      "figure": "sample-cat-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-cat/sample-set-cat-0"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 1.562315066871819,
+        "figure": null
+       },
+       {
+        "role": "herz1",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herz2",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herz3",
+        "at": {
+         "x": 0.73,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze blinzelt sacht,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "ich bin so müde, gute Nacht.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Wolken kommen, still und schwer,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "ein kleiner Schnee fällt zu mir her.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-cat/sample-set-cat-0"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 1.562315066871819,
+        "figure": null
+       },
+       {
+        "role": "herz1",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herz2",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herz3",
+        "at": {
+         "x": 0.73,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es schneit so leise, weiß und fein,",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herz1",
+        "to": {
+         "x": 0.56,
+         "y": 0.25
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "move",
+        "role": "herz2",
+        "to": {
+         "x": 0.5,
+         "y": 0.42
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "move",
+        "role": "herz3",
+        "to": {
+         "x": 0.78,
+         "y": 0.42
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "die kleinen Herzen tanzen klein.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Sie schweben sacht um mich herum,",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "herz1",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "ganz leise, sanft und rundherum.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-cat/sample-set-cat-0"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 1.562315066871819,
+        "figure": null
+       },
+       {
+        "role": "herz1",
+        "at": {
+         "x": 0.56,
+         "y": 0.25
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herz2",
+        "at": {
+         "x": 0.5,
+         "y": 0.42
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herz3",
+        "at": {
+         "x": 0.78,
+         "y": 0.42
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Katze schließt die Augen zu,",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "ich träume jetzt von Ruh'.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herz1",
+        "to": {
+         "x": 0.6,
+         "y": 0.3
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "move",
+        "role": "herz2",
+        "to": {
+         "x": 0.54,
+         "y": 0.44
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "move",
+        "role": "herz3",
+        "to": {
+         "x": 0.74,
+         "y": 0.44
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "figureEffect",
+        "role": "herz1",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "figureEffect",
+        "role": "herz2",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "figureEffect",
+        "role": "herz3",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Nun schläft sie ein, ganz sacht und tief,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "die Herzen ruhn, und alles schlief.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Die Katze hat die Augen sanft geschlossen und schläft friedlich."
+     }
+    ]
+   }
+  }
+ }
+}

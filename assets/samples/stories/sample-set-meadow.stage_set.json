@@ -1,0 +1,99 @@
+{
+ "format": 1,
+ "id": "sample-set-meadow",
+ "title": "Fünf Freunde unter der Sonne",
+ "setting": "ein sonniger Tag unter Regenbogen und Wolke",
+ "tags": [],
+ "createdAt": "2026-12-20T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-meadow-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-meadow-plate-0-1-2-3-4-5"
+   },
+   "figures": [
+    {
+     "id": "sample-set-meadow-0-0",
+     "figure": "sample-meadow-5",
+     "x": 0.7880145698427382,
+     "y": 0.4172062904717854,
+     "scale": 1.1920179727765299,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die große Sonne",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-meadow-0-1",
+     "figure": "sample-meadow-0",
+     "x": 0.1792032839962997,
+     "y": 0.6234967622571693,
+     "scale": 1.3426721289811023,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die große Schwester",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-meadow-0-2",
+     "figure": "sample-meadow-2",
+     "x": 0.3285441720629047,
+     "y": 0.547641073080481,
+     "scale": 1.1840888066604998,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das Kind in Blau",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-meadow-0-3",
+     "figure": "sample-meadow-1",
+     "x": 0.47710453283996296,
+     "y": 0.5115633672525439,
+     "scale": 1.081009647152108,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das Mädchen mit dem hohen Zopf",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-meadow-0-4",
+     "figure": "sample-meadow-3",
+     "x": 0.5934030989824237,
+     "y": 0.49121184088806663,
+     "scale": 0.8193471653231136,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die kleine Schwester",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-meadow-0-5",
+     "figure": "sample-meadow-4",
+     "x": 0.682123034227567,
+     "y": 0.5060129509713229,
+     "scale": 0.6845513413506014,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die ganz kleine Schwester",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

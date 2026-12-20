@@ -1,0 +1,613 @@
+{
+ "format": 1,
+ "id": "sample-room",
+ "analysis": {
+  "analysedAt": "2026-12-20T00:00:00.000Z",
+  "result": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Mädchen im Zimmer",
+    "summary": "Ein Mädchen steht in einem großen Zimmer mit Fensterbildern, Schrank, Tisch und Lampen. Der Boden ist rosa und grau gestrichelt.",
+    "tags": {
+     "theme": [
+      "home",
+      "room"
+     ],
+     "setting": [
+      "bedroom",
+      "room"
+     ],
+     "style": [
+      "simple",
+      "cute",
+      "sketchy"
+     ],
+     "mood": [
+      "calm",
+      "curious",
+      "neutral"
+     ],
+     "technique": [
+      "pencil",
+      "coloured_pencil"
+     ]
+    },
+    "stageSetTitle": "Im Zimmer",
+    "setting": "ein Zimmer mit Schrank und Fenstern",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.44,
+      0.36,
+      0.64,
+      0.65
+     ],
+     "name": "das Mädchen",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Mädchen mit langen Haaren",
+     "summary": "Ein Mädchen mit langen dunklen Zöpfen, roten Schleifen, rosa Oberteil und heller Hose steht in der Mitte des Raums und hält etwas in der Hand.",
+     "tags": {
+      "kind": [
+       "person",
+       "girl"
+      ],
+      "form": [
+       "long"
+      ],
+      "mood": [
+       "surprised",
+       "curious"
+      ],
+      "character": [
+       "cheerful",
+       "curious"
+      ],
+      "pose": [
+       "standing",
+       "held"
+      ]
+     },
+     "colours": [
+      "pink",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.42,
+      0.0,
+      0.53,
+      0.15
+     ],
+     "name": "die Lampe",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Hängelampe an der Decke",
+     "summary": "Eine einfache Deckenlampe hängt an einer Schnur mit einer kleinen gelben Glühbirne darunter.",
+     "tags": {
+      "kind": [
+       "object",
+       "lamp"
+      ],
+      "form": [
+       "curved"
+      ],
+      "mood": [
+       "calm"
+      ],
+      "pose": [
+       "hanging"
+      ]
+     },
+     "colours": [
+      "black",
+      "yellow"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.2,
+      0.215,
+      0.3,
+      0.315
+     ],
+     "name": "linkes Fenster",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Fensterbild mit Vorhängen links",
+     "summary": "Ein quadratisches Fenster mit roten Vorhängen an der Wand.",
+     "tags": {
+      "kind": [
+       "building",
+       "window"
+      ],
+      "form": [
+       "square",
+       "rectangular"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "red",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.505,
+      0.2,
+      0.605,
+      0.295
+     ],
+     "name": "rechtes Fenster",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Fensterbild mit Vorhängen rechts",
+     "summary": "Ein zweites quadratisches Fenster mit roten Vorhängen an der Wand.",
+     "tags": {
+      "kind": [
+       "building",
+       "window"
+      ],
+      "form": [
+       "square",
+       "rectangular"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "red",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.75,
+      0.27,
+      1.0,
+      0.58
+     ],
+     "name": "der Schrank",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Schrank mit Schubladen rechts",
+     "summary": "Ein hoher Schrank mit mehreren Schubladen und Knöpfen steht rechts an der Wand.",
+     "tags": {
+      "kind": [
+       "furniture",
+       "wardrobe"
+      ],
+      "form": [
+       "rectangular",
+       "wide"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "black",
+      "white",
+      "pink"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.655,
+      0.475,
+      0.735,
+      0.585
+     ],
+     "name": "der Stuhl",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 0
+     },
+     "sizeClass": "medium",
+     "what": "Schwarzer Stuhl",
+     "summary": "Ein einfacher schwarzer Stuhl steht rechts neben dem Mädchen.",
+     "tags": {
+      "kind": [
+       "furniture",
+       "chair"
+      ],
+      "form": [
+       "angular"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.31,
+      0.44,
+      0.44,
+      0.625
+     ],
+     "name": "der Bildschirm",
+     "role": "fixed",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Bildschirm auf Ständer",
+     "summary": "Ein rechteckiger Bildschirm auf einem hohen schwarzen Ständer steht links vom Mädchen.",
+     "tags": {
+      "kind": [
+       "object",
+       "screen"
+      ],
+      "form": [
+       "rectangular"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "black",
+      "green",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.09,
+      0.41,
+      0.315,
+      0.63
+     ],
+     "name": "der Tisch",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Tisch mit Kleiderständer links",
+     "summary": "Ein Tisch mit rosa Decke und ein Gestell mit hängenden Kleidern steht links an der Wand.",
+     "tags": {
+      "kind": [
+       "furniture",
+       "table"
+      ],
+      "form": [
+       "wide",
+       "rectangular"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "pink",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.59,
+      0.555,
+      0.65,
+      0.62
+     ],
+     "name": "die kleine Kiste",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Kleine Kiste auf dem Boden",
+     "summary": "Eine kleine schwarze Kiste steht auf dem Boden neben dem Mädchen.",
+     "tags": {
+      "kind": [
+       "object",
+       "box"
+      ],
+      "form": [
+       "rectangular",
+       "square"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.035,
+      0.53,
+      0.11,
+      0.65
+     ],
+     "name": "die kleine Lampe",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Kleine Lampe auf Nachttisch links",
+     "summary": "Eine kleine leuchtende Lampe steht auf einem schmalen Tisch ganz links.",
+     "tags": {
+      "kind": [
+       "object",
+       "lamp"
+      ],
+      "form": [
+       "curved"
+      ],
+      "mood": [
+       "cosy",
+       "calm"
+      ]
+     },
+     "colours": [
+      "black",
+      "yellow",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-room-0",
+   "box": [
+    520,
+    588,
+    240,
+    437
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-room-1",
+   "box": [
+    511,
+    0,
+    129,
+    225
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-room-2",
+   "box": [
+    244,
+    345,
+    123,
+    139
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-room-3",
+   "box": [
+    614,
+    329,
+    116,
+    115
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-room-4",
+   "box": [
+    892,
+    441,
+    315,
+    515
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-room-5",
+   "box": [
+    794,
+    753,
+    76,
+    169
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  },
+  {
+   "id": "sample-room-6",
+   "box": [
+    374,
+    703,
+    154,
+    250
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 6
+  },
+  {
+   "id": "sample-room-7",
+   "box": [
+    110,
+    658,
+    281,
+    359
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 7
+  },
+  {
+   "id": "sample-room-8",
+   "box": [
+    716,
+    897,
+    70,
+    81
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 8
+  },
+  {
+   "id": "sample-room-9",
+   "box": [
+    37,
+    834,
+    93,
+    195
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 9
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-room-plate-0-8",
+   "removed": [
+    "sample-room-0",
+    "sample-room-8"
+   ]
+  }
+ ]
+}

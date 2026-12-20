@@ -12,12 +12,14 @@ import 'app_language.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
 import 'library_home_screen.dart';
+import 'sample_install.dart';
 import 'settings_screen.dart';
 
 /// App shell and composition root: the only place that may wire all feature modules together
 /// (home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
 ///
-/// A start screen that plays the sample show, scans drawings, opens the library (tabs for
+/// A start screen that plays the sample show (the first sample story in the app language once
+/// the sample pack is installed, else the built-in crayon show), scans drawings, opens the library (tabs for
 /// stories, figures, stage sets, images and sounds) and the settings hub (language, stage, voices, AI,
 /// licences; behind the parent gate). The app's language follows [appLanguageProvider]. Planned:
 /// a router (when deep links or many routes need it) and an about screen (M5).
@@ -36,8 +38,27 @@ class KritzelTheaterApp extends ConsumerWidget {
   }
 }
 
-class _StartScreen extends StatelessWidget {
+class _StartScreen extends ConsumerStatefulWidget {
   const _StartScreen();
+
+  @override
+  ConsumerState<_StartScreen> createState() => _StartScreenState();
+}
+
+class _StartScreenState extends ConsumerState<_StartScreen> {
+  /// A show is starting or running: further taps wait for it (no second theater on a double
+  /// tap).
+  var _playing = false;
+
+  Future<void> _play() async {
+    if (_playing) return;
+    _playing = true;
+    try {
+      await _playSampleShow(context, ref);
+    } finally {
+      _playing = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +100,7 @@ class _StartScreen extends StatelessWidget {
               const SizedBox(height: 40),
               FilledButton.icon(
                 key: const ValueKey('playSampleShow'),
-                onPressed: () => _playSampleShow(context),
+                onPressed: _play,
                 icon: const Icon(Icons.theaters, size: 36),
                 label: Text(l10n.playSampleShow),
                 style: style,
@@ -122,12 +143,22 @@ Future<void> _openSettings(BuildContext context) async {
   }
 }
 
-/// Validates the sample show in the app's language and opens the theater with it.
-void _playSampleShow(BuildContext context) {
+/// "Play sample show" (plan sample-stories, Decision 7): the first sample story in the app's
+/// language from the family's library ([homeSampleStory]); before the sample pack is installed,
+/// or once the family deleted that story, the built-in sample show, validated in the app's
+/// language. Completes when the show is closed.
+Future<void> _playSampleShow(BuildContext context, WidgetRef ref) async {
   final languageCode = Localizations.localeOf(context).languageCode;
+  final sample = await homeSampleStory(ref, languageCode,
+      bundle: DefaultAssetBundle.of(context));
+  if (!context.mounted) return;
+  if (sample != null) {
+    await ref.read(storyStageProvider).playStory(context, sample);
+    return;
+  }
   switch (validateScript(sampleShow(languageCode))) {
     case ValidScript script:
-      Navigator.of(context).push(MaterialPageRoute<void>(
+      await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => TheaterScreen(
           script: script,
           language: sampleShowVoiceLanguage(languageCode),
