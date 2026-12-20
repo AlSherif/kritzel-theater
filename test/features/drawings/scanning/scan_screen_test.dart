@@ -224,7 +224,7 @@ void main() {
           greaterThanOrEqualTo(48));
       await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
-      expect(find.text('Drawing 1 of 2'), findsOneWidget);
+      expect(find.text('Picture 1 of 2'), findsOneWidget);
       for (final key in ['scanReset', 'scanRotate', 'scanSkip', 'scanSave']) {
         final button = find.byKey(ValueKey(key));
         expect(button, findsOneWidget);
@@ -237,12 +237,12 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text('Drawing 2 of 2'), findsOneWidget);
+      expect(find.text('Picture 2 of 2'), findsOneWidget);
       expect(photos[0].discarded, 0, reason: 'kept for back');
 
       await tester.tap(find.byKey(const ValueKey('scanSkip')));
       await settle(tester);
-      expect(find.text('1 drawing saved'), findsOneWidget);
+      expect(find.text('1 picture saved'), findsOneWidget);
       expect([for (final p in photos) p.discarded], [1, 1]);
       expect(scanner.straightened, hasLength(1));
       expect(await tester.runAsync(library.drawings), hasLength(1));
@@ -282,7 +282,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('scanSave')));
         await settle(tester);
       }
-      expect(find.text('2 drawings saved'), findsOneWidget);
+      expect(find.text('2 pictures saved'), findsOneWidget);
       final analyze = find.byKey(const ValueKey('scanAnalyze'));
       expect(
           find.text('Let the AI analyze and name the figures'), findsOneWidget);
@@ -348,21 +348,21 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text('Drawing 2 of 2'), findsOneWidget);
+      expect(find.text('Picture 2 of 2'), findsOneWidget);
 
       // The app bar's back arrow: the first photo's crop step, the screen stays.
       await tester.tap(find.byType(BackButton));
       await settle(tester);
-      expect(find.text('Drawing 1 of 2'), findsOneWidget);
+      expect(find.text('Picture 1 of 2'), findsOneWidget);
       expect(find.byType(ScanScreen), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text('Drawing 2 of 2'), findsOneWidget);
+      expect(find.text('Picture 2 of 2'), findsOneWidget);
 
       // The system back: the same.
       await tester.binding.handlePopRoute();
       await settle(tester);
-      expect(find.text('Drawing 1 of 2'), findsOneWidget);
+      expect(find.text('Picture 1 of 2'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('scanSkip')));
@@ -370,7 +370,7 @@ void main() {
 
       // Saved three times, one drawing for the photo.
       expect(scanner.straightened, hasLength(3));
-      expect(find.text('1 drawing saved'), findsOneWidget);
+      expect(find.text('1 picture saved'), findsOneWidget);
       expect(await tester.runAsync(library.drawings), hasLength(1));
       expect([for (final p in photos) p.discarded], [1, 1]);
       // Done with a drawing saved: back asks first (plan exploration-fixes, U20); "Continue"
@@ -381,7 +381,7 @@ void main() {
           find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
       expect(
           find.text('1 picture is saved but its figures aren\'t cut yet. '
-              'You can cut them later in the Images tab.'),
+              'You can cut them later in the Pictures tab.'),
           findsOneWidget);
       for (final key in ['leaveUnreviewedStop', 'leaveUnreviewedContinue']) {
         expect(tester.getSize(find.byKey(ValueKey(key))).height,
@@ -464,7 +464,7 @@ void main() {
     expect(find.byType(ScanScreen), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 200));
     await settle(tester);
-    expect(find.text('Drawing 1 of 2'), findsOneWidget);
+    expect(find.text('Picture 1 of 2'), findsOneWidget);
     // Nothing saved: back from the first photo leaves at once.
     await tester.binding.handlePopRoute();
     await settle(tester);
@@ -477,7 +477,7 @@ void main() {
         size: _sizes.first.$1, photos: photos);
     await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
     await settle(tester);
-    expect(find.text('Drawing 1 of 2'), findsOneWidget);
+    expect(find.text('Picture 1 of 2'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await settle(tester);
     expect(find.byType(ScanScreen), findsNothing);
@@ -535,10 +535,10 @@ void main() {
         size: const Size(390, 844), photos: [photo]);
     await tester.tap(find.byKey(const ValueKey('scanTakePhoto')));
     await settle(tester);
-    expect(find.text('Scan a drawing'), findsWidgets);
+    expect(find.text('Scan a picture'), findsWidgets);
     await tester.tap(find.byKey(const ValueKey('scanSave')));
     await settle(tester);
-    expect(find.text('1 drawing saved'), findsOneWidget);
+    expect(find.text('1 picture saved'), findsOneWidget);
     expect(photo.discarded, 1);
 
     // The session goes on into the figure review of the saved drawing.
@@ -600,7 +600,7 @@ void main() {
         size: const Size(390, 844), photos: [unreadable]);
     await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
     await settle(tester);
-    expect(find.text('No drawing saved'), findsOneWidget);
+    expect(find.text('No picture saved'), findsOneWidget);
     expect(find.textContaining("can't be read"), findsOneWidget);
     expect(unreadable.discarded, 1);
   });
@@ -612,7 +612,7 @@ void main() {
         size: const Size(390, 844), photos: [broken, good]);
     await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
     await settle(tester);
-    expect(find.text('Drawing 2 of 2'), findsOneWidget);
+    expect(find.text('Picture 2 of 2'), findsOneWidget);
     expect(find.textContaining("can't be read"), findsOneWidget);
     expect(broken.discarded, 1);
   });
@@ -629,7 +629,7 @@ void main() {
     await tester.tap(skip, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await settle(tester);
-    expect(find.text('Drawing 2 of 3'), findsOneWidget);
+    expect(find.text('Picture 2 of 3'), findsOneWidget);
     expect([for (final p in photos) p.discarded], [0, 0, 0]);
   });
 

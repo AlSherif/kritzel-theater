@@ -258,12 +258,23 @@ class LibraryViewChooser extends ConsumerWidget {
   }
 }
 
-/// Short labels for chips that filter by drawing, as the library names them ("Image from
-/// 14 Dec"); drawings from the same day are numbered in [drawings]' order (usability review
+/// Short labels for chips that filter by drawing, as the library names them ("Picture from
+/// Dec 14"); drawings from the same day are numbered in [drawings]' order (usability review
 /// U11: the chips said just "1" and "2").
 Map<DrawingId, String> drawingChipLabels(
     BuildContext context, List<Drawing> drawings) {
   final l10n = AppLocalizations.of(context);
+  return {
+    for (final MapEntry(:key, :value)
+        in drawingDateLabels(context, drawings).entries)
+      key: l10n.libraryDrawingFrom(value),
+  };
+}
+
+/// The short date of each of [drawings] ("Dec 14"); drawings from the same day are numbered
+/// in [drawings]' order ("Dec 14 (2)").
+Map<DrawingId, String> drawingDateLabels(
+    BuildContext context, List<Drawing> drawings) {
   final local = MaterialLocalizations.of(context);
   final dates = {
     for (final d in drawings)
@@ -278,8 +289,8 @@ Map<DrawingId, String> drawingChipLabels(
     for (final d in drawings)
       d.id: switch (dates[d.id]!) {
         final date when total[date]! > 1 =>
-          '${l10n.libraryDrawingFrom(date)} (${seen[date] = (seen[date] ?? 0) + 1})',
-        final date => l10n.libraryDrawingFrom(date),
+          '$date (${seen[date] = (seen[date] ?? 0) + 1})',
+        final date => date,
       },
   };
 }
