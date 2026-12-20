@@ -265,6 +265,9 @@ void main() {
     await tapKey(tester, 'editorLine-1');
     await tester.enterText(
         find.byKey(const ValueKey('editorLineField')), 'It ran to the river.');
+    // The keyboard closes first (on a phone it covers the sheet's buttons).
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(tester);
     await tapKey(tester, 'editorLineDone');
     expect(find.text('It ran to the river.'), findsOneWidget);
     await tapKey(tester, 'editorUndo');
