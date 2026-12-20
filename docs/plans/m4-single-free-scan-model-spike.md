@@ -240,3 +240,4 @@ it."
   before sending keeps nothing of the previous call; the key is redacted from a provider's echoed error before the
   429 log. None of them changed a recorded result (no strict probe ran, every 429 named the upstream, the report cites no time
   of a timed-out probe (pass 1's `AiProviderUnavailable` latencies are stale), no request beyond the limits, no key in the raw files). Intent: push with the held notes commit.
+- Done: PR #148 merged as 223e2c2 on 2026-12-20 (the owner's answers recorded there: plan C postponed, a setting for unmeasured free models); no free model passes the scan or the parts today, GLM 5.3 is borderline for the writer. Not to be resumed.
