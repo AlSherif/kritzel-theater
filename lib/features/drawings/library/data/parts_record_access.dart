@@ -56,10 +56,13 @@ class PartsRecordAccess extends DatabaseAccessor<DrawingsDatabase>
     }
     final current = (await _metadata.figureMetadata(id))?.description;
     final previous = await record(id);
+    final before = previous?.firstBefore(current) ??
+        (parts: current?.parts ?? const <PartFinding>[], mouth: current?.mouth);
     final stored = StoredParts(
       result: parts,
       analysedAt: analysedAt,
-      before: previous?.firstBefore(current) ?? current?.parts ?? const [],
+      before: before.parts,
+      beforeMouth: before.mouth,
     );
     // Asked for, so it replaces the parts the family changed too (their mark goes).
     final base = current ?? FigureDescription(source: DescriptionSource.ai);
@@ -69,7 +72,9 @@ class PartsRecordAccess extends DatabaseAccessor<DrawingsDatabase>
             .withFieldFrom(
                 FigureDescriptionField.parts,
                 FigureDescription(
-                    parts: parts.parts, source: DescriptionSource.ai))
+                    parts: parts.parts,
+                    mouth: parts.mouth,
+                    source: DescriptionSource.ai))
             .copyWith(editedByFamily: {
           for (final f in base.editedByFamily)
             if (f != FigureDescriptionField.parts) f,

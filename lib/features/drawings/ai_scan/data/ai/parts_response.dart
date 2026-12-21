@@ -12,9 +12,11 @@ import 'parts_request.dart';
 /// `attachedTo` refers to the answer's list (-1: the body) (re-indexed when entries that weren't objects are set
 /// aside in the extras); it becomes null when it points at a missing entry, at the part itself,
 /// or closes a cycle (each part in list order whose chain leads back to it is attached to the
-/// body instead), and the value as written is kept in the part's extras. Throws
-/// [AnalysisInvalidOutput] when the answer has no `parts` list. [convention] defaults to the
-/// model's ([boxConventionOf]).
+/// body instead), and the value as written is kept in the part's extras. The `mouth` box (parts
+/// format 2, plan mouths) is read like a part's box: `[]` (or no field) is no mouth; a box that
+/// had to be clamped keeps the value as written in the answer's extras, and one that can't be
+/// used is kept there too (never dropped). Throws [AnalysisInvalidOutput] when the answer has
+/// no `parts` list. [convention] defaults to the model's ([boxConventionOf]).
 FigureParts parseParts(
   Map<String, Object?> json, {
   required String model,
@@ -26,6 +28,7 @@ FigureParts parseParts(
   if (answer is! List) throw const AnalysisInvalidOutput();
   final boxes = convention ?? boxConventionOf(model);
   final top = FieldReader(json, boxes)..markRead('parts');
+  final mouth = readMouth(top);
   final notObjects = [
     for (final part in answer)
       if (part is! Map) part
@@ -65,8 +68,19 @@ FigureParts parseParts(
     parts: [
       for (final (i, read) in readers.indexed) _part(read, parents[i]),
     ],
+    mouth: mouth,
     extras: top.extras,
   );
+}
+
+/// The mouth box of [read]'s `mouth` field: null for `[]` or no field (no mouth drawn); a box
+/// that can't be used is kept in the extras ([FieldReader.box]).
+NormRect? readMouth(FieldReader read, [String key = 'mouth']) {
+  if (read.source[key] case final List<Object?> value when value.isEmpty) {
+    read.markRead(key);
+    return null;
+  }
+  return read.box(key);
 }
 
 PartFinding _part(FieldReader read, int? parent) {

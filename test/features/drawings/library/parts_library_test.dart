@@ -244,7 +244,9 @@ void main() {
     expect(back.parts[0].box, isNull);
     expect(back.parts[1].link, PartLink.held);
     expect(back.extras, parts.extras);
-    expect(decodePartsBefore(encodePartsBefore(parts.parts)), hasLength(2));
-    expect(() => decodeFigureParts('{"version":2}'), throwsFormatException);
+    expect(
+        decodePartsBefore(encodePartsBefore(parts.parts)).parts, hasLength(2));
+    expect(() => decodeFigureParts('{"version":2}'), throwsFormatException,
+        reason: 'no model or language: broken');
   });
 }
