@@ -78,7 +78,8 @@ app should have an application or use case layer.
 - **Where it lives.** A use case lives in the module (and part) that owns the user task. There is no central
   application layer.
   - A task that spans modules has its orchestrator in the module that owns the task, along the allowed arrows. Example:
-    the one-tap story lives in `stories/writing` and calls `drawings`' "find the figures in a photo" use case and
+    the one-tap story lives in `stories/writing` (since plan write-story-one-tap-part in the part `stories/one_tap`,
+    writing through `writing`'s `WriteStory`) and calls `drawings`' "find the figures in a photo" use case and
     `stories/stage_sets`' "stage set from pictures" core.
   - A use case other modules may call is exported through the module's barrel with `show`.
 - **How it is enforced.** The existing domain purity check (no Flutter, plugins, drift, HTTP or `lib/core` in a

@@ -149,3 +149,20 @@ story from this" and "Translate", the Images tab's "Make a story"), its snack ba
 `LibraryTripBar`, exported through the barrel). The app shell's `LibraryHomeScreen` only composes the tabs with the
 doors it is given, and `visitLibrary` only wires `VisitLibrary` to that screen. No new part or module dependency
 (`writing → library, stage_sets` and `stories → drawings` exist).
+
+## Amendment: the part `one_tap` and one write path (2026-12-21, plan [write-story-one-tap-part](../../plans/m4-single-write-story-one-tap-part.md))
+Review E1 and E2 of the batch "One-tap story", decided by the owner 2026-12-21 ("E1–E8 -> fix everything as
+recommended"):
+- **One write path.** "Write a story" is the use case `WriteStory` in `writing/domain` (ADR-0002 amendment): the
+  request, the writer, the story's drawings by one rule (the pictures, the drawings behind the brief's stage sets, those
+  of the library's candidates the story uses), the draft and its store, a late story kept, the change round and a new
+  version. The maker's controller keeps only screen state; the one-tap use case calls the same use case instead of its
+  copy (the copies had drifted once, commit 560c248).
+- **A fifth part `one_tap`** above `writing` (`one_tap → writing, library, stage_sets, script`): the "Create a story"
+  chooser, "One picture, one tap", "One idea, one tap" and the library tabs' story doors (`LibraryStoryDoors`, whose
+  home form hands the tabs the chooser; leaving it in `writing` would need `writing → one_tap`, a cycle). The trip's
+  collector and bar and the remembered choices (the maker's library switch too) stay `writing`'s. No new module, no
+  module arrow, no table, no format change; `stories.dart` exports the same names.
+- **Sizes** (hand-written lines, 2026-12-21): `writing` 9,422 → about 7,810, below D9's mark of about 8,000; `one_tap`
+  about 1,890; `stories` about 24,020. The mark stays: `stories` is revisited when `writing` passes about 8,000 lines
+  again (with "Lighting & looks" plan 6 or the `sharing` part).
