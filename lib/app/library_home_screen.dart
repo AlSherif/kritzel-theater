@@ -264,9 +264,9 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
               for (final tab in LibraryTab.values)
                 switch (tab) {
                   LibraryTab.stories => trip
-                      ? const StoriesTab(
-                          onOpenDraft: openStoryDraft,
-                          onMakeNewFrom: makeNewStoryFrom)
+                      // On the trip, no door that starts or reopens another story (a
+                      // draft plays instead of opening its review).
+                      ? const StoriesTab()
                       : const StoriesTab(
                           onMakeStory: _makeStory,
                           onOpenDraft: openStoryDraft,
