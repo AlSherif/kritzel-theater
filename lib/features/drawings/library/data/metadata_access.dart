@@ -152,31 +152,42 @@ class MetadataAccess extends DatabaseAccessor<DrawingsDatabase>
               measuredVersion: const Value(measuredVersion),
               updatedAt: now));
 
-  /// Writes the metadata of saved or added figures: each its new cut's look ([looks]; none:
-  /// measured again in the background) and the description it had before ([previous], read
-  /// with [figureRows] before the figures' rows were replaced). A figure with neither gets no
-  /// row.
+  /// Writes the metadata of added figures: each its cut's look ([looks]; none: measured again in
+  /// the background). A figure without a look gets no row.
   Future<void> insertFigureMetadata(
-      List<FigureId> ids,
-      List<MeasuredLook?> looks,
-      Map<String, FigureMetadataRow> previous,
-      DateTime now) async {
-    final rows = <FigureMetadataEntriesCompanion>[];
-    for (final (i, id) in ids.indexed) {
-      final measured = looks[i];
-      final before = previous[id.value];
-      if (measured == null && before?.descriptionJson == null) continue;
-      rows.add(FigureMetadataEntriesCompanion.insert(
-        figureId: id.value,
-        measuredJson:
-            Value(measured == null ? null : encodeMeasuredLook(measured)),
-        measuredVersion: Value(measured == null ? null : measuredVersion),
-        descriptionJson: Value(before?.descriptionJson),
-        descriptionSource: Value(before?.descriptionSource),
-        updatedAt: now,
-      ));
-    }
+      List<FigureId> ids, List<MeasuredLook?> looks, DateTime now) async {
+    final rows = <FigureMetadataEntriesCompanion>[
+      for (final (i, id) in ids.indexed)
+        if (looks[i] case final measured?)
+          FigureMetadataEntriesCompanion.insert(
+            figureId: id.value,
+            measuredJson: Value(encodeMeasuredLook(measured)),
+            measuredVersion: const Value(measuredVersion),
+            updatedAt: now,
+          ),
+    ];
     await batch((batch) => batch.insertAll(figureMetadataEntries, rows));
+  }
+
+  /// Writes the looks of a review save's figures [ids] ([looks], each its new cut's; none:
+  /// measured again in the background). A [kept] figure keeps its row, description included,
+  /// and only its look changes; one without a row gets one only for a look. The others are new
+  /// ([insertFigureMetadata]).
+  Future<void> writeSavedLooks(
+      List<FigureId> ids, List<MeasuredLook?> looks, DateTime now,
+      {required Set<FigureId> kept}) async {
+    final rows = await figureRows(kept);
+    final added = <FigureId>[];
+    final addedLooks = <MeasuredLook?>[];
+    for (final (i, id) in ids.indexed) {
+      if (!kept.contains(id)) {
+        added.add(id);
+        addedLooks.add(looks[i]);
+      } else if (looks[i] != null || rows.containsKey(id.value)) {
+        await setMeasuredLook(id, looks[i], now);
+      }
+    }
+    await insertFigureMetadata(added, addedLooks, now);
   }
 
   /// The metadata rows of the figures [ids], by figure id.

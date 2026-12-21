@@ -5,10 +5,8 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show SoundsTab;
@@ -26,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// The library's tabs, tags and views on a real device, in English and German: two drawings
 /// with figures (crayon demo art) are in the library; "Library" on the home opens it on
@@ -152,14 +151,11 @@ void main() {
       }))!;
 
       await binding.convertFlutterSurfaceToImage();
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          drawingLibraryProvider.overrideWithValue(library),
-          stageSetLibraryProvider.overrideWithValue(stageSets),
-          storyLibraryProvider.overrideWithValue(stories),
-        ],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester, overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        storyLibraryProvider.overrideWithValue(stories),
+      ]);
       await tester.pumpAndSettle();
       await tapKey(tester, 'library');
       // The library opens on Figures; each tab once (screenshots `library-tabs-<locale>` on

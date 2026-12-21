@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/dictation/data/dictation_channel.dart';
 import 'package:kritzel_theater/features/audio/dictation/data/dictation_preferences.dart';
@@ -14,6 +13,7 @@ import 'package:kritzel_theater/features/audio/dictation/dictation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// Dictation on a real device (iOS simulator, Android emulator; ADR-0024).
 ///
@@ -92,7 +92,10 @@ void main() {
     }
 
     final heard = <String>[];
+    // Each pump a new scope (its own key): the app's scope between the two harness pumps has more
+    // overrides, which a scope can't drop or add when it is updated.
     Widget harness() => ProviderScope(
+          key: UniqueKey(),
           overrides: [dictationProvider.overrideWithValue(dictation)],
           child: MaterialApp(
             locale: locale,
@@ -122,10 +125,8 @@ void main() {
     report('mic: explained, parent gate, setting saved on, listened');
 
     // The Voices settings show it on; the parent switches it off.
-    await tester.pumpWidget(ProviderScope(
-      overrides: [dictationProvider.overrideWithValue(dictation)],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester,
+        overrides: [dictationProvider.overrideWithValue(dictation)]);
     await tester.pumpAndSettle();
     await tester.tap(key('settings'));
     await tester.pumpAndSettle();

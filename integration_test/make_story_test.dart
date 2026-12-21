@@ -5,13 +5,10 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
@@ -32,6 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/start_app.dart';
 
 /// "Make a story" on a real device (plan prompt-screen): a fake gateway behind the real writer
 /// answers in the LLM format (nothing leaves the device; the parent's consent is seeded). The
@@ -185,17 +183,12 @@ void main() {
   Future<DriftStoryLibrary> startApp(WidgetTester tester) async {
     final stories = DriftStoryLibrary(db, closeDatabase: false);
     addTearDown(stories.close);
-    await tester.pumpWidget(ProviderScope(
-      key: UniqueKey(),
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        stageSetLibraryProvider.overrideWithValue(stageSets),
-        storyLibraryProvider.overrideWithValue(stories),
-        aiGatewayProvider.overrideWithValue(gateway),
-        ...appOverrides(),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester, key: UniqueKey(), overrides: [
+      drawingLibraryProvider.overrideWithValue(library),
+      stageSetLibraryProvider.overrideWithValue(stageSets),
+      storyLibraryProvider.overrideWithValue(stories),
+      aiGatewayProvider.overrideWithValue(gateway),
+    ]);
     await tester.pumpAndSettle();
     await tapKey(tester, 'library');
     return stories;

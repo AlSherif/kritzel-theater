@@ -2,15 +2,13 @@
 
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/audio/hints/hints.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/start_app.dart';
 
 /// Spoken screen hints on a real device (plan screen-hints), with a fresh hint memory and a fake
 /// voice that records the lines (the real voices are checked by the owner by ear):
@@ -98,15 +96,11 @@ void main() {
         await back();
       }
 
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          ...appOverrides(),
-          hintMemoryProvider.overrideWithValue(memory),
-          hintVoiceProvider.overrideWithValue(() => voice),
-          dictationProvider.overrideWithValue(dictation),
-        ],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester, overrides: [
+        hintMemoryProvider.overrideWithValue(memory),
+        hintVoiceProvider.overrideWithValue(() => voice),
+        dictationProvider.overrideWithValue(dictation),
+      ]);
       await waitFor('home', key('hint-home'));
       await settle();
 

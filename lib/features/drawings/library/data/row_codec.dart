@@ -170,25 +170,28 @@ Figure figureFromRow(FigureRow row, {List<String> tags = const []}) => Figure(
       foundByAi: row.foundByAi,
     );
 
-FiguresCompanion figureToRow(Figure figure) {
+/// [figure]'s row; [saveOrder] is the save order of a written row (`figures.save_order`), absent
+/// for an update that keeps the row's place.
+FiguresCompanion figureToRow(Figure figure, {int? saveOrder}) {
   final (plate, removed) = plateToStored(figure.plate);
-  return FiguresCompanion.insert(
-    id: figure.id.value,
-    drawingId: figure.drawing.value,
-    defaultRole: defaultRoleToStored(figure.defaultRole),
+  return FiguresCompanion(
+    id: Value(figure.id.value),
+    drawingId: Value(figure.drawing.value),
+    defaultRole: Value(defaultRoleToStored(figure.defaultRole)),
     name: Value(figure.name),
-    makesSounds: figure.makesSounds,
-    view: _views[figure.orientation.view]!,
+    makesSounds: Value(figure.makesSounds),
+    view: Value(_views[figure.orientation.view]!),
     headingDeg: Value(figure.orientation.headingDeg),
-    boxX: figure.box.x,
-    boxY: figure.box.y,
-    boxW: figure.box.width,
-    boxH: figure.box.height,
-    createdAt: figure.createdAt,
+    boxX: Value(figure.box.x),
+    boxY: Value(figure.box.y),
+    boxW: Value(figure.box.width),
+    boxH: Value(figure.box.height),
+    createdAt: Value(figure.createdAt),
     plate: Value(plate),
     plateRemovedJson: Value(removed),
     familyEdited: Value(familyEditedToStored(figure.familyEdited)),
     foundByAi: Value(figure.foundByAi),
+    saveOrder: saveOrder == null ? const Value.absent() : Value(saveOrder),
   );
 }
 

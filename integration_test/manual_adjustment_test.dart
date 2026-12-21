@@ -7,13 +7,10 @@ import 'dart:ui' as ui;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flame/game.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
@@ -31,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// Speaks a line only when the test lets it ([release]): the show holds at its first line, with
 /// the roles at their start.
@@ -190,15 +188,13 @@ void main() {
 
     final voice = _HeldVoice();
     await binding.convertFlutterSurfaceToImage();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        stageSetLibraryProvider.overrideWithValue(stageSets),
-        storyLibraryProvider.overrideWithValue(stories),
-        ...appOverrides(stage: TheaterStoryStage(voice: voice)),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester,
+        overrides: [
+          drawingLibraryProvider.overrideWithValue(library),
+          stageSetLibraryProvider.overrideWithValue(stageSets),
+          storyLibraryProvider.overrideWithValue(stories),
+        ],
+        stage: TheaterStoryStage(voice: voice));
     await tester.pumpAndSettle();
     await tapKey(tester, 'library');
     await tapKey(tester, 'libraryTab-stories');

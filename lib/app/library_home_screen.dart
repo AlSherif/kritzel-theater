@@ -33,11 +33,11 @@ final libraryTabProvider =
 /// module's chooser (plan one-tap-story); "Make a story" from a stage set, picked figures or a
 /// picture opens its writer (plan prompt-screen).
 ///
-/// With a [trip] it is the library opened from the story maker (plan story-types-b-c, Decision
-/// 10): a bar on top says "Back to my story"; in the Figures and Stage sets tabs "Add to my
-/// story" takes the place of "Make a story" and collects into [trip] (the library stays open);
-/// the doors that would start another story are left out (Stories tab's "Create a story", the
-/// Images tab's "Make a story"); everything else works as usual, the scan included.
+/// The tabs' story doors come from `stories`' [LibraryStoryDoors]: from the home, or in the trip
+/// form opened from the story maker (plan story-types-b-c, Decision 10; [visitLibrary]), which
+/// shows [LibraryTripBar] on top; everything else works as usual on the trip, the scan included.
+/// The trip's rules (what it collects, which doors it hides) are the stories module's (plan
+/// review-fixes-one-tap-story, review E6); this screen only composes the tabs.
 class LibraryHomeScreen extends ConsumerStatefulWidget {
   const LibraryHomeScreen(
       {super.key,
@@ -45,10 +45,10 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
       this.onTryStageSet = _tryStageSet,
       this.onMakeStageSet = _makeStageSet,
       this.onMakeStageSetDrafts = makeStageSetDrafts,
-      this.trip});
+      this.doors = const LibraryStoryDoors.home()});
 
-  /// What a trip from the story maker collects; null for the library opened from the home.
-  final LibraryTripCollector? trip;
+  /// The tabs' story doors: from the home, or on a trip from the story maker.
+  final LibraryStoryDoors doors;
 
   /// Plays a show on a drawing (the theater's try-on-stage screen by default).
   final TryOnStage onTryOnStage;
@@ -66,47 +66,15 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<LibraryHomeScreen> createState() => _LibraryHomeScreenState();
 }
 
-/// What the family adds to the story on a trip from the story maker ("Add to my story"), each
-/// once, in order.
-class LibraryTripCollector {
-  final _stageSets = <StageSetId>[];
-  final _figures = <FigureId>[];
-
-  void addStageSet(StageSetId id) {
-    if (!_stageSets.contains(id)) _stageSets.add(id);
-  }
-
-  void addFigures(Iterable<FigureId> ids) {
-    for (final id in ids) {
-      if (!_figures.contains(id)) _figures.add(id);
-    }
-  }
-
-  LibraryTrip get collected =>
-      LibraryTrip(stageSets: _stageSets, figures: _figures);
-}
-
 /// The story maker's door into the library and back ([VisitLibrary], plan story-types-b-c):
 /// the library in its trip form; completes with what was added when the family goes back
 /// ("Back to my story" or the system back).
 Future<LibraryTrip> visitLibrary(BuildContext context) async {
   final trip = LibraryTripCollector();
-  await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => LibraryHomeScreen(trip: trip)));
+  await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => LibraryHomeScreen(doors: LibraryStoryDoors.trip(trip))));
   return trip.collected;
 }
-
-// The writer's doors (plan prompt-screen, Decision 1): the tabs don't use the writer. The
-// Stories tab's "Create a story" opens the same chooser as the home (plan one-tap-story).
-void _makeStory(BuildContext context) => openCreateStory(context);
-
-void _makeStoryOn(BuildContext context, StageSetId stageSet) =>
-    openStoryMaker(context, stageSets: [stageSet]);
-
-void _makeStoryWith(BuildContext context,
-        {List<DrawingId> pictures = const [],
-        List<FigureId> figures = const []}) =>
-    openStoryMaker(context, pictures: pictures, figures: figures);
 
 void _tryOnStage(BuildContext context, DrawingId drawing) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -156,56 +124,10 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     super.dispose();
   }
 
-  void _added(BuildContext context) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    messenger?.hideCurrentSnackBar();
-    messenger?.showSnackBar(SnackBar(
-        key: const ValueKey('tripAdded'),
-        content: Text(AppLocalizations.of(context).tripAdded)));
-  }
-
-  void _addFigures(BuildContext context,
-      {List<DrawingId> pictures = const [],
-      List<FigureId> figures = const []}) {
-    widget.trip?.addFigures(figures);
-    _added(context);
-  }
-
-  void _addStageSet(BuildContext context, StageSetId stageSet) {
-    widget.trip?.addStageSet(stageSet);
-    _added(context);
-  }
-
-  Widget _tripBar(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      key: const ValueKey('tripBar'),
-      color: colors.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        child: Row(children: [
-          Expanded(
-            child: Text(l10n.tripLine,
-                style: TextStyle(color: colors.onSecondaryContainer)),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            key: const ValueKey('tripBack'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back),
-            label: Text(l10n.tripBack),
-          ),
-        ]),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final trip = widget.trip != null;
+    final doors = widget.doors;
     // Keeps the tabs' focus alive while the library is open; a later visit starts afresh.
     ref
       ..watch(figuresFocusProvider)
@@ -256,31 +178,27 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
       ),
       body: SafeArea(
         child: Column(children: [
-          if (trip) _tripBar(context),
+          if (doors.onTrip) const LibraryTripBar(),
           Expanded(
               child: TabBarView(
             controller: _controller,
             children: [
               for (final tab in LibraryTab.values)
                 switch (tab) {
-                  LibraryTab.stories => trip
-                      // On the trip, no door that starts or reopens another story (a
-                      // draft plays instead of opening its review).
-                      ? const StoriesTab()
-                      : const StoriesTab(
-                          onMakeStory: _makeStory,
-                          onOpenDraft: openStoryDraft,
-                          onMakeNewFrom: makeNewStoryFrom,
-                          onTranslate: translateStoryFrom),
-                  LibraryTab.figures => trip
-                      ? FiguresTab(onMakeStory: _addFigures, addToStory: true)
-                      : const FiguresTab(onMakeStory: _makeStoryWith),
+                  LibraryTab.stories => StoriesTab(
+                      onMakeStory: doors.createStory,
+                      onOpenDraft: doors.openDraft,
+                      onMakeNewFrom: doors.makeNewFrom,
+                      onTranslate: doors.translate),
+                  LibraryTab.figures => FiguresTab(
+                      onMakeStory: doors.withFigures,
+                      addToStory: doors.addToStory),
                   LibraryTab.stageSets => StageSetsTab(
                       onTry: widget.onTryStageSet,
-                      onMakeStory: trip ? _addStageSet : _makeStoryOn,
-                      addToStory: trip),
+                      onMakeStory: doors.onStageSet,
+                      addToStory: doors.addToStory),
                   LibraryTab.images => ImagesTab(
-                      onMakeStory: trip ? null : _makeStoryWith,
+                      onMakeStory: doors.withPictures,
                       onTryOnStage: widget.onTryOnStage,
                       onMakeStageSet: widget.onMakeStageSet,
                       onMakeStageSetDrafts: widget.onMakeStageSetDrafts,

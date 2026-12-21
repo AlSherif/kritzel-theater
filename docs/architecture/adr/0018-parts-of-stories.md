@@ -140,3 +140,12 @@ unaware of each other.
 - `library` shows the chains and offers "Translate into …" through a door it defines (`onTranslate`), wired by the
   shell to `writing`'s `translateStoryFrom`, as "Make a new story from this"; the target language
   (`translationTargetOf`) lives in `library/domain/story.dart`, which both use.
+
+## Note: the library trip's rules (2026-12-21, plan [review-fixes-one-tap-story](../../plans/m4-single-review-fixes-one-tap-story.md))
+Review E6, decided by the owner 2026-12-21: what the builder's trip into the library collects (each stage set and
+figure once, in order) and which doors it hides (the Stories tab's "Create a story", a draft's review, "Make a new
+story from this" and "Translate", the Images tab's "Make a story"), its snack bar and its bar are `writing`'s rules
+(`writing/presentation/library_doors.dart`: `LibraryStoryDoors.home()`/`.trip(…)`, `LibraryTripCollector`,
+`LibraryTripBar`, exported through the barrel). The app shell's `LibraryHomeScreen` only composes the tabs with the
+doors it is given, and `visitLibrary` only wires `VisitLibrary` to that screen. No new part or module dependency
+(`writing → library, stage_sets` and `stories → drawings` exist).

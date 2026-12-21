@@ -31,6 +31,7 @@ import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
+import 'generated/schema_v13.dart' as v13;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1256,6 +1257,144 @@ void main() {
       expect((await library.figureMetadata(fox))!.description!.what, 'Fuchs');
       expect((await library.assessmentRecord(fox))!.assessment.finding.name,
           'Reineke');
+    });
+  });
+
+  group(
+      'v12 → v13 (plan review-fixes-one-tap-story: the save order as a column)',
+      () {
+    const created = '2026-12-21T09:00:00.000Z';
+    const drawing = v12.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    v12.FiguresData figure(String id, {String? plate}) => v12.FiguresData(
+          id: id,
+          drawingId: 'd1',
+          defaultRole: plate == null ? 'actor' : 'fixed',
+          name: id,
+          makesSounds: plate == null ? 1 : 0,
+          view: plate == null ? 'side' : 'none',
+          headingDeg: plate == null ? 0 : null,
+          boxX: 0,
+          boxY: 0,
+          boxW: plate == null ? 100 : 400,
+          boxH: plate == null ? 80 : 300,
+          createdAt: created,
+          plate: plate,
+          familyEdited: 'name',
+          foundByAi: 0,
+        );
+    // Inserted in this order, so their rowids are 1, 2, 3, 4; "zebra" sorts last by id.
+    final figures = [
+      figure('zebra'),
+      figure('cat'),
+      figure('plate', plate: 'all'),
+      figure('ant'),
+    ];
+    const tag = v12.FigureTagsData(figureId: 'cat', tag: 'pet');
+    const metadata = v12.FigureMetadataData(
+        figureId: 'cat',
+        descriptionJson: '{"version":3,"what":"cat"}',
+        descriptionSource: 'ai',
+        updatedAt: created);
+    const parts = v12.FigurePartAnalysesData(
+        figureId: 'cat',
+        analysedAt: created,
+        model: 'm',
+        formatVersion: 2,
+        language: 'en',
+        resultJson: '{"parts":[]}',
+        beforeJson: '[]');
+    const assessment = v12.FigureAssessmentsData(
+        figureId: 'zebra',
+        assessedAt: created,
+        model: 'm',
+        formatVersion: 1,
+        language: 'en',
+        resultJson: '{}',
+        appliedJson: '{}');
+
+    void fill(v12.DatabaseAtV12 db, Batch batch) {
+      batch.insertAll(db.drawings, [drawing]);
+      batch.insertAll(db.figures, figures);
+      batch.insertAll(db.figureTags, [tag]);
+      batch.insertAll(db.figureMetadata, [metadata]);
+      batch.insertAll(db.figurePartAnalyses, [parts]);
+      batch.insertAll(db.figureAssessments, [assessment]);
+    }
+
+    test(
+        'fills the save order from the rowid; every row and linked record stays',
+        () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 12,
+        newVersion: 13,
+        createOld: v12.DatabaseAtV12.new,
+        createNew: v13.DatabaseAtV13.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) => fill(oldDb, batch),
+        validateItems: (newDb) async {
+          final rows = await (newDb.select(newDb.figures)
+                ..orderBy([(t) => OrderingTerm.asc(t.saveOrder)]))
+              .get();
+          expect(
+              [for (final r in rows) r.id], ['zebra', 'cat', 'plate', 'ant']);
+          expect([for (final r in rows) r.saveOrder], [1, 2, 3, 4]);
+          expect(rows[1].name, 'cat');
+          expect(rows[2].plate, 'all');
+          expect(
+              (await newDb.select(newDb.figureTags).get()).single.tag, 'pet');
+          expect(
+              (await newDb.select(newDb.figureMetadata).get())
+                  .single
+                  .descriptionJson,
+              metadata.descriptionJson);
+          expect(
+              (await newDb.select(newDb.figurePartAnalyses).get())
+                  .single
+                  .resultJson,
+              parts.resultJson);
+          expect(
+              (await newDb.select(newDb.figureAssessments).get())
+                  .single
+                  .figureId,
+              'zebra');
+        },
+      );
+    });
+
+    test('the upgraded library lists in the old order; a field write keeps it',
+        () async {
+      final schema = await verifier.schemaAt(12);
+      final old = v12.DatabaseAtV12(schema.newConnection());
+      await old.batch((batch) => fill(old, batch));
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      expect([for (final f in await library.figures()) f.id.value],
+          ['zebra', 'cat', 'ant']);
+      expect(
+          [for (final f in await library.figures(withPlates: true)) f.id.value],
+          ['zebra', 'cat', 'plate', 'ant']);
+      await library.updateFigure(const FigureId('cat'), name: 'Kitty');
+      expect([
+        for (final f in await library.figures()) f.id.value
+      ], [
+        'zebra',
+        'cat',
+        'ant'
+      ], reason: 'a field write keeps the place');
     });
   });
 }

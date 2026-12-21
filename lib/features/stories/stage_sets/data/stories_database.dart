@@ -87,8 +87,11 @@ class StageSetDescriptions extends Table {
 
 /// The family's stories (plan story-store, schema 3; owned by the `library` part, ADR-0018): one
 /// row per story, the whole story in the storage format (`story_storage_codec.dart`, ADR-0006)
-/// in `document_json`, written in version `format_version`. Title, language, dates, marks and
-/// `based_on` (schema 4) are copies for the list, so a story of a newer format still shows.
+/// in `document_json`. `format_version` is the storage format version of the app that wrote the
+/// row, not the document's own: a row with a newer one is never rewritten, and a copy of a newer
+/// story keeps the newer document version under this app's row version (ADR-0026, rule 2;
+/// `drift_story_library.dart`). Title, language, dates, marks and `based_on` (schema 4) are
+/// copies for the list, so a story of a newer format still shows.
 @DataClassName('StoryRow')
 class Stories extends Table {
   TextColumn get id => text()();

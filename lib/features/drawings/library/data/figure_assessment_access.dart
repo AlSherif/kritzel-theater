@@ -85,16 +85,4 @@ class FigureAssessmentAccess extends DatabaseAccessor<DrawingsDatabase>
 
   /// Deletes every record.
   Future<void> deleteAll() => delete(figureAssessments).go();
-
-  /// The records of [ids] as rows, to be written again with [restore] after a save replaced
-  /// the figures' rows (the replace takes them along by cascade). Rows are kept as they are, so
-  /// a newer version's record survives unread.
-  Future<List<FigureAssessmentRow>> rowsOf(Iterable<FigureId> ids) =>
-      (select(figureAssessments)
-            ..where((t) => t.figureId.isIn([for (final id in ids) id.value])))
-          .get();
-
-  /// Writes [rows] back (see [rowsOf]).
-  Future<void> restore(List<FigureAssessmentRow> rows) => batch(
-      (batch) => batch.insertAllOnConflictUpdate(figureAssessments, rows));
 }
