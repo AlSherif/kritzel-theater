@@ -270,3 +270,4 @@ the same per-figure record, so the choice changes no format. Approved by the own
 - Pushed `feat/mouths` (head 5cbb7b7), PR #157 https://github.com/AlSherif/kritzel-theater/pull/157; runs CI
   50738663481, Platform 50738663521, CLA 50738663489. Handed back to the coordinator for CI and the merge (this note is
   a local commit, not pushed).
+- Done: merged as PR #157 (1d9b185); CI's first platform run failed mouths_test because CI's emulators start with animations off (read as reduced motion); the coordinator fixed the test to turn animations on (0aa7a16). Not to be resumed.
