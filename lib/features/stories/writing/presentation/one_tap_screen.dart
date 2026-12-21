@@ -55,8 +55,13 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     findFigures: ref.read(findFiguresProvider),
     language: widget.language,
     making: widget.making,
+    // The stored default until the device's memory is read.
+    withLibrary: true,
   )..addListener(_changed);
   final _prompt = TextEditingController();
+
+  /// The family set the switch: the remembered value read late doesn't override it.
+  var _switchTouched = false;
 
   @override
   void initState() {
@@ -66,12 +71,13 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
           .read(createStoryChoicesProvider)
           .withLibrary(widget.making)
           .then((on) {
-        if (mounted) _c.setWithLibrary(on);
+        if (mounted && !_switchTouched) _c.setWithLibrary(on);
       }));
     }
   }
 
   void _setWithLibrary(bool on) {
+    _switchTouched = true;
     _c.setWithLibrary(on);
     unawaited(ref
         .read(createStoryChoicesProvider)
