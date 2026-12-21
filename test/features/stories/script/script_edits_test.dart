@@ -11,12 +11,19 @@ void main() {
   StoryScript edited(EditResult result) => switch (result) {
         Edited(:final script) => script,
         EditRefused() => fail('refused: $result'),
+        Unchanged() => fail('unchanged'),
       };
 
   EditRefusal refused(EditResult result) => switch (result) {
         EditRefused(:final reason) => reason,
         Edited() => fail('was edited'),
+        Unchanged() => fail('unchanged'),
       };
+
+  void unchanged(EditResult result, StoryScript script) {
+    expect(result, isA<Unchanged>());
+    expect((result as Unchanged).script, same(script));
+  }
 
   group('linesWithPaths', () {
     test('lists a scene\'s lines in play order, the travel\'s first', () {
@@ -449,6 +456,129 @@ void main() {
       expect(refused(result), EditRefusal.breaksRule);
       expect((result as EditRefused).issues.map((i) => i.kind),
           [ScriptIssueKind.tooManyBackdropItems]);
+    });
+  });
+
+  group('no-ops are Unchanged (review D5)', () {
+    test('the same place, size, figure, screen, paper, text or recording', () {
+      final script = sampleScript();
+      unchanged(moveStart(script, 'meadow', fox, left), script);
+      unchanged(
+          moveStart(script, 'meadow', fox, const StagePoint(0.3, 0.9)), script);
+      unchanged(scaleStart(script, 'meadow', fox, 1.0), script);
+      unchanged(swapRoleFigure(script, fox, const FigureRef('f-fox')), script);
+      unchanged(swapSceneFigure(script, 'meadow', fox, null), script);
+      unchanged(
+          swapSceneFigure(script, 'meadow', fox, const FigureRef('f-fox')),
+          script);
+      unchanged(
+          swapBackdrop(
+              script, 'meadow', const ImageBackdrop(DrawingRef('d-meadow'))),
+          script);
+      // The village's canvas, made again: equal by value.
+      unchanged(
+          swapBackdrop(
+              script,
+              'village',
+              CanvasBackdrop(
+                fill: const GradientFill(
+                    topArgb: 0xFF87CEEB, bottomArgb: 0xFFFFFFFF),
+                items: const [
+                  BackdropItem(
+                      figure: FigureRef('f-tree'),
+                      at: StagePoint(0.2, 0.8),
+                      scale: 1.5),
+                  BackdropItem(
+                      figure: FigureRef('f-house'),
+                      at: StagePoint(0.8, 0.8),
+                      facing: Facing.left),
+                ],
+              )),
+          script);
+      final line = LinePath('meadow', [0]);
+      unchanged(setLineText(script, line, ' ${words(10)} '), script);
+      final recorded =
+          edited(attachRecording(script, line, const ClipRef('r-1')));
+      unchanged(
+          attachRecording(recorded, line, const ClipRef('r-1')), recorded);
+    });
+
+    test('paper with the same fill and the same screen are no change', () {
+      final paper = oneScene(backdrop: CanvasBackdrop());
+      unchanged(swapBackdrop(paper, 's', Backdrop.paper), paper);
+      unchanged(
+          swapBackdrop(
+              paper, 's', CanvasBackdrop(fill: const SolidFill(0xFFFFF8E7))),
+          paper);
+      final screen = edited(
+          swapBackdrop(paper, 's', const ScreenBackdrop(ScreenRef('s/a'))));
+      unchanged(
+          swapBackdrop(screen, 's', const ScreenBackdrop(ScreenRef('s/a'))),
+          screen);
+      // A different fill, another screen, scenery or unknown fields are a change.
+      edited(
+          swapBackdrop(paper, 's', CanvasBackdrop(fill: const SolidFill(1))));
+      edited(swapBackdrop(paper, 's',
+          CanvasBackdrop(fill: const GradientFill(topArgb: 1, bottomArgb: 2))));
+      edited(swapBackdrop(screen, 's', const ScreenBackdrop(ScreenRef('s/b'))));
+      edited(swapBackdrop(
+          paper,
+          's',
+          CanvasBackdrop(items: const [
+            BackdropItem(figure: FigureRef('f-tree'), at: middle)
+          ])));
+      edited(swapBackdrop(
+          paper, 's', CanvasBackdrop(extras: JsonExtras({'glow': true}))));
+    });
+
+    test('a refusal comes before Unchanged', () {
+      final script = sampleScript();
+      expect(refused(swapRoleFigure(script, ghost, const FigureRef('f-fox'))),
+          EditRefusal.noSuchRole);
+      expect(refused(moveStart(script, 'meadow', hedgehog, middle)),
+          EditRefusal.notPlaced);
+      expect(refused(swapBackdrop(script, 'x', Backdrop.paper)),
+          EditRefusal.noSuchScene);
+      expect(refused(setLineText(script, LinePath('meadow', [1]), 'x')),
+          EditRefusal.noSuchLine);
+    });
+
+    test('a moved place keeps the unknown fields of the place it replaces', () {
+      final kept = oneScene(onStage: [
+        Placement(
+            role: fox, at: StagePoint(0.3, 0.9, extras: JsonExtras({'z': 2}))),
+      ]);
+      unchanged(moveStart(kept, 's', fox, const StagePoint(0.3, 0.9)), kept);
+      final moved = edited(moveStart(kept, 's', fox, middle));
+      final at = moved.scenes.single.onStage.single.at;
+      expect((at.x, at.y), (0.5, 0.9));
+      expect(at.extras, JsonExtras({'z': 2}));
+    });
+
+    test('value equality of places, placements, backdrops and fills', () {
+      expect(const StagePoint(0.1, 0.2), const StagePoint(0.1, 0.2));
+      expect(const StagePoint(0.1, 0.2).hashCode,
+          const StagePoint(0.1, 0.2).hashCode);
+      expect(const StagePoint(0.1, 0.2), isNot(const StagePoint(0.2, 0.1)));
+      const a = Placement(role: fox, at: left, figure: FigureRef('x'));
+      expect(
+          a,
+          const Placement(
+              role: fox, at: StagePoint(0.3, 0.9), figure: FigureRef('x')));
+      expect(a, isNot(const Placement(role: fox, at: left)));
+      expect(
+          a,
+          isNot(const Placement(
+              role: fox, at: left, scale: 2, figure: FigureRef('x'))));
+      expect(const SolidFill(1), const SolidFill(1));
+      expect(const SolidFill(1), isNot(const SolidFill(2)));
+      expect(const GradientFill(topArgb: 1, bottomArgb: 2),
+          isNot(const SolidFill(1)));
+      expect(const ImageBackdrop(DrawingRef('d')),
+          const ImageBackdrop(DrawingRef('d')));
+      expect(const ImageBackdrop(DrawingRef('d')),
+          isNot(const ScreenBackdrop(ScreenRef('d'))));
+      expect(CanvasBackdrop().hashCode, Backdrop.paper.hashCode);
     });
   });
 }

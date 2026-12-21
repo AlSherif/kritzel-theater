@@ -36,7 +36,7 @@ final class EditorSession {
   bool get unsaved => _at != _savedAt;
 
   /// Applies [result]: an [Edited] script becomes the current one (one undo step); an
-  /// [EditRefused] changes nothing. Returns [result].
+  /// [Unchanged] or [EditRefused] result changes nothing. Returns [result].
   EditResult apply(EditResult result) {
     if (result case Edited(:final script)) {
       _history
