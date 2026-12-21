@@ -26,7 +26,7 @@ applied by `lib/main.dart` and by integration tests that edit from a `stories` s
 `lineAt`, `setLineText`, `attachRecording`, `removeRecording`, `scriptFromScene`, `moveStart`, `scaleStart`,
 `swapRoleFigure`, `swapSceneFigure`, `swapBackdrop`; `storyStageProvider` for "Play from this scene", which the shell
 wires to the theater; `playableStoriesProvider` to show a scene's screen as it is now; `showScreenChooser`), `audio`
-(`showRecordSheet`, `RecordingTidier`), `theater` (`SceneStartView`, `theaterImagesProvider`) and `drawings`
+(`showRecordSheet`, `RecordingTidier`, the editor's `ScreenHint`), `theater` (`SceneStartView`, `theaterImagesProvider`) and `drawings`
 (`DrawingFigureChooser`, `DrawingThumbnail`, `figureCatalogProvider`). Allowed besides: `resources`.
 **Used by:** `stories`' Stories tab (a card's "Edit") and review ("Edit") through the `StoryEditing` port; the shell
 wires it.
