@@ -22,10 +22,16 @@ part 'scan_record_access.g.dart';
 @DriftAccessor(tables: [DrawingAnalyses])
 class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
     with _$ScanRecordAccessMixin {
-  ScanRecordAccess(super.attachedDatabase, this._library, this._metadata);
+  ScanRecordAccess(super.attachedDatabase, this._library, this._metadata,
+      {Future<StoredAssessment?> Function(FigureId figure)? assessmentOf})
+      : _assessmentOf = assessmentOf;
 
   final LibraryAccess _library;
   final MetadataAccess _metadata;
+
+  /// A figure's assessment record (plan ask-the-ai-again), for the "before" of a field an
+  /// assessment set after the previous scan ([latestApplied]); null: none is read.
+  final Future<StoredAssessment?> Function(FigureId figure)? _assessmentOf;
 
   Future<DrawingAnalysisRow?> _row(DrawingId drawing) =>
       (select(drawingAnalyses)..where((t) => t.drawingId.equals(drawing.value)))
@@ -117,8 +123,13 @@ class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
     for (final (i, figure) in figures.indexed) {
       final finding = matches[i];
       if (finding == null) continue;
-      applied.add(await _applyFinding(figure, analysis.figures[finding],
-          finding, previous?.applied.of(figure.id), now));
+      applied.add(await _applyFinding(
+          figure,
+          analysis.figures[finding],
+          finding,
+          latestApplied(figure.id,
+              scan: previous, assessment: await _assessmentOf?.call(figure.id)),
+          now));
     }
     final used = matches.values.toSet();
     final stored = StoredAnalysis(

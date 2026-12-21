@@ -27,6 +27,7 @@ import 'backdrop_handover_access.dart';
 import 'drawing_files.dart';
 import 'drawing_images.dart';
 import 'drawings_database.dart';
+import 'figure_assessment_access.dart';
 import 'imaging/opencv_metadata.dart';
 import 'library_access.dart';
 import 'metadata_access.dart';
@@ -41,8 +42,8 @@ export 'metadata_access.dart' show MeasuredCut, PendingMeasuring;
 ///
 /// It owns the files, the transactions and the change stream; every query goes through one
 /// drift accessor per concern over the one database (architecture review A11): [LibraryAccess]
-/// (drawings, figures, tags), [MetadataAccess], [ScanRecordAccess], [PartsRecordAccess] and
-/// [BackdropHandoverAccess]. Files are written before the rows that point to them and deleted
+/// (drawings, figures, tags), [MetadataAccess], [ScanRecordAccess], [PartsRecordAccess],
+/// [FigureAssessmentAccess] and [BackdropHandoverAccess]. Files are written before the rows that point to them and deleted
 /// after the rows are gone, so a crash leaves at most an unreferenced file, never a row pointing
 /// to a half file.
 class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
@@ -84,8 +85,11 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   final DrawingInspector _inspect;
   late final _rows = LibraryAccess(_db);
   late final _metadata = MetadataAccess(_db);
-  late final _scan = ScanRecordAccess(_db, _rows, _metadata);
+  late final ScanRecordAccess _scan = ScanRecordAccess(_db, _rows, _metadata,
+      assessmentOf: (id) => _assessments.record(id));
   late final _parts = PartsRecordAccess(_db, _rows, _metadata);
+  late final FigureAssessmentAccess _assessments =
+      FigureAssessmentAccess(_db, _rows, _metadata, _scan.analysis);
   late final _handover = BackdropHandoverAccess(_db, _rows);
 
   /// The drawings whose automatic plate is still to be painted again after a delete
@@ -710,6 +714,27 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     return stored;
   }
 
+  // Assessments (plan ask-the-ai-again).
+
+  @override
+  Future<StoredAssessment?> assessmentRecord(FigureId id) =>
+      _assessments.record(id);
+
+  @override
+  Future<bool> canStoreAssessment(FigureId id) async =>
+      !await _assessments.newer(id);
+
+  @override
+  Future<StoredAssessment> applyFigureAssessment(
+      FigureId id, FigureAssessment assessment,
+      {DateTime? assessedAt}) async {
+    final stored = await _db.transaction(() => _assessments.apply(
+        id, assessment,
+        assessedAt: (assessedAt ?? _clock()).toUtc(), now: _now()));
+    _changed();
+    return stored;
+  }
+
   // The background measuring ([MetadataBackfill]).
 
   /// Per drawing (oldest first; never a saved backdrop's flat image) whether it and which of
@@ -738,6 +763,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     await _db.transaction(() async {
       await _scan.deleteAll();
       await _parts.deleteAll();
+      await _assessments.deleteAll();
       await _metadata.deleteAll();
       await _handover.deleteAll();
       await _rows.deleteAll();

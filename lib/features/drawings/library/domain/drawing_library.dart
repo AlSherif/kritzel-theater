@@ -181,6 +181,31 @@ abstract interface class DrawingLibrary implements FigureCatalog {
   /// a paid send.
   Future<bool> canStoreParts(FigureId id);
 
+  // Assessments (plan ask-the-ai-again): one figure asked again, only when the family asks.
+
+  /// The figure's assessment record, or null if it was never asked again (an unknown id, or a
+  /// record this app can't read, reads as none).
+  Future<StoredAssessment?> assessmentRecord(FigureId id);
+
+  /// Stores [assessment] of figure [id] (answered at [assessedAt], default now) as its
+  /// assessment record, replacing an earlier one, and applies it in one transaction by the scan's
+  /// rules ([applyAnalysis]): the name, default role, "makes sounds", orientation and description
+  /// fields the family didn't set (the family's name always stays; a value the AI left out
+  /// changes nothing). The record keeps, per changed field, the value before and the AI's; a
+  /// field that still held the AI's last value ([latestApplied]: the scan's or an earlier
+  /// assessment's) keeps the value from before the AI as its "before". A description written by
+  /// a newer app version is left as it is (as by [applyAnalysis]). Throws an [ArgumentError] for
+  /// an unknown id or a background plate, and a [StateError] when the assessment record was
+  /// written by a newer app version (it is left as it is).
+  Future<StoredAssessment> applyFigureAssessment(
+      FigureId id, FigureAssessment assessment,
+      {DateTime? assessedAt});
+
+  /// Whether an assessment of figure [id] could be stored now: false when its assessment record
+  /// was written by a newer app version ([applyFigureAssessment] would refuse it). Asked before
+  /// a paid send.
+  Future<bool> canStoreAssessment(FigureId id);
+
   // Everything.
 
   /// Deletes every drawing, figure, legacy backdrop and file of the library.

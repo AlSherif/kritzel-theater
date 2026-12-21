@@ -186,6 +186,26 @@ class FigurePartAnalyses extends Table {
   Set<Column> get primaryKey => {figureId};
 }
 
+/// The assessment record of a figure (schema v12, plan ask-the-ai-again): one row per figure,
+/// the latest "Ask the AI again" answer, replaced when it is asked again. `result_json` is the
+/// parsed answer (extras included), `applied_json` what applying it changed (per field the value
+/// before and the AI's, for the undo); both read by `figure_assessment_codec.dart`. Text only: no
+/// image data, no prompt.
+@DataClassName('FigureAssessmentRow')
+class FigureAssessments extends Table {
+  TextColumn get figureId =>
+      text().references(Figures, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get assessedAt => dateTime()();
+  TextColumn get model => text()();
+  IntColumn get formatVersion => integer()();
+  TextColumn get language => text()();
+  TextColumn get resultJson => text()();
+  TextColumn get appliedJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {figureId};
+}
+
 /// `drawings.sqlite`, owned by the drawings module (ADR-0004).
 @DriftDatabase(tables: [
   Drawings,
@@ -197,6 +217,7 @@ class FigurePartAnalyses extends Table {
   DrawingMetadataEntries,
   DrawingAnalyses,
   FigurePartAnalyses,
+  FigureAssessments,
 ])
 class DrawingsDatabase extends _$DrawingsDatabase {
   DrawingsDatabase(super.executor);
@@ -204,7 +225,7 @@ class DrawingsDatabase extends _$DrawingsDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -318,6 +339,10 @@ class DrawingsDatabase extends _$DrawingsDatabase {
     // which cut came from the AI's box can't be reconstructed.
     from10To11: (m, schema) async {
       await m.addColumn(schema.figures, schema.figures.foundByAi);
+    },
+    // v12 (plan ask-the-ai-again): the assessment record per figure.
+    from11To12: (m, schema) async {
+      await m.createTable(schema.figureAssessments);
     },
   );
 }

@@ -56,7 +56,7 @@ void main() {
   }
 
   test('the database has the tables the accessors split', () {
-    expect(tables, hasLength(9));
+    expect(tables, hasLength(10));
   });
 
   test('every table belongs to exactly one accessor', () {
