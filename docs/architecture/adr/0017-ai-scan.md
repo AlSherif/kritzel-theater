@@ -1,8 +1,8 @@
 ---
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
-description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, parts, mouth, accepted]
+description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) once per cut-out figure for its parts, and once per cut-out figure the family asks again about (its own per-figure record, applied under the family-wins rule); the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
+tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, parts, mouth, assessment, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T18:00:00Z }
 ---
 
@@ -13,7 +13,8 @@ Status: **accepted** with the owner's approval of the M3 batch "AI scan" (2026-1
 whose value wins), by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assist.md) (the cut assist) and by plan
 [ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) (checking the results, edit and undo) and by plan
 [stage-set-drafts](../../plans/m3-ai-scan-6-stage-set-drafts.md) (stage sets) and by plan
-[figure-parts](../../plans/m3-ai-scan-7-figure-parts.md) (finding parts); see the amendments below.
+[figure-parts](../../plans/m3-ai-scan-7-figure-parts.md) (finding parts), later by the plans named in the amendments
+below (the latest: [ask-the-ai-again](../../plans/m4-one-tap-story-7-ask-the-ai-again.md), asking again for one figure).
 
 ## Context
 M3 lets the AI help with a scanned drawing: name and describe the figures, suggest their default role, orientation and
@@ -343,3 +344,32 @@ unchanged.
 5. **On stage** (`theater`, see its module page, "Talking"): the mouth reaches the theater only through
    `TheaterImages` (`FigureImage.mouth`, the theater's own `SpriteBox`), and a figure without one wobbles a little
    while it speaks.
+
+## Amendment: asking the AI again for one figure (2026-12-21, plan [ask-the-ai-again](../../plans/m4-one-tap-story-7-ask-the-ai-again.md))
+1. **The assessment request:** after the family changed a figure (its cut, its name, its parts), "Ask the AI again"
+   sends that one figure, never the drawing: its sprite on white as the parts request sends it (long side ≤ 768 px,
+   `canAssessFigure` = the parts' 200 px rule) with its current name and, only when the family set it, its "what" as
+   text (`partsFigureText`; the live check showed that the model repeats a "what" it is sent word for word, 26 of 26,
+   and looks again without it, `docs/evaluations/ai-scan.md`, "Asking again for one figure"), on the
+   `vision` slot, behind the send notice, the parent's consent and the cost gate; each send is the family's tap, never
+   automatic after an edit. The answer asks the scan's figure fields word for word (`scanFigureProperties`,
+   `figureFieldLines`, shared with the scan request) without `box` (the cut is the family's) and `colours` (measured
+   on the device): name, default role, makes sounds, view and heading, size class, what, description and tags. A
+   `box` or `colours` sent anyway and every unknown key stay in the answer's extras, are never applied and are counted
+   in the AI results' note on unknown elements (ADR-0026). An answer with none of the asked fields is invalid output.
+   The instructions ask to keep a name the family sent, written the same way.
+2. **Its own record, latest per figure:** `figure_assessments` in `drawings.sqlite` (schema 12, additive), one row per
+   figure (deleted with it): the assessment (format version, model, cost, language, the finding) and what it changed
+   (the scan record's "applied" form for one figure, record version 1). The drawing's scan record is unchanged (it is
+   per drawing and matched by boxes). Unknown fields are kept and written back; a newer record is read as far as
+   understood and never replaced (the send is refused before it costs anything).
+3. **Applied under the scan's rule:** `applyAssessment` is `applyFinding` with the assessment's one finding: the
+   family's values win, the AI's earlier values are replaced. The undo and the next apply use the newer of the drawing's
+   scan entry and the figure's assessment (`latestApplied`), and the scan's own apply uses it too, so after any order
+   of scans and assessments an undo goes back to the value from before the AI first changed the field.
+4. **The use case and where it is offered:** `ReassessFigure` (`ai_scan/domain/reassess_figure_use_case.dart`)
+   re-reads the figure, sends, stores and applies, and counts the changed fields; `askAgainWithAi` (presentation) runs
+   it for one or more figures with the parts run's question, progress, Stop, Retry and Settings. The action sits in
+   `FigureFields`: on the AI results' figure page (next to "Put back into the background") and in the figure sheet of
+   the library, for every cut-out figure large enough; the review's "saved" note offers it for the saved figures whose
+   cut changed and that the AI found.
