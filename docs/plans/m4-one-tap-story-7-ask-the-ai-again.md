@@ -205,3 +205,19 @@ parts record, the process is a use case in `ai_scan/domain`, the screens are the
   26 of 26 (hence T3's "what" rule). Spent 0.0086 USD by the harness's count over both runs (0.0037 + 0.0049); the
   key's usage 3.1296 → 3.1369 USD (+0.0073; cap 0.05). Results in `docs/evaluations/ai-scan.md`, "Asking again for one
   figure".
+- T5 docs done (a1aef0e, d3f1af6): ADR-0017 amendment "asking the AI again for one figure", `drawings.md` (structure,
+  level-2 diagram labels, data access, data model with `FIGURE_ASSESSMENTS`, the v11 → v12 migration, the section
+  "Asking the AI again"), glossary ("Assessment (ask the AI again)"), `TASKS.md` (the task ticked; follow-up: keep the
+  parts record across a review save), `docs/log.md`. Docs validator: conformant, 2 known warnings.
+- Review (`/code-review` medium on the branch): 3 findings, all confirmed and fixed (5af97e8): (1) a review save
+  replaced the figure rows and the cascade deleted the kept figures' assessment records: now read before and written
+  back as the metadata is (test added); the parts record has the same pre-existing loss: a `TASKS.md` follow-up, not
+  fixed here (outside the plan); (2) the review's late match of an assessed figure to an open finding
+  (`applyAnalysisTo`) passed no "before" and looked older than the assessment: it now chains through `latestApplied`
+  and drops the superseded assessment record (a newer version's stays; test added); (3) any `StateError` mapped to
+  "not stored" without retry: only a newer record is "not stored" now (test added).
+- Gates: `dart format` (0 changed), `flutter analyze` (no issues), `dart run build_runner build` (nothing changed),
+  `check_boundaries.py` (0 violations), `check_spdx.py`, `check_licenses.sh`, `fetch_assets.py --check`, docs
+  validator; full `flutter test` 3320 passed, 16 skipped (live evals without a key; partly before the review fixes).
+  After the review fixes: `flutter test test/features/drawings test/architecture test/eval` 1225 passed, 16 skipped.
+- Push intent: push `feat/ask-the-ai-again` to `origin` and open the PR (not merged by this session).
