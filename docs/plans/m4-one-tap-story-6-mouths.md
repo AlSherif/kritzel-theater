@@ -216,3 +216,18 @@ the same per-figure record, so the choice changes no format. Approved by the own
 - T2 done (a53a30a): the overlay draws the mouth (rounded box, `mouthColour`), a "Mouth"/"Mund" chip with ✕ and an undo
   snack bar (`mouthRemoved`); removing a part keeps the mouth; the parts row shows while only a mouth is there; the
   parts' undo/redo carries the mouth. Widget tests at the four sizes in en/de: `figure_parts_test` 33 passed.
+- T3 done (3ce323f): `FindParts` (`ai_scan/domain/find_parts_use_case.dart`) sends, stores and applies a parts request;
+  "Find parts of figures" (`FigurePartsRun`) and the chain share it. `FindFiguresChain` takes it as an optional step:
+  after the save it re-reads the saved figures (the scan's roles are applied after the save) and asks every one that is
+  not `fixed` and large enough (`canFindParts`), reporting `FindingParts(n)` and `PartsFound(found, failed, skipped,
+  spentUsd)`; Stop ends after the running request. Decisions: (4) the gate's estimate adds `partsBoundUsd` per picture
+  (per figure: the largest request × 12 actors, `partsBoundActors`; per drawing: one request); the one-tap run hands the
+  chain the parts share still left (bound × pictures minus what earlier pictures spent), and an actor whose request
+  could pass it is skipped (`OneTapState.partly`, "Not every figure got its mouth; those wiggle a little when they
+  speak"); an unknown bound means no limit (the gate asked without a number); (5) a failed request counts its full
+  bound only for an invalid answer (paid), others as 0; (6) the per-drawing request (`drawing_parts_request.dart`,
+  `drawing_parts_response.dart`: picture + actors' boxes as text, answers mapped into each figure's box, odd entries
+  kept in `extras['drawingAnswer']`) is in place; `oneTapPartsAsking` stays `perFigure` until T5 measures; (7) no new
+  cross-module port, so `app_overrides.dart` is unchanged (`findPartsProvider` is inside `drawings`); (8) the
+  "Find parts" hint now names the mouth (en/de). Tests: use case 11, chain 15, writing 213 (screen with the parts row),
+  drawings + stories 2002 passed.
