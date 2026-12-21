@@ -34,66 +34,101 @@ final class StoryModifier {
 
 /// The tones (plan script-author, Decision 16: the spike's measured texts, the revised
 /// `exciting`, `dreamy` from the reserve and the owner's `unbearablyBoring`, revised to be
-/// sarcastically funny, plan prompt-screen T1b). Pick none or one.
+/// sarcastically funny, plan prompt-screen T1b). Every text is round 2's (plan
+/// modifiers-round-2: a goal, a turn, a moment to repeat, an ending that pays off; `serious` and
+/// `dreamy` with the length reminder of its one tightening), chosen by the reading rubric in
+/// `docs/evaluations/story-modifiers.md`, "Round 2". Pick none or one.
 const storyTones = [
   StoryModifier(ModifierKind.tone, 'funny',
       en: 'Funny',
       de: 'Lustig',
-      instruction: 'Make it funny: playful mix-ups, silly sounds and '
-          'surprises a small child laughs at. The characters may tease each '
-          'other kindly; nobody is mocked or hurt.'),
+      instruction: 'Make it funny: one character wants something and a silly '
+          'misunderstanding keeps getting in the way, each try sillier than '
+          'the last; a funny word or sound comes back three times, so '
+          'children can shout it along; at the end a surprise turns the '
+          'whole mix-up around. The characters may tease each other kindly; '
+          'nobody is mocked or hurt.'),
   StoryModifier(ModifierKind.tone, 'exciting',
       en: 'Exciting',
       de: 'Spannend',
-      instruction: 'Make it exciting: early on something goes wrong (a thing '
-          'is lost, stuck, about to fall or to run away) and time is short; '
-          'the characters hurry, try twice and nearly fail, and a clever idea '
-          'saves the day at the last moment. Short, quick lines; thrilling, '
-          'never frightening.'),
+      instruction:
+          'Make it exciting: right at the start something goes wrong (a '
+          'thing is lost, stuck, about to fall or to run away) and must be '
+          'put right soon, for a reason the listener understands; the first '
+          'try fails, the second makes it worse, and just when it seems too '
+          'late a turn nobody saw coming saves the day (the smallest one '
+          'helps, or the problem itself becomes the answer). Short, quick '
+          'lines and one urgent call the characters repeat; thrilling, never '
+          'frightening.'),
   StoryModifier(ModifierKind.tone, 'calm',
       en: 'Calm, for bedtime',
       de: 'Ruhig, zum Einschlafen',
-      instruction: 'Make it calm, like a bedtime story: slow and gentle, soft '
-          'words, few big movements, and it ends with everyone resting or '
-          'falling asleep.'),
+      instruction:
+          'Make it calm, like a bedtime story: slow and gentle, soft words, '
+          'few big movements. Give it one small wish before sleep (a last '
+          'thing to find, see or say) and one soft surprise on the way (the '
+          'moon answers, a strange sound is a friend snoring); a quiet '
+          'phrase comes back like a lullaby, and it ends with the wish '
+          'fulfilled and everyone resting or falling asleep.'),
   StoryModifier(ModifierKind.tone, 'spooky',
       en: 'A little spooky',
       de: 'Ein bisschen gruselig',
-      instruction: 'Make it a little spooky but kind: shadows, strange noises '
-          'or a mystery in the dark that turns out to be friendly and '
-          'harmless. Nobody is hurt; the ending is cosy.'),
+      instruction:
+          'Make it a little spooky but kind: in the dark, a strange noise, a '
+          'shadow or a missing thing makes the characters wonder who is '
+          'there; they go and find out together, each clue a little stranger '
+          '(a creak, a shape, a whisper), with a shivery line the listener '
+          'can whisper along; the answer is a surprise that turns the fright '
+          'into a laugh or a new friend (the "ghost" is shy, lost or '
+          'preparing a party). Nobody is hurt; the ending is cosy.'),
   StoryModifier(ModifierKind.tone, 'sadHopeful',
       en: 'A little sad, but hopeful',
       de: 'Ein bisschen traurig, aber hoffnungsvoll',
-      instruction: 'Let it be a little sad but hopeful: someone misses '
-          'something or feels alone, the others comfort them, and it ends '
-          'warmly. Keep the sadness gentle.'),
+      instruction:
+          'Let it be a little sad but hopeful: someone misses something or '
+          'someone, or feels left out, and says so honestly; the others '
+          'first try to cheer them up the wrong way, then really listen; '
+          'something small from earlier in the story becomes the key to the '
+          'comfort (a song, a keepsake, a new way to stay close), and it '
+          'ends warmly. Keep the sadness gentle and real.'),
   StoryModifier(ModifierKind.tone, 'serious',
       en: 'Serious',
       de: 'Ernst',
-      instruction: 'Tell it seriously and thoughtfully: no jokes, the '
-          'characters take a real small problem to heart, talk about it '
-          'and find a good way out.'),
+      instruction: 'Tell it seriously and thoughtfully: no jokes. A real small '
+          'problem matters to the characters (a promise that is hard to '
+          'keep, something unfair, a choice that costs something); show what '
+          'is at stake, let one character make a mistake or a hard choice, '
+          'let them talk honestly, and let the way out ask for courage, so '
+          'the ending feels earned. Keep it short: a few lines per scene.'),
   StoryModifier(ModifierKind.tone, 'dreamy',
       en: 'Dreamy and magical',
       de: 'Verträumt und zauberhaft',
-      instruction: 'Make it dreamy and magical: wonder, soft magic, things '
-          'that float, glow or sparkle, and a gentle surprise.'),
+      instruction:
+          'Make it dreamy and magical: something ordinary begins to float, '
+          'glow or sparkle and invites the characters into a little wonder; '
+          'the magic keeps one simple rule (it only works while they hold '
+          'hands, it fades at the first yawn), the rule matters at the '
+          'turning point, and a gentle surprise at the end leaves a little '
+          'magic behind. Keep it short: a few lines per scene.'),
   StoryModifier(ModifierKind.tone, 'unbearablyBoring',
       en: 'Unbearably boring',
       de: 'Unerträglich langweilig',
-      // Revised (owner, 2026-12-20): so boring that it hurts, and funny again because of it.
-      instruction: 'Make it so boring that it hurts, and funny again because '
-          'of it: the narrator explains tiny, ordinary things at great length '
-          'and with deep seriousness; for long stretches nothing happens at '
-          'all; the characters notice how little happens, sigh and politely '
-          'complain about it; every exciting setup (a strange noise, a closed '
-          'door, a map) fizzles into nothing at once, and even what the '
-          'family asks for happens in the dullest way possible; one tedious '
-          'thing (a counted step, a remark said again) comes back again and '
-          'again as a running gag. Grey clouds hang over every scene. Keep it '
-          'kind and child-friendly, and still a whole story with a beginning '
-          'and an end.'),
+      // Revised (owner, 2026-12-20): so boring that it hurts, and funny again because of it;
+      // round 2 adds the payoff (the one exciting thing happens, and everyone misses it).
+      instruction:
+          'Make it so boring that it hurts, and funny again because of it: '
+          'the narrator explains tiny, ordinary things at great length and '
+          'with deep seriousness; for long stretches nothing happens at all; '
+          'the characters notice how little happens, sigh and politely '
+          'complain about it; every exciting setup (a strange noise, a '
+          'closed door, a map) fizzles into nothing at once, and even what '
+          'the family asks for happens in the dullest way possible; one '
+          'tedious thing (a counted step, a remark said again) comes back '
+          'again and again as a running gag. Grey clouds hang over every '
+          'scene. The ending pays it off: the one truly exciting thing '
+          'finally happens, and everyone misses it (they are busy counting, '
+          'or have dozed off). Keep it kind and child-friendly, and still a '
+          'whole story with a beginning and an end.'),
 ];
 
 /// The genres (Decision 16: the spike's six and the owner's `ballad`). Pick none or one.
@@ -143,29 +178,48 @@ const storyGenres = [
 ];
 
 /// The story seeds (Decision 16: the spike's ten, the owner's five and six more of the same
-/// spirit; the list stays open). Mostly for a family without a prompt.
+/// spirit; plan modifiers-round-2: round 2's texts where they read clearly better, round 1's for
+/// `race`, `rescue`, `somethingEscapes` and `unexpectedVisitor`, and four new ideas at the end;
+/// the list stays open). Mostly for a family without a prompt.
 const storySeeds = [
   StoryModifier(ModifierKind.seed, 'lostAndFound',
       en: 'Something lost is found',
       de: 'Etwas Verlorenes wird gefunden',
-      instruction: 'One character loses something dear, the others help to '
-          'look for it, and it turns up in an unexpected place.'),
+      instruction:
+          'One character loses something dear and needs it back before '
+          'something important (a party, bedtime, a goodbye); the others '
+          'help to search, each sure of a different place, and each wrong '
+          'place brings a funny find; it was somewhere nobody expected '
+          '(someone was using it, sitting on it, or it was looking for its '
+          'owner too), and finding it makes the important moment even '
+          'better.'),
   StoryModifier(ModifierKind.seed, 'birthdaySurprise',
       en: 'A birthday surprise',
       de: 'Eine Geburtstagsüberraschung',
-      instruction: 'It is one character\'s birthday; the others secretly '
-          'prepare a surprise, and something almost gives it away.'),
+      instruction:
+          'It is one character\'s birthday; the others secretly prepare a '
+          'surprise and must keep the birthday child away, with excuses that '
+          'get sillier each time and near-misses that almost give it away; '
+          'the turn: the birthday child was secretly preparing something for '
+          'them too, or the surprise goes wrong and turns out even better.'),
   StoryModifier(ModifierKind.seed, 'newFriend',
       en: 'A new friend',
       de: 'Ein neuer Freund',
-      instruction: 'Someone new arrives or is shy; at first the others are '
-          'unsure, then they find something they all like and become '
-          'friends.'),
+      instruction:
+          'Someone new arrives who seems strange at first (too loud, too '
+          'quiet, too big, or does things differently), and the others keep '
+          'their distance; then the newcomer\'s odd habit turns out to be '
+          'exactly what saves or delights everyone, and they become friends; '
+          'at the end they all do the odd thing together.'),
   StoryModifier(ModifierKind.seed, 'helpingHand',
       en: 'Someone needs help',
       de: 'Jemand braucht Hilfe',
-      instruction: 'One character is stuck or cannot do something alone; '
-          'the others try different ways to help until one works.'),
+      instruction:
+          'One character is stuck or cannot do something alone, and it '
+          'matters now; the others try one way after another, each in their '
+          'own style, and each try fails in its own funny way; the help that '
+          'works comes from the one nobody expected (the smallest, the '
+          'shyest, or the one who was stuck), and they cheer together.'),
   StoryModifier(ModifierKind.seed, 'race',
       en: 'A race',
       de: 'Ein Wettrennen',
@@ -175,29 +229,49 @@ const storySeeds = [
   StoryModifier(ModifierKind.seed, 'hideAndSeek',
       en: 'Hide and seek',
       de: 'Verstecken spielen',
-      instruction: 'The characters play hide and seek; one hides so well that '
-          'the others start to worry, and the finding is a happy surprise.'),
+      instruction:
+          'The characters play hide and seek; one hides so well that the '
+          'others start to worry and search everywhere, calling the same '
+          'call again and again; the turn: the hidden one was right in front '
+          'of them all along, or fell asleep in the hiding place, or found '
+          'something amazing there, and the finding is a happy surprise.'),
   StoryModifier(ModifierKind.seed, 'sharing',
       en: 'Sharing is hard',
       de: 'Teilen ist schwer',
-      instruction: 'Two characters both want the same thing; they argue, '
-          'then find a way to share it or take turns.'),
+      instruction:
+          'Two characters both want the same thing and neither gives in; '
+          'they argue, pull and plot, and the quarrel grows sillier until '
+          'the thing is nearly lost; then they find out it is much more fun '
+          'with two (a game for two, a seesaw, a song with two voices) and '
+          'end up using it together.'),
   StoryModifier(ModifierKind.seed, 'brave',
       en: 'Brave for the first time',
       de: 'Zum ersten Mal mutig',
-      instruction: 'One character is afraid to do something for the first '
-          'time; with a little help and encouragement they try, and it goes '
-          'well.'),
+      instruction:
+          'One character is afraid to do something for the first time and '
+          'has a good reason to want it; they try and back out once, the '
+          'others encourage them, each in their own way; at the turning '
+          'point someone else needs them, so they do it without thinking. It '
+          'goes well, and they say one proud line children will want to say '
+          'themselves.'),
   StoryModifier(ModifierKind.seed, 'wish',
       en: 'A wish comes true',
       de: 'Ein Wunsch geht in Erfüllung',
-      instruction: 'One character makes a wish; it comes true in a '
-          'surprising way, a little differently than expected.'),
+      instruction:
+          'One character makes a wish; it comes true, but word for word and '
+          'with a catch (a wish for more friends brings a noisy crowd, a '
+          'wish to fly means no landing); the fun grows until the catch '
+          'becomes a problem, a clever second idea fixes it, and they end up '
+          'with what they really wanted.'),
   StoryModifier(ModifierKind.seed, 'weather',
       en: 'The weather changes everything',
       de: 'Das Wetter ändert alles',
-      instruction: 'The characters have a plan, then the weather changes '
-          '(rain, wind, snow or night falls), and they make the best of it.'),
+      instruction:
+          'The characters have a plan they look forward to, then the weather '
+          'changes (rain, wind, snow or night falls) and spoils it; they try '
+          'to carry on anyway and it goes wrong in a funny way; then someone '
+          'finds what the new weather is good for (jumping in puddles, a '
+          'kite, a snow friend, stars), and it ends better than the plan.'),
   StoryModifier(ModifierKind.seed, 'rescue',
       en: 'Rescue',
       de: 'Die Rettung',
@@ -207,49 +281,71 @@ const storySeeds = [
   StoryModifier(ModifierKind.seed, 'fightTheDragon',
       en: 'Fight the dragon',
       de: 'Kampf gegen den Drachen',
-      instruction: 'A dragon (or the biggest, wildest figure) blocks the way '
-          'or guards something; the heroes face it with courage, tricks and '
-          'wit. Nobody is hurt: in the end the dragon is outwitted, tamed or '
-          'turns out to need a friend.'),
+      instruction:
+          'A dragon (or the biggest, wildest figure) blocks the way or '
+          'guards something the heroes need; they face it with courage, but '
+          'the first plan (sneak past, shout, a trick) fails in a funny way; '
+          'then they find out why the dragon guards it (it is lonely, '
+          'scared, or protecting something small), and in the end the dragon '
+          'is outwitted, tamed or becomes a friend. Nobody is hurt.'),
   StoryModifier(ModifierKind.seed, 'thatsMine',
       en: "That's mine!",
       de: 'Das gehört mir!',
-      instruction: 'Two or more characters claim the same thing at the same '
-          'moment, each sure it is theirs; the quarrel grows bigger and '
-          'funnier until a surprise shows whose it really is, or that it '
-          'belongs to everyone.'),
+      instruction:
+          'Two or more characters claim the same thing at the same moment, '
+          'each sure it is theirs and with a reason; the quarrel grows '
+          'bigger and funnier as everyone takes sides, with "That\'s mine!" '
+          'said again and again; a surprise shows whose it really is (the '
+          'smallest, quietest one\'s, or nobody\'s at all) or that it belongs '
+          'to everyone, and they laugh at the whole quarrel.'),
   StoryModifier(ModifierKind.seed, 'defense',
       en: 'Defense!',
       de: 'Verteidigung!',
-      instruction: 'The characters must defend their place or a treasure '
-          'against a playful invader (a gust of wind, a hungry animal, a '
-          'rival team); they build, block and plan together, and their '
-          'teamwork holds. A playful contest; nobody gets hurt.'),
+      instruction:
+          'The characters must defend their place or a treasure against a '
+          'playful invader (a gust of wind, a hungry animal, a rival team); '
+          'the first defense falls apart, they rebuild with a plan where '
+          'everyone has a part, the invader comes back stronger, and they '
+          'win by a trick only teamwork makes possible, or by turning the '
+          'invader into a friend. A playful contest; nobody gets hurt.'),
   StoryModifier(ModifierKind.seed, 'attack',
       en: 'Attack!',
       de: 'Angriff!',
-      instruction: 'The characters plan a cheeky, playful attack (a tickle '
-          'raid, a pillow fight, a surprise splash, storming a sandcastle); '
-          'it goes wonderfully right or wrong, and everyone laughs together '
-          'at the end. Never mean; nobody gets hurt.'),
+      instruction:
+          'The characters plan a cheeky, playful attack (a tickle raid, a '
+          'pillow fight, a surprise splash, storming a sandcastle) with a '
+          'secret plan and a battle cry; the plan goes wrong in a funny way '
+          '(the target saw it coming, or the attackers get each other), the '
+          'target strikes back, and everyone ends up laughing together. '
+          'Never mean; nobody gets hurt.'),
   StoryModifier(ModifierKind.seed, 'spellGoesWrong',
       en: 'A spell goes wrong',
       de: 'Ein Zauber geht schief',
-      instruction: 'Someone tries a magic spell or a wish, but it goes wrong '
-          'in a funny way (something shrinks, grows, swaps or floats away); '
-          'they must undo it before it is too late.'),
+      instruction:
+          'Someone tries a magic spell or a wish to make things better, but '
+          'it goes wrong in a funny way (something shrinks, grows, swaps or '
+          'floats away) and keeps getting worse, the magic word said wrong '
+          'in a funnier way each time; they must undo it before it is too '
+          'late, and it works only when they say it together, leaving one '
+          'small, funny change behind.'),
   StoryModifier(ModifierKind.seed, 'swapped',
       en: 'Swapped!',
       de: 'Vertauscht!',
-      instruction: 'Two characters swap places, jobs or voices (by magic or '
-          'a dare) and find out how hard the other one\'s day is; at the end '
-          'they swap back, a little wiser.'),
+      instruction:
+          'Two characters swap places, jobs or voices (by magic or a dare), '
+          'each sure the other one\'s life is easier; they find out in funny '
+          'trouble how hard the other one\'s day is; at the turning point '
+          'each saves the other\'s day with what they know from their own, '
+          'and at the end they swap back, a little wiser.'),
   StoryModifier(ModifierKind.seed, 'treasureMap',
       en: 'The treasure map',
       de: 'Die Schatzkarte',
-      instruction: 'The characters find a treasure map; they follow its clues '
-          'from place to place, solve a small riddle at each stop, and the '
-          'treasure at the end is a surprise.'),
+      instruction:
+          'The characters find a treasure map; they follow its clues from '
+          'place to place and solve a small riddle at each stop, while a '
+          'mishap or a rival makes them hurry; the treasure is a surprise '
+          'worth more than gold (something that belonged to one of them, a '
+          'friend, a memory), and the map was made by someone they know.'),
   StoryModifier(ModifierKind.seed, 'somethingEscapes',
       en: 'Something escapes',
       de: 'Etwas büxt aus',
@@ -259,9 +355,11 @@ const storySeeds = [
   StoryModifier(ModifierKind.seed, 'bigSecret',
       en: 'The big secret',
       de: 'Das große Geheimnis',
-      instruction: 'One character has a big secret and tries hard to keep it; '
-          'the others notice something strange and get curious, and when the '
-          'secret comes out it is a happy surprise.'),
+      instruction:
+          'One character has a big secret and tries hard to keep it, with '
+          'clumsy excuses; the others notice something strange, get curious '
+          'and make wilder and wilder guesses; when the secret comes out it '
+          'is a happy surprise, and it was for them all along.'),
   StoryModifier(ModifierKind.seed, 'unexpectedVisitor',
       en: 'An unexpected visitor',
       de: 'Unerwarteter Besuch',
@@ -269,6 +367,45 @@ const storySeeds = [
           'from the sky or out of a dream); at first it causes confusion, '
           'then the visitor brings something wonderful, or needs help to get '
           'home.'),
+  // New in round 2 (plan modifiers-round-2): the ideas that measured as well as the list's.
+  StoryModifier(ModifierKind.seed, 'misunderstoodMonster',
+      en: 'The misunderstood monster',
+      de: 'Das missverstandene Monster',
+      instruction:
+          'Everyone is afraid of one character, the "monster" (it is big, '
+          'loud, odd-looking or growls), and they hide from it or chase it '
+          'away; one brave character comes close and finds out what it '
+          'really wants (help, a friend, its lost little one); the others '
+          'see their mistake, and the monster becomes the hero of the '
+          'ending. Nobody is hurt.'),
+  StoryModifier(ModifierKind.seed, 'raceAgainstTime',
+      en: 'Race against time',
+      de: 'Wettlauf gegen die Zeit',
+      instruction:
+          'Something must be done before a clear moment (before the sun '
+          'sets, before the guests arrive, before the ice cream melts); the '
+          'characters count down out loud, each step takes longer than '
+          'planned, something goes wrong at the worst moment, and they make '
+          'it just in time, or a little late in a way that is even better.'),
+  StoryModifier(ModifierKind.seed, 'upsideDownDay',
+      en: 'Upside-down day',
+      de: 'Der verkehrte Tag',
+      instruction:
+          'One morning everything is the wrong way round (night instead of '
+          'day, the cat barks, things fall upwards); the characters try to '
+          'find out why and to put it right, each fix making it stranger; '
+          'the cause is small and surprising (a wish for one wrong day, a '
+          'clock turned backwards), and after putting it right they keep one '
+          'wrong-way thing because it was fun.'),
+  StoryModifier(ModifierKind.seed, 'bigShow',
+      en: 'The big show',
+      de: 'Die große Vorstellung',
+      instruction:
+          'The characters put on a show; each wants their own part to be the '
+          'best and practises; at the show everything goes wrong (forgotten '
+          'lines, a falling prop, the star gets stage fright), and they save '
+          'it by making the mistakes part of the show, which the audience '
+          'loves most.'),
 ];
 
 /// The modifiers of [kind].

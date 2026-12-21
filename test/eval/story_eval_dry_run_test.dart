@@ -489,15 +489,49 @@ void main() {
     final appTones = {for (final m in app.storyTones) m.id};
     final appSeeds = {for (final m in app.storySeeds) m.id};
     expect({for (final m in round2Tones) m.id}, appTones);
-    expect({for (final m in round2Seeds) m.id}, appSeeds);
+    expect(appSeeds, containsAll({for (final m in round2Seeds) m.id}));
     expect(newSeeds.length, inInclusiveRange(1, 6));
     for (final m in [...round2Tones, ...round2Seeds, ...newSeeds]) {
       expect(m.id, matches(RegExp(r'^[a-z][A-Za-z]*$')));
       expect([m.en, m.de, m.instruction], everyElement(isNotEmpty));
     }
-    for (final m in newSeeds) {
-      expect(appSeeds, isNot(contains(m.id)), reason: 'a new idea is new');
+    // The app's list holds the chosen texts (T3): round 2's tones (`serious` and `dreamy`
+    // tightened), round 2's ideas but four, and four of the new ideas.
+    final appTone = {for (final m in app.storyTones) m.id: m};
+    final appSeed = {for (final m in app.storySeeds) m.id: m};
+    final tightened = {for (final t in round2Tightened) t.id: t};
+    for (final t in round2Tones) {
+      expect(appTone[t.id]!.instruction, (tightened[t.id] ?? t).instruction,
+          reason: t.id);
     }
+    const kept = {'race', 'rescue', 'somethingEscapes', 'unexpectedVisitor'};
+    final round1 = {for (final s in round1Seeds) s.id: s};
+    for (final s in round2Seeds) {
+      expect(appSeed[s.id]!.instruction,
+          (kept.contains(s.id) ? round1[s.id]! : s).instruction,
+          reason: s.id);
+    }
+    const joined = {
+      'misunderstoodMonster',
+      'raceAgainstTime',
+      'upsideDownDay',
+      'bigShow'
+    };
+    for (final s in newSeeds) {
+      final inApp = appSeed[s.id];
+      if (!joined.contains(s.id)) {
+        expect(inApp, isNull, reason: s.id);
+        continue;
+      }
+      expect(
+          [inApp!.en, inApp.de, inApp.instruction], [s.en, s.de, s.instruction],
+          reason: s.id);
+    }
+    expect(app.storySeeds, hasLength(21 + joined.length));
+    expect({for (final m in round1Tones) m.id}, appTones);
+    expect({for (final m in round1Seeds) m.id},
+        {for (final s in round2Seeds) s.id});
+
     final all = round2Prompts(Round2Run.values.toSet());
     expect({for (final p in all) p.id}, hasLength(all.length));
     int count(Round2Run run, [Set<String> rounds = const {'r1', 'r2'}]) =>

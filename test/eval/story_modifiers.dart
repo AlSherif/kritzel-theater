@@ -370,6 +370,196 @@ Set<ModifierRun> modifierRunsFrom(Map<String, String> env) {
 /// Where round 2's results go.
 const round2Out = '$modifiersOut/round-2';
 
+/// Round 1's tone texts: the app's list before round 2 (the `-r1` jobs send them, so the runs
+/// stay reproducible after the list took round 2's texts).
+const round1Tones = [
+  StoryModifier(ModifierKind.tone, 'funny',
+      en: 'Funny',
+      de: 'Lustig',
+      instruction: 'Make it funny: playful mix-ups, silly sounds and '
+          'surprises a small child laughs at. The characters may tease each '
+          'other kindly; nobody is mocked or hurt.'),
+  StoryModifier(ModifierKind.tone, 'exciting',
+      en: 'Exciting',
+      de: 'Spannend',
+      instruction: 'Make it exciting: early on something goes wrong (a thing '
+          'is lost, stuck, about to fall or to run away) and time is short; '
+          'the characters hurry, try twice and nearly fail, and a clever idea '
+          'saves the day at the last moment. Short, quick lines; thrilling, '
+          'never frightening.'),
+  StoryModifier(ModifierKind.tone, 'calm',
+      en: 'Calm, for bedtime',
+      de: 'Ruhig, zum Einschlafen',
+      instruction: 'Make it calm, like a bedtime story: slow and gentle, soft '
+          'words, few big movements, and it ends with everyone resting or '
+          'falling asleep.'),
+  StoryModifier(ModifierKind.tone, 'spooky',
+      en: 'A little spooky',
+      de: 'Ein bisschen gruselig',
+      instruction: 'Make it a little spooky but kind: shadows, strange noises '
+          'or a mystery in the dark that turns out to be friendly and '
+          'harmless. Nobody is hurt; the ending is cosy.'),
+  StoryModifier(ModifierKind.tone, 'sadHopeful',
+      en: 'A little sad, but hopeful',
+      de: 'Ein bisschen traurig, aber hoffnungsvoll',
+      instruction: 'Let it be a little sad but hopeful: someone misses '
+          'something or feels alone, the others comfort them, and it ends '
+          'warmly. Keep the sadness gentle.'),
+  StoryModifier(ModifierKind.tone, 'serious',
+      en: 'Serious',
+      de: 'Ernst',
+      instruction: 'Tell it seriously and thoughtfully: no jokes, the '
+          'characters take a real small problem to heart, talk about it '
+          'and find a good way out.'),
+  StoryModifier(ModifierKind.tone, 'dreamy',
+      en: 'Dreamy and magical',
+      de: 'Verträumt und zauberhaft',
+      instruction: 'Make it dreamy and magical: wonder, soft magic, things '
+          'that float, glow or sparkle, and a gentle surprise.'),
+  StoryModifier(ModifierKind.tone, 'unbearablyBoring',
+      en: 'Unbearably boring',
+      de: 'Unerträglich langweilig',
+      instruction: 'Make it so boring that it hurts, and funny again because '
+          'of it: the narrator explains tiny, ordinary things at great length '
+          'and with deep seriousness; for long stretches nothing happens at '
+          'all; the characters notice how little happens, sigh and politely '
+          'complain about it; every exciting setup (a strange noise, a closed '
+          'door, a map) fizzles into nothing at once, and even what the '
+          'family asks for happens in the dullest way possible; one tedious '
+          'thing (a counted step, a remark said again) comes back again and '
+          'again as a running gag. Grey clouds hang over every scene. Keep it '
+          'kind and child-friendly, and still a whole story with a beginning '
+          'and an end.'),
+];
+
+/// Round 1's story idea texts: the app's list before round 2.
+const round1Seeds = [
+  StoryModifier(ModifierKind.seed, 'lostAndFound',
+      en: 'Something lost is found',
+      de: 'Etwas Verlorenes wird gefunden',
+      instruction: 'One character loses something dear, the others help to '
+          'look for it, and it turns up in an unexpected place.'),
+  StoryModifier(ModifierKind.seed, 'birthdaySurprise',
+      en: 'A birthday surprise',
+      de: 'Eine Geburtstagsüberraschung',
+      instruction: 'It is one character\'s birthday; the others secretly '
+          'prepare a surprise, and something almost gives it away.'),
+  StoryModifier(ModifierKind.seed, 'newFriend',
+      en: 'A new friend',
+      de: 'Ein neuer Freund',
+      instruction: 'Someone new arrives or is shy; at first the others are '
+          'unsure, then they find something they all like and become '
+          'friends.'),
+  StoryModifier(ModifierKind.seed, 'helpingHand',
+      en: 'Someone needs help',
+      de: 'Jemand braucht Hilfe',
+      instruction: 'One character is stuck or cannot do something alone; '
+          'the others try different ways to help until one works.'),
+  StoryModifier(ModifierKind.seed, 'race',
+      en: 'A race',
+      de: 'Ein Wettrennen',
+      instruction: 'The characters hold a race or a contest; something '
+          'unexpected happens on the way, and in the end it matters more to '
+          'be together than to win.'),
+  StoryModifier(ModifierKind.seed, 'hideAndSeek',
+      en: 'Hide and seek',
+      de: 'Verstecken spielen',
+      instruction: 'The characters play hide and seek; one hides so well that '
+          'the others start to worry, and the finding is a happy surprise.'),
+  StoryModifier(ModifierKind.seed, 'sharing',
+      en: 'Sharing is hard',
+      de: 'Teilen ist schwer',
+      instruction: 'Two characters both want the same thing; they argue, '
+          'then find a way to share it or take turns.'),
+  StoryModifier(ModifierKind.seed, 'brave',
+      en: 'Brave for the first time',
+      de: 'Zum ersten Mal mutig',
+      instruction: 'One character is afraid to do something for the first '
+          'time; with a little help and encouragement they try, and it goes '
+          'well.'),
+  StoryModifier(ModifierKind.seed, 'wish',
+      en: 'A wish comes true',
+      de: 'Ein Wunsch geht in Erfüllung',
+      instruction: 'One character makes a wish; it comes true in a '
+          'surprising way, a little differently than expected.'),
+  StoryModifier(ModifierKind.seed, 'weather',
+      en: 'The weather changes everything',
+      de: 'Das Wetter ändert alles',
+      instruction: 'The characters have a plan, then the weather changes '
+          '(rain, wind, snow or night falls), and they make the best of it.'),
+  StoryModifier(ModifierKind.seed, 'rescue',
+      en: 'Rescue',
+      de: 'Die Rettung',
+      instruction: 'Someone is trapped or in trouble (up high, in a hole, on '
+          'the far side of water); the others hurry to the rescue, the first '
+          'try fails, and a brave, clever idea brings everyone back safe.'),
+  StoryModifier(ModifierKind.seed, 'fightTheDragon',
+      en: 'Fight the dragon',
+      de: 'Kampf gegen den Drachen',
+      instruction: 'A dragon (or the biggest, wildest figure) blocks the way '
+          'or guards something; the heroes face it with courage, tricks and '
+          'wit. Nobody is hurt: in the end the dragon is outwitted, tamed or '
+          'turns out to need a friend.'),
+  StoryModifier(ModifierKind.seed, 'thatsMine',
+      en: "That's mine!",
+      de: 'Das gehört mir!',
+      instruction: 'Two or more characters claim the same thing at the same '
+          'moment, each sure it is theirs; the quarrel grows bigger and '
+          'funnier until a surprise shows whose it really is, or that it '
+          'belongs to everyone.'),
+  StoryModifier(ModifierKind.seed, 'defense',
+      en: 'Defense!',
+      de: 'Verteidigung!',
+      instruction: 'The characters must defend their place or a treasure '
+          'against a playful invader (a gust of wind, a hungry animal, a '
+          'rival team); they build, block and plan together, and their '
+          'teamwork holds. A playful contest; nobody gets hurt.'),
+  StoryModifier(ModifierKind.seed, 'attack',
+      en: 'Attack!',
+      de: 'Angriff!',
+      instruction: 'The characters plan a cheeky, playful attack (a tickle '
+          'raid, a pillow fight, a surprise splash, storming a sandcastle); '
+          'it goes wonderfully right or wrong, and everyone laughs together '
+          'at the end. Never mean; nobody gets hurt.'),
+  StoryModifier(ModifierKind.seed, 'spellGoesWrong',
+      en: 'A spell goes wrong',
+      de: 'Ein Zauber geht schief',
+      instruction: 'Someone tries a magic spell or a wish, but it goes wrong '
+          'in a funny way (something shrinks, grows, swaps or floats away); '
+          'they must undo it before it is too late.'),
+  StoryModifier(ModifierKind.seed, 'swapped',
+      en: 'Swapped!',
+      de: 'Vertauscht!',
+      instruction: 'Two characters swap places, jobs or voices (by magic or '
+          'a dare) and find out how hard the other one\'s day is; at the end '
+          'they swap back, a little wiser.'),
+  StoryModifier(ModifierKind.seed, 'treasureMap',
+      en: 'The treasure map',
+      de: 'Die Schatzkarte',
+      instruction: 'The characters find a treasure map; they follow its clues '
+          'from place to place, solve a small riddle at each stop, and the '
+          'treasure at the end is a surprise.'),
+  StoryModifier(ModifierKind.seed, 'somethingEscapes',
+      en: 'Something escapes',
+      de: 'Etwas büxt aus',
+      instruction: 'Something gets away and runs off (a pet, a balloon, a hat '
+          'in the wind, a toy); the characters chase it, it keeps slipping '
+          'away, and they catch it in an unexpected way.'),
+  StoryModifier(ModifierKind.seed, 'bigSecret',
+      en: 'The big secret',
+      de: 'Das große Geheimnis',
+      instruction: 'One character has a big secret and tries hard to keep it; '
+          'the others notice something strange and get curious, and when the '
+          'secret comes out it is a happy surprise.'),
+  StoryModifier(ModifierKind.seed, 'unexpectedVisitor',
+      en: 'An unexpected visitor',
+      de: 'Unerwarteter Besuch',
+      instruction: 'Someone nobody expected suddenly arrives (from far away, '
+          'from the sky or out of a dream); at first it causes confusion, '
+          'then the visitor brings something wonderful, or needs help to get '
+          'home.'),
+];
+
 /// Round 2's tone texts (one per tone of the app's list).
 const round2Tones = [
   StoryModifier(ModifierKind.tone, 'funny',
@@ -801,6 +991,8 @@ List<WriterPrompt> round2Prompts(
   final toneBases = [for (final id in round2ToneBases) prompt(id)];
   final seedBases = [for (final id in round2SeedBases) prompt(id)];
   final candidateTone = {for (final t in round2Tones) t.id: t};
+  final round1Tone = {for (final t in round1Tones) t.id: t};
+  final round1Seed = {for (final s in round1Seeds) s.id: s};
   return [
     if (runs.contains(Round2Run.base))
       for (final b in toneBases) make(b, 'base'),
@@ -814,7 +1006,11 @@ List<WriterPrompt> round2Prompts(
       for (final b in toneBases)
         for (final t in round2Tones)
           if (picked(t.id, toneIds)) ...[
-            if (rounds.contains('r1')) make(b, 'tone-${t.id}-r1', tone: t.id),
+            if (rounds.contains('r1'))
+              make(b, 'tone-${t.id}-r1',
+                  tone: t.id,
+                  rewrites: [rewriteFor(round1Tone[t.id]!)],
+                  variant: 'tone:${t.id}@r1'),
             if (rounds.contains('r2'))
               make(b, 'tone-${t.id}-r2',
                   tone: t.id,
@@ -828,7 +1024,11 @@ List<WriterPrompt> round2Prompts(
         if (picked(s.id, seedIds))
           for (final b in [seedBases[i % seedBases.length]]) ...[
             if (rounds.contains('r1'))
-              make(b, 'seed-${s.id}-r1', blank: true, seed: s.id),
+              make(b, 'seed-${s.id}-r1',
+                  blank: true,
+                  seed: s.id,
+                  rewrites: [rewriteFor(round1Seed[s.id]!)],
+                  variant: 'seed:${s.id}@r1'),
             if (rounds.contains('r2'))
               make(b, 'seed-${s.id}-r2',
                   blank: true,
@@ -860,8 +1060,10 @@ List<WriterPrompt> round2Prompts(
             make(prompt(round2ComboBase), 'tone-$t-$round-genre-$g',
                 tone: t,
                 genre: g,
-                rewrites: round == 'r2' ? [rewriteFor(candidateTone[t]!)] : [],
-                variant: round == 'r2' ? 'tone:$t@r2' : null),
+                rewrites: [
+                  rewriteFor((round == 'r2' ? candidateTone : round1Tone)[t]!)
+                ],
+                variant: 'tone:$t@$round'),
   ];
 }
 

@@ -182,3 +182,11 @@ close-out (T5), since the tablet measurement became a single plan after "Lightin
   1.0 above round 1's on the same stories' inputs and models, and its stories stay valid as often as round 1's, keep
   the tone's mood and stay above the noise floor's word distance (0.665 with a prompt, 0.766 without). Why: "clearly
   better" needs a number; one point of ten is one criterion moving a full step on half the stories.
+- T3 code done: `story_modifiers.dart` takes round 2's texts for all 8 tones (`serious`, `dreamy` tightened) and 17 of
+  the 21 ideas (round 1's kept for `race`, `rescue`, `somethingEscapes`, `unexpectedVisitor`: under the bar), and 4
+  new ideas at the end (`misunderstoodMonster`, `raceAgainstTime`, `upsideDownDay`, `bigShow`; not `whoIsWho` 4.5,
+  `invention` 6.5: under the list's level). Deviation: the new ideas' labels live in the list's `en`/`de` fields like
+  every modifier's (since plan script-author), not in the ARB files. The eval keeps round 1's texts (`round1Tones`,
+  `round1Seeds`) so the `-r1` jobs stay reproducible; the dry run checks the app list holds the chosen texts. Unit
+  tests (25 ideas, the new ones last) and a widget test of every idea chip at the four sizes in both languages pass;
+  `flutter test test/features/stories/writing` 222 passed.
