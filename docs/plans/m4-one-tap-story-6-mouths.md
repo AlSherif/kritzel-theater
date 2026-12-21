@@ -253,3 +253,14 @@ the same per-figure record, so the choice changes no format. Approved by the own
   ran the chain up to the parts (scan, cut, parts) without writing stories: the story step is unchanged by this plan and
   plan 2 measured it; the stories would have cost about 0.07 USD of the 0.10 cap. Results in
   `docs/evaluations/ai-scan.md`, "Parts: the mouth"; dry run `test/eval/mouths_eval_dry_run_test.dart`.
+- T6 docs done (ADR-0017 amendment "the mouth, and parts in the one-tap chain", `docs/modules/drawings.md`,
+  `docs/modules/theater.md`, glossary, evaluation "Parts: the mouth", `TASKS.md` Mouths ticked ("Set a figure's mouth
+  by hand" stays open), log); OKF validator conformant (2 old warnings). One-tap device test rerun with the
+  per-drawing gateway on my own emulator clone: 7 passed; the clone deleted afterwards.
+- `/code-review` medium: 5 findings, all confirmed and fixed (ab2311f, 9ca8ec1, 13827f8): (1) a per-drawing answer
+  measured the smallest box in the picture, so a thin mouth on a small figure was dropped; now measured in the figure;
+  (2) a per-drawing answer without a reported cost or with no matching entry counted as free; now the request counts
+  once at its cost or its maximum; (3) a parts step that threw after the save ended the run `FindFailed`; now it
+  reports the figures without parts and ends `FiguresSaved`; (4) per figure, one figure whose sprite was missing
+  skipped every later one under a budget; now it fails alone; (5) a newer description's or parts record's unknown part
+  link made the whole description unreadable; now the link reads as none and is kept in the part's extras (ADR-0026).
