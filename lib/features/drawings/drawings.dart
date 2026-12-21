@@ -29,7 +29,7 @@ export 'library/domain/background_plates.dart'
 export 'library/domain/description_vocabulary.dart' show SizeClass;
 export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
-export 'library/domain/figure_catalog.dart' show FigureCatalog;
+export 'library/domain/figure_catalog.dart' show FigureCatalog, FigureEntry;
 export 'rendering/domain/contact_sheets.dart' show ContactSheets;
 export 'rendering/domain/flat_images.dart' show FlatImageItem, FlatImages;
 export 'library/domain/figure.dart'
