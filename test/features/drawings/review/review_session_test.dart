@@ -391,6 +391,36 @@ void main() {
       });
     });
 
+    test(
+        'recut lists the saved figures whose mask changed since the load or '
+        'the last save (plan ask-the-ai-again)', () {
+      final s = ReviewSession([
+        ReviewFigure(
+            key: 1,
+            mask: rect(w, h, 10, 10, 40, 60),
+            defaultRole: DefaultRole.actor,
+            savedId: const FigureId('fox')),
+        ReviewFigure(
+            key: 2,
+            mask: rect(w, h, 50, 10, 90, 60),
+            defaultRole: DefaultRole.actor,
+            savedId: const FigureId('cat')),
+        fig(3, rect(w, h, 0, 70, 20, 80)),
+      ]);
+      expect(s.recut, isEmpty);
+      s.setName(2, 'Minka');
+      expect(s.recut, isEmpty, reason: 'a name is no new cut');
+      expect(s.replaceMask(1, rect(w, h, 12, 10, 40, 62)), isNull);
+      expect(s.replaceMask(3, rect(w, h, 0, 68, 22, 80)), isNull);
+      expect(s.recut, {const FigureId('fox')}, reason: 'new figures not');
+      s.undo();
+      s.undo();
+      expect(s.recut, isEmpty, reason: 'undone back to the loaded cut');
+      s.redo();
+      s.markSaved();
+      expect(s.recut, isEmpty);
+    });
+
     group('isDirty', () {
       test('dirty after an edit, clean after undo back to the start', () {
         expect(session.isDirty, isFalse);

@@ -156,6 +156,11 @@ class ReviewController extends ChangeNotifier {
   int get savedCount => _savedCount;
   int _savedCount = 0;
 
+  /// The figures the last successful [save] stored whose cut changed in this review (kept
+  /// figures with another mask, [ReviewSession.recut]), as stored (plan ask-the-ai-again).
+  List<Figure> get recutSaved => _recutSaved;
+  List<Figure> _recutSaved = const [];
+
   /// With [ReviewNote.separated]: how many figures "Separate" made.
   int get separatedParts => _separatedParts;
   int _separatedParts = 0;
@@ -434,10 +439,15 @@ class ReviewController extends ChangeNotifier {
     _note = null;
     _changed();
     try {
+      final recut = session.recut;
       final saved = await _proposals
           .saveFigures(drawing, bytes, session.figures, mode: mode);
       session.markSaved();
       _savedCount = saved.count;
+      _recutSaved = [
+        for (final f in saved.figures)
+          if (recut.contains(f.id)) f
+      ];
       _phase = ReviewPhase.editing;
       _changed();
       return true;
