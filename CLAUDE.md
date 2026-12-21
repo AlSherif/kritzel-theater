@@ -74,13 +74,15 @@ or a per-install Kritzel AI key.
   architecture review of "Lighting & looks". "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
   right, go ahead, make the plans and implement as planned."; plans written, revision 1 each,
   `docs/plans/m4-lighting-looks-*`, 6 plans: looks-spike → glow-tags → script-format-v4 → scene-looks →
-  lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40); after its review, the M5 batch "Easy AI access & content safety" (planned
-  2026-12-21, revision 1 of each plan, awaiting the owner's approval; `docs/plans/m5-easy-ai-access-content-safety-*`, 9
-  plans: provider-port → audience-setting → language-check → build-flavours → key-service → kritzel-ai-provider →
-  subscription → image-check → privacy-and-store-texts (with the batch close-out); ADR-0027 accepted; with the single
-  spike `docs/plans/m5-single-image-check-spike.md` alongside before it), then the extensibility spike; the offline
-  batch, `.story` export and import, the M5 audio spike and the basic figure animation, then the beta preparation
-  (owner, 2026-12-21: beta in Germany, release in the German- and English-speaking EU countries). The UI design
+  lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40); after its review, the M5 batch "Easy AI access & content safety" (approved
+  by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
+  `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
+  build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
+  close-out); ADR-0027 accepted), then the extensibility spike; the offline batch, `.story` export and import, the M5
+  audio spike and the basic figure animation, then the beta preparation (owner, 2026-12-21: beta in Germany; target
+  countries the UK, Germany, Austria, Switzerland and Ireland). The image check spike
+  (`docs/plans/m5-single-image-check-spike.md`, 0 USD, its own worktree) runs alongside, off the batch's path; the image
+  check itself runs only on export or upload and is planned after the spike, by the owner's decision. The UI design
   exploration (with a logo idea and app icon sketches) starts right after "Story writing" closes (owner, 2026-12-20).
   Single-plan spikes alongside, approved by the owner 2026-12-20, each in its own worktree with 0 USD: the free scan
   model spike (`docs/plans/m4-single-free-scan-model-spike.md`), the on-device inpainting models spike
@@ -152,6 +154,8 @@ or a per-install Kritzel AI key.
 ## Hard rules
 - **License AGPL-3.0.** SPDX header (`// SPDX-License-Identifier: AGPL-3.0-or-later`) in every source file.
   Only permissive dependency licences (MIT, BSD, Apache-2.0, Zlib, ISC) plus MPL-2.0 (file-level copyleft, App Store compatible), enforced by `scripts/check_licenses.sh`. No GPL, LGPL or AGPL: it would block App Store builds and dual licensing; an exception needs the owner's decision.
+  Exception (owner, 2026-12-21, ADR-0027): Google's proprietary Play Integrity and Play Billing libraries, in the
+  Android `play` flavour only (native Gradle dependencies, outside the Dart check; the `fdroid` flavour carries neither).
 - **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most). With
   ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
   nor Kritzel AI or purchases (planned in the batch "Easy AI access & content safety").
