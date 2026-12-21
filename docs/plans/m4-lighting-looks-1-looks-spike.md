@@ -202,3 +202,21 @@ It changes no product behaviour beyond them.
 
 Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
 revision 2 covered by that approval and the owner's decisions named above.
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/looks-spike` from `origin/main` at 97ca607 (the revision PR #171 merged; the plan's
+  baseline 0cfd10e is its ancestor, nothing since touches the effects part); working tree clean before the first edit.
+- T1–T3 (built together: they share the grade shader and the types): `effects/domain/` gains `look_grade.dart`
+  (`LookGrade` with hue-band saturation, split tone, vignette; `combine` in the order time → season → weather → mood,
+  saturation floor 0.45 so no stack turns grey; `SkyGrade`; `GlowScale`), `scene_time.dart` (`SceneTime` day, sunrise,
+  sunset, night, moonlitNight; `NightStrength` 0.66 / 0.78 / 0.88, cap 0.92; `TimeLook`, `lowSunAt`), `look_style.dart`
+  (`LookStyle` for seasons and mood looks, `variantFor`, `scaledGlow`), `effect_variants.dart` (lightning, clouds,
+  rain/snow, sky bodies, rainbow, magic glow with `GlowHint`) and `toolkit.dart` (`ColourWashSpec`, `ParticleSpec` with
+  ranges); `stage_grade.frag` + `StageGrade` gain the looks' uniforms in the same pass; `ThunderFlash` (lightning
+  variants: diagonal, forked, sheet, dark sky; null keeps the spike's thunder), `PaperRainbow` (glow, two arcs, pale),
+  `CornerSky` (body scale, rays and droop, full moon, star size, glow scale, low-sun position), `PaperShape` heart and
+  spark, `PaperAtlas.sprite`, `PaperParticles` (`sprite`, `bounds`, recipe `spreadDeg`), `StageEffects.play` (optional
+  recipe, tint and cloud band), new `ColourWash`, `MagicGlow`, `variant_recipes.dart` (`cloudRecipe`, `streamRecipe`,
+  `customParticles`). All additions keep the existing behaviour when not used (the stage passes none of them).
+  Tests: `test/features/theater/effects/looks_test.dart` (25), `flutter test test/features/theater/effects/` 144 passed.
+  Decision: the night steps are code constants (like `LightStrength`), their share per time of day is data.

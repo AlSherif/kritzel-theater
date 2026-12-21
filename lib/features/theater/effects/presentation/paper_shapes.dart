@@ -8,8 +8,20 @@ import 'package:kritzel_theater/core/crayon.dart';
 import '../domain/effect_look.dart';
 import '../domain/effect_palette.dart';
 
-/// The cut-outs the paper effects are made of, drawn in code (no images in the repo).
-enum PaperShape { star, drop, flake, leaf, scrap, cloud, dash, dot }
+/// The cut-outs the paper effects are made of, drawn in code (no images in the repo); [heart]
+/// and [spark] came with the looks spike's toolkit (plan looks-spike, item 8).
+enum PaperShape {
+  star,
+  drop,
+  flake,
+  leaf,
+  scrap,
+  cloud,
+  dash,
+  dot,
+  heart,
+  spark
+}
 
 /// An atlas image of cut-outs: every shape in every palette colour in a few hand-drawn variants,
 /// one square cell each, so a whole particle field draws in one `drawRawAtlas` call.
@@ -60,6 +72,51 @@ final class PaperAtlas {
       final image = picture.toImageSync(
           (columns * cellSize).ceil(), (rows * cellSize).ceil());
       return PaperAtlas._(image, cells, cellSize, variants, colours.length);
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  /// An atlas of a sprite (plan looks-spike, item 8: "use a figure of the background or other
+  /// figure as sprite for an effect"): [source] (pixels) of [image] (a figure's cut-out or the
+  /// backdrop), fitted into a square cell, once in its own colours and once washed toward each
+  /// of [tints] (up to five); it answers [cell] for every one of [shapes]. [image] stays the
+  /// caller's.
+  factory PaperAtlas.sprite({
+    required ui.Image image,
+    required ui.Rect source,
+    required List<PaperShape> shapes,
+    List<int> tints = const [],
+    double cellSize = 96,
+  }) {
+    final colours = [null, ...tints.take(5)];
+    final columns = math.max(1, math.sqrt(colours.length).ceil());
+    final rows = (colours.length / columns).ceil();
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    final list = <ui.Rect>[];
+    final fit = math.min(cellSize / source.width, cellSize / source.height);
+    final w = source.width * fit, h = source.height * fit;
+    for (final (i, tint) in colours.indexed) {
+      final cell = ui.Rect.fromLTWH((i % columns) * cellSize,
+          (i ~/ columns) * cellSize, cellSize, cellSize);
+      list.add(cell);
+      final dst = ui.Rect.fromLTWH(
+          cell.left + (cellSize - w) / 2, cell.top + (cellSize - h) / 2, w, h);
+      final paint = ui.Paint()..filterQuality = ui.FilterQuality.medium;
+      if (tint != null) {
+        // Toward the tint, keeping the sprite's light and dark (half way).
+        paint.colorFilter = ui.ColorFilter.mode(
+            ui.Color(tint).withValues(alpha: 0.5), ui.BlendMode.srcATop);
+      }
+      canvas.drawImageRect(image, source, dst, paint);
+    }
+    final picture = recorder.endRecording();
+    try {
+      final atlas = picture.toImageSync(
+          (columns * cellSize).ceil(), (rows * cellSize).ceil());
+      return PaperAtlas._(atlas, {for (final s in shapes) s: list}, cellSize, 1,
+          colours.length);
     } finally {
       picture.dispose();
     }
@@ -203,5 +260,16 @@ ui.Path shapePath(PaperShape shape, math.Random random) {
     case PaperShape.dot:
       return ui.Path()
         ..addOval(ui.Rect.fromCircle(center: c, radius: 9 + j(1.5)));
+    case PaperShape.heart:
+      return ui.Path()
+        ..moveTo(32 + j(1), 54 + j(1.5))
+        ..cubicTo(8 + j(2), 38 + j(2), 8 + j(2), 12 + j(2), 22 + j(1), 12)
+        ..cubicTo(28, 12, 32, 18, 32 + j(1), 22)
+        ..cubicTo(32, 18, 36, 12, 42 + j(1), 12)
+        ..cubicTo(56 + j(2), 12 + j(2), 56 + j(2), 38 + j(2), 32 + j(1), 54)
+        ..close();
+    case PaperShape.spark:
+      // A thin four-pointed glint.
+      return polygon(4, 28, 6, j(0.15));
   }
 }
