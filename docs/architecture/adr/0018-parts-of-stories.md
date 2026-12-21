@@ -128,7 +128,7 @@ unaware of each other.
 
 ## Amendment: versions and translation (2026-12-21, plan [versions-and-translation](../../plans/m4-one-tap-story-5-versions-and-translation.md))
 - **A translation is a new story** based on the original (`basedOn`, the other language, the `draft` mark, the
-  original's other marks and unknown fields kept, every recording dropped), made like "Make a new story from this"
+  original's other marks and unknown fields kept, every recording and the brief's own lines dropped), made like "Make a new story from this"
   (`newVersionOf`). No format change: a chain of versions is the stories linked by `basedOn`, grouped on the device
   (`library/domain/story_versions.dart`, `storyChains`); numbers count from the chain's start.
 - **The translator is a port of `writing`** (`StoryTranslator`, use case `TranslateStory`), its adapter
