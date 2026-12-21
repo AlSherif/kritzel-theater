@@ -87,7 +87,17 @@ ADR-0026). Every object of the model carries `extras`
 (`JsonExtras`, `json_extras.dart`: unknown keys with value equality); `unknownStepsIn(scene)` counts a scene's
 opaque steps for the story editor.
 - References into other modules' data are opaque ids: `FigureRef`, `DrawingRef` (drawings), `ClipRef` (a recorded line: the id of a recording in `audio`, resolved by the theater's `TheaterClips` port), `ScreenRef` (a stage set screen, owned and resolved by `stories`).
-- Edit operations (`script_edits.dart`, plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md)): `LinePath(scene id, step index path, travel:)` addresses a line (into `TogetherStep`s and a travel's `during`); `linesWithPaths(scene)`, `lineAt(script, path)`; `setLineText` (trimmed; keeps the recording), `attachRecording`, `removeRecording` return `Edited(script)` or `EditRefused(EditRefusal: noSuchLine, emptyText, textTooLong, noRecording, breaksRule)`; an edit that brings in a blocking issue kind the script didn't have is refused (`breaksRule`). `scriptFromScene(script, index)` is the script from a scene on ("Play from this scene"; a first `Pan` becomes a `Curtain`). Plan [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md) adds, by scene id: `moveStart(script, scene, role, StagePoint)` and `scaleStart(…, size)` (a role's start place and size: its `Placement`), `swapRoleFigure(script, role, FigureRef)` (the cast figure, for the whole story; name and voice stay; two roles may share a figure), `swapSceneFigure(script, scene, role, FigureRef?)` (the placement's figure; null or the cast figure = the cast figure) and `swapBackdrop(script, scene, Backdrop)` (a travel's tile stays), refused with `noSuchScene`, `noSuchRole`, `notPlaced` (a role that enters later has no start), `offStage` (outside 0..1) or `scaleOutOfRange` (outside 0.1–3), and `breaksRule` as above.
+- Edit operations (`script_edits.dart`, plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md)): `LinePath(scene id, step index path, travel:)` addresses a line (into `TogetherStep`s and a travel's `during`); `linesWithPaths(scene)`, `lineAt(script, path)`; `setLineText` (trimmed; keeps the recording), `attachRecording`, `removeRecording` return `Edited(script)` or `EditRefused(EditRefusal: noSuchLine, emptyText, textTooLong, noRecording, breaksRule)`; an edit that brings in a blocking issue kind the script didn't have is refused (`breaksRule`). `scriptFromScene(script, index)` is the script from a scene on ("Play from this scene"; a first `Pan` becomes a `Curtain`). Plan [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md) adds, by scene id: `moveStart(script, scene, role, StagePoint)` and `scaleStart(…, size)` (a role's start place and size: its `Placement`), `swapRoleFigure(script, role, FigureRef)` (the cast figure, for the whole story; name and voice stay; two roles may share a figure), `swapSceneFigure(script, scene, role, FigureRef?)` (the placement's figure; null or the cast figure = the cast figure) and `swapBackdrop(script, scene, Backdrop)` (a travel's tile stays), refused with `noSuchScene`, `noSuchRole`, `notPlaced` (a role that enters later has no start), `offStage` (outside 0..1) or `scaleOutOfRange` (outside 0.1–3), and `breaksRule` as above. A no-op (the same text, clip, place, size, figure, screen or fill) returns
+`Unchanged(script)` instead (plan [versions-and-translation](../plans/m4-one-tap-story-5-versions-and-translation.md),
+review D5): `StagePoint`, `Placement`, every `Backdrop` and `Fill` and `BackdropItem` have value equality, unknown
+fields included; refusals come first.
+- Texts (`script_texts.dart`, plan versions-and-translation): `storyTexts(script)` lists every text the family hears or
+  reads as `ScriptText(id, kind, text)` (`ScriptTextKind` name, line or stage wish, each with its stored limit), ids by
+  position (`n<i>` a cast name, `s<i>.d<j>` / `s<i>.t<j>[.<k>]` a travel's or the timeline's line, nested ones
+  included, `s<i>.w` a stage wish; opaque steps and unknown fields are not texts); `withTexts(script, {id: text})`
+  puts new texts back (trimmed) and returns `Edited`, `Unchanged` or `EditRefused` (`noSuchText`, `emptyText`,
+  `textTooLong`, `breaksRule`; an empty stage wish removes it). A test walks every `good/` fixture's JSON and fails on
+  a text field `storyTexts` doesn't list.
 - `validateScript(StoryScript)` → sealed `ScriptValidation` = `ValidScript` (script, warnings, estimated length) | `InvalidScript` (all issues); `ScriptIssue` (`ScriptIssueKind`, location: scene, `ScenePart`, index, child, role); `estimateLength(StoryScript)`; `ScriptLimits`, `TimingDefaults`.
 
 **Depends on:** nothing (the bottom part of `stories`; pure Dart).
@@ -104,7 +114,7 @@ opaque steps for the story editor.
 - **Texts:** stored limits in code points: a role name 1,000, a line 2,000, a stage wish 2,000 (`textTooLong`).
 - Whether a referenced figure or drawing exists is checked by the other parts of `stories` against the library, not here. Rendering details (image fit, tile seams, sprite sizing) belong to the theater.
 
-**Internal layout:** `domain/` only, runs under plain tests (`test/features/stories/script/`): `story_script.dart` (script, cast, scenes, ids), `backdrop.dart` (backdrops, transitions, travel), `timeline_step.dart`, `script_limits.dart` (limits, timing defaults), `script_length.dart`, `script_validation.dart`, `script_edits.dart`.
+**Internal layout:** `domain/` only, runs under plain tests (`test/features/stories/script/`): `story_script.dart` (script, cast, scenes, ids), `backdrop.dart` (backdrops, transitions, travel), `timeline_step.dart`, `script_limits.dart` (limits, timing defaults), `script_length.dart`, `script_validation.dart`, `script_edits.dart`, `script_texts.dart`.
 
 ### Model
 Scene structure:
@@ -332,6 +342,27 @@ things from the family's library that the family didn't pick:
   set included. Back in the builder (still on the stack below, its inputs alive), the collected stage sets and figures
   are picked, and what is new in the library since the trip began comes first in the choosers, marked "New".
 
+### Translate this story
+Plan [versions-and-translation](../plans/m4-one-tap-story-5-versions-and-translation.md) (2026-12-21). "Translate
+into English" / "Ins Deutsche übersetzen" in a story card's menu (and its versions sheet) and in the review opens
+`TranslateStoryScreen` (`translateStoryFrom`, `openTranslateStory`; hint `translate`): the explanation, the send
+notice with the estimate, one big button, `ensureAiSend`, the writer's busy cover and problem card with "Try again".
+- **Use case** `TranslateStory` (`writing/domain/translate_story_use_case.dart`): reads the story, sends its
+  `storyTexts` and title through the port `StoryTranslator`, puts the answer back with `withTexts`, and keeps a new
+  story: `newVersionOf(original)` (new id, `basedOn` the original, the `draft` mark, the other marks and unknown
+  fields kept, `sample` dropped as for "Make a new story from this") with the translated title, the other language
+  (`translationTargetOf`) and every recording removed (`withoutRecordings`; the lines are synthesized in the new
+  language, the original keeps its recordings). A story that can't be stored is kept in memory (`TranslationNotStored`)
+  so "Try again" stores it without a new send. The new draft opens in the review.
+- **Adapter** `OpenRouterStoryTranslator` (`writing/data`, format `llm/translation_format.dart`, v1): text only, on the
+  `story` slot; strict schema `{title, texts: [{id, text}]}`; each text is asked within the writer's limit for its kind
+  or 1.5 times the original, below the stored one; one retry on an invalid answer, one repair round for a missing
+  title or id or a text over its stored limit (an unknown id is ignored); the estimate counts three sends. Role names
+  that are words are translated, given names kept. Problems: `TranslationAiFailed` (the writer's `AuthorAiProblem`),
+  `TranslationInvalid`, `TranslationTooLong` (beyond the gateway's limits; nothing sent).
+- **Role names in the story's language** (Decision 8): the writer's instructions ask for cast names in the story's
+  language ("Igel" plays "Hedgehog" in an English story; a given name stays).
+
 **Play a story:** the Stories tab's cards of a readable story that isn't a draft carry a 64 dp play button
 (`playStoryButton-<id>`, "Play <title>"); drafts keep their edit symbol.
 
@@ -473,14 +504,18 @@ parent gate) or a screen (the editor's own confirmation) names the stories that 
 
 **Stories tab:** "Make a story" (also in the empty state), filter chips All, Drafts and (once there is one) Samples;
 cards with the first source picture (`DrawingThumbnail` of `drawings`, else paper), title, language, the marks as
-chips and the date, "Edit" (a readable story; opens the story editor through `StoryEditing`) and "Make a new story
-from this"; tapping a draft opens it in the review, any other story plays through the `StoryStage` port (the theater's `playStoredStory`: `PlayableStories.byId`, which
+chips and the date, "Edit" (a readable story; opens the story editor through `StoryEditing`) and a menu
+(`storyMenu-<id>`) with "Make a new story from this" and "Translate into …". Under "All" a chain of versions (the
+stories linked by `basedOn`, `storyChains` in `library/domain/story_versions.dart`, numbered from the chain's start)
+is one card: the newest version, a chip "Version n" that opens the versions sheet (every version with its number,
+language, date and marks and the card's actions), and "EN · DE" when the chain has both languages; "Drafts" and
+"Samples" list stories singly; tapping a draft opens it in the review, any other story plays through the `StoryStage` port (the theater's `playStoredStory`: `PlayableStories.byId`, which
 loads and resolves the screens, then `validateScript`, `TheaterScreen` with the story's voice language
 (`storyVoiceLanguage(story.language)`), so a German story speaks German in an English app; the theater's chrome follows
 the app language); a story that can't be read or breaks a rule shows "This story can't be played"; deleting is behind
 the parent gate, which says how many stories were made from it (they are rebased, not deleted). Without stories it
 says where they come from and offers "Make a story". The shell passes the writer's doors (`onMakeStory`,
-`onOpenDraft`, `onMakeNewFrom`): `library` doesn't use `writing`.
+`onOpenDraft`, `onMakeNewFrom`, `onTranslate`): `library` doesn't use `writing`.
 
 **Samples** (plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): `stories` installs its part of
 the app's sample pack through two ports, called by the shell's sample install (`lib/app/sample_install.dart`) after
