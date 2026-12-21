@@ -1551,7 +1551,7 @@ Decisions:
 - **The demo exploration** of "Free and local models" is subsumed: its free model through an account the project
   provides is option 1 of this spike, and its conflicts are the spike's questions.
 
-### Easy AI access: the owner's answers (owner, 2026-12-21): **PARTLY DECIDED; a research spike for 3, 6 and 8**
+### Easy AI access: the owner's answers (owner, 2026-12-21): **PARTLY DECIDED; a research spike for 3, 6 and 8; completed in the next section**
 The owner's answers to the twelve decisions of the [easy AI access](docs/evaluations/easy-ai-access.md) report,
 verbatim:
 
@@ -1598,6 +1598,123 @@ What each means:
 - **Earlier on 8 (in the same conversation):** the owner asked whether selling subscriptions only is looser. The
   answer: not legally (still a trader with the same steps), but the fees are lower and a lapsing monthly allowance is
   likely fine, so subscriptions first, pending V6 and V7.
+
+### Easy AI access: the owner's decisions (owner, 2026-12-21): **DECIDED; M5 batch "Easy AI access & content safety" planned**
+The owner's second answer on the twelve decisions of the [easy AI access](docs/evaluations/easy-ai-access.md) report
+and on the [rules research](docs/evaluations/easy-ai-access-rules.md), verbatim:
+
+> "alright AI Access, looks good:
+> 1. yes
+> 5. yes 2.99 or maybe 1.99 could be good, maybe let's aim for 1.99 and offer 1 euro of credit, please check and
+> recommen for profitability and attractiveness.
+> 6. alright. we should write for families and parents to watch with their kids or something similar. Also mention the
+> audience settings and who they are for
+> 7. we can already judge a lot of these things from the research: Gewerbeanmeldung with kleinunternehmer regelung is
+> enough, openrouter accepts this type of usage. Usage for 18+: that would only restrict direct uncontrolled api usage,
+> we disregard that. But we need to add checks for improper language for all but the oldest audience setting. Ideally
+> we should also scan pictures locally for improper content. All stories must be marked with their intended audience.
+> Plan that in where appropriate. if we have a database and a service anyway lets add a spike to upload and download
+> complete stories, to browse and share between users. for the beta it's enough to have an export and import button
+> for stories, later maybe for resources too.
+>
+> 8. okay that's all fine, I don'T think you need IHK chamber fee for Kleinunternehme Gewerbeanmeldung. a) Consider my
+> employment contract dealt with. b) We skip the vendor messages. c)Tax advisor only at the very end if necessary. d)
+> done e) will do that when we prepare the beta or a as soon as needed for velopment.
+> plan the rest before beta
+>
+> 10. okay
+> 11. we can allow free models via the settings or what do you mean?
+> everything else as recommend. make plans for everything to have it ready before beta.
+> We will do beta in germany. release: all german and english speaking countries in the eu."
+
+On 8, (a)–(e) are the rules research's suggested order: a = the employment contract, b = the vendor messages, c = the
+tax adviser, d = registering the business, e = the store agreements and the OpenRouter organisation account. 2, 4, 9
+and 12 were decided earlier (section above).
+
+What each means:
+- **1 (decided):** keep the own key and the own endpoint, add "Kritzel AI" through per-install keys from a minimal key
+  service; [ADR-0027](docs/architecture/adr/0027-kritzel-ai-per-install-keys.md) accepted and numbered.
+- **3 (closed without vendor messages, 8b):** no message goes to OpenRouter, Apple or Google. The owner judged from the
+  research that OpenRouter accepts per-install keys inside a product (the management API's "unique API keys for each
+  customer instance", the DPA's "End Customers"). The 18+ rule binds whoever uses OpenRouter directly; in the app the
+  parent is the user, so it is disregarded. V7 (whether a monthly allowance may lapse at the period's end) stays
+  unverified: the app words it as a "monthly allowance".
+- **5 (decided, the price recommended):** the subscription first, **1.99 EUR a month with 1 EUR of AI allowance a
+  month** (the owner's aim). The coordinator's check:
+  - 1.99 EUR gross, minus 19 % VAT (the stores remit it) = 1.672 EUR net; minus 15 % store fee (Google's EEA
+    subscriptions, [rules research](docs/evaluations/easy-ai-access-rules.md) V6, *verified*; Apple's Small Business
+    Program, *verified* in the [report](docs/evaluations/easy-ai-access.md)) = **1.42 EUR proceeds**. In the other
+    release countries VAT is 17–23 % (Ireland's 23 % gives 1.38 EUR).
+  - The 1 EUR allowance fully used, plus OpenRouter's 5.5 % = 1.06 EUR: **worst-case margin +0.36 EUR** a month.
+  - Typical use (8 stories): about 0.04 EUR without the AI clean-up, about 0.43 EUR with one clean-up per story:
+    **margin +1.00 to +1.38 EUR**.
+  - 1 EUR is about 190 stories without clean-up, or about 18 with one clean-up each.
+  - Cloudflare's free tier likely covers the beta; the paid plan (about 4.60 EUR a month) is covered by about 13
+    full-use subscribers.
+  - **Recommended (the owner's confirmation pending):** 1.99 EUR a month with a 1 EUR allowance, shown as stories
+    ("about 150 stories a month"), not as euros, with a cost note for the AI clean-up (about 12 stories each); a yearly
+    plan later (e.g. 19.99 EUR); consumable packs later as an add-on that never expires. Decision 4's 10-credit starter
+    for public installs and the beta's invite-code allowance (about 1 USD a month) stay.
+- **6 (decided):** not in the Kids Category; a general category, rated for all ages. The store texts speak to families
+  and parents ("for parents to make and watch with their children"), not "for kids" (Apple 2.3.8), and explain the
+  audience settings and whom each is for.
+- **7 (decided, the risks accepted):** no lawyer. The owner accepts the remaining legal risk: Art. 8 GDPR wording, the
+  withdrawal wording for store purchases, a DPIA and the record of processing are drafted from the research without a
+  lawyer's check. Further:
+  - a Gewerbe with the Kleinunternehmer rule is enough;
+  - OpenRouter's terms fit this use;
+  - OpenRouter's 18+ rule is disregarded (the parent is the user).
+- **7, the owner's new content rules (decided; details recommended, the owner's confirmation pending):**
+  - **A check for improper language** for every audience but the oldest, on the device. It covers the AI's text and the
+    family's typed or dictated input to the AI. Recommended: a German and English word list plus the model's
+    instruction; on a hit one silent retry, then "not suitable for this audience" with a parent-gated override.
+  - **Pictures scanned on the device for improper content**, "ideally": a spike first for a small, permissively
+    licensed on-device model (nudity, violence) that doesn't flag children's drawings falsely. Recommended: it runs
+    before a picture goes to the AI and on import, a flagged picture isn't sent, a parent may override.
+  - **Every story is marked with its intended audience.** Recommended: child (the default), teen, adult, plus an
+    optional custom text added to the fixed rules; story cards show the audience; an import above the device's
+    audience opens only behind the parent gate.
+  - **Sharing stories online:** a spike to upload, browse and download complete stories through the service, after the
+    beta (it brings the DSA's hosting duties: notice and action, moderation). For the beta an export and an import
+    button for stories (the `.story` sharing line); resources later.
+- **8 (decided):**
+  - (a) the employment contract is dealt with;
+  - (b) no vendor messages;
+  - (c) a tax adviser only at the very end, if needed;
+  - (d) the Gewerbe is registered, with the Kleinunternehmer rule;
+  - (e) the store agreements, the OpenRouter organisation account, Cloudflare and the Google Cloud project when the
+    beta is prepared, or earlier when development needs them;
+  - "plan the rest before beta".
+
+  The IHK: membership comes with the Gewerbe, but no fee is due at this size (§ 3 IHKG: none while the profit stays at
+  or under 5,200 EUR, none in the first two years for a new founder). Recommended (the owner's confirmation pending):
+  - get a USt-IdNr when opening the accounts: a Kleinunternehmer still owes reverse-charge VAT on services bought abroad
+    (OpenRouter, Cloudflare), § 13b UStG;
+  - a postal address for the Impressum and the DSA trader details (the owner's own, or a business-address service).
+- **10 (decided):** Android gets a `play` and an `fdroid` flavour; F-Droid keeps the own key and the own endpoint, without
+  Kritzel AI, purchases or Play Integrity; iOS has one build.
+- **11 (pending the owner's yes):** with the family's own key, free models stay selectable in the AI settings behind the
+  parent-gated "show unmeasured free models" setting with its warning (decided 2026-12-20). The project-paid Kritzel AI
+  keys offer no `:free` models: their free limits are shared per account, and none passes the scan or the parts today;
+  one can be added to Kritzel AI's guardrail if it passes the 0 USD recheck later.
+- **"Everything else as recommended":** the rules research's recommendations for 5–8 apply where the owner said nothing
+  else. The order before the beta (recommended, the owner's confirmation pending):
+  1. the review fixes (2 plans);
+  2. the batch "Lighting & looks", the single plan tablet-effects and that batch's architecture review;
+  3. the batch "Easy AI access & content safety" (9 plans, with the image check spike alongside before it);
+  4. the extensibility spike;
+  5. the offline batch, `.story` export and import, the M5 audio spike and the system pieces, and the basic figure
+     animation;
+  6. the beta preparation: store texts, the website, TestFlight external testing and Google's closed test (12 testers
+     for 14 days).
+- **Beta and release countries:**
+  - the beta runs in Germany;
+  - the public release goes to the German- and English-speaking EU countries: Germany, Austria, Luxembourg, Belgium,
+    Ireland and Malta;
+  - the US (and COPPA) are out of scope.
+- **The website (recommended):** a static project site on GitHub Pages (`kritzeltheater.app`, the website line's
+  stage 1) with the Impressum, the privacy policy and the terms for the allowance and credits, drafted from the
+  research; the owner provides the address.
 
 ### The home: play a story, create a story (owner, 2026-12-20): **DECIDED, built in plan one-tap-story**
 The owner's answer to question 5 of the batch "One-tap story" (2026-12-20, verbatim): "play example should be at the
