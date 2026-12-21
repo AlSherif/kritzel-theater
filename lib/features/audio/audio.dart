@@ -74,5 +74,5 @@ export 'voices/domain/voice_source.dart' show VoiceSource, VoiceUnavailable;
 export 'voices/presentation/voice_licences.dart' show registerVoiceLicences;
 export 'voices/presentation/voice_providers.dart'
     show deviceVoiceProvider, voicePacksProvider;
-export 'voices/presentation/voice_settings_screen.dart'
-    show VoiceSettingsScreen;
+export 'voices/presentation/voice_settings_section.dart'
+    show VoiceSettingsSection;

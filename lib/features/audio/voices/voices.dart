@@ -2,7 +2,7 @@
 
 /// Part `voices` of `audio`: speaks lines ([VoiceSource] with [SpokenLine]) with the app's own
 /// voices (voice packs, the clip cache) or the device's text-to-speech and Personal Voice, keeps
-/// the family's voice choices and hosts the Voices settings. Uses the part `playback`. See
+/// the family's voice choices and the Voices section of the settings. Uses the part `playback`. See
 /// docs/modules/audio.md, "Structure (level 2)".
 library;
 
@@ -19,4 +19,4 @@ export 'domain/voice_source.dart' show VoiceSource, VoiceUnavailable;
 export 'presentation/voice_licences.dart' show registerVoiceLicences;
 export 'presentation/voice_providers.dart'
     show deviceVoiceProvider, voicePacksProvider;
-export 'presentation/voice_settings_screen.dart' show VoiceSettingsScreen;
+export 'presentation/voice_settings_section.dart' show VoiceSettingsSection;

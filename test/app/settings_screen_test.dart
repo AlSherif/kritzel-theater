@@ -6,12 +6,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app_language.dart';
 import 'package:kritzel_theater/app/settings_screen.dart';
+import 'package:kritzel_theater/app/sound_and_speech_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
-import 'package:kritzel_theater/features/audio/audio.dart'
-    show VoiceSettingsScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,19 +54,23 @@ void main() {
         ));
         await tester.pumpAndSettle();
         expect(find.text(l10n.settings), findsOneWidget);
-        for (final key in ['settingsStage', 'settingsVoices', 'settingsAi']) {
+        for (final key in [
+          'settingsStage',
+          'settingsSoundAndSpeech',
+          'settingsAi'
+        ]) {
           expect(tester.getSize(find.byKey(ValueKey(key))).height,
               greaterThanOrEqualTo(72));
         }
 
         expect(find.text(l10n.settingsStage), findsOneWidget);
-        expect(find.text(l10n.settingsVoices), findsOneWidget);
-        // The language row comes first, then Stage and Voices, the licences last.
+        expect(find.text(l10n.settingsSoundAndSpeech), findsOneWidget);
+        // The language row comes first, then Stage and Sound and speech, the licences last.
         double top(String key) =>
             tester.getTopLeft(find.byKey(ValueKey(key))).dy;
         expect(top('settingsLanguage'), lessThan(top('settingsStage')));
-        expect(top('settingsStage'), lessThan(top('settingsVoices')));
-        expect(top('settingsVoices'), lessThan(top('settingsAi')));
+        expect(top('settingsStage'), lessThan(top('settingsSoundAndSpeech')));
+        expect(top('settingsSoundAndSpeech'), lessThan(top('settingsAi')));
         await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
         await tester.tap(find.byKey(const ValueKey('settingsAi')));
         await tester.pumpAndSettle();
@@ -84,18 +87,18 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
         expect(find.byType(StageSettingsScreen), findsOneWidget);
-        expect(find.byType(VoiceSettingsScreen), findsNothing);
+        expect(find.byType(SoundAndSpeechScreen), findsNothing);
         await tester.tap(find.byType(BackButton));
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
         expect(find.byType(StageSettingsScreen), findsNothing);
 
-        await tester
-            .ensureVisible(find.byKey(const ValueKey('settingsVoices')));
-        await tester.tap(find.byKey(const ValueKey('settingsVoices')));
+        await tester.ensureVisible(
+            find.byKey(const ValueKey('settingsSoundAndSpeech')));
+        await tester.tap(find.byKey(const ValueKey('settingsSoundAndSpeech')));
         await tester.pumpAndSettle();
-        expect(find.byType(VoiceSettingsScreen), findsOneWidget);
+        expect(find.byType(SoundAndSpeechScreen), findsOneWidget);
         expect(find.byType(StageSettingsScreen), findsNothing);
         expect(tester.takeException(), isNull);
       });

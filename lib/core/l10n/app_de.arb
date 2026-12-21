@@ -303,7 +303,6 @@
   "settingsStage": "Bühne",
   "settingsStageHint": "Wer spricht, Text auf der Bühne",
   "settingsVoices": "Stimmen",
-  "settingsVoicesHint": "Tempo, Stimmen und eigene Stimme",
   "settingsAi": "KI (OpenRouter)",
   "settingsAiHint": "Verbindung und Modelle",
   "aiIntro": "Kritzel-Theater kann KI über dein eigenes OpenRouter-Konto nutzen. Du bezahlst OpenRouter direkt, und der Schlüssel bleibt auf diesem Gerät. Nichts wird gesendet, bevor du in der App zustimmst.",
