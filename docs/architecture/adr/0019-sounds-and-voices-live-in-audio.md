@@ -87,7 +87,8 @@ only performs. The engine was about 4,000 lines of `theater`, built behind ports
   narrator's voice and the app's language, once by itself the first time it opens on the device, again on its speaker
   button (`ScreenHint`, 48 dp). When a hint plays is the use case `ScreenHints` (`hints/domain`): only while hints are
   on, only lines not heard yet, never while dictation, a recording or a show holds the sound focus (it waits while
-  another hint plays), marked heard when it starts; a voice that can't speak disables the button. The texts are ARB
+  another hint plays), marked heard once spoken or stopped (not when the voice failed); the button never speaks into a
+  dictation, a recording or a show, and after a voice failure it shows a muted speaker and tries again on a tap. The texts are ARB
   strings each screen passes; the memory (`HintMemory`, `shared_preferences` keys `audio.hints.on` and
   `audio.hints.heard`) is a plain set of screen ids per device, unknown ids kept (ADR-0026). Not on the settings, the
   parent gate, the consent or a running show.

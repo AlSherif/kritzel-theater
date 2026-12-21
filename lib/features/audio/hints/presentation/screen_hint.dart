@@ -19,8 +19,9 @@ import 'hint_voice.dart';
 /// wasn't heard either. A tap always plays the lead and the text again. The hint stops when its
 /// route is covered (another screen, a dialog, a sheet), when the widget goes away, and when
 /// dictation, a recording or a show takes the sound focus. A screen whose hint changes with its
-/// step gives each step its own [id] (a new id plays once by itself too). Once the voice turned
-/// out unable to speak, the button is disabled with the tooltip "Hints can't be spoken here".
+/// step gives each step its own [id] (a new id plays once by itself too). When the voice turned
+/// out unable to speak, the button shows a muted speaker with the tooltip "Hints can't be spoken
+/// on this device", and a tap tries again.
 class ScreenHint extends ConsumerStatefulWidget {
   const ScreenHint({super.key, required this.id, required this.text, this.lead})
       : assert(id != '');
@@ -110,8 +111,9 @@ class _ScreenHintState extends ConsumerState<ScreenHint> {
       tooltip: canSpeak ? l10n.hintAgain : l10n.hintUnavailable,
       iconSize: 32,
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      onPressed: canSpeak ? () => unawaited(_play()) : null,
-      icon: const Icon(Icons.volume_up_rounded),
+      // Still a tap after a failure: the voice may only have been late.
+      onPressed: () => unawaited(_play()),
+      icon: Icon(canSpeak ? Icons.volume_up_rounded : Icons.volume_off_rounded),
     );
   }
 }
