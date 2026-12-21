@@ -19,6 +19,10 @@ String newStoryId([Random? random]) {
   ].join();
 }
 
+/// The language a story in [language] is translated into (plan versions-and-translation, German
+/// and English only): English for a German story (and any other), German for an English one.
+String translationTargetOf(String language) => language == 'en' ? 'de' : 'en';
+
 /// A story: metadata plus its content (ADR-0003).
 ///
 /// Immutable: the constructor copies [tags], [marks] and [sources]. It knows no wire format; the

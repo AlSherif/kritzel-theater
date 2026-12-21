@@ -853,5 +853,18 @@
   "hintStoryReview": "Hier ist deine neue Geschichte. Hör sie dir an, ändere eine Szene, wenn du magst, und behalte sie, wenn sie dir gefällt.",
   "hintStoryEditor": "Tipp einen Satz an, um ihn zu ändern oder mit deiner eigenen Stimme aufzunehmen. Dann speichere die Geschichte.",
   "hintTryOnStage": "Such eine Bühne und bis zu vier Figuren aus und schau ihnen in einer kleinen Vorstellung zu.",
-  "hintRecord": "Tipp auf das Mikrofon und sag den Satz. Dann hör ihn dir an und behalte ihn, wenn er dir gefällt."
+  "hintRecord": "Tipp auf das Mikrofon und sag den Satz. Dann hör ihn dir an und behalte ihn, wenn er dir gefällt.",
+  "storyVersionNumber": "Version {number}",
+  "storyVersions": "Versionen",
+  "storyVersionsOf": "Versionen von „{title}“",
+  "storyLanguages": "Auf {languages}",
+  "storyMore": "Mehr",
+  "translateIntoEnglish": "Ins Englische übersetzen",
+  "translateIntoGerman": "Ins Deutsche übersetzen",
+  "translateTitle": "Geschichte übersetzen",
+  "translateExplain": "Aus „{title}“ wird eine neue Geschichte auf {language}. Deine Geschichte bleibt, wie sie ist. Sätze, die du aufgenommen hast, bleiben bei ihr: In der neuen Geschichte sprechen die Stimmen jeden Satz.",
+  "translating": "Deine Geschichte wird übersetzt …",
+  "translateInvalid": "Die Übersetzung hat nicht geklappt. Noch einmal versuchen?",
+  "translateTooLong": "Diese Geschichte ist zu lang, um sie in einem Stück zu übersetzen.",
+  "hintTranslate": "Hier wird deine Geschichte in eine andere Sprache übersetzt. Tipp auf den großen Knopf. Du bekommst eine neue Geschichte, und deine Geschichte bleibt, wie sie ist."
 }

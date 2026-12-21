@@ -31,8 +31,9 @@ wires to the theater; `playableStoriesProvider` to show a scene's screen as it i
 **Used by:** `stories`' Stories tab (a card's "Edit") and review ("Edit") through the `StoryEditing` port; the shell
 wires it.
 **Invariants:** the editor holds no rule of a valid story: every change is one of `stories/script`'s pure edit
-operations, which refuse an edit that brings in a blocking issue the script didn't have; the store validates again on
-save. It writes nothing but through `stories` and `audio`. Recordings made in a session that no stored story uses are
+operations, which refuse an edit that brings in a blocking issue the script didn't have and say `Unchanged` for a
+no-op (the same place, size, figure, screen or fill: no undo step, nothing unsaved; the controller keeps no no-op rule
+of its own, review D5); the store validates again on save. It writes nothing but through `stories` and `audio`. Recordings made in a session that no stored story uses are
 deleted when the editor closes (`RecordingTidier`), so an unsaved or undone recording leaves nothing behind.
 **Internal layout:**
 - `domain/editor_session.dart`: `EditorSession(script)`: the script now, undo and redo (`maxHistory` 50), `unsaved`
@@ -71,7 +72,7 @@ sequenceDiagram
   Ed->>Rec: showRecordSheet(text, speaker)
   Rec-->>Ed: RecordingKept(id, isNew)
   Ed->>Script: attachRecording(script, line, ClipRef(id))
-  Script-->>Ed: Edited(script) | EditRefused(reason)
+  Script-->>Ed: Edited(script) | Unchanged | EditRefused(reason)
   Family->>Ed: Save
   Ed->>Lib: save(story with the edited script)
 ```
@@ -85,7 +86,7 @@ sequenceDiagram
   E->>V: cast, the scene with its screen resolved, images, chosen role
   V-->>E: onMove(role, StagePoint) or onScale(role, size)
   E->>S: moveStart or scaleStart (pure, checked)
-  S-->>E: Edited(script) or EditRefused(reason)
+  S-->>E: Edited(script), Unchanged or EditRefused(reason)
   E->>V: the scene as edited (undo history updated)
 ```
 One finger drags a role, two fingers size it about its foot point (a pinch beside the figures sizes the chosen role);

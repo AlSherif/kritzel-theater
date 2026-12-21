@@ -359,6 +359,39 @@ flutter test test/eval/story_eval_test.dart` (results in `build/eval/story-types
 - **Haiku writes one scene** in seven of eight stories here (Muse two or three). Not specific to the library; noted for
   the story modifiers' round 2 (plan [modifiers-round-2](../plans/m4-one-tap-story-8-modifiers-round-2.md)).
 
+## Translation
+Measured 2026-12-21 with plan [versions-and-translation](../plans/m4-one-tap-story-5-versions-and-translation.md)
+(Decision 9), on the owner's key, text only: six translations and two stories for **0.0044 USD** (cap 0.05). Six of
+the sample stories in `assets/samples/stories/` (owl, cat, magic in German; owl, meadow, room in English) went
+through the app's own translator (`OpenRouterStoryTranslator`, translation format v1) on the `story` slot's default
+model, Muse Ember 1.1 at `low`; then two English stories were written from figures with German names (Decision 8).
+Run: `KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/translation_eval_test.dart` (results in
+`build/eval/translation/`, not committed; the dry run `translation_eval_dry_run_test.dart` runs in every
+`flutter test`).
+
+| Sample | To | Title | Texts | Over the asked / the stored limit | Role names changed | Sends | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| owl (de) | en | The Owl and the Wind | 14 | 0 / 0 | 5/5 | 1 | 0.0004 |
+| cat (de) | en | The Little Cat Falls Asleep | 17 | 0 / 0 | 4/4 | 1 | 0.0003 |
+| magic (de) | en | The Little Witch and the Heart | 14 | 0 / 0 | 5/5 | 1 | 0.0005 |
+| owl (en) | de | Detektiv Eule und der Wind | 18 | 0 / 0 | 5/5 | 1 | 0.0005 |
+| meadow (en) | de | Die Sonne, die zurückkam | 20 | 0 / 0 | 6/6 | 1 | 0.0005 |
+| room (en) | de | Ein Lied für die Sonne | 17 | 0 / 0 | 2/2 | 1 | 0.0005 |
+
+| English story from German figures | Role names | Sends | Cost USD |
+| --- | --- | --- | --- |
+| Igel and Eule | Hedgehog, Owl | 1 | 0.0009 |
+| Fuchs and Katze | Fox, Cat | 1 | 0.0008 |
+
+- **Every translation valid in one send:** no retry, no repair round; every text within the asked limit (the
+  writer's own, or 1.5 times the original), so none near the stored one. 1.6–3.2 s per story, about 0.0005 USD.
+- **Role names translated** as descriptions ("die Eule" → "the Owl", "the girl with the high ponytail" → "das
+  Mädchen mit dem hohen Zopf"); the samples chosen have no given names, so "a given name stays" is covered by the
+  unit test of the instructions only. One small slip: "the tiny sister" became "die winzige Schwester", where the
+  German sample says "die ganz kleine Schwester"; both are right.
+- **Decision 8 works:** with the new cast sentence the writer named the German figures "Igel", "Eule", "Fuchs" and
+  "Katze" in English (Hedgehog, Owl, Fox, Cat) in both stories.
+
 ## Further findings
 - **No text slot in `ai_access`.** Only `AiModelSlot.vision` exists. The eval sent text-only requests on it with the
   model set per run. The app needs a story slot (`AiModelSlot.story`) with its own model setting and default

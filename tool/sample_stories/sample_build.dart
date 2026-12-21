@@ -370,7 +370,7 @@ Future<List<Story>> buildStories(SampleLibraries libs, Directory answers,
       var script = (written.content as ScriptedStory).script;
       for (final edit in samplePolish[id] ?? const <SampleEdit>[]) {
         script = switch (edit.apply(script)) {
-          Edited(:final script) => script,
+          Edited(:final script) || Unchanged(:final script) => script,
           EditRefused(:final reason) => throw StateError(
               '$id: the polish "${edit.what}" was refused ($reason)'),
         };

@@ -270,7 +270,8 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                       : const StoriesTab(
                           onMakeStory: _makeStory,
                           onOpenDraft: openStoryDraft,
-                          onMakeNewFrom: makeNewStoryFrom),
+                          onMakeNewFrom: makeNewStoryFrom,
+                          onTranslate: translateStoryFrom),
                   LibraryTab.figures => trip
                       ? FiguresTab(onMakeStory: _addFigures, addToStory: true)
                       : const FiguresTab(onMakeStory: _makeStoryWith),

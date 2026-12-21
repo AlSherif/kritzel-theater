@@ -156,6 +156,20 @@ class Placement {
 
   /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
   final JsonExtras extras;
+
+  /// Value equality, so an edit that puts back what is there is no edit (review D5).
+  @override
+  bool operator ==(Object other) =>
+      other is Placement &&
+      other.role == role &&
+      other.at == at &&
+      other.facing == facing &&
+      other.scale == scale &&
+      other.figure == figure &&
+      other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(role, at, facing, scale, figure, extras);
 }
 
 /// A point on the fixed-aspect stage, normalized: both coordinates 0..1 inclusive.
@@ -170,6 +184,20 @@ class StagePoint {
 
   /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
   final JsonExtras extras;
+
+  /// Value equality (review D5).
+  @override
+  bool operator ==(Object other) =>
+      other is StagePoint &&
+      other.x == x &&
+      other.y == y &&
+      other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(x, y, extras);
+
+  @override
+  String toString() => 'StagePoint($x, $y)';
 }
 
 /// The way a figure looks on stage ("looks left/right"), however its sprite is drawn: the theater
