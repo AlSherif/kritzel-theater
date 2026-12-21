@@ -1,0 +1,303 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "path-three-screens__base",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0022154,
+ "latencyMs": 14390,
+ "title": "Quaki Finds the Way Home",
+ "scenes": 3,
+ "estimatedSeconds": 48.2,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/path-three-screens__base-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7079,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2946,
+ "reasoningTokens": 1508,
+ "promptText": "Quaki gets lost and asks the cat and the owl for the way home.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 14390,
+   "costUsd": 0.0022154,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 7424,
+   "outputTokens": 2946,
+   "reasoningTokens": 1508,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki Finds the Way Home",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Quaki the frog is lost in the meadow and feels worried. He wonders who can show him the way home."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "Quaki goes to the little cat and asks for help. The cat says to follow the path to the wise owl."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "Quaki meets the sleepy owl under the tree. The owl points the way home, and Quaki thanks her."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "cat",
+      "name": "the little cat",
+      "figure": "f9",
+      "voice": "high"
+     },
+     {
+      "role": "owl",
+      "name": "the owl",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki the frog sat by the fence and looked all around.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Oh no! I wandered too far and I cannot find my way home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Maybe the little cat knows the way.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.25,
+        "y": 0.85,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "cat",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Dear little cat, can you help me find the way home?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "Of course, little frog. Follow the path until you find the big owl under the tree.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.25,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0.6,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Wise owl, the little cat sent me to you. Can you show me the way home?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Hoo, hoo. Follow the path, little frog, and you will soon see your home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Thank you, kind owl! I will hop home right away.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

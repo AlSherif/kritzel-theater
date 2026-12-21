@@ -726,7 +726,8 @@ const newSeedCarrier = 'wish';
 /// the path has three screens, so a story may move on).
 const round2ToneBases = ['cat-hearts', 'path-lost'];
 
-/// The base prompts whose inputs and languages the story ideas run on, without a prompt.
+/// The base prompts whose inputs and languages the story ideas run on, without a prompt (each
+/// idea of the list on one of them, in turn; each new idea on both).
 const round2SeedBases = ['room-screen', 'path-lost'];
 
 /// The combination check (Decision 1): a round's tone with a genre, on [round2ComboBase].
@@ -804,10 +805,12 @@ List<WriterPrompt> round2Prompts(
                   rewrites: [rewriteFor(t)],
                   variant: 'tone:${t.id}@r2'),
           ],
+    // Each idea on one of the two inputs, in turn (the pilot's 0.0018 USD a story doesn't
+    // leave room for both inputs within the cap); the new ideas on both.
     if (runs.contains(Round2Run.seeds))
-      for (final b in seedBases)
-        for (final s in round2Seeds)
-          if (picked(s.id, seedIds)) ...[
+      for (final (i, s) in round2Seeds.indexed)
+        if (picked(s.id, seedIds))
+          for (final b in [seedBases[i % seedBases.length]]) ...[
             if (rounds.contains('r1'))
               make(b, 'seed-${s.id}-r1', blank: true, seed: s.id),
             if (rounds.contains('r2'))

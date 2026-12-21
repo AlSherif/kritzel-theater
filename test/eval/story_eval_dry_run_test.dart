@@ -506,7 +506,10 @@ void main() {
     expect(count(Round2Run.blank), round2SeedBases.length);
     expect(count(Round2Run.tones), 2 * 8 * round2ToneBases.length);
     expect(count(Round2Run.tones, {'r2'}), 8 * round2ToneBases.length);
-    expect(count(Round2Run.seeds), 2 * 21 * round2SeedBases.length);
+    expect(count(Round2Run.seeds), 2 * 21, reason: 'each idea on one input');
+    expect({
+      for (final p in round2Prompts({Round2Run.seeds})) p.input,
+    }, hasLength(2), reason: 'the ideas take the inputs in turn');
     expect(count(Round2Run.newSeeds), newSeeds.length * round2SeedBases.length);
     expect(count(Round2Run.combos), 2 * round2Combos.length);
     expect(round2RunsFrom({'KRITZEL_STORY_ROUND2': 'all'}),
