@@ -29,7 +29,10 @@
 ///
 /// Inside, the module has parts (ADR-0018): `script` (the script model and its validation),
 /// `stage_sets` (stage sets, their database, editor, tab and AI) and `library` (the Story model,
-/// its storage format, the story store and the Stories tab), `writing` (the writer, "Make a story" and the review), later `sharing`; each
+/// its storage format, the story store and the Stories tab), `writing` (the writer, the one
+/// write path `WriteStory`, "Make a story" and the review, translation, the trip), `one_tap`
+/// (the "Create a story" chooser, the one-tap ways and the library tabs' story doors), later
+/// `sharing`; each
 /// a folder with its own layers and an entry `<part>/<part>.dart` that the other parts use;
 /// `scripts/check_boundaries.py` enforces them. See docs/modules/stories.md, "Structure (level
 /// 2)".
@@ -100,11 +103,16 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
         TryStageSet,
         showStageSetsOf,
         stageSetsFocusProvider;
-export 'writing/presentation/create_story_screen.dart' show openCreateStory;
-export 'writing/presentation/library_doors.dart'
-    show LibraryStoryDoors, LibraryTripBar, LibraryTripCollector;
+export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
+export 'one_tap/presentation/library_doors.dart' show LibraryStoryDoors;
 export 'writing/presentation/library_trip.dart'
-    show LibraryTrip, VisitLibrary, visitLibraryOverrides, visitLibraryProvider;
+    show
+        LibraryTrip,
+        LibraryTripBar,
+        LibraryTripCollector,
+        VisitLibrary,
+        visitLibraryOverrides,
+        visitLibraryProvider;
 export 'writing/presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'writing/presentation/story_maker_screen.dart' show StoryMakerScreen;

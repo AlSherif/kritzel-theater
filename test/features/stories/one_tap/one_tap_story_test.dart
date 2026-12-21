@@ -12,14 +12,15 @@ import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart';
+import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/writing/presentation/story_maker_controller.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
-import 'fake_find_figures.dart';
-import 'fake_script_author.dart';
+import '../writing/fake_find_figures.dart';
+import '../writing/fake_script_author.dart';
 
 // The one-tap story's orchestration (plan one-tap-story, T3): a fake chain that "cuts" two
 // figures per picture into the harness's real drawing library, the real stage set core and

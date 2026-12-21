@@ -9,10 +9,9 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
 
 import '../../library/library.dart' show StoryBrief;
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
+import '../../writing/writing.dart' show StoryMaking, maxMakerPromptLength;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
-import '../domain/story_making.dart';
-import '../domain/story_session.dart' show maxMakerPromptLength;
 
 /// Where the one-tap screen is.
 enum OneTapPhase {

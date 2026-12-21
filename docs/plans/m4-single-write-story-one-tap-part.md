@@ -233,3 +233,10 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
   "Try again", the maker's write and change round, the idea: same sources). `flutter test test/features/stories`:
   941 passed before the parity group, the three changed files 60 passed after it. Decision: the maker passes its cached
   request as `Future.sync(request)` so a synchronous throw still ends as `failed`.
+- T3 done: the part `one_tap` (`one_tap/one_tap.dart`, domain: session and `OneTapStory`; presentation: the chooser,
+  controller, screen, `oneTapStoryProvider`, `LibraryStoryDoors`), `parts.stories` gains `one_tap → script, library,
+  stage_sets, writing`; `LibraryTripCollector` and `LibraryTripBar` moved into `writing/presentation/library_trip.dart`;
+  tests moved to `test/features/stories/one_tap/`. Deviation from Decision 6: `CreateStoryChoices` and
+  `createStoryChoicesProvider` stay in `writing` (the maker's own library switch uses them; `one_tap` reads them
+  through the entry). `flutter analyze` clean; `flutter test test/features/stories test/app test/architecture`: 1,079
+  passed; boundary check: only the expected level-2 diagram violation before T4.

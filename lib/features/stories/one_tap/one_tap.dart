@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/// `one_tap`, a part of `stories` (ADR-0018, review E1): the ways to start a story. The "Create
+/// a story" chooser ([CreateStoryScreen], [openCreateStory]; the way chosen last remembered on
+/// the device), "One picture, one tap" and "One idea, one tap" (the use case [OneTapStory] with
+/// its session [OneTapSession], [OneTapScreen] over its controller; plans one-tap-story and
+/// story-types-b-c) and the story doors the library's tabs are given ([LibraryStoryDoors]).
+/// It writes through `writing`'s one write path (`WriteStory`, review E2) and opens its maker
+/// and review; uses the parts `writing`, `library`, `stage_sets` and `script`.
+///
+/// The entry the other parts of `stories` use (the module's own public entry is `stories.dart`;
+/// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "One tap (part)".
+library;
+
+export 'domain/one_tap_session.dart'
+    show OneTapRow, OneTapSession, OneTapState, OneTapStep;
+export 'domain/one_tap_story_use_case.dart'
+    show
+        OneTapDone,
+        OneTapEnd,
+        OneTapFailed,
+        OneTapRun,
+        OneTapStopped,
+        OneTapStory,
+        OneTapWriteFailed,
+        OneTapWriteFailure;
+export 'presentation/create_story_screen.dart'
+    show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
+export 'presentation/library_doors.dart' show LibraryStoryDoors;
+export 'presentation/one_tap_screen.dart' show OneTapScreen;
+export 'presentation/one_tap_providers.dart' show oneTapStoryProvider;
