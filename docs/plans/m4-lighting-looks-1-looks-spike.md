@@ -220,3 +220,13 @@ revision 2 covered by that approval and the owner's decisions named above.
   `customParticles`). All additions keep the existing behaviour when not used (the stage passes none of them).
   Tests: `test/features/theater/effects/looks_test.dart` (25), `flutter test test/features/theater/effects/` 144 passed.
   Decision: the night steps are code constants (like `LightStrength`), their share per time of day is data.
+- T4 (code): draft definitions `tool/story_player/looks/{times,seasons,weathers,moods,variants,toolkit}.json` +
+  `looks.v1.schema.json` (draft 2020-12, no `additionalProperties: false`); reader `tool/story_player/look_definitions.dart`
+  (ADR-0026: unknown keys kept and noted, newer versions read, broken definitions skipped, unknown ids fall back to the
+  axis's neutral entry, a variant to its renderer's default); `looks/looks_embedded.dart` (generated copy so the lab has
+  the files on any device; `UPDATE_LOOKS=1 flutter test test/tool/look_definitions_test.dart`); the looks lab
+  `tool/story_player/looks_lab.dart` (palette button, `STORY_PLAYER_LOOKS=1`, `LOOKS_LAB_AUTO=tour|bench|answers`,
+  `LOOKS_DIR` to read edited files on a simulator) reusing `LightingLabGame`. Test `test/tool/look_definitions_test.dart`
+  (12). Decisions: weather `neutral` and a family setting "Looks: off" drop the season, weather and mood grades but keep
+  the time of day (night is a story event); the toolkit's reach range widened to 40..2400 (a stream from an edge must
+  cross the 1920-unit stage). The tour on the simulator follows with T6's measurements.

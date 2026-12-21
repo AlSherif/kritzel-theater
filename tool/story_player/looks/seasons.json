@@ -1,0 +1,47 @@
+{
+  "format": "kritzel-theater.looks",
+  "version": 1,
+  "description": "The seasons (plan looks-spike, item 3; draft): a second axis next to the weather, each a colour grade that combines with any weather and time of day (order: time, season, weather, mood). 'warm', 'green' and 'cool' scale the saturation of the reds to yellows, the greens and the blues to purples.",
+  "definitions": [
+    {
+      "id": "none",
+      "axis": "season",
+      "labels": { "de": "Keine Jahreszeit", "en": "No season" },
+      "writerHint": "Neutral: the drawing's own colours; the default when the story names no season.",
+      "grade": {}
+    },
+    {
+      "id": "winter",
+      "axis": "season",
+      "labels": { "de": "Winter", "en": "Winter" },
+      "writerHint": "Cold colours: blue and white stronger, the warm colours dimmer; snow fits.",
+      "grade": { "saturation": 0.9, "level": 0.98, "tint": "#D8E6F8", "tintAmount": 0.14, "warm": 0.62, "green": 0.72, "cool": 1.35, "shadows": "#4E6A9E", "highlights": "#F4F9FF", "split": 0.14 },
+      "glow": { "colour": 0.85 },
+      "variants": { "snow": "snow.light", "clouds": "clouds.snow" }
+    },
+    {
+      "id": "spring",
+      "axis": "season",
+      "labels": { "de": "Frühling", "en": "Spring" },
+      "writerHint": "Fresh: green and white stronger, a little yellow and gold; a light rain fits.",
+      "grade": { "saturation": 1.06, "level": 1.03, "tint": "#F2FFE4", "tintAmount": 0.06, "warm": 1.02, "green": 1.35, "cool": 0.95, "highlights": "#FFF4CC", "shadows": "#4A6A4A", "split": 0.07 },
+      "variants": { "rain": "rain.drizzle" }
+    },
+    {
+      "id": "summer",
+      "axis": "season",
+      "labels": { "de": "Sommer", "en": "Summer" },
+      "writerHint": "A golden glow: rich greens and browns, the warm colours strongest.",
+      "grade": { "saturation": 1.14, "contrast": 1.06, "level": 1.03, "tint": "#FFD27A", "tintAmount": 0.12, "warm": 1.3, "green": 1.15, "highlights": "#FFE6A0", "shadows": "#6A4A2A", "split": 0.08 },
+      "glow": { "strength": 1.1, "colour": 1.1 }
+    },
+    {
+      "id": "autumn",
+      "axis": "season",
+      "labels": { "de": "Herbst", "en": "Autumn" },
+      "writerHint": "A bit grey, with yellow, red, orange and brown stronger; wind with leaves fits.",
+      "grade": { "saturation": 0.84, "contrast": 1.02, "level": 0.97, "tint": "#D8A26A", "tintAmount": 0.1, "warm": 1.5, "green": 0.62, "cool": 0.72, "highlights": "#FFD8A0", "shadows": "#5A3A2A", "split": 0.1 },
+      "variants": { "clouds": "clouds.rain" }
+    }
+  ]
+}

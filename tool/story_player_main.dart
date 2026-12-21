@@ -10,7 +10,8 @@
 // stage plays its own effects, the overlay only labels the stage wishes); the effects lab (the
 // flask in the app bar) plays every effect on a demo drawing, paper or a bundle plate; the
 // lighting lab (the bulb; plan lighting-spike, docs/evaluations/lighting.md) plays the lighting
-// prototypes on the demo meadow, paper or the six real sheets.
+// prototypes on the demo meadow, paper or the six real sheets; the looks lab (the palette; plan
+// looks-spike, docs/evaluations/looks.md) plays round 2's looks from the draft look definitions.
 //
 // Build the bundle first (local only; real photo derivatives are never committed):
 //
@@ -48,6 +49,7 @@ import 'package:material_ui/material_ui.dart';
 import 'story_player/bundle.dart';
 import 'story_player/effects_lab.dart';
 import 'story_player/lighting_lab.dart';
+import 'story_player/looks_lab.dart';
 import 'story_player/story_overlay.dart';
 
 /// Plays the first story whose file path contains this text at once (for checks without a tap,
@@ -61,6 +63,10 @@ const _autoDefine = String.fromEnvironment('EFFECTS_LAB_AUTO');
 /// Opens the lighting lab at once (`1`; also with LIGHTING_LAB_AUTO=bench, tour or motion).
 const _lightingDefine = String.fromEnvironment('STORY_PLAYER_LIGHTING');
 const _lightingAutoDefine = String.fromEnvironment('LIGHTING_LAB_AUTO');
+
+/// Opens the looks lab at once (`1`; also with LOOKS_LAB_AUTO=bench, tour or answers).
+const _looksDefine = String.fromEnvironment('STORY_PLAYER_LOOKS');
+const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 
 /// The story format version from which the stage plays a story's effects itself (format v2,
 /// plan script-format-change).
@@ -143,6 +149,8 @@ class _StoryListState extends State<_StoryList> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLighting());
+    } else if (_looksDefine.isNotEmpty || _looksAutoDefine.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openLooks());
     }
     final (bundle, dir) = await Bundle.load();
     if (bundle == null) {
@@ -176,6 +184,9 @@ class _StoryListState extends State<_StoryList> {
 
   void _openLighting() => unawaited(Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const LightingLab())));
+
+  void _openLooks() => unawaited(Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const LooksLab())));
 
   void _openLab() => unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => EffectsLab(bundle: _bundle))));
@@ -235,6 +246,12 @@ class _StoryListState extends State<_StoryList> {
             tooltip: 'Lighting lab',
             onPressed: _openLighting,
             icon: const Icon(Icons.lightbulb_outline),
+          ),
+          IconButton(
+            key: const ValueKey('openLooks'),
+            tooltip: 'Looks lab',
+            onPressed: _openLooks,
+            icon: const Icon(Icons.palette_outlined),
           ),
           PopupMenuButton<OverlayOptions>(
             key: const ValueKey('overlayOptions'),

@@ -167,7 +167,7 @@ final class ParticleSpec {
   /// a solid wall of sprites, particles gone before they are seen, or flickering).
   static const ({double min, double max}) speedRange = (min: 10, max: 900);
   static const ({double min, double max}) rateRange = (min: 1, max: 60);
-  static const ({double min, double max}) reachRange = (min: 40, max: 1600);
+  static const ({double min, double max}) reachRange = (min: 40, max: 2400);
   static const ({double min, double max}) lifetimeRange = (min: 0.4, max: 10);
   static const ({double min, double max}) sizeRange = (min: 10, max: 140);
   static const ({double min, double max}) gravityRange = (min: -600, max: 1200);

@@ -1,0 +1,27 @@
+{
+  "format": "kritzel-theater.looks",
+  "version": 1,
+  "description": "The effect toolkit's presets (plan looks-spike, item 8; draft): a colour wash ('wash': 2–5 colours over the stage, the sky, the ground or around a target; still, drift, pulse or cycle; tint, glow or shade) or custom particles ('particles': shape, colours, source, speed, direction or target, rate, reach, spread, gravity, size; a figure's or the backdrop's sprite with the shape 'sprite'). The writer may use a preset by id or give its own parameters within the ranges of looks.v1.schema.json.",
+  "definitions": [
+    { "id": "wash.sunsetSky", "axis": "toolkit", "labels": { "de": "Abendhimmel", "en": "Sunset sky" }, "writerHint": "Orange, pink and violet over the sky, drifting slowly.",
+      "wash": { "colours": ["#FF8A4D", "#FF6FA0", "#9A6CD8"], "region": "sky", "motion": "drift", "blend": "tint", "strength": 0.4, "speed": 2, "angleDeg": 0 } },
+    { "id": "wash.magicAura", "axis": "toolkit", "labels": { "de": "Zauberschein", "en": "Magic aura" }, "writerHint": "A pulsing pink-blue light around one character or place.",
+      "wash": { "colours": ["#FF9FD6", "#7FC8FF", "#FFFFFF"], "region": "target", "motion": "pulse", "blend": "glow", "strength": 0.4, "speed": 6, "radius": 0.3 } },
+    { "id": "wash.underwater", "axis": "toolkit", "labels": { "de": "Unter Wasser", "en": "Under water" }, "writerHint": "Blue-green light drifting over the whole stage.",
+      "wash": { "colours": ["#3AA6C8", "#4CC8A8", "#2A6AB0"], "region": "stage", "motion": "drift", "blend": "tint", "strength": 0.38, "speed": 3, "angleDeg": 90 } },
+    { "id": "wash.dreamCycle", "axis": "toolkit", "labels": { "de": "Traumfarben", "en": "Dream colours" }, "writerHint": "Pastel colours slowly cycling over the stage.",
+      "wash": { "colours": ["#FFB0D8", "#C8B0FF", "#A8E0FF", "#FFE8A0"], "region": "stage", "motion": "cycle", "blend": "tint", "strength": 0.3, "speed": 4, "angleDeg": 30 } },
+    { "id": "wash.spookyGround", "axis": "toolkit", "labels": { "de": "Unheimlicher Boden", "en": "Spooky ground" }, "writerHint": "A green-violet shade creeping over the ground.",
+      "wash": { "colours": ["#4A7A5A", "#5A3A7A"], "region": "ground", "motion": "pulse", "blend": "shade", "strength": 0.35, "speed": 3 } },
+    { "id": "particles.hearts", "axis": "toolkit", "labels": { "de": "Herzen", "en": "Hearts" }, "writerHint": "A burst of pink and red hearts rising from a character.",
+      "particles": { "shape": "heart", "colours": ["#FF6FA0", "#FF4D6A", "#FFB0D0"], "source": "role", "speed": 140, "directionDeg": 270, "rate": 24, "reach": 360, "spread": 70, "gravity": -20, "size": 40, "burst": true } },
+    { "id": "particles.fallingLeaves", "axis": "toolkit", "labels": { "de": "Fallendes Laub", "en": "Falling leaves" }, "writerHint": "Autumn leaves drifting down from the top.",
+      "particles": { "shape": "leaf", "colours": ["#E0862A", "#C8502A", "#E8B83A", "#8A5A2A"], "source": "edgeTop", "speed": 70, "rate": 6, "reach": 1100, "spread": 40, "gravity": 0, "size": 38, "spin": 2.5 } },
+    { "id": "particles.sparksTo", "axis": "toolkit", "labels": { "de": "Funkenflug", "en": "Flying sparks" }, "writerHint": "Golden sparks flying from one character to another.",
+      "particles": { "shape": "spark", "colours": ["#FFE27A", "#FFFFFF"], "source": "role", "speed": 420, "rate": 30, "spread": 14, "size": 30, "duration": 2.5 } },
+    { "id": "particles.spriteConfetti", "axis": "toolkit", "labels": { "de": "Figuren-Konfetti", "en": "Figure confetti" }, "writerHint": "Little copies of a figure bursting out like confetti (a celebration, a magic multiplication).",
+      "particles": { "shape": "sprite", "colours": [], "source": "role", "speed": 260, "directionDeg": 270, "rate": 16, "reach": 420, "spread": 120, "gravity": 380, "size": 56, "spin": 3, "burst": true } },
+    { "id": "particles.flakesFromLeft", "axis": "toolkit", "labels": { "de": "Flockenwind", "en": "Wind-blown flakes" }, "writerHint": "Snowflakes blown in from the left edge.",
+      "particles": { "shape": "flake", "colours": ["#FFFFFF", "#DCE8F8"], "source": "edgeLeft", "speed": 300, "rate": 20, "reach": 2000, "spread": 20, "gravity": 30, "size": 26, "spin": 1.5 } }
+  ]
+}

@@ -107,8 +107,8 @@ class ColourWash extends PositionComponent with Fading {
           ? spec.shiftAt(t) * 2
           : 0.0;
       final from = rect.center - d / 2 + d * drift;
-      spectrum =
-          ui.Gradient.linear(from, from + d, colours, stops, ui.TileMode.mirror);
+      spectrum = ui.Gradient.linear(
+          from, from + d, colours, stops, ui.TileMode.mirror);
     }
     canvas.saveLayer(
         rect,
