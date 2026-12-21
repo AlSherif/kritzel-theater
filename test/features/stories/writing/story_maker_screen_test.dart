@@ -303,6 +303,29 @@ void main() {
     });
   }
 
+  for (final (size, label) in librarySizes) {
+    for (final locale in ['en', 'de']) {
+      testWidgets(
+          'every story idea is a chip with its label; the last one is sent '
+          '($label, $locale)', (tester) async {
+        await pumpMaker(tester, size, locale: locale);
+        for (final idea in storySeeds) {
+          final chip = find.byKey(ValueKey('maker-seed-${idea.id}'));
+          expect(chip, findsOneWidget, reason: idea.id);
+          expect(
+              find.descendant(
+                  of: chip, matching: find.text(idea.label(locale))),
+              findsOneWidget,
+              reason: idea.id);
+        }
+        await h.tapKey(tester, 'maker-seed-${storySeeds.last.id}');
+        await write(tester);
+        expect(author.requests.single.brief.seed, storySeeds.last.id);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
   for (final (size, label) in [librarySizes.first, librarySizes.last]) {
     testWidgets('a said wish goes into the prompt ($label)', (tester) async {
       await pumpMaker(tester, size);
