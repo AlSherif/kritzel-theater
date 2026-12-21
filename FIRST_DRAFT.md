@@ -1371,7 +1371,8 @@ planned"; plans `docs/plans/m4-lighting-looks-*`), the decisions with a one-line
    candle, fire, window, rainbow, magic, other light) and `glow` (a colour hint or changing colours, and optional);
    sun, moon and stars cut as figures with the default role fixed; the scan record to version 3; up to 0.10 USD.
    Reason: tags are corrected where families already correct tags, and search comes free.
-3. [script-format-v4](docs/plans/m4-lighting-looks-3-script-format-v4.md): format v4 with migration; looks referred to
+3. [script-format-v5](docs/plans/m4-lighting-looks-3-script-format-v5.md) (planned as script-format-v4; v5 since
+   One-tap plan 1 took v4, renamed 2026-12-21): format v4 with migration; looks referred to
    by open ids (a new look is data, not a format bump); the curtain gone everywhere. Reason: one bump for everything
    the writer chooses; extensible by definitions.
 4. [scene-looks](docs/plans/m4-lighting-looks-4-scene-looks.md): the theater's new part `looks` owns the definition

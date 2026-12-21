@@ -1,22 +1,22 @@
 ---
 type: Plan
 title: "M4 · Lighting & looks · 4/6 · Looks as data: weather, season, time of day and mood looks on the stage"
-description: "The theater builds each scene's look from shipped definition files: a new theater part looks (definition model, catalog with fallbacks, the LookSource port with the bundled-asset source as the groundwork for uploads later, a versioned definition format with JSON Schema) turns a v4 scene look (weather, season, time of day and its strength, mood look) into the grade, the weather streams and the effect variants the effects part draws: the much darker night, sunrise and sunset with directed sun light and a sky-region grade, the moonlit night, the seasons, the stronger mood looks, the sarcastically funny 'unbearably boring', storm clouds and the diagonal scary lightning by default with their variants, look changes within a scene, thunder and rainbow. The family's stage setting 'Weather looks: automatic / off' (off: weather, season and mood tints neutral; rain, snow, thunder, time of day and the writer's lights stay). The theater implements stories' LookVocabulary for the writer, wired in lib/app."
+description: "The theater builds each scene's look from shipped definition files: a new theater part looks (definition model, catalog with fallbacks, the LookSource port with the bundled-asset source as the groundwork for uploads later, a versioned definition format with JSON Schema) turns a v5 scene look (weather, season, time of day and its strength, mood look) into the grade, the weather streams and the effect variants the effects part draws: the much darker night, sunrise and sunset with directed sun light and a sky-region grade, the moonlit night, the seasons, the stronger mood looks, the sarcastically funny 'unbearably boring', storm clouds and the diagonal scary lightning by default with their variants, look changes within a scene, thunder and rainbow. The family's stage setting 'Weather looks: automatic / off' (off: weather, season and mood tints neutral; rain, snow, thunder, time of day and the writer's lights stay). The theater implements stories' LookVocabulary for the writer, wired in lib/app's appOverrides() (review 'One-tap story' E8). Definition files follow ADR-0026 (unknown keys kept, newer files read as far as understood). The looks play outside theater_game.dart (D9)."
 tags: [plan, theater, looks, effects, weather, seasons, definitions, extensibility, m4]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T22:00:00Z }
 contract_version: 3
 plan_id: scene-looks
 milestone: M4
 batch: "Lighting & looks"
-revision: 1
+revision: 2
 mode: detailed
-baseline: de8cf59
+baseline: 0cfd10e
 ---
 # M4 · Lighting & looks · 4/6 · Looks as data: weather, season, time of day and mood looks on the stage
 
 Ticket: none. TASKS.md, M4, batch "Lighting & looks", line 4 (with the lighting spike's "the theater's looks without a
 format field" line, the scene-wide part; the lights are plan 5). Input: the [looks spike](m4-lighting-looks-1-looks-spike.md)
-("Definitions", "Parameters for format v4", "Defaults per tone", its draft definitions and prototypes), plan 3's v4
+("Definitions", "Parameters for format v5", "Defaults per tone", its draft definitions and prototypes), plan 3's v5
 model, and the owner, 2026-12-20 (FIRST_DRAFT.md, "Lighting & looks"): "Extensibility: yes make everything extensible
 now if you can, or set the groundwork. What cannot be done via definition files could be done via interfaces or
 uploaded resources"; "Night: should be quite a lot darker"; "the default should look more diagonal and scary"; "Storm
@@ -31,7 +31,8 @@ files and a format of their own, a new cross-module port implementation, a new s
   story's mood and style and the stage settings into a `StageLook` for the effects; the stage plays it per scene and
   crossfades it on a `LookStep`, with the weather streams, clouds, thunder, rainbow and the effect variants of the
   definitions; the stage setting "Weather looks"; `TheaterLookVocabulary implements LookVocabulary`, wired through
-  `lookVocabularyProvider` (`stories/writing`) in `lib/app/stage_wiring.dart`.
+  `lookVocabularyProvider` (`stories/writing`) in `lib/app/stage_wiring.dart`'s `stageOverrides()`, which
+  `appOverrides()` applies (review "One-tap story" E8); `test/app/app_overrides_test.dart` checks it.
 - **Acceptance:** every definition file validates against its schema (test) and every id plan 3's fallbacks name
   exists; an unknown id plays its axis's neutral look (test); widget tests at phone and tablet sizes (portrait and
   landscape) show a sunny summer day, a stormy autumn scene with the diagonal lightning, a sunset, a moonlit night, a
@@ -41,7 +42,9 @@ files and a format of their own, a new cross-module port implementation, a new s
   frame times (± 20 %) on the emulator and the simulator.
 - **Non-goals:** no light sources, glows, sky-body hiding, focus, directed light, particles or toolkit (plan 5); no
   writer change (plan 6); no uploaded definitions and no definition editor (the extensibility spike, later); no
-  audience or epilepsy limits (later, `TASKS.md`).
+  audience limits (the batch "Easy AI access & content safety", plan 2: an optional `forYoungChildren` key on the scary
+  variants' definitions, which ADR-0026 lets this plan's reader keep without a version bump) and no epilepsy limits
+  (later, `TASKS.md`).
 
 ## Repository and architecture
 - `theater/effects` after plan 1: the grade (`StageGrade`, `stage_grade.frag`), weather (`scene_weather.dart`
@@ -52,7 +55,14 @@ files and a format of their own, a new cross-module port implementation, a new s
   `stage_settings_screen.dart` / `stage_settings_section.dart`, `stage_preview.dart`.
 - The spike's drafts: `tool/story_player/looks/*.json`, `looks.v1.schema.json`, the lab's reader.
 - `stories`: `LookVocabulary`, `LookId`, `SceneLook`, `LookStep` (plan 3); the provider pattern of `StoryStage`
-  (`storyStageOverrides`, `UnwiredStoryStage`, ADR-0023); `lib/app/stage_wiring.dart` (`stageOverrides()`).
+  (`storyStageOverrides`, `UnwiredStoryStage`, ADR-0023); `lib/app/stage_wiring.dart` (`stageOverrides()`),
+  `lib/app/app_overrides.dart` (`appOverrides()`, used by `lib/main.dart` and every integration test through
+  `integration_test/support/start_app.dart`; D6, E5) and `test/app/app_overrides_test.dart` (every port provider wired,
+  the unwired defaults fail visibly).
+- Sizes (D9): `theater/effects` about 4,770 lines, `stage/presentation/theater_game.dart` 1,144; the looks go into
+  the part `looks` and a stage component, `theater_game.dart` only calls them.
+- CI: the emulators run with animations off, which the stage reads as reduced motion (`DEVICE_SETTLE` before the first
+  file); a test about motion turns animations on itself (as `integration_test/mouths_test.dart`).
 - `architecture-rules.json` `parts.theater` (`effects: []`, `stage: [effects]`, `performance: [stage, effects]`),
   `partDiagrams.theater` → `docs/modules/theater.md` (the checker compares its level-2 diagram with the code).
 - `pubspec.yaml` assets (the looks folder), the asset loading precedent `ai_access/data/model_settings.dart`.
@@ -62,7 +72,7 @@ flowchart LR
   files[("assets/theater/looks/*.json (new)")] --> source["BundledLookSource (new, looks/data)"]
   source -->|"LookSource port (new, looks/domain)"| catalog["LookCatalog (new): definitions by axis and id, fallbacks"]
   catalog --> resolve["resolveSceneLook (new, pure)"]
-  scene["v4 SceneLook + LookStep (stories/script)"] --> resolve
+  scene["v5 SceneLook + LookStep (stories/script)"] --> resolve
   settings["stage settings: Weather looks (new)"] --> resolve
   resolve --> stagelook["StageLook (new, effects/domain)"] --> game["TheaterGame (changed): grade, streams, variants per scene"]
   catalog --> vocab["TheaterLookVocabulary (new)"] -->|"implements LookVocabulary, wired in lib/app (changed)"| writer["stories/writing provider (new)"]
@@ -84,15 +94,15 @@ flowchart LR
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
 | 1. A part `looks` | New enforced part `theater/looks` (`domain/` definition model, `LookCatalog`, `LookSource`, `resolveSceneLook`; `data/` `BundledLookSource`, codec, schema; `presentation/` `lookCatalogProvider`, `TheaterLookVocabulary`); part map `looks: [effects]`, `stage: [effects, looks]`, `performance: [stage, effects, looks]`; `effects` stays the renderers and their pure parameter types | `effects` already holds about 4,800 lines of renderers; the definitions, their loading and the choice of a look change for other reasons than drawing (isaqb check: one sentence per part); a part, not a module, so no owner stop | isaqb |
-| 2. Definition files | `assets/theater/looks/{moods,weathers,seasons,times,variants,toolkit}.json` (envelope `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, the spike's parameter names), `looks/data/schema/looks.v1.schema.json`; the codec rejects unknown keys and reads every key (ADR-0006 style); a definition that doesn't read is skipped and the rest load (a debug-only note), the built-in files are tested to load whole; a file with a newer version is skipped whole; ids unique per axis | Data the theater owns (read-only, shipped with the app, no family data); the format is versioned like every stored format so uploads can come later without breaking | owner, isaqb |
+| 2. Definition files | `assets/theater/looks/{moods,weathers,seasons,times,variants,toolkit}.json` (envelope `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, the spike's parameter names), `looks/data/schema/looks.v1.schema.json` (without `additionalProperties: false`); under ADR-0026 the codec reads every known key, keeps an unknown key with its definition and ignores it (a debug-only note), and reads a file of a newer version as far as it understands it; a definition that is broken (a wrong type, a value out of range) is skipped and the rest load (a debug-only note); the built-in files are tested to load whole and without unknown keys; ids unique per axis | Data the theater owns (read-only, shipped with the app, no family data); the format is versioned like every stored format so uploads can come later without breaking; ADR-0026 (accepted after revision 1) makes a newer or richer file readable instead of skipped | owner, isaqb, ADR-0026 |
 | 3. Sources | `abstract interface class LookSource { Future<List<LookFile>> files(); }` in `looks/domain`; `LookCatalog` merges sources in order, the bundled one first and authoritative (a later source can add ids, never replace a built-in); only `BundledLookSource` exists now | The groundwork for uploaded definitions (the extensibility spike decides how they arrive and are checked); obvious and cheap now (owner: "what is obvious and possible now, do now") | owner |
 | 4. What stays code | Renderers (grade shader, clouds, rain, snow, thunder, rainbow, fog, shimmer, corner bodies, transitions) and their parameter types in `effects`; a definition picks a renderer by name and gives its parameters; a definition naming an unknown renderer is skipped | A shader or renderer can't be safely shipped as data; variants as parameter sets are the extensible part (plan 1 Decision 4); new renderers come through code or, later, the toolkit | isaqb |
-| 5. Resolving a look | `resolveSceneLook(SceneLook, {StoryMood storyMood, StoryStyle style, LookCatalog catalog, bool weatherLooks})` → `StageLook` (grade: night darkness by strength, time-of-day grade with the sky region and the sun or moon direction, season grade, weather grade, mood grade, in the spike's order; streams with variants; glow scaling and reach for plan 5; particle factor; transition pace); an unknown or missing id falls back to its axis's neutral entry; a `LookStep` crossfades from the current `StageLook` to the new one over its pace on the stage clock | One pure function, unit-tested, keeps the rules out of the Flame components | ADR-0003 style |
+| 5. Resolving a look | `resolveSceneLook(SceneLook, {StoryMood storyMood, StoryStyle style, LookCatalog catalog, bool weatherLooks})` → `StageLook` (grade: night darkness by strength, time-of-day grade with the sky region and the sun or moon direction, season grade, weather grade, mood grade, in the spike's order; streams with variants; glow scaling and reach for plan 5; particle factor; transition pace); an unknown or missing id falls back to its axis's neutral entry; a `LookStep` crossfades from the current `StageLook` to the new one over its pace on the stage clock (under reduced motion it switches at once); the stage applies a `StageLook` through a component in `stage/presentation/` (`scene_look_layer.dart`), which `theater_game.dart` only calls (D9) | One pure function, unit-tested, keeps the rules out of the Flame components | ADR-0003 style |
 | 6. The family's override | Stage setting **"Weather looks: automatic / off"** (`theater.weatherLooks`, `StagePreferences`, the settings hub's stage section with a live preview; German and English): off plays weather, season and mood looks as neutral (no tints, fog, shimmer, glow dimming) and keeps rain, snow, thunder, the time of day and its strength, and the writer's lights; read when a show starts | The owner decided "only the tints, rain and snow stay" (2026-12-19) for the weather; seasons and mood looks are the same kind of tint, so one switch covers them (a family that wants fewer effects wants fewer tints); the effects look override (paper or crayon) already exists | owner |
 | 7. Effect variants on the stage | A lasting stage effect plays the variant its step names (`StageEffectStep.variant`) or else the one the scene's mood look picks or else the definition's default: lightning `diagonal` (scary) by default, `lame` for boring; clouds by weather (storm darker and faster, grey and slow for boring); rain, snow, stars, sun, moon and rainbow as the spike settled | The owner: "have multiple variants … based on the mood"; the writer can name one (the story is king) | owner |
-| 8. Vocabulary wiring | `lookVocabularyProvider` in `stories/writing/presentation` (default `UnwiredLookVocabulary`, which throws `StateError('LookVocabulary not wired')`), `lookVocabularyOverrides(LookVocabulary)`; the theater's `TheaterLookVocabulary` reads `LookCatalog` (labels, writer hint, axis, variant's effect kind); `stageOverrides()` adds it; tests that write stories apply it or a fake | The writer reads the definitions without importing the theater (ADR-0023's pattern) | isaqb |
+| 8. Vocabulary wiring | `lookVocabularyProvider` in `stories/writing/presentation` (default `UnwiredLookVocabulary`, which throws `StateError('LookVocabulary not wired')`), `lookVocabularyOverrides(LookVocabulary)`; the theater's `TheaterLookVocabulary` reads `LookCatalog` (labels, writer hint, axis, variant's effect kind); `stageOverrides()` adds it, so `appOverrides()` applies it in `lib/main.dart` and in every integration test (`start_app.dart`); `app_overrides_test.dart` gains the provider (wired, and the unwired default throws); unit tests that write stories apply it or a fake | The writer reads the definitions without importing the theater (ADR-0023's pattern); review "One-tap story" E8: the port joins `appOverrides()` and its test | isaqb, review E8 |
 | 9. The letterbox | The stage lays its paper under a letterboxed drawing so the grade tints the side bands (lighting spike L7) | Found by the spike; a whole-stage grade needs it | spike |
-| 10. Docs | The new ADR "Looks are data" (from plan 3) gets its "Definitions and sources" section (Decisions 2–4); `theater.md` (part `looks`, level-2 diagram, "Looks" section: definitions, resolution order, the setting), `architecture-rules.json` (part map), architecture §5 row of `theater`, §8 (looks as data: what is data, what is code, fallbacks), §12; `stories.md` (the vocabulary provider) | Keep docs in step (CLAUDE.md) | rule |
+| 10. Docs | ADR-0028 "Looks are data" (from plan 3) gets its "Definitions and sources" section (Decisions 2–4); `theater.md` (part `looks`, level-2 diagram, "Looks" section: definitions, resolution order, the setting), `architecture-rules.json` (part map), architecture §5 row of `theater`, §8 (looks as data: what is data, what is code, fallbacks), §12; `stories.md` (the vocabulary provider) | Keep docs in step (CLAUDE.md) | rule |
 
 ## Tasks
 ### T1 — The part `looks` and its data
@@ -105,16 +115,17 @@ flowchart LR
 ### T2 — Resolving and playing scene looks
 - Decisions 5, 7, 9: `looks/domain/resolve_scene_look.dart`, `effects/domain/` (`StageLook` and the parameter types
   the spike left in prototypes), `effects/presentation/**` (the prototypes made production: grade, streams, variants,
-  thunder and rainbow kinds), `stage/presentation/theater_game.dart` (per scene, `LookStep` crossfade, `thunder` and
-  `rainbow` steps with variants, the letterbox paper), `stage/domain/timeline_runner.dart` only if a step needs a new
+  thunder and rainbow kinds), `stage/presentation/scene_look_layer.dart` (new: per scene, `LookStep` crossfade,
+  `thunder` and `rainbow` steps with variants, the letterbox paper), `theater_game.dart` (calls only), `stage/domain/timeline_runner.dart` only if a step needs a new
   port call; unit tests of the resolution (every axis, fallbacks, order, strengths, boring), widget tests of the stage
   (the acceptance scenes) at phone and tablet sizes, portrait and landscape.
-- Check: `flutter test test/features/theater`; the lab and the developer player play v4 stories with looks.
+- Check: `flutter test test/features/theater`; the lab and the developer player play v5 stories with looks.
 
 ### T3 — "Weather looks" and the vocabulary
 - Decisions 6 and 8: `stage/data/stage_preferences.dart`, `stage/presentation/stage_settings_*.dart`, l10n (de, en),
   `looks/presentation/theater_look_vocabulary.dart`, `theater.dart` (exports), `stories/writing/presentation/` (the
-  provider), `stories.dart` (exports), `lib/app/stage_wiring.dart`, widget tests of the setting at the four sizes,
+  provider), `stories.dart` (exports), `lib/app/stage_wiring.dart`, `test/app/app_overrides_test.dart`, widget tests
+  of the setting at the four sizes,
   a test that the wired vocabulary lists every definition.
 - Check: `flutter test test/features/theater test/features/stories test/app`.
 
@@ -126,7 +137,9 @@ flowchart LR
 
 ## Verification
 All gates of CLAUDE.md "Build & test"; the definition and resolution tests; the stage's widget tests; Android
-integration suite in CI (the settings flow gains the new switch: extend the stage settings integration test). No
+integration suite in CI (the settings flow gains the new switch: extend the stage settings integration test, which
+starts the app through `start_app.dart`; it checks the switch and the preview's probe values, not motion, so it runs
+with CI's animations off). No
 native change: no local iOS run (a shader change is Dart-side assets; the nightly runs iOS). Owner acceptance
 (optional, on a device): play a story with a stormy scene, a sunset and a night; switch "Weather looks" off.
 
@@ -141,4 +154,18 @@ Revision 1 — self-review and an `isaqb-software-architect` check in planning m
 inside `theater` (not a module), the definitions as theater data with a versioned format and a source port as the
 upload groundwork, renderers stay code, the vocabulary port implemented by the theater and wired in `lib/app`.
 
-Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.").
+Revision 2 (2026-12-21, before the batch runs) — self-review against what was delivered since:
+- format v5 (One-tap plan 1 took v4) and ADR-0028;
+- the definition codec under ADR-0026 (Decision 2);
+- `LookVocabulary` in `appOverrides()` and its test (review E8, Decision 8);
+- the looks played by a stage component, not by `theater_game.dart` (D9, Decision 5);
+- the audience limits named as the easy AI access batch's work;
+- the integration test through `start_app.dart`, and CI's animation facts.
+
+These changes only apply decisions the owner has already approved: the batch's approval of 2026-12-20, ADR-0026
+(2026-12-20), the review fixes ("E1–E8 -> fix everything as recommended", 2026-12-21) and the audience decision
+(2026-12-21). The rest adapts the plan to delivered code, so the revision is covered by those approvals. It changes
+no product behaviour beyond them.
+
+Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
+revision 2 covered by that approval and the owner's decisions named above.
