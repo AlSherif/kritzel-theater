@@ -27,11 +27,13 @@ final straightenPhotoProvider = Provider<StraightenPhoto>((ref) =>
         library: ref.watch(drawingLibraryProvider)));
 
 /// "Find the figures in a photo" as one chain (plan one-tap-story): straightened, AI scan,
-/// proposals with the cut assist and the model, saved. Exported for the one-tap story.
+/// proposals with the cut assist and the model, saved, then the actors' parts and mouths (plan
+/// mouths). Exported for the one-tap story.
 final findFiguresProvider = Provider<FindFigures>((ref) => FindFiguresChain(
     straightenPhoto: ref.watch(straightenPhotoProvider),
     analyzeDrawing: ref.watch(analyzeDrawingProvider),
-    proposals: ref.watch(figureProposalsProvider)));
+    proposals: ref.watch(figureProposalsProvider),
+    findParts: ref.watch(findPartsProvider)));
 
 /// The family's last choice for "Find figures" with the AI (on by default).
 final findFiguresPreferencesProvider =

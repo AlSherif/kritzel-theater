@@ -419,7 +419,7 @@ void main() {
   });
 
   test(
-      'an edit never replaces a description this version can\'t read '
+      'an edit never replaces a description a newer version wrote '
       '(the family\'s and the AI\'s writes)', () async {
     final drawing = await library.addDrawing(_jpeg());
     final [catFigure] = await library.saveFigures(drawing.id, [draft(catBox)]);
@@ -436,8 +436,10 @@ void main() {
             descriptionJson: const Value(newer),
             descriptionSource: const Value('family'),
             updatedAt: DateTime.utc(2026, 12, 16)));
-    expect((await library.figureMetadata(catFigure.id))!.description, isNull,
-        reason: 'read as none');
+    // Read as far as it is understood (ADR-0026, plan mouths), never rewritten.
+    final read = (await library.figureMetadata(catFigure.id))!.description!;
+    expect(read.what, 'Tiger');
+    expect(read.unknown, {'mood': 'brave'});
     for (final byFamily in [true, false]) {
       await expectLater(
           library.setFigureDescription(

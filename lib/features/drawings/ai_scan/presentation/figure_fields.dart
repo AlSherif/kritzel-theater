@@ -336,7 +336,9 @@ class _FigureFieldsState extends State<FigureFields> {
           .withFieldFrom(
               FigureDescriptionField.parts,
               FigureDescription(
-                  parts: record.result.parts, source: DescriptionSource.ai))
+                  parts: record.result.parts,
+                  mouth: record.result.mouth,
+                  source: DescriptionSource.ai))
           .copyWith(editedByFamily: {
         for (final f in base.editedByFamily)
           if (f != FigureDescriptionField.parts) f,
@@ -348,6 +350,7 @@ class _FigureFieldsState extends State<FigureFields> {
   /// snack bar's "Undo" writes the parts back as they were before this removal, while it shows.
   void _removePart(int index) {
     final parts = _description?.parts ?? const [];
+    final mouth = _description?.mouth;
     if (index >= parts.length) return;
     // Whether the parts' undo to the AI's answer was offered before the removal: the put-back
     // offers it again (it counts like a redo, plan ai-review-fixes, Decision 4).
@@ -357,6 +360,7 @@ class _FigureFieldsState extends State<FigureFields> {
         FigureDescriptionField.parts,
         FigureDescription(
             parts: withoutPart(parts, index),
+            mouth: mouth,
             source: DescriptionSource.family));
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.maybeOf(context)
@@ -375,7 +379,47 @@ class _FigureFieldsState extends State<FigureFields> {
                 _base.withFieldFrom(
                     FigureDescriptionField.parts,
                     FigureDescription(
-                        parts: parts, source: DescriptionSource.family)),
+                        parts: parts,
+                        mouth: _description?.mouth,
+                        source: DescriptionSource.family)),
+                redo: aiUndoBefore);
+          },
+        ),
+      ));
+  }
+
+  /// Removes the mouth (a family edit of the parts field, plan mouths) and offers to put it
+  /// back while the snack bar shows, like a part.
+  void _removeMouth() {
+    final mouth = _description?.mouth;
+    if (mouth == null) return;
+    final aiUndoBefore = _undoParts() != null;
+    _highlightedPart = null;
+    _setField(
+        FigureDescriptionField.parts,
+        FigureDescription(
+            parts: _description?.parts ?? const [],
+            source: DescriptionSource.family));
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        key: const ValueKey('figureMouthRemoved'),
+        content: Text(l10n.mouthRemoved),
+        action: SnackBarAction(
+          key: const ValueKey('figureMouthRemovedUndo'),
+          label: l10n.partRemovedUndo,
+          onPressed: () {
+            if (!mounted) return;
+            _highlightedPart = null;
+            _describe(
+                FigureDescriptionField.parts,
+                _base.withFieldFrom(
+                    FigureDescriptionField.parts,
+                    FigureDescription(
+                        parts: _description?.parts ?? const [],
+                        mouth: mouth,
+                        source: DescriptionSource.family)),
                 redo: aiUndoBefore);
           },
         ),
@@ -414,11 +458,12 @@ class _FigureFieldsState extends State<FigureFields> {
     final theme = Theme.of(context);
     final figure = _figure;
     final parts = _description?.parts ?? const [];
+    final mouth = _description?.mouth;
     final find = widget.onFindParts;
     final allowed = canFindParts(figure);
     // While the question, consent and progress are open, the buttons wait.
     final onFind = _findingParts ? null : _findParts;
-    if (parts.isEmpty) {
+    if (parts.isEmpty && mouth == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -454,7 +499,11 @@ class _FigureFieldsState extends State<FigureFields> {
           child: PartsOverlay(
               figure: figure,
               parts: parts,
-              highlighted: highlighted != null && highlighted < parts.length
+              mouth: mouth,
+              highlighted: highlighted == mouthHighlighted && mouth != null ||
+                      highlighted != null &&
+                          highlighted >= 0 &&
+                          highlighted < parts.length
                   ? highlighted
                   : null),
         ),
@@ -476,6 +525,21 @@ class _FigureFieldsState extends State<FigureFields> {
                   removeKey: ValueKey('figurePartRemove-$i'),
                   removeTooltip: l10n.partRemove(partLabel(l10n, parts, i)),
                   onRemove: () => _removePart(i),
+                ),
+              ),
+            if (mouth != null)
+              Tooltip(
+                message: l10n.mouthTooltip,
+                child: RemovableChip(
+                  key: const ValueKey('figureMouth'),
+                  avatar: const CircleAvatar(backgroundColor: mouthColour),
+                  label: l10n.mouthLabel,
+                  selected: highlighted == mouthHighlighted,
+                  onSelected: (on) => setState(
+                      () => _highlightedPart = on ? mouthHighlighted : null),
+                  removeKey: const ValueKey('figureMouthRemove'),
+                  removeTooltip: l10n.partRemove(l10n.mouthLabel),
+                  onRemove: _removeMouth,
                 ),
               ),
           ],

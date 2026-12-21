@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/analyze_drawing_use_case.dart'
     as ai;
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/find_parts_use_case.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing.dart'
     show DrawingOrigin, Scanned;
 import 'package:kritzel_theater/features/drawings/library/library_model.dart';
@@ -151,6 +152,39 @@ class _Library implements DrawingLibrary {
 
   final matches = <Map<FigureId, int>>[];
 
+  /// The saved figures as the library reads them back (after the scan's roles applied): large
+  /// enough for parts, with [roleAfterScan].
+  DefaultRole roleAfterScan = DefaultRole.actor;
+  final partsApplied = <FigureId, FigureParts>{};
+  bool failReadBack = false;
+
+  @override
+  Future<Figure?> figure(FigureId id) async => failReadBack
+      ? throw StateError('read failed')
+      : Figure(
+          id: id,
+          drawing: _drawing.id,
+          name: 'Mimi',
+          defaultRole: roleAfterScan,
+          box: PixelBox(x: 0, y: 0, width: 300, height: 400),
+          createdAt: DateTime.utc(2026, 12, 20));
+
+  @override
+  Future<Uint8List?> spriteBytes(FigureId id) async => Uint8List(1);
+
+  @override
+  Future<FigureMetadata?> figureMetadata(FigureId id) async => null;
+
+  @override
+  Future<bool> canStoreParts(FigureId id) async => true;
+
+  @override
+  Future<StoredParts> applyParts(FigureId id, FigureParts parts,
+      {DateTime? analysedAt}) async {
+    partsApplied[id] = parts;
+    return StoredParts(result: parts, analysedAt: DateTime.utc(2026, 12, 20));
+  }
+
   @override
   Future<StoredAnalysis?> applyAnalysisTo(
       DrawingId drawing, Map<FigureId, int> matches) async {
@@ -193,8 +227,12 @@ void main() {
   late FakeAnalyzer analyzer;
 
   FindFiguresChain chain(
-          {FigureModel model = noFigureModel, PaperScanner? scanner}) =>
+          {FigureModel model = noFigureModel,
+          PaperScanner? scanner,
+          bool parts = false}) =>
       FindFiguresChain(
+        findParts:
+            parts ? FindParts(analyzer: analyzer, library: library) : null,
         straightenPhoto:
             StraightenPhoto(scanner: scanner ?? _Scanner(), library: library),
         analyzeDrawing: ai.AnalyzeDrawing(analyzer: analyzer, library: library),
@@ -310,5 +348,101 @@ void main() {
         await chain(scanner: scanner).straighten(_jpeg, corners: corners);
     expect(done, isA<Straightened>());
     expect(scanner.straightened.single, corners);
+  });
+
+  group('the parts step (plan mouths)', () {
+    // The one-tap chain asks per drawing (oneTapPartsAsking).
+    setUp(() => analyzer = FakeAnalyzer([
+          analysis([_cat])
+        ], drawingPartsAnswers: [
+          [
+            partsAnswer(['arm'],
+                mouth: NormRect(0.4, 0.2, 0.6, 0.3), costUsd: 0.0003)
+          ]
+        ]));
+
+    test('after the save, every actor gets its parts and mouth', () async {
+      final run =
+          chain(model: _BoxModel(), parts: true).run(_drawing, language: 'de');
+      final events = await run.progress.toList();
+      expect(events.map((e) => e.runtimeType), [
+        Analysing,
+        Analysed,
+        Cutting,
+        FindingParts,
+        PartsFound,
+        FiguresSaved,
+      ]);
+      final found = events[4] as PartsFound;
+      expect((found.found, found.partly), (1, false));
+      expect(found.spentUsd, closeTo(0.0003, 1e-12));
+      expect(library.partsApplied.values.single.mouth,
+          NormRect(0.4, 0.2, 0.6, 0.3));
+    });
+
+    test('scenery (fixed after the scan) is not asked', () async {
+      library.roleAfterScan = DefaultRole.fixed;
+      final events = await chain(model: _BoxModel(), parts: true)
+          .run(_drawing, language: 'de')
+          .progress
+          .toList();
+      expect(events.whereType<FindingParts>(), isEmpty);
+      expect(analyzer.drawingPartsSent, isEmpty);
+    });
+
+    test('a failed request still ends with the figures saved', () async {
+      analyzer = FakeAnalyzer([
+        analysis([_cat])
+      ], drawingPartsAnswers: [
+        const AnalysisNoCredit()
+      ]);
+      final run =
+          chain(model: _BoxModel(), parts: true).run(_drawing, language: 'en');
+      final events = await run.progress.toList();
+      expect((events[4] as PartsFound).partly, isTrue);
+      expect(await run.done, isA<FiguresSaved>());
+    });
+
+    test('a parts step that throws still ends with the figures saved',
+        () async {
+      library.failReadBack = true;
+      final run =
+          chain(model: _BoxModel(), parts: true).run(_drawing, language: 'en');
+      final events = await run.progress.toList();
+      expect(events.whereType<PartsFound>().single.partly, isTrue);
+      expect(await run.done, isA<FiguresSaved>());
+    });
+
+    test('without analysing there is no parts step', () async {
+      final events = await chain(model: _BoxModel(), parts: true)
+          .run(_drawing, analyze: false, language: 'en')
+          .progress
+          .toList();
+      expect(events.map((e) => e.runtimeType), [Cutting, FiguresSaved]);
+      expect(analyzer.drawingPartsSent, isEmpty);
+    });
+
+    test('a stop during the parts step ends the run stopped; sent answers kept',
+        () async {
+      final run =
+          chain(model: _BoxModel(), parts: true).run(_drawing, language: 'en');
+      final listening = run.progress.listen((e) {
+        if (e is FindingParts) run.cancel();
+      });
+      expect(await run.done, isA<FindStopped>());
+      await listening.cancel();
+      // Stopped before or after the drawing's request (the use case's tests stop it while one
+      // runs): every answer that came is stored.
+      expect(library.partsApplied, hasLength(analyzer.drawingPartsSent.length));
+    });
+
+    test('the estimate adds the parts bound per picture', () async {
+      expect(
+          await chain(parts: true)
+              .estimate([_drawing, _drawing], hint: 'Mimi', language: 'de'),
+          // Per drawing: two requests of up to eight actors bound twelve per picture.
+          closeTo(2 * (0.004 + 0.002 * 2), 1e-9));
+      expect(await chain().partsBoundUsd(language: 'de'), 0);
+    });
   });
 }

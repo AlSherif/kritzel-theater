@@ -7,6 +7,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/removable_chip.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
@@ -14,6 +15,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_results_pager.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/figure_parts_run.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/presentation/parts_overlay.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -278,6 +280,87 @@ void main() {
       expect(find.text('1 part: arm'), findsOneWidget);
       await h.tapKey(tester, 'findPartsClose');
       expect(find.byKey(const ValueKey('figurePart-0')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('the mouth (plan mouths)', () {
+    for (final (size, label) in librarySizes) {
+      for (final locale in ['en', 'de']) {
+        testWidgets(
+            'found with the parts, shown on the sprite and removable with '
+            'undo ($label, $locale)', (tester) async {
+          final knight = await addKnight(tester);
+          final l10n = lookupAppLocalizations(Locale(locale));
+          final analyzer = FakeAnalyzer(const [], partsAnswers: [
+            partsAnswer(['arm'], mouth: NormRect(0.4, 0.2, 0.6, 0.3))
+          ]);
+          await h.pump(tester, size, const FiguresTab(),
+              locale: locale,
+              extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
+          await h.tapKey(tester, 'figure-${knight.id.value}');
+          await h.tapKey(tester, 'figureFindParts');
+          await h.tapKey(tester, 'findPartsConfirm');
+          expect(analyzer.partsSent, hasLength(1),
+              reason: 'one request for the parts and the mouth');
+          await h.tapKey(tester, 'findPartsClose');
+
+          expect(find.byKey(const ValueKey('figureMouth')), findsOneWidget);
+          expect(find.text(l10n.mouthLabel), findsOneWidget);
+          expect((await stored(tester, knight))!.mouth,
+              NormRect(0.4, 0.2, 0.6, 0.3));
+          await h.tapKey(tester, 'figureMouth');
+          expect(
+              tester
+                  .widget<RemovableChip>(
+                      find.byKey(const ValueKey('figureMouth')))
+                  .selected,
+              isTrue);
+          expect(
+              tester
+                  .widget<PartsOverlay>(find.byType(PartsOverlay).first)
+                  .highlighted,
+              mouthHighlighted);
+
+          await h.tapKey(tester, 'figureMouthRemove');
+          expect(find.byKey(const ValueKey('figureMouth')), findsNothing);
+          expect(find.text(l10n.mouthRemoved), findsOneWidget);
+          final removed = (await stored(tester, knight))!;
+          expect(removed.mouth, isNull);
+          expect(labels(removed), ['arm'], reason: 'the parts stay');
+          expect(
+              removed.editedByFamily, contains(FigureDescriptionField.parts));
+
+          await h.tapKey(tester, 'figureMouthRemovedUndo');
+          expect(find.byKey(const ValueKey('figureMouth')), findsOneWidget);
+          expect((await stored(tester, knight))!.mouth,
+              NormRect(0.4, 0.2, 0.6, 0.3));
+
+          // Removing a part keeps the mouth.
+          await h.tapKey(tester, 'figurePartRemove-0');
+          final noArm = (await stored(tester, knight))!;
+          expect(noArm.parts, isEmpty);
+          expect(noArm.mouth, NormRect(0.4, 0.2, 0.6, 0.3));
+          expect(find.byKey(const ValueKey('figureMouth')), findsOneWidget,
+              reason: 'a mouth alone still shows the row');
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('the parts\' undo puts the mouth back with them',
+        (tester) async {
+      final knight = await addKnight(tester);
+      await tester.runAsync(() => h.library.applyParts(knight.id,
+          partsAnswer(['arm'], mouth: NormRect(0.4, 0.2, 0.6, 0.3))));
+      await h.pump(tester, const Size(390, 844), const FiguresTab());
+      await h.tapKey(tester, 'figure-${knight.id.value}');
+      expect(find.byKey(const ValueKey('figureMouth')), findsOneWidget);
+      await h.tapKey(tester, 'fieldUndo-parts');
+      expect(find.byKey(const ValueKey('figureMouth')), findsNothing);
+      expect((await stored(tester, knight))!.mouth, isNull);
+      await h.tapKey(tester, 'fieldRedo-parts');
+      expect(find.byKey(const ValueKey('figureMouth')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

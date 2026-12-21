@@ -203,6 +203,13 @@ touch its painted wings; the fences run behind the animals and the box hides the
 furniture comes out as one part (chest of drawers with the wardrobe, bed with the clothes rack, the bedside lamp with
 the door and its cable), and the ceiling lamp's cord is a thin line.
 
+## Mouths: mouths.json
+`mouths.json` (plan [mouths](../../../../docs/plans/m4-one-tap-story-6-mouths.md), 2026-12-21) says per actor that the
+app asks parts for (the cut-out at least 200 px on its long side) whether its cut-out shows a drawn mouth (a mouth, a
+beak, a snout's mouth); made by looking at the cut-outs the live check sends; `null` where the face is too faint to
+tell (not counted). The mouths' live check (`test/eval/mouths_eval_test.dart`) measures the parts request's `mouth`
+against it.
+
 ## How the tests use these files
 - **Automatic:** the capture and segmentation code runs on every file without errors and within its time bound;
   candidate counts stay in a plausible range (at least the number of actors listed above, at most 24); the measured

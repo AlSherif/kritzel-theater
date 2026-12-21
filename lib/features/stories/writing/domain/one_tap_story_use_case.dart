@@ -18,7 +18,9 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         FindFailed,
         FindFigures,
         FindFiguresRun,
-        FindStopped;
+        FindingParts,
+        FindStopped,
+        PartsFound;
 
 import '../../library/library.dart'
     show Story, StoryBrief, StoryId, StoryLibrary, newStoryId;
@@ -192,9 +194,10 @@ final class OneTapStory {
   final String Function() _newId;
   final int Function(int count) _pick;
 
-  /// What one tap may cost at most in USD: every picture's scan with [prompt] as its hint and
-  /// the writer's largest request ([ScriptAuthor.maxCostUsd]; the figures don't exist yet);
-  /// null when a part can't be estimated (the gate asks then).
+  /// What one tap may cost at most in USD: every picture's scan with [prompt] as its hint, its
+  /// actors' parts and mouths (a bound per picture, plan mouths) and the writer's largest
+  /// request ([ScriptAuthor.maxCostUsd]; the figures don't exist yet); null when a part can't
+  /// be estimated (the gate asks then).
   Future<double?> estimateUsd(List<Drawing> pictures,
       {required String prompt, required String language}) async {
     final scans =
@@ -330,10 +333,21 @@ final class OneTapStory {
       required String language,
       required bool analyze,
       required bool withLibrary}) async {
+    // The parts' share of what the parent agreed to: the bound per picture the gate's estimate
+    // counted. What one picture's actors don't use goes to the next (plan mouths, Decision 5);
+    // unknown (the gate asked without a number): no limit.
+    final bound =
+        analyze ? await _find.partsBoundUsd(language: language) : null;
+    var partsLeft = bound == null ? null : bound * pictures.length;
     for (final (i, drawing) in pictures.indexed) {
-      if (await _findIn(run, i, drawing,
-          prompt: prompt, language: language, analyze: analyze)) {
-        return;
+      final spent = await _findIn(run, i, drawing,
+          prompt: prompt,
+          language: language,
+          analyze: analyze,
+          partsBudgetUsd: partsLeft);
+      if (spent == null) return;
+      if (partsLeft != null) {
+        partsLeft = (partsLeft - spent).clamp(0, partsLeft);
       }
     }
     if (run.session.stopping) return run._end(const OneTapStopped());
@@ -356,17 +370,30 @@ final class OneTapStory {
     await _finishWriting(run, end);
   }
 
-  /// The chain on picture [i]; true when the run ended there (stopped).
-  Future<bool> _findIn(OneTapRun run, int i, Drawing drawing,
+  /// The chain on picture [i], its actors' parts costing at most [partsBudgetUsd] (null: no
+  /// limit); what the parts cost, or null when the run ended there (stopped).
+  Future<double?> _findIn(OneTapRun run, int i, Drawing drawing,
       {required String prompt,
       required String language,
-      required bool analyze}) async {
+      required bool analyze,
+      required double? partsBudgetUsd}) async {
     if (run.session.stopping) {
       run._end(const OneTapStopped());
-      return true;
+      return null;
     }
-    final finding = run._finding =
-        _find.run(drawing, analyze: analyze, hint: prompt, language: language);
+    final finding = run._finding = _find.run(drawing,
+        analyze: analyze,
+        hint: prompt,
+        language: language,
+        partsBudgetUsd: partsBudgetUsd);
+    var spent = 0.0;
+    void partsEnd(OneTapState state) {
+      if (run.session.rowOf(OneTapStep.parts, i)?.state ==
+          OneTapState.waiting) {
+        run._row(OneTapStep.parts, i, state);
+      }
+    }
+
     await for (final event in finding.progress) {
       switch (event) {
         case Analysing():
@@ -377,18 +404,31 @@ final class OneTapStory {
           run._row(OneTapStep.looking, i, OneTapState.failedOn);
         case Cutting():
           run._row(OneTapStep.cutting, i, OneTapState.running);
+        case FindingParts():
+          run._row(OneTapStep.cutting, i, OneTapState.done);
+          run._row(OneTapStep.parts, i, OneTapState.running);
+        case PartsFound(:final partly, :final spentUsd):
+          spent = spentUsd;
+          run._row(OneTapStep.parts, i,
+              partly ? OneTapState.partly : OneTapState.done);
         case FiguresSaved() || FiguresFound():
           run._row(OneTapStep.cutting, i, OneTapState.done);
+          // No actor to ask for: nothing left to do.
+          partsEnd(OneTapState.done);
         case FindFailed():
           // The picture stays a painted screen.
-          run._row(OneTapStep.cutting, i, OneTapState.failedOn);
+          if (run.session.rowOf(OneTapStep.cutting, i)?.state ==
+              OneTapState.running) {
+            run._row(OneTapStep.cutting, i, OneTapState.failedOn);
+          }
+          partsEnd(OneTapState.failedOn);
         case FindStopped():
           run._end(const OneTapStopped());
-          return true;
+          return null;
       }
     }
     run._finding = null;
-    return false;
+    return spent;
   }
 
   /// One stage set from [pictures]: per picture its cut-outs taken out by the draft rule (the

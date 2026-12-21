@@ -1,0 +1,13 @@
+{
+  "parts": [
+    {
+      "label": "tail",
+      "summary": "",
+      "box": [0.7, 0.4, 1.0, 0.7],
+      "attach": [0.7, 0.5],
+      "attachedTo": -1,
+      "link": "joint"
+    }
+  ],
+  "mouth": []
+}

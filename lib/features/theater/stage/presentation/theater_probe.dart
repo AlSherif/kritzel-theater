@@ -27,6 +27,12 @@ abstract interface class TheaterProbe {
   /// The style the effects play in: the story's, or the stage setting "Effects look"'s.
   StoryStyle get effectsStyle;
 
+  /// How [role]'s figure talks (plan mouths): whether it has a mouth, whether it talks now, how
+  /// it moves ([TalkMotion]; null: it doesn't move) and how far its mouth is open (0 closed);
+  /// null when the role is not on stage.
+  ({bool hasMouth, bool talking, TalkMotion? motion, double mouthOpen})? talkOf(
+      RoleId role);
+
   /// Pauses the stage as soon as [condition] holds after an activity update or a frame; the Future completes
   /// then. The caller continues the show with [resume]. A new call replaces a pending one, whose
   /// Future then fails with a [StateError].
@@ -63,6 +69,20 @@ class _GameProbe implements TheaterProbe {
 
   @override
   StoryStyle get effectsStyle => _game.style;
+
+  @override
+  ({bool hasMouth, bool talking, TalkMotion? motion, double mouthOpen})? talkOf(
+      RoleId role) {
+    final figure = _game.figures[role];
+    return figure == null
+        ? null
+        : (
+            hasMouth: figure.hasMouth,
+            talking: figure.talking,
+            motion: figure.talkMotion,
+            mouthOpen: figure.mouthOpen,
+          );
+  }
 
   @override
   Future<void> pauseWhen(bool Function(TheaterProbe probe) condition) =>

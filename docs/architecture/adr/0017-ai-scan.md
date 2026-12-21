@@ -2,7 +2,7 @@
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
 description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) and once per cut-out figure for its parts; the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, parts, accepted]
+tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, parts, mouth, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T18:00:00Z }
 ---
 
@@ -310,3 +310,36 @@ unchanged.
    cuts with the AI's boxes; "Stage set from an image" offers "Find the figures" on a picture without cut-outs.
 4. **What the app doesn't use yet** (ADR-0026, rule 4): `ai_scan/domain/scan_unknowns.dart` lists a stored answer's
    extras and unknown tag categories; the picture's AI results show a short note that lists them on a tap.
+
+## Amendment: the mouth, and parts in the one-tap chain (2026-12-21, plan [mouths](../../plans/m4-one-tap-story-6-mouths.md))
+1. **The mouth is part of the parts answer** (parts format 2; owner, 2026-12-20: "the mouth is part of the parts
+   request"): beside `parts` the answer has `mouth`, the smallest box around the figure's drawn mouth (a mouth, a beak,
+   a snout's mouth) in the image's 0..1, `[]` when none is drawn; never a guess where one would be. It is read like a
+   part's box (clamped, the value as written kept in the extras) into `FigureParts.mouth` and stored in the parts
+   record (version 2: `mouth` in the result and in "before") and in the figure's description (version 3:
+   `FigureDescription.mouth`, under the parts field, so the parts' undo and the family's edits carry it). Old records
+   read as "no mouth". Both records keep unknown keys and read a newer version as far as they understand it, but never
+   rewrite it (ADR-0026). The parts overlay shows the mouth as a dark box with a "Mouth" chip that removes it (undo as
+   for a part). Setting a mouth by hand waits for an improved figure editor (`TASKS.md`).
+2. **Parts in the one-tap chain:** the chain (amendment above) asks, after the save, for the parts and mouth of every
+   saved figure that isn't `fixed` and is large enough (`canFindParts`, the roles read back after the scan applied
+   them), as the family's one-tap request for everything (owner, 2026-12-20: "ask for the mouths for all figures").
+   The step is the use case `FindParts` (`ai_scan/domain/find_parts_use_case.dart`), which "Find parts of figures"
+   uses too; progress `FindingParts(n)` and `PartsFound(found, failed, skipped, spentUsd)`; a failed request leaves
+   those figures without parts and the run goes on; Stop ends after the running request. The normal scan and the
+   manual "Find figures" still never ask parts.
+3. **One request per drawing for the chain** (Decision 10, chosen by the live check, `docs/evaluations/ai-scan.md`,
+   "Parts: the mouth"): the straightened picture as the scan sends it, with the actors' boxes (0..1 of the picture),
+   names and "what" as text, at most eight actors per request (`drawingPartsActors`); the answer has per listed actor
+   its parts and mouth in the picture's fractions, mapped on the device into each figure's own image and stored
+   exactly like a per-figure answer (a value outside the figure is clamped, the picture's value kept in the extras;
+   entries for unknown numbers and other fields kept under `drawingAnswer`). It was as good as per figure (mouths found
+   and missed, parts per figure, valid answers) for fewer requests and less cost. "Find parts of figures" keeps one
+   request per figure. `PartsAsking` and `oneTapPartsAsking` name the choice.
+4. **Cost:** the one-tap gate's estimate adds per picture the bound of the parts requests for twelve actors
+   (`partsBoundActors`; the six real photos have 1 to 6); the run hands each picture's chain what is left of the
+   pictures' bound, so more actors are still asked while the actual spend stays within the amount the parent agreed
+   to; actors past it are left without parts and the progress row says so.
+5. **On stage** (`theater`, see its module page, "Talking"): the mouth reaches the theater only through
+   `TheaterImages` (`FigureImage.mouth`, the theater's own `SpriteBox`), and a figure without one wobbles a little
+   while it speaks.

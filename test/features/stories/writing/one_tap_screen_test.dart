@@ -271,15 +271,23 @@ void main() {
     await pumpHome(tester, librarySizes[2].$1);
     await openOneTap(tester);
     author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+    // Plan mouths: the parts row, one actor left without its mouth.
+    chain
+      ..parts = true
+      ..partsFor[0] = const PartsFound(found: 0, failed: 1);
     source.next = [
       _Photo(Uint8List.fromList([1, 2, 3]))
     ];
     await tapBelow(tester, 'oneTapPickPhotos');
     await h.settle(tester);
     expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().oneTapRowParts(1)), findsOneWidget);
+    expect(
+        find.text(AppLocalizationsEn().oneTapRowPartsPartly), findsOneWidget);
     for (final key in [
       'oneTapRow-looking-0',
       'oneTapRow-cutting-0',
+      'oneTapRow-parts-0',
       'oneTapRow-stageSet-all',
       'oneTapRow-writing-all',
     ]) {

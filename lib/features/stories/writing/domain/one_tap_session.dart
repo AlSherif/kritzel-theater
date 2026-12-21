@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// The steps of the one-tap story (plan one-tap-story): per picture the AI looks at it and the
-/// figures are cut out; then the stage set is made and the story written. A list, so a later
-/// step (the parts with the mouth, plan mouths) joins it here.
+/// The steps of the one-tap story (plan one-tap-story): per picture the AI looks at it, the
+/// figures are cut out and (when the AI may look) the actors' parts and mouths are found (plan
+/// mouths); then the stage set is made and the story written.
 enum OneTapStep {
   /// Choosing from the family's library on the device ("One idea, one tap").
   choosing,
@@ -13,6 +13,10 @@ enum OneTapStep {
   /// Finding and cutting out one picture's figures (on the device).
   cutting,
 
+  /// Finding the parts and mouths of one picture's actors (only when the AI may look; plan
+  /// mouths).
+  parts,
+
   /// Making the stage set from every picture.
   stageSet,
 
@@ -20,7 +24,7 @@ enum OneTapStep {
   writing;
 
   /// Whether the step is done once per picture.
-  bool get perPicture => this == looking || this == cutting;
+  bool get perPicture => this == looking || this == cutting || this == parts;
 }
 
 /// Where one step is.
@@ -31,6 +35,10 @@ enum OneTapState {
 
   /// It failed, and the run went on without it (a failed scan cuts on the device alone).
   failedOn,
+
+  /// Done for some, not for all, and the run went on (actors whose parts request failed or
+  /// would have passed the amount agreed to: they wobble instead of moving their mouths).
+  partly,
 
   /// It failed, and the run ended there.
   failed,
@@ -81,6 +89,7 @@ final class OneTapSession {
       for (var i = 0; i < pictures; i++) ...[
         if (analyze) OneTapRow(OneTapStep.looking, i, OneTapState.waiting),
         OneTapRow(OneTapStep.cutting, i, OneTapState.waiting),
+        if (analyze) OneTapRow(OneTapStep.parts, i, OneTapState.waiting),
       ],
       const OneTapRow(OneTapStep.stageSet, null, OneTapState.waiting),
       const OneTapRow(OneTapStep.writing, null, OneTapState.waiting),

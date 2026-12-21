@@ -21,13 +21,18 @@ const aiTestConsent = <String, Object>{
 /// [gate] holds each answer until it is completed. Counts what was sent.
 /// The parts requests answer with [partsAnswers] in turn (a [FigureParts] or an
 /// [AnalysisFailure]); [partsSent] counts them.
+/// The per-drawing requests answer with [drawingPartsAnswers] in turn (a `List<FigureParts?>` or
+/// an [AnalysisFailure]); [drawingPartsSent] counts them.
 class FakeAnalyzer implements DrawingAnalyzer {
-  FakeAnalyzer(this.answers, {this.partsAnswers = const []});
+  FakeAnalyzer(this.answers,
+      {this.partsAnswers = const [], this.drawingPartsAnswers = const []});
 
   final List<Object> answers;
   final List<Object> partsAnswers;
+  final List<Object> drawingPartsAnswers;
   final sent = <AnalysisInput>[];
   final partsSent = <PartsInput>[];
+  final drawingPartsSent = <DrawingPartsInput>[];
   int estimates = 0;
   Completer<void>? gate;
 
@@ -60,14 +65,41 @@ class FakeAnalyzer implements DrawingAnalyzer {
     estimates++;
     return const AnalysisCost(minUsd: 0.001, maxUsd: 0.002);
   }
+
+  @override
+  Future<List<FigureParts?>> findDrawingParts(DrawingPartsInput input) async {
+    drawingPartsSent.add(input);
+    final answer = drawingPartsAnswers[
+        (drawingPartsSent.length - 1) % drawingPartsAnswers.length];
+    if (gate case final gate?) await gate.future;
+    if (answer is AnalysisFailure) throw answer;
+    return answer as List<FigureParts?>;
+  }
+
+  /// What [estimatePartsBound] answers (null: can't be estimated).
+  AnalysisCost? partsBound = const AnalysisCost(minUsd: 0.001, maxUsd: 0.002);
+
+  @override
+  Future<AnalysisCost?> estimatePartsBound(
+      {required PartsAsking asking,
+      required String language,
+      int figures = 1}) async {
+    estimates++;
+    return partsBound;
+  }
 }
 
 /// A parts answer with one part per label: each attached to the body by a joint, except a
 /// label after `>` ("hand>0": attached to part 0, held).
-FigureParts partsAnswer(List<String> labels) => FigureParts(
-      formatVersion: 1,
+/// With [mouth], the figure's mouth; [costUsd] what it charged.
+FigureParts partsAnswer(List<String> labels,
+        {NormRect? mouth, double? costUsd}) =>
+    FigureParts(
+      formatVersion: 2,
       model: 'test/model',
+      costUsd: costUsd,
       language: 'en',
+      mouth: mouth,
       parts: [
         for (final (i, label) in labels.indexed)
           PartFinding(

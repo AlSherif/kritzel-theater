@@ -49,13 +49,49 @@ final class SpriteOrientation {
   String toString() => 'SpriteOrientation($view, $headingDeg)';
 }
 
-/// A figure's sprite PNG (cut out, transparent background) and how it is drawn.
+/// A box on a sprite as fractions of its width and height (0..1, from the top-left corner):
+/// the theater's own copy of a box the drawings library keeps, such as a figure's mouth.
+final class SpriteBox {
+  const SpriteBox(this.left, this.top, this.right, this.bottom);
+
+  final double left, top, right, bottom;
+
+  double get width => right - left;
+  double get height => bottom - top;
+
+  /// Whether the box has an area inside the sprite (one that hasn't is not drawn).
+  bool get usable =>
+      left >= 0 &&
+      top >= 0 &&
+      right <= 1 &&
+      bottom <= 1 &&
+      width > 0 &&
+      height > 0;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SpriteBox &&
+      other.left == left &&
+      other.top == top &&
+      other.right == right &&
+      other.bottom == bottom;
+
+  @override
+  int get hashCode => Object.hash(left, top, right, bottom);
+
+  @override
+  String toString() => 'SpriteBox($left, $top, $right, $bottom)';
+}
+
+/// A figure's sprite PNG (cut out, transparent background), how it is drawn and where its
+/// [mouth] is (plan mouths; null: none found, the figure wobbles a little when it speaks).
 final class FigureImage {
   const FigureImage(this.bytes,
-      {this.orientation = SpriteOrientation.sideRight});
+      {this.orientation = SpriteOrientation.sideRight, this.mouth});
 
   final Uint8List bytes;
   final SpriteOrientation orientation;
+  final SpriteBox? mouth;
 }
 
 /// Images for the stage (port; the drawings library provides them, the sample show its own).

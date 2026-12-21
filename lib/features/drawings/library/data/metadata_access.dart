@@ -52,18 +52,25 @@ class MetadataAccess extends DatabaseAccessor<DrawingsDatabase>
             },
           );
 
-  /// Whether [id]'s stored description can't be read by this version (a newer format).
+  /// Whether [id]'s stored description must not be replaced by this version: it can't be read
+  /// (a broken value), or a newer version wrote it (read as far as it is understood, never
+  /// rewritten in a lower version; ADR-0026).
   Future<bool> figureDescriptionUnreadable(FigureId id) async {
     final row = await _figureRow(id);
-    return row?.descriptionJson != null &&
-        figureMetadataFromRow(row!).description == null;
+    final json = row?.descriptionJson;
+    return json != null &&
+        (isNewerDescription(json) ||
+            figureMetadataFromRow(row!).description == null);
   }
 
-  /// Whether [id]'s stored description can't be read by this version (a newer format).
+  /// Whether [id]'s stored description must not be replaced by this version, by the rule of
+  /// [figureDescriptionUnreadable].
   Future<bool> drawingDescriptionUnreadable(DrawingId id) async {
     final row = await _drawingRow(id);
-    return row?.descriptionJson != null &&
-        drawingMetadataFromRow(row!).description == null;
+    final json = row?.descriptionJson;
+    return json != null &&
+        (isNewerDescription(json) ||
+            drawingMetadataFromRow(row!).description == null);
   }
 
   Future<void> writeFigureDescription(

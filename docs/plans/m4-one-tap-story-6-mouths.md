@@ -196,3 +196,77 @@ gate's bound, the per-drawing request measured against the per-figure one (Decis
 per-drawing request stays inside `drawings/ai_scan` behind `DrawingAnalyzer` (no new arrow), and a stored result is
 the same per-figure record, so the choice changes no format. Approved by the owner 2026-12-20 with the answers above
 (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/mouths` from `origin/main` 00d641b (plan 5 merged as PR #156) plus plan 5's two notes
+  commits; baseline fe5f95c (since then plans 1–5; the parts request, records and `FindFigures` are as the plan
+  describes); worktree clean before the first edit.
+- T1 done (3253ffb): parts format 2 (`mouth` beside the parts in the one answer; `[]` or no field = none, a clamped or
+  unusable box kept in the answer's extras), `FigureParts.mouth`; parts record v2 (`mouth` in both JSONs, unknown fields
+  kept in `StoredParts.unknown`/`beforeUnknown` and written back, a newer record read as far as understood and still
+  never replaced, v1 reads with no mouth); description v3 for figures and drawings (`FigureDescription.mouth` under the
+  `parts` field's rules and undo, `unknown` fields kept and written back, a newer one read leniently: unknown words
+  left out, wrong types still rejected; v2 reads with no mouth). Decisions: (1) a newer description is now read but
+  never rewritten: `figureDescriptionUnreadable`/`drawingDescriptionUnreadable` (names kept) also answer true for a
+  newer version, so every write still refuses it (ADR-0026's "never rewritten in a lower version"; a description has
+  no "new copy" like a story); (2) a stored part's unknown key goes into the part's `extras` (what couldn't be mapped),
+  since a part has one extras map; (3) the records have no JSON Schema (only the story format has one); the answer's
+  schema `partsSchema` and fixtures in `test/fixtures/drawings/records/` are the record's contract. `flutter test
+  test/features/drawings/library` + parsing: 341 passed.
+- T2 done (a53a30a): the overlay draws the mouth (rounded box, `mouthColour`), a "Mouth"/"Mund" chip with ✕ and an undo
+  snack bar (`mouthRemoved`); removing a part keeps the mouth; the parts row shows while only a mouth is there; the
+  parts' undo/redo carries the mouth. Widget tests at the four sizes in en/de: `figure_parts_test` 33 passed.
+- T3 done (3ce323f): `FindParts` (`ai_scan/domain/find_parts_use_case.dart`) sends, stores and applies a parts request;
+  "Find parts of figures" (`FigurePartsRun`) and the chain share it. `FindFiguresChain` takes it as an optional step:
+  after the save it re-reads the saved figures (the scan's roles are applied after the save) and asks every one that is
+  not `fixed` and large enough (`canFindParts`), reporting `FindingParts(n)` and `PartsFound(found, failed, skipped,
+  spentUsd)`; Stop ends after the running request. Decisions: (4) the gate's estimate adds `partsBoundUsd` per picture
+  (per figure: the largest request × 12 actors, `partsBoundActors`; per drawing: one request); the one-tap run hands the
+  chain the parts share still left (bound × pictures minus what earlier pictures spent), and an actor whose request
+  could pass it is skipped (`OneTapState.partly`, "Not every figure got its mouth; those wiggle a little when they
+  speak"); an unknown bound means no limit (the gate asked without a number); (5) a failed request counts its full
+  bound only for an invalid answer (paid), others as 0; (6) the per-drawing request (`drawing_parts_request.dart`,
+  `drawing_parts_response.dart`: picture + actors' boxes as text, answers mapped into each figure's box, odd entries
+  kept in `extras['drawingAnswer']`) is in place; `oneTapPartsAsking` stays `perFigure` until T5 measures; (7) no new
+  cross-module port, so `app_overrides.dart` is unchanged (`findPartsProvider` is inside `drawings`); (8) the
+  "Find parts" hint now names the mouth (en/de). Tests: use case 11, chain 15, writing 213 (screen with the parts row),
+  drawings + stories 2002 passed.
+- T4 done (d36fa4e, eb59c41): `FigureImage.mouth` (`SpriteBox`, the theater's own box), filled by
+  `StageTheaterImages` from the figure's description; `FigureComponent.startTalking({cueMoves})`/`stopTalking()` with a
+  mouth layer (the sprite's mouth slice, top-centre anchor, scale y 1.0–1.35, open/nearly closed about 5 times a second
+  with randomness) or a talk layer (±3° at 3 Hz about the feet, 200 ms fade), nothing under reduced motion;
+  `theater_game.dart` calls them beside `startCue`/`endCue` and for leaving figures; probe `talkOf(role)`. Tests:
+  `talking_test.dart` 7, theater + app + tool 523 passed; `integration_test/mouths_test.dart` and the extended
+  `one_tap_story_test.dart` passed on my own Android phone emulator clone (`Mouths_Phone_Agent`, API 34): 2 and 7.
+- T5 started: truth file `test/fixtures/drawings/real/mouths.json` (13 actors the app asks: 10 with a mouth, 1 without,
+  2 too faint), eval `test/eval/mouths_eval.dart` with dry run. Key usage before the live check: 3.1073 USD of 6
+  (2.8927 left); cap 0.10 USD.
+- T5 done: live check (`test/eval/mouths_eval_test.dart`, Muse Ember 1.1 minimal, two rounds, budget passed as 0.09)
+  spent 0.0223 USD by the harness's count; the key's usage went 3.1073 → 3.1266 USD (+0.0193; 2.8734 left). Per
+  figure 26/26 valid, 20 of 20 drawn mouths found, 0 missed, 0 where none, 6.2 parts, 2.2 s, 0.0086 USD; per drawing
+  12 sends, 26/26, 20 of 20, 0 missed, 2 where none (the princess whose head is turned away, both rounds), 6.2 parts,
+  3.0 s per request, 0.0064 USD. Decision 10's rule holds, so (9) `oneTapPartsAsking = perDrawing`. (10) The per-drawing
+  request asks at most eight actors (`drawingPartsActors`; 8 × 8 parts stays well under its 16000-token cap) and further
+  requests take the rest; the gate's bound per picture is the requests for twelve actors (two per-drawing requests);
+  a stop is checked between requests. (11) The chain step on host: scan with the one-tap prompt, the cut assist, then
+  one per-drawing request per photo: 14 actors, 14 valid, 13 mouths. (12) Deviation: the "one one-tap run per photo"
+  ran the chain up to the parts (scan, cut, parts) without writing stories: the story step is unchanged by this plan and
+  plan 2 measured it; the stories would have cost about 0.07 USD of the 0.10 cap. Results in
+  `docs/evaluations/ai-scan.md`, "Parts: the mouth"; dry run `test/eval/mouths_eval_dry_run_test.dart`.
+- T6 docs done (ADR-0017 amendment "the mouth, and parts in the one-tap chain", `docs/modules/drawings.md`,
+  `docs/modules/theater.md`, glossary, evaluation "Parts: the mouth", `TASKS.md` Mouths ticked ("Set a figure's mouth
+  by hand" stays open), log); OKF validator conformant (2 old warnings). One-tap device test rerun with the
+  per-drawing gateway on my own emulator clone: 7 passed; the clone deleted afterwards.
+- `/code-review` medium: 5 findings, all confirmed and fixed (ab2311f, 9ca8ec1, 13827f8): (1) a per-drawing answer
+  measured the smallest box in the picture, so a thin mouth on a small figure was dropped; now measured in the figure;
+  (2) a per-drawing answer without a reported cost or with no matching entry counted as free; now the request counts
+  once at its cost or its maximum; (3) a parts step that threw after the save ended the run `FindFailed`; now it
+  reports the figures without parts and ends `FiguresSaved`; (4) per figure, one figure whose sprite was missing
+  skipped every later one under a budget; now it fails alone; (5) a newer description's or parts record's unknown part
+  link made the whole description unreadable; now the link reads as none and is kept in the part's extras (ADR-0026).
+- Local gates: format, analyze, boundaries (0 violations), SPDX, licences, assets check pass; full `flutter test`
+  3266 passed (15 skipped: the live evals without a key), before the review fixes; after them `test/features/drawings`,
+  `test/features/stories` and the eval dry run again. Push intent: `git push -u origin feat/mouths`, then the PR.
+- Pushed `feat/mouths` (head 5cbb7b7), PR #157 https://github.com/AlSherif/kritzel-theater/pull/157; runs CI
+  50738663481, Platform 50738663521, CLA 50738663489. Handed back to the coordinator for CI and the merge (this note is
+  a local commit, not pushed).
