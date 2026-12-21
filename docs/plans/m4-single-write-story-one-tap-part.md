@@ -247,3 +247,8 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
   ticked), `docs/log.md`. Impact check (document-with-okf's targeted search over the bundle): no other page names the
   moved files. Sizes (hand-written, no generated files): `writing` 7,812 (from 9,422; below the mark), `one_tap` 1,885,
   `stories` 24,020. Docs validator conformant (2 known warnings); boundary check 0 violations.
+- T6 review: `/code-review` medium found 2 important findings, both confirmed and fixed: (1) "Keep it without the
+  line" on a first write lost the "Stop waiting" check (`keep` now takes `waiting` and returns `WrittenLate` after a
+  quiet store, as `_keep` did); (2) a late change round in the review set the screen state only after the save, so a
+  send started during the save could be overtaken (`WriteStory.changedStory` builds the changed story without storing
+  it; `_changedWhileAway` shows it first, then stores it, as before). Tests: `keep` with `waiting`, `changedStory`.

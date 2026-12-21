@@ -278,9 +278,10 @@ class StoryMakerController extends ChangeNotifier {
     if (current != null) {
       return _applied(await _writer.applyChange(current, authored, request));
     }
-    ++_generation;
-    return _show(
-        await _writer.keep(authored, StoryToWrite.of(_inputs), request));
+    final generation = ++_generation;
+    final end = await _writer.keep(authored, StoryToWrite.of(_inputs), request,
+        waiting: () => generation == _generation);
+    return end is Written && _show(end);
   }
 
   /// [written] (stored as a draft, or not stored: [problem] says so) becomes the session's
@@ -411,8 +412,13 @@ class StoryMakerController extends ChangeNotifier {
     final current = _story;
     if (current != null && current.id == asked.id && !_busy) {
       final renamed = current.title != asked.title;
-      return _applied(await _writer.applyChange(current, authored, request,
-          keepTitle: renamed));
+      // Shown first, then stored, so a send started meanwhile works on the changed story.
+      final changed = await _writer.changedStory(current, authored, request,
+          keepTitle: renamed);
+      _applied(Changed(changed, authored, saved: true));
+      await _save(changed);
+      _notify();
+      return true;
     }
     // The family has moved on: stored quietly (a failed store is ignored).
     await _writer.applyChange(asked, authored, request);

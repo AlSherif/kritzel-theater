@@ -214,8 +214,11 @@ final class WriteStory {
 
   /// Stores [authored] (a story the writer wrote for [story], e.g. without the family's lost
   /// lines) as a draft; [request] names the library's candidates it may use (null: none join).
-  Future<Written> keep(
-      AuthoredStory authored, StoryToWrite story, StoryRequest? request) async {
+  /// [waiting] is asked once the sources are read: false means the caller stopped waiting, and
+  /// the story is kept quietly ([WrittenLate]).
+  Future<WriteEnd> keep(
+      AuthoredStory authored, StoryToWrite story, StoryRequest? request,
+      {bool Function()? waiting}) async {
     List<DrawingRef> base;
     try {
       base = await _baseSources(story);
@@ -223,6 +226,10 @@ final class WriteStory {
       base = story.pictures;
     }
     final sources = await _withUsed(base, authored, request);
+    if (!(waiting?.call() ?? true)) {
+      await _saveQuietly(_draftOf(authored, story, sources));
+      return const WrittenLate();
+    }
     return _store(_draftOf(authored, story, sources), authored);
   }
 
@@ -268,16 +275,27 @@ final class WriteStory {
   Future<Changed> applyChange(
       Story story, AuthoredStory authored, StoryRequest? request,
       {bool keepTitle = false}) async {
-    final sources = await _withUsed(story.sources, authored, request);
-    final changed = storyWith(story,
-            title: keepTitle ? story.title : authored.title,
-            script: authored.script)
-        .copyWith(sources: sources);
+    final changed =
+        await changedStory(story, authored, request, keepTitle: keepTitle);
     try {
       return Changed(await _library.save(changed), authored, saved: true);
     } on Object {
       return Changed(changed, authored, saved: false);
     }
+  }
+
+  /// [story] with [authored]'s script and title (its own title with [keepTitle]) and the
+  /// drawings of the library's candidates it now uses (named by [request]) in its sources; not
+  /// stored (for a caller that shows it before storing it, as the review does with a late
+  /// change round).
+  Future<Story> changedStory(
+      Story story, AuthoredStory authored, StoryRequest? request,
+      {bool keepTitle = false}) async {
+    final sources = await _withUsed(story.sources, authored, request);
+    return storyWith(story,
+            title: keepTitle ? story.title : authored.title,
+            script: authored.script)
+        .copyWith(sources: sources);
   }
 
   /// Stores [draft] (written before, not stored) again, without asking the writer; null when
