@@ -55,7 +55,13 @@ export 'domain/scenery_layout.dart'
     show GradientLayoutFill, LayoutFill, SolidLayoutFill;
 export 'domain/stage_layout.dart' show StageFrame;
 export 'domain/stored_analysis.dart'
-    show AppliedAnalysis, AppliedFigure, StoredAnalysis, StoredParts;
+    show
+        AppliedAnalysis,
+        AppliedFigure,
+        latestApplied,
+        StoredAnalysis,
+        StoredAssessment,
+        StoredParts;
 export 'domain/tags.dart' show groupByDrawing, groupByTag;
 export 'domain/usage_groups.dart' show groupByStory;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;

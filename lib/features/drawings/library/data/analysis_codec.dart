@@ -263,7 +263,8 @@ FigureOrientation? _orientationFromJson(Object? json) {
 
 // The analysis.
 
-Map<String, Object?> _findingToJson(FigureFinding f) => {
+/// [f] as stored (every field, extras included).
+Map<String, Object?> findingToJson(FigureFinding f) => {
       'box': rectToJson(f.box),
       'name': f.name,
       'role': f.role == null ? null : _roles[f.role],
@@ -278,7 +279,8 @@ Map<String, Object?> _findingToJson(FigureFinding f) => {
       'extras': f.extras,
     };
 
-FigureFinding _findingFromJson(Object? json) {
+/// The finding stored as [json] (keys it doesn't know are left alone).
+FigureFinding findingFromJson(Object? json) {
   final o = _map(json, 'figure finding');
   return FigureFinding(
     box: rectFromJson(o['box']),
@@ -311,7 +313,7 @@ String encodeAnalysis(DrawingAnalysis analysis) => jsonEncode({
         'setting': analysis.drawing.setting,
         'extras': analysis.drawing.extras,
       },
-      'figures': [for (final f in analysis.figures) _findingToJson(f)],
+      'figures': [for (final f in analysis.figures) findingToJson(f)],
       'extras': analysis.extras,
     });
 
@@ -334,7 +336,7 @@ DrawingAnalysis decodeAnalysis(String json) {
       extras: _extrasFromJson(d['extras']),
     ),
     figures: [
-      for (final f in _list(o['figures'], 'figures')) _findingFromJson(f)
+      for (final f in _list(o['figures'], 'figures')) findingFromJson(f)
     ],
     extras: _extrasFromJson(o['extras']),
   );
@@ -391,24 +393,61 @@ String encodeApplied(AppliedAnalysis applied,
           : _changeToJson(applied.drawing!, (d) => _description(drawing(d))),
       'figures': [
         for (final f in applied.figures)
-          {
-            'figure': f.figure.value,
-            'finding': f.finding,
-            'fields': {
-              for (final MapEntry(:key, :value) in f.fields.entries)
-                _figureFields[key]!: {
-                  'before': _figureValueToJson(key, value.before),
-                  'after': _figureValueToJson(key, value.after),
-                },
-            },
-            'description': f.description == null
-                ? null
-                : _changeToJson(f.description!, (d) => _description(figure(d))),
-          },
+          appliedFigureToJson(f, description: figure),
       ],
       'unmatched': applied.unmatched,
       'rejected': applied.rejected,
     });
+
+/// What an apply changed on one figure ([f]) as stored; [description] encodes a description
+/// with the description section's own codec (version included).
+Map<String, Object?> appliedFigureToJson(AppliedFigure f,
+        {required (String, String)? Function(FigureDescription?)
+            description}) =>
+    {
+      'figure': f.figure.value,
+      'finding': f.finding,
+      'fields': {
+        for (final MapEntry(:key, :value) in f.fields.entries)
+          _figureFields[key]!: {
+            'before': _figureValueToJson(key, value.before),
+            'after': _figureValueToJson(key, value.after),
+          },
+      },
+      'description': f.description == null
+          ? null
+          : _changeToJson(f.description!, (d) => _description(description(d))),
+    };
+
+/// What an apply changed on one figure, stored as [json] by [appliedFigureToJson] (keys it
+/// doesn't know are left alone).
+AppliedFigure appliedFigureFromJson(Object? json,
+    {required FigureDescription Function(String json, String source)
+        description}) {
+  final f = _map(json, 'figure');
+  FigureDescription? described(Object? json) {
+    if (json == null) return null;
+    final d = _map(json, 'description');
+    return description(
+        _string(d['json'], 'json'), _string(d['source'], 'source'));
+  }
+
+  return AppliedFigure(
+    figure: FigureId(_string(f['figure'], 'figure')),
+    finding: _intOrNull(f['finding'], 'finding') ??
+        (throw const FormatException('finding: missing')),
+    fields: {
+      for (final MapEntry(:key, :value) in _map(f['fields'], 'fields').entries)
+        _named(_figureFields, key, 'figure field'): _changeFromJson(
+            value,
+            (v) => _figureValueFromJson(
+                _named(_figureFields, key, 'figure field'), v)),
+    },
+    description: f['description'] == null
+        ? null
+        : _changeFromJson(f['description'], described),
+  );
+}
 
 Map<String, Object?>? _description((String, String)? encoded) =>
     encoded == null ? null : {'json': encoded.$1, 'source': encoded.$2};
@@ -430,26 +469,7 @@ AppliedAnalysis decodeApplied(String json,
         : _changeFromJson(o['drawing'], (d) => described(d, drawing)),
     figures: [
       for (final item in _list(o['figures'], 'figures'))
-        () {
-          final f = _map(item, 'figure');
-          return AppliedFigure(
-            figure: FigureId(_string(f['figure'], 'figure')),
-            finding: _intOrNull(f['finding'], 'finding') ??
-                (throw const FormatException('finding: missing')),
-            fields: {
-              for (final MapEntry(:key, :value)
-                  in _map(f['fields'], 'fields').entries)
-                _named(_figureFields, key, 'figure field'): _changeFromJson(
-                    value,
-                    (v) => _figureValueFromJson(
-                        _named(_figureFields, key, 'figure field'), v)),
-            },
-            description: f['description'] == null
-                ? null
-                : _changeFromJson(
-                    f['description'], (d) => described(d, figure)),
-          );
-        }(),
+        appliedFigureFromJson(item, description: figure),
     ],
     unmatched: [
       for (final i in _list(o['unmatched'], 'unmatched'))
