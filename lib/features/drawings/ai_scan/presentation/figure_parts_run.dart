@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../domain/drawing_analyzer.dart';
+import '../domain/find_parts_use_case.dart';
 import '../../library/library.dart';
 
 /// Where one figure of a parts run stands.
@@ -56,7 +57,7 @@ class FigurePartsRun extends ChangeNotifier {
     required DrawingLibrary library,
     required this.language,
   })  : _analyzer = analyzer,
-        _library = library,
+        _parts = FindParts(analyzer: analyzer, library: library),
         _items = [for (final f in figures) PartsItem(f)] {
     for (final figure in figures) {
       if (!canFindParts(figure)) {
@@ -66,7 +67,9 @@ class FigurePartsRun extends ChangeNotifier {
   }
 
   final DrawingAnalyzer _analyzer;
-  final DrawingLibrary _library;
+
+  /// Each request as the use case sends, stores and applies it (plan mouths).
+  final FindParts _parts;
 
   /// The language the AI writes labels in ('de' or 'en').
   final String language;
@@ -145,51 +148,24 @@ class FigurePartsRun extends ChangeNotifier {
   }
 
   /// The figure's sprite as stored (an RGBA PNG of its box; the analyzer lays it on white and
-  /// scales it), with its name and what it is as text.
-  Future<PartsInput> _input(int index) async {
-    if (_inputs[index] case final input?) return input;
-    final figure = _items[index].figure;
-    final sprite = await _library.spriteBytes(figure.id);
-    if (sprite == null) throw const AnalysisImageUnusable();
-    final description = (await _library.figureMetadata(figure.id))?.description;
-    return _inputs[index] = PartsInput(
-      image: sprite,
-      width: figure.box.width,
-      height: figure.box.height,
-      language: language,
-      name: figure.name,
-      what: description?.what,
-    );
-  }
+  /// scales it), with its name and what it is as text ([FindParts.inputOf]).
+  Future<PartsInput> _input(int index) async =>
+      _inputs[index] ??= await _parts.inputOf(_items[index].figure, language);
 
   Future<void> _send(int index) async {
     final figure = _items[index].figure;
     _running = true;
     _items[index] = PartsItem(figure, status: PartsStatus.running);
     _changed();
-    PartsItem item;
-    try {
-      // Nothing is paid for that couldn't be stored (architecture review A8).
-      if (!await _library.canStoreParts(figure.id)) {
-        throw StateError('The parts were written by a newer version');
-      }
-      final parts = await _analyzer.findParts(await _input(index));
-      // Stored even when the family left meanwhile: the answer is paid for.
-      final result = await _library.applyParts(figure.id, parts);
-      item = PartsItem(figure, status: PartsStatus.done, result: result);
-    } on AnalysisFailure catch (failure) {
-      item = PartsItem(figure, status: PartsStatus.failed, failure: failure);
-    } on StateError {
-      // The record or description it would replace is a newer version's: left as it is.
-      item = PartsItem(figure,
-          status: PartsStatus.failed, failure: const AnalysisNotStored());
-    } on Object {
-      // No details are logged: they could describe the family's drawing. The figure was
-      // deleted meanwhile, or its file can't be read.
-      item = PartsItem(figure,
-          status: PartsStatus.failed, failure: const AnalysisImageUnusable());
-    }
-    _items[index] = item;
+    // Stored even when the family left meanwhile: the answer is paid for.
+    final outcome = await _parts.call(figure,
+        language: language, input: () => _input(index));
+    _items[index] = switch (outcome) {
+      PartsStored(:final result) =>
+        PartsItem(figure, status: PartsStatus.done, result: result),
+      PartsFailed(:final failure) =>
+        PartsItem(figure, status: PartsStatus.failed, failure: failure),
+    };
     _running = false;
     _changed();
   }

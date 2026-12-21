@@ -9,4 +9,12 @@ library;
 export 'domain/analyze_drawing_use_case.dart'
     show Analysed, AnalyzeDrawing, AnalyzeFailed, AnalyzeOutcome;
 export 'domain/drawing_analyzer.dart'
-    show AnalysisCost, AnalysisFailure, AnalysisInput, maxScanHintLength;
+    show
+        AnalysisCost,
+        AnalysisFailure,
+        AnalysisInput,
+        maxScanHintLength,
+        oneTapPartsAsking,
+        PartsAsking;
+export 'domain/find_parts_use_case.dart'
+    show ActorsParts, FindParts, PartsFailed, PartsOutcome, PartsStored;

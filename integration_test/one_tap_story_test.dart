@@ -48,7 +48,8 @@ import 'support/typing.dart';
 /// → the review shows a story with "Mimi" → it plays; the Stories, Figures and Stage sets tabs
 /// list what was made. (b) "Stop" while the story is written keeps the figures and the stage set
 /// and keeps the story that still arrives as a draft. (c) A failed scan still cuts on the device
-/// and the story is written. (d) A photo whose paper isn't found shows the crop step. (e) home →
+/// and the story is written; the actors' parts and mouths are asked for after the cut (plan
+/// mouths) and stored. (d) A photo whose paper isn't found shows the crop step. (e) home →
 /// "Play a story" → the Stories tab → a story's play button plays it; the Stories tab's "Create
 /// a story" opens the same chooser, which marks the way used last time, after a restart too.
 /// Screenshots `one-tap-<locale>`, `one-tap-progress-en`, `one-tap-review-<locale>` and
@@ -223,6 +224,14 @@ void main() {
       expect(await stageSets.stageSets(), hasLength(1));
       expect(await library.figures(), isNotEmpty);
 
+      // Plan mouths: the actors' parts and mouths were asked for after the cut and stored.
+      expect(gateway.parts, greaterThan(0));
+      final mouths = [
+        for (final f in await library.figures())
+          (await library.figureMetadata(f.id))?.description?.mouth
+      ].nonNulls;
+      expect(mouths, hasLength(gateway.parts));
+
       // The draft plays as it is.
       await tapKey(tester, 'reviewPlay', settled: false);
       await waitFor(tester, find.byType(TheaterScreen));
@@ -346,9 +355,10 @@ void main() {
 }
 
 /// The AI: a scan answers with the default model's recorded answer for the cat photo (or fails
-/// with [failScans]); a story casts the first figure, named after the prompt's "heißt …".
+/// with [failScans]); a figure's parts request with a head and a mouth (plan mouths); a story
+/// casts the first figure, named after the prompt's "heißt …".
 class _Gateway implements AiGateway {
-  var scans = 0, writes = 0;
+  var scans = 0, writes = 0, parts = 0;
   final scanTexts = <String>[];
   var failScans = false;
   Completer<void>? holdWrites;
@@ -360,6 +370,26 @@ class _Gateway implements AiGateway {
   @override
   Future<AiResult> complete(AiRequest request) async {
     final text = request.parts.whereType<AiText>().map((t) => t.text).join();
+    if (request.schemaName == 'figure_parts') {
+      parts++;
+      return AiResult(
+          json: {
+            'parts': [
+              {
+                'label': 'head',
+                'summary': '',
+                'box': [0.2, 0.0, 0.8, 0.4],
+                'attach': [0.5, 0.4],
+                'attachedTo': -1,
+                'link': 'joint',
+              },
+            ],
+            'mouth': [0.4, 0.25, 0.6, 0.32],
+          },
+          model: 'fake/parts',
+          usage: const AiUsage(
+              inputTokens: 800, outputTokens: 120, costUsd: 0.0003));
+    }
     if (request.slot == AiModelSlot.vision) {
       scans++;
       scanTexts.add(text);

@@ -81,7 +81,9 @@ export 'scanning/domain/find_figures_use_case.dart'
         FindFiguresEnd,
         FindFiguresProgress,
         FindFiguresRun,
-        FindStopped;
+        FindingParts,
+        FindStopped,
+        PartsFound;
 export 'scanning/domain/straighten_photo_use_case.dart'
     show PaperNotFound, PhotoUnreadable, StraightenOutcome, Straightened;
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;

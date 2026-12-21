@@ -7,6 +7,8 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import '../../../library/library.dart';
 import '../../domain/drawing_analyzer.dart';
 import '../imaging/opencv_ai_image.dart';
+import 'drawing_parts_request.dart';
+import 'drawing_parts_response.dart';
 import 'parts_request.dart';
 import 'parts_response.dart';
 import 'scan_request.dart';
@@ -86,6 +88,48 @@ final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
   @override
   Future<AnalysisCost?> estimateParts(PartsInput input) async =>
       _cost(await _gateway.estimate(await _partsRequest(input)));
+
+  Future<AiRequest> _drawingPartsRequest(DrawingPartsInput input) async =>
+      drawingPartsRequest(
+          await _image(
+              input, () => _prepare(input.jpeg, maxLongSide: scanMaxLongSide)),
+          input.language,
+          input.actors);
+
+  @override
+  Future<List<FigureParts?>> findDrawingParts(DrawingPartsInput input) async {
+    final result = await _complete(await _drawingPartsRequest(input));
+    return parseDrawingParts(result.json,
+        model: result.model,
+        costUsd: result.usage.costUsd,
+        language: input.language,
+        actors: input.actors);
+  }
+
+  @override
+  Future<AnalysisCost?> estimatePartsBound(
+      {required PartsAsking asking,
+      required String language,
+      int figures = 1}) async {
+    // The cost depends on the number of images and the text, not on the image's bytes: a
+    // placeholder stands for the figure or the drawing, the longest name and "what" for each.
+    final image = Uint8List(1);
+    final name = 'x' * AnalysisLimits.askedNameLength;
+    final what = 'x' * AnalysisLimits.askedWhatLength;
+    final request = switch (asking) {
+      PartsAsking.perFigure =>
+        partsRequest(image, language, name: name, what: what),
+      PartsAsking.perDrawing => drawingPartsRequest(image, language, [
+          for (var i = 0; i < figures; i++)
+            PartsActor(box: NormRect(0, 0, 1, 1), name: name, what: what),
+        ]),
+    };
+    try {
+      return _cost(await _gateway.estimate(request));
+    } on ArgumentError {
+      return null;
+    }
+  }
 
   Future<AiResult> _complete(AiRequest request) async {
     try {
