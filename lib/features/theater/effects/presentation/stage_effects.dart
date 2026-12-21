@@ -61,7 +61,15 @@ class StageEffects {
 
   /// Plays [look] (a stage kind, or a sparkle) over [area] (stage units; default the whole
   /// stage; a sparkle on a figure gets the figure's bounds). Returns the components it added.
-  List<Component> play(EffectLook look, {ui.Rect? area}) {
+  ///
+  /// The looks spike's effect variants (plan looks-spike, item 6; the lab only) pass their own
+  /// [recipe] instead of the kind's ([recipeFor]), the strength of the stage tint a cloud, rain
+  /// or snow brings ([tint]; 0 for none) and the clouds' band ([cloudArea], stage units).
+  List<Component> play(EffectLook look,
+      {ui.Rect? area,
+      ParticleRecipe? recipe,
+      double? tint,
+      ui.Rect? cloudArea}) {
     if (look.kind.isFigure) {
       throw ArgumentError.value(look.kind, 'look', 'is a figure effect');
     }
@@ -100,25 +108,28 @@ class StageEffects {
             seed: seed,
           ));
     } else {
-      final recipe = recipeFor(look.kind, look.style);
+      final chosen = recipe ?? recipeFor(look.kind, look.style);
       switch (look.kind) {
         case EffectKind.clouds:
           add(
               back,
               PaperParticles(
                 look: look,
-                recipe: recipe,
-                area: ui.Rect.fromLTWH(0, 10, StageGeometry.width, 260),
+                recipe: chosen,
+                area: cloudArea ??
+                    ui.Rect.fromLTWH(0, 10, StageGeometry.width, 260),
                 budget: budget,
                 reduceMotion: reduceMotion,
                 seed: seed,
               ));
-          add(
-              front,
-              StageTint(
-                  colour: FallbackColours.cloudGrey,
-                  strength: 0.12 + 0.12 * look.intensity,
-                  fadeSeconds: 2 / look.pace));
+          if (tint != 0) {
+            add(
+                front,
+                StageTint(
+                    colour: FallbackColours.cloudGrey,
+                    strength: tint ?? 0.12 + 0.12 * look.intensity,
+                    fadeSeconds: 2 / look.pace));
+          }
         case EffectKind.rain || EffectKind.snow:
           // Depth: a lighter, smaller, slower third behind the figures, the rest in front.
           final behind = look.copyWith(intensity: look.intensity * 0.5);
@@ -126,7 +137,7 @@ class StageEffects {
               back,
               PaperParticles(
                 look: behind,
-                recipe: _smaller(recipe),
+                recipe: _smaller(chosen),
                 area: area ?? stage,
                 budget: budget,
                 reduceMotion: reduceMotion,
@@ -136,27 +147,30 @@ class StageEffects {
               front,
               PaperParticles(
                 look: look,
-                recipe: recipe,
+                recipe: chosen,
                 area: area ?? stage,
                 budget: budget,
                 reduceMotion: reduceMotion,
                 seed: seed,
               ));
-          add(
-              front,
-              StageTint(
-                  colour: look.kind == EffectKind.rain
-                      ? FallbackColours.crayonGrey
-                      : FallbackColours.iceBlue,
-                  strength: (look.kind == EffectKind.rain ? 0.18 : 0.1) +
-                      0.1 * look.intensity,
-                  fadeSeconds: 1.5 / look.pace));
+          if (tint != 0) {
+            add(
+                front,
+                StageTint(
+                    colour: look.kind == EffectKind.rain
+                        ? FallbackColours.crayonGrey
+                        : FallbackColours.iceBlue,
+                    strength: tint ??
+                        (look.kind == EffectKind.rain ? 0.18 : 0.1) +
+                            0.1 * look.intensity,
+                    fadeSeconds: 1.5 / look.pace));
+          }
         default:
           add(
               front,
               PaperParticles(
                 look: look,
-                recipe: recipe,
+                recipe: chosen,
                 area: area ?? stage,
                 budget: budget,
                 reduceMotion: reduceMotion,

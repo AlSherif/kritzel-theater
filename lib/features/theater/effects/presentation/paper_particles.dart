@@ -30,6 +30,7 @@ final class ParticleRecipe {
     this.alignToMotion = false,
     this.cellSize = 64,
     this.alpha = 1,
+    this.spreadDeg = 0,
   });
 
   final List<PaperShape> shapes;
@@ -64,6 +65,10 @@ final class ParticleRecipe {
   final bool alignToMotion;
   final double cellSize;
   final double alpha;
+
+  /// Turns each particle's velocity by up to ± half this many degrees (the toolkit's spread,
+  /// plan looks-spike, item 8); 0 = the velocity spread box only.
+  final double spreadDeg;
 }
 
 /// Where new particles appear in the field's area.
@@ -85,17 +90,28 @@ class PaperParticles extends PositionComponent {
     required this.area,
     ParticleBudget? budget,
     this.reduceMotion = false,
+    this.sprite,
+    ui.Rect? bounds,
     int seed = 0,
     super.priority,
   })  : budget = budget ?? ParticleBudget(),
+        bounds = bounds ?? area,
         _random = math.Random(seed),
         super(position: Vector2.zero());
 
   final EffectLook look;
   final ParticleRecipe recipe;
   final ui.Rect area;
+
+  /// Where the particles may fly before they are gone (default [area]; the toolkit's
+  /// particles start at a point and fly over the whole stage).
+  final ui.Rect bounds;
   final ParticleBudget budget;
   final bool reduceMotion;
+
+  /// A sprite every particle shows instead of the recipe's cut-outs (plan looks-spike, item 8):
+  /// a box ([source], pixels) of a figure's cut-out or the backdrop ([image], the caller's).
+  final ({ui.Image image, ui.Rect source})? sprite;
   final math.Random _random;
 
   /// Seconds of a step in the paper style's stop-motion.
@@ -143,13 +159,22 @@ class PaperParticles extends PositionComponent {
     final palette = look.palette.isEmpty
         ? effectPalette(look.kind, const [], mood: look.mood)
         : look.palette;
-    _atlas = PaperAtlas.build(
-      shapes: recipe.shapes,
-      palette: palette,
-      style: look.style,
-      cellSize: recipe.cellSize,
-      seed: _random.nextInt(1 << 20),
-    );
+    final sprite = this.sprite;
+    _atlas = sprite != null
+        ? PaperAtlas.sprite(
+            image: sprite.image,
+            source: sprite.source,
+            shapes: recipe.shapes,
+            tints: look.palette,
+            cellSize: recipe.cellSize,
+          )
+        : PaperAtlas.build(
+            shapes: recipe.shapes,
+            palette: palette,
+            style: look.style,
+            cellSize: recipe.cellSize,
+            seed: _random.nextInt(1 << 20),
+          );
     final wanted = (recipe.count * (0.25 + 0.75 * look.intensity)).round();
     _target = reduceMotion
         ? math.min(stillCount, wanted)
@@ -217,6 +242,12 @@ class PaperParticles extends PositionComponent {
       final a = dir * math.pi / 180;
       vx = speed * math.cos(a);
       vy = speed * math.sin(a);
+    }
+    if (recipe.spreadDeg > 0) {
+      final turn =
+          (_random.nextDouble() - 0.5) * recipe.spreadDeg * math.pi / 180;
+      final c = math.cos(turn), s = math.sin(turn);
+      (vx, vy) = (vx * c - vy * s, vx * s + vy * c);
     }
     final life = _between(recipe.life) / pace;
     final spread = 0.4 + 0.6 * look.intensity;
@@ -309,9 +340,9 @@ class PaperParticles extends PositionComponent {
       _angle[i] += _spin[i] * dt;
       final gone = !reduceMotion &&
           (_age[i] >= _life[i] ||
-              _y[i] - _size[i] > area.bottom + 40 ||
-              _x[i] - _size[i] > area.right + 200 ||
-              _x[i] + _size[i] < area.left - 200);
+              _y[i] - _size[i] > bounds.bottom + 40 ||
+              _x[i] - _size[i] > bounds.right + 200 ||
+              _x[i] + _size[i] < bounds.left - 200);
       final faded = _stopping && _stopClock >= _fade;
       if (gone || faded) {
         _alive[i] = false;
