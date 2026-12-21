@@ -352,7 +352,8 @@ notice with the estimate, one big button, `ensureAiSend`, the writer's busy cove
   story: `newVersionOf(original)` (new id, `basedOn` the original, the `draft` mark, the other marks and unknown
   fields kept, `sample` dropped as for "Make a new story from this") with the translated title, the other language
   (`translationTargetOf`) and every recording removed (`withoutRecordings`; the lines are synthesized in the new
-  language, the original keeps its recordings). A story that can't be stored is kept in memory (`TranslationNotStored`)
+  language, the original keeps its recordings); the brief keeps the wish but not the own lines (they are in the
+  original's language and a change round keeps own lines word for word). A story that can't be stored is kept in memory (`TranslationNotStored`)
   so "Try again" stores it without a new send. The new draft opens in the review.
 - **Adapter** `OpenRouterStoryTranslator` (`writing/data`, format `llm/translation_format.dart`, v1): text only, on the
   `story` slot; strict schema `{title, texts: [{id, text}]}`; each text is asked within the writer's limit for its kind

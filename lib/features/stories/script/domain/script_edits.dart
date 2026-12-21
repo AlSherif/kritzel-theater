@@ -309,17 +309,43 @@ EditResult swapSceneFigure(
 
 /// Sets the backdrop the scene [scene] takes place on (a stage set screen or paper, plan
 /// manual-adjustment); a travel's tile stays as it is. An equal backdrop (the same screen,
-/// paper with the same fill) is [Unchanged].
+/// paper with the same fill) is [Unchanged]; so is the scene's own backdrop chosen again
+/// without the unknown fields it carries (an editor builds its choices without them; they stay,
+/// ADR-0026).
 EditResult swapBackdrop(StoryScript script, String scene, Backdrop backdrop) {
   final found = script.scenes.where((s) => s.id == scene).firstOrNull;
   if (found == null) return EditRefused(EditRefusal.noSuchScene);
-  if (found.backdrop == backdrop) return Unchanged(script);
+  if (_sameChoice(found.backdrop, backdrop)) return Unchanged(script);
   return checkedEdit(
       script,
       _withScenes(script, [
         for (final s in script.scenes)
           if (s.id != scene) s else _scene(s, backdrop: backdrop),
       ]));
+}
+
+/// Whether [chosen] is [own], or [own] without its unknown fields where [chosen] has none.
+bool _sameChoice(Backdrop own, Backdrop chosen) {
+  if (own == chosen) return true;
+  if (chosen.extras.isNotEmpty) return false;
+  bool sameFill(Fill a, Fill b) =>
+      a == b ||
+      (b.extras.isEmpty &&
+          switch ((a, b)) {
+            (SolidFill a, SolidFill b) => a.argb == b.argb,
+            (GradientFill a, GradientFill b) =>
+              a.topArgb == b.topArgb && a.bottomArgb == b.bottomArgb,
+            _ => false,
+          });
+  return switch ((own, chosen)) {
+    (ImageBackdrop a, ImageBackdrop b) => a.drawing == b.drawing,
+    (ScreenBackdrop a, ScreenBackdrop b) => a.screen == b.screen,
+    (CanvasBackdrop a, CanvasBackdrop b) => sameFill(a.fill, b.fill) &&
+        a.items.length == b.items.length &&
+        [for (final (i, item) in a.items.indexed) item == b.items[i]]
+            .every((same) => same),
+    _ => false,
+  };
 }
 
 /// Replaces [role]'s placement in the scene [sceneId] by what [change] makes of it; an equal

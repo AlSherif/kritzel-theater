@@ -4,6 +4,7 @@ import '../../library/library.dart'
     show
         ScriptedStory,
         Story,
+        StoryBrief,
         StoryId,
         StoryLibrary,
         newStoryId,
@@ -69,6 +70,7 @@ final class TranslateStory {
         newVersionOf(original, id: _newId(), now: _now()).copyWith(
       title: title.isEmpty ? original.title : title,
       language: to,
+      brief: () => _briefOf(original.brief),
       content: original.content.withScript(withoutRecordings(changed)),
     );
     return keep(translation);
@@ -82,6 +84,21 @@ final class TranslateStory {
       throw TranslationNotStored(translation, error);
     }
   }
+
+  /// The translation's brief: the original's without its own lines, which are in the original's
+  /// language and kept word for word by a change round (the translated script holds them,
+  /// translated); the wish stays (the writer reads any language).
+  static StoryBrief? _briefOf(StoryBrief? brief) => brief == null
+      ? null
+      : StoryBrief(
+          prompt: brief.prompt,
+          tone: brief.tone,
+          genre: brief.genre,
+          seed: brief.seed,
+          stageSets: brief.stageSets,
+          figures: brief.figures,
+          extras: brief.extras,
+        );
 
   static StoryScript _scriptOf(Story story) => switch (story.content) {
         ScriptedStory(:final script) => script,

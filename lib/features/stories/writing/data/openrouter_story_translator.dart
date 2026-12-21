@@ -67,7 +67,9 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
 
     var answer = await send(_first(texts, title, from, to), retry: true);
     var read = readTranslation(answer);
-    var problems = translationProblems(read, texts);
+    // A story without a title gets none back (the use case keeps the original's).
+    final withTitle = title.trim().isNotEmpty;
+    var problems = translationProblems(read, texts, withTitle: withTitle);
     if (problems.isNotEmpty) {
       try {
         answer = await send(translationAiRequest(
@@ -81,7 +83,7 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
             answer: answer, costUsd: cost, sends: sends);
       }
       read = readTranslation(answer);
-      problems = translationProblems(read, texts);
+      problems = translationProblems(read, texts, withTitle: withTitle);
       if (problems.isNotEmpty) {
         throw TranslationInvalid(problems,
             answer: answer, costUsd: cost, sends: sends);
@@ -89,7 +91,7 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
     }
     final asked = {for (final t in texts) t.id};
     return TranslatedTexts(
-      title: read.title!,
+      title: read.title ?? '',
       texts: {
         for (final MapEntry(:key, :value) in read.texts.entries)
           if (asked.contains(key)) key: value,

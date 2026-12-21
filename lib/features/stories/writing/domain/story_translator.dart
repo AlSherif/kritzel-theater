@@ -21,7 +21,7 @@ abstract interface class StoryTranslator {
       {required String from, required String to});
 }
 
-/// What the translator wrote: the [title] and a text per id, the [answer] as the model wrote it
+/// What the translator wrote: the [title] (empty when the story has none) and a text per id, the [answer] as the model wrote it
 /// (never cut or dropped), who answered and what it cost.
 final class TranslatedTexts {
   TranslatedTexts(

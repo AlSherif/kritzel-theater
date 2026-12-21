@@ -531,6 +531,27 @@ void main() {
           paper, 's', CanvasBackdrop(extras: JsonExtras({'glow': true}))));
     });
 
+    test('the own backdrop chosen again without its unknown fields keeps them',
+        () {
+      final glow = JsonExtras(const {'glow': true});
+      final screen = oneScene(
+          backdrop: ScreenBackdrop(const ScreenRef('s/a'), extras: glow));
+      unchanged(
+          swapBackdrop(screen, 's', const ScreenBackdrop(ScreenRef('s/a'))),
+          screen);
+      final paper = oneScene(
+          backdrop: CanvasBackdrop(
+              fill: SolidFill(0xFFFFF8E7, extras: glow), extras: glow));
+      unchanged(swapBackdrop(paper, 's', Backdrop.paper), paper);
+      // Another screen, or a choice with its own unknown fields, is a change.
+      edited(swapBackdrop(screen, 's', const ScreenBackdrop(ScreenRef('s/b'))));
+      edited(swapBackdrop(
+          screen,
+          's',
+          ScreenBackdrop(const ScreenRef('s/a'),
+              extras: JsonExtras(const {'x': 1}))));
+    });
+
     test('a refusal comes before Unchanged', () {
       final script = sampleScript();
       expect(refused(swapRoleFigure(script, ghost, const FigureRef('f-fox'))),
