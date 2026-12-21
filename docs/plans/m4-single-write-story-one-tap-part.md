@@ -240,3 +240,10 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
   `createStoryChoicesProvider` stay in `writing` (the maker's own library switch uses them; `one_tap` reads them
   through the entry). `flutter analyze` clean; `flutter test test/features/stories test/app test/architecture`: 1,079
   passed; boundary check: only the expected level-2 diagram violation before T4.
+- T4 + T5 done: `docs/modules/stories.md` (layout with five parts, the level-2 diagram with `one_tap`, "One write path",
+  the session's ports, a new "One tap (part)" section holding "Create a story and the one-tap story"), ADR-0018
+  amendment, ADR-0002 amendment's example, architecture §5 row, §6 (one-tap and trip runtime views, glossary rows) and
+  §11 sizes, `CLAUDE.md` (parts line, Batches), `TASKS.md` (E1 + E2 ticked with the sizes, D9's line, the review line
+  ticked), `docs/log.md`. Impact check (document-with-okf's targeted search over the bundle): no other page names the
+  moved files. Sizes (hand-written, no generated files): `writing` 7,812 (from 9,422; below the mark), `one_tap` 1,885,
+  `stories` 24,020. Docs validator conformant (2 known warnings); boundary check 0 violations.
