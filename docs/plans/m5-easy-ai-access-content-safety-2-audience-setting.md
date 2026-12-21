@@ -1,0 +1,172 @@
+---
+type: Plan
+title: "M5 · Easy AI access & content safety · 2/9 · The AI audience setting and every story's audience"
+description: "Second plan of the batch: a parent-gated AI audience setting in ai_access (child by default, teen, adult, plus an optional custom text added after the fixed rules, never replacing them), one preamble per audience in a new pure part ai_access/safety, the audience used returned with every AI result; every story records its intended audience (a story-level field carried by format v5, which the batch 'Lighting & looks' plan 3 adds in its revision; an additive bump only if v5 shipped without it), set by every writer, kept by edits and imports, shown on the story cards and in the review; the child audience caps the stage's scary effect variants; the parent gate becomes a maths question. Live check up to 0.15 USD."
+tags: [plan, ai_access, stories, theater, audience, safety, parent-gate, format, m5]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
+contract_version: 3
+plan_id: audience-setting
+milestone: M5
+batch: "Easy AI access & content safety"
+revision: 1
+mode: detailed
+baseline: e2b967d
+---
+# M5 · Easy AI access & content safety · 2/9 · The AI audience setting and every story's audience
+
+Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 2. It replaces the M5 lines "AI audience
+setting" and "Parent gate as a code or a maths question". Inputs:
+- the owner, 2026-12-15 (the setting: child, teen, adult or custom text; the rules on personal data and real people
+  stay in every option);
+- the owner, 2026-12-20: "not all stories need to be soft, we don'T have only tiny kids"; effect limits "only for the
+  smallest audience";
+- the owner, 2026-12-21: "All stories must be marked with their intended audience. Plan that in where appropriate.";
+- the coordinator's Q1 (recommended, **the owner's confirmation pending**): FIRST_DRAFT.md, "Easy AI access: the
+  owner's decisions".
+
+Mode **detailed**: a persisted format field, the gateway's preamble and a new parent gate.
+
+**When and where:** after plan 1 is merged; worktree `../kritzel-theater-next`, branch `feat/audience-setting` from
+`origin/main`. Check first whether "Lighting & looks" plan 3 shipped format v5 with the `audience` field
+(Decision 3).
+
+## Outcome and scope
+- **Outcome:**
+  - the AI settings hold "Who are the stories for?" (behind the parent gate, as the whole settings hub): **Young
+    children** (`child`, the default), **Older children and teens** (`teen`), **Grown-ups** (`adult`), and an optional
+    "Extra rules" text that is added after the fixed rules;
+  - the gateway opens every system message with that audience's preamble;
+  - `AiResult.audience` says which audience the answer was made under;
+  - every story carries its audience; the story cards, the versions sheet and the review show it as a small chip;
+  - the theater plays a `child` story with its scary effect variants softened;
+  - the parent gate is a maths question.
+- **Acceptance:**
+  - preamble unit tests: each audience keeps the rules on personal data and on not identifying real people; the custom
+    text comes after the fixed rules and can't remove them; `child` is today's preamble word for word;
+  - every way a story is made sets its audience: maker, one tap, one idea, translation, "make a new story from this",
+    ask the AI again (when it changes a story), samples (`child`);
+  - edits keep the audience, an import keeps it;
+  - v1–v4 documents migrate to `child`;
+  - a document with an unknown audience id keeps it and shows "unknown audience";
+  - widget tests show the chip at phone and tablet sizes;
+  - a theater test plays a `child` story whose script asks for a scary variant and gets the gentle one;
+  - the parent gate test passes with the right answer only.
+- **Non-goals:**
+  - no word check (plan 3);
+  - no image check (plan 8);
+  - no import gate by audience (the `.story` import plan; Decision 6);
+  - no filter of the Stories tab by audience;
+  - no epilepsy setting (its own line).
+
+## Repository and architecture
+- `ai_access/gateway/domain/kid_safe_prompt.dart` (`kidSafePreamble`, `withKidSafePreamble`) moves into the new part
+  **`safety`** (pure domain, the bottom part; `gateway → safety`), which plan 3 extends with the word check:
+
+```dart
+/// An open id (ADR-0026): known 'child', 'teen', 'adult'; an unknown id reads as child for the gateway.
+extension type const AiAudience(String id) {
+  static const child = AiAudience('child');
+  static const teen = AiAudience('teen');
+  static const adult = AiAudience('adult');
+}
+final class AudienceRules {           // what the gateway applies
+  final AiAudience audience;
+  final String? extraRules;           // the parent's custom text, at most 1,000 characters
+  String preamble();                  // fixed rules for the audience, then the extra rules
+}
+```
+
+  The setting lives in `ai_access` (`shared_preferences`: `ai_access.audience`, `ai_access.audience.extraRules`),
+  shown in `settings`; `currentAudienceProvider` is exported. The gateway reads it per request (the consumer can't
+  choose) and returns it in `AiResult.audience` (with `hasExtraRules`).
+- **The story's audience** is owned by `stories/library` (`Story.audience`, a `StoryAudience` open id with the same
+  known values; `stories` never imports the `ai_access` type into its domain, the writing part maps it). Stored in the
+  storage format as `"audience": "child"` at story level. `Story.marks` gains the open mark `extra-audience-rules` when
+  the parent's custom text was in force.
+- **Where it is set:** `stories/writing` stamps `AiResult.audience` on every AI-made story (maker, one tap, one idea,
+  translation, new story from this); a hand edit keeps the stored audience; samples are `child`; an import keeps the
+  file's value (ADR-0026).
+- **The stage:** `theater/effects` gets a rule `limitsFor(StoryAudience)`. For `child` it maps the effect variants
+  that "Lighting & looks" marks as scary (an optional `forYoungChildren: <variant id>` key in the look definitions,
+  added here where needed) to their gentle variant, and caps flash strength. Other audiences play as written. The
+  theater reads the audience through what it already reads from `stories` (`PlayableStories`).
+- **The parent gate** (`lib/core/widgets/parent_gate.dart`, `confirmByParent`): a maths question in words ("What is
+  seven times eight?", the factors 3–9 chosen at random, the answer typed on a number pad, three tries, then a new
+  question) replaces press-and-hold. Same API, so every caller keeps working. Reduced motion and large text as today.
+
+```mermaid
+flowchart LR
+  settings["ai_access settings (changed): Who are the stories for?"] --> prefs[("audience, extra rules (new)")]
+  prefs --> safety["ai_access/safety (new): AudienceRules, preambles"]
+  safety --> gw["gateway (changed): preamble per audience, AiResult.audience"]
+  gw --> writing["stories/writing (changed): stamps the audience"]
+  writing --> lib["stories/library (changed): Story.audience, format v5 field"]
+  lib --> cards["Stories tab, review (changed): audience chip"]
+  lib --> theater["theater/effects (changed): child limits"]
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Levels | `child` (default), `teen`, `adult`, plus optional extra rules added after the fixed rules | The planned setting (2026-12-15), Q1 recommended; the extra rules never replace the privacy rules | owner, Q1 (pending) |
+| 2. Preambles | `child` = today's preamble unchanged; `teen`: suspense and conflict allowed, no gore, no sexual content, no slurs, mild words only where a story needs them; `adult`: creative freedom within the provider's policies, still no personal data and no identifying real people; written in English like every instruction | "not all stories need to be soft"; the live check (Decision 7) reads the difference | owner |
+| 3. Where the field lives | A story-level `audience` in the storage format, added by "Lighting & looks" plan 3's bump to **v5** (its revision before it runs adds it, `TASKS.md`), the v4 → v5 migration writing `child`. If v5 shipped without it: an additive v5 → v6 bump here (schema, fixtures, a migration that only adds `child` and the version, as One-tap plan 1's v3 → v4 did) | One bump instead of two; ADR-0026 keeps the value in an older app's extras either way. A mark (`audience-child`) was rejected: marks say how a story was made, and the audience must be read, migrated and validated | coordinator, isaqb |
+| 4. Old stories | Migrate to `child` | Every story so far was written under the child preamble or by the family in a child-only app | repo |
+| 5. Translation and new versions | A new version records the audience it was made under (`AiResult.audience`), not the original's | The record must say which rules made the text | isaqb |
+| 6. Imports above the device's audience | Not here: the `.story` import opens a story whose audience is above the device's setting only behind the parent gate (Q4, recommended, pending; a note on that line) | The import doesn't exist yet | Q4 |
+| 7. Live check | The writer (flow c) on three prompts (a dragon, a lost cat, a ghost ship) × three audiences on the default model = 9 stories, read for the difference; up to **0.15 USD** on the owner's eval key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed), usage noted before and after | The preambles must make a readable difference without breaking validity | budget |
+| 8. Parent gate | A maths question in words, typed answer; press-and-hold goes | "Parent gate as a code or a maths question" (owner, 2026-12-17); recommended over a parent-set code (no code to forget or reset); **the owner's confirmation pending** (if a code is wanted: a 4-digit code set on first use, reset by the maths question) | owner line, recommended |
+| 9. Labels | "Young children" / "Kleine Kinder", "Older children and teens" / "Größere Kinder und Jugendliche", "Grown-ups" / "Erwachsene", each with one sentence on whom it is for (plan 9 reuses them in the store texts) | The owner: "mention the audience settings and who they are for" | owner |
+
+## Tasks
+### T1 — The part `safety` and the setting
+- `ai_access/safety/domain/` (`AiAudience`, `AudienceRules`, the preambles), the preamble moved from `gateway`;
+  `parts.ai_access` gains `safety` (bottom), `gateway → safety`; the setting's store and `currentAudienceProvider`;
+  the section in `AiSettingsScreen` with labels and one-sentence explanations (ARB de and en); `AiResult.audience`.
+- Check: preamble unit tests (Acceptance); settings widget tests at phone and tablet sizes; boundary check.
+
+### T2 — The story's audience
+- `StoryAudience` and `Story.audience` in `stories/library`; codec, JSON Schema, fixtures, migration per Decision 3;
+  `extra-audience-rules` mark; stamping in every writing path (`stories/writing`), the sample stories (`child`);
+  the chip on the Stories tab's cards, the versions sheet and the review (`stories/library/presentation`,
+  `stories/writing/presentation`).
+- Check: codec round-trip and migration tests (v1–v4 → `child`; an unknown id kept); writer and one-tap tests assert
+  the stamped audience; widget tests of the chip (phone and tablet, portrait and landscape).
+- Stop if: v5 is not merged yet and "Lighting & looks" plan 3 is still to run (then this plan waits, the order is
+  wrong).
+
+### T3 — Child limits on the stage
+- `limitsFor(StoryAudience)` in `theater/effects/domain/`; the `forYoungChildren` key on the scary variants in the look
+  definitions (kept by older readers as unknown keys); applied where the stage resolves variants and flashes.
+- Check: theater unit and widget tests (a `child` story's scary lightning plays the gentle variant; an `adult` one
+  plays as written).
+
+### T4 — The parent gate
+- `lib/core/widgets/parent_gate.dart`: the maths question (Decision 8); every caller unchanged; tests of the gate and
+  of the callers' widget tests that pass the gate (a test helper answers it).
+- Check: `flutter test`; the integration tests' gate helper updated (`integration_test/support/`).
+
+### T5 — Live check, docs, delivery
+- Decision 7, results in [story-generation](../evaluations/story-generation.md) ("Audiences").
+- Docs: `docs/modules/ai_access.md` (part `safety`, the setting), `docs/modules/stories.md` (the field, the stamping),
+  `docs/modules/theater.md` (child limits), [ADR-0016](../architecture/adr/0016-ai-access-gate.md) amendment (the
+  preamble per audience) and an ADR-0022 amendment (the `audience` field, whichever version carries it), the glossary
+  ("Audience"), `TASKS.md`, `docs/log.md`.
+- Batch pipeline; next branch `feat/language-check`.
+
+## Verification
+All gates of CLAUDE.md "Build & test"; the integration tests that pass the parent gate, on Android phone and tablet in
+CI. Deferred: the owner reads the live check's nine stories; the owner's phone check of the gate and the chip.
+
+## Authority
+Repository edits in `lib/features/ai_access/**`, `lib/features/stories/**`, `lib/features/theater/**`,
+`lib/core/widgets/parent_gate.dart`, `lib/core/l10n/*.arb`, `assets/**` (look definitions, sample stories' audience),
+`test/**`, `integration_test/**`, `architecture-rules.json`, `docs/**`, `TASKS.md`, `CLAUDE.md`. Agreed extension: paid
+OpenRouter requests, text only, within 0.15 USD on the owner's eval key. No new dependency. VCS writes as the batch
+pipeline describes. Blocking questions: none (Decisions 1 and 8 run as recommended unless the owner changes them
+before the batch starts).
+
+## Review
+Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21: the audience owned by
+`ai_access` as a setting and by `stories` as a story fact, the field in v5 rather than a mark). Submitted with the
+batch for the owner's approval.
