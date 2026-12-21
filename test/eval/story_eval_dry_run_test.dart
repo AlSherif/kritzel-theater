@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/stories/writing/presentation/writing_pr
 import 'story_eval.dart';
 import 'story_inputs.dart' hide ModifierKind, StoryModifier;
 import 'story_modifiers.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart' as app
+    show storySeeds, storyTones;
 import 'story_modifiers_signals.dart';
 import 'story_spike_records.dart' show DraftStory, readStory;
 
@@ -142,7 +144,10 @@ Map<String, Object?> _story(
 /// A fake OpenRouter: the model list and, for the writer, the answers in order: a story that
 /// breaks a rule, its repair, the change round's answer (only the last scene).
 MockClient _fakeOpenRouter(
-    {required String girl, required String box, required String place}) {
+    {required String girl,
+    required String box,
+    required String place,
+    void Function(String messages)? sent}) {
   var stories = 0;
   return MockClient((request) async {
     if (request.url.path.endsWith('/models')) {
@@ -167,6 +172,7 @@ MockClient _fakeOpenRouter(
         ((body['response_format']! as Map)['json_schema']! as Map)['name'];
     expect(schema, 'story');
     final text = jsonEncode(body['messages']);
+    sent?.call(text);
     final content = text.contains('Change requests')
         ? _story(
             girl: girl, box: box, place: place, changedLast: 'Alle tanzen.')
@@ -474,6 +480,98 @@ void main() {
     for (final p in modifierPrompts({ModifierRun.seeds, ModifierRun.blank})) {
       expect(p.text, isEmpty, reason: p.id);
     }
+  });
+
+  test(
+      'round 2 (plan modifiers-round-2): the candidates match the app\'s '
+      'list, every swap finds its line, the runner sends the candidate',
+      () async {
+    final appTones = {for (final m in app.storyTones) m.id};
+    final appSeeds = {for (final m in app.storySeeds) m.id};
+    expect({for (final m in round2Tones) m.id}, appTones);
+    expect({for (final m in round2Seeds) m.id}, appSeeds);
+    expect(newSeeds.length, inInclusiveRange(1, 6));
+    for (final m in [...round2Tones, ...round2Seeds, ...newSeeds]) {
+      expect(m.id, matches(RegExp(r'^[a-z][A-Za-z]*$')));
+      expect([m.en, m.de, m.instruction], everyElement(isNotEmpty));
+    }
+    for (final m in newSeeds) {
+      expect(appSeeds, isNot(contains(m.id)), reason: 'a new idea is new');
+    }
+    final all = round2Prompts(Round2Run.values.toSet());
+    expect({for (final p in all) p.id}, hasLength(all.length));
+    int count(Round2Run run, [Set<String> rounds = const {'r1', 'r2'}]) =>
+        round2Prompts({run}, rounds: rounds).length;
+    expect(count(Round2Run.base), round2ToneBases.length);
+    expect(count(Round2Run.blank), round2SeedBases.length);
+    expect(count(Round2Run.tones), 2 * 8 * round2ToneBases.length);
+    expect(count(Round2Run.tones, {'r2'}), 8 * round2ToneBases.length);
+    expect(count(Round2Run.seeds), 2 * 21 * round2SeedBases.length);
+    expect(count(Round2Run.newSeeds), newSeeds.length * round2SeedBases.length);
+    expect(count(Round2Run.combos), 2 * round2Combos.length);
+    expect(round2RunsFrom({'KRITZEL_STORY_ROUND2': 'all'}),
+        Round2Run.values.toSet());
+    expect(round2RunsFrom({'KRITZEL_STORY_ROUND2': 'tones,seeds'}),
+        {Round2Run.tones, Round2Run.seeds});
+    for (final p in all) {
+      final request = ready(p);
+      final write = writeRequestOf(request);
+      // The swap finds the app's line (strict) and the sent text holds the candidate only.
+      final swapped = rewriteRequest(write, p.rewrites, strict: true);
+      final text = (swapped.parts.single as AiText).text;
+      for (final r in p.rewrites) {
+        expect(text, contains(r.to), reason: p.id);
+        if (r.from != r.to) expect(text, isNot(contains(r.from)), reason: p.id);
+      }
+      expect(() => checkRequestLimits(swapped), returnsNormally, reason: p.id);
+      expect(p.text.isEmpty, p.id.contains('__seed-') || p.id.contains('blank'),
+          reason: p.id);
+    }
+    // A swap that finds nothing stops the job before it is sent.
+    final plain = round2Prompts({Round2Run.base}).first;
+    expect(
+        () => rewriteRequest(writeRequestOf(ready(plain)),
+            [(from: 'not in the request', to: 'x')],
+            strict: true),
+        throwsStateError);
+
+    // The runner sends the candidate's line in place of the app's.
+    final prompt =
+        round2Prompts({Round2Run.newSeeds}, seedIds: {newSeeds.first.id})
+            .firstWhere((p) => p.input == 'girl-in-her-room');
+    final request = ready(prompt);
+    final out = Directory.systemTemp.createTempSync('writer-eval-round2');
+    addTearDown(() => out.deleteSync(recursive: true));
+    final sent = <String>[];
+    final jobs = await runStoryEvaluation(
+      StoryEvalConfig(
+        apiKey: _fakeKey,
+        models: ['test/paid@low'],
+        prompts: [prompt],
+        flows: [Flow.write],
+        out: out.path,
+      ),
+      inputs: inputs,
+      http: () => RecordingClient(
+          _fakeOpenRouter(
+              girl: request.aliasOf(const FigureRef(_girl))!,
+              box: request.aliasOf(const FigureRef(_box))!,
+              place: request.places.single.alias,
+              sent: sent.add),
+          _fakeKey),
+    );
+    expect(jobs.single.calls.map((c) => c.kind), ['story', 'repair']);
+    expect(sent, hasLength(2));
+    final line = jsonEncode(wishLine(
+        newSeeds.first.kind, newSeeds.first.en, newSeeds.first.instruction));
+    for (final body in sent) {
+      expect(body, contains(line.substring(1, line.length - 1)));
+      expect(body, isNot(contains('A wish comes true')));
+    }
+    final results =
+        jsonDecode(File('${out.path}/results.json').readAsStringSync()) as Map;
+    expect((results.values.single as Map)['variant'],
+        'seed:${newSeeds.first.id}@new');
   });
 
   test('the signals: rhymes, marker words, word distance', () {

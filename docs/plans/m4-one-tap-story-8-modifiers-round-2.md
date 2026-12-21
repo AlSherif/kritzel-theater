@@ -140,3 +140,25 @@ Revision 1 — self-review (2026-12-20); no structural change (eval code in `tes
 the `isaqb-software-architect` check found nothing to decide. Revised the same day after the owner's answer (revision 1, before the approval): the session applies what measures better and reports the chosen texts; then the batch
 close-out (T5), since the tablet measurement became a single plan after "Lighting & looks". Approved by the owner
 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/modifiers-round-2` from `origin/main` 0b5cecd (plan 7 merged as PR #158) plus plan 7's
+  notes commit and its `Done` line; baseline fe5f95c (since then plans 1–7; the modifier list and the writer's request
+  shape unchanged); worktree clean before the first edit. Eval key usage before: 3.1381 USD (cap: 3.5381).
+- Decision (adapting to plans 1–7): round 2 runs on the app's own writer (`story_eval.dart`: `buildStoryRequest`,
+  `OpenRouterScriptAuthor`, `PolicyGateway`), not round 1's prototype writer; so round 1's texts run again on it (the
+  `-r1` jobs) and both rounds meet on the same inputs, models and writer. A candidate text reaches the request by
+  swapping its line in the request text before each send (`WriterPrompt.rewrites`, strict on the first send: a line
+  not found stops the job unsent); a new idea is built with the carrier idea `wish` and its line swapped. Why: the app
+  code stays unchanged until the texts are chosen.
+- Decision: inputs per Decision 2 — tones on `cat-hearts` (German, one screen) and `path-lost` (English, three screens),
+  ideas without a prompt on `girl-in-her-room` (German) and `path-three-screens` (English); base, again, blank and
+  blank again on them (the noise floor on this writer); combinations: `exciting`+`rhyme`, `calm`+`fairyTale` on
+  `cat-hearts`, both rounds. Why: one German and one English input each, and a three-screen input so the scene count
+  can move (plan 4's note: Haiku wrote one scene in 7 of 8 stories).
+- Fix: `story_eval_test.dart` built no prompts unless `KRITZEL_STORY_LIBRARY=1` (plan 4's library branch caught the
+  other branches' `else` inside its loop); the branches are explicit now. Why: round 2 needs the non-library path.
+- T1 done: round-2 texts (8 tones, 21 ideas), 6 new ideas (`misunderstoodMonster`, `raceAgainstTime`, `whoIsWho`,
+  `invention`, `bigShow`, `upsideDownDay`), `Round2Run`/`round2Prompts`, the runner's rewrites and `variant`, the
+  signals' round-2 reader (`flattenParts`, `readRound2Answers`, `roundDistances`, scenes per model), the blind reading
+  and the rubric's record; dry run and signals tests pass.
