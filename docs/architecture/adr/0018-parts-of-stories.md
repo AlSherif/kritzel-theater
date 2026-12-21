@@ -125,3 +125,18 @@ the drawings of those it casts or plays on join the story's `sources`, as for th
 dependency, no table, no format change. The builder's trip into the library is a door `writing` defines
 (`VisitLibrary`) and the composition root wires to the library screen, so `stories` and the library tabs stay
 unaware of each other.
+
+## Amendment: versions and translation (2026-12-21, plan [versions-and-translation](../../plans/m4-one-tap-story-5-versions-and-translation.md))
+- **A translation is a new story** based on the original (`basedOn`, the other language, the `draft` mark, the
+  original's other marks and unknown fields kept, every recording and the brief's own lines dropped), made like "Make a new story from this"
+  (`newVersionOf`). No format change: a chain of versions is the stories linked by `basedOn`, grouped on the device
+  (`library/domain/story_versions.dart`, `storyChains`); numbers count from the chain's start.
+- **The translator is a port of `writing`** (`StoryTranslator`, use case `TranslateStory`), its adapter
+  `OpenRouterStoryTranslator` in `writing/data` on the `story` slot of the wired `AiGateway` (no second client, no new
+  `appOverrides()` entry). Which texts a story has and how new ones are put back is a rule of the contract:
+  `storyTexts` and `withTexts` in `stories/script` (pure; an unknown id, an empty or too long text is refused, the
+  result is checked like every edit). The texts go to the AI only after the parent's consent, with the send notice and
+  `data_collection: deny`, as the writer's.
+- `library` shows the chains and offers "Translate into …" through a door it defines (`onTranslate`), wired by the
+  shell to `writing`'s `translateStoryFrom`, as "Make a new story from this"; the target language
+  (`translationTargetOf`) lives in `library/domain/story.dart`, which both use.

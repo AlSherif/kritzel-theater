@@ -299,3 +299,7 @@ the library's trip form; no new arrow), size M → L. Approved by the owner 2026
   before this plan; the test asked for the figures' drawings too), `make_story_test`, `one_tap_story_test`. Clones
   stopped and deleted.
 - Intent: push `feat/story-types-b-c` and open the PR (title `feat(stories): story types b and c`).
+- Pushed `feat/story-types-b-c` at 69f9713; PR #155 (https://github.com/AlSherif/kritzel-theater/pull/155); runs
+  CI 50716962062, Platform 50716961992, CLA 50716962153. Waiting for CI; not merged (the orchestrator merges).
+- Done: PR #155 merged into main as e5ffbc9 (head 69f9713, CI green); branch deleted locally and on GitHub, `main`
+  pulled; the next plan's branch `feat/versions-and-translation` carries these notes. Not to be resumed.

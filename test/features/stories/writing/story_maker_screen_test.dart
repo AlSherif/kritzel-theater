@@ -386,6 +386,7 @@ void main() {
           const StoriesTab(
               onOpenDraft: openStoryDraft, onMakeNewFrom: makeNewStoryFrom),
           extra: extra().cast());
+      await h.tapKey(tester, 'storyMenu-${original.id.value}');
       await h.tapKey(tester, 'makeNewFromStory-${original.id.value}');
       expect(find.byType(StoryReviewScreen), findsOneWidget);
       final stories = (await tester.runAsync(h.stories.stories))!;

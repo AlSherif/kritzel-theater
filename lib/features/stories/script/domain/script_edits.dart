@@ -100,7 +100,8 @@ SayStep? lineAt(StoryScript script, LinePath path) {
   return child is SayStep ? child : null;
 }
 
-/// The result of an edit operation: the [Edited] script, or why it was [EditRefused].
+/// The result of an edit operation: the [Edited] script, [Unchanged] when the edit would put
+/// back what is there, or why it was [EditRefused].
 sealed class EditResult {
   const EditResult();
 }
@@ -108,6 +109,15 @@ sealed class EditResult {
 /// The edit was made: [script] is a new script; the one edited is unchanged.
 final class Edited extends EditResult {
   const Edited(this.script);
+
+  final StoryScript script;
+}
+
+/// The edit changes nothing (the same place, size, figure, backdrop or text; decided by value
+/// equality, review D5): [script] is the script given. An editor takes no undo step and has
+/// nothing unsaved.
+final class Unchanged extends EditResult {
+  const Unchanged(this.script);
 
   final StoryScript script;
 }
@@ -159,16 +169,21 @@ enum EditRefusal {
 
   /// A start size outside [ScriptLimits.minScale]..[ScriptLimits.maxScale].
   scaleOutOfRange,
+
+  /// An id `storyTexts` doesn't list for the script.
+  noSuchText,
 }
 
 /// Sets the text of the line at [path] to [text] (trimmed), keeping its speaker and recording
-/// (the family re-records a line whose words changed, if it wants).
+/// (the family re-records a line whose words changed, if it wants). The same text is
+/// [Unchanged].
 EditResult setLineText(StoryScript script, LinePath path, String text) {
   final trimmed = text.trim();
   if (trimmed.isEmpty) return EditRefused(EditRefusal.emptyText);
   if (trimmed.runes.length > ScriptLimits.maxLineLength) {
     return EditRefused(EditRefusal.textTooLong);
   }
+  if (lineAt(script, path)?.text == trimmed) return Unchanged(script);
   return _replaceLine(
       script,
       path,
@@ -176,13 +191,16 @@ EditResult setLineText(StoryScript script, LinePath path, String text) {
           recording: line.recording, extras: line.extras));
 }
 
-/// Lets the line at [path] play the recording [clip] instead of the voice.
-EditResult attachRecording(StoryScript script, LinePath path, ClipRef clip) =>
-    _replaceLine(
-        script,
-        path,
-        (line) => SayStep(line.speaker, line.text,
-            recording: clip, extras: line.extras));
+/// Lets the line at [path] play the recording [clip] instead of the voice; the clip it plays
+/// already is [Unchanged].
+EditResult attachRecording(StoryScript script, LinePath path, ClipRef clip) {
+  if (lineAt(script, path)?.recording == clip) return Unchanged(script);
+  return _replaceLine(
+      script,
+      path,
+      (line) => SayStep(line.speaker, line.text,
+          recording: clip, extras: line.extras));
+}
 
 /// Lets the line at [path] be spoken by the voice again.
 EditResult removeRecording(StoryScript script, LinePath path) {
@@ -217,14 +235,24 @@ StoryScript scriptFromScene(StoryScript script, int index) {
 }
 
 /// Moves where [role] stands when the scene [scene] (its id) starts to [at] (the figure's foot
-/// line; plan manual-adjustment). Its moves during the scene are unchanged.
+/// line; plan manual-adjustment). Its moves during the scene are unchanged. A point without
+/// unknown fields keeps those of the place it replaces (ADR-0026), so the same place is
+/// [Unchanged].
 EditResult moveStart(
     StoryScript script, String scene, RoleId role, StagePoint at) {
   if (!(at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1)) {
     return EditRefused(EditRefusal.offStage);
   }
-  return _replacePlacement(script, scene, role,
-      (p) => _placement(p, at: at, scale: p.scale, figure: p.figure));
+  return _replacePlacement(
+      script,
+      scene,
+      role,
+      (p) => _placement(p,
+          at: at.extras.isEmpty && p.at.extras.isNotEmpty
+              ? StagePoint(at.x, at.y, extras: p.at.extras)
+              : at,
+          scale: p.scale,
+          figure: p.figure));
 }
 
 /// Sets the size [role] has when the scene [scene] starts to [scale] (relative to the figure's
@@ -240,12 +268,12 @@ EditResult scaleStart(
 
 /// Lets [figure] play [role] in the whole story (its cast figure); the role keeps its name and
 /// voice, and a scene that gives the role a figure of its own keeps that one. Two roles may be
-/// played by the same figure (the rules allow it).
+/// played by the same figure (the rules allow it). Its own figure is [Unchanged].
 EditResult swapRoleFigure(StoryScript script, RoleId role, FigureRef figure) {
-  if (!script.cast.any((c) => c.id == role)) {
-    return EditRefused(EditRefusal.noSuchRole);
-  }
-  return _checked(
+  final cast = script.cast.where((c) => c.id == role).firstOrNull;
+  if (cast == null) return EditRefused(EditRefusal.noSuchRole);
+  if (cast.figure == figure) return Unchanged(script);
+  return checkedEdit(
       script,
       StoryScript(
         cast: [
@@ -280,12 +308,15 @@ EditResult swapSceneFigure(
 }
 
 /// Sets the backdrop the scene [scene] takes place on (a stage set screen or paper, plan
-/// manual-adjustment); a travel's tile stays as it is.
+/// manual-adjustment); a travel's tile stays as it is. An equal backdrop (the same screen,
+/// paper with the same fill) is [Unchanged]; so is the scene's own backdrop chosen again
+/// without the unknown fields it carries (an editor builds its choices without them; they stay,
+/// ADR-0026).
 EditResult swapBackdrop(StoryScript script, String scene, Backdrop backdrop) {
-  if (!script.scenes.any((s) => s.id == scene)) {
-    return EditRefused(EditRefusal.noSuchScene);
-  }
-  return _checked(
+  final found = script.scenes.where((s) => s.id == scene).firstOrNull;
+  if (found == null) return EditRefused(EditRefusal.noSuchScene);
+  if (_sameChoice(found.backdrop, backdrop)) return Unchanged(script);
+  return checkedEdit(
       script,
       _withScenes(script, [
         for (final s in script.scenes)
@@ -293,7 +324,32 @@ EditResult swapBackdrop(StoryScript script, String scene, Backdrop backdrop) {
       ]));
 }
 
-/// Replaces [role]'s placement in the scene [sceneId] by what [change] makes of it.
+/// Whether [chosen] is [own], or [own] without its unknown fields where [chosen] has none.
+bool _sameChoice(Backdrop own, Backdrop chosen) {
+  if (own == chosen) return true;
+  if (chosen.extras.isNotEmpty) return false;
+  bool sameFill(Fill a, Fill b) =>
+      a == b ||
+      (b.extras.isEmpty &&
+          switch ((a, b)) {
+            (SolidFill a, SolidFill b) => a.argb == b.argb,
+            (GradientFill a, GradientFill b) =>
+              a.topArgb == b.topArgb && a.bottomArgb == b.bottomArgb,
+            _ => false,
+          });
+  return switch ((own, chosen)) {
+    (ImageBackdrop a, ImageBackdrop b) => a.drawing == b.drawing,
+    (ScreenBackdrop a, ScreenBackdrop b) => a.screen == b.screen,
+    (CanvasBackdrop a, CanvasBackdrop b) => sameFill(a.fill, b.fill) &&
+        a.items.length == b.items.length &&
+        [for (final (i, item) in a.items.indexed) item == b.items[i]]
+            .every((same) => same),
+    _ => false,
+  };
+}
+
+/// Replaces [role]'s placement in the scene [sceneId] by what [change] makes of it; an equal
+/// placement is [Unchanged].
 EditResult _replacePlacement(StoryScript script, String sceneId, RoleId role,
     Placement Function(Placement placement) change) {
   final scene = script.scenes.where((s) => s.id == sceneId).firstOrNull;
@@ -301,13 +357,13 @@ EditResult _replacePlacement(StoryScript script, String sceneId, RoleId role,
   if (!script.cast.any((c) => c.id == role)) {
     return EditRefused(EditRefusal.noSuchRole);
   }
-  if (!scene.onStage.any((p) => p.role == role)) {
-    return EditRefused(EditRefusal.notPlaced);
-  }
+  final placed = scene.onStage.where((p) => p.role == role).firstOrNull;
+  if (placed == null) return EditRefused(EditRefusal.notPlaced);
+  if (change(placed) == placed) return Unchanged(script);
   final onStage = [
     for (final p in scene.onStage) p.role == role ? change(p) : p,
   ];
-  return _checked(
+  return checkedEdit(
       script,
       _withScenes(script, [
         for (final s in script.scenes)
@@ -341,7 +397,8 @@ Scene _scene(Scene scene, {Backdrop? backdrop, List<Placement>? onStage}) =>
     );
 
 /// [after] as the edit's result, unless it brings in a blocking issue [before] didn't have.
-EditResult _checked(StoryScript before, StoryScript after) {
+/// For the part's other edit operations (`script_texts.dart`); not exported.
+EditResult checkedEdit(StoryScript before, StoryScript after) {
   final brought = _newBlockingIssues(before, after);
   if (brought.isNotEmpty) return EditRefused(EditRefusal.breaksRule, brought);
   return Edited(after);
@@ -393,7 +450,7 @@ EditResult _replaceLine(
           extras: scene.extras,
         ),
   ];
-  return _checked(script, _withScenes(script, scenes));
+  return checkedEdit(script, _withScenes(script, scenes));
 }
 
 StoryScript _withScenes(StoryScript script, List<Scene> scenes) => StoryScript(

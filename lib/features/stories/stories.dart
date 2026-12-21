@@ -21,7 +21,8 @@
 /// [StageSetCatalog] ([stageSetCatalogProvider]), who plays in a stage set's show
 /// ([stageSetCasting], [ShowFigure]) and the stage set canvas for its chooser. The writer's
 /// doors ([openStoryMaker], [openStoryDraft], [makeNewStoryFrom], plan prompt-screen; "Create a
-/// story", [openCreateStory], plan one-tap-story) are
+/// story", [openCreateStory], plan one-tap-story; "Translate this story", [translateStoryFrom],
+/// plan versions-and-translation) are
 /// passed by the composition root to the library's tabs, which don't use the writer; the
 /// maker's trip into the library ([VisitLibrary], plan story-types-b-c) is a door the
 /// composition root wires with the library screen ([visitLibraryOverrides]).
@@ -105,4 +106,6 @@ export 'writing/presentation/library_trip.dart'
 export 'writing/presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'writing/presentation/story_maker_screen.dart' show StoryMakerScreen;
+export 'writing/presentation/translate_story_screen.dart'
+    show translateStoryFrom;
 export 'writing/presentation/writing_providers.dart' show scriptAuthorProvider;

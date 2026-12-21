@@ -21,6 +21,16 @@ final class ImageBackdrop extends Backdrop {
   const ImageBackdrop(this.drawing, {super.extras});
 
   final DrawingRef drawing;
+
+  /// Value equality (review D5), as for every backdrop.
+  @override
+  bool operator ==(Object other) =>
+      other is ImageBackdrop &&
+      other.drawing == drawing &&
+      other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(ImageBackdrop, drawing, extras);
 }
 
 /// A screen of a stage set, by reference (ADR-0022). `stories` resolves it before validating and
@@ -30,6 +40,15 @@ final class ScreenBackdrop extends Backdrop {
   const ScreenBackdrop(this.screen, {super.extras});
 
   final ScreenRef screen;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ScreenBackdrop &&
+      other.screen == screen &&
+      other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(ScreenBackdrop, screen, extras);
 }
 
 /// A canvas: a fill, optionally composed of placed figures. No items = empty canvas.
@@ -44,6 +63,17 @@ final class CanvasBackdrop extends Backdrop {
 
   /// Static scenery, painted in list order (back to front).
   final List<BackdropItem> items;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CanvasBackdrop &&
+      other.fill == fill &&
+      _sameList(other.items, items) &&
+      other.extras == extras;
+
+  @override
+  int get hashCode =>
+      Object.hash(CanvasBackdrop, fill, Object.hashAll(items), extras);
 }
 
 /// How a canvas is filled. Colors are ARGB ints (domain code can't use `dart:ui`).
@@ -61,6 +91,14 @@ final class SolidFill extends Fill {
   const SolidFill(this.argb, {super.extras});
 
   final int argb;
+
+  /// Value equality (review D5), as for every fill.
+  @override
+  bool operator ==(Object other) =>
+      other is SolidFill && other.argb == argb && other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(SolidFill, argb, extras);
 }
 
 /// A vertical gradient from top to bottom.
@@ -70,6 +108,16 @@ final class GradientFill extends Fill {
 
   final int topArgb;
   final int bottomArgb;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GradientFill &&
+      other.topArgb == topArgb &&
+      other.bottomArgb == bottomArgb &&
+      other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(GradientFill, topArgb, bottomArgb, extras);
 }
 
 /// A figure placed on a canvas as static scenery: not a cast member, never animated.
@@ -92,6 +140,27 @@ class BackdropItem {
 
   /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
   final JsonExtras extras;
+
+  /// Value equality, so two canvases with the same scenery compare equal (review D5).
+  @override
+  bool operator ==(Object other) =>
+      other is BackdropItem &&
+      other.figure == figure &&
+      other.at == at &&
+      other.scale == scale &&
+      other.facing == facing &&
+      other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(figure, at, scale, facing, extras);
+}
+
+bool _sameList<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 /// How a scene is entered.

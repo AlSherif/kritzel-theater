@@ -185,3 +185,72 @@ the contract in `stories/script` (ADR-0023: every rule of a valid story in `stor
 format change). Revised the same day after the owner's answers (revision 1, before the approval): both open
 decisions settled as recommended; a translation keeps its original's marks (plan 1's open marks), and its unknown fields. Approved by the
 owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/versions-and-translation` from `origin/main` e5ffbc9 (plan 4 merged as PR #155) plus
+  plan 4's two notes commits; baseline fe5f95c (since then plans 1–4: format v4 with open marks and extras,
+  `StoryMarks`, the chooser, hints, story types b and c; nothing the plan relies on changed against it, the writer's
+  retry/repair pattern is as described); worktree clean before the first edit.
+- T1 done (c77a84a): `Unchanged(script)` beside `Edited`/`EditRefused`; value equality (with extras) for `StagePoint`,
+  `Placement`, every `Backdrop` and `Fill`, and `BackdropItem` (a canvas compares its items); every operation returns
+  `Unchanged` for a no-op (refusals first); the controller only applies results (`attach` still notifies on
+  `Unchanged`, so a re-trimmed clip reloads). Decision: `moveStart` with a point without unknown fields keeps those of
+  the place it replaces (ADR-0026), so the same place is `Unchanged` and a move keeps them. `flutter test
+  test/features/stories/script test/features/editor` 120 passed.
+- T2 done (c4b1fa1): `script/domain/script_texts.dart`: `ScriptText` (id, kind, text, stored `maxLength`),
+  `ScriptTextKind` (name, line, stageWish), `storyTexts` (ids by position: `n<i>`, `s<i>.d<j>`/`s<i>.t<j>[.<k>]`,
+  `s<i>.w`; opaque steps and unknown fields not listed) and `withTexts` (trimmed; `Unchanged`; refused:
+  `EditRefusal.noSuchText` (new), empty, too long, `breaksRule` through the part's `checkedEdit`, formerly `_checked`);
+  an empty stage wish removes it. Decision: stage wishes are translated too (the review shows them). The fixture walk
+  covers v3 and v4 `good/` (unknown_parts and newer_version are checked by a round trip that keeps their extras and
+  opaque steps). `flutter test test/features/stories/script` 105 passed.
+- T3 done: `StoryTranslator` port + `TranslatedTexts` + `TranslationProblem` (`TranslationAiFailed` with the writer's
+  `AuthorAiProblem`, `TranslationInvalid`, `TranslationTooLong`), adapter `OpenRouterStoryTranslator` (retry on
+  `AiInvalidOutput`, one repair round for a missing title/id or a text over its stored limit, an unknown id ignored,
+  estimate ×3), format `llm/translation_format.dart` (schema `{title, texts: [{id, text}]}`, asked limit per text = the
+  writer's for its kind or 1.5× the original, below the stored limit; output cap 8000), use case `TranslateStory`
+  (`call(id)`, `estimate`, `keep` after `TranslationNotStored`), `translationTargetOf`, `withoutRecordings`; providers
+  `storyTranslatorProvider`, `translateStoryProvider`; the writer's cast line asks for names in the story's language
+  (Decision 8). Decisions: the translation is `newVersionOf(original)` + title/language/script, so like "Make a new
+  story from this" it drops `sample` (a derived story is the family's) and keeps every other mark, unknown ones
+  included; a translated script that breaks a rule (too long to play) is `TranslationInvalid` (no second repair: the
+  adapter doesn't know the script); no `appOverrides()` change, the translator is a port inside `stories` like the
+  writer, built from the wired gateway. `flutter test test/features/stories/writing` 198 passed.
+- T4 done: `storyChains` + `StoryChain`/`StoryVersion` (`library/domain/story_versions.dart`: union of "based on"
+  links to stories the library holds, chains in the order of their first story, versions newest first by update time
+  then number); the Stories tab under "All" shows one card per chain (the newest version, a "Version n" chip
+  `storyVersions-<id>` that opens the versions sheet, a languages badge `storyLanguages-<id>` instead of the language
+  chip when the chain has several), "Drafts"/"Samples" list singly; the versions sheet (`storyVersionsSheet`) lists
+  every version with its number, language, date and marks and the card's actions (open/play, edit, new from, translate,
+  delete), each done after the sheet closes; `TranslateStoryScreen` (`translateStoryFrom`, `openTranslateStory`; the
+  explanation, the send notice, one 64 dp button, the writer's busy cover and problem card with "Try again"; a stored
+  failure retries without a new send; the new draft replaces the screen with its review), its hint `translate`
+  (en/de); the review's "Translate into …" (`reviewTranslate`); the shell wires `onTranslate: translateStoryFrom`.
+  Decisions: (1) "Make a new story from this" moved with "Translate into …" into a menu (`storyMenu-<id>`): a fourth
+  48 dp button left no room for the title on a phone card; tests and `make_story_test` open the menu first; (2) the
+  versions control is a chip in the card's top row, not a button over the picture (a tap on the card's centre hit it);
+  (3) `translationTargetOf` lives in `library/domain/story.dart` (the tab and `writing` both need it; `library`
+  can't use `writing`); (4) `WritingProblemCard.message` for the translate screen's own words (invalid, too long).
+  `flutter test test/features/stories test/app test/features/editor` 1,050 passed.
+- T6 done: `test/eval/translation_eval.dart` (+ `translation_eval_test.dart`, skipped without a key, and
+  `translation_eval_dry_run_test.dart` against a fake OpenRouter, in every `flutter test`); live run on the owner's
+  key, Muse Ember 1.1 `low`: 6/6 translations valid in one send each, 0 texts over the asked or the stored limit, all
+  role names translated, both Decision 8 stories named the German figures in English (Hedgehog/Owl, Fox/Cat);
+  **0.0044 USD** of 0.05. Results in `docs/evaluations/story-generation.md`, "Translation".
+- T5 done: `integration_test/story_versions_test.dart` (a new version, then "Translate into English" from the card's
+  menu with a fake gateway: one card with "Version 3" and "EN · DE", the versions sheet lists three; the translation
+  plays in English; in the German app an English story becomes German) and `make_story_test.dart` opens the card's
+  menu first. Run locally on own Android emulator clones (Pixel 7 and Pixel Tablet, API 34): both files pass on
+  both. Screenshots `story-versions-en`, `story-translate-de`.
+- T7 done: ADR-0018 amendment, ADR-0023 note, `stories.md`, `editor.md`, glossary (version, chain, translate),
+  TASKS.md (translate, versions, D5, role names ticked), `docs/log.md`; OKF validator conformant (2 old warnings).
+  Also `tool/sample_stories/sample_build.dart` accepts an `Unchanged` polish step (analyze found the switch).
+- Review (`/code-review` medium): three findings, all confirmed and fixed: (1) a story without a title failed
+  translation (the missing title went to the repair round): a blank title is no longer asked back; (2) choosing a
+  scene's own backdrop again counted as an edit when the stored one carried unknown fields: `swapBackdrop` compares
+  the choice ignoring the stored unknown fields (they stay); (3) a translation kept the brief's own lines in the
+  original language, which a change round would put back: the translation's brief drops them, the wish stays.
+- Gates 2026-12-21 on the final state: format, analyze, boundaries, SPDX, licences, assets pass; `flutter test`
+  3,210 passed, 13 skipped. Also on the phone clone: `stories_test`, `sample_stories_test`, `manual_adjustment_test`,
+  `record_in_place_test` pass. Intent: push `feat/versions-and-translation` to `origin` and open the PR (no merge;
+  the coordinator merges).

@@ -122,3 +122,11 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
 - The rules stay in `stories/script`: `moveStart`, `scaleStart`, `swapRoleFigure`, `swapSceneFigure`, `swapBackdrop`
   return `Edited` or `EditRefused` like the line edits, so a second editor can't break a story. The background chooser
   (`showScreenChooser`) is `stories`', which owns the stage sets and their screen references.
+
+## Note: no-op edits are `Unchanged` (2026-12-21, plan [versions-and-translation](../../plans/m4-one-tap-story-5-versions-and-translation.md))
+- `EditResult` has a third case, `Unchanged(script)`: every edit operation in `stories/script` returns it when its
+  result equals its input (the same place, size, figure, screen or fill, the same text or clip); refusals come first.
+  `StagePoint`, `Placement`, every `Backdrop` and `Fill` and `BackdropItem` have value equality (unknown fields
+  included), so the rule "is this a change?" lives with the contract, not in an editor (review D5). The editor applies
+  results only: no undo step and nothing unsaved on `Unchanged`.
+- `withTexts` (the translation's way back into a script) follows the same rule.

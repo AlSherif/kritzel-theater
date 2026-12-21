@@ -5,7 +5,8 @@
 /// format, its schema, instructions, parser and mapping to format v3); the [StoryRequest] the
 /// writer is asked, built from a story's brief over the chosen stage sets and the library's
 /// figure facts (text only); the modifier list (tones, genres, story seeds); the family's own
-/// lines; the change round's merge that keeps untouched scenes; "Make a story" and the review
+/// lines; the change round's merge that keeps untouched scenes; the [StoryTranslator] port and
+/// "Translate this story" ([TranslateStory], plan versions-and-translation); "Make a story" and the review
 /// (plan prompt-screen: the maker's session, its screens and the doors the library's tabs are
 /// given). Uses the parts `script`, `stage_sets` and `library`.
 ///
@@ -82,6 +83,16 @@ export 'domain/one_tap_story_use_case.dart'
         OneTapWriteFailed,
         OneTapWriteFailure;
 export 'domain/story_request_source.dart' show StoryRequestSource;
+export 'domain/story_translator.dart'
+    show
+        StoryTranslator,
+        TranslatedTexts,
+        TranslationAiFailed,
+        TranslationInvalid,
+        TranslationProblem,
+        TranslationTooLong;
+export 'domain/translate_story_use_case.dart'
+    show TranslateStory, TranslationNotStored, withoutRecordings;
 export 'presentation/create_story_screen.dart'
     show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
 export 'presentation/library_trip.dart'
@@ -91,9 +102,17 @@ export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'presentation/story_maker_screen.dart' show StoryMakerScreen;
 export 'presentation/story_review_screen.dart' show StoryReviewScreen;
+export 'presentation/translate_story_screen.dart'
+    show
+        TranslateStoryScreen,
+        openTranslateStory,
+        translateLabel,
+        translateStoryFrom;
 export 'presentation/writing_providers.dart'
     show
         createStoryChoicesProvider,
         oneTapStoryProvider,
         scriptAuthorProvider,
-        storyMaterialProvider;
+        storyMaterialProvider,
+        storyTranslatorProvider,
+        translateStoryProvider;

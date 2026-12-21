@@ -17,6 +17,7 @@ import '../domain/story_request.dart';
 import '../domain/story_session.dart';
 import 'story_maker_controller.dart';
 import 'story_maker_screen.dart';
+import 'translate_story_screen.dart';
 import 'writing_providers.dart';
 import 'writing_widgets.dart';
 
@@ -28,7 +29,8 @@ import 'writing_widgets.dart';
 /// editor ([StoryEditing], plan record-in-place) and shows it as edited afterwards; "Change the
 /// story" sends one change round
 /// (send notice, consent and cost gate first); "Done" makes it a normal story; "Write again"
-/// goes back to the maker with the same inputs; "Make a new story from this" and "Throw away
+/// goes back to the maker with the same inputs; "Make a new story from this", "Translate into …"
+/// (plan versions-and-translation) and "Throw away
 /// this draft" (a plain Yes/No, no parent gate: the family's unfinished work). Leaving keeps
 /// the draft. Takes over [controller] (and disposes it).
 class StoryReviewScreen extends ConsumerStatefulWidget {
@@ -244,6 +246,15 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     unawaited(controller.open(copy));
     await navigator.pushReplacement(MaterialPageRoute<void>(
         builder: (_) => StoryReviewScreen(controller: controller)));
+  }
+
+  /// "Translate into …": a new story in the other language, based on this one (plan
+  /// versions-and-translation); its review opens on top of this one.
+  Future<void> _translate() async {
+    await _rename();
+    final story = _c.story;
+    if (story == null || !mounted) return;
+    await openTranslateStory(context, story);
   }
 
   Future<void> _throwAway() async {
@@ -620,6 +631,15 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
           icon: const Icon(Icons.call_split),
           label: Text(l10n.makeNewFromStory),
         ),
+        if (_c.story case final story?)
+          OutlinedButton.icon(
+            key: const ValueKey('reviewTranslate'),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, writingButtonHeight)),
+            onPressed: _c.busy ? null : _translate,
+            icon: const Icon(Icons.translate),
+            label: Text(translateLabel(l10n, story.language)),
+          ),
         if (_c.story?.marks.contains(SystemMark.draft) ?? false)
           TextButton.icon(
             key: const ValueKey('reviewThrowAway'),
