@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "AI scan: vision models on the six real photos"
-description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the mouth in the parts answer, per figure against per drawing (plan mouths, 20 of 20 drawn mouths found both ways, per drawing chosen for the one-tap chain, 0.022 USD), the one-tap chain on the six photos (plan one-tap-story, a prompt naming a figure reached the scan and the story 6 of 6, 6 stories, 0.021 USD for both runs), the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18) and the parts request again on the cut-out figures on white as the app sends them (plan figure-parts, 17 of 17 valid for both recommended models, 0.017 USD, the 200 px threshold stays).
+description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus asking again for one figure (plan ask-the-ai-again, 13 of 13 valid, every family name kept, a sent "what" only repeated so only the family's is sent, 0.0086 USD), the mouth in the parts answer, per figure against per drawing (plan mouths, 20 of 20 drawn mouths found both ways, per drawing chosen for the one-tap chain, 0.022 USD), the one-tap chain on the six photos (plan one-tap-story, a prompt naming a figure reached the scan and the story 6 of 6, 6 stories, 0.021 USD for both runs), the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18) and the parts request again on the cut-out figures on white as the app sends them (plan figure-parts, 17 of 17 valid for both recommended models, 0.017 USD, the 200 px threshold stays).
 tags: [evaluation, drawings, ai, openrouter, vision, ai-scan, m3]
 generated: { by: test/eval/ai_scan_eval_test.dart, at: 2026-12-16T01:14:33Z }
 ---
@@ -14,6 +14,49 @@ Written 2026-12-16 from round 2 (the tables below this section; owner's decision
 six photos and the same 18 parts crops, each at the reasoning effort picked by the sweep). Judgements of names,
 tags and parts are marked *(judgement)*. Round 1 (2026-12-15, five models at their default effort) is summarised at
 the end of this section; its raw answers are in the git history (commit `b81fc3a`).
+
+### Asking again for one figure (plan ask-the-ai-again, 2026-12-21)
+Plan [ask-the-ai-again](../plans/m4-one-tap-story-7-ask-the-ai-again.md) sends one cut-out figure (its sprite on white,
+as the parts request) with its name and "what" as text and asks the scan's figure fields again (no box, no colours).
+Run with `test/eval/assessment_eval_test.dart` (`meta/muse-ember-1.1`, reasoning `minimal`, German, through the app's
+gateway and client with `data_collection: deny`) on the 13 actors of the six photos the app asks (cut out as the app
+cuts them, at least 200 px on the long side; the other 5 of the 18 are smaller, so the app doesn't offer the action),
+in three passes: **after the scan** (the recorded scan's name and "what" sent), **family's names** (the names of
+`expected.json`, e.g. "tallest person", sent as the figure's name, with the scan's "what") and **family's names
+only** (no "what"). Spent **0.0049 USD** by the harness's count (a first run of the first two passes 0.0037 USD; the
+key's usage rose by 0.0073 USD for both; cap 0.05).
+
+| Pass | Sends | Valid answers | Name sent | Name kept | Role actor | "What" repeated word for word | Extras | Time mean | Cost |
+|---|---|---|---|---|---|---|---|---|---|
+| after the scan | 13 | 13/13 | 9 | 9 of 9 | 13 of 13 | 13 of 13 | 0 | 1.5 s | 0.0017 USD |
+| family's names | 13 | 13/13 | 13 | 13 of 13 | 13 of 13 | 13 of 13 | 0 | 1.3 s | 0.0016 USD |
+| family's names only | 13 | 13/13 | 13 | 13 of 13 | 13 of 13 | – | 0 | 1.5 s | 0.0016 USD |
+
+- **Valid and the name kept:** every answer valid, every name sent came back exactly (also English names in a German
+  request), every actor stayed an actor; no unknown fields. The four unnamed actors stayed unnamed after the scan in
+  this run (the first run named one "Mia" and one "kleinstes Mädchen in Rosa").
+- **A sent "what" is only repeated:** with the scan's "what" as text the answer's "what" was the same, word for word,
+  26 of 26 times, also where it is wrong (`animals-in-enclosures` #2, an owl, stays "braunes Tier mit Kapuze"). Without
+  it the model looked again *(judgement)*: "Eule mit Kapuze" for that owl, "Prinzessin mit Krone" / "mit Stern" /
+  "mit Brille und Krone" for the four princesses the scan called girls or "große Figur", shorter words elsewhere
+  ("Katze", "Eule", "Mädchen"). **Consequence (in the plan's T3):** the app sends the "what" only when the family set it
+  (then it wins anyway); the AI's earlier "what" stays home, so asking again gives a fresh look.
+
+| Photo | # | Expected | Scan's name, "what" | After the scan | Family's name | Family's name only |
+|---|---|---|---|---|---|---|
+| family-on-meadow-sideways | 0 | tallest person | die große Schwester, Mädchen in rosa Kleid | die große Schwester, Mädchen in rosa Kleid | tallest person, Mädchen in rosa Kleid | tallest person, große Person mit Kleid |
+| family-on-meadow-sideways | 1 | person in blue | –, Figur in blauem Oberteil | –, Figur in blauem Oberteil | person in blue, Figur in blauem Oberteil | person in blue, Person in Blau |
+| family-on-meadow-sideways | 2 | middle person | –, Mädchen mit Pferdeschwanz | –, Mädchen mit Pferdeschwanz | middle person, Mädchen mit Pferdeschwanz | middle person, Person in der Mitte |
+| family-on-meadow-sideways | 3 | second smallest | –, kleines Mädchen in Rosa | –, kleines Mädchen in Rosa | second smallest, kleines Mädchen in Rosa | second smallest, Mädchen mit Kleid |
+| family-on-meadow-sideways | 4 | smallest | –, kleinstes Mädchen in Rosa | kleinstes Mädchen in Rosa, kleinstes Mädchen in Rosa | smallest, kleinstes Mädchen in Rosa | smallest, Mädchen mit Zopf |
+| cat-by-tree-sideways | 0 | cat | die kleine Katze, kleine Katze mit Streifen | die kleine Katze, kleine Katze mit Streifen | cat, kleine Katze mit Streifen | cat, Katze |
+| painted-owl-on-branch | 0 | owl | die Eule, Eule mit geschlossenen Augen | die Eule, Eule mit geschlossenen Augen | owl, Eule mit geschlossenen Augen | owl, Eule |
+| pencil-princesses-sideways | 0 | princess left | das Mädchen mit Pferdeschwanz, Mädchen mit Pferdeschwanz | (same as sent) | princess left, Mädchen mit Pferdeschwanz | princess left, Prinzessin mit Krone |
+| pencil-princesses-sideways | 1 | princess with star | das Mädchen mit Zopf, Mädchen mit Zopf und Stern | (same as sent) | princess with star, Mädchen mit Zopf und Stern | princess with star, Prinzessin mit Stern |
+| pencil-princesses-sideways | 3 | large princess | die Prinzessin mit Tasche, Prinzessin mit Krone und Tasche | (same as sent) | large princess, Prinzessin mit Krone und Tasche | large princess, Prinzessin mit Krone |
+| pencil-princesses-sideways | 4 | princess with glasses | die große Figur rechts, große Figur mit Herz-Hut | (same as sent) | princess with glasses, große Figur mit Herz-Hut | princess with glasses, Prinzessin mit Brille und Krone |
+| animals-in-enclosures | 2 | owl | Brauni, braunes Tier mit Kapuze | (same as sent) | owl, braunes Tier mit Kapuze | owl, Eule mit Kapuze |
+| girl-in-her-room | 0 | girl | das Mädchen, Mädchen mit langen Haaren | (same as sent) | girl, Mädchen mit langen Haaren | girl, Mädchen |
 
 ### Parts: the mouth (plan mouths, 2026-12-21)
 Plan [mouths](../plans/m4-one-tap-story-6-mouths.md) adds the mouth to the parts answer (parts format 2: one box around

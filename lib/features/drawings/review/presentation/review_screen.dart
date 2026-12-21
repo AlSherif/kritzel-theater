@@ -98,19 +98,62 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     if (!await controller.save() || !mounted || controller != _controller) {
       return;
     }
-    _showSaved(controller);
+    final again = await _askAgainOffer(controller);
+    if (!mounted || controller != _controller) return;
+    _showSaved(controller, askAgain: again);
     _skip();
   }
 
+  /// The figures the AI had found (matched to a scan finding, or cut by the cut assist) whose
+  /// cut the last save changed and that may be assessed again (plan ask-the-ai-again).
+  Future<List<Figure>> _askAgainOffer(ReviewController controller) async {
+    final recut = controller.recutSaved;
+    if (recut.isEmpty) return const [];
+    try {
+      final record = await ref
+          .read(drawingLibraryProvider)
+          .analysis(controller.drawing.id);
+      return [
+        for (final figure in recut)
+          if ((figure.foundByAi || record?.applied.of(figure.id) != null) &&
+              canAssessFigure(figure))
+            figure,
+      ];
+    } on Object {
+      // Unreadable: no offer (asking stays in the figure's sheet).
+      return const [];
+    }
+  }
+
   /// Says what was saved (usability review U10). The app's messenger keeps the note on screen
-  /// when the review closes.
-  void _showSaved(ReviewController controller) {
+  /// when the review closes. With [askAgain] (figures the AI found whose cut changed), the note
+  /// offers "Ask the AI again" about them (plan ask-the-ai-again): never sent on its own, only
+  /// on that tap, with the question, consent and progress of the figure page's button.
+  void _showSaved(ReviewController controller,
+      {List<Figure> askAgain = const []}) {
     final l10n = AppLocalizations.of(context);
+    // The navigator outlives the review (its last save closes it), so the dialogs open there.
+    final navigator = Navigator.of(context);
+    final library = ref.read(drawingLibraryProvider);
+    final analyzer = ref.read(drawingAnalyzerProvider);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
           key: const ValueKey('reviewSaved'),
-          content: Text(l10n.reviewSaved(controller.savedCount))));
+          content: Text(l10n.reviewSaved(controller.savedCount)),
+          action: askAgain.isEmpty
+              ? null
+              : SnackBarAction(
+                  key: const ValueKey('reviewSavedAskAgain'),
+                  label: l10n.askAgainButton,
+                  onPressed: () {
+                    if (!navigator.mounted) return;
+                    askAgainWithAi(navigator.context,
+                        figures: askAgain,
+                        analyzer: analyzer,
+                        library: library);
+                  },
+                )));
   }
 
   /// Leaves the current drawing unsaved: on to the next one, or closes after the last.
@@ -199,7 +242,9 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       case LeaveChoice.save:
         final controller = _controller;
         if (await controller.save() && mounted && controller == _controller) {
-          _showSaved(controller);
+          final again = await _askAgainOffer(controller);
+          if (!mounted || controller != _controller) return;
+          _showSaved(controller, askAgain: again);
           _reviewed.add(_index);
           if (_index > 0 || _unreviewedLater > 0) {
             await _previousOrLeave();

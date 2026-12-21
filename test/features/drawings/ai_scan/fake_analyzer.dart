@@ -23,16 +23,22 @@ const aiTestConsent = <String, Object>{
 /// [AnalysisFailure]); [partsSent] counts them.
 /// The per-drawing requests answer with [drawingPartsAnswers] in turn (a `List<FigureParts?>` or
 /// an [AnalysisFailure]); [drawingPartsSent] counts them.
+/// The assessments answer with [assessmentAnswers] in turn (a [FigureAssessment] or an
+/// [AnalysisFailure]); [assessmentsSent] counts them.
 class FakeAnalyzer implements DrawingAnalyzer {
   FakeAnalyzer(this.answers,
-      {this.partsAnswers = const [], this.drawingPartsAnswers = const []});
+      {this.partsAnswers = const [],
+      this.drawingPartsAnswers = const [],
+      this.assessmentAnswers = const []});
 
   final List<Object> answers;
   final List<Object> partsAnswers;
   final List<Object> drawingPartsAnswers;
+  final List<Object> assessmentAnswers;
   final sent = <AnalysisInput>[];
   final partsSent = <PartsInput>[];
   final drawingPartsSent = <DrawingPartsInput>[];
+  final assessmentsSent = <FigureInput>[];
   int estimates = 0;
   Completer<void>? gate;
 
@@ -87,7 +93,37 @@ class FakeAnalyzer implements DrawingAnalyzer {
     estimates++;
     return partsBound;
   }
+
+  @override
+  Future<FigureAssessment> assessFigure(FigureInput input) async {
+    assessmentsSent.add(input);
+    final answer = assessmentAnswers[
+        (assessmentsSent.length - 1) % assessmentAnswers.length];
+    if (gate case final gate?) await gate.future;
+    if (answer is AnalysisFailure) throw answer;
+    if (answer is Error) throw answer;
+    return answer as FigureAssessment;
+  }
+
+  /// What [estimateFigure] answers (null: can't be estimated).
+  AnalysisCost? figureEstimate =
+      const AnalysisCost(minUsd: 0.001, maxUsd: 0.003);
+
+  @override
+  Future<AnalysisCost?> estimateFigure(FigureInput input) async {
+    estimates++;
+    return figureEstimate;
+  }
 }
+
+/// An assessment answering [finding] (model `test/model`, English); [costUsd] what it charged.
+FigureAssessment assessmentAnswer(FigureFinding finding, {double? costUsd}) =>
+    FigureAssessment(
+        formatVersion: 1,
+        model: 'test/model',
+        costUsd: costUsd,
+        language: 'en',
+        finding: finding);
 
 /// A parts answer with one part per label: each attached to the body by a joint, except a
 /// label after `>` ("hand>0": attached to part 0, held).

@@ -8,8 +8,10 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -32,6 +34,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../support/whole_title.dart';
 import '../../../support/masks.dart';
 import '../../../support/real_io.dart';
+import '../ai_scan/fake_analyzer.dart' show FakeAnalyzer;
 
 /// A 1×1 transparent PNG (thumbnails).
 final _png = Uint8List.fromList(const [
@@ -264,7 +267,8 @@ void main() {
   Future<void> pump(WidgetTester tester, Widget screen,
       {Size size = const Size(390, 844),
       Locale locale = const Locale('en'),
-      FigureModel model = noFigureModel}) async {
+      FigureModel model = noFigureModel,
+      List<Override> extra = const []}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -275,6 +279,7 @@ void main() {
         figureCutterProvider.overrideWithValue(cutter),
         figureModelProvider.overrideWithValue(model),
         actorRemoverProvider.overrideWithValue(remover),
+        ...extra,
       ],
       child: MaterialApp(
         locale: locale,
@@ -1603,6 +1608,59 @@ void main() {
       expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
       expect(find.text('open'), findsOneWidget);
     });
+  });
+
+  testWidgets(
+      'a new cut of a figure the AI found: the saved note offers to ask the '
+      'AI again; cancel sends nothing (plan ask-the-ai-again)', (tester) async {
+    final analyzer = FakeAnalyzer(const []);
+    final extra = [drawingAnalyzerProvider.overrideWithValue(analyzer)];
+    await pump(tester, FigureReviewScreen(drawings: [drawing]), extra: extra);
+    // The first save: one figure grown big enough (240 × 260 px of the drawing).
+    var controller = controllerOf(tester);
+    final big = controller.session!.figures.first.key;
+    controller.session!
+        .replaceMask(big, rect(_workW, _workH, 10, 10, 130, 140));
+    await saveReview(tester);
+    expect(find.byKey(const ValueKey('reviewSaved')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reviewSavedAskAgain')), findsNothing,
+        reason: 'new figures, no AI finding');
+    final saved = (await tester.runAsync(() => library.figures()))!
+        .firstWhere((f) => f.box.width == 240);
+    // The AI scan finds it.
+    await tester.runAsync(() => library.applyAnalysis(
+        drawing.id,
+        DrawingAnalysis(
+            formatVersion: 2,
+            model: 'test/model',
+            language: 'en',
+            drawing: DrawingFindings(),
+            figures: [
+              FigureFinding(
+                  box: NormRect(0.05, 0.067, 0.65, 0.933), name: 'Granny'),
+            ])));
+    expect(
+        (await tester.runAsync(() => library.analysis(drawing.id)))!
+            .applied
+            .of(saved.id),
+        isNotNull);
+
+    // The family fixes its cut and saves: the note offers to ask the AI again.
+    await pump(tester, FigureReviewScreen(drawings: [drawing]), extra: extra);
+    controller = controllerOf(tester);
+    final again =
+        controller.session!.figures.firstWhere((f) => f.savedId == saved.id);
+    controller.session!
+        .replaceMask(again.key, rect(_workW, _workH, 12, 10, 130, 140));
+    await saveReview(tester);
+    expect(find.text('open'), findsOneWidget, reason: 'the review closed');
+    await tester.tap(find.byKey(const ValueKey('reviewSavedAskAgain')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('askAgainQuestion')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('askAgainCancel')));
+    await settle(tester);
+    expect(analyzer.assessmentsSent, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   group('with the cut assist (plan ai-cut-assist)', () {

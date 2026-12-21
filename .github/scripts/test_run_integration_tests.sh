@@ -120,7 +120,7 @@ run_case() {
     cd "$dir"
     export PATH="$work/bin:$PATH" FAKE_STATE="$dir/state" ATTEMPT_TIMEOUT=4 RESULT_GRACE=2 RESULT_POLL=1 \
       LAUNCH_POLL=1
-    unset DEVICE_RESET LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
+    unset DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
     for assignment in "$@"; do export "${assignment?}"; done
     "$BASH" "$runner" fake-device "$dir/shots" # the same bash as this test (3.2 on macOS)
   ) > "$dir/out.txt" 2>&1 || rc=$?
@@ -225,6 +225,15 @@ expect_line prebuilt_restart '^app restart \(the app restarted after the test fi
 expect_line prebuilt_restart '^passed integration_test/restart_once_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line prebuilt_restart '^device reset, retrying integration_test/restart_test\.dart \(attempt 3\)$'
 expect_line prebuilt_restart '^not retrying integration_test/restart_test\.dart: retries for this kind of hang used up$'
+
+# The settle command runs once, before the first file; its last line goes to results.txt.
+settle="DEVICE_SETTLE=echo settling; echo settle >> \"\$FAKE_STATE/settles\"; ls \"\$FAKE_STATE\" | grep -c calls | sed 's/^/files run before: /'"
+run_case settle 0 0 pass_a_test pass_b_test -- "$settle"
+expect_line settle '^device settle \(exit 0, [0-9]+s\): files run before: 0$'
+if [ "$(wc -l < "$work/settle/state/settles" | tr -d ' ')" != 1 ]; then fail "settle: not run exactly once"; fi
+run_case settle_fails 0 0 pass_test -- "DEVICE_SETTLE=echo no adb; exit 3"
+expect_line settle_fails '^device settle \(exit 3, [0-9]+s\): no adb$'
+expect_line settle_fails '^passed integration_test/pass_test\.dart'
 
 run_case prebuilt_missing 2 0 pass_test -- "$reset" APP_BINARY=missing.apk
 if [ -e "$work/prebuilt_missing/state/pass_test.calls" ]; then fail "prebuilt_missing: flutter drive ran"; fi

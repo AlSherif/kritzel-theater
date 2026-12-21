@@ -417,6 +417,22 @@ final class ReviewSession {
   /// Marks the current figures as saved.
   void markSaved() => _saved = _history.current;
 
+  /// The saved figures ([ReviewFigure.savedId]) whose cut changed since they were loaded or
+  /// last saved ([markSaved]): their mask is another one now (plan ask-the-ai-again: after the
+  /// save, the review offers to ask the AI again about the ones it had found).
+  Set<FigureId> get recut {
+    final before = {
+      for (final f in _saved)
+        if (f.savedId case final id?) id: f.mask,
+    };
+    return {
+      for (final f in figures)
+        if (f.savedId case final id?
+            when before.containsKey(id) && !identical(before[id], f.mask))
+          id,
+    };
+  }
+
   /// How many removed parts the last edit kept as new figures (erase or lasso −; 0 for any
   /// other edit).
   int get keptParts => _keptParts;

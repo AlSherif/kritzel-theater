@@ -59,6 +59,7 @@ void main() {
     var whole = 0, actors = 0;
     final failures = <String>[];
     for (final truth in realTruth) {
+      model.lastCall = 'not called';
       final (figures, boxes, cuts, elapsed) = (await tester.runAsync(() async {
         final root = await Directory.systemTemp.createTemp('cut_out_model');
         final library = DriftDrawingLibrary(
@@ -104,7 +105,9 @@ void main() {
         }
       }))!;
       final withBox = boxes.where((f) => f.box != null).length;
-      expect(cuts, isNotEmpty, reason: '${truth.name}: the model ran');
+      expect(cuts, isNotEmpty,
+          reason: '${truth.name}: the model ran (its call: ${model.lastCall}, '
+              'review loaded in ${elapsed.inMilliseconds} ms)');
       var passed = 0;
       for (final actor in truth.actors) {
         final j = findingFor(actor, boxes);
@@ -153,14 +156,33 @@ final class _SpyModel implements FigureModel {
   final FigureModel _model;
   final boxes = <NormRect>[];
 
+  /// The last call: how long it took and how it ended (`ok`, or the error's type: the cut assist
+  /// swallows it and cuts the boxes without the model, e.g. after its 30 s limit). No drawing
+  /// details.
+  String lastCall = 'not called';
+
   @override
   Future<bool> available() => _model.available();
 
   @override
   Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
       {bool Function()? cancelled}) async {
-    final masks = await _model.cutBoxes(image, boxes, cancelled: cancelled);
-    this.boxes.addAll(boxes);
-    return masks;
+    final watch = Stopwatch()..start();
+    lastCall = 'still running (the cut assist waits 30 s at most)';
+    try {
+      final masks = await _model.cutBoxes(image, boxes, cancelled: cancelled);
+      lastCall = 'ok, ${boxes.length} boxes in ${watch.elapsedMilliseconds} ms';
+      this.boxes.addAll(boxes);
+      return masks;
+    } catch (error) {
+      lastCall = '${error.runtimeType} after ${watch.elapsedMilliseconds} ms';
+      rethrow;
+    } finally {
+      // Ends after the cut assist's time limit too, when the model stops (cancelled).
+      if (cancelled?.call() ?? false) {
+        lastCall = 'stopped after ${watch.elapsedMilliseconds} ms '
+            '(the cut assist\'s time limit)';
+      }
+    }
   }
 }

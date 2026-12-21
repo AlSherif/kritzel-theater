@@ -436,11 +436,14 @@ class FiguresTab extends ConsumerWidget {
     final analysis = library.analysis(figure.drawing);
     // The parts record, for the parts' undo (plan figure-parts).
     final parts = library.partsRecord(figure.id);
+    // The assessment record, for the undo after "Ask the AI again" (plan ask-the-ai-again).
+    final assessment = library.assessmentRecord(figure.id);
     final analyzer = ref.read(drawingAnalyzerProvider);
     // The sheet listens from its first build on; an error before that is not unhandled.
     metadata.ignore();
     analysis.ignore();
     parts.ignore();
+    assessment.ignore();
     // Full height with a close button; its own messenger, so the sheet's snack bars (a removed
     // part's "Undo", a failed write) show above it (plan exploration-fixes, U18 and U25).
     await showFullSheet<void>(
@@ -481,7 +484,12 @@ class FiguresTab extends ConsumerWidget {
           analysis: analysis,
           parts: parts,
           usedIn: contents.uses[figure.id.value] ?? const [],
+          assessment: assessment,
           onFindParts: () async => (await findPartsWithAi(context,
+              figures: [figure],
+              analyzer: analyzer,
+              library: library))[figure.id],
+          onAskAgain: () async => (await askAgainWithAi(context,
               figures: [figure],
               analyzer: analyzer,
               library: library))[figure.id],

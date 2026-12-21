@@ -199,6 +199,30 @@ final class FigureFinding {
   final AnswerExtras extras;
 }
 
+/// The AI's new assessment of one figure (plan ask-the-ai-again): its cut-out sent on its own,
+/// answered with the scan's figure fields except the box and the colours (they are measured on
+/// the device). [finding] holds the answer as the parser kept it (its box and colours empty,
+/// what it couldn't map in its extras); [formatVersion] is the assessment format's version,
+/// stored with the result; [model] the model that answered and [costUsd] what it charged.
+final class FigureAssessment {
+  FigureAssessment({
+    required this.formatVersion,
+    required this.model,
+    this.costUsd,
+    required this.language,
+    required this.finding,
+  });
+
+  final int formatVersion;
+  final String model;
+  final double? costUsd;
+  final String language;
+  final FigureFinding finding;
+
+  /// The answer's fields the parser couldn't map ([FigureFinding.extras]).
+  AnswerExtras get extras => finding.extras;
+}
+
 /// The parts of one figure. [formatVersion] is the parts format's version, stored with the
 /// result; [extras] holds the answer's top-level fields the parser didn't map (entries of
 /// `parts` that weren't objects under `parts`, a mouth box it couldn't use).

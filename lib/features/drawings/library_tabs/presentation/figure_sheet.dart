@@ -11,8 +11,9 @@ import '../../ai_scan/ai_scan.dart';
 /// results: name, default role with "makes sounds" — the starting values when it is placed in a
 /// stage set, ADR-0015 as amended; not for background plates —, orientation, size class, what
 /// it is, description, the AI's tags, measured colours, each with the undo back to the value
-/// before the AI while the drawing's scan record has one), where it is used (stage sets and
-/// stories), then the family's own tags. Writes
+/// before the AI while the drawing's scan record or the figure's assessment has one; "Ask the AI
+/// again" at their end, plan ask-the-ai-again), where it is used (stage sets and stories), then
+/// the family's own tags. Writes
 /// happen at once; what the family sets here is theirs from then on (the AI never overwrites
 /// it).
 class FigureSheet extends StatefulWidget {
@@ -29,7 +30,9 @@ class FigureSheet extends StatefulWidget {
     this.usedIn = const [],
     this.analysis,
     this.parts,
+    this.assessment,
     this.onFindParts,
+    this.onAskAgain,
   });
 
   final Figure figure;
@@ -63,11 +66,18 @@ class FigureSheet extends StatefulWidget {
   /// Its parts record, for the parts' undo (a failed read: no undo).
   final Future<StoredParts?>? parts;
 
+  /// Its assessment record (plan ask-the-ai-again): the undo follows the newer of it and the
+  /// scan record ([latestApplied]; a failed read: the scan record's).
+  final Future<StoredAssessment?>? assessment;
+
   /// The stage sets and stories that use the figure (plan story-store), shown under "Used in".
   final List<ResourceUse> usedIn;
 
   /// "Find parts (AI)" for this figure (null: no button), see [FigureFields.onFindParts].
   final Future<StoredParts?> Function()? onFindParts;
+
+  /// "Ask the AI again" about this figure (null: no button), see [FigureFields.onAskAgain].
+  final Future<Reassessed?> Function()? onAskAgain;
 
   @override
   State<FigureSheet> createState() => _FigureSheetState();
@@ -82,7 +92,8 @@ class _FigureSheetState extends State<FigureSheet> {
         FigureMetadata? metadata,
         bool read,
         StoredAnalysis? analysis,
-        StoredParts? parts
+        StoredParts? parts,
+        StoredAssessment? assessment
       })> _loaded = (
     (widget.metadata ?? Future<FigureMetadata?>.value())
         .then<(FigureMetadata?, bool)>((m) => (m, true),
@@ -91,8 +102,15 @@ class _FigureSheetState extends State<FigureSheet> {
         .then<StoredAnalysis?>((a) => a, onError: (Object _) => null),
     (widget.parts ?? Future<StoredParts?>.value())
         .then<StoredParts?>((p) => p, onError: (Object _) => null),
-  ).wait.then(
-      (r) => (metadata: r.$1.$1, read: r.$1.$2, analysis: r.$2, parts: r.$3));
+    (widget.assessment ?? Future<StoredAssessment?>.value())
+        .then<StoredAssessment?>((a) => a, onError: (Object _) => null),
+  ).wait.then((r) => (
+        metadata: r.$1.$1,
+        read: r.$1.$2,
+        analysis: r.$2,
+        parts: r.$3,
+        assessment: r.$4
+      ));
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +132,8 @@ class _FigureSheetState extends State<FigureSheet> {
               return FigureFields(
                 figure: figure,
                 description: metadata?.description,
-                applied: analysis?.applied.of(figure.id),
+                applied: latestApplied(figure.id,
+                    scan: analysis, assessment: loaded?.assessment),
                 partsRecord: loaded?.parts,
                 // Only once the stored description is known (the parts are written into it).
                 onFindParts: loaded?.read ?? false ? widget.onFindParts : null,
@@ -125,6 +144,8 @@ class _FigureSheetState extends State<FigureSheet> {
                 // Only once the stored description is known (an edit writes the whole of it).
                 onDescription:
                     loaded?.read ?? false ? widget.onDescription : null,
+                // Once the records are read (the answer's undo follows them).
+                onAskAgain: loaded == null ? null : widget.onAskAgain,
               );
             },
           ),
