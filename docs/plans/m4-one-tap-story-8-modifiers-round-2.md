@@ -167,3 +167,9 @@ close-out (T5), since the tablet measurement became a single plan after "Lightin
   Decision 2: the 21 list ideas run each on one of the two inputs in turn (both models, both rounds: 84 stories, not
   168); tones (64), new ideas on both inputs (24) and combinations (8) as planned. Why: 180 stories ≈ 0.32 USD leaves
   ≈ 0.05 USD for one tightening round within the cap.
+- T2 runs: tones and combinations (0.1491, three Haiku combinations skipped by the run's budget, three Haiku tone jobs
+  rerun for 0.0144), new ideas (0.0216), the 21 ideas (0.1561; all 84 valid). Deviation: the new ideas ran each on one
+  input as well (12 stories, not 24) to keep the cap. Key usage 3.1381 → 3.5032 USD (0.3651); runner 0.3702.
+  Blind reading done for every tone, the combinations and the new ideas (scores outside the repository until resolved).
+  Round 2's `serious` and `dreamy` each wrote one story too long for 90 s on the path (after the repair), so the one
+  tightening round adds "Keep it short: a few lines per scene." to both (`-r2t`, 8 stories, cap 0.025).
