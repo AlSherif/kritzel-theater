@@ -366,7 +366,11 @@ unchanged.
 3. **Applied under the scan's rule:** `applyAssessment` is `applyFinding` with the assessment's one finding: the
    family's values win, the AI's earlier values are replaced. The undo and the next apply use the newer of the drawing's
    scan entry and the figure's assessment (`latestApplied`), and the scan's own apply uses it too, so after any order
-   of scans and assessments an undo goes back to the value from before the AI first changed the field.
+   of scans and assessments an undo goes back to the value from before the AI first changed the field. A review save
+   (which replaces a drawing's figure rows) writes the kept figures' records back; when the review later matches an
+   assessed figure to an open finding of the drawing's scan (`applyAnalysisTo`), the scan entry takes the assessment's
+   "before" along and the assessment record is dropped (unless a newer version wrote it), as the scan record has no
+   time per entry.
 4. **The use case and where it is offered:** `ReassessFigure` (`ai_scan/domain/reassess_figure_use_case.dart`)
    re-reads the figure, sends, stores and applies, and counts the changed fields; `askAgainWithAi` (presentation) runs
    it for one or more figures with the parts run's question, progress, Stop, Retry and Settings. The action sits in

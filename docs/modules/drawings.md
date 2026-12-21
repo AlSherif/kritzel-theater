@@ -631,7 +631,9 @@ without box and colours) behind the send notice, consent and cost gate; a figure
 answer in `figure_assessments` (one row per figure, the latest; record version 1, unknown fields kept, a newer record
 never replaced) and applies it with `applyAssessment` (the scan's `applyFinding`: the family's values win);
 `latestApplied` picks the newer of the drawing's scan entry and the figure's assessment for the undo and the next
-apply, so an undo goes back to the value from before the AI first changed the field. `askAgainWithAi` asks and shows
+apply, so an undo goes back to the value from before the AI first changed the field (a review save keeps the kept
+figures' records; the review's late match of an assessed figure to an open finding replaces its record with the scan
+entry). `askAgainWithAi` asks and shows
 progress like the parts run (question, Stop, Retry, Settings, "n changes"). It is on the AI results' figure page (next
 to "Put back into the background"; the page's note on unknown elements counts the assessment's too) and in the
 library's figure sheet, for every cut-out figure; the review's "saved" note offers it (`reviewSavedAskAgain`) for the
