@@ -155,6 +155,25 @@ void main() {
           isFalse);
     });
 
+    test('a part link a newer version added is left out and kept', () {
+      final newer = decoded(fixture('figure_description_v4_newer'));
+      newer['parts'] = [
+        {
+          'label': 'Schwanz',
+          'summary': '',
+          'box': null,
+          'attach': null,
+          'attachedTo': null,
+          'link': 'glued',
+          'extras': <String, Object?>{},
+        }
+      ];
+      final d = decodeFigureDescription(jsonEncode(newer), 'family');
+      expect(d.what, 'ein Fuchs', reason: 'the rest still reads');
+      expect(d.parts.single.link, isNull);
+      expect(d.parts.single.extras['link'], 'glued');
+    });
+
     test('a newer one with a wrong type is still rejected', () {
       final broken = {
         ...decoded(fixture('figure_description_v4_newer')),
