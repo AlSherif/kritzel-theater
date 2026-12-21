@@ -7,35 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart' show StoryId;
 import '../../stage_sets/stage_sets.dart' show StageSetId;
+import '../../writing/writing.dart'
+    show
+        LibraryTripCollector,
+        makeNewStoryFrom,
+        openStoryDraft,
+        openStoryMaker,
+        translateStoryFrom;
 import 'create_story_screen.dart';
-import 'library_trip.dart';
-import 'story_doors.dart';
-import 'translate_story_screen.dart';
-
-/// What the family adds to the story on a trip from the story maker into the library ("Add to
-/// my story"; plan story-types-b-c, Decision 10): stage sets and figures, each once, in the
-/// order added.
-class LibraryTripCollector {
-  final _stageSets = <StageSetId>[];
-  final _figures = <FigureId>[];
-
-  void addStageSet(StageSetId id) {
-    if (!_stageSets.contains(id)) _stageSets.add(id);
-  }
-
-  void addFigures(Iterable<FigureId> ids) {
-    for (final id in ids) {
-      if (!_figures.contains(id)) _figures.add(id);
-    }
-  }
-
-  LibraryTrip get collected =>
-      LibraryTrip(stageSets: _stageSets, figures: _figures);
-}
 
 /// The story doors of the library's tabs (plan review-fixes-one-tap-story, review E6: the
-/// trip's rules live in `writing`, which owns the trip; the composition root only hands them to
-/// the tabs). Opened from the home ([LibraryStoryDoors.home]) every door goes to the writer
+/// trip's rules live in `stories`, not in the composition root, which only hands them to the
+/// tabs; in the part `one_tap` since plan write-story-one-tap-part, because the home form hands
+/// the tabs the "Create a story" chooser, while the trip's collector and bar stay `writing`'s). Opened from the home ([LibraryStoryDoors.home]) every door goes to the writer
 /// (plan prompt-screen, Decision 1). On a trip from the story maker ([LibraryStoryDoors.trip])
 /// "Add to my story" takes the place of "Make a story" in the Figures and Stage sets tabs and
 /// collects into the trip (the library stays open, a snack bar says so), and the doors that
@@ -112,38 +96,5 @@ final class LibraryStoryDoors {
     messenger?.showSnackBar(SnackBar(
         key: const ValueKey('tripAdded'),
         content: Text(AppLocalizations.of(context).tripAdded)));
-  }
-}
-
-/// The bar on top of the library on a trip: "Back to my story" ends the trip (the system back
-/// does too).
-class LibraryTripBar extends StatelessWidget {
-  const LibraryTripBar({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      key: const ValueKey('tripBar'),
-      color: colors.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        child: Row(children: [
-          Expanded(
-            child: Text(l10n.tripLine,
-                style: TextStyle(color: colors.onSecondaryContainer)),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            key: const ValueKey('tripBack'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back),
-            label: Text(l10n.tripBack),
-          ),
-        ]),
-      ),
-    );
   }
 }

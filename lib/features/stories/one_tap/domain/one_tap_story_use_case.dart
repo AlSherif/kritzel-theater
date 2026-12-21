@@ -32,12 +32,23 @@ import '../../stage_sets/stage_sets.dart'
         StageSet,
         StageSetFromPictures,
         draftHintOf;
+import '../../writing/writing.dart'
+    show
+        AuthorProblem,
+        MakerInputs,
+        StoryMaking,
+        StoryRequestBuild,
+        StoryRequestReady,
+        StoryRequestTooMuch,
+        StoryToWrite,
+        WriteFailed,
+        WriteFailure,
+        WriteStory,
+        Written,
+        WrittenLate,
+        briefOf,
+        surpriseSeed;
 import 'one_tap_session.dart';
-import 'script_author.dart';
-import 'story_making.dart';
-import 'story_request.dart';
-import 'story_session.dart';
-import 'write_story_use_case.dart';
 
 /// How a one-tap run ended.
 sealed class OneTapEnd {

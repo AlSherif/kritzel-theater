@@ -69,19 +69,13 @@ export 'domain/story_request.dart'
         paperPlace,
         suggestedLook;
 export 'domain/story_session.dart'
-    show MakerInputs, briefOf, canWrite, newVersionOf;
-export 'domain/one_tap_session.dart'
-    show OneTapRow, OneTapSession, OneTapState, OneTapStep;
-export 'domain/one_tap_story_use_case.dart'
     show
-        OneTapDone,
-        OneTapEnd,
-        OneTapFailed,
-        OneTapRun,
-        OneTapStopped,
-        OneTapStory,
-        OneTapWriteFailed,
-        OneTapWriteFailure;
+        MakerInputs,
+        briefOf,
+        canWrite,
+        maxMakerPromptLength,
+        newVersionOf,
+        surpriseSeed;
 export 'domain/story_request_source.dart' show StoryRequestSource;
 export 'domain/story_translator.dart'
     show
@@ -106,27 +100,38 @@ export 'domain/write_story_use_case.dart'
         WrittenLate;
 export 'domain/translate_story_use_case.dart'
     show TranslateStory, TranslationNotStored, withoutRecordings;
-export 'presentation/create_story_screen.dart'
-    show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
-export 'presentation/library_doors.dart'
-    show LibraryStoryDoors, LibraryTripBar, LibraryTripCollector;
 export 'presentation/library_trip.dart'
-    show LibraryTrip, VisitLibrary, visitLibraryOverrides, visitLibraryProvider;
-export 'presentation/one_tap_screen.dart' show OneTapScreen;
+    show
+        LibraryTrip,
+        LibraryTripBar,
+        LibraryTripCollector,
+        VisitLibrary,
+        visitLibraryOverrides,
+        visitLibraryProvider;
 export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'presentation/story_maker_screen.dart' show StoryMakerScreen;
-export 'presentation/story_review_screen.dart' show StoryReviewScreen;
+export 'presentation/story_maker_controller.dart'
+    show MakerFailed, MakerNotSaved, MakerProblem, MakerTooMuch, makerProblemOf;
+export 'presentation/story_review_screen.dart'
+    show StoryReviewScreen, storyReviewRoute;
 export 'presentation/translate_story_screen.dart'
     show
         TranslateStoryScreen,
         openTranslateStory,
         translateLabel,
         translateStoryFrom;
+export 'presentation/writing_widgets.dart'
+    show
+        WritingProblemCard,
+        openWritingAiSettings,
+        withLibrarySwitch,
+        writingButtonHeight,
+        writingColumn,
+        writingHeading;
 export 'presentation/writing_providers.dart'
     show
         createStoryChoicesProvider,
-        oneTapStoryProvider,
         scriptAuthorProvider,
         storyMaterialProvider,
         storyTranslatorProvider,
