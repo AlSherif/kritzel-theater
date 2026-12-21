@@ -7,11 +7,14 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 
+import 'support/quiet_hints.dart';
+
 /// Start screen flow on a real device (iOS simulator, Android emulator), in English and German.
 /// Runs in CI through `flutter drive` with `test_driver/integration_test.dart`, which saves the
 /// screenshots (`start-<locale>.png`).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
 
   Future<void> takeScreenshot(WidgetTester tester, String name) async {
     // Android can only capture the Flutter surface after converting it to an image. The binding

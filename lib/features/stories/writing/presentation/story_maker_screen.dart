@@ -6,7 +6,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
-    show DictationButton, dictationLanguageFor;
+    show DictationButton, ScreenHint, dictationLanguageFor;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -170,7 +170,9 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     final l10n = AppLocalizations.of(context);
     final problem = _c.problem;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.makeStory)),
+      appBar: AppBar(
+          title: Text(l10n.makeStory),
+          actions: [ScreenHint(id: 'maker', text: l10n.hintMaker)]),
       body: SafeArea(
         child: Stack(children: [
           ListView(

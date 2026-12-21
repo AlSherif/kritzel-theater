@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_scr
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures/real_photos.dart';
+import 'support/quiet_hints.dart';
 
 /// Background plates and "Cut more from this image" on a real device with the real OpenCV: the
 /// owner's real cat photo is scanned and its figures saved; the drawing's automatic background
@@ -29,6 +30,7 @@ import 'fixtures/real_photos.dart';
 /// others (screenshot `cut-more-<locale>`).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   Future<void> takeScreenshot(WidgetTester tester, String name) async {

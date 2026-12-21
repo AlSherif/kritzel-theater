@@ -9,19 +9,27 @@ const narrowAppBarWidth = 600.0;
 /// The title and bottom for an [AppBar] whose actions take much of its width: on a narrow
 /// screen the title (and the optional [subtitle] under it) gets a row of its own under the
 /// actions, else it stays in the bar. Either way each line shrinks to fit rather than being
-/// cut off.
+/// cut off. A [trailing] widget (e.g. a screen's spoken-hint button, at most 48 high) follows the
+/// title on its row, so it takes no room from the actions.
 ({Widget? title, PreferredSizeWidget? bottom}) roomyTitle(
     BuildContext context, Widget title,
-    {Widget? subtitle}) {
-  final lines = _Lines(title, subtitle);
+    {Widget? subtitle, Widget? trailing}) {
+  final Widget lines = _Lines(title, subtitle);
+  final Widget row = trailing == null
+      ? lines
+      : Row(children: [Flexible(child: lines), trailing]);
   if (MediaQuery.sizeOf(context).width >= narrowAppBarWidth) {
-    return (title: lines, bottom: null);
+    return (title: row, bottom: null);
   }
   // The row grows with the text size, so two lines still fit at text scale 2.0.
   final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+  final height = (subtitle == null ? 44 : 64) * scale;
   return (
     title: null,
-    bottom: _TitleRow(lines, height: (subtitle == null ? 44 : 64) * scale),
+    bottom: _TitleRow(row,
+        height: trailing == null || height >= 56 ? height : 56,
+        // The button's own inner space ends the row.
+        endPadding: trailing == null ? 16 : 0),
   );
 }
 
@@ -55,10 +63,11 @@ class _Lines extends StatelessWidget {
 }
 
 class _TitleRow extends StatelessWidget implements PreferredSizeWidget {
-  const _TitleRow(this.child, {required this.height});
+  const _TitleRow(this.child, {required this.height, required this.endPadding});
 
   final Widget child;
   final double height;
+  final double endPadding;
 
   @override
   Size get preferredSize => Size.fromHeight(height);
@@ -69,7 +78,7 @@ class _TitleRow extends StatelessWidget implements PreferredSizeWidget {
     return SizedBox(
       height: preferredSize.height,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+        padding: EdgeInsetsDirectional.fromSTEB(16, 0, endPadding, 8),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: DefaultTextStyle(

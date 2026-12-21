@@ -99,6 +99,7 @@ void main() {
           'navigates scenes, edits a line\'s text, records it and saves',
           (tester) async {
         await pump(tester, size: size);
+        expect(key('hint-storyEditor'), findsOneWidget);
         expect(key('editorScene-0'), findsOneWidget);
         expect(key('editorScene-1'), findsOneWidget);
         expect(key('editorLine-1'), findsOneWidget);

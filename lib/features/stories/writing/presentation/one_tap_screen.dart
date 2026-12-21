@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
-    show DictationButton, dictationLanguageFor;
+    show DictationButton, ScreenHint, dictationLanguageFor;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -221,6 +221,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
         appBar: AppBar(
           title: Text(l10n.createFromPicture),
           automaticallyImplyLeading: _c.phase != OneTapPhase.running,
+          actions: [ScreenHint(id: 'oneTap', text: l10n.hintOneTap)],
         ),
         body: SafeArea(child: body),
       ),

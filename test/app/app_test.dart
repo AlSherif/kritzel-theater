@@ -68,6 +68,7 @@ void main() {
     await pumpApp(tester,
         size: const Size(390, 844), locale: const Locale('de'));
     expect(find.text('Aus Bildern werden Geschichten.'), findsOneWidget);
+    expect(find.byTooltip('Hinweis noch mal hören'), findsOneWidget);
   });
 
   for (final (size, label) in const [
@@ -122,6 +123,10 @@ void main() {
       }
       expect(find.text('Scan a picture'), findsOneWidget);
       expect(find.text('Library'), findsOneWidget);
+      // The home's spoken hint (plan screen-hints), a big enough button.
+      final hint = find.byKey(const ValueKey('hint-home'));
+      expect(tester.getSize(hint).height, greaterThanOrEqualTo(48));
+      expect(find.byTooltip('Hear the hint again'), findsOneWidget);
     });
   }
 

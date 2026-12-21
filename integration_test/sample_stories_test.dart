@@ -24,6 +24,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
+
 /// The sample stories on a real device (plan sample-stories): a fresh install (empty
 /// libraries) installs the app's sample pack from its assets, offline. The Stories tab lists
 /// the samples under "Samples"; one plays; the home's "Play the sample show" plays the English
@@ -32,6 +34,7 @@ import 'package:material_ui/material_ui.dart';
 /// `sample-stories`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

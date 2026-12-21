@@ -19,6 +19,8 @@ import 'package:kritzel_theater/features/audio/voices/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
+
 /// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
 /// German and back in the hub, see the voice lists with the app's own voices first, pick the slower
@@ -30,6 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// one; on Android there is no card. (It never asks iOS: the system prompt would stop the test.)
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   // The Flame stage animates continuously: show every frame, not only pumped ones.
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 

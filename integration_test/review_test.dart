@@ -25,6 +25,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
 import 'fixtures/real_truth.dart';
+import 'support/quiet_hints.dart';
 
 /// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
 /// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
@@ -37,6 +38,7 @@ import 'fixtures/real_truth.dart';
 /// separating the two red birds on the real animals photo with `seed-taps-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   Future<void> takeScreenshot(WidgetTester tester, String name) async {

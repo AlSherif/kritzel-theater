@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -182,6 +183,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
       appBar: AppBar(
         title: Text(l10n.aiResultsTitle),
         actions: [
+          ScreenHint(id: 'aiResults', text: l10n.hintAiResults),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton.icon(

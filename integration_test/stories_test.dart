@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/quiet_hints.dart';
 
 /// The story store on a real device (plan story-store): two stories (German and English) are
 /// seeded through the store, with the fox of a drawing and a stage set's screen. The app runs in
@@ -36,6 +37,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 /// `stories-tab`, `stories-figure-used-in`, `stories-stage-set-used`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;
