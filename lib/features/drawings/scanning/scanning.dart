@@ -6,4 +6,5 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/drawings.md, "Structure (level 2)".
 library;
 
+export 'presentation/find_figures_step.dart' show findFiguresIn;
 export 'presentation/scan_screen.dart' show ScanScreen;

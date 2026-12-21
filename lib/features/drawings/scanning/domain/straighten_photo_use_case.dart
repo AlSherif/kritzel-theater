@@ -67,21 +67,34 @@ final class StraightenPhoto {
   Future<StraightenOutcome?> call(PickedPhoto photo,
       {PaperCorners? corners, bool Function()? cancelled}) async {
     try {
-      final bytes = await photo.readBytes();
-      var use = corners;
-      if (use == null) {
-        final detection = await findPaper(bytes);
-        if (!detection.found) return PaperNotFound(detection);
-        use = detection.corners;
-      }
-      if (cancelled?.call() ?? false) return null;
-      final drawing = await store(bytes, use, cancelled: cancelled);
-      return drawing == null ? null : Straightened(drawing);
+      return await straighten(await photo.readBytes(),
+          corners: corners, cancelled: cancelled);
     } on Object {
       // No details: they could describe the family's photo.
       return const PhotoUnreadable();
     } finally {
       await photo.discard();
+    }
+  }
+
+  /// As [call] for a photo already read ([photo]: its bytes), which the caller keeps (and
+  /// discards): after [PaperNotFound] it can let the family drag the corners and call again
+  /// with them (the one-tap story's crop step, plan one-tap-story).
+  Future<StraightenOutcome?> straighten(Uint8List photo,
+      {PaperCorners? corners, bool Function()? cancelled}) async {
+    try {
+      var use = corners;
+      if (use == null) {
+        final detection = await findPaper(photo);
+        if (!detection.found) return PaperNotFound(detection);
+        use = detection.corners;
+      }
+      if (cancelled?.call() ?? false) return null;
+      final drawing = await store(photo, use, cancelled: cancelled);
+      return drawing == null ? null : Straightened(drawing);
+    } on Object {
+      // No details: they could describe the family's photo.
+      return const PhotoUnreadable();
     }
   }
 }

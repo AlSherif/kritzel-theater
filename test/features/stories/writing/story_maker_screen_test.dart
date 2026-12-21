@@ -7,6 +7,8 @@
 // fake dictation: nothing leaves the device. Synthetic figures only.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryMarks;
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -184,7 +186,8 @@ void main() {
       expect(find.textContaining('Changed:'), findsOneWidget);
 
       await h.tapKey(tester, 'reviewPlay');
-      expect(stage.played.single.marks, [SystemMark.draft]);
+      expect(stage.played.single.marks,
+          [SystemMark.draft, StoryMarks.madeFromPicks]);
 
       await h.tapKey(tester, 'reviewDone');
       expect(find.byKey(const ValueKey('reviewDoneNote')), findsOneWidget);

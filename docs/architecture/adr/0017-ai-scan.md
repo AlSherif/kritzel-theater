@@ -291,3 +291,22 @@ the chain "find the figures in a photo" is composed one level up, in `scanning`,
 [one-tap-story](../../plans/m4-one-tap-story-2-one-tap-story.md), which also exports it from `drawings.dart`. The
 providers that build the use cases live in each part's `presentation/`. The scan contract, the record and its rules are
 unchanged.
+
+## Amendment: the chain "find the figures in a photo" and the family's words (2026-12-20, plan [one-tap-story](../../plans/m4-one-tap-story-2-one-tap-story.md))
+1. **The chain** (`scanning/domain/find_figures_use_case.dart`, the port `FindFigures`, `FindFiguresChain`, exported
+   from `drawings.dart` with `findFiguresProvider`): `straighten(photo, {corners})` (the photo kept, so a caller can
+   open the crop step after `PaperNotFound`; the scan's own `askPaperCorners` is exported for that), `estimate(drawings,
+   {hint, language})` (the scans' summed upper estimate) and `run(drawing, {analyze, hint, language, save})` →
+   `FindFiguresRun`: progress `Analysing`, `Analysed`, `AnalysisFailed` (the run goes on without the AI), `Cutting`,
+   then one end, `FiguresSaved`, `FiguresFound` (without `save`), `FindFailed` or `FindStopped`; `cancel()` ends after
+   the running step (a sent scan is waited for and stored). It composes the three use cases above; the proposals are
+   saved in "Cut more" mode (figures already saved stay). Consent and the cost gate stay with the caller.
+2. **The family's words as the scan's hint:** `AnalysisInput.hint` (trimmed, blank means none, at most 1000
+   characters) goes as a text part after the picture; the instructions say to take a name or role the family clearly
+   gives for a drawn figure and never to add a figure that isn't drawn. The hint is input only: the scan record and
+   its format are unchanged.
+3. **The manual path uses the chain's flow:** at the end of a scan one "Find figures" runs the AI scan first when an
+   account is connected and the switch "With the AI" is on (default on, remembered on the device), then the review
+   cuts with the AI's boxes; "Stage set from an image" offers "Find the figures" on a picture without cut-outs.
+4. **What the app doesn't use yet** (ADR-0026, rule 4): `ai_scan/domain/scan_unknowns.dart` lists a stored answer's
+   extras and unknown tag categories; the picture's AI results show a short note that lists them on a tap.

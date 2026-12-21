@@ -7,6 +7,7 @@ import 'package:kritzel_theater/core/widgets/parent_gate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/ai_request.dart';
+import '../domain/cost_gate.dart' show isFreeModel;
 import 'ai_providers.dart';
 import 'consent_dialog.dart';
 
@@ -35,15 +36,27 @@ Future<bool> ensureAiConsent(BuildContext context) async {
 /// [maxCostUsd] (the send's upper estimate) over the daily limit, or an unknown estimate (null),
 /// asks for the parent gate; passing it allows this one send. Returns false when nothing
 /// may be sent.
+///
+/// One tap that sends with several slots (the one-tap story: the scans with the vision slot,
+/// then the story with the story slot; plan one-tap-story, ADR-0016 note) names the others in
+/// [alsoSlots] and passes the sum of every send in [maxCostUsd]: the gate asks when any of the
+/// slots' models is paid and the sum passes the limit, once for the whole tap.
 Future<bool> ensureAiSend(BuildContext context,
     {required AiModelSlot slot,
+    Set<AiModelSlot> alsoSlots = const {},
     required Future<double?> Function() maxCostUsd}) async {
   if (!await ensureAiConsent(context) || !context.mounted) return false;
   final container = ProviderScope.containerOf(context, listen: false);
   final costs = container.read(costGateStoreProvider);
   final gate = await costs.gate();
   if (!gate.enabled) return true;
-  final model = await container.read(modelSettingsProvider).modelFor(slot);
+  final settings = container.read(modelSettingsProvider);
+  final models = [
+    for (final s in {slot, ...alsoSlots}) await settings.modelFor(s),
+  ];
+  // A paid one decides (the gate lets free models through); all free: the first.
+  final model =
+      models.firstWhere((m) => !isFreeModel(m), orElse: () => models.first);
   double? estimate;
   try {
     estimate = await maxCostUsd();

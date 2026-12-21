@@ -305,7 +305,12 @@ class StoryMakerController extends ChangeNotifier {
       List<DrawingRef> sources) async {
     final now = _clock().toUtc();
     final draft = draftOf(authored,
-        id: StoryId(_newId()), brief: brief, sources: sources, now: now);
+        id: StoryId(_newId()),
+        brief: brief,
+        sources: sources,
+        now: now,
+        making: _inputs.making,
+        kept: _inputs.keptMarks);
     if (generation != _generation) {
       // The family stopped waiting: the paid story is kept quietly under "Drafts".
       try {
@@ -335,14 +340,8 @@ class StoryMakerController extends ChangeNotifier {
     return false;
   }
 
-  static MakerProblem _problemOf(AuthorProblem problem) => switch (problem) {
-        AuthorAiFailed(problem: final p, :final dailyLimitResetsAt) =>
-          MakerAiFailed(AiProblem.values.byName(p.name),
-              dailyLimitResetsAt: dailyLimitResetsAt),
-        AuthorInvalid() => const MakerInvalid(),
-        AuthorOwnLinesLost(:final lost, :final story) =>
-          MakerOwnLinesLost(lost, story),
-      };
+  static MakerProblem _problemOf(AuthorProblem problem) =>
+      makerProblemOf(problem);
 
   /// Stops waiting for the writer: the session goes back to the inputs. A story that still
   /// arrives is stored as a draft (it is paid for; owner: never drop AI output).
@@ -365,7 +364,7 @@ class StoryMakerController extends ChangeNotifier {
     _wholeChange = '';
     _problem = null;
     _inputs = MakerInputs.ofBrief(story.brief ?? StoryBrief(),
-        language: story.language, sources: story.sources);
+        language: story.language, sources: story.sources, marks: story.marks);
     _notify();
     if (story.brief == null) return;
     try {
@@ -581,3 +580,13 @@ Future<Story?> makeNewVersion(StoryLibrary library, Story story,
     return null;
   }
 }
+
+/// The problem the writing screens show for the writer's [problem].
+MakerProblem makerProblemOf(AuthorProblem problem) => switch (problem) {
+      AuthorAiFailed(problem: final p, :final dailyLimitResetsAt) =>
+        MakerAiFailed(AiProblem.values.byName(p.name),
+            dailyLimitResetsAt: dailyLimitResetsAt),
+      AuthorInvalid() => const MakerInvalid(),
+      AuthorOwnLinesLost(:final lost, :final story) =>
+        MakerOwnLinesLost(lost, story),
+    };

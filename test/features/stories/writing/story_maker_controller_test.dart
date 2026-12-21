@@ -8,6 +8,8 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryMarks;
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show AiProblem;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -105,7 +107,7 @@ void main() {
     expect(c.busy, isFalse);
     expect(c.problem, isNull);
     final story = c.story!;
-    expect(story.marks, [SystemMark.draft]);
+    expect(story.marks, [SystemMark.draft, StoryMarks.madeFromPicks]);
     expect(story.title, 'The lost ball');
     expect(story.language, 'de');
     expect(story.origin, ResourceOrigin.madeHere);
@@ -164,7 +166,7 @@ void main() {
     final lost = c.problem as MakerOwnLinesLost;
     expect(lost.lost.single.text, 'Wo ist mein Ball?');
     expect(await c.keepWithoutLostLines(), isTrue);
-    expect(c.story!.marks, [SystemMark.draft]);
+    expect(c.story!.marks, [SystemMark.draft, StoryMarks.madeFromPicks]);
   });
 
   test('too much material is said before anything is sent', () async {
@@ -196,7 +198,7 @@ void main() {
         'Changed: The owl finds it.');
     expect(author.changes.single.single.scene, 's2');
     expect(c.sceneChange('s2'), isEmpty);
-    expect(c.story!.marks, [SystemMark.draft]);
+    expect(c.story!.marks, [SystemMark.draft, StoryMarks.madeFromPicks]);
     final stored = (await library.story(c.story!.id))!;
     expect(
         (switch (stored.content) {
@@ -242,7 +244,7 @@ void main() {
     await c.rename('  Der Ball  ');
     expect((await library.story(c.story!.id))!.title, 'Der Ball');
     expect(await c.done(), isTrue);
-    expect(c.story!.marks, isEmpty);
+    expect(c.story!.marks, [StoryMarks.madeFromPicks]);
     expect((await library.stories()).single.isDraft, isFalse);
     expect(await c.throwAway(), isTrue);
     expect(await library.stories(), isEmpty);
@@ -256,9 +258,10 @@ void main() {
     final copy = (await c.newVersion())!;
     expect(copy.id, isNot(c.story!.id));
     expect(copy.basedOn, c.story!.id);
-    expect(copy.marks, [SystemMark.draft]);
+    expect(copy.marks, [SystemMark.draft, StoryMarks.madeFromPicks]);
     expect(copy.brief!.prompt, c.story!.brief!.prompt);
-    expect((await library.story(c.story!.id))!.marks, isEmpty);
+    expect(
+        (await library.story(c.story!.id))!.marks, [StoryMarks.madeFromPicks]);
     expect(await library.stories(), hasLength(2));
   });
 

@@ -40,7 +40,11 @@ class StoryReviewScreen extends ConsumerStatefulWidget {
 }
 
 /// Opens [story] (a draft) in the review where the family left it.
-Future<void> openStoryInReview(BuildContext context, Story story) async {
+Future<void> openStoryInReview(BuildContext context, Story story) =>
+    Navigator.of(context).push(storyReviewRoute(context, story));
+
+/// The route of [story]'s review (a draft), for a screen the review replaces.
+Route<void> storyReviewRoute(BuildContext context, Story story) {
   final container = ProviderScope.containerOf(context, listen: false);
   final controller = StoryMakerController(
     author: container.read(scriptAuthorProvider),
@@ -48,11 +52,11 @@ Future<void> openStoryInReview(BuildContext context, Story story) async {
     library: container.read(storyLibraryProvider),
     stageSets: container.read(stageSetLibraryProvider),
     inputs: MakerInputs.ofBrief(story.brief ?? StoryBrief(),
-        language: story.language, sources: story.sources),
+        language: story.language, sources: story.sources, marks: story.marks),
   );
   unawaited(controller.open(story));
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => StoryReviewScreen(controller: controller)));
+  return MaterialPageRoute<void>(
+      builder: (_) => StoryReviewScreen(controller: controller));
 }
 
 /// The longest title the family types in the review (the writer is asked for 40; a stored

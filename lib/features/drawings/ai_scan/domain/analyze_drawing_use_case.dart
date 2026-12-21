@@ -39,16 +39,19 @@ final class AnalyzeDrawing {
   final DrawingAnalyzer _analyzer;
   final DrawingLibrary _library;
 
-  /// What the scan gets for [drawing]: its stored straightened image and the [language] the AI
-  /// writes in. Throws [AnalysisImageUnusable] when the image is gone.
-  Future<AnalysisInput> inputOf(Drawing drawing, String language) async {
+  /// What the scan gets for [drawing]: its stored straightened image, the [language] the AI
+  /// writes in and the family's [hint] (plan one-tap-story). Throws [AnalysisImageUnusable]
+  /// when the image is gone.
+  Future<AnalysisInput> inputOf(Drawing drawing, String language,
+      {String? hint}) async {
     final bytes = await _library.drawingBytes(drawing.id);
     if (bytes == null) throw const AnalysisImageUnusable();
     return AnalysisInput(
         jpeg: bytes,
         width: drawing.widthPx,
         height: drawing.heightPx,
-        language: language);
+        language: language,
+        hint: hint);
   }
 
   /// What scanning [input] would cost; null when it can't be estimated now (offline, not

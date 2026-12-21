@@ -21,7 +21,9 @@ import 'package:kritzel_theater/features/drawings/library/presentation/library_p
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show storyLibraryProvider;
+    show StoriesTab, storyLibraryProvider;
+import 'package:kritzel_theater/features/stories/writing/writing.dart'
+    show CreateStoryScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,6 +86,8 @@ void main() {
           overrides: [storyLibraryProvider.overrideWithValue(stories)]);
       final button = find.text('Play the sample show');
       expect(button, findsOneWidget);
+      await tester.ensureVisible(button);
+      await tester.pump();
       expect(
           tester.getSize(find.byKey(const ValueKey('playSampleShow'))).height,
           greaterThanOrEqualTo(48));
@@ -150,6 +154,78 @@ void main() {
       expect(find.byType(LibraryHomeScreen), findsOneWidget);
       expect(find.byType(FiguresTab), findsOneWidget);
       expect(find.byKey(const ValueKey('libraryNoFigures')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  // The home's order (plan one-tap-story, Decision 13): "Play a story" and "Create a story" on
+  // top, the sample show at the bottom.
+  for (final (i, (size, label)) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(1024, 1366), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ].indexed) {
+    final german = i.isOdd;
+    testWidgets(
+        'the home: play and create on top, the sample show at the bottom on a '
+        '$label${german ? ' (German)' : ''}', (tester) async {
+      await pumpApp(tester,
+          size: size, locale: german ? const Locale('de') : null);
+      const order = [
+        'homePlayStory',
+        'homeCreateStory',
+        'scanDrawing',
+        'library',
+        'playSampleShow',
+      ];
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      for (var k = 1; k < order.length; k++) {
+        expect(top(order[k - 1]), lessThan(top(order[k])), reason: order[k]);
+      }
+      for (final key in order) {
+        final button = find.byKey(ValueKey(key));
+        await tester.ensureVisible(button);
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
+      }
+      expect(find.text(german ? 'Geschichte abspielen' : 'Play a story'),
+          findsOneWidget);
+      expect(find.text(german ? 'Geschichte erstellen' : 'Create a story'),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    testWidgets('"Play a story" opens the library on Stories on a $label',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final stories =
+          DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+      addTearDown(stories.close);
+      await pumpApp(tester,
+          size: size,
+          overrides: [storyLibraryProvider.overrideWithValue(stories)]);
+      await tester.tap(find.byKey(const ValueKey('homePlayStory')));
+      await settleRealIo(tester, quietRounds: 10);
+      expect(find.byType(LibraryHomeScreen), findsOneWidget);
+      expect(find.byType(StoriesTab), findsOneWidget);
+      expect(find.byType(FiguresTab), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('"Create a story" opens the chooser on a $label',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await pumpApp(tester, size: size);
+      await tester.tap(find.byKey(const ValueKey('homeCreateStory')));
+      await settleRealIo(tester, quietRounds: 10);
+      expect(find.byType(CreateStoryScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('createFromPicture')), findsOneWidget);
+      expect(find.byKey(const ValueKey('createFromLibrary')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

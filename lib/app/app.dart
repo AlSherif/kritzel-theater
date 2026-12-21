@@ -18,11 +18,13 @@ import 'settings_screen.dart';
 /// App shell and composition root: the only place that may wire all feature modules together
 /// (home, settings hub, Riverpod overrides). See docs/architecture/architecture.md, section 5.
 ///
-/// A start screen that plays the sample show (the first sample story in the app language once
-/// the sample pack is installed, else the built-in crayon show), scans drawings, opens the library (tabs for
-/// stories, figures, stage sets, images and sounds) and the settings hub (language, stage, voices, AI,
-/// licences; behind the parent gate). The app's language follows [appLanguageProvider]. Planned:
-/// a router (when deep links or many routes need it) and an about screen (M5).
+/// A start screen (plan one-tap-story, Decision 13) with "Play a story" (the library's Stories
+/// tab) and "Create a story" (the chooser of the ways) on top, then scanning drawings, the
+/// library (tabs for stories, figures, stage sets, images and sounds) and, at the bottom, the
+/// sample show (the first sample story in the app language once the sample pack is installed,
+/// else the built-in crayon show); the settings hub (language, stage, voices, AI, licences) is
+/// behind the parent gate. The app's language follows [appLanguageProvider]. Planned: a router
+/// (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
   const KritzelTheaterApp({super.key});
 
@@ -99,10 +101,18 @@ class _StartScreenState extends ConsumerState<_StartScreen> {
               Text(l10n.homeTagline, style: textTheme.titleMedium),
               const SizedBox(height: 40),
               FilledButton.icon(
-                key: const ValueKey('playSampleShow'),
-                onPressed: _play,
-                icon: const Icon(Icons.theaters, size: 36),
-                label: Text(l10n.playSampleShow),
+                key: const ValueKey('homePlayStory'),
+                onPressed: () => _playStory(context, ref),
+                icon: const Icon(Icons.play_circle, size: 36),
+                label: Text(l10n.homePlayStory),
+                style: style,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                key: const ValueKey('homeCreateStory'),
+                onPressed: () => openCreateStory(context),
+                icon: const Icon(Icons.auto_stories, size: 36),
+                label: Text(l10n.createStory),
                 style: style,
               ),
               const SizedBox(height: 16),
@@ -122,12 +132,27 @@ class _StartScreenState extends ConsumerState<_StartScreen> {
                 label: Text(l10n.library),
                 style: style,
               ),
+              const SizedBox(height: 16),
+              FilledButton.tonalIcon(
+                key: const ValueKey('playSampleShow'),
+                onPressed: _play,
+                icon: const Icon(Icons.theaters, size: 36),
+                label: Text(l10n.playSampleShow),
+                style: style,
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// "Play a story" (plan one-tap-story, Decision 13): the library on its Stories tab, whatever
+/// tab was chosen last.
+void _playStory(BuildContext context, WidgetRef ref) {
+  ref.read(libraryTabProvider.notifier).choose(LibraryTab.stories);
+  _open(context, const LibraryHomeScreen());
 }
 
 void _open(BuildContext context, Widget screen) {

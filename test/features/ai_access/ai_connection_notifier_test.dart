@@ -88,6 +88,20 @@ void main() {
     return container;
   }
 
+  test(
+      'whether an account is connected: read from the key store, nothing '
+      'sent; read again after paste and disconnect (plan one-tap-story)',
+      () async {
+    final ref = container(browser: _CallbackBrowser(redirect: false));
+    expect(await ref.read(aiAccountConnectedProvider.future), isFalse);
+    expect(sent, isEmpty);
+    final notifier = ref.read(aiConnectionProvider.notifier);
+    expect(await notifier.pasteKey('sk-or-v1-pasted'), isNull);
+    expect(await ref.read(aiAccountConnectedProvider.future), isTrue);
+    await notifier.disconnect();
+    expect(await ref.read(aiAccountConnectedProvider.future), isFalse);
+  });
+
   test('a login exchanges the code, checks the key and stores it', () async {
     final browser = _CallbackBrowser();
     final ref = container(browser: browser);

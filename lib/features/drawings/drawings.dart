@@ -68,6 +68,22 @@ export 'scanning/domain/paper_corners.dart'
     show PaperCorners, PaperDetection, PaperPoint;
 export 'scanning/domain/scan_ports.dart'
     show PaperScanner, PhotoSource, PickedPhoto, maxPhotosPerSession;
+export 'scanning/domain/find_figures_use_case.dart'
+    show
+        Analysed,
+        AnalysisFailed,
+        Analysing,
+        Cutting,
+        FiguresFound,
+        FiguresSaved,
+        FindFailed,
+        FindFigures,
+        FindFiguresEnd,
+        FindFiguresProgress,
+        FindFiguresRun,
+        FindStopped;
+export 'scanning/domain/straighten_photo_use_case.dart'
+    show PaperNotFound, PhotoUnreadable, StraightenOutcome, Straightened;
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'review/presentation/cut_out_model_licence.dart'
     show registerCutOutModelLicence;
@@ -81,7 +97,7 @@ export 'library/presentation/library_providers.dart'
         resourceUsageProvider,
         sampleDrawingsProvider;
 export 'scanning/presentation/scanning_providers.dart'
-    show paperScannerProvider, photoSourceProvider;
+    show findFiguresProvider, paperScannerProvider, photoSourceProvider;
 export 'review/presentation/review_providers.dart' show segmenterProvider;
 export 'rendering/presentation/rendering_providers.dart'
     show contactSheetsProvider, flatImagesProvider;
@@ -118,3 +134,5 @@ export 'library/presentation/library_widgets.dart'
 export 'library/presentation/role_tiles.dart' show ChoiceTile;
 export 'library/presentation/tag_editor.dart' show TagEditor;
 export 'scanning/presentation/scan_screen.dart' show ScanScreen;
+export 'scanning/presentation/find_figures_step.dart' show findFiguresIn;
+export 'scanning/presentation/paper_crop_screen.dart' show askPaperCorners;

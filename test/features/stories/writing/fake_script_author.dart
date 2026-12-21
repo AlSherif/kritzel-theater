@@ -135,6 +135,12 @@ class FakeScriptAuthor implements ScriptAuthor {
     );
   }
 
+  /// What [maxCostUsd] answers (the one-tap story's writer bound).
+  double? maxCost = 0.012;
+
+  @override
+  Future<double?> maxCostUsd(String language) async => maxCost;
+
   @override
   Future<double?> estimateCostUsd(StoryRequest request,
           {StoryScript? changing,

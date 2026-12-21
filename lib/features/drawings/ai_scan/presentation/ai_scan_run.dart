@@ -95,6 +95,10 @@ class AiScanRun extends ChangeNotifier {
   int get remaining =>
       _items.where((i) => i.status != AiScanStatus.done).length;
 
+  /// How many pictures were never sent (more photos scanned after the run began).
+  int get waiting =>
+      _items.where((i) => i.status == AiScanStatus.waiting).length;
+
   /// What sending every picture not yet done would cost; null if it can't be estimated now
   /// (offline, not connected, no consent).
   ///
