@@ -33,11 +33,11 @@ enum SceneTime {
 /// well below it, `normal` about where the old `strong` ended. The curve (0.7) and the light pools
 /// stay, so lamps, the moon and the figures' outlines still read in the strong night.
 enum NightStrength {
-  soft(0.66, 0.85),
-  normal(0.78, 0.62),
-  strong(0.88, 0.45);
+  soft(0.66, 0.85, 0.16),
+  normal(0.78, 0.62, 0.11),
+  strong(0.88, 0.45, 0.075);
 
-  const NightStrength(this.darkness, this.depth);
+  const NightStrength(this.darkness, this.depth, this.floor);
 
   /// The share of the night colour a white paper takes (the grade's darkness).
   final double darkness;
@@ -47,14 +47,34 @@ enum NightStrength {
   /// darker night deepens that colour too (measured in the lab: with the colour alone the
   /// strong night read barely darker than the lighting spike's normal one).
   final double depth;
+
+  /// The night colour's least brightness (relative luminance): a pencil sheet's darkest
+  /// colour is nearly black, and deepened it left the stage unreadable (measured in the lab
+  /// on the animals' sheet in a strong spooky night).
+  final double floor;
 }
 
-/// The night colour [argb] deepened for a night of [strength] (its rgb times
-/// [NightStrength.depth]; alpha kept).
+/// The night colour [argb] deepened for a night of [strength]: its rgb times
+/// [NightStrength.depth], then lifted to the strength's [NightStrength.floor] when darker
+/// (alpha kept; a black colour becomes the crayon night blue, deepened).
 int nightTone(int argb, NightStrength strength) {
-  int ch(int shift) =>
-      (((argb >> shift) & 0xFF) * strength.depth).round().clamp(0, 255);
-  return (argb & 0xFF000000) | (ch(16) << 16) | (ch(8) << 8) | ch(0);
+  var r = ((argb >> 16) & 0xFF) * strength.depth;
+  var g = ((argb >> 8) & 0xFF) * strength.depth;
+  var b = (argb & 0xFF) * strength.depth;
+  double lum(double r, double g, double b) =>
+      (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (lum(r, g, b) < 0.002) {
+    // The crayon night blue (FallbackColours.nightBlue), deepened likewise.
+    final d = strength.depth;
+    (r, g, b) = (0x27 * d, 0x34 * d, 0x5E * d);
+  }
+  final l = lum(r, g, b);
+  if (l < strength.floor) {
+    final f = strength.floor / l;
+    (r, g, b) = (r * f, g * f, b * f);
+  }
+  int ch(double v) => v.round().clamp(0, 255);
+  return (argb & 0xFF000000) | (ch(r) << 16) | (ch(g) << 8) | ch(b);
 }
 
 /// The cap on any night's darkness: above it the six real sheets' pencil lines vanish (measured

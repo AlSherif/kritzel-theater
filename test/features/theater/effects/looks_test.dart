@@ -118,8 +118,22 @@ void main() {
       const night = TimeLook(night: 1);
       const dusk = TimeLook(night: 0.2);
       expect(sceneDarkness(night, NightStrength.normal), 0.78);
+      const spooky = LookGrade(level: 0.9, vignette: 0.5);
+      expect(spooky.atNight(0).level, 0.9);
+      expect(spooky.atNight(1).level, 1);
+      expect(spooky.atNight(1).vignette, closeTo(0.15, 1e-9));
       expect(nightTone(0xFF28345E, NightStrength.soft), 0xFF222C50);
       expect(nightTone(0xFF28345E, NightStrength.strong), 0xFF12172A);
+      // A pencil sheet's nearly black colour is lifted to the strength's floor.
+      double lum(int c) =>
+          (0.2126 * ((c >> 16) & 0xFF) +
+              0.7152 * ((c >> 8) & 0xFF) +
+              0.0722 * (c & 0xFF)) /
+          255;
+      for (final n in NightStrength.values) {
+        expect(lum(nightTone(0xFF0A0A14, n)), closeTo(n.floor, 0.01));
+        expect(lum(nightTone(0xFF000000, n)), greaterThanOrEqualTo(n.floor));
+      }
       expect(sceneDarkness(dusk, NightStrength.normal), closeTo(0.156, 1e-9));
       expect(sceneDarkness(night, NightStrength.strong, moodDarken: 1),
           maxNightDarkness);

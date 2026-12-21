@@ -83,6 +83,28 @@ final class LookGrade {
     );
   }
 
+  /// This grade under a night of [darkness] (0..1): the level's darkening and the vignette
+  /// fade as the night deepens (the night already darkens; measured in the lab: the spooky
+  /// look's level 0.9 and vignette 0.5 over a strong night left the figures unreadable).
+  LookGrade atNight(double darkness) {
+    final d = darkness.clamp(0.0, 1.0);
+    return LookGrade(
+      saturation: saturation,
+      contrast: contrast,
+      level: level < 1 ? 1 + (level - 1) * (1 - d) : level,
+      tint: tint,
+      tintAmount: tintAmount,
+      warm: warm,
+      green: green,
+      cool: cool,
+      shadows: shadows,
+      highlights: highlights,
+      split: split,
+      vignette: vignette * (1 - 0.7 * d),
+      vignetteColour: vignetteColour,
+    );
+  }
+
   /// The ranges a grade is held in after [combine] (so no stack of looks breaks the stage).
   static const ({double min, double max}) saturationRange =
       (min: 0.45, max: 1.6);

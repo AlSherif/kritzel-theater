@@ -387,16 +387,16 @@ class _LooksLabState extends State<LooksLab> {
     final time = _timeDef.look;
     final weather = _weatherDef;
     final mood = _moodDef;
+    final darkness = (sceneDarkness(time, _night,
+                moodDarken: _graded ? mood.motion.darken : 0) *
+            (1 + (_graded ? mood.style.nightDarken : 0)))
+        .clamp(0.0, maxNightDarkness);
     final grade = LookGrade.combine([
       time.grade,
       if (_graded) _seasonDef.style.grade,
       if (_graded) weather.grade,
       if (_graded) mood.style.grade,
-    ]);
-    final darkness = (sceneDarkness(time, _night,
-                moodDarken: _graded ? mood.motion.darken : 0) *
-            (1 + (_graded ? mood.style.nightDarken : 0)))
-        .clamp(0.0, maxNightDarkness);
+    ]).atNight(darkness);
     _game.grade
       ..nightColour = nightTone(_nightColour, _night)
       ..darknessTarget = darkness
@@ -1273,18 +1273,76 @@ class _LooksLabState extends State<LooksLab> {
       await _wait(0.8);
       await _hold('toolkit-backdrop-sprite');
     }
+    // 9 The crayon look of the new looks (the grades are the same in both looks; the crayon
+    // look changes the night's hatching, the glows, the bolts, the particles and the rings).
+    void crayon() => _style = EffectStyle.crayon;
+    await show('crayon-mood-spooky', () {
+      crayon();
+      _mood = 'spooky';
+    });
+    await show('crayon-moonlitNight', () {
+      crayon();
+      _time = 'moonlitNight';
+    });
+    await show('crayon-boring-cloudy', () {
+      crayon();
+      _mood = 'boring';
+      _weather = 'cloudy';
+    }, settle: 3);
+    await show('crayon-rain-downpour', () {
+      crayon();
+      _weather = 'rainy';
+      _variants['rain'] = 'rain.downpour';
+    });
+    await show('crayon-magic-pink', () {
+      crayon();
+      _time = 'night';
+      _night = NightStrength.soft;
+      _magicOn = 1;
+      _magicHint = 'glow.pink';
+    });
+    await show('crayon-rainbow-glowing', () {
+      crayon();
+      _rainbow = true;
+      _variants['rainbow'] = 'rainbow.glowing';
+    });
+    if (wanted('crayon-lightning-diagonal')) {
+      await show('crayon-lightning-diagonal', () {
+        crayon();
+        _weather = 'cloudy';
+        _variants['clouds'] = 'clouds.rain';
+      }, settle: 2);
+      _variants['lightning'] = 'lightning.diagonal';
+      _thunder();
+      await _wait(0.18);
+      await _hold('crayon-lightning-diagonal');
+    }
+    if (wanted('crayon-toolkit-hearts')) {
+      await show('crayon-toolkit-hearts', crayon, settle: 0.8);
+      _particlesPreset = 'particles.hearts';
+      _fireParticles();
+      await _wait(0.9);
+      await _hold('crayon-toolkit-hearts');
+    }
     // ignore: avoid_print
     print('LOOKS_TOUR done');
   }
 
-  /// Plays the stored answer of LOOKS_ANSWER scene by scene (Decision 5: the lab pictures the
-  /// rubric reads).
+  /// Plays the stored answers of LOOKS_ANSWER (one file or several, comma-separated) scene by
+  /// scene (Decision 5: the lab pictures the rubric reads).
   Future<void> _answers() async {
     await _wait(2.5);
-    final file = File(_answerDefine);
+    for (final path in _answerDefine.split(',')) {
+      if (path.trim().isNotEmpty) await _answerFile(File(path.trim()));
+    }
+    // ignore: avoid_print
+    print('LOOKS_ANSWERS done');
+  }
+
+  Future<void> _answerFile(File file) async {
     if (!file.existsSync()) {
       // ignore: avoid_print
-      print('LOOKS_ANSWERS missing $_answerDefine');
+      print('LOOKS_ANSWERS missing ${file.path}');
       return;
     }
     final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
@@ -1311,8 +1369,6 @@ class _LooksLabState extends State<LooksLab> {
       }
       await _hold('answer-$model-$id');
     }
-    // ignore: avoid_print
-    print('LOOKS_ANSWERS done');
   }
 
   /// Takes the look of an AI answer (ids it doesn't know fall back, ADR-0026).
