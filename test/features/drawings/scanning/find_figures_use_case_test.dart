@@ -348,11 +348,14 @@ void main() {
   });
 
   group('the parts step (plan mouths)', () {
+    // The one-tap chain asks per drawing (oneTapPartsAsking).
     setUp(() => analyzer = FakeAnalyzer([
           analysis([_cat])
-        ], partsAnswers: [
-          partsAnswer(['arm'],
-              mouth: NormRect(0.4, 0.2, 0.6, 0.3), costUsd: 0.0003)
+        ], drawingPartsAnswers: [
+          [
+            partsAnswer(['arm'],
+                mouth: NormRect(0.4, 0.2, 0.6, 0.3), costUsd: 0.0003)
+          ]
         ]));
 
     test('after the save, every actor gets its parts and mouth', () async {
@@ -381,13 +384,13 @@ void main() {
           .progress
           .toList();
       expect(events.whereType<FindingParts>(), isEmpty);
-      expect(analyzer.partsSent, isEmpty);
+      expect(analyzer.drawingPartsSent, isEmpty);
     });
 
     test('a failed request still ends with the figures saved', () async {
       analyzer = FakeAnalyzer([
         analysis([_cat])
-      ], partsAnswers: [
+      ], drawingPartsAnswers: [
         const AnalysisNoCredit()
       ]);
       final run =
@@ -403,30 +406,29 @@ void main() {
           .progress
           .toList();
       expect(events.map((e) => e.runtimeType), [Cutting, FiguresSaved]);
-      expect(analyzer.partsSent, isEmpty);
+      expect(analyzer.drawingPartsSent, isEmpty);
     });
 
-    test('a stop during the parts ends after the running request', () async {
-      analyzer.gate = Completer<void>();
+    test('a stop during the parts step ends the run stopped; sent answers kept',
+        () async {
       final run =
           chain(model: _BoxModel(), parts: true).run(_drawing, language: 'en');
-      // The scan waits on the gate too: let it through, stop while the parts run.
-      final events = <FindFiguresProgress>[];
       final listening = run.progress.listen((e) {
-        events.add(e);
         if (e is FindingParts) run.cancel();
       });
-      analyzer.gate!.complete();
       expect(await run.done, isA<FindStopped>());
       await listening.cancel();
-      expect(library.partsApplied, hasLength(1), reason: 'the answer is kept');
+      // Stopped before or after the drawing's request (the use case's tests stop it while one
+      // runs): every answer that came is stored.
+      expect(library.partsApplied, hasLength(analyzer.drawingPartsSent.length));
     });
 
     test('the estimate adds the parts bound per picture', () async {
       expect(
           await chain(parts: true)
               .estimate([_drawing, _drawing], hint: 'Mimi', language: 'de'),
-          closeTo(2 * (0.004 + 0.002 * partsBoundActors), 1e-9));
+          // Per drawing: two requests of up to eight actors bound twelve per picture.
+          closeTo(2 * (0.004 + 0.002 * 2), 1e-9));
       expect(await chain().partsBoundUsd(language: 'de'), 0);
     });
   });
