@@ -286,3 +286,11 @@ the library's trip form; no new arrow), size M → L. Approved by the owner 2026
 - T6 docs (this commit's predecessor): ADR-0018 amendment, `stories.md`, `drawings.md`, architecture §6 with the
   trip's sequence, glossary, FIRST_DRAFT.md (question 8), TASKS.md (type b and c ticked), `docs/log.md`, the
   evaluation's "Story types b and c". OKF validator: conformant (2 old warnings).
+- Gates: format, analyze, full `flutter test` (3158 passed, 12 skipped), `check_boundaries` (0 violations),
+  `check_spdx`, `check_licenses.sh`, `fetch_assets.py --check`; no drift change (no build_runner).
+- `/code-review` medium: 3 findings, all confirmed and fixed: a change round with the switch on now adds the drawings of
+  candidates it casts (560c248, test in `story_maker_controller_test`); the trip's Stories tab has no draft review
+  and no "Make a new story from this" (4592497); the one-tap screen starts with the switch on and a late stored value no
+  longer overrides the family's toggle (38329e2).
+- Device tests on own Android 34 emulator clones (Pixel 7, Pixel Tablet): the first `one_tap_idea_test` run hung in
+  `pumpAndSettle` after "Play" (the theater never settles); fixed by tapping play without settling.
