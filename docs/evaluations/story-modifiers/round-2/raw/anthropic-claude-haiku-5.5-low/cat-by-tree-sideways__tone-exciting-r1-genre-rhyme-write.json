@@ -1,0 +1,317 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "cat-by-tree-sideways__tone-exciting-r1-genre-rhyme",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "exciting",
+ "genre": "rhyme",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0025232,
+ "latencyMs": 17768,
+ "title": "Die Herzen der kleinen Katze",
+ "scenes": 1,
+ "estimatedSeconds": 38.8,
+ "look": "crayon",
+ "mood": "exciting",
+ "answeredMood": "exciting",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__tone-exciting-r1-genre-rhyme-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2546,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 4012,
+ "reasoningTokens": 2462,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 17768,
+   "costUsd": 0.0025232,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Anthropic",
+   "finishReason": "stop",
+   "inputTokens": 5172,
+   "outputTokens": 4012,
+   "reasoningTokens": 2462,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die Herzen der kleinen Katze",
+    "mood": "exciting",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Ein Windstoß weht die kleinen roten Herzen fort. Die kleine Katze sucht sie eilig und fast ohne Hoffnung. Dann ruft sie eine Idee, pfeift laut, und die Herzen fliegen zurück."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "Die kleine Katze",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "herza",
+      "name": "Das kleine Herz",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "herzb",
+      "name": "Das kleine Herz",
+      "figure": "f3",
+      "voice": "normal"
+     },
+     {
+      "role": "herzc",
+      "name": "Das kleine Herz",
+      "figure": "f4",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       },
+       {
+        "role": "herza",
+        "figure": "f2",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 0.11,
+        "looks": "right"
+       },
+       {
+        "role": "herzb",
+        "figure": "f3",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "right"
+       },
+       {
+        "role": "herzc",
+        "figure": "f4",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Oh nein, meine Herzen fliegen fort! Ich muss sie finden, und zwar sofort!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "herza",
+        "text": "",
+        "x": 0.92,
+        "y": 0.12,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "herzb",
+        "text": "",
+        "x": 0.08,
+        "y": 0.15,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich lauf, ich spring, ich suche gut, mit ganz viel Mut!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.45,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Dort blinkt was rot! Nein, nur ein Ball. Die Zeit wird knapp, und ich hab keinen Halt.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich hab eine Idee! Ich pfeif ganz laut, dann kommt ihr her, ganz traut!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "herza",
+          "text": "",
+          "x": 0.62,
+          "y": 0.2,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herzb",
+          "text": "",
+          "x": 0.53,
+          "y": 0.31,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herzc",
+          "text": "",
+          "x": 0.74,
+          "y": 0.31,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Herzen sind wieder da, hurra! Die kleine Katze strahlt, ganz nah!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

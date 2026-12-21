@@ -1,0 +1,529 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "girl-in-her-room__seed-race-r1",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "race",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.001022542,
+ "latencyMs": 5729,
+ "title": "Das große Rennen im Zimmer",
+ "scenes": 3,
+ "estimatedSeconds": 56.7,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/girl-in-her-room__seed-race-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4103,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2886,
+ "reasoningTokens": 1140,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5729,
+   "costUsd": 0.001022542,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3399,
+   "outputTokens": 2886,
+   "reasoningTokens": 1140,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "das Mädchen",
+      "role": "maedchen",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "die kleine Kiste",
+      "role": "kiste",
+      "voice": "normal"
+     },
+     {
+      "figure": "f8",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Das Mädchen und die kleine Kiste starten im Zimmer ein fröhliches Rennen. Der Bildschirm zählt mit."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Die kleine Kiste kippt um. Das Mädchen bleibt stehen und hilft ihr, statt allein weiterzulaufen."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 3,
+      "summary": "Gemeinsam kommen sie ans Ziel und freuen sich, weil Zusammenbleiben wichtiger ist als Gewinnen."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.58,
+        "y": 0.62
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Im Zimmer soll heute ein kleines Rennen starten. Wer kommt zuerst ans Ziel?",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Auf die Plätze, fertig ... los geht das Rennen!",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Los geht's! Ich laufe zum Stuhl, und die kleine Kiste hüpft hinterher!",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "maedchen",
+          "x": 0.72,
+          "y": 0.8
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "kiste",
+          "x": 0.78,
+          "y": 0.8
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Fast am Stuhl! Vorsicht, kleine Kiste, bleib bei mir!",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.72,
+        "y": 0.8
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.78,
+        "y": 0.8
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh je, die kleine Kiste hüpft über ein Hindernis und kippt um.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "fall over",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Halt! Die Kiste ist umgefallen. Was machen wir jetzt?",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "x": 0.68,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich helfe dir! Ein Rennen allein ist doch langweilig.",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "left",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.68,
+        "y": 0.8
+       },
+       {
+        "figure": "f2",
+        "looks": "left",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.78,
+        "y": 0.8
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Zusammen laufen sie weiter und kommen gemeinsam ans Ziel.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "maedchen",
+          "x": 0.56,
+          "y": 0.82
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "kiste",
+          "x": 0.48,
+          "y": 0.82
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ihr seid beide gleichzeitig da. Das ist toll!",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Wir haben gewonnen, weil wir zusammengeblieben sind!",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "amount": 2,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "maedchen",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "bounce",
+          "amount": 2,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "kiste",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Gemeinsam sind sie fröhlich ans Ziel gekommen. Hurra!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Das große Rennen im Zimmer"
+   }
+  }
+ ]
+}

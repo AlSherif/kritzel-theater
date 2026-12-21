@@ -1,0 +1,34 @@
+{
+ "NRGS": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "sillier excuses, the birthday child made a cake for them too"
+ },
+ "CHED": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a near-miss with the word cake"
+ },
+ "LXXM": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a box that teaches frogs to sing, he gives a birthday dance back"
+ },
+ "DESR": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "plain"
+ }
+}

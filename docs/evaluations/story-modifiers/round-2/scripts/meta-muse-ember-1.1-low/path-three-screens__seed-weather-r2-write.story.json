@@ -1,0 +1,475 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-path-three-screens__seed-weather-r2-write",
+  "title": "The Rainy-Day Picnic",
+  "language": "en",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:path-three-screens__seed-weather-r2",
+   "seed:weather"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "animals-in-enclosures/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "the small cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s1"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "right",
+        "scale": 0.12100000000000001,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.2931428571428572,
+        "figure": null
+       },
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.57,
+         "y": 0.45
+        },
+        "facing": "right",
+        "scale": 0.4096,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.14548571428571427,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a sunny meadow, four friends plan a happy dance together.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Let us dance in the sunshine, hop, hop, hop!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rain",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Oh no, rain! My dance is all drip, drip, wet!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "brauni",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Wait! Puddles! One, two, splash! This is even more fun!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "quaki",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Quaki is right. Splashing together is the best dance!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s2"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s2"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "katze"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "hoppel",
+        "to": {
+         "x": 0.3,
+         "y": 0.75
+        },
+        "from": "left",
+        "scale": 0.12100000000000001,
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.45,
+         "y": 0.8
+        },
+        "from": "left",
+        "scale": 0.2931428571428572,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Hello! I was sheltering from the wind. Will you stay?",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Whoosh! The wind took our dance away again!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "quaki",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "The wind can lift a leaf kite! Hold on, friends!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "wind"
+       }
+      ],
+      "stageWish": "A red leaf kite dancing high in the wind, held by the friends."
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s3"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s3"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "eule"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "katze",
+        "to": {
+         "x": 0.3,
+         "y": 0.85
+        },
+        "from": "left",
+        "scale": 1.4589142857142856,
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "brauni",
+        "to": {
+         "x": 0.65,
+         "y": 0.85
+        },
+        "from": "right",
+        "scale": 0.4096,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Shh, little friends. The day is sleepy, and I am here.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Night came before our kite song ended. What now?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Now we listen. Leaves whisper, and stars shine just for us.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And so the friends rested together, happy that night was lovely too.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Gentle twinkling stars appearing in the night sky above the owl."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,1064 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "path-three-screens__seed-fightTheDragon-r2",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "seed": "fightTheDragon",
+ "variant": "seed:fightTheDragon@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 2,
+ "repaired": true,
+ "costUsd": 0.002005226,
+ "latencyMs": 9223,
+ "title": "The Owl Who Guarded the Leaves",
+ "scenes": 3,
+ "estimatedSeconds": 57.2,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/path-three-screens__seed-fightTheDragon-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7320,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 5150,
+ "reasoningTokens": 1550,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5543,
+   "costUsd": 0.00106834,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4518,
+   "outputTokens": 2992,
+   "reasoningTokens": 1053,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "f3",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "f9",
+      "name": "the Little Cat",
+      "role": "littlecat",
+      "voice": "high"
+     },
+     {
+      "figure": "f13",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Hoppel, Quaki and Brauni meet on the meadow and set out to find the autumn leaves across the path."
+     },
+     {
+      "id": "",
+      "place": "p2",
+      "scene": 2,
+      "summary": "On the path they meet the Little Cat, who tells them the big Owl is guarding the leaves ahead."
+     },
+     {
+      "id": "",
+      "place": "p3",
+      "scene": 3,
+      "summary": "Their sneaky and shouty plans fail, but they learn the Owl is lonely, and they become friends."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "figure": "f3",
+        "looks": "right",
+        "role": "brauni",
+        "size": 0.64,
+        "x": 0.57,
+        "y": 0.45
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "On the meadow by the fence, three friends are ready for a walk.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Today we will find the pretty autumn leaves!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! Quaki is hopping with you the whole way.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Then let us walk to the right, slow and together.",
+        "who": "brauni",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "hoppel",
+        "x": 0.55,
+        "y": 0.6
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.65,
+        "y": 0.62
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "brauni",
+        "x": 0.75,
+        "y": 0.64
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "littlecat",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "x": 0.2,
+        "y": 0.65
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "x": 0.3,
+        "y": 0.65
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "brauni",
+        "x": 0.4,
+        "y": 0.65
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, Little Cat! Have you seen the autumn leaves?",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "They are just ahead, but the big Owl is watching the branch.",
+        "who": "littlecat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "A big Owl? We can be brave and kind. Let us go and see.",
+        "who": "brauni",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p3",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f13",
+        "looks": "left",
+        "role": "owl",
+        "size": 2.35,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "littlecat",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "x": 0.15,
+        "y": 0.8
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "x": 0.25,
+        "y": 0.82
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "brauni",
+        "x": 0.35,
+        "y": 0.84
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Shh! Let us tiptoe past the big Owl, very quietly.",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.4,
+        "y": 0.84
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "tilt",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Whoo is tiptoeing there? I am only sleepy, not cross.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "BOO! Wake up, Owl! The leaves are ours now!",
+        "who": "brauni",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "wobble",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, that shout made me wobble. I was guarding the leaves so no one would go away.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "You look lonely, Owl. Would you like to share the leaves and be our friend?",
+        "who": "littlecat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes, please. I would love that. Come and sit with me.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "amount": 2,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "bounce",
+          "amount": 2,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "littlecat",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "say",
+          "amount": 0,
+          "seconds": 0,
+          "side": "none",
+          "text": "Hooraaaay! Friends and autumn leaves together!",
+          "who": "quaki",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     }
+    ],
+    "title": "The Owl Who Guarded the Leaves"
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 3680,
+   "costUsd": 0.000936886,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5691,
+   "outputTokens": 2158,
+   "reasoningTokens": 497,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "f3",
+      "name": "Brauni",
+      "role": "brauni",
+      "voice": "normal"
+     },
+     {
+      "figure": "f9",
+      "name": "the Little Cat",
+      "role": "littlecat",
+      "voice": "high"
+     },
+     {
+      "figure": "f13",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Hoppel, Quaki and Brauni meet on the meadow and set out to find the autumn leaves across the path."
+     },
+     {
+      "id": "",
+      "place": "p2",
+      "scene": 2,
+      "summary": "On the path they meet the Little Cat, who tells them the big Owl is guarding the leaves ahead."
+     },
+     {
+      "id": "",
+      "place": "p3",
+      "scene": 3,
+      "summary": "Their sneaky and shouty plans fail, but they learn the Owl is lonely, and they become friends."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "figure": "f3",
+        "looks": "right",
+        "role": "brauni",
+        "size": 0.64,
+        "x": 0.57,
+        "y": 0.45
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Three friends are ready for a walk.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Today we find the autumn leaves!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! Let us go together.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.55,
+          "y": 0.6
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "quaki",
+          "x": 0.65,
+          "y": 0.62
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "brauni",
+          "x": 0.75,
+          "y": 0.64
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "littlecat",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "enter",
+          "amount": 0,
+          "seconds": 2,
+          "side": "left",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.2,
+          "y": 0.65
+         },
+         {
+          "action": "enter",
+          "amount": 0,
+          "seconds": 2,
+          "side": "left",
+          "text": "",
+          "who": "quaki",
+          "x": 0.3,
+          "y": 0.65
+         },
+         {
+          "action": "enter",
+          "amount": 0,
+          "seconds": 2,
+          "side": "left",
+          "text": "",
+          "who": "brauni",
+          "x": 0.4,
+          "y": 0.65
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "The leaves are ahead, but the big Owl guards them.",
+        "who": "littlecat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "We can be brave and kind. Let us see.",
+        "who": "brauni",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p3",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f13",
+        "looks": "left",
+        "role": "owl",
+        "size": 2.35,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "littlecat",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "enter",
+          "amount": 0,
+          "seconds": 2,
+          "side": "left",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.15,
+          "y": 0.8
+         },
+         {
+          "action": "enter",
+          "amount": 0,
+          "seconds": 2,
+          "side": "left",
+          "text": "",
+          "who": "quaki",
+          "x": 0.25,
+          "y": 0.82
+         },
+         {
+          "action": "enter",
+          "amount": 0,
+          "seconds": 2,
+          "side": "left",
+          "text": "",
+          "who": "brauni",
+          "x": 0.35,
+          "y": 0.84
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Shh! Let us tiptoe past quietly.",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Whoo is there? I am sleepy, not cross.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "BOO! The leaves are ours now!",
+        "who": "brauni",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "That shout made me wobble. I guarded the leaves so no one would go away.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "You look lonely. Be our friend and share them?",
+        "who": "littlecat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes, please. Come and sit with me.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "amount": 2,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "bounce",
+          "amount": 2,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "littlecat",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "say",
+          "amount": 0,
+          "seconds": 0,
+          "side": "none",
+          "text": "Hooraaay! Friends and leaves together!",
+          "who": "quaki",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     }
+    ],
+    "title": "The Owl Who Guarded the Leaves"
+   }
+  }
+ ]
+}

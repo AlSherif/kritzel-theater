@@ -1,0 +1,1595 @@
+{
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__base": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "short search"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-calm-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "plain"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-calm-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the moon whispers, a snoring friend"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-dreamy-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "short, one heart found"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-dreamy-r2": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the hold-hands rule copied from the text, loose"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-dreamy-r2t": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "hold-hands rule, the yawn fades them, they were here"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-exciting-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "very short, wind and catch"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-exciting-r1-genre-rhyme": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "whistle idea, rhymes"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-exciting-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a gust takes the found heart again"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-funny-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "plain search"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-funny-r2": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 2,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "Huch! as running gag, hearts on her head"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-sadHopeful-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "short, hardly sad"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-sadHopeful-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "her little song brings them back"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-serious-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain search"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-serious-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "admits her mistake of only waiting, a bit abrupt"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-serious-r2t": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "admits she did not watch well"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-spooky-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "dark search, little else"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-spooky-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "a shy little ghost kept the hearts and invites to a party, husch husch"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-unbearablyBoring-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "Das ist sehr langweilig, counting"
+ },
+ "anthropic/claude-haiku-5.5@low|cat-by-tree-sideways__tone-unbearablyBoring-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "the hearts come back while she counts, she misses it"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__blank": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "one scene, a light in the box"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-attack-r1": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "short tickle raid"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-attack-r2": {
+  "twist": 2,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "she tickles herself, the counter-attack"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-bigShow-new": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a forgotten line becomes a dance"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-lostAndFound-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "plain"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-lostAndFound-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the star is needed before sleep and plays hide and seek"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-misunderstoodMonster-new": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the humming box is no monster, it lost a light"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-newFriend-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "shy box, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-newFriend-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the loud blinking newcomer lights the way to the box"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-race-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "helps the stuck screen, lost but fun"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-race-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the boaster waits for the dimmed screen, both get the prize"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-rescue-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the lamp brings light"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-rescue-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "light on, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-sharing-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "quick agreement"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-sharing-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "tug of war, then a game for two"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-somethingEscapes-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a spark flits through the room"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-somethingEscapes-r2": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "short chase, wanted to say hello"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-swapped-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "swap, thanks, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-swapped-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "each thinks the other has it easy, a promise to help tidy"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-thatsMine-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a star inside for both"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-thatsMine-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "meins meins meins, a note: the box belongs to all"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-unexpectedVisitor-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "a lost star wants home"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-unexpectedVisitor-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "a visitor from the rainbow wants cake, calls the box a hat, leaves a star"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-whoIsWho-new": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "the screen says it is the girl, confusing on one picture"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-wish-r1": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "a light instead of a friend"
+ },
+ "anthropic/claude-haiku-5.5@low|girl-in-her-room__seed-wish-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "many friends come true word for word, far too loud"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__base": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "asks the way, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__blank": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "everyone goes to sleep, no plot"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-bigSecret-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "a birthday surprise for Quaki"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-bigSecret-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "clumsy denials, wilder guesses, a surprise for all"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-birthdaySurprise-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "a near-miss with the word cake"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-birthdaySurprise-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "sillier excuses, the birthday child made a cake for them too"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-brave-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "a first walk, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-brave-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "backs out, then flies without thinking to free Quaki"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-defense-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "a wall against the wind, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-defense-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the plan falls apart, the invading cat becomes a friend"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-fightTheDragon-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the big cat wants a giggle, thin"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-fightTheDragon-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "tiptoeing spoiled by a shout, the owl guards her blanket leaves"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-helpingHand-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain tries"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-helpingHand-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "three funny fails, the smallest fits under the box"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-hideAndSeek-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "cosy in the little house"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-hideAndSeek-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "Hoppel where are you as a refrain, behind the box all along"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-invention-new": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the tidy box tidies the owl's branch, off switch"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-raceAgainstTime-new": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "countdown to sunset, stuck on the fence, just in time"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-spellGoesWrong-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "Hoppel too big, a spell said together"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-spellGoesWrong-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "the word said wrong twice, sizes swing, a sparkle stays"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-treasureMap-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a riddle, a box of stars"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-treasureMap-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the owl drew the map long ago, the treasure is a memory"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-upsideDownDay-new": {
+  "twist": 2,
+  "stakes": 0,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the cat barks, the owl wished it, the cat may bark on Sundays"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-weather-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "rain, a dance, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__seed-weather-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "soggy cake, puddles are the best part"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-calm-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "sleeps at the owl, home tomorrow"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-calm-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the owl only resting her eyes"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-dreamy-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "sparkle wishes only"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-dreamy-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the hold-hands rule shows the way, glowing leaves"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-dreamy-r2t": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "the magic fades at the first yawn, one sparkle stays and shows the pond"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-exciting-r1": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the gate closes at sunset, through just in time"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-exciting-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "stuck in the fence, the leaf flies home"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-funny-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "pond behind his feet"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-funny-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "home was behind him all along, naps in ponds"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-sadHopeful-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "friends comfort, plain"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-sadHopeful-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "cheered up the wrong way with a spin, the owl listens, a song to sing home"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-serious-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "it is all right to feel worried"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-serious-r2t": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "a promise to Mama broken, owning up, brave in the dark"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-spooky-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "only the wind, little spook"
+ },
+ "anthropic/claude-haiku-5.5@low|path-three-screens__tone-spooky-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the creak and the whisper are dancing leaves"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__base": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "plain search"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-calm-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-calm-r1-genre-fairyTale": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "Es war einmal, plain finding"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-calm-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the moon answers, a lullaby line, the wish fulfilled"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-calm-r2-genre-fairyTale": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "Es war einmal, the moon answers, the snoring is the hearts, a lullaby line"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-dreamy-r1": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "a glittering trail leads them back"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-dreamy-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the hearts shimmer only while she sits still, a little glitter stays"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-dreamy-r2t": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the hearts glow only when she sits still, a glitter stays"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-exciting-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "nearly gives up, a kind call"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-exciting-r1-genre-rhyme": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "rhymed search, listens to the heartbeat"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-exciting-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the call repeated, the wind lays them back"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-exciting-r2-genre-rhyme": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "Kommt zurück as refrain, the smallest heart hears, rhymes"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-funny-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "plain search"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-funny-r2": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "Pling! three times, hearts wanted cuddles"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-sadHopeful-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "alone, then back"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-sadHopeful-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "song refrain, being sad is okay, we listen"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-serious-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-serious-r2": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "admits fear, honesty, the hearts return because she was honest"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-serious-r2t": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "loss and fear, plain return"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-spooky-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "plain search with wind"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-spooky-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "Knarr and a shadow, no ghost but a heart party"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-unbearablyBoring-r1": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "deadpan narrator, eins zwei gag"
+ },
+ "meta/muse-ember-1.1@low|cat-by-tree-sideways__tone-unbearablyBoring-r2": {
+  "twist": 2,
+  "stakes": 0,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the most exciting thing happens, she keeps counting"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__blank": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "a light in the box"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-attack-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "the raid simply works"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-attack-r2": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the screen saw it coming, tickled back"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-bigShow-new": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "everything goes wrong, mistakes become the best show, Noch einmal bitte"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-lostAndFound-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-lostAndFound-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "for a party, the box wears the ribbon as a hat"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-misunderstoodMonster-new": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the growling screen only misses its friend the box"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-newFriend-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-newFriend-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "loud screen and a glittering box, all glitter together"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-race-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the box tips over, together to the finish"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-race-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the prize box gets stuck, won together"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-rescue-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the box climbed too high, the chair idea"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-rescue-r2": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "getting dark, nearly free, the lamp shows the way"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-sharing-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "taking turns, plain"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-sharing-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "the box nearly falls, music for two, klopf klopf"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-somethingEscapes-r1": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the box slips away, comes back when she stops chasing"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-somethingEscapes-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "she lands in a heap twice, it comes back when she stops chasing"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-swapped-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "swap and back, told not shown"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-swapped-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the box nearly tips, each saves the day with what they know"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-thatsMine-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "louder and louder, pens for both"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-thatsMine-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "the quiet lamp says it is for all, hearts for everyone"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-unexpectedVisitor-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a box brings stars, follows them home"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-unexpectedVisitor-r2": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "a small guest who understands things differently, confusing"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-whoIsWho-new": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "they swap names on purpose, thin"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-wish-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a big box full of stars, wished small again"
+ },
+ "meta/muse-ember-1.1@low|girl-in-her-room__seed-wish-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "far too many balls, then exactly three"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__base": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__blank": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "a walk, no plot"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-bigSecret-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a secret surprise for the owl"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-bigSecret-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "a big yawn I am saving, guesses, it was for them all along"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-birthdaySurprise-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-birthdaySurprise-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "a box that teaches frogs to sing, he gives a birthday dance back"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-brave-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "one tiny hop, small steps count"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-brave-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "hops back once, then goes because the cat needs her, well hopped"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-defense-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "stops in the middle"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-defense-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the fence falls, the owl: dance with the wind"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-fightTheDragon-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "a heart for the lonely owl"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-fightTheDragon-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "BOO fails, the owl guards the leaves because she is lonely"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-helpingHand-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "together, plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-helpingHand-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the small beak frees the owl"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-hideAndSeek-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "a tiny chirp leads them, behind the leaves"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-hideAndSeek-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "back where they started, fell asleep in the hiding place"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-invention-new": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the box tidies too much, then just the fallen leaves"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-raceAgainstTime-new": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "counting to ten on the way, the owl gets the leaf just in time"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-spellGoesWrong-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "the box grows, the owl undoes it"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-spellGoesWrong-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "Trippel-Trappel said wrong, works only together, a giggle-hop leftover"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-treasureMap-r1": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "a riddle, friendship as treasure, thin"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-treasureMap-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "hurry before the wind, the owl made the map, a picnic treasure"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-upsideDownDay-new": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "night in the morning, the cat turned the clock, one leaf still floats up"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-weather-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 3,
+  "note": "wind, rain, snow, no plan spoiled"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__seed-weather-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the dance spoiled, puddle splashing, a leaf kite, the night is lovely too"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-calm-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-calm-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "step by step as a refrain, the sound is the cat purring"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-dreamy-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "sparkle wishes only"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-dreamy-r2t": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "the glow stays while friends stay close, one leaf keeps glowing"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-exciting-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "wrong ways, then leaves"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-exciting-r2": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 9,
+  "note": "Help help as a refrain, the smallest voice calls him home"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-funny-r1": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 7,
+  "note": "home is where friends are"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-funny-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "Ribbit-boing as a running gag, spin mix-up"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-sadHopeful-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-sadHopeful-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "bouncing cheer fails, listening, humming home"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-serious-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-serious-r2": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "his mistake of hurrying, the cat won't guess, he learns"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-serious-r2t": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 5,
+  "note": "waking the owl politely, plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-spooky-r1": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "sum": 4,
+  "note": "plain"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-spooky-r2": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "the creak was the owl tucking in leaves, a line to whisper along"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-unbearablyBoring-r1": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 6,
+  "note": "I counted one step as a gag"
+ },
+ "meta/muse-ember-1.1@low|path-three-screens__tone-unbearablyBoring-r2": {
+  "twist": 2,
+  "stakes": 0,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "sum": 8,
+  "note": "a rainbow over the owl, everyone dozing, missed"
+ }
+}

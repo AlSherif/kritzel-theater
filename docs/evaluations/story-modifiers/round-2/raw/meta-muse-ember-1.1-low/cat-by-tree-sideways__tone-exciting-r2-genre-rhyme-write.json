@@ -1,0 +1,681 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "cat-by-tree-sideways__tone-exciting-r2-genre-rhyme",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "exciting",
+ "genre": "rhyme",
+ "variant": "tone:exciting@r2",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.001606602,
+ "latencyMs": 9634,
+ "title": "Die kleine Katze sucht ihre Herzen",
+ "scenes": 3,
+ "estimatedSeconds": 76.6,
+ "look": "crayon",
+ "mood": "exciting",
+ "answeredMood": "exciting",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3,
+  "a size outside 0.1-3 (enter)": 5
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-exciting-r2-genre-rhyme-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2546,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 4526,
+ "reasoningTokens": 2304,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9634,
+   "costUsd": 0.001606602,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2921,
+   "outputTokens": 4526,
+   "reasoningTokens": 2304,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "das kleine Herz",
+      "role": "herzmitte",
+      "voice": "high"
+     },
+     {
+      "figure": "f3",
+      "name": "das kleine Herz",
+      "role": "herzlinks",
+      "voice": "high"
+     },
+     {
+      "figure": "f4",
+      "name": "das kleine Herz",
+      "role": "herzrechts",
+      "voice": "high"
+     }
+    ],
+    "look": "crayon",
+    "mood": "exciting",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Ein Windstoß trägt die Herzen der kleinen Katze fort. Sie sucht überall und ruft nach ihnen."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Die Katze versucht, die Herzen zu fangen, verfehlt sie aber und fällt beim Drehen um."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 3,
+      "summary": "Das kleinste Herz findet den Weg zurück und bringt die anderen Herzen zu ihr."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "herzmitte",
+        "size": 0.11,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "f3",
+        "looks": "right",
+        "role": "herzlinks",
+        "size": 0.1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "herzrechts",
+        "size": 0.1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Meine Herzen sind weg, oh nein!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzmitte",
+        "x": 0.9,
+        "y": 0.15
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0.15,
+        "y": 0.15
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0.95,
+        "y": 0.4
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Der Wind bläst sie hinaus, ganz klein!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "top",
+        "text": "",
+        "who": "herzmitte",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "right",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Kommt zurück! Kommt zurück!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Doch fort sind sie, welch ein Missgeschick!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.3,
+        "y": 0.63
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich suche hier, ich suche dort,",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "turn",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.6,
+        "y": 0.63
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und alle Herzen sind schon fort!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.35,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich suche weiter ganz allein,",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.11,
+        "parts": [],
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "herzmitte",
+        "x": 0.75,
+        "y": 0.25
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Nur Blätter wirbeln, groß und klein!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "top",
+        "text": "",
+        "who": "herzmitte",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich dreh mich schnell im Kreis herum,",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.1,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0.2,
+        "y": 0.25
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "fall over",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Da falle ich um, plumps, bumm!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.5,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Kommt zurück! Kommt zurück!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.1,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0.35,
+        "y": 0.35
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Das kleinste Herz hört dich, welch ein Glück!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Du hast mich gefunden, oh fein!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.11,
+        "parts": [],
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "herzmitte",
+        "x": 0.5,
+        "y": 0.22
+       },
+       {
+        "action": "enter",
+        "amount": 0.1,
+        "parts": [],
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0.65,
+        "y": 0.35
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und alle Herzen kehren heim!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt tanzen wir, ihr Herzen mein!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzmitte",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und lasst uns alle glücklich sein!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die kleine Katze sucht ihre Herzen"
+   }
+  }
+ ]
+}

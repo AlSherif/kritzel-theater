@@ -1,0 +1,335 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__again-write",
+  "title": "Die kleine Katze sucht ihre Herzen",
+  "language": "de",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:cat-by-tree-sideways__again"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzoben",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze sitzt gemütlich da. Über ihr schwebt ein kleines Herz.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich habe so viel Liebe im Herzen. Wie schön!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "katze",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "exit",
+          "role": "herzoben",
+          "toward": "up",
+          "durationMs": 2000
+         },
+         {
+          "type": "exit",
+          "role": "herzlinks",
+          "toward": "up",
+          "durationMs": 2000
+         },
+         {
+          "type": "exit",
+          "role": "herzrechts",
+          "toward": "up",
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh! Meine Herzen fliegen weg! Ich muss sie suchen!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.35,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.35,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Sie sucht überall und schaut nach links und rechts.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.75,
+         "y": 0.8
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Wo seid ihr nur, meine kleinen Herzen?",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzoben",
+        "to": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "from": "up",
+        "scale": 0.1,
+        "durationMs": 1500
+       },
+       {
+        "type": "enter",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "from": "up",
+        "scale": 0.1,
+        "durationMs": 1500
+       },
+       {
+        "type": "enter",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "from": "up",
+        "scale": 0.1,
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Da seid ihr! Ich habe euch gefunden!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze ist wieder glücklich mit ihren Herzen.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

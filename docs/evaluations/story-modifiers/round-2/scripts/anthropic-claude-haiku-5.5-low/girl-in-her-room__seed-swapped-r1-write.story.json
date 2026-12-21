@@ -1,0 +1,189 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-girl-in-her-room__seed-swapped-r1-write",
+  "title": "Getauscht!",
+  "language": "de",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:write",
+   "prompt:girl-in-her-room__seed-swapped-r1",
+   "seed:swapped"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "girl-in-her-room/s1"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.6877142857142858,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.2801428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich wünschte, ich hätte heute deinen Tag!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Dann tauschen wir doch! Ich bin gespannt, was du alles machst.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "maedchen",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh, ich stehe ganz still und mein Bild leuchtet nur. Das ist ruhig hier!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Und ich kann die Kiste holen! Schau, wie leicht das geht.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "bildschirm",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Jetzt weiß ich, wie viel Arbeit das ist. Ich bin froh, wenn ich wieder ich bin.",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "maedchen",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Zurücktauschen! Danke, dass du mich verstanden hast.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Gern geschehen! Morgen erzähle ich dir alles über meinen Tag.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

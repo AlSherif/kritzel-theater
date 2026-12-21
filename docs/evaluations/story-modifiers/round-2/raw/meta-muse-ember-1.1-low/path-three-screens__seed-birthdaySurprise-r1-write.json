@@ -1,0 +1,495 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "path-three-screens__seed-birthdaySurprise-r1",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "seed": "birthdaySurprise",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.00114114,
+ "latencyMs": 6842,
+ "title": "A Secret Birthday Surprise",
+ "scenes": 3,
+ "estimatedSeconds": 83.1,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/path-three-screens__seed-birthdaySurprise-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7215,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3214,
+ "reasoningTokens": 1586,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6842,
+   "costUsd": 0.00114114,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 4448,
+   "outputTokens": 3214,
+   "reasoningTokens": 1586,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "f6",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     },
+     {
+      "figure": "f9",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "normal"
+     },
+     {
+      "figure": "f13",
+      "name": "die Eule",
+      "role": "eule",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "In the meadow, Hoppel, Quaki and Piepsi secretly plan a birthday surprise for Owl."
+     },
+     {
+      "id": "",
+      "place": "p2",
+      "scene": 2,
+      "summary": "The friends tiptoe to Little Cat, who happily joins the secret surprise."
+     },
+     {
+      "id": "",
+      "place": "p3",
+      "scene": 3,
+      "summary": "At Owl's tree, the friends surprise the sleepy Owl with a happy birthday."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "figure": "f6",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 0.38,
+        "x": 0.8,
+        "y": 0.6
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Today is a very special day in the meadow. Shh — let us keep it secret.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "It is Owl's birthday. Let us make a surprise!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "I will hop quietly and bring the little hearts.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "I almost forgot — shh! Owl must not hear.",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "So the friends tiptoed along the path to find Little Cat.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.2,
+        "y": 0.85
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.35,
+        "y": 0.85
+       },
+       {
+        "figure": "f6",
+        "looks": "right",
+        "role": "piepsi",
+        "size": 0.38,
+        "x": 0.48,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 1.21,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Little Cat, will you help us with a secret?",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Meow! Yes, a surprise for Owl!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Shh — very quietly, with the little hearts!",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "We are ready. Let us go to Owl's tree!",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Off they went, quietly along the path.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p3",
+      "scene": 3,
+      "stageWish": "A small birthday cake with one candle appears beside Owl.",
+      "start": [
+       {
+        "figure": "f13",
+        "looks": "right",
+        "role": "eule",
+        "size": 2.35,
+        "x": 0.5,
+        "y": 0.86
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Owl was sleeping softly among the autumn leaves.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.35,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "x": 0.22,
+        "y": 0.85
+       },
+       {
+        "action": "enter",
+        "amount": 0.54,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "x": 0.32,
+        "y": 0.86
+       },
+       {
+        "action": "enter",
+        "amount": 0.38,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "piepsi",
+        "x": 0.42,
+        "y": 0.86
+       },
+       {
+        "action": "enter",
+        "amount": 1.21,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "katze",
+        "x": 0.68,
+        "y": 0.9
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Happy birthday, Owl! Surprise!",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "stretch",
+        "who": "eule",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh my... thank you, dear friends!",
+        "who": "eule",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Everyone smiled, and Owl's birthday surprise was perfect.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     }
+    ],
+    "title": "A Secret Birthday Surprise"
+   }
+  }
+ ]
+}

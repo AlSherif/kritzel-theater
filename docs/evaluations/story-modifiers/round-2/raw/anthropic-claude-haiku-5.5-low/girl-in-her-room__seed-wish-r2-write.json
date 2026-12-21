@@ -1,0 +1,216 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "girl-in-her-room__seed-wish-r2",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "wish",
+ "variant": "seed:wish@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0019857,
+ "latencyMs": 12325,
+ "title": "Der Wunsch im Zimmer",
+ "scenes": 2,
+ "estimatedSeconds": 31.0,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {},
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [
+  2
+ ],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__seed-wish-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4072,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2771,
+ "reasoningTokens": 1670,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12325,
+   "costUsd": 0.0019857,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 6002,
+   "outputTokens": 2771,
+   "reasoningTokens": 1670,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der Wunsch im Zimmer",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Ein Mädchen steht im hellen Zimmer und wünscht sich ganz viele Freunde. Der Wunsch geht sofort in Erfüllung."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "summary": "Plötzlich ist das Zimmer voll mit lauten Freunden. Eine kluge Idee sorgt für Ordnung, und am Ende spielen alle zusammen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "f1",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Das Mädchen steht mitten im Zimmer und hat einen großen Wunsch.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ich wünsche mir ganz viele Freunde!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Der Wunsch wird wahr, und sofort wird es laut im ganzen Zimmer.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": "Viele kleine bunte Gäste füllen den Raum."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Alle Freunde reden und rufen durcheinander. Das Zimmer wird viel zu voll.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Bitte nicht alle gleichzeitig! Eine nach der anderen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Da hat das Mädchen eine gute Idee: Alle warten der Reihe nach und dürfen dann mitspielen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Jetzt haben wir zusammen Spaß, und niemand muss allein warten!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

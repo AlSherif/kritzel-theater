@@ -140,3 +140,62 @@ Revision 1 — self-review (2026-12-20); no structural change (eval code in `tes
 the `isaqb-software-architect` check found nothing to decide. Revised the same day after the owner's answer (revision 1, before the approval): the session applies what measures better and reports the chosen texts; then the batch
 close-out (T5), since the tablet measurement became a single plan after "Lighting & looks". Approved by the owner
 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/modifiers-round-2` from `origin/main` 0b5cecd (plan 7 merged as PR #158) plus plan 7's
+  notes commit and its `Done` line; baseline fe5f95c (since then plans 1–7; the modifier list and the writer's request
+  shape unchanged); worktree clean before the first edit. Eval key usage before: 3.1381 USD (cap: 3.5381).
+- Decision (adapting to plans 1–7): round 2 runs on the app's own writer (`story_eval.dart`: `buildStoryRequest`,
+  `OpenRouterScriptAuthor`, `PolicyGateway`), not round 1's prototype writer; so round 1's texts run again on it (the
+  `-r1` jobs) and both rounds meet on the same inputs, models and writer. A candidate text reaches the request by
+  swapping its line in the request text before each send (`WriterPrompt.rewrites`, strict on the first send: a line
+  not found stops the job unsent); a new idea is built with the carrier idea `wish` and its line swapped. Why: the app
+  code stays unchanged until the texts are chosen.
+- Decision: inputs per Decision 2 — tones on `cat-hearts` (German, one screen) and `path-lost` (English, three screens),
+  ideas without a prompt on `girl-in-her-room` (German) and `path-three-screens` (English); base, again, blank and
+  blank again on them (the noise floor on this writer); combinations: `exciting`+`rhyme`, `calm`+`fairyTale` on
+  `cat-hearts`, both rounds. Why: one German and one English input each, and a three-screen input so the scene count
+  can move (plan 4's note: Haiku wrote one scene in 7 of 8 stories).
+- Fix: `story_eval_test.dart` built no prompts unless `KRITZEL_STORY_LIBRARY=1` (plan 4's library branch caught the
+  other branches' `else` inside its loop); the branches are explicit now. Why: round 2 needs the non-library path.
+- T1 done: round-2 texts (8 tones, 21 ideas), 6 new ideas (`misunderstoodMonster`, `raceAgainstTime`, `whoIsWho`,
+  `invention`, `bigShow`, `upsideDownDay`), `Round2Run`/`round2Prompts`, the runner's rewrites and `variant`, the
+  signals' round-2 reader (`flattenParts`, `readRound2Answers`, `roundDistances`, scenes per model), the blind reading
+  and the rubric's record; dry run and signals tests pass.
+- T2 pilot: base, again, blank, blank again (16 stories, all valid, 3 repaired) for 0.0290 USD by the runner: 0.0018
+  USD a story on the app's writer (Muse 0.0014, Haiku 0.0022), more than round 1's 0.0017 estimate. Deviation from
+  Decision 2: the 21 list ideas run each on one of the two inputs in turn (both models, both rounds: 84 stories, not
+  168); tones (64), new ideas on both inputs (24) and combinations (8) as planned. Why: 180 stories ≈ 0.32 USD leaves
+  ≈ 0.05 USD for one tightening round within the cap.
+- T2 runs: tones and combinations (0.1491, three Haiku combinations skipped by the run's budget, three Haiku tone jobs
+  rerun for 0.0144), new ideas (0.0216), the 21 ideas (0.1561; all 84 valid). Deviation: the new ideas ran each on one
+  input as well (12 stories, not 24) to keep the cap. Key usage 3.1381 → 3.5032 USD (0.3651); runner 0.3702.
+  Blind reading done for every tone, the combinations and the new ideas (scores outside the repository until resolved).
+  Round 2's `serious` and `dreamy` each wrote one story too long for 90 s on the path (after the repair), so the one
+  tightening round adds "Keep it short: a few lines per scene." to both (`-r2t`, 8 stories, cap 0.025).
+- T2 done: the tightening run (8 stories, all valid, 0.0194). Spend: runner 0.3896 USD in all (0.0290 + 0.1491 +
+  0.0144 + 0.0216 + 0.1561 + 0.0194); key usage 3.1381 → 3.5145 USD (0.3764), within the 0.40 cap; no paid request
+  after this. 192 jobs, 185 valid (3 Haiku combinations skipped by a run's budget; 4 too long for 90 s after the
+  repair). The session read and scored all 177 valid stories with a modifier, base or blank (blind to the round within
+  each modifier: codes, shuffled; keys and scores in `round-2/reading/`, resolved into `round-2/rubric.json`).
+- Decision (the bar of Decision 4, made concrete): a round-2 text is applied when its rubric mean (0–10) is at least
+  1.0 above round 1's on the same stories' inputs and models, and its stories stay valid as often as round 1's, keep
+  the tone's mood and stay above the noise floor's word distance (0.665 with a prompt, 0.766 without). Why: "clearly
+  better" needs a number; one point of ten is one criterion moving a full step on half the stories.
+- T3 code done: `story_modifiers.dart` takes round 2's texts for all 8 tones (`serious`, `dreamy` tightened) and 17 of
+  the 21 ideas (round 1's kept for `race`, `rescue`, `somethingEscapes`, `unexpectedVisitor`: under the bar), and 4
+  new ideas at the end (`misunderstoodMonster`, `raceAgainstTime`, `upsideDownDay`, `bigShow`; not `whoIsWho` 4.5,
+  `invention` 6.5: under the list's level). Deviation: the new ideas' labels live in the list's `en`/`de` fields like
+  every modifier's (since plan script-author), not in the ARB files. The eval keeps round 1's texts (`round1Tones`,
+  `round1Seeds`) so the `-r1` jobs stay reproducible; the dry run checks the app list holds the chosen texts. Unit
+  tests (25 ideas, the new ones last) and a widget test of every idea chip at the four sizes in both languages pass;
+  `flutter test test/features/stories/writing` 222 passed.
+- T3 done: the report "Round 2" in `docs/evaluations/story-modifiers.md` (method, results, scene counts, examples,
+  chosen texts beside round 1's, cost, deviations, reproduce), its summary and description; `docs/modules/stories.md`
+  (25 ideas), `docs/log.md`, `TASKS.md` (the line ticked; the one-scene finding as a note under writer-looks, the
+  writer's next live run). Scene counts: Haiku's one-scene stories are a one-screen-input-without-prompt effect (room:
+  9 of 11 → 6 of 11; path 4 of 10 → 3 of 10; with a tone 0); the refined texts lower it, don't remove it.
+- T4 gates: `flutter pub get`, `fetch_assets.py --check` (20 verified), format (0 changed), `flutter analyze` (no
+  issues), `flutter test` (3334 passed, 17 skipped), boundaries (0 violations), SPDX (0 missing), licences (permissive
+  only), the OKF validator (conformant, the 2 known warnings); no drift change (no build_runner). `/code-review` medium
+  on `origin/main...feat/modifiers-round-2`: no important findings. Next: push `feat/modifiers-round-2` and open the PR.

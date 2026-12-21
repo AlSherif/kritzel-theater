@@ -5,7 +5,9 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 void main() {
-  test('the list holds 8 tones, 7 genres and 21 story seeds (Decision 16)', () {
+  test(
+      'the list holds 8 tones, 7 genres and 25 story seeds (Decision 16, plan '
+      'modifiers-round-2)', () {
     expect(storyTones.map((m) => m.id), [
       'funny',
       'exciting',
@@ -25,7 +27,7 @@ void main() {
       'musical',
       'ballad',
     ]);
-    expect(storySeeds, hasLength(21));
+    expect(storySeeds, hasLength(25));
     expect(
         storySeeds.map((m) => m.id),
         containsAll([
@@ -41,6 +43,13 @@ void main() {
           'bigSecret',
           'unexpectedVisitor',
         ]));
+    // Round 2's new ideas come last, so the list's order stays (plan modifiers-round-2).
+    expect(storySeeds.skip(21).map((m) => m.id), [
+      'misunderstoodMonster',
+      'raceAgainstTime',
+      'upsideDownDay',
+      'bigShow',
+    ]);
   });
 
   test('every modifier has an id, both labels and an instruction', () {
@@ -78,6 +87,22 @@ void main() {
     expect(modifierOf(ModifierKind.seed, 'rescue')?.en, 'Rescue');
     expect(modifierOf(ModifierKind.seed, 'gone'), isNull);
     expect(modifierOf(ModifierKind.tone, null), isNull);
+  });
+
+  test('round 2\'s texts ask for a turn and an ending that pays off', () {
+    expect(modifierOf(ModifierKind.tone, 'funny')!.instruction,
+        contains('comes back three times'));
+    expect(modifierOf(ModifierKind.tone, 'unbearablyBoring')!.instruction,
+        contains('everyone misses it'));
+    for (final id in ['serious', 'dreamy']) {
+      expect(modifierOf(ModifierKind.tone, id)!.instruction,
+          endsWith('Keep it short: a few lines per scene.'),
+          reason: id);
+    }
+    expect(
+        modifierOf(ModifierKind.seed, 'bigShow')!.de, 'Die große Vorstellung');
+    expect(modifierOf(ModifierKind.seed, 'whoIsWho'), isNull,
+        reason: 'measured, not taken');
   });
 
   test('the ballad is a rhyming heroic tale', () {

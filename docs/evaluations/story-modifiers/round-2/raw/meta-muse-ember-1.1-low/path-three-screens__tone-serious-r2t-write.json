@@ -1,0 +1,704 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "path-three-screens__tone-serious-r2t",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "tone": "serious",
+ "variant": "tone:serious@r2t",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 2,
+ "repaired": true,
+ "costUsd": 0.001704134,
+ "latencyMs": 11375,
+ "title": "Quaki Finds the Way Home",
+ "scenes": 3,
+ "estimatedSeconds": 67.2,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/path-three-screens__tone-serious-r2t-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7264,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 4385,
+ "reasoningTokens": 1441,
+ "promptText": "Quaki gets lost and asks the cat and the owl for the way home.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6656,
+   "costUsd": 0.00083111,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 4534,
+   "outputTokens": 2311,
+   "reasoningTokens": 940,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki Finds the Way Home",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Quaki realizes he is lost in the meadow and does not know the way home, so he sets out to ask for help."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "Quaki asks the small cat for help. The cat does not know the way, but honestly points him to the owl."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "Quaki gently wakes the sleeping owl, who shows him the way back home across the meadow."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f9",
+      "voice": "normal"
+     },
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki stood in the meadow and looked around. The path home was no longer clear to him.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "I am lost. I do not know the way home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.6,
+        "y": 0.55,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "I must ask someone. I will follow the path to the right.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.38,
+        "y": 0.68,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Small cat, please help me. I have lost the way home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "I would like to help you, but I do not know the way myself.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Follow this path to the owl. She knows the meadow well, but she is sleeping.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Then I must wake her, even though I do not want to disturb her.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.2,
+        "y": 0.7,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.22,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Dear owl, forgive me for waking you. I am lost and need to go home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "You did right to ask. Follow the path back to the left, past the fence.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Stay on that path, and you will come home. Go slowly and watch well.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Thank you. I will go now and stay on the path.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.08,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki followed the owl's words and found his way home again.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 4719,
+   "costUsd": 0.000873024,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 4950,
+   "outputTokens": 2074,
+   "reasoningTokens": 501,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki Finds the Way Home",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Quaki realizes he is lost in the meadow and does not know the way home, so he sets out to ask for help."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "Quaki asks the small cat for help. The cat does not know the way, but honestly points him to the owl."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "Quaki gently wakes the sleeping owl, who shows him the way back home across the meadow."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f9",
+      "voice": "normal"
+     },
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki was lost, and the path home was not clear.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "I must ask someone. I will go to the right.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.6,
+        "y": 0.55,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.38,
+        "y": 0.68,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Small cat, please help me. I have lost the way home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "I do not know the way myself. Ask the owl, but she is sleeping.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Then I must wake her, though I do not want to disturb her.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.22,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Dear owl, forgive me for waking you. I am lost.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "You did right to ask. Go back left, past the fence, and stay on the path.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Thank you. I will go home now.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.08,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki found his way home again.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

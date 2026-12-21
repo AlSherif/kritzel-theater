@@ -1,0 +1,34 @@
+{
+ "AAAB": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "one scene, a light in the box"
+ },
+ "RXZB": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "everyone goes to sleep, no plot"
+ },
+ "YWHW": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a light in the box"
+ },
+ "KEAG": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "a walk, no plot"
+ }
+}

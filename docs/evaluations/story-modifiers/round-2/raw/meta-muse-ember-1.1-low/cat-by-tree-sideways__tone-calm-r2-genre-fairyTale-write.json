@@ -1,0 +1,536 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "cat-by-tree-sideways__tone-calm-r2-genre-fairyTale",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "calm",
+ "genre": "fairyTale",
+ "variant": "tone:calm@r2",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.001365942,
+ "latencyMs": 10228,
+ "title": "Die kleine Katze und ihre Herzen",
+ "scenes": 3,
+ "estimatedSeconds": 86.5,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3,
+  "a size outside 0.1-3 (enter)": 3
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-calm-r2-genre-fairyTale-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2462,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3835,
+ "reasoningTokens": 1257,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10228,
+   "costUsd": 0.001365942,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2938,
+   "outputTokens": 3835,
+   "reasoningTokens": 1257,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Katze und ihre Herzen",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Es war einmal eine kleine Katze mit drei Herzen. Als sie einschläft, wehen ihre Herzen sanft davon."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "summary": "Die Katze wacht auf, sucht überall und fragt leise. Der Mond antwortet ihr freundlich."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "summary": "Die Katze findet ihre Herzen wieder. Alle wünschen sich gute Nacht und schlafen ein."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "herzoben",
+      "name": "das kleine Herz",
+      "figure": "f2",
+      "voice": "high"
+     },
+     {
+      "role": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "f3",
+      "voice": "high"
+     },
+     {
+      "role": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "f4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "right"
+       },
+       {
+        "role": "herzoben",
+        "figure": "f2",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 0.11,
+        "looks": "right"
+       },
+       {
+        "role": "herzlinks",
+        "figure": "f3",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "left"
+       },
+       {
+        "role": "herzrechts",
+        "figure": "f4",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Es war einmal eine kleine Katze. Sie hatte drei kleine Herzen, die sie alle lieb hatte.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich wünsche mir, dass meine Herzen heute Nacht bei mir bleiben.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Schlaf sanft, mein kleines Herz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "exit",
+          "who": "herzoben",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "top",
+          "seconds": 3,
+          "amount": 0
+         },
+         {
+          "action": "exit",
+          "who": "herzlinks",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "top",
+          "seconds": 3,
+          "amount": 0
+         },
+         {
+          "action": "exit",
+          "who": "herzrechts",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "top",
+          "seconds": 3,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Oh, meine Herzen sind fort. Ich muss sie suchen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die kleine Katze stand auf und suchte überall, ganz leise.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.3,
+        "y": 0.75,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Hier links sind sie nicht. Habt ihr meine Herzen gesehen?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.7,
+        "y": 0.75,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "turn",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Hier rechts sind sie auch nicht. Schlaf sanft, mein kleines Herz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Pssst. Der Mond hörte sie und antwortete sanft: Suche noch einmal bei deinem Platz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Danke, lieber Mond. Ich schaue gleich dort nach.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": "Ein freundlicher Mond am Himmel, der der Katze zuhört."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.5,
+        "y": 0.7,
+        "size": 1.21,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.62,
+        "y": 0.7,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Ein leises Schnarchen war zu hören. Es waren die Herzen, sie schliefen schon neben ihrem Platz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herzlinks",
+        "text": "",
+        "x": 0.53,
+        "y": 0.31,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0.1,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herzoben",
+        "text": "",
+        "x": 0.62,
+        "y": 0.2,
+        "side": "top",
+        "seconds": 2,
+        "amount": 0.11,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herzrechts",
+        "text": "",
+        "x": 0.74,
+        "y": 0.31,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0.1,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Da seid ihr ja! Schlaf sanft, mein kleines Herz. Gute Nacht.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Und die kleine Katze und ihre Herzen schliefen ein und lebten glücklich bis ans Ende.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

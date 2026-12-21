@@ -1,0 +1,546 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "cat-by-tree-sideways__tone-spooky-r1",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "spooky",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.001243372,
+ "latencyMs": 6436,
+ "title": "Die kleine Katze und die Herzen",
+ "scenes": 3,
+ "estimatedSeconds": 63.9,
+ "look": "crayon",
+ "mood": "spookyButKind",
+ "answeredMood": "spookyButKind",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 6
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-spooky-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2289,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3507,
+ "reasoningTokens": 957,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6436,
+   "costUsd": 0.001243372,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2827,
+   "outputTokens": 3507,
+   "reasoningTokens": 957,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "das kleine Herz",
+      "role": "herzoben",
+      "voice": "high"
+     },
+     {
+      "figure": "f3",
+      "name": "das kleine Herz",
+      "role": "herzlinks",
+      "voice": "high"
+     },
+     {
+      "figure": "f4",
+      "name": "das kleine Herz",
+      "role": "herzrechts",
+      "voice": "high"
+     }
+    ],
+    "look": "crayon",
+    "mood": "spookyButKind",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Bei Nacht sitzt die kleine Katze mit ihren drei Herzen. Ein kühler Wind weht, und die Herzen sind plötzlich verschwunden."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Die kleine Katze sucht überall, rechts und links. Leise raschelt es, und ein Herz nach dem anderen kommt vorsichtig wieder hervor."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 3,
+      "summary": "Alle Herzen sind wieder da. Die Katze ist froh, und alle machen es sich zusammen gemütlich."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "herzoben",
+        "size": 0.11,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "f3",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 0.1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "herzrechts",
+        "size": 0.1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Es ist Abend. Die kleine Katze sitzt gemütlich und guckt in die dunkle Ecke.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich liebe meine kleinen Herzen sehr.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Huch, wer raschelt denn da? Es ist nur ein kühler Wind.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 2,
+          "side": "top",
+          "text": "",
+          "who": "herzoben",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 2,
+          "side": "left",
+          "text": "",
+          "who": "herzlinks",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 2,
+          "side": "right",
+          "text": "",
+          "who": "herzrechts",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Meine Herzen! Wo seid ihr denn?",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "left",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Die kleine Katze sucht überall. Links, rechts, ganz leise.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.3,
+        "y": 0.63
+       },
+       {
+        "action": "turn",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Seid ihr hier unten versteckt?",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0.45,
+        "y": 0.31
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Da bist du! Ich habe dich gehört.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.78,
+        "y": 0.63
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0.74,
+        "y": 0.31
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und du auch! Jetzt fehlt nur noch eins.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "herzoben",
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Da oben bist du! Komm her zu uns.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "herzoben",
+        "size": 0.11,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "f3",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 0.1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "herzrechts",
+        "size": 0.1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "light",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Alle Herzen sind wieder da. Alles ist gut und freundlich.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "herzoben",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich habe euch wieder! Jetzt bleiben wir zusammen.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und die kleine Katze macht es sich gemütlich. Gute Nacht!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die kleine Katze und die Herzen"
+   }
+  }
+ ]
+}

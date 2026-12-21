@@ -1,0 +1,225 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-girl-in-her-room__seed-whoIsWho-new-write",
+  "title": "Wer ist wer?",
+  "language": "de",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:write",
+   "prompt:girl-in-her-room__seed-whoIsWho-new",
+   "seed:wish"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "Das Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "Der Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "girl-in-her-room/s1"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.6877142857142858,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.2801428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Im Zimmer steht ein Mädchen mit roten Schleifen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Hallo! Ich bin das Mädchen mit den roten Schleifen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Nein, ich bin das Mädchen! Du bist der Bildschirm.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Oh, dann habe ich mich verwechselt. Ich bin das Mädchen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Kiste wackelt ein wenig. Wer ist hier wer?",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "girl-in-her-room/s1"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.6877142857142858,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.2801428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Dann sag mal: Wie heißt du denn, Mädchen?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Ich heiße natürlich Mädchen! Und du?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich auch! Dann sind wir zwei Mädchen im Zimmer.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Beide sehen genau hin und lachen. Der Bildschirm bleibt der Bildschirm, und das Mädchen bleibt das Mädchen!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

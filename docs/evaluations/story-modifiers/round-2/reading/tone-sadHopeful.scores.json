@@ -1,0 +1,66 @@
+{
+ "KCSR": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "her little song brings them back"
+ },
+ "MTWX": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "short, hardly sad"
+ },
+ "VALW": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "cheered up the wrong way with a spin, the owl listens, a song to sing home"
+ },
+ "EMEX": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "friends comfort, plain"
+ },
+ "UHAB": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "song refrain, being sad is okay, we listen"
+ },
+ "HDSQ": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "alone, then back"
+ },
+ "PMUE": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "bouncing cheer fails, listening, humming home"
+ },
+ "MZVW": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "plain"
+ }
+}

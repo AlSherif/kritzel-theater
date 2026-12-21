@@ -1,0 +1,413 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "girl-in-her-room__seed-wish-r2",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "wish",
+ "variant": "seed:wish@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.000860772,
+ "latencyMs": 6225,
+ "title": "Mia und die Wunschkiste",
+ "scenes": 2,
+ "estimatedSeconds": 45.2,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 2
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/girl-in-her-room__seed-wish-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4072,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2414,
+ "reasoningTokens": 552,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6225,
+   "costUsd": 0.000860772,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 3448,
+   "outputTokens": 2414,
+   "reasoningTokens": 552,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Mia und die Wunschkiste",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Das Mädchen wünscht sich eine Kiste voller bunter Bälle, und der Wunsch geht sofort in Erfüllung."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "summary": "Es werden viel zu viele Bälle. Mit einem zweiten, klugen Wunsch bekommt sie genau richtig viele und kann spielen."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "das Mädchen",
+      "figure": "f1",
+      "voice": "high"
+     },
+     {
+      "role": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "f8",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "right"
+       },
+       {
+        "role": "kiste",
+        "figure": "f2",
+        "x": 0.55,
+        "y": 0.62,
+        "size": 0.19,
+        "looks": "right"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "f8",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 0.53,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Das Mädchen steht im Zimmer und schaut auf die kleine Kiste.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ich wünsche mir eine Kiste voller bunter Bälle zum Spielen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "kiste",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "grow",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1.8,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 3,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Wow, mein Wunsch ist wahr geworden!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "left"
+       },
+       {
+        "role": "kiste",
+        "figure": "f2",
+        "x": 0.55,
+        "y": 0.62,
+        "size": 0.34,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "f8",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 0.53,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Oh je, die Bälle kullern überallhin. Das ist viel zu viel!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "kiste",
+        "text": "",
+        "x": 0.68,
+        "y": 0.64,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wiggle",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Zu viele Bälle! Ich wünsche mir genau drei und Platz zum Spielen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "kiste",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "kiste",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "grow",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "kiste",
+        "text": "",
+        "x": 0.56,
+        "y": 0.62,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Genau richtig! Jetzt kannst du schön spielen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "who": "maedchen",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "none",
+          "seconds": 0,
+          "amount": 2
+         },
+         {
+          "action": "bounce",
+          "who": "kiste",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "none",
+          "seconds": 0,
+          "amount": 1
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Drei Bälle sind perfekt. Danke, kleine Kiste!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

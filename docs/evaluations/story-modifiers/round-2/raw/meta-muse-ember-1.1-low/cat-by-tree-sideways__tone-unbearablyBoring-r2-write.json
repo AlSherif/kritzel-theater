@@ -1,0 +1,572 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "cat-by-tree-sideways__tone-unbearablyBoring-r2",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "unbearablyBoring",
+ "variant": "tone:unbearablyBoring@r2",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.001045318,
+ "latencyMs": 6010,
+ "title": "Die kleine Katze zählt",
+ "scenes": 4,
+ "estimatedSeconds": 79.0,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 6,
+  "a size outside 0.1-3 (enter)": 3
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-unbearablyBoring-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2776,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2940,
+ "reasoningTokens": 960,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6010,
+   "costUsd": 0.001045318,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2957,
+   "outputTokens": 2940,
+   "reasoningTokens": 960,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "das kleine Herz",
+      "role": "herz1",
+      "voice": "normal"
+     },
+     {
+      "figure": "f3",
+      "name": "das kleine Herz",
+      "role": "herz2",
+      "voice": "normal"
+     },
+     {
+      "figure": "f4",
+      "name": "das kleine Herz",
+      "role": "herz3",
+      "voice": "normal"
+     }
+    ],
+    "look": "crayon",
+    "mood": "calm",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Die kleine Katze sitzt unter drei kleinen Herzen. Es ist sehr langweilig und die Wolken sind grau."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Die Katze zählt ihre Herzen. Eins, zwei, drei. Dann sind sie langsam weggeschwebt."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 3,
+      "summary": "Die Katze sucht überall. Links ist nichts. Rechts ist auch nichts. Sie zählt und zählt."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 4,
+      "summary": "Die Herzen kommen glitzernd zurück. Aber die Katze zählt und schläft fast ein und verpasst es."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "herz1",
+        "size": 0.11,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "f3",
+        "looks": "right",
+        "role": "herz2",
+        "size": 0.1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "herz3",
+        "size": 0.1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hier sitzt die kleine Katze auf einem grauen Strich. Der Strich ist grau. Er ist lang. Er ist nicht besonders spannend.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Meine Herzen sind da. Eins, zwei, drei. Sehr gut.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wait",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Es geschieht jetzt eine ganze Weile lang gar nichts. Die Wolken bleiben grau. Das ist alles.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "herz1",
+        "size": 0.11,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "f3",
+        "looks": "right",
+        "role": "herz2",
+        "size": 0.1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "herz3",
+        "size": 0.1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Katze zählt noch einmal. Eins, zwei, drei. Das macht sie immer so.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "top",
+          "text": "",
+          "who": "herz1",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "top",
+          "text": "",
+          "who": "herz2",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "top",
+          "text": "",
+          "who": "herz3",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Huch? Eins, zwei, drei? Wo sind meine Herzen?",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Sie sind langsam weggeschwebt. Sehr langsam. Fast gar nicht spannend.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "left",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.3,
+        "y": 0.75
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hier ist auch nichts. Eins, zwei, drei.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.8,
+        "y": 0.75
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hier ist auch nichts. Eins, zwei, drei.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Sie sucht links. Sie sucht rechts. Sie sucht noch einmal links. Es dauert sehr lange.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 4,
+      "stageWish": "Ein großes glitzerndes Regenbogenwunder über der Katze, erst ganz am Ende sichtbar.",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Eins, zwei, drei. Eins, zwei, drei. War da nicht ein Geräusch?",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "enter",
+          "amount": 0.11,
+          "seconds": 2,
+          "side": "top",
+          "text": "",
+          "who": "herz1",
+          "x": 0.62,
+          "y": 0.2
+         },
+         {
+          "action": "enter",
+          "amount": 0.1,
+          "seconds": 2,
+          "side": "top",
+          "text": "",
+          "who": "herz2",
+          "x": 0.53,
+          "y": 0.31
+         },
+         {
+          "action": "enter",
+          "amount": 0.1,
+          "seconds": 2,
+          "side": "top",
+          "text": "",
+          "who": "herz3",
+          "x": 0.74,
+          "y": 0.31
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "herz1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, jetzt passiert das Aufregendste überhaupt. Aber die Katze zählt weiter und schläft fast ein.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "spin",
+        "amount": 1,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Eins, zwei, drei. Habe ich etwas verpasst?",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die kleine Katze zählt"
+   }
+  }
+ ]
+}

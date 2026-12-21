@@ -1,0 +1,34 @@
+{
+ "SZPE": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "hold-hands rule, the yawn fades them, they were here"
+ },
+ "TRHW": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the magic fades at the first yawn, one sparkle stays and shows the pond"
+ },
+ "UJVR": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the hearts glow only when she sits still, a glitter stays"
+ },
+ "BTKL": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the glow stays while friends stay close, one leaf keeps glowing"
+ }
+}

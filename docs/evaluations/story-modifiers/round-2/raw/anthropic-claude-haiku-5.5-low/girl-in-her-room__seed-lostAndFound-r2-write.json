@@ -1,0 +1,229 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "girl-in-her-room__seed-lostAndFound-r2",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "lostAndFound",
+ "variant": "seed:lostAndFound@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0017622,
+ "latencyMs": 10772,
+ "title": "Der verlorene Stern",
+ "scenes": 1,
+ "estimatedSeconds": 26.2,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__seed-lostAndFound-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4087,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2321,
+ "reasoningTokens": 1240,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 10772,
+   "costUsd": 0.0017622,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 6017,
+   "outputTokens": 2321,
+   "reasoningTokens": 1240,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Der verlorene Stern",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Das Mädchen sucht vor dem Schlafen ihren kleinen Stern. Die Kiste ist es nicht, und der Bildschirm hat eine Überraschung: Der Stern hat sich zum Verstecken unter den Ständer gesetzt."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "Mädchen",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "Bildschirm",
+      "figure": "f8",
+      "voice": "normal"
+     },
+     {
+      "role": "kiste",
+      "name": "Kiste",
+      "figure": "f2",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "left"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "f8",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 0.53,
+        "looks": "right"
+       },
+       {
+        "role": "kiste",
+        "figure": "f2",
+        "x": 0.55,
+        "y": 0.62,
+        "size": 0.19,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Oh nein, mein kleiner Stern ist weg! Ich brauche ihn doch vor dem Schlafen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Ich schaue mal nach. Vielleicht ist er in der Kiste?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Nein, da sind nur meine Bücher drin.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Psst! Dort unten bei meinem Ständer blinkt etwas. Der Stern spielt Verstecken!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Da bist du ja! Jetzt können wir gemeinsam schlafen gehen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "end",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

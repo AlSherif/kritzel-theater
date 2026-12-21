@@ -1,0 +1,239 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "girl-in-her-room__seed-lostAndFound-r1",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "lostAndFound",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0019381,
+ "latencyMs": 12112,
+ "title": "Die verlorene Schleife",
+ "scenes": 1,
+ "estimatedSeconds": 22.6,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__seed-lostAndFound-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4087,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2688,
+ "reasoningTokens": 1585,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12112,
+   "costUsd": 0.0019381,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5941,
+   "outputTokens": 2688,
+   "reasoningTokens": 1585,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die verlorene Schleife",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Das Mädchen hat ihre rote Schleife verloren. Der Bildschirm hilft beim Suchen. Die Schleife liegt in der kleinen Kiste, und das Mädchen freut sich."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "das Mädchen",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "f8",
+      "voice": "normal"
+     },
+     {
+      "role": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "f2",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "right"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "f8",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 0.53,
+        "looks": "right"
+       },
+       {
+        "role": "kiste",
+        "figure": "f2",
+        "x": 0.55,
+        "y": 0.62,
+        "size": 0.19,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Oh nein! Meine rote Schleife ist weg!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Keine Sorge, wir suchen zusammen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Schau mal unter den Tisch!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Hmm, dort ist sie nicht. Vielleicht ist sie in der Kiste?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wiggle",
+        "who": "kiste",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ja! Da ist sie ja, in der kleinen Kiste!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Gut gesucht! Jetzt hast du sie wieder.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

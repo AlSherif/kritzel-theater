@@ -1,0 +1,1175 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "path-three-screens__seed-hideAndSeek-r2",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "seed": "hideAndSeek",
+ "variant": "seed:hideAndSeek@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 2,
+ "repaired": true,
+ "costUsd": 0.00257617,
+ "latencyMs": 15944,
+ "title": "Piepsi's Great Hide-and-Seek",
+ "scenes": 4,
+ "estimatedSeconds": 54.2,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/path-three-screens__seed-hideAndSeek-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7223,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 6691,
+ "reasoningTokens": 2612,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 12068,
+   "costUsd": 0.00157325,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 4506,
+   "outputTokens": 4437,
+   "reasoningTokens": 2135,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Piepsi's Great Hide-and-Seek",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Piepsi hides by the pink box on the meadow while Quaki counts."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "Quaki and Little Cat search along the path and call Piepsi."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "They ask Owl for help, and Owl suggests looking at the start."
+     },
+     {
+      "scene": 4,
+      "id": "",
+      "place": "p1",
+      "summary": "Back at the meadow, they find Piepsi asleep by the pink box."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "f1",
+      "voice": "high"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "f6",
+      "voice": "high"
+     },
+     {
+      "role": "box",
+      "name": "the pink box",
+      "figure": "f4",
+      "voice": "normal"
+     },
+     {
+      "role": "cat",
+      "name": "Little Cat",
+      "figure": "f9",
+      "voice": "high"
+     },
+     {
+      "role": "owl",
+      "name": "the Owl",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "left"
+       },
+       {
+        "role": "box",
+        "figure": "f4",
+        "x": 0.32,
+        "y": 0.43,
+        "size": 0.26,
+        "looks": "right"
+       },
+       {
+        "role": "piepsi",
+        "figure": "f6",
+        "x": 0.8,
+        "y": 0.6,
+        "size": 0.38,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "On the meadow, Hoppel, Quaki and Piepsi want to play hide-and-seek.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Let's play! Piepsi, you hide first.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "I know a perfect hiding place!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.24,
+        "y": 0.44,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wiggle",
+        "who": "piepsi",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "One, two, three... here I come!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "turn",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": "The pink box looks big enough for a little bird to hide behind it."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.15,
+        "y": 0.7,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "cat",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki looks along the path and calls and calls.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Piepsi? Piepsi, where are you?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "Hello, I am Little Cat. I will help you look.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.45,
+        "y": 0.75,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Piepsi! Please answer us, we are looking everywhere.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 1,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "cat",
+        "figure": "f9",
+        "x": 0.18,
+        "y": 0.86,
+        "size": 1.21,
+        "looks": "right"
+       },
+       {
+        "role": "owl",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "left"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.85,
+        "y": 0.9,
+        "size": 0.54,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "They hurry to Owl on the branch to ask for help.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "Owl, have you seen our friend Piepsi?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Not a peep from Piepsi here. Listen softly, little friends.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Try looking where you started. Hide-and-seek can be a surprise.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Back to the meadow! Come on, let's hurry!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 4,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "left"
+       },
+       {
+        "role": "box",
+        "figure": "f4",
+        "x": 0.32,
+        "y": 0.43,
+        "size": 0.26,
+        "looks": "right"
+       },
+       {
+        "role": "piepsi",
+        "figure": "f6",
+        "x": 0.24,
+        "y": 0.44,
+        "size": 0.38,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Back at the meadow, Quaki stops by the pink box.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Wait... I hear a tiny sleepy snore!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "piepsi",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.5,
+        "y": 0.62,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Oh! I hid so well, I fell asleep waiting!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "We found you! You were right here all along!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "who": "hoppel",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "none",
+          "seconds": 0,
+          "amount": 2
+         },
+         {
+          "action": "bounce",
+          "who": "quaki",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "none",
+          "seconds": 0,
+          "amount": 2
+         },
+         {
+          "action": "bounce",
+          "who": "piepsi",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "none",
+          "seconds": 0,
+          "amount": 2
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "What a happy surprise! Piepsi was hiding right in front of them.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 3876,
+   "costUsd": 0.00100292,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 6030,
+   "outputTokens": 2254,
+   "reasoningTokens": 477,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "normal"
+     },
+     {
+      "figure": "f6",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     },
+     {
+      "figure": "f4",
+      "name": "the pink box",
+      "role": "box",
+      "voice": "normal"
+     },
+     {
+      "figure": "f9",
+      "name": "Little Cat",
+      "role": "cat",
+      "voice": "high"
+     },
+     {
+      "figure": "f13",
+      "name": "the Owl",
+      "role": "owl",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Piepsi hides by the pink box on the meadow while Quaki counts."
+     },
+     {
+      "id": "",
+      "place": "p2",
+      "scene": 2,
+      "summary": "Quaki and Little Cat search along the path and call Piepsi."
+     },
+     {
+      "id": "",
+      "place": "p3",
+      "scene": 3,
+      "summary": "They ask Owl for help, and Owl suggests looking at the start."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 4,
+      "summary": "Back at the meadow, they find Piepsi asleep by the pink box."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "The pink box looks big enough for a little bird to hide behind it.",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "f2",
+        "looks": "left",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "box",
+        "size": 0.26,
+        "x": 0.32,
+        "y": 0.43
+       },
+       {
+        "figure": "f6",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 0.38,
+        "x": 0.8,
+        "y": 0.6
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "On the meadow, friends play hide-and-seek.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Piepsi, you hide first!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "x": 0.24,
+        "y": 0.44
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "One, two, three... here I come!",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.15,
+        "y": 0.7
+       },
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "cat",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki searches and calls Piepsi.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Piepsi? Where are you?",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "I will help you look.",
+        "who": "cat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.45,
+        "y": 0.75
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p3",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f9",
+        "looks": "right",
+        "role": "cat",
+        "size": 1.21,
+        "x": 0.18,
+        "y": 0.86
+       },
+       {
+        "figure": "f13",
+        "looks": "left",
+        "role": "owl",
+        "size": 2.35,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "f2",
+        "looks": "left",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.85,
+        "y": 0.9
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "They ask Owl for help.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Owl, have you seen Piepsi?",
+        "who": "cat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Try looking where you started.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Back to the meadow!",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 4,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "f2",
+        "looks": "left",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "box",
+        "size": 0.26,
+        "x": 0.32,
+        "y": 0.43
+       },
+       {
+        "figure": "f6",
+        "looks": "right",
+        "role": "piepsi",
+        "size": 0.38,
+        "x": 0.24,
+        "y": 0.44
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Back at the meadow, Quaki hears a tiny snore.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "piepsi",
+        "x": 0.5,
+        "y": 0.62
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "I hid so well, I fell asleep!",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "We found you, right here all along!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "amount": 1,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "bounce",
+          "amount": 1,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "quaki",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "bounce",
+          "amount": 1,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "piepsi",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Piepsi's Great Hide-and-Seek"
+   }
+  }
+ ]
+}

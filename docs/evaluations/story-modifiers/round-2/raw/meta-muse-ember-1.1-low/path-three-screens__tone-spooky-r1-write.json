@@ -1,0 +1,912 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "path-three-screens__tone-spooky-r1",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "tone": "spooky",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 2,
+ "repaired": true,
+ "costUsd": 0.001933498,
+ "latencyMs": 10159,
+ "title": "Quaki Finds the Way Home",
+ "scenes": 3,
+ "estimatedSeconds": 71.4,
+ "look": "crayon",
+ "mood": "spookyButKind",
+ "answeredMood": "spookyButKind",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/path-three-screens__tone-spooky-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7308,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 5060,
+ "reasoningTokens": 1202,
+ "promptText": "Quaki gets lost and asks the cat and the owl for the way home.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6987,
+   "costUsd": 0.00107093,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 4495,
+   "outputTokens": 3004,
+   "reasoningTokens": 544,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki Finds the Way Home",
+    "mood": "spookyButKind",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "On a dark meadow, Quaki the frog realizes he is lost and hops away to look for help."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "Quaki meets the little cat, who kindly points him onward to the wise owl."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "The sleepy owl shows Quaki the way home, and the little mystery in the dark turns out friendly."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "high"
+     },
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "cat",
+      "name": "the little cat",
+      "figure": "f9",
+      "voice": "normal"
+     },
+     {
+      "role": "owl",
+      "name": "the owl",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.43,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "It is bedtime on the meadow, and the shadows look long and strange.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Quaki, are you still hopping around in the dark?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Oh no! I hopped and hopped, and now I am lost!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "quaki",
+        "text": "shake",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "What was that rustling noise? I will ask for the way home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.85,
+        "y": 0.7,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "exit",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "cat",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.18,
+        "y": 0.8,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki hops on and on, past the spooky shadows, to find a friend.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.45,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Hello, little cat! I am lost. Please, which way is home?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "Do not worry, Quaki. I am here, and I am friendly.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "Hop to the right, to the owl in the autumn leaves. She knows the way.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "The rustling is only the leaves. You will be safe there.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "cat",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "exit",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.2,
+        "y": 0.88,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki reaches the big owl, with her eyes softly closed.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Dear owl, I got lost in the dark. Please show me home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Hoo-hoo. Come close, little frog. The mystery is harmless.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Follow the path back to the meadow. Hoppel is waiting there for you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "owl",
+        "text": "bow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Thank you! Now I feel cosy and brave again.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "quaki",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.82,
+        "y": 0.88,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki hops happily home, and everyone sleeps warm and safe.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 3172,
+   "costUsd": 0.000862568,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5388,
+   "outputTokens": 2056,
+   "reasoningTokens": 658,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f2",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "f1",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "normal"
+     },
+     {
+      "figure": "f9",
+      "name": "the little cat",
+      "role": "cat",
+      "voice": "normal"
+     },
+     {
+      "figure": "f13",
+      "name": "the owl",
+      "role": "owl",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "spookyButKind",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "On a dark meadow, Quaki the frog realizes he is lost and hops away to look for help."
+     },
+     {
+      "id": "",
+      "place": "p2",
+      "scene": 2,
+      "summary": "Quaki meets the little cat, who kindly points him onward to the wise owl."
+     },
+     {
+      "id": "",
+      "place": "p3",
+      "scene": 3,
+      "summary": "The sleepy owl shows Quaki the way home, and the little mystery in the dark turns out friendly."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.43
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "It is bedtime, and the shadows look strange.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki, are you hopping in the dark?",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh no! I am lost!",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "What was that noise? I will find help.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.85,
+        "y": 0.7
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1.5,
+        "side": "right",
+        "text": "",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p2",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "cat",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.18,
+        "y": 0.8
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki hops on to find a friend.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.45,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, cat! I am lost. Which way is home?",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Do not worry. Hop right to the owl. She knows.",
+        "who": "cat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "The rustling is only leaves. You are safe.",
+        "who": "cat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "exit",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1.5,
+        "side": "right",
+        "text": "",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p3",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f13",
+        "looks": "left",
+        "role": "owl",
+        "size": 2.35,
+        "x": 0.5,
+        "y": 0.86
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "night",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "quaki",
+        "x": 0.2,
+        "y": 0.88
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki reaches the sleepy owl.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Dear owl, please show me home.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hoo-hoo. Come close. All is friendly here.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Follow the path back. Hoppel waits for you.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Thank you! I feel cosy and brave.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.82,
+        "y": 0.88
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Quaki hops home, warm and safe.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     }
+    ],
+    "title": "Quaki Finds the Way Home"
+   }
+  }
+ ]
+}

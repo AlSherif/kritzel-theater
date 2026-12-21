@@ -1,0 +1,34 @@
+{
+ "KNWM": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a first walk, plain"
+ },
+ "EDTF": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "backs out, then flies without thinking to free Quaki"
+ },
+ "ERFJ": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "hops back once, then goes because the cat needs her, well hopped"
+ },
+ "PXJN": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "one tiny hop, small steps count"
+ }
+}

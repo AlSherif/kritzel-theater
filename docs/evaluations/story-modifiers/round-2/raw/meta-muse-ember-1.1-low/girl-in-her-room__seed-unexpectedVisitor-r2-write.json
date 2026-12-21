@@ -1,0 +1,404 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "girl-in-her-room__seed-unexpectedVisitor-r2",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "unexpectedVisitor",
+ "variant": "seed:unexpectedVisitor@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.000903892,
+ "latencyMs": 5519,
+ "title": "Die kleine Gästin",
+ "scenes": 2,
+ "estimatedSeconds": 52.0,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/girl-in-her-room__seed-unexpectedVisitor-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4169,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2539,
+ "reasoningTokens": 753,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5519,
+   "costUsd": 0.000903892,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3439,
+   "outputTokens": 2539,
+   "reasoningTokens": 753,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "das Mädchen",
+      "role": "madchen",
+      "voice": "normal"
+     },
+     {
+      "figure": "f2",
+      "name": "die kleine Kiste",
+      "role": "kiste",
+      "voice": "high"
+     },
+     {
+      "figure": "f8",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Im Zimmer wartet das Mädchen. Die kleine Kiste kommt unverhofft dazu und macht alles ein bisschen verkehrt."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Das Mädchen hilft der kleinen Kiste. Am Ende leuchtet etwas Wunderbares in ihr."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "madchen",
+        "size": 0.83,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "An einem hellen Morgen im Zimmer wartet das Mädchen ganz ruhig.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Guten Morgen! Heute kommt jemand ganz Unerwartetes.",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "kiste",
+        "x": 0.72,
+        "y": 0.65
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh! Wer bist du denn? Und woher kommst du?",
+        "who": "madchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0.64,
+        "y": 0.65
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Sie möchte wohl Hallo sagen, aber sie versteht alles ein bisschen anders.",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0.55,
+        "y": 0.62
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Du bist keine Post für mich? Du bist ein kleiner Gast!",
+        "who": "madchen",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "madchen",
+        "size": 0.83,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.62,
+        "y": 0.64
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Komm, ich helfe dir. Wir schauen zusammen, was du bist.",
+        "who": "madchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Seht nur! In der kleinen Kiste leuchtet ein freundliches Licht.",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Du wolltest uns besuchen. Jetzt bist du zu Hause.",
+        "who": "madchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "amount": 2,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "madchen",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "wiggle",
+          "amount": 0,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "kiste",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "say",
+          "amount": 0,
+          "seconds": 0,
+          "side": "none",
+          "text": "Willkommen, kleine Kiste!",
+          "who": "bildschirm",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und alle lachen und freuen sich, dass der unerwartete Gast da ist.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die kleine Gästin"
+   }
+  }
+ ]
+}

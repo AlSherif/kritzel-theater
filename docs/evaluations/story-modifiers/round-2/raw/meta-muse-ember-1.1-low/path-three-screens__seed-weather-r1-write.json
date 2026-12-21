@@ -1,0 +1,1112 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "path-three-screens__seed-weather-r1",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "seed": "weather",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 2,
+ "repaired": true,
+ "costUsd": 0.002465754,
+ "latencyMs": 12981,
+ "title": "The Friends and the Changing Weather",
+ "scenes": 3,
+ "estimatedSeconds": 66.0,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/path-three-screens__seed-weather-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7236,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 6539,
+ "reasoningTokens": 1802,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 8645,
+   "costUsd": 0.00140966,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 4469,
+   "outputTokens": 3977,
+   "reasoningTokens": 1061,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Friends and the Changing Weather",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Hoppel, Quaki and Piepsi plan a visit on the meadow, but a gust of wind makes them hold on tight."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "They walk to the little cat. Rain begins, then stops, and they laugh together in the fresh air."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "They visit the sleepy owl in autumn leaves. Gentle snow falls, so they sit quietly and keep each other warm."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "high"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "f6",
+      "voice": "high"
+     },
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f9",
+      "voice": "normal"
+     },
+     {
+      "role": "eule",
+      "name": "die Eule",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "piepsi",
+        "figure": "f6",
+        "x": 0.8,
+        "y": 0.6,
+        "size": 0.38,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "On the meadow, Hoppel, Quaki and Piepsi have a plan for a sunny visit.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Let's visit the little cat today!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Yes! I will hop along the path.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "And I will flutter beside you!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Whoosh! The wind blows leaves all around them.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Oh! Hold on tight, friends!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "who": "quaki",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "none",
+          "seconds": 0,
+          "amount": 2
+         },
+         {
+          "action": "wiggle",
+          "who": "piepsi",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "none",
+          "seconds": 0,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "hoppel",
+          "text": "",
+          "x": 0.38,
+          "y": 0.65,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "We can still go, step by step!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "rain",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.32,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0.35,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Along the path, soft rain begins to patter down.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Hello, Hoppel! Come and sit here.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Thank you! The rain makes tiny music.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.45,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0.38,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Plip, plop! I found a dry leaf hat!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Then the rain stops, and the sun comes back.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "end",
+        "who": "stage",
+        "text": "rain",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Now we can all walk to the owl together!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "hoppel",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       }
+      ],
+      "stageWish": "Little red hearts sparkle gently above the cat."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "eule",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "right"
+       },
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.2,
+        "y": 0.9,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "piepsi",
+        "figure": "f6",
+        "x": 0.3,
+        "y": 0.9,
+        "size": 0.38,
+        "looks": "right"
+       },
+       {
+        "role": "katze",
+        "figure": "f9",
+        "x": 0.82,
+        "y": 0.92,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "snow",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "In the autumn leaves, the big owl is having a quiet rest.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "eule",
+        "text": "Shh... soft snow is falling. How cosy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Sorry! We will be very quiet.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.74,
+        "y": 0.92,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Let's sit close and keep warm together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "eule",
+        "text": "rest",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "The snow is gentle here. What a lovely rest.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Rain, wind and snow could not stop them. Friends make every weather cosy.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": "Red and pink autumn leaves drift down around the owl."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 4336,
+   "costUsd": 0.001056094,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5747,
+   "outputTokens": 2562,
+   "reasoningTokens": 741,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "normal"
+     },
+     {
+      "figure": "f2",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "f6",
+      "name": "Piepsi",
+      "role": "piepsi",
+      "voice": "high"
+     },
+     {
+      "figure": "f9",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "normal"
+     },
+     {
+      "figure": "f13",
+      "name": "die Eule",
+      "role": "eule",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Hoppel, Quaki and Piepsi plan a visit on the meadow, but a gust of wind makes them hold on tight."
+     },
+     {
+      "id": "",
+      "place": "p2",
+      "scene": 2,
+      "summary": "They walk to the little cat. Rain begins, then stops, and they laugh together in the fresh air."
+     },
+     {
+      "id": "",
+      "place": "p3",
+      "scene": 3,
+      "summary": "They visit the sleepy owl in autumn leaves. Gentle snow falls, so they sit quietly and keep each other warm."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "figure": "f6",
+        "looks": "left",
+        "role": "piepsi",
+        "size": 0.38,
+        "x": 0.8,
+        "y": 0.6
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "On the meadow, the friends have a plan.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Let's visit the little cat today!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes! I will hop along.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "I will flutter beside you!",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "wind",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Whoosh! The wind blows leaves around.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hold on tight, friends!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 1,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.38,
+          "y": 0.65
+         },
+         {
+          "action": "bounce",
+          "amount": 1,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "quaki",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "wiggle",
+          "amount": 0,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "piepsi",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "We can still go together!",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p2",
+      "scene": 2,
+      "stageWish": "Little red hearts sparkle gently above the cat.",
+      "start": [
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "rain",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.35,
+        "parts": [],
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "hoppel",
+        "x": 0.32,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Soft rain patters on the path.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, Hoppel! Come and sit.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Thank you! It sounds like music.",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.38,
+        "parts": [],
+        "seconds": 1,
+        "side": "left",
+        "text": "",
+        "who": "piepsi",
+        "x": 0.45,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Plip, plop! What a funny hat!",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Then the rain stops.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "end",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "rain",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Now let's walk to the owl!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p3",
+      "scene": 3,
+      "stageWish": "Red and pink autumn leaves drift down around the owl.",
+      "start": [
+       {
+        "figure": "f13",
+        "looks": "right",
+        "role": "eule",
+        "size": 2.35,
+        "x": 0.5,
+        "y": 0.86
+       },
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.2,
+        "y": 0.9
+       },
+       {
+        "figure": "f6",
+        "looks": "right",
+        "role": "piepsi",
+        "size": 0.38,
+        "x": 0.3,
+        "y": 0.9
+       },
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.82,
+        "y": 0.92
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "snow",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Here the owl rests in autumn leaves.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Shh... soft snow is falling.",
+        "who": "eule",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Sorry! We will be quiet.",
+        "who": "piepsi",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Let's sit close and keep warm.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "How cosy this snow is!",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Friends make every weather cosy.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     }
+    ],
+    "title": "The Friends and the Changing Weather"
+   }
+  }
+ ]
+}

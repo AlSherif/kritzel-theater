@@ -1,0 +1,274 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "path-three-screens__seed-brave-r2",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "seed": "brave",
+ "variant": "seed:brave@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0025512,
+ "latencyMs": 15210,
+ "title": "Piepsi Flies for the First Time",
+ "scenes": 1,
+ "estimatedSeconds": 39.6,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {},
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/path-three-screens__seed-brave-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7237,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3599,
+ "reasoningTokens": 2250,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 15210,
+   "costUsd": 0.0025512,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 7517,
+   "outputTokens": 3599,
+   "reasoningTokens": 2250,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Piepsi Flies for the First Time",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Piepsi wants to fly up to the sun but feels scared. Friends cheer for Piepsi in their own ways. Piepsi wants to stay on the ground, but then Quaki gets stuck in the fence ring and needs help. Piepsi flies over without thinking and helps, then feels proud."
+     }
+    ],
+    "cast": [
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "f6",
+      "voice": "high"
+     },
+     {
+      "role": "rotkaeppchen",
+      "name": "Rotkäppchen",
+      "figure": "f5",
+      "voice": "normal"
+     },
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "piepsi",
+        "figure": "f6",
+        "x": 0.8,
+        "y": 0.6,
+        "size": 0.38,
+        "looks": "left"
+       },
+       {
+        "role": "rotkaeppchen",
+        "figure": "f5",
+        "x": 0.71,
+        "y": 0.58,
+        "size": 0.36,
+        "looks": "right"
+       },
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "I want to fly up to the sun, but I am scared.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "rotkaeppchen",
+        "text": "You can do it, Piepsi! Just flap your wings.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "First take a little hop, like this!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "No, no. I will stay down here on the ground.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "It is okay to be scared. We will stay right here with you.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Help! My foot is stuck in the fence ring!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Oh no, Quaki is stuck! Who can help?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "piepsi",
+        "text": "",
+        "x": 0.55,
+        "y": 0.42,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "I am coming, Quaki! Hold on!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "You did it, Piepsi! My foot is free!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "I was scared, but I flew anyway!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

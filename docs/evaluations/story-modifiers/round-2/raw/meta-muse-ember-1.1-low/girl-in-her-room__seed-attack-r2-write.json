@@ -1,0 +1,424 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "girl-in-her-room__seed-attack-r2",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "attack",
+ "variant": "seed:attack@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.000750452,
+ "latencyMs": 4239,
+ "title": "Kitzel-Alarm im Zimmer",
+ "scenes": 2,
+ "estimatedSeconds": 40.9,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 2,
+  "an effect on a figure the stage has no kind for": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/girl-in-her-room__seed-attack-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4190,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2099,
+ "reasoningTokens": 772,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4239,
+   "costUsd": 0.000750452,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3447,
+   "outputTokens": 2099,
+   "reasoningTokens": 772,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "das Mädchen",
+      "role": "maedchen",
+      "voice": "high"
+     },
+     {
+      "figure": "f8",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     },
+     {
+      "figure": "f2",
+      "name": "die kleine Kiste",
+      "role": "kiste",
+      "voice": "normal"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Das Mädchen plant heimlich einen Kitzel-Angriff auf den Bildschirm und schleicht sich heran."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Der Bildschirm hat sie längst entdeckt, kitzelt zurück, und alle lachen zusammen."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "f8",
+        "looks": "left",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.55,
+        "y": 0.62
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Im Zimmer schmiedet das Mädchen einen ganz frechen Plan.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Pssst! Ich mache einen Kitzel-Angriff. Ganz leise ...",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Mmm ... ich ruhe mich nur ein bisschen aus.",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "x": 0.48,
+        "y": 0.65
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "shake",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Kitzel-Alarm! Jetzt bist du dran!",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ha! Ich habe dich längst gesehen!",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 2,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "left",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.5,
+        "y": 0.65
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.42,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "left",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.6,
+        "y": 0.62
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh nein, der Plan ist schiefgegangen!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt kitzle ich dich zurück, eins, zwei, drei!",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "wiggle",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hihi, aufhören, ich kann nicht mehr!",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0.5,
+        "y": 0.62
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "fall over",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "rest",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "bounce",
+          "amount": 3,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "maedchen",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "bounce",
+          "amount": 3,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "bildschirm",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "wiggle",
+          "amount": 0,
+          "seconds": 0,
+          "side": "none",
+          "text": "",
+          "who": "kiste",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und alle lachen zusammen. Was für ein schöner Angriff!",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Kitzel-Alarm im Zimmer"
+   }
+  }
+ ]
+}

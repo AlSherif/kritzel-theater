@@ -53,7 +53,9 @@ final class WriterPrompt {
       this.tone,
       this.genre,
       this.seed,
-      this.changes = const []});
+      this.changes = const [],
+      this.rewrites = const [],
+      this.variant});
 
   /// The spike's [prompt] as the writer gets it (modifiers by id).
   factory WriterPrompt.of(StoryPrompt prompt) =>
@@ -73,6 +75,15 @@ final class WriterPrompt {
   /// `first` or `last` scene → the request.
   final List<({String at, String request})> changes;
 
+  /// Lines of the request text swapped before each send (plan modifiers-round-2): a modifier's
+  /// line of the app's list (`from`) for a candidate text (`to`). The first send must hold every
+  /// `from`, or the job stops before it is sent.
+  final List<({String from, String to})> rewrites;
+
+  /// Which candidate text the job sends (`tone:funny@r2`, `seed:mixUp@new`), for the results;
+  /// null for the app's own texts.
+  final String? variant;
+
   WriterPrompt copyWith(
           {String? id,
           String? language,
@@ -84,7 +95,42 @@ final class WriterPrompt {
           tone: tone,
           genre: genre,
           seed: seed,
-          changes: changes);
+          changes: changes,
+          rewrites: rewrites,
+          variant: variant);
+}
+
+/// [request] with each of [rewrites] applied to its text parts; with [strict], a `from` that no
+/// part holds throws a [StateError] (the candidate would not be sent).
+AiRequest rewriteRequest(
+    AiRequest request, List<({String from, String to})> rewrites,
+    {bool strict = false}) {
+  if (rewrites.isEmpty) return request;
+  final texts = [
+    for (final p in request.parts)
+      if (p is AiText) p.text
+  ];
+  if (strict) {
+    for (final r in rewrites) {
+      if (!texts.any((t) => t.contains(r.from))) {
+        throw StateError('rewrite not found in the request: ${r.from}');
+      }
+    }
+  }
+  String apply(String text) =>
+      rewrites.fold(text, (t, r) => t.replaceAll(r.from, r.to));
+  return AiRequest(
+    slot: request.slot,
+    instructions: request.instructions,
+    parts: [
+      for (final p in request.parts)
+        if (p is AiText) AiText(apply(p.text)) else p
+    ],
+    schemaName: request.schemaName,
+    jsonSchema: request.jsonSchema,
+    maxOutputTokens: request.maxOutputTokens,
+    fieldLimits: request.fieldLimits,
+  );
 }
 
 /// One prompt per modifier of [ids] (`tone:dreamy`, `genre:ballad`, `seed:rescue` …) on the
@@ -551,6 +597,7 @@ final class StoryJob {
       if (prompt.tone != null) 'tone': prompt.tone,
       if (prompt.genre != null) 'genre': prompt.genre,
       if (prompt.seed != null) 'seed': prompt.seed,
+      if (prompt.variant != null) 'variant': prompt.variant,
       if (prompt.text.isEmpty) 'noPrompt': true,
       if (prompt.ownLines.isNotEmpty) 'ownLines': prompt.ownLines.length,
       'formatVersion': storyLlmFormatVersion,
@@ -636,6 +683,9 @@ final class _RecordingGateway implements AiGateway {
   final void Function(double reserved, double? cost, CallRecord) _settle;
   List<StoryCall> calls = [];
 
+  /// The current job's [WriterPrompt.rewrites].
+  List<({String from, String to})> rewrites = const [];
+
   static String kindOf(AiRequest request) => switch (request.instructions) {
         final i when i.contains(repairTask) || i.contains(repairChangeTask) =>
           'repair',
@@ -644,7 +694,9 @@ final class _RecordingGateway implements AiGateway {
       };
 
   @override
-  Future<AiResult> complete(AiRequest request) async {
+  Future<AiResult> complete(AiRequest original) async {
+    final request =
+        rewriteRequest(original, rewrites, strict: kindOf(original) == 'story');
     final reserved = _reserve(request);
     if (reserved == null) throw const BudgetReached();
     final watch = Stopwatch()..start();
@@ -742,7 +794,9 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     Future<void> run(StoryJob job, Future<AuthoredStory> Function() write,
         {StoryScript? before, Set<String> asked = const {}}) async {
       jobs.add(job);
-      gateway.calls = job.calls;
+      gateway
+        ..calls = job.calls
+        ..rewrites = job.prompt.rewrites;
       final stale = File(scriptFile(config.out, job));
       if (stale.existsSync()) stale.deleteSync();
       try {

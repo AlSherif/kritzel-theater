@@ -1,0 +1,517 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-path-three-screens__seed-treasureMap-r2-write",
+  "title": "The Treasure Map",
+  "language": "en",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:path-three-screens__seed-treasureMap-r2",
+   "seed:treasureMap"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "piepsi",
+      "name": "Piepsi",
+      "figure": "animals-in-enclosures/5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s1"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "right",
+        "scale": 0.12100000000000001,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.2931428571428572,
+        "figure": null
+       },
+       {
+        "role": "piepsi",
+        "at": {
+         "x": 0.8,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.14548571428571427,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On the meadow, Hoppel peeks behind the pink crate.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Look! A folded map is hiding here!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "A treasure map! First clue: follow the little hearts.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "piepsi"
+        },
+        "text": "Hearts like the little Cat's! Hurry, before the wind blows it away!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "hoppel",
+          "to": {
+           "x": 0.85,
+           "y": 0.75
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "quaki",
+          "to": {
+           "x": 0.92,
+           "y": 0.75
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "piepsi",
+          "to": {
+           "x": 0.98,
+           "y": 0.75
+          },
+          "durationMs": 2000
+         }
+        ]
+       }
+      ],
+      "stageWish": "Please show a folded paper treasure map with a heart and a leaf drawn on it."
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s2"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s2"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "katze"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "enter",
+          "role": "hoppel",
+          "to": {
+           "x": 0.25,
+           "y": 0.8
+          },
+          "from": "right",
+          "scale": 0.34571428571428575,
+          "durationMs": 2000
+         },
+         {
+          "type": "enter",
+          "role": "quaki",
+          "to": {
+           "x": 0.38,
+           "y": 0.8
+          },
+          "from": "right",
+          "scale": 0.5428571428571429,
+          "durationMs": 2000
+         },
+         {
+          "type": "enter",
+          "role": "piepsi",
+          "to": {
+           "x": 0.5,
+           "y": 0.8
+          },
+          "from": "right",
+          "scale": 0.38285714285714284,
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hello, little Cat. Can you help us?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Three hearts, three soft paws: be gentle and tiptoe.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Tiptoe! Then red leaves — the Owl has those!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "exit",
+          "role": "katze",
+          "toward": "right",
+          "durationMs": 1000
+         },
+         {
+          "type": "exit",
+          "role": "hoppel",
+          "toward": "right",
+          "durationMs": 1000
+         },
+         {
+          "type": "exit",
+          "role": "quaki",
+          "toward": "right",
+          "durationMs": 1000
+         },
+         {
+          "type": "exit",
+          "role": "piepsi",
+          "toward": "right",
+          "durationMs": 1000
+         }
+        ]
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s3"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s3"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "eule"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "enter",
+          "role": "hoppel",
+          "to": {
+           "x": 0.18,
+           "y": 0.9
+          },
+          "from": "right",
+          "scale": 0.34571428571428575,
+          "durationMs": 2000
+         },
+         {
+          "type": "enter",
+          "role": "quaki",
+          "to": {
+           "x": 0.3,
+           "y": 0.9
+          },
+          "from": "right",
+          "scale": 0.5428571428571429,
+          "durationMs": 2000
+         },
+         {
+          "type": "enter",
+          "role": "piepsi",
+          "to": {
+           "x": 0.42,
+           "y": 0.9
+          },
+          "from": "right",
+          "scale": 0.38285714285714284,
+          "durationMs": 2000
+         },
+         {
+          "type": "enter",
+          "role": "katze",
+          "to": {
+           "x": 0.58,
+           "y": 0.9
+          },
+          "from": "right",
+          "scale": 1.2057142857142857,
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Shh... the Owl is sleeping. The map says the treasure is here.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "I am awake. I made this map for you, my friends.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "eule",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "The treasure is not gold. It is our picnic, with warm drinks and songs.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "hoppel",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "quaki",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "piepsi",
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "katze",
+          "turns": 1,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hooray! A treasure made by a friend is the best of all!",
+        "recording": null
+       }
+      ],
+      "stageWish": "Please show a small cosy picnic blanket with cups and a heart leaf on it, under the branch."
+     }
+    ]
+   }
+  }
+ }
+}

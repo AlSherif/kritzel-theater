@@ -11,7 +11,8 @@ import 'package:kritzel_theater/features/stories/writing/presentation/writing_pr
 
 import 'story_eval.dart';
 import 'story_inputs.dart';
-import 'story_modifiers.dart' show modifierPrompts, modifierRunsFrom;
+import 'story_modifiers.dart'
+    show modifierPrompts, modifierRunsFrom, round2Prompts, round2RunsFrom;
 
 /// The writer's live check (plan script-author, T5; the story spike's run before it): real,
 /// paid text requests through the app's writer on the inputs built from the six real photos'
@@ -32,6 +33,10 @@ import 'story_modifiers.dart' show modifierPrompts, modifierRunsFrom;
 /// text, as a family that gave no prompt). `KRITZEL_WRITER_LANGUAGE` (`de`, `en`)
 /// asks every story in that language; `KRITZEL_WRITER_OWN_LINES` (lines split by `|`, e.g.
 /// `Lina: Hallo!|Erzähler: Es war einmal.`) gives the family's own lines.
+/// Round 2 of the story modifiers (plan modifiers-round-2): `KRITZEL_STORY_ROUND2` (runs of
+/// `Round2Run`, or `all`; `KRITZEL_STORY_ROUND2_ROUNDS`: `r1`, `r2`, default both; filtered by
+/// `KRITZEL_STORY_TONES`, `KRITZEL_STORY_SEEDS` and `KRITZEL_STORY_PROMPTS`), written to
+/// `KRITZEL_WRITER_OUT=docs/evaluations/story-modifiers/round-2`.
 /// `KRITZEL_STORY_FLOWS` (`write`, `change`; default `write`), `KRITZEL_EVAL_BUDGET_USD` (this
 /// run's cap, default 0.20), `KRITZEL_EVAL_CONCURRENCY` (default 4), `KRITZEL_STORY_SHARDS`
 /// (workers per model, default 1). `KRITZEL_STORY_LIBRARY=1` runs the story types that take from
@@ -56,29 +61,36 @@ void main() {
     final runs = modifierRunsFrom(env);
     final modifiers = list(env['KRITZEL_WRITER_MODIFIERS']);
     final library = env['KRITZEL_STORY_LIBRARY'] == '1';
-    var prompts = [
+    final round2 = round2RunsFrom(env);
+    final round2Rounds = list(env['KRITZEL_STORY_ROUND2_ROUNDS'] ?? 'r1,r2');
+    var prompts = <WriterPrompt>[
       if (library)
         for (final p in libraryPrompts())
-          if (only.isEmpty || only.contains(p.id))
-            p
-          else if (modifiers.isNotEmpty)
-            ...modifierCheckPrompts(() {
-              final base = WriterPrompt.of(storyPrompts.firstWhere(
-                  (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'room-box')));
-              return env['KRITZEL_WRITER_BLANK'] == '1'
-                  ? base.copyWith(id: '${base.id}-blank', text: '')
-                  : base;
-            }(), modifiers)
-          else if (runs.isNotEmpty)
-            for (final p in modifierPrompts(runs,
-                toneIds: ids('KRITZEL_STORY_TONES'),
-                genreIds: ids('KRITZEL_STORY_GENRES'),
-                seedIds: ids('KRITZEL_STORY_SEEDS'),
-                inputIds: ids('KRITZEL_STORY_INPUTS')))
-              WriterPrompt.of(p)
-          else
-            for (final p in storyPrompts)
-              if (only.isEmpty || only.contains(p.id)) WriterPrompt.of(p),
+          if (only.isEmpty || only.contains(p.id)) p,
+      if (!library && round2.isNotEmpty)
+        for (final p in round2Prompts(round2,
+            rounds: round2Rounds.toSet(),
+            toneIds: ids('KRITZEL_STORY_TONES'),
+            seedIds: ids('KRITZEL_STORY_SEEDS')))
+          if (only.isEmpty || only.contains(p.id)) p,
+      if (!library && round2.isEmpty && modifiers.isNotEmpty)
+        ...modifierCheckPrompts(() {
+          final base = WriterPrompt.of(storyPrompts.firstWhere(
+              (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'room-box')));
+          return env['KRITZEL_WRITER_BLANK'] == '1'
+              ? base.copyWith(id: '${base.id}-blank', text: '')
+              : base;
+        }(), modifiers),
+      if (!library && round2.isEmpty && modifiers.isEmpty && runs.isNotEmpty)
+        for (final p in modifierPrompts(runs,
+            toneIds: ids('KRITZEL_STORY_TONES'),
+            genreIds: ids('KRITZEL_STORY_GENRES'),
+            seedIds: ids('KRITZEL_STORY_SEEDS'),
+            inputIds: ids('KRITZEL_STORY_INPUTS')))
+          WriterPrompt.of(p),
+      if (!library && round2.isEmpty && modifiers.isEmpty && runs.isEmpty)
+        for (final p in storyPrompts)
+          if (only.isEmpty || only.contains(p.id)) WriterPrompt.of(p),
     ];
     if (env['KRITZEL_WRITER_LANGUAGE'] case final language?) {
       prompts = [

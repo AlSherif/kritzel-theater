@@ -363,6 +363,25 @@ const markerWords = <String, List<String>>{
     '♪'
   ],
   'rhyme': [],
+  'unbearablyBoring': [
+    'langweil',
+    'boring',
+    'bored',
+    'seufz',
+    'sigh',
+    'gähn',
+    'yawn',
+    'nichts passiert',
+    'nothing happens',
+    'nothing happened',
+    'immer noch',
+    'still',
+    'wie spannend',
+    'how exciting',
+    'grau',
+    'grey',
+    'gray'
+  ],
 };
 
 /// The cheap signals of one story.
@@ -510,7 +529,9 @@ Map<String, Object?> modifierSignals(List<ModifierAnswer> answers) {
   String? markerOf(String what) {
     for (final kind in ['tone', 'genre']) {
       if (what.startsWith('$kind-') && !what.contains('-genre-')) {
-        final id = what.substring(kind.length + 1).replaceAll('-v2', '');
+        final id = what
+            .substring(kind.length + 1)
+            .replaceAll(RegExp(r'-(v2|r1|r2)$'), '');
         if (markerWords.containsKey(id)) return id;
       }
     }
@@ -548,6 +569,11 @@ Map<String, Object?> modifierSignals(List<ModifierAnswer> answers) {
         effects[e] = (effects[e] ?? 0) + 1;
       }
     }
+    final scenesByModel = <String, Map<String, int>>{};
+    for (final (a, s) in group) {
+      final counts = scenesByModel.putIfAbsent(a.model, () => {});
+      counts['${s.scenes}'] = (counts['${s.scenes}'] ?? 0) + 1;
+    }
     final runs = all[what]!;
     double round(double v) => (v * 1000).round() / 1000;
     out[what] = {
@@ -557,6 +583,7 @@ Map<String, Object?> modifierSignals(List<ModifierAnswer> answers) {
       'costUsd': (_mean(runs.map((a) => a.costUsd)) * 100000).round() / 100000,
       'writingMs': _mean(runs.map((a) => a.writingMs)).round(),
       'scenes': round(_mean(group.map((e) => e.$2.scenes))),
+      'scenesByModel': scenesByModel,
       'lines': round(_mean(group.map((e) => e.$2.lines))),
       'narrationShare': round(_mean(
           group.map((e) => e.$2.lines == 0 ? 0 : e.$2.narration / e.$2.lines))),
@@ -599,7 +626,8 @@ Map<String, Object?> modifierSignals(List<ModifierAnswer> answers) {
 
 /// A story as plain text to read (the rubric): title, mood, scenes with their lines, effects and
 /// stage wishes.
-String readable(DraftStory story) {
+/// With [compact], movements are left out (the rubric reads lines and effects).
+String readable(DraftStory story, {bool compact = false}) {
   final out = StringBuffer('# ${story.title} (mood ${story.mood})\n');
   for (final scene in story.scenes) {
     out.writeln('## scene ${scene.number} at ${scene.place}');
@@ -611,6 +639,8 @@ String readable(DraftStory story) {
           out.writeln('[effect ${step.who}: ${step.text}]');
         case 'wait' || null:
           break;
+        case 'move' || 'enter' || 'exit' || 'turn' when compact:
+          break;
         default:
           out.writeln('[${step.action} ${step.who}'
               '${step.amount == 0 ? '' : ' ${math.max(step.amount, 0)}'}]');
@@ -619,4 +649,196 @@ String readable(DraftStory story) {
     if (scene.stageWish.isNotEmpty) out.writeln('[wish: ${scene.stageWish}]');
   }
   return out.toString();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Round 2 (plan modifiers-round-2): the app writer's records, the round-1-against-round-2
+// distance, and the reading rubric.
+
+/// [answer] with every step that holds `parts` (steps played together) replaced by its parts,
+/// so a line inside them counts.
+Map<String, Object?> flattenParts(Map<String, Object?> answer) {
+  List<Object?> flat(Object? steps) => [
+        if (steps is List)
+          for (final step in steps)
+            if (step is Map &&
+                step['parts'] is List &&
+                (step['parts'] as List).isNotEmpty)
+              ...flat(step['parts'])
+            else
+              step,
+      ];
+  return {
+    ...answer,
+    if (answer['scenes'] is List)
+      'scenes': [
+        for (final scene in answer['scenes']! as List)
+          if (scene is Map)
+            {...scene.cast<String, Object?>(), 'steps': flat(scene['steps'])}
+          else
+            scene,
+      ],
+  };
+}
+
+/// Every write job the runner recorded under [dir] (`raw/<model>/<prompt>-write.json`), as
+/// [ModifierAnswer]s (the story is the last answer: the repaired one where repaired).
+List<ModifierAnswer> readRound2Answers([String dir = '$round2Out/raw']) {
+  final root = Directory(dir);
+  if (!root.existsSync()) return const [];
+  final files = root
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('-write.json'))
+      .toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+  return [
+    for (final file in files)
+      () {
+        final json =
+            jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+        final id = json['prompt']! as String;
+        final split = id.indexOf('__');
+        final answers = [
+          for (final call in (json['callLog'] as List? ?? const []))
+            if (call is Map && call['answer'] is Map<String, Object?>)
+              call['answer']! as Map<String, Object?>,
+        ];
+        final valid = json['valid'] == true;
+        final variant = json['variant'] as String?;
+        String? idOf(String kind) =>
+            variant != null && variant.startsWith('$kind:')
+                ? variant.substring(kind.length + 1, variant.indexOf('@'))
+                : json[kind] as String?;
+        return ModifierAnswer(
+          model: json['model']! as String,
+          promptId: id,
+          input: split < 0 ? id : id.substring(0, split),
+          what: split < 0 ? id : id.substring(split + 2),
+          language: json['language']! as String,
+          valid: valid,
+          validFirst: valid && json['repaired'] != true,
+          costUsd: (json['costUsd'] as num?)?.toDouble() ?? 0,
+          writingMs: (json['latencyMs'] as num?)?.toInt() ?? 0,
+          story: valid && answers.isNotEmpty
+              ? readStory(flattenParts(answers.last))
+              : null,
+          tone: idOf('tone'),
+          genre: json['genre'] as String?,
+          seed: idOf('seed'),
+          noPrompt: json['noPrompt'] == true,
+        );
+      }(),
+  ];
+}
+
+/// Per round-2 candidate (`tone-funny-r2` …): the mean word distance between its story and
+/// round 1's (`-r1`) on the same input and model, and how many pairs.
+Map<String, Object?> roundDistances(List<ModifierAnswer> answers) {
+  final byKey = {
+    for (final a in answers)
+      if (a.valid && a.story != null)
+        '${a.model}|${a.promptId}': StorySignals(a.story!),
+  };
+  final out = <String, List<double>>{};
+  for (final a in answers) {
+    if (!a.what.contains('-r2')) continue;
+    final r2 = byKey['${a.model}|${a.promptId}'];
+    final r1 = byKey['${a.model}|${a.promptId.replaceFirst('-r2', '-r1')}'];
+    if (r1 == null || r2 == null) continue;
+    out.putIfAbsent(a.what, () => []).add(wordDistance(r1, r2));
+  }
+  return {
+    for (final MapEntry(:key, :value) in out.entries)
+      key: {
+        'distance': (_mean(value) * 1000).round() / 1000,
+        'pairs': value.length,
+      },
+  };
+}
+
+/// The reading rubric (Decision 3): each 0–2.
+const rubricCriteria = ['twist', 'stakes', 'memorable', 'fit', 'childFriendly'];
+
+/// The blind reading of [group] (a run part without its round, e.g. `tone-funny` or
+/// `seed-race`; a part without rounds, e.g. `base`, is read as it is): every valid story under
+/// a code that hides its round, the two rounds' stories of one input and model next to each
+/// other in a shuffled order. Returns the text to read and the key (code → `model|promptId`)
+/// the scores are resolved with.
+({String text, Map<String, String> key}) blindReading(
+    List<ModifierAnswer> answers, String group,
+    {int seed = 2}) {
+  final random = math.Random(
+      seed * 7919 + group.codeUnits.fold(0, (h, c) => (h * 31 + c) & 0xffffff));
+  String stem(String what) => what.replaceAll(RegExp(r'-(r1|r2)$'), '');
+  final mine = [
+    for (final a in answers)
+      if (a.valid && a.story != null && stem(a.what) == group) a,
+  ];
+  final byPair = <String, List<ModifierAnswer>>{};
+  for (final a in mine) {
+    byPair.putIfAbsent('${a.model}|${a.input}', () => []).add(a);
+  }
+  final out = StringBuffer();
+  final key = <String, String>{};
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  for (final pair in byPair.keys.toList()..sort()) {
+    final stories = byPair[pair]!..shuffle(random);
+    for (final a in stories) {
+      String code;
+      do {
+        code = String.fromCharCodes([
+          for (var i = 0; i < 4; i++)
+            letters.codeUnitAt(random.nextInt(letters.length)),
+        ]);
+      } while (key.containsKey(code));
+      key[code] = '${a.model}|${a.promptId}';
+      out
+        ..writeln('===== $code · ${a.input} · ${a.language}')
+        ..writeln(readable(a.story!, compact: true));
+    }
+  }
+  return (text: out.toString(), key: key);
+}
+
+/// The rubric's record from the session's [scores] (code → the criteria's scores and a note)
+/// and the blind [key]: `model|promptId` → the scores, their sum and the note.
+Map<String, Object?> resolveRubric(
+        Map<String, Object?> scores, Map<String, String> key) =>
+    {
+      for (final MapEntry(key: code, :value) in scores.entries)
+        if (key[code] case final story?)
+          story: () {
+            final entry = value! as Map<String, Object?>;
+            final numbers = [
+              for (final c in rubricCriteria) (entry[c]! as num).toInt(),
+            ];
+            for (final n in numbers) {
+              if (n < 0 || n > 2) throw RangeError.range(n, 0, 2, code);
+            }
+            return {
+              for (final (i, c) in rubricCriteria.indexed) c: numbers[i],
+              'sum': numbers.fold<int>(0, (s, n) => s + n),
+              if (entry['note'] case final String note) 'note': note,
+            };
+          }(),
+    };
+
+/// Per run part: the rubric's means over the stories scored ([rubric] from [resolveRubric]).
+Map<String, Object?> rubricMeans(Map<String, Object?> rubric) {
+  final byWhat = <String, List<Map<String, Object?>>>{};
+  for (final MapEntry(:key, :value) in rubric.entries) {
+    final prompt = key.split('|').last;
+    final what = prompt.substring(prompt.indexOf('__') + 2);
+    byWhat.putIfAbsent(what, () => []).add(value! as Map<String, Object?>);
+  }
+  return {
+    for (final what in byWhat.keys.toList()..sort())
+      what: {
+        'stories': byWhat[what]!.length,
+        for (final c in [...rubricCriteria, 'sum'])
+          c: (_mean(byWhat[what]!.map((e) => e[c]! as num)) * 100).round() /
+              100,
+      },
+  };
 }

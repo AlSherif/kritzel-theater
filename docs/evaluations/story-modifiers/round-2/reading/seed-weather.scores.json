@@ -1,0 +1,34 @@
+{
+ "WKYF": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "rain, a dance, plain"
+ },
+ "NMQB": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "soggy cake, puddles are the best part"
+ },
+ "XHSR": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "wind, rain, snow, no plan spoiled"
+ },
+ "VGUQ": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the dance spoiled, puddle splashing, a leaf kite, the night is lovely too"
+ }
+}

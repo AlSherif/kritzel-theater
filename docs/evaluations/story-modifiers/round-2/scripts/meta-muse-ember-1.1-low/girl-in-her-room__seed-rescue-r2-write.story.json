@@ -1,0 +1,414 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-girl-in-her-room__seed-rescue-r2-write",
+  "title": "Die Rettung der kleinen Kiste",
+  "language": "de",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:girl-in-her-room__seed-rescue-r2",
+   "seed:rescue"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "madchen",
+      "name": "Mädchen",
+      "figure": "girl-in-her-room/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bildschirm",
+      "name": "Bildschirm",
+      "figure": "girl-in-her-room/6",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "kleine Kiste",
+      "figure": "girl-in-her-room/8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "girl-in-her-room/s1"
+      },
+      "onStage": [
+       {
+        "role": "madchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.6877142857142858,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.58,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.2801428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es wird langsam dunkel im Zimmer, und die kleine Kiste klemmt fest.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Die kleine Kiste steckt fest! Beeilt euch, bald ist es ganz dunkel.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "madchen"
+        },
+        "text": "Keine Sorge, kleine Kiste! Ich hole dich da heraus.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "madchen",
+        "to": {
+         "x": 0.55,
+         "y": 0.65
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "figureEffect",
+        "role": "kiste",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "madchen"
+        },
+        "text": "Oh nein, ich kann dich noch nicht herausziehen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "girl-in-her-room/s1"
+      },
+      "onStage": [
+       {
+        "role": "madchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.6877142857142858,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.58,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.2801428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Mädchen denkt nach und stellt sich auf den Stuhl.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "madchen",
+        "to": {
+         "x": 0.6,
+         "y": 0.58
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "madchen",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "kiste",
+        "to": {
+         "x": 0.55,
+         "y": 0.65
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "figureEffect",
+        "role": "kiste",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Sie wackelt! Fast ist sie frei, aber sie klemmt noch.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "girl-in-her-room/s1"
+      },
+      "onStage": [
+       {
+        "role": "madchen",
+        "at": {
+         "x": 0.58,
+         "y": 0.65
+        },
+        "facing": "left",
+        "scale": 0.6877142857142858,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.65
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "bildschirm",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.2801428571428571,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Lampe am Tisch leuchtet! Jetzt sieht das Mädchen den Weg.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "madchen"
+        },
+        "text": "Ich schiebe dich langsam zum Licht. Das schaffen wir!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "madchen",
+        "to": {
+         "x": 0.42,
+         "y": 0.65
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "madchen",
+          "to": {
+           "x": 0.38,
+           "y": 0.65
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "kiste",
+          "to": {
+           "x": 0.4,
+           "y": 0.65
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "bounce",
+        "role": "madchen",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "madchen"
+        },
+        "text": "Geschafft! Die kleine Kiste ist frei und alle sind sicher.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bildschirm"
+        },
+        "text": "Gut gemacht! Jetzt können wir zusammen ruhen.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Die kleine Lampe links leuchtet freundlich und hell."
+     }
+    ]
+   }
+  }
+ }
+}

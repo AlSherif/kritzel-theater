@@ -1,9 +1,9 @@
 ---
 type: Evaluation
 title: "Story modifiers: tones, genres and story seeds"
-description: 'The story modifiers spike of M4 (plan story-modifiers-spike). Eight tones, eight genres and ten story seeds sent with the story spike''s prototype writer through the real ai_access gateway (data_collection deny, text only) on its nine inputs from the six real photos, with Muse Ember 1.1 and Haiku 5.5 at low effort, flow c; 522 stories against a base asked twice (the noise floor) and a no-prompt case. Measured by reading (a rubric) and by cheap signals (mood chosen, lines, effects, punctuation, rhymes, marker words, word distance to the unmodified story). Recommends six tones, six genres and all ten seeds with labels and instruction texts, the fixed table tone to StoryMood, and the names tone, genre, story seed, story mood and effect style (review C6). Spend 0.90 of 1.20 USD. Revised 2026-12-20 (plan prompt-screen): "unbearably boring" made so boring that it hurts and is funny again, checked live on both story models (0.0065 USD).'
+description: 'The story modifiers spike of M4 (plan story-modifiers-spike). Eight tones, eight genres and ten story seeds sent with the story spike''s prototype writer through the real ai_access gateway (data_collection deny, text only) on its nine inputs from the six real photos, with Muse Ember 1.1 and Haiku 5.5 at low effort, flow c; 522 stories against a base asked twice (the noise floor) and a no-prompt case. Measured by reading (a rubric) and by cheap signals (mood chosen, lines, effects, punctuation, rhymes, marker words, word distance to the unmodified story). Recommends six tones, six genres and all ten seeds with labels and instruction texts, the fixed table tone to StoryMood, and the names tone, genre, story seed, story mood and effect style (review C6). Spend 0.90 of 1.20 USD. Revised 2026-12-20 (plan prompt-screen): "unbearably boring" made so boring that it hurts and is funny again, checked live on both story models (0.0065 USD). Round 2 (2026-12-21, plan modifiers-round-2): refined texts with a goal, a turn and a payoff for every tone and 21 ideas, run on the app''s own writer against round 1''s texts (192 stories, 0.38 USD) and read blind on a rubric (twist, stakes, memorable moment, fit, child-friendly): all tones and 17 ideas took the new text, four new ideas joined (25 ideas), and the scene counts per model.'
 tags: [evaluation, stories, writing, ai, openrouter, story-generation, tone, genre, m4]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T12:00:00Z }
 ---
 
 # Story modifiers: tones, genres and story seeds
@@ -14,6 +14,8 @@ change it later (it becomes a list in `stories/writing/domain` with the writer, 
 is optional.
 
 ## Summary
+- **Round 2 (2026-12-21):** refined texts for all 8 tones and 17 of the 21 ideas, and 4 new ideas; read blind, they
+  scored 7.75 against 5.0 (tones) and 7.7 against 5.6 (ideas) of 10. See [Round 2](#round-2) and its chosen texts.
 - **Question:** which few inputs, besides the family's own prompt, change the stories the writer makes from the same
   figures and the same (or no) prompt, and how should they be named?
 - **Answer:** six **tones** (funny, exciting, calm for bedtime, a little spooky, a little sad but hopeful, serious),
@@ -267,6 +269,270 @@ Live check (2026-12-20, the app's writer on `room-box`, German, one story per mo
   three times, "Ein Knopf! Welch ein Ereignis.", "Fast gar nichts ist passiert, und das war wunderschön langweilig."
   The kids' rules held in all four.
 - *Spend:* 0.0065 USD by the runner (0.0032 + 0.0033) of the plan's 0.05 USD; key usage 3.0223 → 3.0289 USD.
+
+## Round 2
+Measured 2026-12-21 with plan [modifiers-round-2](../plans/m4-one-tap-story-8-modifiers-round-2.md) (batch "One-tap
+story", plan 8 of 8). The owner asked for refined texts per idea and per tone and for more surprising and compelling
+story ideas (FIRST_DRAFT.md, "Story modifiers"), and let the session apply what measures better and report it ("do it
+your way, then report on the chosen texts").
+
+### Summary
+- **Question:** do refined texts (a goal, a turn nobody saw coming, a moment to say along, an ending that pays off)
+  make the stories more surprising and compelling than round 1's, without losing what round 1 measured (the tone's
+  mood, a clear change against the same input without it, valid scripts)? And which new ideas are as good as the list's?
+- **Answer:** yes, for every tone and for 17 of the 21 ideas. In a blind reading (rubric 0–10) the tones rose from
+  **5.0 to 7.75** on average and the ideas from **5.6 to 7.7**; base and no-prompt stories scored 4.25 and 3.75. The
+  moods held for every tone, and every round-2 text stays well above the noise floor. Four ideas read no better and
+  keep round 1's text (`race`, `rescue`, `somethingEscapes`, `unexpectedVisitor`). Four of six new ideas join the
+  list (`misunderstoodMonster`, `raceAgainstTime`, `upsideDownDay`, `bigShow`), so it holds 25 ideas.
+- **Length:** round 2's longer `serious` and `dreamy` each wrote one story too long for 90 s (after the repair round);
+  one tightening ("Keep it short: a few lines per scene.") made both valid 4 of 4 and is in the applied texts.
+- **Scenes (plan 4's note):** Haiku writes one scene mostly on a one-screen input without a prompt, not with a tone.
+  The refined idea texts lower that share from 13 of 21 to 9 of 21 stories but don't remove it (below).
+- **Cost:** 0.3764 USD of the 0.40 cap (key usage 3.1381 → 3.5145), 192 stories at about 0.002 USD each.
+
+### Method
+- **The app's own writer**, not round 1's prototype: the eval drives `buildStoryRequest`, `OpenRouterScriptAuthor`
+  (one retry, one repair round) and the `PolicyGateway` with `OpenRouterClient` (`data_collection: deny`, text only),
+  with Muse Ember 1.1 and Haiku 5.5 at low effort. So round 1's texts ran again on the same writer (the `-r1` jobs),
+  and both rounds meet on the same inputs and models.
+- **Candidate texts without changing the app:** a candidate replaces its line in the request text before each send
+  (`WriterPrompt.rewrites`; strict: a line not found stops the job unsent, checked in the dry run). A new idea is built
+  with the carrier idea `wish` and its line swapped.
+- **Inputs** (round 1's): tones on `cat-by-tree-sideways` (German, one screen, the cat with her hearts) and
+  `path-three-screens` (English, three screens, the lost frog's way home); ideas without a prompt on
+  `girl-in-her-room` (German, one screen) and `path-three-screens`; base, again, blank and blank again on them (the
+  noise floor on this writer); two combinations with genres (`exciting` + `rhyme`, `calm` + `fairyTale`) on the cat.
+- **Design, adapted to the cap:** tones on both inputs × both models × both rounds (64); each of the 21 ideas on one of
+  the two inputs in turn × both models × both rounds (84, not the planned 168); each new idea on one input × both
+  models (12, not 24); combinations (8, three Haiku ones skipped by a run's budget); the pilot (16) and the tightening
+  (8). The pilot showed 0.0018 USD a story on the app's writer (round 1's estimate: 0.0017), so the ideas ran on one
+  input each to leave room for the tightening.
+- **Blind reading:** the session read every valid story of a group (one modifier, both rounds, both models; or base,
+  blank, a new idea, a combination) under random four-letter codes, shuffled, without knowing the round, and scored
+  it on the plan's rubric: twist, stakes, memorable moment, fit to the modifier, child-friendly, 0–2 each. The keys
+  and the scores are in `story-modifiers/round-2/reading/`, resolved into `round-2/rubric.json`. The combinations were
+  scored the same way but per combination, so they are not blind to the round.
+- **Signals** (round 1's, `round-2/signals.json`): mood chosen, lines, scenes per model, marker words, word distance to
+  the base story and between the two rounds' stories on the same input and model.
+- **The bar** (Decision 4, made concrete): a round-2 text replaces round 1's when its rubric mean is at least 1.0
+  higher on the same inputs and models, its stories stay valid as often, a tone keeps its mood and the stories stay
+  above the noise floor's word distance (0.665 with a prompt, 0.766 without). A new idea joins at 7.0 or more, the
+  lowest score of an applied list idea.
+
+### Results
+| | Round 1 | Round 2 |
+|---|---|---|
+| Tones: rubric mean (8 tones, 0–10) | 5.0 | 7.75 (`serious`, `dreamy` tightened: 6.25, 7.5) |
+| Ideas: rubric mean (21 ideas) | 5.6 | 7.7 |
+| Twist (0–2), tones / ideas | 0.2 / 0.6 | 1.4 / 1.6 |
+| Memorable moment (0–2), tones / ideas | 0.4 / 0.4 | 1.5 / 1.1 |
+| Valid, tones | 31 of 32 (`unbearablyBoring` 3 of 4) | 29 of 32 (`serious`, `dreamy`, `unbearablyBoring` 3 of 4 each); 31 of 32 with the tightened `serious` and `dreamy` |
+| Valid, ideas | 42 of 42 | 42 of 42 |
+
+- **References:** base 4.25 (no twist, no memorable moment), blank (no prompt) 3.75. Base asked twice differs by a word
+  distance of 0.665, blank by 0.766: the noise floor. Every tone's round-2 stories lie 0.76–0.84 from the base and
+  0.73–0.84 from round 1's story on the same input and model; every idea's round-2 stories 0.83–0.96 from the blank.
+- **Moods:** unchanged in both rounds (funny → cheerful, exciting → exciting, spooky → spookyButKind, the rest →
+  calm), 4 of 4 per tone and round.
+- **Lines:** round 2's stories are a little longer (tones 10.2 → 10.9 lines a story, ideas 9.5 → 10.6), well within
+  the 90 s limit after the tightening.
+- **Marker words** (round 1's counts of words like "giggle", "shadow", "dream") rose for `spooky` and fell for
+  `exciting`, `dreamy`, `funny` and `unbearablyBoring`: round 2 asks for a plot shape, not for words, so the reading,
+  not the markers, decided.
+- **Combinations** (not blind): `calm` + `fairyTale` 5 → 9 (Muse only), `exciting` + `rhyme` 7 → 8; the genre showed in
+  both rounds (rhymes, "once upon a time"), so the refined tones don't drown the genres.
+- **Why the four ideas keep round 1:** `race` (6.0 → 6.5) and `unexpectedVisitor` (6.5 → 7.0) gained too little;
+  `rescue` (6.5 → 6.5) and `somethingEscapes` (7.5 → 6.5) not at all (round 1's `somethingEscapes` already reads well:
+  the girl stops chasing and the box comes back by itself).
+- **New ideas:** `raceAgainstTime` 9.0, `upsideDownDay` 8.5, `bigShow` 8.0, `misunderstoodMonster` 7.5 join;
+  `invention` 6.5 (the invention works at once in one story) and `whoIsWho` 4.5 (confusing with the few figures of one
+  picture) don't.
+
+### Scene counts (plan 4's note)
+Plan 4's live check saw Haiku write only one scene in 7 of 8 stories. Here, valid stories by scenes:
+
+| Model | Input and run | Round 1 | Round 2 |
+|---|---|---|---|
+| Haiku 5.5 | ideas on the one-screen room (German) | 1 scene in 9 of 11 | 1 scene in 6 of 11 |
+| Haiku 5.5 | ideas on the three-screen path (English) | 1 scene in 4 of 10 | 1 scene in 3 of 10 |
+| Haiku 5.5 | tones (cat and path; round 2 with the tightening) | 0 of 15 (2–3 scenes) | 0 of 18 (2–4 scenes) |
+| Haiku 5.5 | no modifier (base, blank): room / path | 2 of 2 / 0 of 4 | |
+| Muse Ember 1.1 | ideas | 1 of 21 | 0 of 21 |
+| Muse Ember 1.1 | tones | 0 of 16 (3–4 scenes) | 0 of 19 (3–4 scenes) |
+
+- Haiku's single scene belongs to a one-screen input without a prompt: there is one place and no wish to stretch.
+  With a tone, even on the one-screen cat, it wrote 2–3 scenes in both rounds.
+- The refined idea texts change it somewhat (13 of 21 → 9 of 21 one-scene stories), because a turn and a payoff
+  invite a second scene, but they don't remove it. A one-scene story is valid and plays; if more scenes are wanted on
+  one-screen inputs, that is a writer instruction (scenes per place), not a modifier text: left for the writer's next
+  revision (`TASKS.md`).
+
+### Examples
+- **Funny, round 2** (Muse, path): Quaki's "Ribbit-boing!" comes back after every try; Little Cat takes it for "spin"
+  and spins them dizzy; the owl wakes from the very sound and shows the way: "Home is back past the fence, along my hop
+  circle!" Round 1 on the same input: the friends simply walk Quaki home.
+- **A little spooky, round 2** (Haiku, cat, German): "Ein leises Knarren kommt aus der Dunkelheit ... Husch, husch,
+  was schleicht da herum?" – the whisper is a shy little ghost who kept the hearts safe and invites the cat to a party.
+  Round 1: a search in the dark that finds the hearts.
+- **Unbearably boring, round 2** (Muse, cat, German): "Der Strich ist grau. Er ist lang. Er ist nicht besonders
+  spannend." – "Eins, zwei, drei." as the running gag – "Oh, jetzt passiert das Aufregendste überhaupt. Aber die Katze
+  zählt weiter und schläft fast ein." – "Habe ich etwas verpasst?"
+- **That's mine!, round 2** (Haiku, room, German): "Meins, meins, meins!" back and forth, then a note pops out of the
+  box: "Diese Kiste gehört allen zusammen!"
+- **The spell goes wrong, round 2** (Muse, path): "Trippel-Trappel-Puss!" makes Hoppel tiny instead of the box; the owl
+  says the word only works when friends say it together; a giggle-hop stays as a magic leftover.
+- **New: upside-down day** (Haiku, path): the cat barks; the owl had wished for one wrong day; afterwards the cat may
+  bark on Sundays.
+
+### Chosen texts
+Applied in `stories/writing/domain/story_modifiers.dart`; labels unchanged, the new ideas with labels in both
+languages (in the list, like every modifier). Each line: the rubric mean round 1 → round 2 (0–10) and valid stories.
+The owner can remove or revert any of them.
+
+#### Tones (all eight take round 2's text)
+
+- **Funny** (`funny`; Lustig): rubric 5 → 7.5, valid 4/4 → 4/4.
+  - Round 1: Make it funny: playful mix-ups, silly sounds and surprises a small child laughs at. The characters may tease each other kindly; nobody is mocked or hurt.
+  - **Now:** Make it funny: one character wants something and a silly misunderstanding keeps getting in the way, each try sillier than the last; a funny word or sound comes back three times, so children can shout it along; at the end a surprise turns the whole mix-up around. The characters may tease each other kindly; nobody is mocked or hurt.
+- **Exciting** (`exciting`; Spannend): rubric 6 → 7.75, valid 4/4 → 4/4.
+  - Round 1: Make it exciting: early on something goes wrong (a thing is lost, stuck, about to fall or to run away) and time is short; the characters hurry, try twice and nearly fail, and a clever idea saves the day at the last moment. Short, quick lines; thrilling, never frightening.
+  - **Now:** Make it exciting: right at the start something goes wrong (a thing is lost, stuck, about to fall or to run away) and must be put right soon, for a reason the listener understands; the first try fails, the second makes it worse, and just when it seems too late a turn nobody saw coming saves the day (the smallest one helps, or the problem itself becomes the answer). Short, quick lines and one urgent call the characters repeat; thrilling, never frightening.
+- **Calm, for bedtime** (`calm`; Ruhig, zum Einschlafen): rubric 5.25 → 7.5, valid 4/4 → 4/4.
+  - Round 1: Make it calm, like a bedtime story: slow and gentle, soft words, few big movements, and it ends with everyone resting or falling asleep.
+  - **Now:** Make it calm, like a bedtime story: slow and gentle, soft words, few big movements. Give it one small wish before sleep (a last thing to find, see or say) and one soft surprise on the way (the moon answers, a strange sound is a friend snoring); a quiet phrase comes back like a lullaby, and it ends with the wish fulfilled and everyone resting or falling asleep.
+- **A little spooky** (`spooky`; Ein bisschen gruselig): rubric 4.25 → 8.25, valid 4/4 → 4/4.
+  - Round 1: Make it a little spooky but kind: shadows, strange noises or a mystery in the dark that turns out to be friendly and harmless. Nobody is hurt; the ending is cosy.
+  - **Now:** Make it a little spooky but kind: in the dark, a strange noise, a shadow or a missing thing makes the characters wonder who is there; they go and find out together, each clue a little stranger (a creak, a shape, a whisper), with a shivery line the listener can whisper along; the answer is a surprise that turns the fright into a laugh or a new friend (the "ghost" is shy, lost or preparing a party). Nobody is hurt; the ending is cosy.
+- **A little sad, but hopeful** (`sadHopeful`; Ein bisschen traurig, aber hoffnungsvoll): rubric 4.25 → 8, valid 4/4 → 4/4.
+  - Round 1: Let it be a little sad but hopeful: someone misses something or feels alone, the others comfort them, and it ends warmly. Keep the sadness gentle.
+  - **Now:** Let it be a little sad but hopeful: someone misses something or someone, or feels left out, and says so honestly; the others first try to cheer them up the wrong way, then really listen; something small from earlier in the story becomes the key to the comfort (a song, a keepsake, a new way to stay close), and it ends warmly. Keep the sadness gentle and real.
+- **Serious** (`serious`; Ernst): rubric 5 → 6.25, valid 4/4 → 4/4 (the tightened text; round 2 without it: 7.67, valid 3/4).
+  - Round 1: Tell it seriously and thoughtfully: no jokes, the characters take a real small problem to heart, talk about it and find a good way out.
+  - **Now:** Tell it seriously and thoughtfully: no jokes. A real small problem matters to the characters (a promise that is hard to keep, something unfair, a choice that costs something); show what is at stake, let one character make a mistake or a hard choice, let them talk honestly, and let the way out ask for courage, so the ending feels earned. Keep it short: a few lines per scene.
+- **Dreamy and magical** (`dreamy`; Verträumt und zauberhaft): rubric 4.25 → 7.5, valid 4/4 → 4/4 (the tightened text; round 2 without it: 7, valid 3/4).
+  - Round 1: Make it dreamy and magical: wonder, soft magic, things that float, glow or sparkle, and a gentle surprise.
+  - **Now:** Make it dreamy and magical: something ordinary begins to float, glow or sparkle and invites the characters into a little wonder; the magic keeps one simple rule (it only works while they hold hands, it fades at the first yawn), the rule matters at the turning point, and a gentle surprise at the end leaves a little magic behind. Keep it short: a few lines per scene.
+- **Unbearably boring** (`unbearablyBoring`; Unerträglich langweilig): rubric 6 → 8.33, valid 3/4 → 3/4.
+  - Round 1: Make it so boring that it hurts, and funny again because of it: the narrator explains tiny, ordinary things at great length and with deep seriousness; for long stretches nothing happens at all; the characters notice how little happens, sigh and politely complain about it; every exciting setup (a strange noise, a closed door, a map) fizzles into nothing at once, and even what the family asks for happens in the dullest way possible; one tedious thing (a counted step, a remark said again) comes back again and again as a running gag. Grey clouds hang over every scene. Keep it kind and child-friendly, and still a whole story with a beginning and an end.
+  - **Now:** Make it so boring that it hurts, and funny again because of it: the narrator explains tiny, ordinary things at great length and with deep seriousness; for long stretches nothing happens at all; the characters notice how little happens, sigh and politely complain about it; every exciting setup (a strange noise, a closed door, a map) fizzles into nothing at once, and even what the family asks for happens in the dullest way possible; one tedious thing (a counted step, a remark said again) comes back again and again as a running gag. Grey clouds hang over every scene. The ending pays it off: the one truly exciting thing finally happens, and everyone misses it (they are busy counting, or have dozed off). Keep it kind and child-friendly, and still a whole story with a beginning and an end.
+
+#### Story ideas
+
+- **Something lost is found** (`lostAndFound`; Etwas Verlorenes wird gefunden): rubric 4.5 → 7.5.
+  - Round 1: One character loses something dear, the others help to look for it, and it turns up in an unexpected place.
+  - **Now:** One character loses something dear and needs it back before something important (a party, bedtime, a goodbye); the others help to search, each sure of a different place, and each wrong place brings a funny find; it was somewhere nobody expected (someone was using it, sitting on it, or it was looking for its owner too), and finding it makes the important moment even better.
+- **A birthday surprise** (`birthdaySurprise`; Eine Geburtstagsüberraschung): rubric 5.5 → 8.5.
+  - Round 1: It is one character's birthday; the others secretly prepare a surprise, and something almost gives it away.
+  - **Now:** It is one character's birthday; the others secretly prepare a surprise and must keep the birthday child away, with excuses that get sillier each time and near-misses that almost give it away; the turn: the birthday child was secretly preparing something for them too, or the surprise goes wrong and turns out even better.
+- **A new friend** (`newFriend`; Ein neuer Freund): rubric 3.5 → 7.5.
+  - Round 1: Someone new arrives or is shy; at first the others are unsure, then they find something they all like and become friends.
+  - **Now:** Someone new arrives who seems strange at first (too loud, too quiet, too big, or does things differently), and the others keep their distance; then the newcomer's odd habit turns out to be exactly what saves or delights everyone, and they become friends; at the end they all do the odd thing together.
+- **Someone needs help** (`helpingHand`; Jemand braucht Hilfe): rubric 4.5 → 7.
+  - Round 1: One character is stuck or cannot do something alone; the others try different ways to help until one works.
+  - **Now:** One character is stuck or cannot do something alone, and it matters now; the others try one way after another, each in their own style, and each try fails in its own funny way; the help that works comes from the one nobody expected (the smallest, the shyest, or the one who was stuck), and they cheer together.
+- **A race** (`race`; Ein Wettrennen): rubric 6 → 6.5: **round 1's text kept.**
+  - Kept: The characters hold a race or a contest; something unexpected happens on the way, and in the end it matters more to be together than to win.
+  - Round 2, not taken: The characters hold a race or a contest for a prize everyone wants; one is sure to win and boasts a little; on the way something unexpected happens (a shortcut goes wrong, someone stops to help another), and the end turns it around: the helper is cheered, or they cross the line together. Being together matters more than winning.
+- **Hide and seek** (`hideAndSeek`; Verstecken spielen): rubric 6.5 → 8.
+  - Round 1: The characters play hide and seek; one hides so well that the others start to worry, and the finding is a happy surprise.
+  - **Now:** The characters play hide and seek; one hides so well that the others start to worry and search everywhere, calling the same call again and again; the turn: the hidden one was right in front of them all along, or fell asleep in the hiding place, or found something amazing there, and the finding is a happy surprise.
+- **Sharing is hard** (`sharing`; Teilen ist schwer): rubric 4.5 → 7.5.
+  - Round 1: Two characters both want the same thing; they argue, then find a way to share it or take turns.
+  - **Now:** Two characters both want the same thing and neither gives in; they argue, pull and plot, and the quarrel grows sillier until the thing is nearly lost; then they find out it is much more fun with two (a game for two, a seesaw, a song with two voices) and end up using it together.
+- **Brave for the first time** (`brave`; Zum ersten Mal mutig): rubric 5.5 → 9.
+  - Round 1: One character is afraid to do something for the first time; with a little help and encouragement they try, and it goes well.
+  - **Now:** One character is afraid to do something for the first time and has a good reason to want it; they try and back out once, the others encourage them, each in their own way; at the turning point someone else needs them, so they do it without thinking. It goes well, and they say one proud line children will want to say themselves.
+- **A wish comes true** (`wish`; Ein Wunsch geht in Erfüllung): rubric 6 → 8.
+  - Round 1: One character makes a wish; it comes true in a surprising way, a little differently than expected.
+  - **Now:** One character makes a wish; it comes true, but word for word and with a catch (a wish for more friends brings a noisy crowd, a wish to fly means no landing); the fun grows until the catch becomes a problem, a clever second idea fixes it, and they end up with what they really wanted.
+- **The weather changes everything** (`weather`; Das Wetter ändert alles): rubric 4 → 7.5.
+  - Round 1: The characters have a plan, then the weather changes (rain, wind, snow or night falls), and they make the best of it.
+  - **Now:** The characters have a plan they look forward to, then the weather changes (rain, wind, snow or night falls) and spoils it; they try to carry on anyway and it goes wrong in a funny way; then someone finds what the new weather is good for (jumping in puddles, a kite, a snow friend, stars), and it ends better than the plan.
+- **Rescue** (`rescue`; Die Rettung): rubric 6.5 → 6.5: **round 1's text kept.**
+  - Kept: Someone is trapped or in trouble (up high, in a hole, on the far side of water); the others hurry to the rescue, the first try fails, and a brave, clever idea brings everyone back safe.
+  - Round 2, not taken: Someone is trapped or in trouble (up high, in a hole, on the far side of water) and it is getting worse (the water rises, the branch bends, night falls); the others hurry to the rescue, the first try fails, the second nearly works, and a brave, clever idea with something seen earlier in the story brings everyone back safe.
+- **Fight the dragon** (`fightTheDragon`; Kampf gegen den Drachen): rubric 6 → 8.
+  - Round 1: A dragon (or the biggest, wildest figure) blocks the way or guards something; the heroes face it with courage, tricks and wit. Nobody is hurt: in the end the dragon is outwitted, tamed or turns out to need a friend.
+  - **Now:** A dragon (or the biggest, wildest figure) blocks the way or guards something the heroes need; they face it with courage, but the first plan (sneak past, shout, a trick) fails in a funny way; then they find out why the dragon guards it (it is lonely, scared, or protecting something small), and in the end the dragon is outwitted, tamed or becomes a friend. Nobody is hurt.
+- **That's mine!** (`thatsMine`; Das gehört mir!): rubric 7.5 → 9.
+  - Round 1: Two or more characters claim the same thing at the same moment, each sure it is theirs; the quarrel grows bigger and funnier until a surprise shows whose it really is, or that it belongs to everyone.
+  - **Now:** Two or more characters claim the same thing at the same moment, each sure it is theirs and with a reason; the quarrel grows bigger and funnier as everyone takes sides, with "That's mine!" said again and again; a surprise shows whose it really is (the smallest, quietest one's, or nobody's at all) or that it belongs to everyone, and they laugh at the whole quarrel.
+- **Defense!** (`defense`; Verteidigung!): rubric 4.5 → 8.
+  - Round 1: The characters must defend their place or a treasure against a playful invader (a gust of wind, a hungry animal, a rival team); they build, block and plan together, and their teamwork holds. A playful contest; nobody gets hurt.
+  - **Now:** The characters must defend their place or a treasure against a playful invader (a gust of wind, a hungry animal, a rival team); the first defense falls apart, they rebuild with a plan where everyone has a part, the invader comes back stronger, and they win by a trick only teamwork makes possible, or by turning the invader into a friend. A playful contest; nobody gets hurt.
+- **Attack!** (`attack`; Angriff!): rubric 4.5 → 6.5.
+  - Round 1: The characters plan a cheeky, playful attack (a tickle raid, a pillow fight, a surprise splash, storming a sandcastle); it goes wonderfully right or wrong, and everyone laughs together at the end. Never mean; nobody gets hurt.
+  - **Now:** The characters plan a cheeky, playful attack (a tickle raid, a pillow fight, a surprise splash, storming a sandcastle) with a secret plan and a battle cry; the plan goes wrong in a funny way (the target saw it coming, or the attackers get each other), the target strikes back, and everyone ends up laughing together. Never mean; nobody gets hurt.
+- **A spell goes wrong** (`spellGoesWrong`; Ein Zauber geht schief): rubric 6.5 → 9.
+  - Round 1: Someone tries a magic spell or a wish, but it goes wrong in a funny way (something shrinks, grows, swaps or floats away); they must undo it before it is too late.
+  - **Now:** Someone tries a magic spell or a wish to make things better, but it goes wrong in a funny way (something shrinks, grows, swaps or floats away) and keeps getting worse, the magic word said wrong in a funnier way each time; they must undo it before it is too late, and it works only when they say it together, leaving one small, funny change behind.
+- **Swapped!** (`swapped`; Vertauscht!): rubric 5 → 7.5.
+  - Round 1: Two characters swap places, jobs or voices (by magic or a dare) and find out how hard the other one's day is; at the end they swap back, a little wiser.
+  - **Now:** Two characters swap places, jobs or voices (by magic or a dare), each sure the other one's life is easier; they find out in funny trouble how hard the other one's day is; at the turning point each saves the other's day with what they know from their own, and at the end they swap back, a little wiser.
+- **The treasure map** (`treasureMap`; Die Schatzkarte): rubric 6.5 → 8.
+  - Round 1: The characters find a treasure map; they follow its clues from place to place, solve a small riddle at each stop, and the treasure at the end is a surprise.
+  - **Now:** The characters find a treasure map; they follow its clues from place to place and solve a small riddle at each stop, while a mishap or a rival makes them hurry; the treasure is a surprise worth more than gold (something that belonged to one of them, a friend, a memory), and the map was made by someone they know.
+- **Something escapes** (`somethingEscapes`; Etwas büxt aus): rubric 7.5 → 6.5: **round 1's text kept.**
+  - Kept: Something gets away and runs off (a pet, a balloon, a hat in the wind, a toy); the characters chase it, it keeps slipping away, and they catch it in an unexpected way.
+  - Round 2, not taken: Something gets away and runs off (a pet, a balloon, a hat in the wind, a toy) and must be caught before something happens; the characters chase it, it keeps slipping away in funnier ways, each try ends with someone in a heap, and at last they catch it in an unexpected way (it comes back on its own, or leads them somewhere wonderful).
+- **The big secret** (`bigSecret`; Das große Geheimnis): rubric 6.5 → 8.5.
+  - Round 1: One character has a big secret and tries hard to keep it; the others notice something strange and get curious, and when the secret comes out it is a happy surprise.
+  - **Now:** One character has a big secret and tries hard to keep it, with clumsy excuses; the others notice something strange, get curious and make wilder and wilder guesses; when the secret comes out it is a happy surprise, and it was for them all along.
+- **An unexpected visitor** (`unexpectedVisitor`; Unerwarteter Besuch): rubric 6.5 → 7: **round 1's text kept.**
+  - Kept: Someone nobody expected suddenly arrives (from far away, from the sky or out of a dream); at first it causes confusion, then the visitor brings something wonderful, or needs help to get home.
+  - Round 2, not taken: Someone nobody expected suddenly arrives (from far away, from the sky or out of a dream) and does everything a little wrong at first (misunderstands words, uses things the wrong way), which causes confusion; then the visitor brings something wonderful, or needs help to get home, and the welcome or the goodbye is the moment everyone remembers.
+
+#### New story ideas
+
+- **The misunderstood monster** / **Das missverstandene Monster** (`misunderstoodMonster`): rubric 7.5, valid 2/2: **joined the list**.
+  - Everyone is afraid of one character, the "monster" (it is big, loud, odd-looking or growls), and they hide from it or chase it away; one brave character comes close and finds out what it really wants (help, a friend, its lost little one); the others see their mistake, and the monster becomes the hero of the ending. Nobody is hurt.
+- **Race against time** / **Wettlauf gegen die Zeit** (`raceAgainstTime`): rubric 9, valid 2/2: **joined the list**.
+  - Something must be done before a clear moment (before the sun sets, before the guests arrive, before the ice cream melts); the characters count down out loud, each step takes longer than planned, something goes wrong at the worst moment, and they make it just in time, or a little late in a way that is even better.
+- **Who is who?** / **Wer ist wer?** (`whoIsWho`): rubric 4.5, valid 2/2: not taken.
+  - Two characters are mixed up (they look alike, wear the same hat, or a name gets confused); everyone treats each like the other, which leads to funnier and funnier trouble; the two notice and play along for a while, until the truth comes out in a big, funny reveal.
+- **The invention** / **Die Erfindung** (`invention`): rubric 6.5, valid 2/2: not taken.
+  - One character builds an invention to help (a tidying machine, a flying chair, a helper robot); it works at first, then does far too much (tidies away everything, flies off, helps too hard); the others chase it and try to stop it, and in the end its too-much is useful exactly once before it is switched off.
+- **The big show** / **Die große Vorstellung** (`bigShow`): rubric 8, valid 2/2: **joined the list**.
+  - The characters put on a show; each wants their own part to be the best and practises; at the show everything goes wrong (forgotten lines, a falling prop, the star gets stage fright), and they save it by making the mistakes part of the show, which the audience loves most.
+- **Upside-down day** / **Der verkehrte Tag** (`upsideDownDay`): rubric 8.5, valid 2/2: **joined the list**.
+  - One morning everything is the wrong way round (night instead of day, the cat barks, things fall upwards); the characters try to find out why and to put it right, each fix making it stranger; the cause is small and surprising (a wish for one wrong day, a clock turned backwards), and after putting it right they keep one wrong-way thing because it was fun.
+
+### Cost
+| Run | Jobs | Runner's spend (USD) |
+|---|---|---|
+| Pilot: base, again, blank, blank again | 16 | 0.0290 |
+| Tones and combinations (three Haiku tone jobs rerun) | 69 | 0.1491 + 0.0144 |
+| New ideas | 12 | 0.0216 |
+| The 21 ideas, both rounds | 84 | 0.1561 |
+| Tightening of `serious` and `dreamy` | 8 | 0.0194 |
+| | **189 sent** (3 skipped) | **0.3896**; key usage 3.1381 → 3.5145 (0.3764) |
+
+### Deviations from the plan
+- Round 2 ran on the app's writer, so round 1's texts ran again (`-r1`): plans 1–7 changed the writer since round 1.
+- The 21 ideas and the new ideas ran on one input each, not two: the pilot's cost per story left too little room
+  otherwise; tones kept both inputs.
+- Three Haiku combinations were skipped when a run reached its own budget; the combination check rests on Muse and
+  one Haiku story.
+- The new ideas' labels are in the list's `en` and `de` fields like every modifier's, not in the ARB files (the plan
+  named l10n): the list carries its labels since plan script-author.
+
+### Reproduce (round 2)
+From the repository root (paid; the key is read inside the command only):
+```sh
+KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)" \
+  KRITZEL_EVAL_MODELS=meta/muse-ember-1.1@low,anthropic/claude-haiku-5.5@low \
+  KRITZEL_STORY_ROUND2=base,again,blank,blankAgain,tones,seeds,newSeeds,combos,tightened \
+  KRITZEL_EVAL_BUDGET_USD=0.40 KRITZEL_EVAL_CONCURRENCY=8 flutter test test/eval/story_eval_test.dart
+KRITZEL_STORY_SIGNALS=round2 KRITZEL_STORY_READ=build/eval/read \
+  flutter test test/eval/story_modifiers_signals_test.dart   # signals.json, blind texts + new keys
+# score each group into build/eval/read/<group>.scores.json (code → twist, stakes, memorable, fit, childFriendly, note)
+KRITZEL_STORY_SIGNALS=round2 KRITZEL_STORY_SCORES=build/eval/read \
+  flutter test test/eval/story_modifiers_signals_test.dart   # rubric.json, signals.json with the rubric
+```
+`KRITZEL_STORY_ROUND2_ROUNDS=r1|r2` limits to one round; `KRITZEL_STORY_TONES` and `KRITZEL_STORY_SEEDS` to some
+modifiers. Results: `story-modifiers/round-2/raw/<model>/<input>__<run>-write.json` (answers and call records, no key,
+no request text), `scripts/`, `results.json`, `signals.json`, `rubric.json`, `reading/` (codes, keys, scores).
 
 ## How to watch the stories
 The developer player (see [story generation](story-generation.md#how-to-watch-the-stories)) also bundles these
