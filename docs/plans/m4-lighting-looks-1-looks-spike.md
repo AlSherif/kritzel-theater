@@ -1,16 +1,16 @@
 ---
 type: Plan
 title: "M4 · Lighting & looks · 1/6 · Looks round 2 and the effect toolkit (spike)"
-description: "The first plan of the batch 'Lighting & looks' (owner, 2026-12-20): a spike that builds the second round of the lighting spike's looks as prototypes in the theater's effects part and the developer player's lab, and the draft of the look definitions every later plan builds from: a much darker night (adjustable), the times of day sunrise, sunset and moonlit night (directed sun and moon light, sky-region and whole-scene grades), the seasons (winter, spring, summer, autumn, none) as a second axis next to the weather, stronger mood looks that colour the whole scene, a sarcastically funny 'unbearably boring' (so boring it hurts: tiny centre-only glows, little reach, less colour but not grey, lame lightning, slow grey clouds), effect variants per mood (lightning diagonal and scary by default, clouds in several styles, darker and faster storm clouds, stars, sun, moon, rainbow, rain, snow), the rainbow and magic things glowing, and the effect toolkit (a parametric colour wash and parametric particles, a figure or a piece of background as a particle sprite) tried with the AI (text only, up to 0.50 USD). Result docs/evaluations/looks.md with the definition format (schema, versioning, loading, ids), the parameters format v4 must hold and the defaults. No format change, nothing wired into the show."
+description: "The first plan of the batch 'Lighting & looks' (owner, 2026-12-20): a spike that builds the second round of the lighting spike's looks as prototypes in the theater's effects part and the developer player's lab, and the draft of the look definitions every later plan builds from: a much darker night (adjustable), the times of day sunrise, sunset and moonlit night (directed sun and moon light, sky-region and whole-scene grades), the seasons (winter, spring, summer, autumn, none) as a second axis next to the weather, stronger mood looks that colour the whole scene, a sarcastically funny 'unbearably boring' (so boring it hurts: tiny centre-only glows, little reach, less colour but not grey, lame lightning, slow grey clouds), effect variants per mood (lightning diagonal and scary by default, clouds in several styles, darker and faster storm clouds, stars, sun, moon, rainbow, rain, snow), the rainbow and magic things glowing, and the effect toolkit (a parametric colour wash and parametric particles, a figure or a piece of background as a particle sprite) tried with the AI (text only, up to 0.50 USD). Result docs/evaluations/looks.md with the definition format (schema, versioning, loading, ids; ADR-0026: unknown keys kept, newer files read as far as understood), the parameters format v5 must hold, the defaults and the variants that read as scary for young children. No format change, nothing wired into the show."
 tags: [plan, spike, theater, effects, lighting, looks, weather, seasons, toolkit, ai, evaluation, m4]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T12:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T22:00:00Z }
 contract_version: 3
 plan_id: looks-spike
 milestone: M4
 batch: "Lighting & looks"
-revision: 1
+revision: 2
 mode: detailed
-baseline: de8cf59
+baseline: 0cfd10e
 ---
 # M4 · Lighting & looks · 1/6 · Looks round 2 and the effect toolkit (spike)
 
@@ -27,11 +27,12 @@ times of day ("sunset and sunrise … directed light from the sun and color shad
 moonlit night: strong moon glow softer stars, directed moonlight at the focus maybe (writer decides)"); and on
 "unbearably boring": "make it so boring that it hurts, so that is sarcastically funny again". The owner agreed to one
 combined spike ("1. okay one spike is fine"). Mode **detailed**: paid requests, and its results become the look
-definitions and format v4 of plans 3–6.
+definitions and format v5 of plans 3–6 (v5, not v4: One-tap plan 1 took v4 for
+[ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md), "Robustness and extensibility").
 
-**When and where:** first plan of the batch, after the batch "Story writing" and its architecture review are merged;
-worktree `../kritzel-theater-next`, branch `feat/looks-spike` from `origin/main` (record the SHA; the planning
-baseline above is older). It adds files to the theater's `effects` part, the developer player's lab and `test/eval/`,
+**When and where:** first plan of the batch, after the batch "One-tap story", its architecture review and the single
+plans review-fixes-one-tap-story and write-story-one-tap-part are merged (all done 2026-12-21, `main` at `0cfd10e`);
+worktree `../kritzel-theater-next`, branch `feat/looks-spike` from `origin/main` (record the SHA). It adds files to the theater's `effects` part, the developer player's lab and `test/eval/`,
 and changes no stage, performance, runner, script or format code.
 
 ## Outcome and scope
@@ -39,9 +40,13 @@ and changes no stage, performance, runner, script or format code.
   item below, the look in paper and crayon with lab screenshots, the parameters and the recommended defaults, the cost
   (frame times), and three binding sections for plans 2–6: **"Definitions"** (the definition format: file envelope,
   version, JSON Schema draft, ids, axes, what each definition holds, loading and fallback rules, what stays code),
-  **"Parameters for format v4"** (the steps and fields with values, defaults and rules, extending the lighting
-  spike's [table](../evaluations/lighting.md#parameters-for-format-v4)) and **"Defaults per tone"** (weather, season,
-  time of day, mood look and effect variants the writer starts from for each of the 8 tones).
+  **"Parameters for format v5"** (the steps and fields with values, defaults and rules, extending the lighting
+  spike's [table](../evaluations/lighting.md#parameters-for-format-v4); plan 3 makes them v5) and
+  **"Defaults per tone"** (weather, season, time of day, mood look and effect variants the writer starts from for
+  each of the 8 tones, as One-tap plan 8 revised them in `stories/writing/domain/story_modifiers.dart`). The evaluation also lists the effect variants that
+  read as scary for young children, each with a gentle counterpart: input for the batch "Easy AI access & content
+  safety", whose plan 2 adds an optional `forYoungChildren` key to those definitions and caps them for the `child`
+  audience that format v5 carries (no limit is built here).
 - **Items** (each in the lab, paper and crayon, by day and night where it applies):
   1. **The night, darker:** a new default darkness well below the lighting spike's (the owner: "quite a lot darker"),
      in three strengths the writer picks (soft, normal, strong), keeping the curve 0.7 and the light pools; the stage
@@ -87,7 +92,7 @@ and changes no stage, performance, runner, script or format code.
   within 0.50 USD with a scored result; frame times of the new worst combination on the Android emulator and the
   iPhone simulator; the three binding sections are complete.
 - **Non-goals:** no format change, no wiring into the stage, the runner, the writer or the scan; no audience-based
-  limits (only for the smallest audience, with the audience setting before the beta) and no epilepsy setting (later,
+  limits (the batch "Easy AI access & content safety", plan 2, on format v5's story audience) and no epilepsy setting (later,
   `TASKS.md`); no sounds; no new dependency; no uploaded definitions (the extensibility spike, later).
 
 ## Repository and architecture
@@ -118,10 +123,10 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1. One spike | Looks round 2 and the toolkit in one spike | The owner: "1. okay one spike is fine" | owner |
 | 2. Where the prototypes go | New look code in `theater/effects` (`domain/` pure rules and parameter types, `presentation/` components and shaders under `shaders/`), as the lighting spike did; the lab and the definition reader in `tool/story_player/` | The later plans build on these files; the stage stays untouched so the format plan can follow cleanly | lighting spike |
-| 3. Definition format (draft) | JSON files with an envelope `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, one file per axis (`moods`, `weathers`, `seasons`, `times`, `variants`, `toolkit`); each definition has `id` (lower camel case, unique per axis), `axis`, `labels` (`de`, `en`), `writerHint` (one English sentence the writer reads), and its parameters (grade, glow scaling, particle factor, variant picks, transition pace …); a JSON Schema draft next to them; unknown keys rejected, every key written (ADR-0006 style); an unknown id at play time falls back to the axis's neutral entry. The spike settles the parameter names and states which renderers stay code | The owner: "make everything extensible now if you can … What cannot be done via definition files could be done via interfaces"; plan 4 turns the draft into the shipped definitions and their loader; ids (not enums) let a later upload add looks without a format bump | owner, isaqb |
+| 3. Definition format (draft) | JSON files with an envelope `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, one file per axis (`moods`, `weathers`, `seasons`, `times`, `variants`, `toolkit`); each definition has `id` (lower camel case, unique per axis), `axis`, `labels` (`de`, `en`), `writerHint` (one English sentence the writer reads), and its parameters (grade, glow scaling, particle factor, variant picks, transition pace …); a JSON Schema draft next to them without `additionalProperties: false`. Under ADR-0026 (accepted 2026-12-20, after revision 1): an unknown key is kept with the definition and ignored (a debug note lists it), a file of a newer version is read as far as understood, a broken definition is skipped and the rest load; every known key is written; an unknown id at play time falls back to the axis's neutral entry. The spike settles the parameter names and states which renderers stay code | The owner: "make everything extensible now if you can … What cannot be done via definition files could be done via interfaces"; plan 4 turns the draft into the shipped definitions and their loader; ids (not enums) let a later upload add looks without a format bump | owner, isaqb, ADR-0026 |
 | 4. Effect variants | A variant is a parameter set of an existing renderer (`lightning.diagonal`, `clouds.storm`, `rain.downpour` …), picked by the mood look or named by the writer; a renderer is code; the spike keeps the number of renderers small | Variants as data are the extensible part; a renderer per variant would multiply code | isaqb |
 | 5. The toolkit check | `test/eval/looks/toolkit_eval.dart` (+ `_test.dart` skipped in CI, as the other evals): 12 scene descriptions (text only: the story spike's and modifiers spike's stored answers' scenes, plus 4 written here for a magic burst, a sunset, a moonlit night and a snowstorm) and the draft definitions' ids and the toolkit's parameter schema; each model (the `story` slot's default and its fallback, as `models.json` names them) answers per scene: the scene's look axes, effect variants and up to two toolkit uses; scored automatically (valid against the schema, within ranges, ids known) and read with a rubric (fits the scene, readable, not chaotic; 0–2 each) from lab screenshots of the answers; one tightening of the instructions within the budget | The owner: "experiment with the ai on what works"; text only keeps every drawing on the device | owner |
-| 6. Budget | At most **0.50 USD** on the owner's key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, read only inside the command, never printed), the key's usage noted before and after each run in the execution notes; stop at the cap and report what is left | The batch's budget (1.00 USD in all, FIRST_DRAFT.md "Lighting & looks"); text-only requests are cheap | owner |
+| 6. Budget | At most **0.50 USD** on the owner's key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, read only inside the command, never printed), the key's usage noted before and after each run in the execution notes; stop at the cap and report what is left | The batch's budget (1.00 USD in all, FIRST_DRAFT.md "Lighting & looks"); text-only requests are cheap. On 2026-12-21 about 2.4 USD were left on the key, 0.35 of them reserved for the batch "Easy AI access & content safety", so the cap fits | owner |
 | 7. Defaults | The spike chooses the defaults (glow shapes and strengths, night darkness, transitions, grades, variants per mood) with a one-line reason each; they bind plans 3–6 unless the owner changes them before plan 3 starts (the coordinator shows the evaluation to the owner) | The owner: "you choose some reasonable defaults for glow, transitions etc."; the batch is pre-approved and the story stays king | owner |
 | 8. Cost | The lab's benchmark (`LIGHTING_LAB_AUTO=bench`) gains the new looks and a new worst combination (strong night, a season, a mood grade, a colour wash, storm clouds, the diagonal lightning, custom particles from a figure sprite, rain); debug builds on the Android emulator and the iPhone simulator, as the lighting spike measured | Same method, comparable numbers | lighting spike |
 
@@ -163,7 +168,8 @@ flowchart LR
 - Decision 8; `docs/evaluations/looks.md` with the three binding sections, screenshots (kept small; derivatives of
   the six photos allowed, owner 2026-12-19), the recommendations and the owner's optional review points;
   `docs/evaluations/index.md`; `theater.md` ("Effects": the new prototypes, not wired); `TASKS.md` (this line ticked
-  with the report link; adjust plans 2–6's lines if the spike changes their scope); `docs/log.md`.
+  with the report link; adjust plans 2–6's lines if the spike changes their scope; the scary variants' list linked
+  from the easy AI access batch's plan 2 line); `docs/log.md`.
 - Batch pipeline: `/code-review` medium, PR, CI green, merge, next branch `feat/glow-tags`.
 - Check: OKF validator conformant (2 known warnings), `python3 scripts/check_boundaries.py` 0.
 
@@ -181,4 +187,18 @@ extension: paid OpenRouter requests, text only, through the app's gateway with `
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20; findings in plans 3–5
 and the batch's PR); submitted with the batch.
 
-Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.").
+Revision 2 (2026-12-21, before the batch runs) — self-review against what was delivered since:
+- the format the spike prepares is v5 (One-tap plan 1 took v4);
+- the draft definition format follows ADR-0026 (Decision 3);
+- the defaults per tone start from round 2's tone texts;
+- the evaluation lists the scary variants for the audience limits of the easy AI access batch's plan 2;
+- the start point is `main` after the review fixes;
+- the budget is checked against the key.
+
+These changes only apply decisions the owner has already approved: the batch's approval of 2026-12-20, ADR-0026
+(2026-12-20), the review fixes (2026-12-21) and the audience decision ("All stories must be marked with their intended
+audience", 2026-12-21). The rest adapts the plan to delivered code, so the revision is covered by those approvals.
+It changes no product behaviour beyond them.
+
+Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
+revision 2 covered by that approval and the owner's decisions named above.
