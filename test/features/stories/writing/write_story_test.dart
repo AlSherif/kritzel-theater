@@ -275,16 +275,24 @@ void main() {
     final end = await writer().write(onMeadow()) as WriteFailed;
     expect(end.problem, isA<AuthorOwnLinesLost>());
     expect(await stories.stories(), isEmpty);
-    final kept = await writer().keep(written, onMeadow(), null);
+    final kept = await writer().keep(written, onMeadow(), null) as Written;
     expect(kept.saved, isTrue);
     expect(
         kept.story.sources, const [DrawingRef('picked'), DrawingRef('meadow')]);
   });
 
+  test('keep: stopped waiting meanwhile, the story is stored quietly',
+      () async {
+    final written = await FakeScriptAuthor().write(meadowRequest());
+    expect(await writer().keep(written, onMeadow(), null, waiting: () => false),
+        isA<WrittenLate>());
+    expect((await stories.stories()).single.marks, contains(SystemMark.draft));
+  });
+
   test('keep: unreadable libraries keep the pictures alone', () async {
     material.failDrawings = true;
     final written = await FakeScriptAuthor().write(meadowRequest());
-    final kept = await writer().keep(written, onMeadow(), null);
+    final kept = await writer().keep(written, onMeadow(), null) as Written;
     expect(kept.story.sources, const [DrawingRef('picked')]);
   });
 
@@ -325,6 +333,9 @@ void main() {
           story.copyWith(title: 'Renamed'), late.authored, late.request,
           keepTitle: true);
       expect(applied.story.title, 'Renamed');
+      final shown = await w.changedStory(story, late.authored, late.request);
+      expect(shown.title, late.authored.title);
+      expect(await stories.story(story.id), isNotNull);
     });
 
     test('too much, a writer problem, unreadable', () async {
