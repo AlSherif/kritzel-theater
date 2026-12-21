@@ -231,3 +231,13 @@ the same per-figure record, so the choice changes no format. Approved by the own
   cross-module port, so `app_overrides.dart` is unchanged (`findPartsProvider` is inside `drawings`); (8) the
   "Find parts" hint now names the mouth (en/de). Tests: use case 11, chain 15, writing 213 (screen with the parts row),
   drawings + stories 2002 passed.
+- T4 done (d36fa4e, eb59c41): `FigureImage.mouth` (`SpriteBox`, the theater's own box), filled by
+  `StageTheaterImages` from the figure's description; `FigureComponent.startTalking({cueMoves})`/`stopTalking()` with a
+  mouth layer (the sprite's mouth slice, top-centre anchor, scale y 1.0–1.35, open/nearly closed about 5 times a second
+  with randomness) or a talk layer (±3° at 3 Hz about the feet, 200 ms fade), nothing under reduced motion;
+  `theater_game.dart` calls them beside `startCue`/`endCue` and for leaving figures; probe `talkOf(role)`. Tests:
+  `talking_test.dart` 7, theater + app + tool 523 passed; `integration_test/mouths_test.dart` and the extended
+  `one_tap_story_test.dart` passed on my own Android phone emulator clone (`Mouths_Phone_Agent`, API 34): 2 and 7.
+- T5 started: truth file `test/fixtures/drawings/real/mouths.json` (13 actors the app asks: 10 with a mouth, 1 without,
+  2 too faint), eval `test/eval/mouths_eval.dart` with dry run. Key usage before the live check: 3.1073 USD of 6
+  (2.8927 left); cap 0.10 USD.
