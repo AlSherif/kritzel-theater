@@ -33,6 +33,10 @@ import 'support/quiet_hints.dart';
 /// A story plays from the library through the stage's real images: while the fox's line plays
 /// the probe reports it talking with its mouth, which opens and closes, and after the line it is
 /// closed; the hedgehog's line makes it wobble. Screenshot `mouth-talking`.
+///
+/// The test ends each line itself ([_HeldVoice]): a CI emulator draws this stage at times only
+/// every one to three seconds (screenshot surface), so a line of a fixed length could pass with
+/// only a sample or two of the mouth. Each line lasts until the test has watched enough.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -99,7 +103,7 @@ void main() {
       InvalidScript(:final issues) => throw StateError('$issues'),
     };
 
-    final voice = _TimedVoice();
+    final voice = _HeldVoice();
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(
@@ -136,18 +140,21 @@ void main() {
     expect(stage.talkOf(fox)!.hasMouth, isTrue);
     expect(stage.talkOf(fox)!.motion, TalkMotion.mouth);
     expect(stage.talkOf(hog)!.hasMouth, isFalse);
+    // Watch the fox's line (held open by the voice) until the mouth has opened wide and then
+    // closed again: below a third of the widest opening seen, which an open mouth never is
+    // (it opens to 60–100 % of its stretch and closes to under 10 %).
     var widest = 0.0, closedAgain = false;
-    final clock = Stopwatch()..start();
-    while (clock.elapsed < const Duration(milliseconds: 1500)) {
-      await tester.pump(const Duration(milliseconds: 20));
+    await until('the mouth opens and closes again', () {
       final talk = stage.talkOf(fox)!;
-      if (!talk.talking) break;
+      expect(talk.talking, isTrue, reason: 'the fox talks until its line ends');
       if (talk.mouthOpen > widest) widest = talk.mouthOpen;
-      if (widest > 0.15 && talk.mouthOpen < 0.05) closedAgain = true;
-    }
+      if (widest > 0.15 && talk.mouthOpen < widest / 3) closedAgain = true;
+      return closedAgain;
+    });
     await binding.takeScreenshot('mouth-talking');
     expect(widest, greaterThan(0.15), reason: 'the mouth opened');
     expect(closedAgain, isTrue, reason: 'and closed again');
+    voice.endLine();
 
     await until('the hedgehog speaks', () => stage.talkOf(hog)!.talking);
     expect(stage.talkOf(hog)!.motion, TalkMotion.wobble);
@@ -159,8 +166,8 @@ void main() {
   });
 }
 
-/// Speaks each line for 2 seconds (long enough to watch the mouth), stops at once.
-class _TimedVoice implements VoiceSource {
+/// Speaks each line until the test calls [endLine] (or [release]).
+class _HeldVoice implements VoiceSource {
   Completer<void>? _line;
   var _released = false;
 
@@ -170,22 +177,22 @@ class _TimedVoice implements VoiceSource {
   @override
   Future<void> speak(SpokenLine line) async {
     if (_released) return;
-    final done = _line = Completer<void>();
-    Timer(const Duration(seconds: 2), () {
-      if (!done.isCompleted) done.complete();
-    });
-    await done.future;
+    await (_line = Completer<void>()).future;
   }
 
-  @override
-  Future<void> stop() async {
+  /// Ends the line being spoken.
+  void endLine() {
     final line = _line;
     if (line != null && !line.isCompleted) line.complete();
   }
 
+  @override
+  Future<void> stop() async => endLine();
+
+  /// Ends the line being spoken and every later one at once.
   void release() {
     _released = true;
-    stop();
+    endLine();
   }
 }
 
