@@ -68,18 +68,22 @@ class LibraryAccess extends DatabaseAccessor<DrawingsDatabase>
           .map((row) => row.id)
           .get();
 
-  /// Deletes the drawings [ids]; their figures (with tags and metadata) and derived drawings go
-  /// with them by cascade.
+  /// Deletes the drawings [ids]; their figures (with every row linked to them) and derived
+  /// drawings go with them by cascade.
   Future<void> deleteDrawings(List<String> ids) =>
       (delete(drawings)..where((t) => t.id.isIn(ids))).go();
 
   // Figures.
 
-  /// The figures (of [drawing], else of every drawing) in the order they were saved, with their
-  /// tags; plates only [withPlates].
+  /// The figures (of [drawing], else of every drawing) in the order they were saved
+  /// (`save_order`), with their tags; plates only [withPlates].
   Future<List<Figure>> readFigures(
       {DrawingId? drawing, bool withPlates = false}) async {
-    final query = select(figures)..orderBy([(t) => OrderingTerm.asc(t.rowId)]);
+    final query = select(figures)
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.saveOrder),
+        (t) => OrderingTerm.asc(t.rowId),
+      ]);
     if (drawing != null) {
       query.where((t) => t.drawingId.equals(drawing.value));
     }
@@ -134,7 +138,10 @@ class LibraryAccess extends DatabaseAccessor<DrawingsDatabase>
   }
 
   /// The rows of [DrawingLibrary.saveFigures]: [drawing]'s cut-outs become [drafts] (under
-  /// [ids]), in that order. Returns the saved figures and the ids of the removed ones.
+  /// [ids]), in that order. A kept figure's row is updated in place, so every row linked to it
+  /// (tags, metadata, the parts and assessment records, whatever a newer version added) stays;
+  /// only the removed figures' rows go, theirs by cascade. Returns the saved figures and the ids
+  /// of the removed ones.
   Future<(List<Figure>, Set<FigureId>)> saveCutOuts(DrawingId drawing,
       List<FigureId> ids, List<FigureDraft> drafts, DateTime now) async {
     await _ownerOf(drawing, drafts);
@@ -172,9 +179,9 @@ class LibraryAccess extends DatabaseAccessor<DrawingsDatabase>
             drafts[i].familyEdited,
             existing[ids[i]]),
     ];
-    // Delete and re-insert, so row order follows the drafts. Plates stay.
-    await replaceCutOuts(drawing, saved);
-    return (saved, existing.keys.where((id) => !keptIds.contains(id)).toSet());
+    final removed = existing.keys.where((id) => !keptIds.contains(id)).toSet();
+    await _writeCutOuts(saved, existing.keys.toSet(), removed);
+    return (saved, removed);
   }
 
   /// [figure] with the family's marks: [marks] (the draft's), and for a kept figure
@@ -207,7 +214,7 @@ class LibraryAccess extends DatabaseAccessor<DrawingsDatabase>
           foundByAi: drafts[i].foundByAi,
         ),
     ];
-    await insertFigures(added);
+    await _insertFigures(added);
     return added;
   }
 
@@ -251,40 +258,60 @@ class LibraryAccess extends DatabaseAccessor<DrawingsDatabase>
       // The family's name stays theirs (the AI scan never overwrites it).
       familyEdited: previous?.familyEdited ?? const {},
     );
-    await upsertFigure(plate);
+    if (previous == null) {
+      await _insertFigures([plate]);
+    } else {
+      // In place: the plate keeps its rows (tags, metadata) and its place in the save order.
+      await writeFigure(plate);
+    }
     return plate;
   }
 
-  /// Replaces [drawing]'s cut-outs by [saved], in that order (row order is save order), with
-  /// their tags. Its plates stay. The delete takes the old rows' tags and metadata along by
-  /// cascade: the caller writes the kept figures' metadata again.
-  Future<void> replaceCutOuts(DrawingId drawing, List<Figure> saved) async {
-    await (delete(figures)
-          ..where((t) => t.drawingId.equals(drawing.value) & t.plate.isNull()))
-        .go();
-    await batch((batch) {
-      batch.insertAll(figures, saved.map(figureToRow).toList());
-      batch.insertAll(figureTags, [
-        for (final figure in saved)
-          for (final tag in figure.tags)
-            FigureTagsCompanion.insert(figureId: figure.id.value, tag: tag),
-      ]);
-    });
+  /// Writes [saved] (a drawing's cut-outs in their new order): a kept one ([existing]) is updated
+  /// in place, a new one inserted, each with the next save order in this order (as a re-insert
+  /// would have ordered them); the [removed] ones are deleted. Plates stay.
+  Future<void> _writeCutOuts(
+      List<Figure> saved, Set<FigureId> existing, Set<FigureId> removed) async {
+    if (removed.isNotEmpty) {
+      await (delete(figures)
+            ..where((t) => t.id.isIn([for (final id in removed) id.value])))
+          .go();
+    }
+    var order = await _nextSaveOrder();
+    for (final figure in saved) {
+      final row = figureToRow(figure, saveOrder: order++);
+      if (existing.contains(figure.id)) {
+        await (update(figures)..where((t) => t.id.equals(figure.id.value)))
+            .write(row);
+      } else {
+        await into(figures).insert(row);
+      }
+    }
   }
 
-  Future<void> insertFigures(List<Figure> added) => batch(
-      (batch) => batch.insertAll(figures, added.map(figureToRow).toList()));
+  /// Inserts [added] (new figures) after every saved figure, in this order.
+  Future<void> _insertFigures(List<Figure> added) async {
+    final first = await _nextSaveOrder();
+    await batch((batch) => batch.insertAll(figures, [
+          for (final (i, figure) in added.indexed)
+            figureToRow(figure, saveOrder: first + i),
+        ]));
+  }
 
-  /// Writes [figure] (a plate) as an upsert, not a replace: replacing the row would delete its
-  /// tags and metadata by cascade.
-  Future<void> upsertFigure(Figure figure) =>
-      into(figures).insertOnConflictUpdate(figureToRow(figure));
+  /// The save order after every stored figure's.
+  Future<int> _nextSaveOrder() async {
+    final last = figures.saveOrder.max();
+    final row = await (selectOnly(figures)..addColumns([last])).getSingle();
+    return (row.read(last) ?? 0) + 1;
+  }
 
+  /// Writes [figure]'s fields in place; its save order and every row linked to it stay.
   Future<void> writeFigure(Figure figure) =>
       (update(figures)..where((t) => t.id.equals(figure.id.value)))
           .write(figureToRow(figure));
 
-  /// Deletes [id]'s row; its tags, metadata and parts record go with it by cascade.
+  /// Deletes [id]'s row; every row linked to it (tags, metadata, the parts and assessment
+  /// records) goes with it by cascade.
   Future<void> deleteFigure(FigureId id) =>
       (delete(figures)..where((t) => t.id.equals(id.value))).go();
 

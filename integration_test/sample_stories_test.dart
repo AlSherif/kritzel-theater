@@ -5,13 +5,10 @@ import 'dart:io';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
 import 'package:kritzel_theater/app/sample_install.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -25,6 +22,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// The sample stories on a real device (plan sample-stories): a fresh install (empty
 /// libraries) installs the app's sample pack from its assets, offline. The Stories tab lists
@@ -121,11 +119,10 @@ void main() {
       await stories.close();
       await stageSets.close();
     });
-    final container = ProviderContainer(overrides: [
+    final container = kritzelAppContainer(overrides: [
       drawingLibraryProvider.overrideWithValue(drawings),
       stageSetLibraryProvider.overrideWithValue(stageSets),
       storyLibraryProvider.overrideWithValue(stories),
-      ...appOverrides(),
     ]);
     addTearDown(container.dispose);
     final memory = _Memory();
@@ -138,8 +135,7 @@ void main() {
     expect(await tester.runAsync(() => stories.story(english)), isNotNull);
 
     await binding.convertFlutterSurfaceToImage();
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: container, child: const KritzelTheaterApp()));
+    await pumpKritzelAppIn(tester, container);
     await tester.pumpAndSettle();
 
     // The home plays the English sample story.

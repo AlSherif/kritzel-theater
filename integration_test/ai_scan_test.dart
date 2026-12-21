@@ -5,10 +5,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show aiAccountConnectedProvider;
@@ -35,6 +33,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/start_app.dart';
 
 /// The AI scan on a real device with the real OpenCV and a fake AI (no key, no request leaves
 /// the device): the fake "sees" what the segmenter finds and names each figure. (a) Two demo
@@ -135,18 +134,15 @@ void main() {
     final analyzer =
         _SeeingAnalyzer(locale.languageCode, seesFirstAsTwo: seesFirstAsTwo);
     await binding.convertFlutterSurfaceToImage();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        photoSourceProvider
-            .overrideWithValue(_Source([for (final p in photos) _Photo(p)])),
-        drawingAnalyzerProvider.overrideWithValue(analyzer),
-        if (model != null) figureModelProvider.overrideWithValue(model),
-        // An AI account is connected (the key itself is never read here).
-        aiAccountConnectedProvider.overrideWith((ref) async => connected),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester, overrides: [
+      drawingLibraryProvider.overrideWithValue(library),
+      photoSourceProvider
+          .overrideWithValue(_Source([for (final p in photos) _Photo(p)])),
+      drawingAnalyzerProvider.overrideWithValue(analyzer),
+      if (model != null) figureModelProvider.overrideWithValue(model),
+      // An AI account is connected (the key itself is never read here).
+      aiAccountConnectedProvider.overrideWith((ref) async => connected),
+    ]);
     await tester.pumpAndSettle();
     return (library, analyzer);
   }

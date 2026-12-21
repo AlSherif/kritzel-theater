@@ -28,6 +28,7 @@ import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/start_app.dart';
 
 /// The whole M2 loop on a real device with the real OpenCV, in English: the owner's real
 /// photo `girl-in-her-room.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
@@ -169,17 +170,14 @@ void main() {
         () async => Directory('${root.path}/stories'));
     addTearDown(stageSets.close);
     await binding.convertFlutterSurfaceToImage();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        stageSetLibraryProvider.overrideWithValue(stageSets),
-        photoSourceProvider.overrideWithValue(_Source([
-          _Photo(realPhotos['girl-in-her-room']!),
-          _Photo(sheetPhoto),
-        ])),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester, overrides: [
+      drawingLibraryProvider.overrideWithValue(library),
+      stageSetLibraryProvider.overrideWithValue(stageSets),
+      photoSourceProvider.overrideWithValue(_Source([
+        _Photo(realPhotos['girl-in-her-room']!),
+        _Photo(sheetPhoto),
+      ])),
+    ]);
     await tester.pumpAndSettle();
 
     // Scan both photos, then review the figures of each drawing.

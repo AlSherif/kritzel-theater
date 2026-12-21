@@ -257,6 +257,37 @@ void main() {
       expect(await fileCount(), 2 + 4, reason: 'the owl files are deleted');
     });
 
+    test(
+        'the save order: a review save moves the drawing\'s cut-outs to the end '
+        'in the drafts\' order; an added figure and a field write keep the rest '
+        '(schema 13, review E3)', () async {
+      final other = await library.addDrawing(jpeg([2]));
+      final [fox, owl] = await library.saveFigures(
+          drawing.id, [draft(name: 'Fox'), draft(name: 'Owl', sprite: 2)]);
+      final [kite] =
+          await library.saveFigures(other.id, [draft(name: 'Kite', sprite: 3)]);
+      Future<List<String?>> names({DrawingId? drawing}) async =>
+          [for (final f in await library.figures(drawing: drawing)) f.name];
+      expect(await names(), ['Fox', 'Owl', 'Kite']);
+
+      // Reordered, one new in between: as a delete and re-insert would order them.
+      await library.saveFigures(drawing.id, [
+        draft(id: owl.id, name: 'Owl', sprite: 2),
+        draft(name: 'Bee', sprite: 4),
+        draft(id: fox.id, name: 'Fox'),
+      ]);
+      expect(await names(), ['Kite', 'Owl', 'Bee', 'Fox']);
+      expect(await names(drawing: drawing.id), ['Owl', 'Bee', 'Fox']);
+
+      await library.updateFigure(kite.id, name: 'Kite 2');
+      final [ant] =
+          await library.addFigures(other.id, [draft(name: 'Ant', sprite: 5)]);
+      expect(await names(), ['Kite 2', 'Owl', 'Bee', 'Fox', 'Ant']);
+      expect(ant.drawing, other.id);
+      expect([for (final e in await library.figureEntries()) e.figure.name],
+          ['Kite 2', 'Owl', 'Bee', 'Fox', 'Ant']);
+    });
+
     test('a failed save leaves the files of kept figures as they were',
         () async {
       final [fox] = await library.saveFigures(drawing.id, [draft(sprite: 1)]);

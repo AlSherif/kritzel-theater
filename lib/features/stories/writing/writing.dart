@@ -95,6 +95,8 @@ export 'domain/translate_story_use_case.dart'
     show TranslateStory, TranslationNotStored, withoutRecordings;
 export 'presentation/create_story_screen.dart'
     show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
+export 'presentation/library_doors.dart'
+    show LibraryStoryDoors, LibraryTripBar, LibraryTripCollector;
 export 'presentation/library_trip.dart'
     show LibraryTrip, VisitLibrary, visitLibraryOverrides, visitLibraryProvider;
 export 'presentation/one_tap_screen.dart' show OneTapScreen;

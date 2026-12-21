@@ -64,7 +64,10 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   chain-use-cases → one-tap-story → screen-hints → story-types-b-c → versions-and-translation → mouths →
   ask-the-ai-again → modifiers-round-2; story format v4 and ADR-0026 "Robustness and extensibility" in plan 1) is done,
   merged as PRs #151, #153, #154, #155, #156, #157, #158 and #160 (with its close-out PR; the owner's device checks are
-  open, listed in `TASKS.md`); next: its architecture review, then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
+  open, listed in `TASKS.md`); its architecture review merged as PR #162 (findings E1–E8, decided by the owner
+  2026-12-21: "fix everything as recommended, but rather sooner than later"); next: the single plan
+  review-fixes-one-tap-story (E3–E7, `docs/plans/m4-single-review-fixes-one-tap-story.md`), then a single plan for E1 +
+  E2 (one `WriteStory` use case, then the part `one_tap`), then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
   it runs; see `TASKS.md`), then the single plan tablet-effects (`docs/plans/m4-single-tablet-effects.md`), then the
   architecture review of "Lighting & looks". "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
   right, go ahead, make the plans and implement as planned."; plans written, revision 1 each,
@@ -239,6 +242,11 @@ device job builds the app once: `.github/scripts/write_test_entry.sh` writes `in
 a fresh install, its own result and retries as before (plan device-tests-build-once). If the app restarts after the
 selection (a cold Android emulator can recreate the activity, whose new engine runs `main` again in the same process),
 the driver ends the attempt at once and the runner retries it after a device reset (`RESTART_RETRIES`, default 2).
+Before the first file the runner runs the optional `DEVICE_SETTLE` hook once (bounded by `SETTLE_TIMEOUT`, default
+300 s; its failure fails nothing; its result goes to `results.txt`): the Android jobs pass `.github/scripts/android_settle.sh`,
+which waits until the cold-booted emulator's own start-up work has calmed down (1-minute load below 2, at most 240 s).
+A local Android run matches CI with a cold boot, animations off and the same hook. Every integration test starts the
+app through `integration_test/support/start_app.dart`, which applies `appOverrides()` (a guard test checks it).
 Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI ran it
 before: `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
 (`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks), or the whole suite the way
