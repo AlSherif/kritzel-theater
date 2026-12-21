@@ -59,14 +59,12 @@ final createStoryChoicesProvider =
     Provider<CreateStoryChoices>((ref) => CreateStoryChoices());
 
 /// "One picture, one tap" as a use case (plan one-tap-story): `drawings`' chain, the stage set
-/// core, the writer and the story store.
+/// core and the one write path ([writeStoryProvider]).
 final oneTapStoryProvider = Provider<OneTapStory>((ref) => OneTapStory(
       findFigures: ref.watch(findFiguresProvider),
       figures: ref.watch(figureCatalogProvider),
       stageSets: ref.watch(stageSetFromPicturesProvider),
-      material: ref.watch(storyMaterialProvider),
-      author: ref.watch(scriptAuthorProvider),
-      library: ref.watch(storyLibraryProvider),
+      writer: ref.watch(writeStoryProvider),
     ));
 
 /// The translator (plan versions-and-translation): on `ai_access`'s gateway, the story slot.
