@@ -198,3 +198,10 @@ Approved by the owner 2026-12-20 with the answers above (revision 1).
   disabled with "Hints can't be spoken on this device" after the voice failed once (no probe before). Tests:
   `flutter test test/features/audio test/features/theater/stage/theater_screen_test.dart` 361 passed;
   `check_boundaries` 0 violations.
+- T2 done (6ce2b7d): `VoiceSettingsScreen` became `VoiceSettingsSection` (`voice_settings_section.dart`, its
+  heading "Voices", no Scaffold, no `dictation` import; `parts.audio.voices: ["playback"]`); `lib/app/sound_and_speech_screen.dart`
+  composes it with `DictationSettingCard` and `HintSettingCard` (newly exported by `audio.dart`); the hub's tile
+  `settingsSoundAndSpeech` ("Sound and speech" / "Ton und Sprache") replaces "Voices"; `settingsVoicesHint` removed.
+  Tests moved to the section (`voicesPage` helper), `test/app/sound_and_speech_screen_test.dart` (four sizes, en/de),
+  integration `voice_settings_test` and `dictation_test` use the new tile. `flutter test test/app test/features/audio`
+  451 passed; `check_boundaries` 0 violations.
