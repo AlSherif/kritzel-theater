@@ -1,0 +1,17 @@
+{
+  "what": "Hase mit Krone",
+  "name": "Hoppel",
+  "role": "actor",
+  "makesSounds": true,
+  "view": "side_right",
+  "heading": 0,
+  "sizeClass": "small",
+  "summary": "Ein brauner Hase mit langen Ohren und einer goldenen Krone.",
+  "tags": {
+    "kind": ["animal", "hare"],
+    "form": ["round"],
+    "mood": ["cheerful"],
+    "character": ["curious"],
+    "pose": ["standing"]
+  }
+}
