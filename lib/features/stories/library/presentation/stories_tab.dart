@@ -9,10 +9,12 @@ import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
 import '../domain/story.dart';
 import '../domain/story_library.dart';
+import '../domain/story_versions.dart';
 import 'story_editing.dart';
 import 'story_providers.dart';
 import 'story_stage.dart';
@@ -22,22 +24,35 @@ import 'story_stage.dart';
 /// Completes when what it opened is closed again (the tab opens one thing at a time).
 typedef OpenStory = Future<void> Function(BuildContext context, StoryId story);
 
-/// Which stories the Stories tab shows (plan prompt-screen, Decision 14).
+/// Which stories the Stories tab shows (plan prompt-screen, Decision 14): "All" groups a story's
+/// versions into one card (plan versions-and-translation), the others list stories singly.
 enum StoriesFilter { all, drafts, samples }
+
+/// What the family picked for a version in the versions sheet.
+enum _VersionAction { open, edit, makeNewFrom, translate, delete }
 
 /// The library's Stories tab (a body without a Scaffold; the app shell hosts it): "Create a
 /// story" ([onMakeStory]), a filter row (all, drafts, and samples once there are any), then the
 /// stored stories as cards (the first source picture, or paper, the title, the language, the
-/// marks as chips and the date), newest first. Tapping a story or its round "Play" button
+/// marks as chips and the date), newest first. Under "All", the stories linked by "based on"
+/// (versions and translations, plan versions-and-translation) share one card: the newest version
+/// with its number ("Version 3"), a badge with the chain's languages when it has more than one,
+/// and "Versions", a sheet listing every version with its number, language, date and marks,
+/// each with the card's actions. Tapping a story or its round "Play" button
 /// plays it in its own language (in the theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
 /// Every card offers "Edit" (the story editor, through [StoryEditing]; plan record-in-place) and
-/// "Make a new story from this" ([onMakeNewFrom]); deleting is behind the
+/// a menu with "Make a new story from this" ([onMakeNewFrom]) and "Translate into …"
+/// ([onTranslate]); deleting is behind the
 /// parent gate, which says how many stories were made from it (they are rebased). A story of a
 /// newer app version or a damaged one shows, but doesn't play. Without stories it says where
 /// they come from. The writer's doors come from the app shell: this part doesn't use `writing`.
 class StoriesTab extends ConsumerStatefulWidget {
   const StoriesTab(
-      {super.key, this.onMakeStory, this.onOpenDraft, this.onMakeNewFrom});
+      {super.key,
+      this.onMakeStory,
+      this.onOpenDraft,
+      this.onMakeNewFrom,
+      this.onTranslate});
 
   /// Null: no "Create a story" button.
   final void Function(BuildContext context)? onMakeStory;
@@ -47,6 +62,9 @@ class StoriesTab extends ConsumerStatefulWidget {
 
   /// Null: no "Make a new story from this".
   final OpenStory? onMakeNewFrom;
+
+  /// Null: no "Translate into …" (plan versions-and-translation).
+  final OpenStory? onTranslate;
 
   @override
   ConsumerState<StoriesTab> createState() => _StoriesTabState();
@@ -123,6 +141,41 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     }
   }
 
+  /// Does [action] for [story] (from its card or the versions sheet).
+  Future<void> _act(StorySummary story, _VersionAction action) async {
+    switch (action) {
+      case _VersionAction.open:
+        await _open(story);
+      case _VersionAction.edit:
+        await _once(
+            () => ref.read(storyEditingProvider).edit(context, story.id));
+      case _VersionAction.makeNewFrom:
+        if (widget.onMakeNewFrom case final make?) {
+          await _once(() => make(context, story.id));
+        }
+      case _VersionAction.translate:
+        if (widget.onTranslate case final translate?) {
+          await _once(() => translate(context, story.id));
+        }
+      case _VersionAction.delete:
+        await _delete(story);
+    }
+  }
+
+  /// The versions sheet of [chain]: every version with its number, language, date and marks;
+  /// what the family picks there is done once the sheet is closed.
+  Future<void> _versions(StoryChain chain) async {
+    final picked = await showFullSheet<(StorySummary, _VersionAction)>(context,
+        closeKey: 'storyVersionsClose',
+        builder: (context) => _VersionsSheet(
+              chain: chain,
+              makeNewFrom: widget.onMakeNewFrom != null,
+              translate: widget.onTranslate != null,
+            ));
+    if (picked == null || !mounted) return;
+    await _act(picked.$1, picked.$2);
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -170,15 +223,30 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     final filter = _filter == StoriesFilter.samples && !samples
         ? StoriesFilter.all
         : _filter;
-    final shown = [
-      for (final story in stories)
-        if (switch (filter) {
-          StoriesFilter.all => true,
-          StoriesFilter.drafts => story.isDraft,
-          StoriesFilter.samples => story.marks.contains(SystemMark.sample),
-        })
-          story,
-    ];
+    final versions = {
+      for (final chain in storyChains(stories))
+        for (final v in chain.versions) v.story.id: v,
+    };
+    // "All": one card per chain (its newest version); the other filters: each story.
+    final List<({StoryVersion version, StoryChain? chain})> cards =
+        filter == StoriesFilter.all
+            ? [
+                for (final chain in storyChains(stories))
+                  (
+                    version: chain.shown,
+                    chain: chain.versions.length > 1 ? chain : null
+                  ),
+              ]
+            : [
+                for (final story in stories)
+                  if (switch (filter) {
+                    StoriesFilter.all => true,
+                    StoriesFilter.drafts => story.isDraft,
+                    StoriesFilter.samples =>
+                      story.marks.contains(SystemMark.sample),
+                  })
+                    (version: versions[story.id]!, chain: null),
+              ];
     return CustomScrollView(
       key: const ValueKey('libraryStories'),
       slivers: [
@@ -214,7 +282,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
             ),
           ),
         ),
-        if (shown.isEmpty)
+        if (cards.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -228,22 +296,31 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
           padding: const EdgeInsets.all(12),
           sliver: SliverGrid.builder(
             gridDelegate: libraryGridOf(context, childAspectRatio: 0.9),
-            itemCount: shown.length,
-            itemBuilder: (context, index) => _StoryCard(
-              story: shown[index],
-              onOpen: () => _open(shown[index]),
-              onDelete: () => _delete(shown[index]),
-              onEdit: shown[index].problem == null
-                  ? () => _once(() => ref
-                      .read(storyEditingProvider)
-                      .edit(context, shown[index].id))
-                  : null,
-              onMakeNewFrom: switch (widget.onMakeNewFrom) {
-                final make? when shown[index].problem == null => () =>
-                    _once(() => make(context, shown[index].id)),
-                _ => null,
-              },
-            ),
+            itemCount: cards.length,
+            itemBuilder: (context, index) {
+              final (:version, :chain) = cards[index];
+              final story = version.story;
+              return _StoryCard(
+                story: story,
+                version: chain == null ? null : version.number,
+                languages: chain == null || chain.languages.length < 2
+                    ? null
+                    : chain.languages,
+                onVersions: chain == null ? null : () => _versions(chain),
+                onOpen: () => _act(story, _VersionAction.open),
+                onDelete: () => _act(story, _VersionAction.delete),
+                onEdit: story.problem == null
+                    ? () => _act(story, _VersionAction.edit)
+                    : null,
+                onMakeNewFrom:
+                    widget.onMakeNewFrom != null && story.problem == null
+                        ? () => _act(story, _VersionAction.makeNewFrom)
+                        : null,
+                onTranslate: widget.onTranslate != null && story.problem == null
+                    ? () => _act(story, _VersionAction.translate)
+                    : null,
+              );
+            },
           ),
         ),
       ],
@@ -252,20 +329,34 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
 }
 
 /// A story's card: its first source picture (or paper), title, language and date; a note
-/// instead of playing when it can't be read here.
+/// instead of playing when it can't be read here. The newest version of a chain also shows its
+/// [version] number, the chain's [languages] when there are several, and "Versions"
+/// ([onVersions]).
 class _StoryCard extends StatelessWidget {
   const _StoryCard(
       {required this.story,
       required this.onOpen,
       required this.onDelete,
       this.onEdit,
-      this.onMakeNewFrom});
+      this.onMakeNewFrom,
+      this.onTranslate,
+      this.version,
+      this.languages,
+      this.onVersions});
 
   final StorySummary story;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
   final VoidCallback? onEdit;
   final VoidCallback? onMakeNewFrom;
+  final VoidCallback? onTranslate;
+
+  /// The version's number in its chain; null for a story without other versions.
+  final int? version;
+
+  /// The chain's languages when it has more than one; null otherwise.
+  final List<String>? languages;
+  final VoidCallback? onVersions;
 
   @override
   Widget build(BuildContext context) {
@@ -300,11 +391,37 @@ class _StoryCard extends StatelessWidget {
                   top: 8,
                   right: 8,
                   child: Wrap(spacing: 6, runSpacing: 6, children: [
-                    Chip(
-                      key: ValueKey('storyLanguage-$id'),
-                      label: Text(story.language.toUpperCase()),
-                      visualDensity: VisualDensity.compact,
-                    ),
+                    // The newest version's number; a tap lists every version.
+                    if ((version, onVersions) case (final n?, final open?))
+                      Tooltip(
+                        message: l10n.storyVersions,
+                        child: ActionChip(
+                          key: ValueKey('storyVersions-$id'),
+                          avatar: const Icon(Icons.layers),
+                          label: Text(l10n.storyVersionNumber(n)),
+                          materialTapTargetSize: MaterialTapTargetSize.padded,
+                          onPressed: open,
+                        ),
+                      ),
+                    if (languages == null)
+                      Chip(
+                        key: ValueKey('storyLanguage-$id'),
+                        label: Text(story.language.toUpperCase()),
+                        visualDensity: VisualDensity.compact,
+                      )
+                    else if (languages case final all?)
+                      Semantics(
+                        label: l10n.storyLanguages(
+                            all.map((l) => _languageName(l10n, l)).join(', ')),
+                        excludeSemantics: true,
+                        child: Chip(
+                          key: ValueKey('storyLanguages-$id'),
+                          avatar: const Icon(Icons.translate),
+                          label:
+                              Text(all.map((l) => l.toUpperCase()).join(' · ')),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
                     // Only the marks this version knows show; others are kept (ADR-0026).
                     for (final (mark, icon, label) in [
                       for (final mark in story.marks)
@@ -391,15 +508,12 @@ class _StoryCard extends StatelessWidget {
                     icon: const Icon(Icons.edit_note),
                     onPressed: onEdit,
                   ),
-                if (onMakeNewFrom != null)
-                  IconButton(
-                    key: ValueKey('makeNewFromStory-$id'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.makeNewFromStory,
-                    icon: const Icon(Icons.call_split),
-                    onPressed: onMakeNewFrom,
-                  ),
+                if (onMakeNewFrom != null || onTranslate != null)
+                  _StoryMenu(
+                      id: id,
+                      language: story.language,
+                      onMakeNewFrom: onMakeNewFrom,
+                      onTranslate: onTranslate),
                 IconButton(
                   key: ValueKey('deleteStory-$id'),
                   constraints:
@@ -472,4 +586,213 @@ class _Paper extends StatelessWidget {
               size: 48, color: Theme.of(context).colorScheme.primary),
         ),
       );
+}
+
+/// The language [tag]'s name ("German", "English"), or the tag itself.
+String _languageName(AppLocalizations l10n, String tag) => switch (tag) {
+      'de' => l10n.storyLanguageGerman,
+      'en' => l10n.storyLanguageEnglish,
+      _ => tag.toUpperCase(),
+    };
+
+/// "Translate into English" / "Ins Deutsche übersetzen" for a story in [language].
+String _translateLabel(AppLocalizations l10n, String language) =>
+    translationTargetOf(language) == 'de'
+        ? l10n.translateIntoGerman
+        : l10n.translateIntoEnglish;
+
+/// A story's menu (key `storyMenu-<id>`): "Make a new story from this" and "Translate into …".
+class _StoryMenu extends StatelessWidget {
+  const _StoryMenu(
+      {required this.id,
+      required this.language,
+      this.onMakeNewFrom,
+      this.onTranslate});
+
+  final String id;
+  final String language;
+  final VoidCallback? onMakeNewFrom;
+  final VoidCallback? onTranslate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<VoidCallback>(
+      key: ValueKey('storyMenu-$id'),
+      tooltip: l10n.storyMore,
+      constraints: const BoxConstraints(minWidth: 200),
+      icon: const Icon(Icons.more_vert),
+      onSelected: (action) => action(),
+      itemBuilder: (context) => [
+        if (onMakeNewFrom case final make?)
+          PopupMenuItem(
+            key: ValueKey('makeNewFromStory-$id'),
+            value: make,
+            height: 56,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.call_split),
+              title: Text(l10n.makeNewFromStory),
+            ),
+          ),
+        if (onTranslate case final translate?)
+          PopupMenuItem(
+            key: ValueKey('translateStory-$id'),
+            value: translate,
+            height: 56,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.translate),
+              title: Text(_translateLabel(l10n, language)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The versions of a chain (plan versions-and-translation): newest first, each with its
+/// number, language, date and marks, and the card's actions; picking one closes the sheet with
+/// the story and the action.
+class _VersionsSheet extends StatelessWidget {
+  const _VersionsSheet(
+      {required this.chain,
+      required this.makeNewFrom,
+      required this.translate});
+
+  final StoryChain chain;
+  final bool makeNewFrom;
+  final bool translate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final shown = chain.shown.story;
+    void pick(StorySummary story, _VersionAction action) =>
+        Navigator.of(context).pop((story, action));
+    return SingleChildScrollView(
+      key: const ValueKey('storyVersionsSheet'),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+              l10n.storyVersionsOf(
+                  shown.title.isEmpty ? l10n.storyUnnamed : shown.title),
+              key: const ValueKey('storyVersionsTitle'),
+              style: theme.textTheme.titleLarge),
+          const SizedBox(height: 8),
+          for (final (:story, :number) in chain.versions)
+            Card(
+              key: ValueKey('storyVersion-${story.id.value}'),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(story.title.isEmpty ? l10n.storyUnnamed : story.title,
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(l10n.storyVersionNumber(number),
+                              key: ValueKey(
+                                  'storyVersionNumber-${story.id.value}'),
+                              style: theme.textTheme.labelLarge),
+                          Chip(
+                            label: Text(story.language.toUpperCase()),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          Text(MaterialLocalizations.of(context)
+                              .formatMediumDate(story.updatedAt.toLocal())),
+                          for (final mark in story.marks)
+                            if (mark == SystemMark.draft)
+                              Chip(
+                                avatar: const Icon(Icons.edit_note),
+                                label: Text(l10n.markDraft),
+                                visualDensity: VisualDensity.compact,
+                              )
+                            else if (mark == SystemMark.sample)
+                              Chip(
+                                avatar: const Icon(Icons.star_outline),
+                                label: Text(l10n.markSample),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                        ]),
+                    if (story.problem == null)
+                      Wrap(spacing: 4, runSpacing: 4, children: [
+                        IconButton.filled(
+                          key: ValueKey('storyVersionOpen-${story.id.value}'),
+                          tooltip: story.isDraft
+                              ? l10n.storyReviewTitle
+                              : l10n.playStory,
+                          constraints:
+                              const BoxConstraints(minWidth: 56, minHeight: 56),
+                          icon: Icon(
+                              story.isDraft ? Icons.edit : Icons.play_arrow),
+                          onPressed: () => pick(story, _VersionAction.open),
+                        ),
+                        IconButton(
+                          key: ValueKey('storyVersionEdit-${story.id.value}'),
+                          tooltip: l10n.editStory,
+                          constraints:
+                              const BoxConstraints(minWidth: 56, minHeight: 56),
+                          icon: const Icon(Icons.edit_note),
+                          onPressed: () => pick(story, _VersionAction.edit),
+                        ),
+                        if (makeNewFrom)
+                          IconButton(
+                            key: ValueKey('storyVersionNew-${story.id.value}'),
+                            tooltip: l10n.makeNewFromStory,
+                            constraints: const BoxConstraints(
+                                minWidth: 56, minHeight: 56),
+                            icon: const Icon(Icons.call_split),
+                            onPressed: () =>
+                                pick(story, _VersionAction.makeNewFrom),
+                          ),
+                        if (translate)
+                          IconButton(
+                            key: ValueKey(
+                                'storyVersionTranslate-${story.id.value}'),
+                            tooltip: _translateLabel(l10n, story.language),
+                            constraints: const BoxConstraints(
+                                minWidth: 56, minHeight: 56),
+                            icon: const Icon(Icons.translate),
+                            onPressed: () =>
+                                pick(story, _VersionAction.translate),
+                          ),
+                        IconButton(
+                          key: ValueKey('storyVersionDelete-${story.id.value}'),
+                          tooltip: l10n.delete,
+                          constraints:
+                              const BoxConstraints(minWidth: 56, minHeight: 56),
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => pick(story, _VersionAction.delete),
+                        ),
+                      ])
+                    else
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton(
+                          key: ValueKey('storyVersionDelete-${story.id.value}'),
+                          tooltip: l10n.delete,
+                          constraints:
+                              const BoxConstraints(minWidth: 56, minHeight: 56),
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => pick(story, _VersionAction.delete),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

@@ -88,9 +88,14 @@ class WritingProblemCard extends StatelessWidget {
       required this.problem,
       this.onRetry,
       this.onKeep,
-      this.retryNotSaved = false});
+      this.retryNotSaved = false,
+      this.message});
 
   final MakerProblem problem;
+
+  /// What to say instead of the problem's own message (the translate screen's words for an
+  /// invalid answer or a story too long).
+  final String? message;
   final VoidCallback? onRetry;
 
   /// Whether "Try again" is offered when the story couldn't be stored (the one-tap screen
@@ -103,19 +108,22 @@ class WritingProblemCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).toLanguageTag();
     final problem = this.problem;
-    final message = switch (problem) {
-      MakerTooMuch() => l10n.makerTooMuch,
-      MakerAiFailed(:final problem, :final dailyLimitResetsAt) =>
-        aiProblemMessage(l10n, problem, language,
-            dailyLimitResetsAt: dailyLimitResetsAt),
-      MakerInvalid() => l10n.makerInvalid,
-      MakerOwnLinesLost(:final lost) => l10n.makerOwnLinesLost([
-          for (final line in lost)
-            line.speaker == null ? line.text : '${line.speaker}: ${line.text}',
-        ].join(' / ')),
-      MakerNotSaved() => l10n.makerNotSaved,
-      MakerFailed() => l10n.actionFailed,
-    };
+    final message = this.message ??
+        switch (problem) {
+          MakerTooMuch() => l10n.makerTooMuch,
+          MakerAiFailed(:final problem, :final dailyLimitResetsAt) =>
+            aiProblemMessage(l10n, problem, language,
+                dailyLimitResetsAt: dailyLimitResetsAt),
+          MakerInvalid() => l10n.makerInvalid,
+          MakerOwnLinesLost(:final lost) => l10n.makerOwnLinesLost([
+              for (final line in lost)
+                line.speaker == null
+                    ? line.text
+                    : '${line.speaker}: ${line.text}',
+            ].join(' / ')),
+          MakerNotSaved() => l10n.makerNotSaved,
+          MakerFailed() => l10n.actionFailed,
+        };
     final retry = switch (problem) {
       MakerTooMuch() => false,
       MakerNotSaved() => retryNotSaved && onRetry != null,

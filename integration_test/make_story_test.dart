@@ -341,6 +341,7 @@ void main() {
     await tapKey(tester, 'reviewDone');
 
     // A new story from this: a new draft based on it, the original stays.
+    await tapKey(tester, 'storyMenu-${draft.id.value}');
     await tapKey(tester, 'makeNewFromStory-${draft.id.value}');
     expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
     final all = await stories.stories();
