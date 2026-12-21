@@ -281,3 +281,4 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
 - Before push: intent to push `feat/review-fixes-one-tap-story` and open the PR.
 - Pushed 395a898 to `feat/review-fixes-one-tap-story`; PR https://github.com/AlSherif/kritzel-theater/pull/164 opened;
   CI run 50848744763, Platform run 50848744622 (CLA 50848744787 passed). Merge and the `Done` line follow once CI is green.
+- Done: merged as PR #164 (af769ad), CI and Platform green on 395a898. Not to be resumed.
