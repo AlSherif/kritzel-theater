@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/data/consent_store.dart';
@@ -21,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/start_app.dart';
 
 /// The AI settings on a real device (iOS simulator, Android emulator) with the real secure
 /// storage, the real preferences and a fake OpenRouter (no network): start screen → settings
@@ -85,13 +85,10 @@ void main() {
       // Android can only capture the Flutter surface after converting it to an image; once per
       // test (a no-op on iOS).
       await binding.convertFlutterSurfaceToImage();
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          openRouterClientProvider
-              .overrideWithValue(OpenRouterClient(http: openRouter)),
-        ],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester, overrides: [
+        openRouterClientProvider
+            .overrideWithValue(OpenRouterClient(http: openRouter)),
+      ]);
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('settings')));
@@ -232,10 +229,8 @@ void main() {
 
       await binding.convertFlutterSurfaceToImage();
       final client = OpenRouterClient(http: openRouter);
-      await tester.pumpWidget(ProviderScope(
-        overrides: [openRouterClientProvider.overrideWithValue(client)],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester,
+          overrides: [openRouterClientProvider.overrideWithValue(client)]);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
@@ -285,7 +280,10 @@ void main() {
 
       // A paid send (the bundled default model) that would cost 2 cents: the parent gate.
       final result = <bool>[];
+      // A new scope (its own key): the app's scope above has more overrides, which a scope
+      // can't drop when it is updated.
       await tester.pumpWidget(ProviderScope(
+        key: UniqueKey(),
         overrides: [openRouterClientProvider.overrideWithValue(client)],
         child: MaterialApp(
           locale: locale,

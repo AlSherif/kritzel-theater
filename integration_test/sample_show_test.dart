@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// The sample show on a real device (iOS simulator, Android emulator), in English: open it from
 /// the start screen, watch it to the end with the device voice (or timed captions when the
@@ -61,7 +60,7 @@ void main() {
     final caption = find.byKey(const ValueKey('caption'));
     final replay = find.byKey(const ValueKey('replay'));
 
-    await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
+    await pumpKritzelApp(tester);
     await tester.pumpAndSettle();
     final start = find.text(l10n.playSampleShow);
     expect(start, findsOneWidget);

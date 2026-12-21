@@ -159,7 +159,7 @@ it uses no module.
 | [`theater`](../modules/theater.md) | The performance: loads a story or a stage set (script and stage sets from `stories`, figures and pictures from `drawings`, voices and clips from `audio`) and plays it as a paper-puppet show with captions; owns Play, Try on stage and Play through (ADR-0023). Level 2: enforced parts (`performance`, `stage`, `effects`), [structure](../modules/theater.md#structure-level-2). | stage settings (speaker cue, caption style, effects look) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites, drawings and their palettes, optional `VoiceSource` and `TheaterClips`; default voice from `audio`), the `TheaterClips` port (ADR-0022), `StageSettingsScreen` ("Stage"), `TryOnStageScreen` with `ShowChoice`, `TheaterStoryStage` (its side of `stories`' `StoryStage`, wired by the shell) |
 | [`editor`](../modules/editor.md) | The story editor: a stored story's scenes and lines, edit a line's text, record a line in place, play from a scene, a scene's stage (drag a role's start place, pinch its size, swap the figure for the story or one scene, swap the background), undo and redo; composed of `stories`, `audio`, the theater's `SceneStartView` and `drawings`' figure chooser; owns no stories, holds only the session (ADR-0023). | none (the session) | `editor.dart`: `StoryEditorScreen`, `EditorStoryEditing` (behind `stories`' `StoryEditing`, wired by the shell) |
 | [`audio`](../modules/audio.md) | The family's sounds and voices: plays clips as they are and speaks lines with the own voices, the device's text-to-speech or the Personal Voice (ADR-0019). Turns speech into text on the device (ADR-0024). Keeps the family's recordings (record sheet, Sounds tab). Speaks the screens' hints under one sound focus (plan screen-hints). Level 2: enforced parts (`playback`, `voices`, `dictation`, `recordings`, `hints`), [structure](../modules/audio.md#structure-level-2). | voice choices (preferred and narrator voice per language, tempo; legacy keys `theater.*`), the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021); the dictation setting `audio.dictation.allowDeviceService`; the hints' memory `audio.hints.on`, `audio.hints.heard`; the recordings (`audio.sqlite`, AAC `.m4a` files in `<app documents>/audio/`, ADR-0019 amendment) | `audio.dart`: the `VoiceSource` port with `SpokenLine`, `VoiceShape`, `VoiceLimits` (no script types), `deviceVoiceProvider`, `voicePacksProvider` (the one wiring point of the voice packs), `registerVoiceLicences`, `VoiceSettingsSection`, `DictationSettingCard`, `HintSettingCard` (composed by the shell's "Sound and speech" page), `ScreenHint` with `HintLine`, `SoundFocus` with `soundFocusProvider`, `AudioPlayback` with `Clip`, `DevicePlayback`; the `Dictation` port with `dictationRoute`, `dictationProvider`, `ensureDictation`, `DictationButton`; `Recording`, the `RecordingCatalog` read port, `Recorder`, `showRecordSheet`, `SoundsTab`, `RecordingTidier` |
-| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records and parts records (`drawings.sqlite`), the cut-out model (bundled; a checked copy on Android) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`SizeClass`, `AiTagChips`; `TagSet` comes from `resources`), `MakeStageSetDrafts`, the `SampleDrawings` port (installs the sample pack's drawings with fixed ids, plan sample-stories), `resourceUsageProvider` ("Used in", "By story", delete dialogs; wired by the shell), figure import (M5) |
+| [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records, parts records and assessment records (`drawings.sqlite`), the cut-out model (bundled; a checked copy on Android) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`SizeClass`, `AiTagChips`; `TagSet` comes from `resources`), `MakeStageSetDrafts`, the `SampleDrawings` port (installs the sample pack's drawings with fixed ids, plan sample-stories), `resourceUsageProvider` ("Used in", "By story", delete dialogs; wired by the shell), figure import (M5) |
 | [`stories`](../modules/stories.md) | Writes, keeps and shares stories and keeps their formats (the script model and its validation, `Story`, the storage and LLM formats) and the stage sets. Level 2: enforced parts (`script`, `stage_sets`, `library`, `writing`: the writer, `ScriptAuthor` on `ai_access`, "Make a story" and the review; later `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v4, ADR-0022, ADR-0026: unknown parts kept, newer stories read as far as understood) with what each uses, their marks and "based on" (schema v4, plan prompt-screen), attachments (M4) | `stories.dart`: the script model whole (`StoryScript`, `validateScript` → `ValidScript`, limits; format v4, ADR-0022); Story model (`Story`, sealed `StoryContent`, `ScriptedStory`, `StoryBrief`); the `StoryStage` port (`storyStageOverrides`, wired by the shell), what the theater reads (`playableStoriesProvider`, `StageSetCatalog`, `stageSetCasting`, `ShowFigure`, the stage set canvas); the library's `StageSetsTab` and `StoriesTab` (the stored stories: make, filter, play in their language, open a draft, make a new story from one, delete), the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` (passed by the shell to the tabs), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); the script's pure edit operations (`LinePath`, `setLineText`, `attachRecording`, `removeRecording`), `StoryLibrary` and the `StoryEditing` port (`storyEditingOverrides`, wired by the shell); the `SampleStories` and `SampleStageSets` ports (install the sample pack's stories and stage sets, plan sample-stories) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016), the cost gate's setting and today's spend (`shared_preferences`) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiProblem` with its messages, `PortableSchema` and `checkPortableSchema`, `AnswerReader`, `AiSettingsScreen` (connect, consent, model per slot, daily limit), `ensureAiConsent`, `ensureAiSend`, `AiSendNotice`, providers |
 | [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references and the tag rules (ADR-0020). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`, `SampleFiles` (how an owner reads its part of the sample pack), the `ResourceUsage` port with `ResourceUse` and `NoResourceUsage` ("where used", answered by the using module); later `ResourceInfo`, `ResourceSearch` |
@@ -222,7 +222,9 @@ sets' descriptions, text only) and lists them as optional in the one text reques
 
 **Build with a trip into the library**: the builder's "Get more from the library" goes through a door it defines
 (`VisitLibrary`); the app shell wires it to the library screen in its trip form, so `stories` knows no library screen
-and the library tabs know no builder (no new module dependency).
+and the library tabs know no builder (no new module dependency). What the trip collects and which doors it hides are
+`writing`'s rules (`LibraryStoryDoors`, `LibraryTripCollector`, review E6); the shell's screen composes the tabs with
+them.
 
 ```mermaid
 sequenceDiagram
@@ -230,7 +232,7 @@ sequenceDiagram
   participant A as App shell (visitLibrary)
   participant L as LibraryHomeScreen, trip form (app) with the tabs of drawings and stories
   M->>A: visitLibraryProvider(context)
-  A->>L: push the library with a trip collector
+  A->>L: push the library with LibraryStoryDoors.trip (stories/writing)
   L->>L: scan, cut, make stage sets as always
   L->>L: "Add to my story" collects figure and stage set ids
   L-->>A: "Back to my story": LibraryTrip(stageSets, figures)
@@ -331,7 +333,9 @@ sequenceDiagram
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated
   entry that imports every test file, and runs each file of its shard on that binary, the host driver selecting the
   file at run time ([plan](../plans/m4-single-device-tests-build-once.md)); an app restart after the selection (an
-  Android activity recreated on a cold emulator) ends the attempt, which is retried in a new process. Tests outside
+  Android activity recreated on a cold emulator) ends the attempt, which is retried in a new process. Every
+  integration test starts the app through `integration_test/support/start_app.dart`, which applies `appOverrides()`,
+  so it runs the wired app (review E5; `test/architecture/integration_app_guard_test.dart`). Tests outside
   `theater` observe the stage only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or
@@ -438,10 +442,12 @@ sequenceDiagram
   its field's stored limit (default 4,000 code points) or an answer over 256 KiB, never one a store could hold
   ([ADR-0016](adr/0016-ai-access-gate.md), last amendment).
 - **`drawings` grows** (about 21,500 hand-written lines after the AI scan, ADR-0017 Consequences; about 25,450 on
-  2026-12-20: `library` 10,550, `review` 7,040, `ai_scan` 3,880, `scanning` 1,830, `library_tabs` 1,580, `rendering` 450): since plan
+  2026-12-20; about 29,010 on 2026-12-21 after "One-tap story": `library` 11,350, `review` 7,120, `ai_scan` 5,790,
+  `scanning` 2,540, `library_tabs` 1,630, `rendering` 450; the barrel exports 131 names): since plan
   [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md) (2026-12-17) it has six parts that the
   boundary check enforces (one database, one barrel). A real split is due when a part needs its own data or is used
-  by another module on its own; `ai_scan` is the first candidate. The one store class (`DriftDrawingLibrary`) queries
+  by another module on its own; `ai_scan` is the first candidate, reconsidered when it gets a fourth kind of record
+  (review E8; today the scan, parts and assessment records). The one store class (`DriftDrawingLibrary`) queries
   through one drift accessor per concern since plan [library-polish](../plans/m4-single-library-polish.md) (review A11
   done, 2026-12-20; [drawings](../modules/drawings.md#data-access-architecture-review-a11)); the accessors stay in
   `library/data` until a part gets its own data.
@@ -457,15 +463,17 @@ sequenceDiagram
   [chain-use-cases](../plans/m4-one-tap-story-1-chain-use-cases.md) (2026-12-20; hand-written lines, generated drift
   code left out): about 18,440 (`stage_sets` 8,250, `writing` 5,430, `library` 2,790, `script` 1,860). `writing`
   takes most of "One-tap story"; each new flow there gets its own session and controller, and `stories` is revisited
-  when `writing` passes about 8,000 lines (review D9). After plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md) `writing` holds
-  about 6,960 lines (2026-12-20). The stage set editor screen was split into its panels
+  when `writing` passes about 8,000 lines (review D9). After the batch "One-tap story" `writing` holds about 9,270 lines and
+  `stories` about 23,580 (`stage_sets` 8,300, `library` 3,490, `script` 2,410; 2026-12-21), past that mark: the owner
+  decided the part `one_tap` above `writing` and one `WriteStory` use case (review E1, E2), before "Lighting & looks"
+  plan 6. The stage set editor screen was split into its panels
   (`stage_sets/presentation/editor/`, 1,545 → about 1,070 lines of screen state).
 - **`theater` holds the performance** (ADR-0023): about 10,650 lines in three enforced parts (`effects` 4,770, `stage`
   4,590, `performance` 1,260; measured 2026-12-20), depending on `stories`, `drawings` and `audio`. The `editor` (plan
   record-in-place) composes the story editor instead of growing it. `theater_game.dart` (about 1,130 lines) gets no
   more: mouths go into `stage/presentation/figure_component.dart`, the looks into the planned part `looks` (review D9).
-- **`audio` keeps sounds and voices** (ADR-0019): about 6,690 lines in four enforced parts (`voices` 3,790, `recordings`
-  1,810, `dictation` 810, `playback` 210; measured 2026-12-20), with two native channels (on-device dictation,
+- **`audio` keeps sounds and voices** (ADR-0019): about 7,390 lines in five enforced parts (`voices` 3,790, `recordings`
+  1,830, `dictation` 830, `hints` 580, `playback` 290; measured 2026-12-21), with two native channels (on-device dictation,
   ADR-0024) and its own database (`audio.sqlite`). The own voices are about 150 MB of bundled models (see above).
 
 ## 12. Glossary

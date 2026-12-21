@@ -234,6 +234,54 @@ void main() {
         reason: 'a broken record is not newer: asking again replaces it');
   });
 
+  test(
+      'a review save keeps a kept figure\'s record (its undo included) and a '
+      'newer version\'s, whatever changed in the cut (review E3)', () async {
+    final stored = await library.applyParts(cat.id, partsOf([part('Schwanz')]));
+    final drawing = cat.drawing;
+    // Re-cut and renamed, with a new figure before it.
+    final [_, recut] = await library.saveFigures(drawing, [
+      FigureDraft(
+        spritePng: Uint8List.fromList([2]),
+        maskPng: Uint8List.fromList([2]),
+        box: PixelBox(x: 300, y: 10, width: 50, height: 50),
+        defaultRole: DefaultRole.movable,
+      ),
+      FigureDraft(
+        id: cat.id,
+        spritePng: Uint8List.fromList([3]),
+        maskPng: Uint8List.fromList([3]),
+        box: PixelBox(x: 25, y: 30, width: 230, height: 220),
+        defaultRole: DefaultRole.actor,
+        name: 'Mieze',
+      ),
+    ]);
+    expect(recut.id, cat.id);
+    final read = (await library.partsRecord(cat.id))!;
+    expect(read.analysedAt, stored.analysedAt);
+    expect([for (final p in read.result.parts) p.label], ['Schwanz']);
+    expect(read.canUndo((await description())!), isTrue);
+
+    const newer = '{"version":99,"parts":[],"future":true}';
+    await (db.update(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .write(const FigurePartAnalysesCompanion(resultJson: Value(newer)));
+    await library.saveFigures(drawing, [
+      FigureDraft(
+        id: cat.id,
+        spritePng: Uint8List.fromList([4]),
+        maskPng: Uint8List.fromList([4]),
+        box: PixelBox(x: 25, y: 30, width: 230, height: 220),
+        defaultRole: DefaultRole.actor,
+        name: 'Mieze',
+      ),
+    ]);
+    final row = await (db.select(db.figurePartAnalyses)
+          ..where((t) => t.figureId.equals(cat.id.value)))
+        .getSingle();
+    expect(row.resultJson, newer, reason: 'a newer record stays byte for byte');
+  });
+
   test('the record JSON keeps everything', () {
     final parts = partsOf([
       PartFinding(label: 'Krone', extras: const {'link': 'glued'}),

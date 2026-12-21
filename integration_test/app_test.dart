@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// Start screen flow on a real device (iOS simulator, Android emulator), in English and German.
 /// Runs in CI through `flutter drive` with `test_driver/integration_test.dart`, which saves the
@@ -31,7 +30,7 @@ void main() {
       tester.platformDispatcher.localesTestValue = [locale];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-      await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
+      await pumpKritzelApp(tester);
       await tester.pumpAndSettle();
 
       final l10n = lookupAppLocalizations(locale);

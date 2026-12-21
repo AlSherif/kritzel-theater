@@ -3,11 +3,8 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
@@ -17,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/library_story.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// Versions and "Translate this story" (plan versions-and-translation) on a device, with a
 /// fake gateway behind the real translator (nothing leaves the device): a stored German story
@@ -33,18 +31,13 @@ void main() {
   /// The world's libraries with [gateway] (it answers the translator).
   Future<void> startApp(
       WidgetTester tester, LibraryStoryWorld w, AiGateway gateway) async {
-    await tester.pumpWidget(ProviderScope(
-      key: UniqueKey(),
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(w.library),
-        stageSetLibraryProvider.overrideWithValue(w.stageSets),
-        storyLibraryProvider.overrideWithValue(w.stories),
-        aiGatewayProvider.overrideWithValue(gateway),
-        aiAccountConnectedProvider.overrideWith((ref) async => true),
-        ...appOverrides(),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester, key: UniqueKey(), overrides: [
+      drawingLibraryProvider.overrideWithValue(w.library),
+      stageSetLibraryProvider.overrideWithValue(w.stageSets),
+      storyLibraryProvider.overrideWithValue(w.stories),
+      aiGatewayProvider.overrideWithValue(gateway),
+      aiAccountConnectedProvider.overrideWith((ref) async => true),
+    ]);
     await tester.pumpAndSettle();
   }
 

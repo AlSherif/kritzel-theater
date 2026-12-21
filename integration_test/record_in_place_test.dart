@@ -5,11 +5,8 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/audio/recordings/data/audio_database.dart';
 import 'package:kritzel_theater/features/audio/recordings/data/drift_recording_library.dart';
@@ -21,6 +18,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// Records with the device's microphone instead of the stand-in (locally, after granting the
 /// simulator the microphone: `xcrun simctl privacy <udid> grant microphone <bundle id>`).
@@ -199,19 +197,16 @@ void main() {
     }
 
     await binding.convertFlutterSurfaceToImage();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        storyLibraryProvider.overrideWithValue(stories),
-        recordingLibraryProvider.overrideWithValue(recordings),
-        if (!_realRecorder)
-          recorderProvider.overrideWithValue(_FileRecorder.new),
-        if (!_realRecorder)
-          recordingPlaybackProvider.overrideWithValue(() => listen),
-        ...appOverrides(
-            stage: TheaterStoryStage(voice: voice, playback: playback)),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester,
+        overrides: [
+          storyLibraryProvider.overrideWithValue(stories),
+          recordingLibraryProvider.overrideWithValue(recordings),
+          if (!_realRecorder)
+            recorderProvider.overrideWithValue(_FileRecorder.new),
+          if (!_realRecorder)
+            recordingPlaybackProvider.overrideWithValue(() => listen),
+        ],
+        stage: TheaterStoryStage(voice: voice, playback: playback));
     await tester.pumpAndSettle();
     await tapKey(tester, 'library');
     await tapKey(tester, 'libraryTab-stories');
