@@ -178,3 +178,21 @@ parts record, the process is a use case in `ai_scan/domain`, the screens are the
   plate refused, cascade, unknown/newer/broken record), migration v11 → v12 (`migration_test.dart`; the plan's
   `drawings_tables_test.dart` is the table-ownership test, updated). `flutter test test/features/drawings/library
   test/architecture`: 336 passed; migration test 88 passed.
+- T3 done (ce7c4d5): use case `ReassessFigure` (`ai_scan/domain/reassess_figure_use_case.dart`: re-reads the figure,
+  refuses a figure too small or a newer record before sending, stores and applies, `Reassessed` with the changed-field
+  count or `ReassessFailed`), `FigureAssessmentRun` and `askAgainWithAi` (`figure_assessment_widgets.dart`: the parts
+  run's question with the send notice, progress, Stop, Retry, Settings, "n changes"), the action in `FigureFields`
+  (`figureAskAgain` after the colours, `figureAskAgainTooSmall` under 200 px; pending name/what/summary saved first,
+  the answer shown with its undo at once), on the AI results' figure page (the note on unknown elements counts the
+  assessment's, `assessmentUnknownsOf`) and in the figure sheet; the review's saved note offers it
+  (`reviewSavedAskAgain`) for `ReviewSession.recut` figures the AI found. l10n en/de (`askAgain*`). Decision: offered on
+  every cut-out figure in the pager and the sheet, not only AI-found ones; reason: a family-cut figure gains the same
+  fresh look, and the rule "the family's value wins" holds either way. Decision: no `reassessFigureProvider`;
+  `askAgainWithAi` builds the use case as `findPartsWithAi` does; reason: a provider would have no user. Decision
+  (after T4's live check): the "what" goes along only when the family set it; reason: the model repeated a sent "what"
+  word for word 26 of 26 times and looked again without it. Tests: `ask_the_ai_again_test.dart` (use case, run, sheet at
+  four sizes × en/de, cancel/failure/retry, AI results page at phone and tablet), review session `recut`, review saved
+  note offer; `flutter test test/features/drawings`: 1146 passed (before the "what" rule; its file re-run: 14 passed).
+  `integration_test/ask_the_ai_again_test.dart` passed on my own Android phone emulator clone (`AskAgain_Phone_Agent`,
+  API 34, animations off): 2 passed (its "what sent" expectation changed after that run with the rule; CI runs it);
+  the clone deleted afterwards.
