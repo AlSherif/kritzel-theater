@@ -122,6 +122,27 @@ void main() {
     });
   }
 
+  testWidgets(
+      'recording and listening hold the sound focus; the sheet has its hint '
+      '(plan screen-hints)', (tester) async {
+    await open(tester);
+    expect(key('hint-record'), findsOneWidget);
+    final focus = ProviderScope.containerOf(tester.element(key('recordSheet')))
+        .read(soundFocusProvider);
+    final hint = focus.claim(SoundUse.hint);
+    await tap(tester, 'recordStart');
+    expect(hint.held, isFalse, reason: 'a playing hint stops');
+    expect(focus.holder?.use, SoundUse.recording);
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tap(tester, 'recordStop');
+    expect(focus.holder, isNull);
+    await tap(tester, 'recordListen');
+    expect(playback.played, hasLength(1));
+    expect(focus.holder, isNull, reason: 'released when the clip ended');
+  });
+
   testWidgets('record again replaces the take; closing discards it',
       (tester) async {
     await open(tester);

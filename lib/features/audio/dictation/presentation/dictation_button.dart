@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../playback/playback.dart';
 import '../domain/dictation.dart';
 import 'dictation_providers.dart';
 import 'ensure_dictation.dart';
@@ -19,7 +20,8 @@ import 'ensure_dictation.dart';
 /// [afterSpeech] without new words, or after [beforeSpeech] without any; then [onText] gets the
 /// final text (nothing when nothing was heard). A refused permission or a recognizer error shows
 /// a short message; typing always works. The button never disappears, also where nothing can
-/// listen (it explains).
+/// listen (it explains). From the tap until listening ends it holds the sound focus (part
+/// `playback`), so a spoken hint stops and none starts (plan screen-hints).
 class DictationButton extends ConsumerStatefulWidget {
   const DictationButton({
     super.key,
@@ -63,11 +65,20 @@ class _DictationButtonState extends ConsumerState<DictationButton> {
   String _heard = '';
   var _deciding = false;
   var _stopping = false;
+  late final SoundFocus _focus = ref.read(soundFocusProvider);
+  SoundClaim? _claim;
 
   bool get _active => _listening != null;
 
   @override
+  void initState() {
+    super.initState();
+    _focus; // Read now: `ref` can't be used in dispose.
+  }
+
+  @override
   void dispose() {
+    _claim?.release();
     _silence?.cancel();
     // Cancelling stops the recognizer.
     unawaited(_listening?.cancel());
@@ -80,6 +91,7 @@ class _DictationButtonState extends ConsumerState<DictationButton> {
       return;
     }
     if (_deciding) return;
+    _claim = _focus.claim(SoundUse.dictation);
     setState(() => _deciding = true);
     final language = widget.language ??
         dictationLanguageFor(Localizations.localeOf(context).languageCode);
@@ -87,9 +99,13 @@ class _DictationButtonState extends ConsumerState<DictationButton> {
     try {
       route = await ensureDictation(context, language);
     } finally {
+      if (route == null) _claim?.release();
       if (mounted) setState(() => _deciding = false);
     }
-    if (route == null || !mounted) return;
+    if (route == null || !mounted) {
+      _claim?.release();
+      return;
+    }
     final dictation = ref.read(dictationProvider);
     _dictation = dictation;
     setState(() {
@@ -130,6 +146,7 @@ class _DictationButtonState extends ConsumerState<DictationButton> {
 
   void _onDone() {
     _silence?.cancel();
+    _claim?.release();
     if (!mounted) return;
     final heard = _heard.trim();
     setState(() {
@@ -141,6 +158,7 @@ class _DictationButtonState extends ConsumerState<DictationButton> {
 
   void _onError(Object error) {
     _silence?.cancel();
+    _claim?.release();
     if (!mounted) return;
     setState(() {
       _listening = null;
