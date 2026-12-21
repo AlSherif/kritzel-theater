@@ -17,6 +17,7 @@ import '../domain/theater_clips.dart';
 import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
 import 'caption_overlay.dart';
+import 'figure_component.dart' show TalkMotion;
 import 'theater_game.dart';
 
 part 'theater_probe.dart';

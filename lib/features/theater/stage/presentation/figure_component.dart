@@ -21,11 +21,18 @@ import '../domain/theater_images.dart';
 /// line. Inside, a figure effect layer at the foot point bows, squashes, tilts or tips the figure
 /// about its feet ([FigureEffectLayer], effects spike), a hop layer lifts the figure (walk bob,
 /// bounce), a cue layer at the foot point
-/// carries the speaker cue (rock, breathing, hop), a heading layer at the figure's center holds the
-/// rotation of a sprite drawn from above (ADR-0012), and a turn layer inside it rotates the figure
-/// (wiggle, spin, which keep the heading) and mirrors it (facing, flip); the turn layer also holds
-/// the cue's glow behind the art and dims the art for a spotlight on another figure
-/// (`this → effect → hop → cue → heading → turn → art`).
+/// carries the speaker cue (rock, breathing, hop), a talk layer at the foot point carries the
+/// talk wobble of a figure without a mouth (plan mouths), a heading layer at the figure's center
+/// holds the rotation of a sprite drawn from above (ADR-0012), and a turn layer inside it rotates
+/// the figure (wiggle, spin, which keep the heading) and mirrors it (facing, flip); the turn
+/// layer also holds the cue's glow behind the art, the mouth drawn over it, and dims the art for
+/// a spotlight on another figure (`this → effect → hop → cue → talk → heading → turn → art,
+/// mouth`).
+///
+/// While its line plays the figure talks ([startTalking]): a sprite with a [mouth] opens and
+/// closes it (the mouth's slice of the sprite stretched down from its top edge), one without
+/// wobbles a little about its feet unless the speaker cue already moves it; nothing moves under
+/// reduced motion.
 ///
 /// How a [facing] is shown follows the display rule for the sprite's [orientation]
 /// ([spritePose]); a walk turns a side view to look along x and a top view to point along the
@@ -40,6 +47,7 @@ class FigureComponent extends PositionComponent {
     this.orientation = SpriteOrientation.sideRight,
     required Vector2 art,
     required PositionComponent artComponent,
+    SpriteBox? mouth,
     super.position,
   })  : _facing = facing,
         artSize = art.clone(),
@@ -50,18 +58,20 @@ class FigureComponent extends PositionComponent {
       ..size = artSize;
     _art = artComponent;
     _glow = _Glow(artComponent, artSize);
+    _mouth = _MouthLayer.of(artComponent, artSize, mouth);
     final pose = spritePose(orientation, facing);
     _mirrored = pose.mirrored;
     _turn = _TurnLayer(
       scale: Vector2(pose.mirrored ? -1 : 1, 1),
-      children: [_glow, artComponent],
+      children: [_glow, artComponent, if (_mouth case final m?) m],
     );
     _heading = PositionComponent(
       position: Vector2(0, -artSize.y / 2),
       angle: _radians(pose.rotationDeg),
       children: [_turn],
     );
-    _cue = PositionComponent(children: [_heading]);
+    _talk = PositionComponent(children: [_heading]);
+    _cue = PositionComponent(children: [_talk]);
     _hop = PositionComponent(children: [_cue]);
     _effect = FigureEffectLayer(artSize: artSize, children: [_hop]);
     add(_effect);
@@ -78,6 +88,8 @@ class FigureComponent extends PositionComponent {
   late final FigureEffectLayer _effect;
   late final PositionComponent _hop;
   late final PositionComponent _cue;
+  late final PositionComponent _talk;
+  late final _MouthLayer? _mouth;
   late final PositionComponent _heading;
   late final _TurnLayer _turn;
   late final _Glow _glow;
@@ -100,8 +112,14 @@ class FigureComponent extends PositionComponent {
   /// Whether no figure effect moves or holds the figure.
   bool get effectAtRest => _effect.atRest;
 
-  /// Whether figure effects run without motion (reduced motion).
-  set reduceMotion(bool reduce) => _effect.reduceMotion = reduce;
+  /// Whether figure effects run without motion (reduced motion); talking then moves nothing.
+  set reduceMotion(bool reduce) {
+    _effect.reduceMotion = reduce;
+    _reduceMotion = reduce;
+    if (reduce) _restTalk();
+  }
+
+  bool _reduceMotion = false;
 
   /// The figure's current bounds in stage units (a sparkle around it).
   Rect get stageBounds {
@@ -179,6 +197,109 @@ class FigureComponent extends PositionComponent {
     final xs = corners.map((c) => c.x);
     final top = corners.map((c) => c.y).reduce(math.min);
     return Vector2((xs.reduce(math.min) + xs.reduce(math.max)) / 2, top);
+  }
+
+  /// Whether the sprite has a mouth that opens and closes while the figure talks.
+  bool get hasMouth => _mouth != null;
+
+  /// Whether the figure talks (its line plays).
+  bool get talking => _talking;
+
+  /// How far the mouth is open: 0 closed, up to [mouthOpenMax] (the mouth slice's stretch).
+  double get mouthOpen => (_mouth?.scale.y ?? 1) - 1;
+
+  /// The talk layer's rotation about the foot point (radians; 0 at rest): the talk wobble.
+  double get talkAngle => _talk.angle;
+
+  /// Whether the figure is talking with its mouth, or wobbling (null: neither moves).
+  TalkMotion? get talkMotion => !_talking || _reduceMotion
+      ? null
+      : _mouth != null
+          ? TalkMotion.mouth
+          : _talkWobbles
+              ? TalkMotion.wobble
+              : null;
+
+  bool _talking = false;
+  bool _talkWobbles = false;
+  double _talkClock = 0;
+
+  /// The wobble's strength, 0..1: it fades in and out over [_cueFade].
+  double _talkLevel = 0;
+  double _mouthTarget = 0;
+  double _mouthNext = 0;
+  final math.Random _random = math.Random();
+
+  /// How far the mouth slice stretches at most (scale y 1.0 to 1.35).
+  static const double mouthOpenMax = 0.35;
+
+  /// About five mouth changes a second, each a little shorter or longer.
+  static const double _mouthStep = 0.2;
+  static const double _mouthJitter = 0.06;
+
+  /// How fast the mouth follows its target (share of the way per second).
+  static const double _mouthSpeed = 18;
+
+  /// The talk wobble: about ±3° about the feet, about three a second.
+  static const double _talkWobbleAngle = 3 * math.pi / 180;
+  static const double _talkWobbleHz = 3;
+
+  /// Starts talking: the mouth opens and closes; a figure without one wobbles, unless
+  /// [cueMoves] (the speaker cue already moves it). Under reduced motion nothing moves.
+  void startTalking({bool cueMoves = false}) {
+    _restTalk();
+    _talking = true;
+    _talkWobbles = !cueMoves;
+    _talkClock = 0;
+    _mouthNext = 0;
+  }
+
+  /// Stops talking: the mouth closes, the wobble fades out.
+  void stopTalking() {
+    _talking = false;
+    _mouth?.scale.y = 1;
+    _mouthTarget = 0;
+  }
+
+  void _updateTalk(double dt) {
+    final mouth = _mouth;
+    if (_talking && !_reduceMotion && mouth != null) {
+      _talkClock += dt;
+      if (_talkClock >= _mouthNext) {
+        // Open and closed by turns, each by a slightly different amount and time.
+        final open = _mouthTarget < mouthOpenMax / 2;
+        _mouthTarget = open
+            ? mouthOpenMax * (0.6 + 0.4 * _random.nextDouble())
+            : mouthOpenMax * 0.1 * _random.nextDouble();
+        _mouthNext = _talkClock +
+            _mouthStep +
+            _mouthJitter * (2 * _random.nextDouble() - 1);
+      }
+      final now = mouth.scale.y - 1;
+      final step = math.min(1.0, dt * _mouthSpeed);
+      mouth.scale.y = 1 + now + (_mouthTarget - now) * step;
+    }
+    final wobbling =
+        _talking && !_reduceMotion && mouth == null && _talkWobbles;
+    if (wobbling || _talkLevel > 0) {
+      if (wobbling) _talkClock += dt;
+      _talkLevel = wobbling
+          ? math.min(1, _talkLevel + dt / _cueFade)
+          : math.max(0, _talkLevel - dt / _cueFade);
+      _talk.angle = _talkLevel *
+          _talkWobbleAngle *
+          math.sin(2 * math.pi * _talkWobbleHz * _talkClock);
+      if (_talkLevel <= 0) _talk.angle = 0;
+    }
+  }
+
+  /// Puts the mouth and the talk layer back to rest at once.
+  void _restTalk() {
+    _talking = false;
+    _talkLevel = 0;
+    _talk.angle = 0;
+    _mouth?.scale.y = 1;
+    _mouthTarget = 0;
   }
 
   SpeakerCueStyle? _cueStyle;
@@ -517,6 +638,7 @@ class FigureComponent extends PositionComponent {
       if (t >= 1) _headingTurn = null;
     }
     _updateCue(dt);
+    _updateTalk(dt);
   }
 
   @override
@@ -527,6 +649,7 @@ class FigureComponent extends PositionComponent {
     }
     _pending.clear();
     _resetCue();
+    _restTalk();
     _brightnessTarget = 1;
     _turn.brightness = 1;
     super.onRemove();
@@ -572,6 +695,43 @@ class FigureComponent extends PositionComponent {
 
   /// Counter-clockwise degrees as a Flame angle (clockwise radians, y down).
   static double _radians(double deg) => -deg * math.pi / 180;
+}
+
+/// How a talking figure moves (plan mouths).
+enum TalkMotion {
+  /// Its mouth opens and closes.
+  mouth,
+
+  /// It has no mouth: it wobbles a little about its feet.
+  wobble,
+}
+
+/// The mouth: its slice of the sprite drawn over the art at the same place, stretched down from
+/// its top edge while the figure talks (scale y 1 = closed, the art unchanged).
+class _MouthLayer extends SpriteComponent {
+  _MouthLayer._(Sprite slice, Vector2 artSize, SpriteBox box)
+      : super(
+          sprite: slice,
+          size: Vector2(box.width * artSize.x, box.height * artSize.y),
+          anchor: Anchor.topCenter,
+          position: Vector2((box.left + box.width / 2 - 0.5) * artSize.x,
+              (box.top - 0.5) * artSize.y),
+        );
+
+  /// The mouth layer of [art] for [box]; null without a sprite or a usable box (a placeholder,
+  /// a figure without a mouth).
+  static _MouthLayer? of(
+      PositionComponent art, Vector2 artSize, SpriteBox? box) {
+    if (box == null || !box.usable || art is! SpriteComponent) return null;
+    final sprite = art.sprite;
+    if (sprite == null) return null;
+    final src = sprite.srcSize;
+    final slice = Sprite(sprite.image,
+        srcPosition:
+            sprite.srcPosition + Vector2(box.left * src.x, box.top * src.y),
+        srcSize: Vector2(box.width * src.x, box.height * src.y));
+    return _MouthLayer._(slice, artSize, box);
+  }
 }
 
 /// The turn layer; dims everything it draws while [brightness] is below 1.
