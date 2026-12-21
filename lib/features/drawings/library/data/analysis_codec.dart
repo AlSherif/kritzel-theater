@@ -235,13 +235,18 @@ PartFinding partFromJson(Object? json) {
     for (final MapEntry(:key, :value) in o.entries)
       if (!_partKeys.contains(key)) key: value,
   };
+  // A link word a newer version added is left out and kept in the extras (ADR-0026): the
+  // rest of the part, and of the description or record holding it, still reads.
+  final link = o['link'];
+  final known = link is String && !_links.containsValue(link) ? null : link;
+  if (link != known) unknown['link'] = link;
   return PartFinding(
     label: _text(o['label'], 'label'),
     summary: _text(o['summary'], 'summary'),
     box: rectFromJson(o['box']),
     attach: _pointFromJson(o['attach']),
     attachedTo: _intOrNull(o['attachedTo'], 'attachedTo'),
-    link: _namedOrNull(_links, o['link'], 'part link'),
+    link: _namedOrNull(_links, known, 'part link'),
     extras: {..._extrasFromJson(o['extras']), ...unknown},
   );
 }
