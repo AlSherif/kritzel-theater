@@ -101,6 +101,7 @@ class FakeAnalyzer implements DrawingAnalyzer {
         (assessmentsSent.length - 1) % assessmentAnswers.length];
     if (gate case final gate?) await gate.future;
     if (answer is AnalysisFailure) throw answer;
+    if (answer is Error) throw answer;
     return answer as FigureAssessment;
   }
 

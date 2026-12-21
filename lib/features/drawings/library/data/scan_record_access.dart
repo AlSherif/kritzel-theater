@@ -23,8 +23,10 @@ part 'scan_record_access.g.dart';
 class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
     with _$ScanRecordAccessMixin {
   ScanRecordAccess(super.attachedDatabase, this._library, this._metadata,
-      {Future<StoredAssessment?> Function(FigureId figure)? assessmentOf})
-      : _assessmentOf = assessmentOf;
+      {Future<StoredAssessment?> Function(FigureId figure)? assessmentOf,
+      Future<void> Function(FigureId figure)? supersedeAssessment})
+      : _assessmentOf = assessmentOf,
+        _supersedeAssessment = supersedeAssessment;
 
   final LibraryAccess _library;
   final MetadataAccess _metadata;
@@ -32,6 +34,10 @@ class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
   /// A figure's assessment record (plan ask-the-ai-again), for the "before" of a field an
   /// assessment set after the previous scan ([latestApplied]); null: none is read.
   final Future<StoredAssessment?> Function(FigureId figure)? _assessmentOf;
+
+  /// Drops a figure's assessment record once [applyTo] applied an older scan's finding over it
+  /// (the scan entry then holds the "before"); a record of a newer version stays.
+  final Future<void> Function(FigureId figure)? _supersedeAssessment;
 
   Future<DrawingAnalysisRow?> _row(DrawingId drawing) =>
       (select(drawingAnalyses)..where((t) => t.drawingId.equals(drawing.value)))
@@ -166,8 +172,13 @@ class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
       }
       final figure = await _library.readFigure(id);
       if (figure == null || figure.drawing != drawing) continue;
-      applied.add(
-          await _applyFinding(figure, findings[finding], finding, null, now));
+      // A figure the family asked the AI again about: the scan entry takes the assessment's
+      // "before" along and replaces the record, whose time would otherwise look newer than the
+      // scan's (plan ask-the-ai-again).
+      final assessed = await _assessmentOf?.call(id);
+      applied.add(await _applyFinding(figure, findings[finding], finding,
+          latestApplied(id, assessment: assessed), now));
+      if (assessed != null) await _supersedeAssessment?.call(id);
       used.add(finding);
     }
     final updated = StoredAnalysis(
