@@ -242,3 +242,23 @@ incompatible public interface change, money, accounts). Blocking questions: none
 
 ## Review
 Revision 1 — self-review done (stranger test); approved by the owner's message of 2026-12-21 quoted above.
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: worktree `../kritzel-theater-next`, branch `feat/review-fixes-one-tap-story` from `origin/main`
+  e2b967d (= baseline); no pre-existing changes. Plan committed as 4b82d00.
+- T1 done (9c0e9ff): `figures.save_order` (schema 13, rebuild from `rowid`), in-place review save in
+  `LibraryAccess._writeCutOuts`, `MetadataAccess.writeSavedLooks` for the looks (kept rows keep their description),
+  `replaceCutOuts`, `upsertFigure`, `insertFigures`, `FigureAssessmentAccess.rowsOf`/`restore` and
+  `insertFigureMetadata`'s `previous` removed. Decision: a replaced plate is written with `writeFigure` (in place,
+  keeps its order) instead of the upsert. `make-migrations` also wrote an empty `test/features/stories/migration_test.dart`
+  (no stories change; deleted). Tests: migration group "v12 → v13", the save order test, the parts record across a
+  review save (a newer record byte for byte).
+- T2 done (5aa498d): `test/architecture/figure_links_guard_test.dart`; checked once that it fails against the old
+  delete-and-insert (it does: `figure_tags` first), not committed. Text columns are filled with an ISO time (the date
+  columns are text). The TASKS.md tick goes with T5.
+- T3 done (83feb7c): `writing/presentation/library_doors.dart`; `library_home_screen.dart` 335 → 254 lines. The door
+  fields use plain function types instead of `OpenStory`/`MakeStoryOnStageSet` (neither is exported by its part's
+  entry; no barrel change needed). The trip widget test passes unchanged (it starts through `visitLibrary`).
+- T4 done (2ed265c): `integration_test/support/start_app.dart` (`kritzelApp`, `pumpKritzelApp`, `kritzelAppContainer`,
+  `pumpKritzelAppIn`), 25 test files and `support/library_story.dart` switched, guard
+  `test/architecture/integration_app_guard_test.dart`.
