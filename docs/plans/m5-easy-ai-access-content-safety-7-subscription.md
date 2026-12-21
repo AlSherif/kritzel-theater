@@ -1,0 +1,186 @@
+---
+type: Plan
+title: "M5 · Easy AI access & content safety · 7/8 · The Kritzel AI subscription"
+description: "Seventh plan of the batch (decision 5): one auto-renewing subscription, 1.99 EUR a month with 1 EUR of AI allowance a month shown as stories. It covers: in_app_purchase in the Play and iOS builds only (plan 4's rule); the parent gate before buying; restore and manage. The key service verifies Apple's signed transactions and Google's subscription state and keeps the ledger, idempotent by transaction id. Store notifications (Apple V2, Google RTDN through Pub/Sub push) set the key's limit to usage plus allowance on every renewal and to usage on a refund or expiry, so the monthly allowance lapses at the period's end. Sandbox purchases grant only a token allowance, so testers can't spend the project's money. Store APIs behind fakes until owner step e; purchases stay switched off until the public release. 0 USD."
+tags: [plan, ai_access, purchases, subscription, key-service, storekit, play-billing, m5]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
+contract_version: 3
+plan_id: subscription
+milestone: M5
+batch: "Easy AI access & content safety"
+revision: 2
+mode: detailed
+baseline: e2b967d
+---
+# M5 · Easy AI access & content safety · 7/8 · The Kritzel AI subscription
+
+Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 7 (the report's plan line 5). Inputs:
+decision 5 (owner, 2026-12-21: "maybe let's aim for 1.99 and offer 1 euro of credit") with the coordinator's check and
+recommendation (FIRST_DRAFT.md, "Easy AI access: the owner's decisions": 1.42 EUR proceeds, worst-case margin +0.36
+EUR; shown as "about 150 stories a month"; **the presentation decided 2026-12-21**: "The rest as recommended"); decision 6 (not Kids
+Category; the parent gate on purchases); the [rules research](../evaluations/easy-ai-access-rules.md) ("What Apple and
+Google cover, and what is left": verify each purchase, the ledger, restore, refunds, renewals; V7 unverified, so the
+wording is "monthly allowance"); [ADR-0027](../architecture/adr/0027-kritzel-ai-per-install-keys.md). Mode
+**detailed**: money, store rules, a contract change, a Play-only plugin.
+
+**When and where:** after plan 6 is merged; worktree `../kritzel-theater-next`, branch `feat/subscription`.
+
+## Outcome and scope
+- **Outcome:**
+  - the app (Play and iOS builds) offers in the AI settings' Kritzel AI card, and in the "allowance used up" message,
+    "Subscribe: about 150 stories a month for 1.99 EUR" (the price from the store), behind the parent gate;
+  - "Restore purchases" and "Manage subscription" (the store's page);
+  - the key service gains `POST /v1/purchases`, `POST /v1/notifications/apple` and `POST /v1/notifications/google`;
+  - everything is switched off until the public release by `purchases: false` in `assets/ai_access/kritzel_ai.json`
+    (the app) and `PURCHASES_MODE = "off"` (the service; `"sandbox"`, `"production"`).
+- **Acceptance:**
+  - service tests with fakes:
+    - a verified first purchase raises the key's limit to usage + allowance;
+    - the same transaction again → no second raise (idempotent);
+    - a renewal notice for the next period → limit = usage + allowance (the unused rest lapses);
+    - a refund or revoke → limit = usage;
+    - an expiry → limit = usage;
+    - a forged JWS or token → 400 and nothing changes;
+    - a sandbox purchase grants only `SANDBOX_ALLOWANCE_USD` (default 0.01);
+    - `PURCHASES_MODE = off` → 404 on the purchase routes;
+  - app tests with a fake store:
+    - the parent gate comes before the store sheet;
+    - a purchase is finished (iOS) or acknowledged (Play) only after the service confirmed it;
+    - a failed confirmation is retried on the next start from the store's pending purchases;
+    - restore re-sends the active subscription;
+    - F-Droid shows no subscription (closure guard and dex check of plan 4 pass with `in_app_purchase` listed as
+      Play-only);
+  - a StoreKit configuration file lets the iOS simulator buy in Xcode's local test store;
+  - the OpenAPI spec and the generated client are current;
+  - all gates.
+- **Non-goals:**
+  - no consumable packs and no yearly plan (later lines in `TASKS.md`);
+  - no live store products (the owner creates them in App Store Connect and Play Console at owner step e);
+  - no switch to production (the public release);
+  - no receipt UI beyond the stores' own.
+
+## Repository and architecture
+- **App, part `purchases`** (→ `kritzel_ai`, `gateway`) in `ai_access`:
+  - `domain/`: the port `StorePurchases` (products, buy, restore, a stream of purchase updates, finish), the use case
+    `Subscribe` (gate → buy → confirm with the service → finish) and `SubscriptionView` (active, renews on, allowance
+    as stories);
+  - `data/store/`: the `in_app_purchase` adapter (BSD-3-Clause, Flutter team; its Android side pulls Google Play
+    Billing, so it is Play-only: `fdroid/play_only_packages.txt` lists `in_app_purchase`, `in_app_purchase_android`,
+    `in_app_purchase_storekit`, `in_app_purchase_platform_interface`), wired only by `lib/app/store_wiring.dart`;
+  - `presentation/`: the subscribe row and the restore and manage buttons.
+
+  Product id `kritzel_ai_monthly` (config in `kritzel_ai.json`).
+- **Service:**
+  - `src/adapters/apple_store.ts`: verify the signed transaction (JWS, x5c chain to Apple's root certificate, bundle
+    id, product id, environment), and the App Store Server Notifications V2 payload the same way;
+  - `src/adapters/google_play.ts`: `purchases.subscriptionsv2.get` through the Play Developer API with a service
+    account (fake until owner step e); the RTDN push endpoint verifies the Pub/Sub push's OIDC token (audience, issuer)
+    before reading the message;
+  - `src/domain/allowance.ts`: the limit math (below);
+  - the ledger table from plan 5 gets rows of kind `purchase`, `renewal`, `refund`, `revoke`, `expire`.
+- **The limit math** (ADR-0027 decision 5: re-derivable):
+  - subscription keys have no `limit_reset`;
+  - on each verified period start the service reads the key's usage from OpenRouter and sets
+    `limit = usage + ALLOWANCE_USD` (default 1.08 USD ≈ 1 EUR);
+  - on a refund, revoke or expiry it sets `limit = usage`;
+  - an invite or starter allowance on the same install is replaced by the subscription's while it runs.
+  - This avoids depending on OpenRouter's monthly reset date (V3) and makes the allowance lapse with the store period,
+    worded as a "monthly allowance" (V7 unverified, accepted).
+- **Sandbox safety:** TestFlight and Play test purchases verify as sandbox; they grant only `SANDBOX_ALLOWANCE_USD`, so
+  the flow is testable without spending the project's balance.
+
+```mermaid
+sequenceDiagram
+  participant P as Parent
+  participant A as app: ai_access/purchases (new)
+  participant S as App Store or Google Play
+  participant K as key service (changed)
+  participant O as OpenRouter
+  P->>A: Subscribe (parent gate)
+  A->>S: buy kritzel_ai_monthly
+  S-->>A: signed transaction or purchase token
+  A->>K: POST /v1/purchases (install secret)
+  K->>S: verify (JWS chain or Play Developer API)
+  K->>O: read usage, set limit = usage + allowance
+  K-->>A: allowance
+  A->>S: finish or acknowledge
+  S-)K: renewal, refund, expiry notifications
+  K->>O: set limit
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Product | One auto-renewing monthly subscription, 1.99 EUR, 1 EUR of AI allowance a month | The owner's aim (decision 5); Google takes 15 % on subscriptions vs 25 % on one-time products (V6) | owner |
+| 2. Presentation | "About 150 stories a month", with the clean-up's cost note; never euros of credit | The coordinator's recommendation (decided 2026-12-21); a monthly allowance, not bought credits (V7) | coordinator |
+| 3. Plugin | `in_app_purchase` (BSD-3-Clause, allowlisted), Play-only in the F-Droid sense | Maintained by the Flutter team, StoreKit 2 and Play Billing; own channels would duplicate it. Its Android side brings Google's Play Billing library (proprietary, outside the allowlist): allowed in the `play` flavour by decision 10 and ADR-0027, **confirmed by the owner with the batch's approval** (2026-12-21; CLAUDE.md, "Hard rules") | owner, CLAUDE.md |
+| 4. Finish after confirmation | The app finishes (iOS) or acknowledges (Play, within 3 days) only after the service raised the limit | No charge without an allowance; Play refunds unacknowledged purchases after 3 days | store rules |
+| 5. Switches | `purchases: false` in the app config and `PURCHASES_MODE = off` in the service until the public release; the beta runs on invite codes (decision 4) | TestFlight purchases are sandbox anyway; nothing to sell in the beta | report |
+| 6. Price changes | Set in the stores, never in the app; the app shows the store's localized price | Store rules | judgement |
+
+## Tasks
+### T1 — Service: verification, ledger, notifications
+- Adapters, the allowance math, the three routes with OpenAPI metadata, `PURCHASES_MODE`, `ALLOWANCE_USD`,
+  `SANDBOX_ALLOWANCE_USD`, the secrets' names (`APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` for the App Store
+  Server API if needed, `GOOGLE_SERVICE_ACCOUNT_JSON`, `PUBSUB_AUDIENCE`) in the runbook only; tests for every Acceptance
+  case with recorded payload shapes (Apple's and Google's documented examples, signed by a test chain).
+- Check: `npm test`; spec regenerated and committed.
+
+### T2 — App: port, adapter, use case
+- The `purchases` part, `in_app_purchase` added (pubspec, `check_licenses.sh` passes for the Dart packages; the native
+  Billing library noted in `fdroid/README.md`), listed Play-only, wired in `store_wiring.dart`; the generated client
+  regenerated; `Subscribe`, pending-purchase recovery on start, restore.
+- Check: unit tests with a fake `StorePurchases` and a fake service; the F-Droid closure guard and the dex check.
+
+### T3 — UI and the local store test
+- The subscribe row (parent gate), restore and manage, the "allowance used up" message's subscribe action, ARB de and
+  en; `ios/Runner/KritzelAi.storekit` (the product at 1.99 EUR) for local simulator tests.
+- Check: widget tests at phone and tablet sizes (portrait and landscape); a local iOS simulator run of a purchase in
+  Xcode's test store with the service under `wrangler dev` (`PURCHASES_MODE = sandbox`, fake Apple verifier),
+  reported in the PR.
+
+### T4 — Docs and delivery
+- `docs/modules/ai_access.md` (part `purchases`), `docs/services/key-service.md` (routes, math, secrets, the owner's
+  store set-up steps: products, the App Store Server Notifications URL, the Pub/Sub topic and push subscription, the
+  service account), architecture §6 (the purchase sequence without marks) and §7, the glossary ("Monthly allowance"),
+  `TASKS.md`, `docs/log.md`.
+- Batch pipeline; next branch `feat/privacy-and-store-texts`.
+
+## Verification
+All gates of CLAUDE.md "Build & test"; the service's tests and spec check; Android device tests in CI; the local iOS
+run of T3 (native change: a StoreKit file and a plugin with native code). Deferred to owner step e and the public
+release: products in both stores, one sandbox purchase on a phone and an iPad against the deployed service (0 USD),
+then production at release.
+
+## Authority
+Repository edits in `lib/features/ai_access/**`, `lib/app/**`, `pubspec.yaml`/`pubspec.lock` (`in_app_purchase`),
+`ios/Runner/**` (StoreKit file), `android/**` (if the plugin needs flavour settings), `fdroid/**`, `services/**`,
+`assets/ai_access/**`, `lib/core/l10n/*.arb`, `test/**`, `integration_test/**`, `.github/**`, `docs/**`, `TASKS.md`.
+Agreed extensions: adding `in_app_purchase` (BSD-3-Clause) and its federated packages; npm packages for JWS/x5c
+verification within the licence allowlist. Stop for the owner: any other licence outside the allowlist. No store account, product or live call. VCS writes as the batch
+pipeline describes. Blocking questions: none.
+
+## Review
+Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21: purchases stay in
+`ai_access` while credits are AI budget; the ledger and OpenRouter as the two sources of truth; the store adapter only
+in the store wiring). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-21): **approved by the owner** with the batch on PR #163, in these words:
+
+> "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+> audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the see
+> the effort and barriers etc.
+> Language check: the check should first run on the prompt or rather on the data package that is sent to AI before it
+> is sent (block the request and propose a solution based on where the bad language was found). only after that we
+> send and check the response
+> scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+> have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+> check if ios and android offer anything in that regard.
+> The rest as recommended."
+
+"The rest as recommended" settles the open points: the licence exception for Google's Play Integrity and
+Play Billing libraries in the `play` flavour only; decision 11 (free models only with an own key, through the
+setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
+only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
+This revision: the presentation ("about 150 stories a month") and the Play Billing licence exception marked as decided; the next plan is privacy-and-store-texts. No change of scope.
