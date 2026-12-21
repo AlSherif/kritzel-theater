@@ -1297,6 +1297,9 @@ typedef Cutout = ({
   String cutFrom,
   String? name,
   String? what,
+
+  /// The cut's box as fractions of the straightened sheet (plan mouths: the per-drawing request).
+  NormRect box,
 });
 
 /// [OpenCvFigureCutter] on this isolate (the same code, without the isolate hop).
@@ -1430,6 +1433,8 @@ Future<List<Cutout>> actorCutouts(PreparedPhoto photo, String language,
       cutFrom: cutFrom,
       name: name,
       what: what ?? actor.name,
+      box: NormRect(cut.box.x / w, cut.box.y / h,
+          (cut.box.x + cut.box.width) / w, (cut.box.y + cut.box.height) / h),
     ));
     say('${photo.truth.name} #$n: ${cut.box.width} × ${cut.box.height} '
         '($cutFrom)');

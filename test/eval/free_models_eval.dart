@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.d
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/imaging/opencv_ai_image.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart'
+    show NormRect;
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
@@ -1260,6 +1262,8 @@ Future<List<Cutout>> cutoutsWithFallback(PreparedPhoto photo, String language,
             cutFrom: 'expected box from the sheet (no cut)',
             name: null,
             what: actor.name,
+            box: NormRect(
+                actor.box.x0, actor.box.y0, actor.box.x1, actor.box.y1),
           ),
   ];
 }
