@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
+import 'package:kritzel_theater/app/library_home_screen.dart' show visitLibrary;
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/editor/editor.dart';
@@ -35,6 +36,8 @@ void main() {
     expect(container.read(storyStageProvider), isA<UnwiredStoryStage>());
     expect(container.read(showStageProvider), isA<UnwiredShowStage>());
     expect(container.read(storyEditingProvider), isA<UnwiredStoryEditing>());
+    // No trip into the library: the maker shows no button for it.
+    expect(container.read(visitLibraryProvider), isNull);
     for (final usage in [
       container.read(resourceUsageProvider),
       container.read(stageSetUsageProvider),
@@ -58,6 +61,7 @@ void main() {
     expect(stage, isA<TheaterStoryStage>());
     expect(container.read(showStageProvider), same(stage));
     expect(container.read(storyEditingProvider), isA<EditorStoryEditing>());
+    expect(container.read(visitLibraryProvider), same(visitLibrary));
     expect(container.read(resourceUsageProvider), same(answer));
     expect(container.read(stageSetUsageProvider), same(answer));
     expect(container.read(recordingUsageProvider), same(answer));
