@@ -7,7 +7,7 @@ library;
 
 import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
-import 'description_vocabulary.dart' show SizeClass;
+import 'description_vocabulary.dart' show NormRect, SizeClass;
 import 'drawing_analysis.dart' show DrawingFindings, FigureFinding, PartFinding;
 
 /// The version of the measuring rules ([MeasuredLook], [MeasuredDrawing]). Raise it when the
@@ -160,10 +160,15 @@ enum FigureDescriptionField { what, summary, sizeClass, tags, colours, parts }
 /// The fields of a [DrawingDescription] (for the family's marks).
 enum DrawingDescriptionField { title, summary, tags, stageSetTitle, setting }
 
+/// Fields of a stored description that this version doesn't know (written by a newer app),
+/// kept as they were and written back unchanged (ADR-0026, rule 2). Never compared: no app rule
+/// acts on them.
+typedef UnknownFields = Map<String, Object?>;
+
 /// What a figure shows, as the M3 AI scan (ADR-0017) or the family describes it; all optional.
 /// Texts ([what], [summary]) are in the language of the scan; [tags] are stored in English
-/// (fixed-list ids and open words as the scan returns them, owner 2026-12-16); [parts] stays
-/// empty until the parts action (plan 7) fills it.
+/// (fixed-list ids and open words as the scan returns them, owner 2026-12-16); [parts] and
+/// [mouth] stay empty until the parts request (plan figure-parts, plan mouths) fills them.
 final class FigureDescription {
   FigureDescription({
     this.what,
@@ -172,12 +177,15 @@ final class FigureDescription {
     TagSet? tags,
     List<ColourWord> colours = const [],
     List<PartFinding> parts = const [],
+    this.mouth,
     required this.source,
     Set<FigureDescriptionField> editedByFamily = const {},
+    UnknownFields unknown = const {},
   })  : tags = tags ?? TagSet.empty,
         colours = List.unmodifiable(colours),
         parts = List.unmodifiable(parts),
-        editedByFamily = Set.unmodifiable(editedByFamily);
+        editedByFamily = Set.unmodifiable(editedByFamily),
+        unknown = Map.unmodifiable(unknown);
 
   /// The description the AI scan gives for [finding].
   factory FigureDescription.of(FigureFinding finding) => FigureDescription(
@@ -199,10 +207,17 @@ final class FigureDescription {
 
   /// Its movable parts, with boxes and attach points in 0..1 of the figure's sprite.
   final List<PartFinding> parts;
+
+  /// Its drawn mouth in 0..1 of the figure's sprite (plan mouths): part of the
+  /// [FigureDescriptionField.parts] field, under the same rules (the family's value wins, undo).
+  final NormRect? mouth;
   final DescriptionSource source;
 
   /// The fields the family changed (a later scan keeps the family's words in these).
   final Set<FigureDescriptionField> editedByFamily;
+
+  /// Fields a newer app wrote that this version doesn't know (ADR-0026).
+  final UnknownFields unknown;
 
   /// Whether [field] holds a value.
   bool has(FigureDescriptionField field) => switch (field) {
@@ -211,7 +226,7 @@ final class FigureDescription {
         FigureDescriptionField.sizeClass => sizeClass != null,
         FigureDescriptionField.tags => !tags.isEmpty,
         FigureDescriptionField.colours => colours.isNotEmpty,
-        FigureDescriptionField.parts => parts.isNotEmpty,
+        FigureDescriptionField.parts => parts.isNotEmpty || mouth != null,
       };
 
   /// This description with the fields of [other] that hold a value and that the family hasn't
@@ -227,8 +242,10 @@ final class FigureDescription {
       tags: take(FigureDescriptionField.tags) ? other.tags : tags,
       colours: take(FigureDescriptionField.colours) ? other.colours : colours,
       parts: take(FigureDescriptionField.parts) ? other.parts : parts,
+      mouth: take(FigureDescriptionField.parts) ? other.mouth : mouth,
       source: source,
       editedByFamily: editedByFamily,
+      unknown: unknown,
     );
   }
 
@@ -240,7 +257,8 @@ final class FigureDescription {
         if (!_sameList(other.tags.prefixed, tags.prefixed))
           FigureDescriptionField.tags,
         if (!_sameList(other.colours, colours)) FigureDescriptionField.colours,
-        if (!_sameParts(other.parts, parts)) FigureDescriptionField.parts,
+        if (!_sameParts(other.parts, parts) || other.mouth != mouth)
+          FigureDescriptionField.parts,
       };
 
   /// Whether [field] holds the same value here and in [other] (null: a description with every
@@ -267,8 +285,10 @@ final class FigureDescription {
           const <ColourWord>[]),
       parts: pick(FigureDescriptionField.parts, parts, other?.parts,
           const <PartFinding>[]),
+      mouth: field == FigureDescriptionField.parts ? other?.mouth : mouth,
       source: source,
       editedByFamily: editedByFamily,
+      unknown: unknown,
     );
   }
 
@@ -283,8 +303,10 @@ final class FigureDescription {
         tags: tags,
         colours: colours,
         parts: parts,
+        mouth: mouth,
         source: source ?? this.source,
         editedByFamily: editedByFamily ?? this.editedByFamily,
+        unknown: unknown,
       );
 
   @override
@@ -296,6 +318,7 @@ final class FigureDescription {
       _sameList(other.tags.prefixed, tags.prefixed) &&
       _sameList(other.colours, colours) &&
       _sameParts(other.parts, parts) &&
+      other.mouth == mouth &&
       other.source == source &&
       other.editedByFamily.length == editedByFamily.length &&
       other.editedByFamily.containsAll(editedByFamily);
@@ -316,8 +339,10 @@ final class DrawingDescription {
     this.setting,
     required this.source,
     Set<DrawingDescriptionField> editedByFamily = const {},
+    UnknownFields unknown = const {},
   })  : tags = tags ?? TagSet.empty,
-        editedByFamily = Set.unmodifiable(editedByFamily);
+        editedByFamily = Set.unmodifiable(editedByFamily),
+        unknown = Map.unmodifiable(unknown);
 
   /// The description the AI scan gives for [findings].
   factory DrawingDescription.of(DrawingFindings findings) => DrawingDescription(
@@ -343,6 +368,9 @@ final class DrawingDescription {
   /// The fields the family changed (a later scan keeps the family's words in these).
   final Set<DrawingDescriptionField> editedByFamily;
 
+  /// Fields a newer app wrote that this version doesn't know (ADR-0026).
+  final UnknownFields unknown;
+
   /// Whether [field] holds a value.
   bool has(DrawingDescriptionField field) => switch (field) {
         DrawingDescriptionField.title => title != null,
@@ -367,6 +395,7 @@ final class DrawingDescription {
       setting: take(DrawingDescriptionField.setting) ? other.setting : setting,
       source: source,
       editedByFamily: editedByFamily,
+      unknown: unknown,
     );
   }
 
@@ -405,6 +434,7 @@ final class DrawingDescription {
             field == DrawingDescriptionField.setting ? other?.setting : setting,
         source: source,
         editedByFamily: editedByFamily,
+        unknown: unknown,
       );
 
   /// This description with [editedByFamily] and [source] replaced.
@@ -419,6 +449,7 @@ final class DrawingDescription {
         setting: setting,
         source: source ?? this.source,
         editedByFamily: editedByFamily ?? this.editedByFamily,
+        unknown: unknown,
       );
 
   @override

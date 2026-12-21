@@ -132,7 +132,7 @@ void main() {
           drawing);
     });
 
-    test('round trips descriptions with their source (version 2)', () {
+    test('round trips descriptions with their source (version 3)', () {
       final figure = FigureDescription(
         what: 'Fuchs mit buschigem Schwanz',
         summary: 'Ein kleiner Fuchs, der lacht.',
@@ -161,7 +161,7 @@ void main() {
       );
       final (json, source) = encodeFigureDescription(figure);
       expect(source, 'ai');
-      expect(jsonDecode(json)['version'], 2);
+      expect(jsonDecode(json)['version'], descriptionVersion);
       expect(jsonDecode(json)['editedByFamily'], ['what']);
       final decoded = decodeFigureDescription(json, source);
       expect(decoded, figure);
@@ -244,13 +244,13 @@ void main() {
         'theme:friends',
       ]);
       expect(sheet.editedByFamily, DrawingDescriptionField.values.toSet());
-      // Stored again, it is a version 2 section.
+      // Stored again, it is a section of the current version.
       final (json, source) = encodeDrawingDescription(sheet);
-      expect(jsonDecode(json)['version'], 2);
+      expect(jsonDecode(json)['version'], descriptionVersion);
       expect(decodeDrawingDescription(json, source), sheet);
     });
 
-    test('rejects unknown and missing keys, unknown words and a newer version',
+    test('rejects unknown and missing keys and unknown words of measurements',
         () {
       final json = jsonDecode(encodeMeasuredLook(look)) as Map<String, Object?>;
       expect(() => decodeMeasuredLook(jsonEncode({...json, 'mood': 'x'}), 1),
@@ -282,8 +282,10 @@ void main() {
         ...(jsonDecode(description) as Map<String, Object?>),
         'version': descriptionVersion + 1,
       };
-      expect(() => decodeFigureDescription(jsonEncode(newer), source),
-          throwsFormatException);
+      // A newer description reads as far as it is understood (ADR-0026, plan mouths; the
+      // fixtures in stored_records_test.dart).
+      expect(decodeFigureDescription(jsonEncode(newer), source).source,
+          DescriptionSource.family);
       expect(() => decodeFigureDescription(description, 'robot'),
           throwsFormatException);
     });

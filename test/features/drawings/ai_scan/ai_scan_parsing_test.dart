@@ -479,7 +479,19 @@ void main() {
       expect(partsFigureText(what: 'rabbit'), 'The figure is: rabbit.');
       expect(partsFigureText(name: ' '), isNull);
       expect(partsInstructions('de'), contains('in German'));
-      expect(partsFormatVersion, 1);
+      expect(partsFormatVersion, 2);
+    });
+
+    test('asks for the mouth in its own field of the same answer (plan mouths)',
+        () {
+      final instructions = partsInstructions('en');
+      expect(instructions, contains('mouth: [x0, y0, x1, y1]'));
+      expect(instructions, contains('[] if no mouth is drawn'));
+      expect(instructions, contains('the mouth (it has its own field'),
+          reason: 'the mouth is not one of the parts');
+      final properties = partsSchema['properties']! as Map<String, Object?>;
+      expect(properties.keys, containsAll(['parts', 'mouth']));
+      expect(partsSchema['required'], containsAll(['parts', 'mouth']));
     });
   });
 
@@ -518,6 +530,48 @@ void main() {
         'attach': [1.4, -0.2],
         'link': 'hat',
       });
+    });
+
+    test('reads the mouth beside the parts (plan mouths)', () {
+      final figure = parts('parts_mouth');
+      expect(figure.mouth, NormRect(0.42, 0.22, 0.58, 0.28));
+      expect(figure.parts.map((p) => p.label), ['Kopf']);
+      expect(figure.extras, isEmpty);
+    });
+
+    test('[] or no field is no mouth, and nothing is kept', () {
+      final none = parts('parts_no_mouth');
+      expect(none.mouth, isNull);
+      expect(none.extras, isEmpty);
+      final older = parts('parts_valid');
+      expect(older.mouth, isNull, reason: 'an answer without the field');
+      expect(older.extras, isEmpty);
+    });
+
+    test('a wrong mouth box is clamped and kept as written, like a part\'s',
+        () {
+      final figure = parts('parts_wrong_mouth');
+      expect(figure.mouth, NormRect(0.42, 0.28, 0.58, 1));
+      expect(figure.extras, {
+        'mouth': [0.58, 0.28, 0.42, 1.2],
+      });
+      final unusable = parseParts({
+        'parts': <Object?>[],
+        'mouth': [0.5, 0.5, 0.5, 0.5],
+      }, model: 'm', language: 'en');
+      expect(unusable.mouth, isNull);
+      expect(
+          unusable.extras,
+          {
+            'mouth': [0.5, 0.5, 0.5, 0.5],
+          },
+          reason: 'a box it can\'t use is kept, never dropped');
+      final notABox = parseParts({
+        'parts': <Object?>[],
+        'mouth': 'smiling',
+      }, model: 'm', language: 'en');
+      expect(notABox.mouth, isNull);
+      expect(notABox.extras, {'mouth': 'smiling'});
     });
 
     test('keeps parts without a box or label', () {
