@@ -195,3 +195,7 @@ close-out (T5), since the tablet measurement became a single plan after "Lightin
   (25 ideas), `docs/log.md`, `TASKS.md` (the line ticked; the one-scene finding as a note under writer-looks, the
   writer's next live run). Scene counts: Haiku's one-scene stories are a one-screen-input-without-prompt effect (room:
   9 of 11 → 6 of 11; path 4 of 10 → 3 of 10; with a tone 0); the refined texts lower it, don't remove it.
+- T4 gates: `flutter pub get`, `fetch_assets.py --check` (20 verified), format (0 changed), `flutter analyze` (no
+  issues), `flutter test` (3334 passed, 17 skipped), boundaries (0 violations), SPDX (0 missing), licences (permissive
+  only), the OKF validator (conformant, the 2 known warnings); no drift change (no build_runner). `/code-review` medium
+  on `origin/main...feat/modifiers-round-2`: no important findings. Next: push `feat/modifiers-round-2` and open the PR.
