@@ -44,6 +44,7 @@ final class MakerInputs {
     this.seed,
     required this.language,
     this.making = StoryMaking.picks,
+    this.withLibrary = false,
     List<SystemMark> keptMarks = const [],
   })  : stageSets = List.unmodifiable(stageSets),
         figures = List.unmodifiable(figures),
@@ -74,6 +75,10 @@ final class MakerInputs {
   /// The way the story is made: its mark (`made-from-…`) goes on the draft.
   final StoryMaking making;
 
+  /// "The AI may add more from the library" (plan story-types-b-c): the request gets the
+  /// library's candidates after the picks, and the draft the mark `with-library-things`.
+  final bool withLibrary;
+
   /// The marks of the story these inputs were taken from ("Write again") that the new draft
   /// keeps ([StoryMarks.keptBy]: not `draft`, `sample` or the way's; unknown ones stay).
   final List<SystemMark> keptMarks;
@@ -94,6 +99,7 @@ final class MakerInputs {
     String? Function()? seed,
     String? language,
     StoryMaking? making,
+    bool? withLibrary,
   }) =>
       MakerInputs(
         stageSets: stageSets ?? this.stageSets,
@@ -107,12 +113,14 @@ final class MakerInputs {
         seed: seed == null ? this.seed : seed(),
         language: language ?? this.language,
         making: making ?? this.making,
+        withLibrary: withLibrary ?? this.withLibrary,
         keptMarks: keptMarks,
       );
 
   /// The inputs of a story written before (its [brief], [language], [sources] and [marks]):
-  /// "Write again" and a reopened draft start from them; the way it was made comes from its
-  /// marks (none known: the builder).
+  /// "Write again" and a reopened draft start from them; the way it was made and the library
+  /// switch come from its marks (none known: the builder, switch off; a story from an idea
+  /// always took from the library).
   factory MakerInputs.ofBrief(StoryBrief brief,
           {required String language,
           List<DrawingRef> sources = const [],
@@ -129,6 +137,8 @@ final class MakerInputs {
         seed: brief.seed,
         language: language,
         making: StoryMaking.of(marks) ?? StoryMaking.picks,
+        withLibrary: marks.contains(StoryMarks.withLibraryThings) ||
+            StoryMaking.of(marks) == StoryMaking.idea,
         keptMarks: [...marks],
       );
 }
@@ -175,14 +185,16 @@ bool withinMakerLimits(MakerInputs inputs) {
 
 /// The story [authored] stored as a draft at once (Decision 5): made here, from [sources], with
 /// [brief], in [authored]'s language, with the system marks `draft`, the mark of the way that
-/// made it ([making], plan one-tap-story, Decision 14) and the [kept] marks of the story it was
-/// written again from ([StoryMarks.keptBy]), as many as fit.
+/// made it ([making], plan one-tap-story, Decision 14), `with-library-things` when the AI could
+/// add more from the library ([withLibrary], plan story-types-b-c) and the [kept] marks of the
+/// story it was written again from ([StoryMarks.keptBy]), as many as fit.
 Story draftOf(AuthoredStory authored,
         {required StoryId id,
         required StoryBrief brief,
         required List<DrawingRef> sources,
         required DateTime now,
         StoryMaking making = StoryMaking.picks,
+        bool withLibrary = false,
         Iterable<SystemMark> kept = const []}) =>
     Story(
       id: id,
@@ -190,8 +202,12 @@ Story draftOf(AuthoredStory authored,
       language: authored.language,
       createdAt: now,
       updatedAt: now,
-      marks:
-          _fitting([SystemMark.draft, making.mark, ...StoryMarks.keptBy(kept)]),
+      marks: _fitting([
+        SystemMark.draft,
+        making.mark,
+        if (withLibrary) StoryMarks.withLibraryThings,
+        ...StoryMarks.keptBy(kept),
+      ]),
       sources: sources,
       origin: ResourceOrigin.madeHere,
       brief: brief,

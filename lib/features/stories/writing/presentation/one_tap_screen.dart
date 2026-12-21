@@ -13,6 +13,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
+import '../domain/story_making.dart';
 import '../domain/story_session.dart' show maxMakerPromptLength;
 import 'one_tap_controller.dart';
 import 'story_doors.dart' show openStoryMaker;
@@ -28,11 +29,21 @@ import 'writing_widgets.dart';
 /// send, and the run shows one row per step and picture with "Stop". At the end the story's
 /// review replaces this screen. Without a connected AI account it says so and offers the AI
 /// settings (behind the parent gate).
+///
+/// With [making] [StoryMaking.idea] it is "One idea, one tap" (plan story-types-b-c): the idea
+/// (typed or said; empty takes a story idea from the writer's list), the language and "Make
+/// the story"; the device chooses figures and stage sets from the library, the writer writes
+/// from them (one cost question, text only). "One picture, one tap" has the switch "The AI may
+/// add more from the library" (its last state remembered on the device).
 class OneTapScreen extends ConsumerStatefulWidget {
-  const OneTapScreen({super.key, required this.language});
+  const OneTapScreen(
+      {super.key, required this.language, this.making = StoryMaking.picture});
 
   /// The story's language at the start (the app's).
   final String language;
+
+  /// [StoryMaking.picture] or [StoryMaking.idea].
+  final StoryMaking making;
 
   @override
   ConsumerState<OneTapScreen> createState() => _OneTapScreenState();
@@ -43,8 +54,29 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     story: ref.read(oneTapStoryProvider),
     findFigures: ref.read(findFiguresProvider),
     language: widget.language,
+    making: widget.making,
   )..addListener(_changed);
   final _prompt = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.making.hasLibrarySwitch) {
+      unawaited(ref
+          .read(createStoryChoicesProvider)
+          .withLibrary(widget.making)
+          .then((on) {
+        if (mounted) _c.setWithLibrary(on);
+      }));
+    }
+  }
+
+  void _setWithLibrary(bool on) {
+    _c.setWithLibrary(on);
+    unawaited(ref
+        .read(createStoryChoicesProvider)
+        .rememberWithLibrary(widget.making, on));
+  }
 
   void _changed() {
     if (mounted) setState(() {});
@@ -144,11 +176,15 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
   Future<void> _go() async {
     if (_starting) return;
     setState(() => _starting = true);
+    FocusScope.of(context).unfocus();
     try {
-      if (!await ensureAiSend(context,
-              slot: AiModelSlot.vision,
-              alsoSlots: const {AiModelSlot.story},
-              maxCostUsd: _c.estimate) ||
+      if (!await (_c.fromIdea
+              ? ensureAiSend(context,
+                  slot: AiModelSlot.story, maxCostUsd: _c.estimate)
+              : ensureAiSend(context,
+                  slot: AiModelSlot.vision,
+                  alsoSlots: const {AiModelSlot.story},
+                  maxCostUsd: _c.estimate)) ||
           !mounted) {
         return;
       }
@@ -167,8 +203,11 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       if (_c.againNeedsWriter &&
           (!await ensureAiSend(context,
                   slot: AiModelSlot.story,
-                  maxCostUsd: () =>
-                      ref.read(scriptAuthorProvider).maxCostUsd(_c.language)) ||
+                  maxCostUsd: _c.fromIdea
+                      ? _c.estimate
+                      : () => ref
+                          .read(scriptAuthorProvider)
+                          .maxCostUsd(_c.language)) ||
               !mounted)) {
         return;
       }
@@ -192,7 +231,10 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
   Future<void> _toMaker(OneTapWriteFailed failed) async {
     final navigator = Navigator.of(context);
     navigator.pop();
-    await openStoryMaker(navigator.context, stageSets: [failed.stageSet.id]);
+    await openStoryMaker(navigator.context,
+        stageSets: [if (failed.stageSet case final set?) set.id],
+        prompt: _c.prompt,
+        withLibrary: _c.withLibrary);
   }
 
   @override
@@ -219,9 +261,14 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       canPop: _c.phase != OneTapPhase.running,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.createFromPicture),
+          title:
+              Text(_c.fromIdea ? l10n.createFromIdea : l10n.createFromPicture),
           automaticallyImplyLeading: _c.phase != OneTapPhase.running,
-          actions: [ScreenHint(id: 'oneTap', text: l10n.hintOneTap)],
+          actions: [
+            _c.fromIdea
+                ? ScreenHint(id: 'oneTapIdea', text: l10n.hintOneTapIdea)
+                : ScreenHint(id: 'oneTap', text: l10n.hintOneTap),
+          ],
         ),
         body: SafeArea(child: body),
       ),
@@ -280,8 +327,10 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
               maxLength: maxMakerPromptLength,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: l10n.oneTapPromptLabel,
-                hintText: l10n.oneTapPromptHint,
+                labelText:
+                    _c.fromIdea ? l10n.oneTapIdeaLabel : l10n.oneTapPromptLabel,
+                hintText:
+                    _c.fromIdea ? l10n.oneTapIdeaHint : l10n.oneTapPromptHint,
                 border: const OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),
@@ -312,8 +361,35 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
               minimumSize: const Size(0, writingButtonHeight)),
           onSelectionChanged: (s) => _c.setLanguage(s.first),
         ),
+        if (widget.making.hasLibrarySwitch) ...[
+          const SizedBox(height: 16),
+          withLibrarySwitch(context,
+              key: 'oneTapWithLibrary',
+              value: _c.withLibrary,
+              onChanged: _setWithLibrary),
+        ],
         const SizedBox(height: 24),
-        if (pictures.isEmpty) ...[
+        if (_c.fromIdea) ...[
+          // Only the text goes to the writer: the candidates' text facts, never a picture.
+          AiSendNotice.estimated(
+            key: const ValueKey('oneTapNotice'),
+            pictures: 0,
+            estimateKey: (_c.prompt, _c.language),
+            estimate: () async => switch (await _c.estimate()) {
+              final max? => CostEstimate(minUsd: max / 3, maxUsd: max),
+              null => null,
+            },
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('oneTapGo'),
+            style:
+                FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
+            onPressed: _starting ? null : _go,
+            icon: const Icon(Icons.auto_stories, size: 32),
+            label: Text(l10n.oneTapGo),
+          ),
+        ] else if (pictures.isEmpty) ...[
           FilledButton.icon(
             key: const ValueKey('oneTapTakePhoto'),
             style:
@@ -457,6 +533,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     final l10n = AppLocalizations.of(context);
     final number = (row.picture ?? 0) + 1;
     final title = switch (row.step) {
+      OneTapStep.choosing => l10n.oneTapRowChoosing,
       OneTapStep.looking => l10n.oneTapRowLooking(number),
       OneTapStep.cutting => l10n.oneTapRowCutting(number),
       OneTapStep.stageSet => l10n.oneTapRowStageSet,

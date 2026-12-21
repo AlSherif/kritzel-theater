@@ -7,9 +7,11 @@ import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show Drawing, FindFigures, PaperCorners, StraightenOutcome;
 
+import '../../library/library.dart' show StoryBrief;
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
+import '../domain/story_making.dart';
 import '../domain/story_session.dart' show maxMakerPromptLength;
 
 /// Where the one-tap screen is.
@@ -27,25 +29,61 @@ enum OneTapPhase {
   ended,
 }
 
-/// The session of the one-tap screen (plan one-tap-story, D9): the family's [prompt] and the
-/// story's [language], the [pictures] straightened so far (1 to [StageSetLimits.maxScreens]),
-/// the [run] and how it ended ([end]). Only UI state: the rules are `writing/domain`'s
-/// ([OneTapStory], [OneTapSession]); the screen asks for consent and the cost gate before
-/// [start] and [writeAgain].
+/// The session of the one-tap screen (plan one-tap-story, D9): the way ([making]: "One
+/// picture, one tap" or "One idea, one tap", plan story-types-b-c), the family's [prompt] and
+/// the story's [language], the library switch ([withLibrary], pictures only), the [pictures]
+/// straightened so far (1 to [StageSetLimits.maxScreens]), the [run] and how it ended ([end]).
+/// Only UI state: the rules are `writing/domain`'s ([OneTapStory], [OneTapSession]); the
+/// screen asks for consent and the cost gate before [start] and [writeAgain].
 class OneTapController extends ChangeNotifier {
   OneTapController(
       {required OneTapStory story,
       required FindFigures findFigures,
-      required String language})
+      required String language,
+      this.making = StoryMaking.picture,
+      bool withLibrary = false})
       : _story = story,
         _find = findFigures,
-        _language = language;
+        _language = language,
+        _withLibrary = withLibrary;
 
   final OneTapStory _story;
   final FindFigures _find;
 
+  /// [StoryMaking.picture] or [StoryMaking.idea].
+  final StoryMaking making;
+
+  bool get fromIdea => making == StoryMaking.idea;
+
   var _prompt = '';
   String get prompt => _prompt;
+
+  bool _withLibrary;
+
+  /// "The AI may add more from the library" ("One picture, one tap" only; the idea always
+  /// takes from it).
+  bool get withLibrary => fromIdea || _withLibrary;
+
+  void setWithLibrary(bool on) {
+    _withLibrary = on;
+    _notify();
+  }
+
+  // The idea's brief, made once per prompt and language (an empty idea picks a story idea, the
+  // same for the estimate and the run).
+  ({String prompt, String language, StoryBrief brief})? _idea;
+
+  StoryBrief _ideaBrief() {
+    final cached = _idea;
+    if (cached != null &&
+        cached.prompt == _prompt &&
+        cached.language == _language) {
+      return cached.brief;
+    }
+    final brief = _story.briefOfIdea(_prompt, language: _language);
+    _idea = (prompt: _prompt, language: _language, brief: brief);
+    return brief;
+  }
 
   String _language;
   String get language => _language;
@@ -121,15 +159,31 @@ class OneTapController extends ChangeNotifier {
     _notify();
   }
 
-  /// What one tap may cost at most (every scan and the writer).
-  Future<double?> estimate() => _pictures.isEmpty
-      ? Future.value()
-      : _story.estimateUsd(_pictures, prompt: _prompt, language: _language);
+  /// What one tap may cost at most (every scan and the writer; for an idea the writer's
+  /// request as the library offers it now).
+  Future<double?> estimate() async {
+    if (fromIdea) {
+      try {
+        return (await _story.ideaRequest(_ideaBrief(), language: _language))
+            .costUsd;
+      } on Object {
+        return null;
+      }
+    }
+    return _pictures.isEmpty
+        ? null
+        : _story.estimateUsd(_pictures, prompt: _prompt, language: _language);
+  }
 
-  /// Runs the one-tap story on the pictures; completes with its end.
+  /// Runs the one-tap story on the pictures (or the idea); completes with its end.
   Future<OneTapEnd> start({bool analyze = true}) async {
-    final run = _run = _story.run(List.of(_pictures),
-        prompt: _prompt, language: _language, analyze: analyze);
+    final run = _run = fromIdea
+        ? _story.runIdea(_ideaBrief(), language: _language)
+        : _story.run(List.of(_pictures),
+            prompt: _prompt,
+            language: _language,
+            analyze: analyze,
+            withLibrary: withLibrary);
     _end = null;
     _again = null;
     _phase = OneTapPhase.running;
@@ -173,10 +227,13 @@ class OneTapController extends ChangeNotifier {
     _again =
         run?.session.withRow(OneTapStep.writing, null, OneTapState.running);
     _notify();
-    final next = againNeedsWriterFor(end)
-        ? await _story.write(end.stageSet, List.of(_pictures),
-            prompt: _prompt, language: _language)
-        : await _story.keep(end);
+    final stageSet = end.stageSet;
+    final next = !againNeedsWriterFor(end)
+        ? await _story.keep(end)
+        : stageSet == null
+            ? await _story.writeIdea(_ideaBrief(), language: _language)
+            : await _story.write(stageSet, List.of(_pictures),
+                prompt: _prompt, language: _language, withLibrary: withLibrary);
     _again = _again?.withRow(OneTapStep.writing, null,
         next is OneTapDone ? OneTapState.done : OneTapState.failed);
     return _ended(next);
