@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show aiTextLanguageOf;
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
+import 'package:kritzel_theater/features/drawings/drawings.dart'
+    show figureCatalogProvider;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -16,7 +18,7 @@ import 'writing_providers.dart';
 import 'writing_widgets.dart';
 
 /// One way to create a story in the chooser: its icon, title, line and what it opens. The list
-/// is [createStoryWays]; plan 4 adds "One idea, one tap".
+/// is [createStoryWays].
 final class CreateStoryWay {
   const CreateStoryWay({
     required this.making,
@@ -25,6 +27,7 @@ final class CreateStoryWay {
     required this.title,
     required this.line,
     required this.open,
+    this.needsFigures = false,
   });
 
   final StoryMaking making;
@@ -32,6 +35,10 @@ final class CreateStoryWay {
   final IconData icon;
   final String Function(AppLocalizations l10n) title;
   final String Function(AppLocalizations l10n) line;
+
+  /// Shown disabled, with "Scan a picture first", while the library has no cut-out figure
+  /// ("One idea, one tap", plan story-types-b-c, Decision 9).
+  final bool needsFigures;
 
   /// Opens the way in place of the chooser.
   final Future<void> Function(BuildContext context) open;
@@ -47,6 +54,17 @@ final List<CreateStoryWay> createStoryWays = [
     line: (l10n) => l10n.createFromPictureLine,
     open: (context) => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => OneTapScreen(language: aiTextLanguageOf(context)))),
+  ),
+  CreateStoryWay(
+    making: StoryMaking.idea,
+    key: 'createFromIdea',
+    icon: Icons.lightbulb,
+    title: (l10n) => l10n.createFromIdea,
+    line: (l10n) => l10n.createFromIdeaLine,
+    needsFigures: true,
+    open: (context) => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => OneTapScreen(
+            language: aiTextLanguageOf(context), making: StoryMaking.idea))),
   ),
   CreateStoryWay(
     making: StoryMaking.picks,
@@ -74,19 +92,30 @@ class CreateStoryScreen extends ConsumerStatefulWidget {
 
 class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
   StoryMaking? _last;
+  var _hasFigures = false;
   var _loaded = false;
 
   @override
   void initState() {
     super.initState();
-    unawaited(ref.read(createStoryChoicesProvider).last().then((last) {
-      if (mounted) {
-        setState(() {
-          _last = last;
-          _loaded = true;
-        });
-      }
-    }));
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final last = await ref.read(createStoryChoicesProvider).last();
+    bool hasFigures;
+    try {
+      hasFigures = (await ref.read(figureCatalogProvider).figures()).isNotEmpty;
+    } on Object {
+      // Offered anyway: the run says so if there is nothing to choose from.
+      hasFigures = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _last = last;
+      _hasFigures = hasFigures;
+      _loaded = true;
+    });
   }
 
   Future<void> _choose(CreateStoryWay way) async {
@@ -117,7 +146,9 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                       child: _WayCard(
                         way: way,
                         last: way.making == _last,
-                        onTap: () => _choose(way),
+                        onTap: way.needsFigures && !_hasFigures
+                            ? null
+                            : () => _choose(way),
                       ),
                     ),
                 ],
@@ -132,26 +163,31 @@ class _WayCard extends StatelessWidget {
 
   final CreateStoryWay way;
   final bool last;
-  final VoidCallback onTap;
+
+  /// Null: the way is disabled (it says why).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final enabled = onTap != null;
     return Card(
       key: ValueKey(way.key),
       clipBehavior: Clip.antiAlias,
-      color: last ? colors.primaryContainer : null,
+      color: last && enabled ? colors.primaryContainer : null,
       child: InkWell(
-        autofocus: last,
+        autofocus: last && enabled,
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 96),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(children: [
-              Icon(way.icon, size: 48, color: colors.primary),
+              Icon(way.icon,
+                  size: 48,
+                  color: enabled ? colors.primary : theme.disabledColor),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -167,13 +203,24 @@ class _WayCard extends StatelessWidget {
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
-                    Text(way.title(l10n), style: theme.textTheme.titleLarge),
+                    Text(way.title(l10n),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                            color: enabled ? null : theme.disabledColor)),
                     const SizedBox(height: 4),
-                    Text(way.line(l10n), style: theme.textTheme.bodyMedium),
+                    Text(way.line(l10n),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: enabled ? null : theme.disabledColor)),
+                    if (!enabled) ...[
+                      const SizedBox(height: 4),
+                      Text(l10n.createFromIdeaNeedsFigures,
+                          key: ValueKey('${way.key}-disabled'),
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: colors.error)),
+                    ],
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 32),
+              if (enabled) const Icon(Icons.chevron_right, size: 32),
             ]),
           ),
         ),
