@@ -176,3 +176,64 @@ part of `audio` (`hints → voices, playback`), the sound focus sits in the bott
 the arrow `drawings → audio` is the owner's approved one, the settings page is composed in `lib/app`. Revised the same
 day after the owner's answers: the home's hint and the chooser's hint; the robustness rule for the hints' memory.
 Approved by the owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/screen-hints` from `origin/main` 59e6c18 (plan 2 merged as PR #153) plus plan 2's two
+  notes commits; baseline fe5f95c (since then plans 1 and 2; nothing the plan relies on changed); worktree clean.
+- T1 done (ee707eb): `SoundFocus`/`SoundClaim`/`SoundUse` (`playback/domain/sound_focus.dart`, last claim wins, a
+  sync broadcast of changes) and `soundFocusProvider`; part `hints`: `HintMemory` + `InMemoryHintMemory` (`.allHeard`),
+  `PrefsHintMemory` (`audio.hints.on`, absent = on; `audio.hints.heard`, a string list kept with unknown ids; reads
+  never fail: off and heard), `ScreenHints` (`hints/domain/screen_hints_use_case.dart`: `playFirstTime` waits while
+  another hint holds the focus, skips while dictation/recording/show holds it, marks heard when it starts; `play`;
+  `stop`; `canSpeak` false after `VoiceUnavailable`), `hintVoiceProvider` (a fresh `deviceVoiceProvider` voice per
+  hint: each device voice takes over the TTS callbacks), `ScreenHint` (48 dp, `hint-<id>` key, stops when its route
+  is no longer current or it is disposed), `HintSettingCard`. Dictation (tap → end), the record sheet (recording and
+  listening, not opening: its own hint `record` plays) and the theater (while open) claim the focus.
+  Decisions: (1) `ScreenHint` takes an optional `lead` line (the library's overview before the tab's hint) instead
+  of two buttons on one screen; (2) parts `dictation → playback` and `recordings → playback, hints` (the record
+  sheet's hint), diagram updated; (3) the family's tempo applies to hints as to the narrator in a show (forcing
+  "normal" would need a change in every voice; the plan's "normal tempo" read as the narrator's normal shape);
+  (4) the tests' quiet default is a `@visibleForTesting` seam `defaultHintMemory` set by the new
+  `test/flutter_test_config.dart` (Riverpod has no global override; hundreds of scopes otherwise); (5) the button is
+  disabled with "Hints can't be spoken on this device" after the voice failed once (no probe before). Tests:
+  `flutter test test/features/audio test/features/theater/stage/theater_screen_test.dart` 361 passed;
+  `check_boundaries` 0 violations.
+- T2 done (6ce2b7d): `VoiceSettingsScreen` became `VoiceSettingsSection` (`voice_settings_section.dart`, its
+  heading "Voices", no Scaffold, no `dictation` import; `parts.audio.voices: ["playback"]`); `lib/app/sound_and_speech_screen.dart`
+  composes it with `DictationSettingCard` and `HintSettingCard` (newly exported by `audio.dart`); the hub's tile
+  `settingsSoundAndSpeech` ("Sound and speech" / "Ton und Sprache") replaces "Voices"; `settingsVoicesHint` removed.
+  Tests moved to the section (`voicesPage` helper), `test/app/sound_and_speech_screen_test.dart` (four sizes, en/de),
+  integration `voice_settings_test` and `dictation_test` use the new tile. `flutter test test/app test/features/audio`
+  451 passed; `check_boundaries` 0 violations.
+- T3 done (832b6de): `ScreenHint` on every family screen (ids: `home`, `createStory`, `oneTap`, `scan.pick`/`scan.adjust`/
+  `scan.done` by the scan's phase, `scan.adjust` also on the one-tap crop and `scan.done` on "Find the figures",
+  `review`, `aiResults`, `findParts`, `library` as the lead of `library.<tab>` in `lib/app`'s library screen,
+  `stageSetFromImage`, `stageSetEditor`, `maker`, `storyReview`, `storyEditor`, `tryOnStage`, `record`); the arrow
+  `drawings → audio` in `architecture-rules.json`, the level-1 diagram and `CLAUDE.md`. Decisions: (6) the tab hints
+  live in the shell's library screen, which owns the tabs, not in the tab bodies; (7) on the review, the stage set
+  editor and "stage set from an image" the button follows the title (`roomyTitle(trailing:)`, `lib/core`; the row
+  ends without its padding, 56 high at least): their actions already filled a phone's bar (an overflow of 2.9 dp and a
+  title shrunk below the 2.0-text-scale check otherwise); (8) integration tests stay quiet through
+  `integration_test/support/quiet_hints.dart`. Widget tests per screen check the button; `test/core/widgets/roomy_title_test.dart`.
+  Affected tests (review, stage sets, core, ai_scan) passed.
+- T4 done (432d585): `integration_test/screen_hints_test.dart` (fresh memory, a recording fake voice, on-device fake
+  dictation; English: home, scan, back stops, again, button, off + play all again, on again, chooser, writer, the
+  microphone stops the writer's hint; German: home and scan). Locally on own Android 34 emulator clones (Pixel 7 phone,
+  Pixel Tablet): `screen_hints_test`, `voice_settings_test` and `dictation_test` passed on both; the first German run
+  failed on `pageBack` (it looks for the English tooltip), fixed with the app bar's `BackButton`.
+- T5 docs done (e0117aa): ADR-0019 amendment, `audio.md` "Spoken hints (part `hints`)" and the voices/dictation
+  texts, architecture §5 rows and glossary, `drawings`/`stories`/`editor`/`theater` pages, `TASKS.md` ticked,
+  `docs/log.md`; OKF validator conformant (2 tolerated warnings, as before).
+- `/code-review` medium (on e0117aa): 4 findings. Fixed (f96c614): (a) the button spoke into an open dictation or
+  recording: `play` now refuses while dictation, a recording or a show holds the focus; (b) one `VoiceUnavailable`
+  (e.g. a cold engine's timeout) silenced hints for the run: the button stays tappable with a muted speaker and
+  "Hints can't be spoken on this device", a tap retries, a spoken hint clears it (revises decision 5); (c) a hint whose
+  voice failed was marked heard: lines count as heard once spoken or stopped, not on failure. Not confirmed: (d) a
+  hint's stop silencing the theater's first line through the shared own voice: the stop reaches `NeuralVoice` (its
+  generation and stop signal) synchronously in the theater's claim, and the playback's stop goes down the same
+  platform channel before any later play, so it can't land after the show's first line; with (a) no hint starts
+  during a show.
+- Local gates on f96c614 (2026-12-21): `dart format` clean, `flutter analyze` clean, `flutter test` +3108 ~12 (all
+  passed), `check_boundaries` 0 violations, `check_spdx` 0, `check_licenses.sh` passed, `fetch_assets.py --check`
+  20 verified; `screen_hints_test` again on both emulators after the review fixes: passed. Emulator clones deleted.
+  Intent: push `feat/screen-hints` (upstream `origin`) and open the PR; no merge (the coordinator merges after CI).

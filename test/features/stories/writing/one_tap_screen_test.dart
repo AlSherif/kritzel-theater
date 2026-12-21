@@ -145,6 +145,8 @@ void main() {
       await pumpHome(tester, size, locale: locale);
       await h.tapKey(tester, 'openCreate');
       expect(find.text(l10n.createStory), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-createStory')), findsOneWidget);
+      expect(find.byTooltip(l10n.hintAgain), findsOneWidget);
       final picture =
           tester.getTopLeft(find.byKey(const ValueKey('createFromPicture')));
       final library =
@@ -162,6 +164,7 @@ void main() {
       // "Build from your library" opens the maker and is remembered.
       await h.tapKey(tester, 'createFromLibrary');
       expect(find.byType(StoryMakerScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-maker')), findsOneWidget);
       expect(
           await tester.runAsync(CreateStoryChoices().last), StoryMaking.picks);
       await tester.tap(find.byType(BackButton));
@@ -190,6 +193,7 @@ void main() {
       await pumpHome(tester, size, locale: locale);
       await openOneTap(tester);
       expect(find.text(l10n.createFromPicture), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-oneTap')), findsOneWidget);
       await tester.enterText(
           find.byKey(const ValueKey('oneTapPrompt')), 'Die Katze heißt Mimi');
       await h.tapKey(tester, 'oneTapLanguage-de');
@@ -201,6 +205,7 @@ void main() {
       await h.settle(tester);
       expect(source.limit, StageSetLimits.maxScreens);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-storyReview')), findsOneWidget);
       expect(chain.hints, ['Die Katze heißt Mimi', 'Die Katze heißt Mimi']);
       expect(author.requests.single.language, 'de');
       final stored = (await tester.runAsync(h.stories.stories))!.single;
@@ -222,6 +227,7 @@ void main() {
       await h.tapKey(tester, 'oneTapTakePhoto');
       expect(find.byKey(const ValueKey('cropCornerEditor')), findsOneWidget);
       expect(find.text(l10n.scanAdjustHint), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-scan.adjust')), findsOneWidget);
       await h.tapKey(tester, 'scanSave');
       await h.settle(tester);
       expect(chain.corners, hasLength(2));

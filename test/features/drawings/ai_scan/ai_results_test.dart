@@ -560,6 +560,8 @@ void main() {
           final l10n = lookupAppLocalizations(Locale(locale));
           await h.pump(tester, size, AiResultsPager(drawings: [h.room]),
               locale: locale);
+          expect(find.byKey(const ValueKey('hint-aiResults')), findsOneWidget);
+          expect(find.byTooltip(l10n.hintAgain), findsOneWidget);
           // Its label (the row's centre may fall between the sparkle and the text).
           final badge = find.descendant(
               of: find.byKey(const ValueKey('figureFoundByAi')),

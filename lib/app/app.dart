@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
 import '../core/widgets/parent_gate.dart';
+import '../features/audio/audio.dart' show ScreenHint;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
 import '../features/theater/theater.dart';
@@ -22,8 +23,9 @@ import 'settings_screen.dart';
 /// tab) and "Create a story" (the chooser of the ways) on top, then scanning drawings, the
 /// library (tabs for stories, figures, stage sets, images and sounds) and, at the bottom, the
 /// sample show (the first sample story in the app language once the sample pack is installed,
-/// else the built-in crayon show); the settings hub (language, stage, voices, AI, licences) is
-/// behind the parent gate. The app's language follows [appLanguageProvider]. Planned: a router
+/// else the built-in crayon show); the home's spoken hint (`audio`'s [ScreenHint], plan
+/// screen-hints) next to the settings hub (language, stage, sound and speech, AI, licences),
+/// which is behind the parent gate. The app's language follows [appLanguageProvider]. Planned: a router
 /// (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
   const KritzelTheaterApp({super.key});
@@ -76,6 +78,8 @@ class _StartScreenState extends ConsumerState<_StartScreen> {
         toolbarHeight: 80,
         backgroundColor: Colors.transparent,
         actions: [
+          ScreenHint(id: 'home', text: l10n.hintHome),
+          const SizedBox(width: 8),
           // Settings are for grown-ups: behind the parent gate.
           Padding(
             padding: const EdgeInsets.only(right: 12),

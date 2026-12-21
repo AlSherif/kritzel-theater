@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/quiet_hints.dart';
 
 /// "Find parts" on a real device with a fake AI (no key, no request leaves the device; plan
 /// figure-parts): a drawing with a fox and an owl (actors, 200 px) and a tree is in the
@@ -35,6 +36,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 /// `figure-parts-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

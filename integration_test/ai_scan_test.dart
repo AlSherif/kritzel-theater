@@ -33,6 +33,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
+import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
 /// The AI scan on a real device with the real OpenCV and a fake AI (no key, no request leaves
@@ -56,6 +57,7 @@ import 'support/typing.dart';
 /// `ai-results-<locale>`, `ai-cut-assist-review-en` and `ai-cut-assist-more-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   Future<void> takeScreenshot(WidgetTester tester, String name) async {

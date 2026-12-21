@@ -12,7 +12,7 @@ import 'package:kritzel_theater/features/audio/voices/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/voice_packs.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/voice_source.dart';
 import 'package:kritzel_theater/features/audio/voices/presentation/voice_providers.dart';
-import 'package:kritzel_theater/features/audio/voices/presentation/voice_settings_screen.dart';
+import 'package:kritzel_theater/features/audio/voices/presentation/voice_settings_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -85,11 +85,11 @@ void main() {
         theme: ThemeData(platform: platform),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: VoiceSettingsScreen(
+        home: voicesPage(VoiceSettingsSection(
           catalog: FakeCatalog(voices),
           preferences: VoicePreferences(),
           preview: preview,
-        ),
+        )),
       ),
     ));
     await tester.pumpAndSettle();
@@ -270,11 +270,11 @@ void main() {
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: VoiceSettingsScreen(
+        home: voicesPage(VoiceSettingsSection(
           catalog: FakeCatalog(const [samantha]),
           preferences: VoicePreferences(),
           preview: recording,
-        ),
+        )),
       ),
     ));
     await tester.pumpAndSettle();
@@ -305,11 +305,11 @@ void main() {
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: VoiceSettingsScreen(
+        home: voicesPage(VoiceSettingsSection(
           catalog: _SilentCatalog(),
           preferences: VoicePreferences(),
           preview: preview,
-        ),
+        )),
       ),
     ));
     for (var i = 0; i < 5; i++) {
@@ -340,8 +340,8 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(app(VoiceSettingsScreen(
-        catalog: FakeCatalog(const [samantha]), preferences: preferences)));
+    await tester.pumpWidget(app(voicesPage(VoiceSettingsSection(
+        catalog: FakeCatalog(const [samantha]), preferences: preferences))));
     await tester.pumpAndSettle();
 
     hold = Completer<void>();

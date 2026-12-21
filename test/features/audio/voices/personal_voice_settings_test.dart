@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/audio/voices/data/voice_preferences.dar
 import 'package:kritzel_theater/features/audio/voices/domain/personal_voice.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/audio/voices/presentation/voice_providers.dart';
-import 'package:kritzel_theater/features/audio/voices/presentation/voice_settings_screen.dart';
+import 'package:kritzel_theater/features/audio/voices/presentation/voice_settings_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -109,12 +109,12 @@ void main() {
         theme: ThemeData(platform: TargetPlatform.iOS),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: VoiceSettingsScreen(
+        home: voicesPage(VoiceSettingsSection(
           catalog: PortCatalog(port),
           preferences: VoicePreferences(),
           preview: preview,
           personalVoice: port,
-        ),
+        )),
       ),
     ));
     await tester.pumpAndSettle();

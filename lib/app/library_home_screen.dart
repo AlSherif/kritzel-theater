@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
-import '../features/audio/audio.dart' show SoundsTab;
+import '../features/audio/audio.dart' show HintLine, ScreenHint, SoundsTab;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
 import '../features/theater/theater.dart'
@@ -27,7 +27,8 @@ final libraryTabProvider =
     NotifierProvider<LibraryTabNotifier, LibraryTab>(LibraryTabNotifier.new);
 
 /// The family's library, opened from the home: one tab per kind of thing (stories, figures,
-/// stage sets, images, sounds). The modules provide the tab bodies (Sounds: `audio`'s
+/// stage sets, images, sounds), with the shown tab's spoken hint (the library's overview first,
+/// the first time; plan screen-hints). The modules provide the tab bodies (Sounds: `audio`'s
 /// recordings, plan record-in-place). "Create a story" on the Stories tab opens the stories
 /// module's chooser (plan one-tap-story); "Make a story" from a stage set, picked figures or a
 /// picture opens its writer (plan prompt-screen).
@@ -136,6 +137,21 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.library),
+        actions: [
+          // The tab's hint; the library's overview comes first the first time (plan
+          // screen-hints).
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) {
+              final (id, text) =
+                  _hintOf(l10n, LibraryTab.values[_controller.index]);
+              return ScreenHint(
+                  id: id,
+                  text: text,
+                  lead: HintLine('library', l10n.hintLibrary));
+            },
+          ),
+        ],
         bottom: TabBar(
           key: const ValueKey('libraryTabs'),
           controller: _controller,
@@ -180,6 +196,18 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
       ),
     );
   }
+
+  static (String, String) _hintOf(AppLocalizations l10n, LibraryTab tab) =>
+      switch (tab) {
+        LibraryTab.stories => ('library.stories', l10n.hintLibraryStories),
+        LibraryTab.figures => ('library.figures', l10n.hintLibraryFigures),
+        LibraryTab.stageSets => (
+            'library.stageSets',
+            l10n.hintLibraryStageSets
+          ),
+        LibraryTab.images => ('library.images', l10n.hintLibraryImages),
+        LibraryTab.sounds => ('library.sounds', l10n.hintLibrarySounds),
+      };
 
   /// Whether every tab label fits into an equal share of the tab bar's width (the screen
   /// without its side insets, as the app bar's safe area leaves it; else the tab bar scrolls

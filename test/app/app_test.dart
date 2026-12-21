@@ -11,11 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
 import 'package:kritzel_theater/app/settings_screen.dart';
+import 'package:kritzel_theater/app/sound_and_speech_screen.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
-import 'package:kritzel_theater/features/audio/audio.dart'
-    show VoiceSettingsScreen;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
@@ -69,6 +68,7 @@ void main() {
     await pumpApp(tester,
         size: const Size(390, 844), locale: const Locale('de'));
     expect(find.text('Aus Bildern werden Geschichten.'), findsOneWidget);
+    expect(find.byTooltip('Hinweis noch mal hören'), findsOneWidget);
   });
 
   for (final (size, label) in const [
@@ -123,6 +123,10 @@ void main() {
       }
       expect(find.text('Scan a picture'), findsOneWidget);
       expect(find.text('Library'), findsOneWidget);
+      // The home's spoken hint (plan screen-hints), a big enough button.
+      final hint = find.byKey(const ValueKey('hint-home'));
+      expect(tester.getSize(hint).height, greaterThanOrEqualTo(48));
+      expect(find.byTooltip('Hear the hint again'), findsOneWidget);
     });
   }
 
@@ -281,21 +285,22 @@ void main() {
       }
       await gesture.up();
       await tester.pumpAndSettle();
-      // The hub: stage, voices and AI.
+      // The hub: stage, sound and speech, and AI.
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('settingsAi')), findsOneWidget);
       expect(find.byKey(const ValueKey('settingsStage')), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const ValueKey('settingsVoices')));
-      await tester.tap(find.byKey(const ValueKey('settingsVoices')));
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
+      await tester.tap(find.byKey(const ValueKey('settingsSoundAndSpeech')));
       await tester.pumpAndSettle();
-      expect(find.byType(VoiceSettingsScreen), findsOneWidget);
+      expect(find.byType(SoundAndSpeechScreen), findsOneWidget);
       // No voices: only "Automatic" per language.
       expect(find.text('Automatic: best voice'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.byType(VoiceSettingsScreen), findsNothing);
+      expect(find.byType(SoundAndSpeechScreen), findsNothing);
       expect(find.byType(SettingsScreen), findsOneWidget);
     });
   }

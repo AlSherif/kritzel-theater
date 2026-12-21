@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/audio/audio.dart'
         RecordingId,
         RecordingKept,
         RecordingRemoved,
+        ScreenHint,
         recordingTidierProvider,
         showRecordSheet;
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -184,6 +185,7 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
         appBar: AppBar(
           title: Text(l10n.editorTitle),
           actions: [
+            ScreenHint(id: 'storyEditor', text: l10n.hintStoryEditor),
             IconButton(
               key: const ValueKey('editorUndo'),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

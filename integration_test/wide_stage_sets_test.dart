@@ -29,6 +29,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
+import 'support/quiet_hints.dart';
 
 /// A wide stage set on a real device with the real OpenCV (plan wide-stage-sets): the owner's
 /// real photo `girl-in-her-room.jpg` and a synthetic sheet are scanned, so each drawing gets its
@@ -41,6 +42,7 @@ import 'fixtures/real_photos.dart';
 /// the first two scenes.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

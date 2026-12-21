@@ -110,12 +110,18 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   DevicePlayback? _devicePlayback;
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
+
+  /// The show holds the sound focus while the theater is open, so no spoken screen hint talks
+  /// over it (`audio`, plan screen-hints).
+  late final SoundFocus _focus = ref.read(soundFocusProvider);
+  SoundClaim? _claim;
   var _finished = false;
   var _closed = false;
 
   @override
   void initState() {
     super.initState();
+    _claim = _focus.claim(SoundUse.show);
     unawaited(SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -152,6 +158,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   }
 
   void _play() {
+    if (!(_claim?.held ?? false)) _claim = _focus.claim(SoundUse.show);
     final runner = TimelineRunner(
       stage: _game,
       voice: _voice,
@@ -188,6 +195,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   @override
   void dispose() {
     _closed = true;
+    _claim?.release();
     _runner?.cancel();
     unawaited(_devicePlayback?.dispose());
     _game.caption.dispose();

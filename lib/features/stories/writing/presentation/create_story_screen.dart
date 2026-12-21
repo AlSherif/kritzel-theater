@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show aiTextLanguageOf;
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -100,7 +101,9 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createStory)),
+      appBar: AppBar(
+          title: Text(l10n.createStory),
+          actions: [ScreenHint(id: 'createStory', text: l10n.hintCreateStory)]),
       body: SafeArea(
         child: !_loaded
             ? const SizedBox.shrink()

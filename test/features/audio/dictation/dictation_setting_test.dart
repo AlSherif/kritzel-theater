@@ -7,21 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/dictation/data/dictation_preferences.dart';
 import 'package:kritzel_theater/features/audio/dictation/dictation.dart';
-import 'package:kritzel_theater/features/audio/voices/data/voice_catalog.dart';
-import 'package:kritzel_theater/features/audio/voices/data/voice_preferences.dart';
-import 'package:kritzel_theater/features/audio/voices/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/audio/voices/presentation/voice_providers.dart';
-import 'package:kritzel_theater/features/audio/voices/presentation/voice_settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../voices/voice_fakes.dart';
 import 'dictation_fakes.dart';
-
-class _NoVoices implements VoiceCatalog {
-  @override
-  Future<List<VoiceOption>> voices() async => const [];
-}
 
 /// Answers the setting only when the test says so.
 class _SlowPreferences extends DictationPreferences {
@@ -58,11 +49,8 @@ void main() {
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: VoiceSettingsScreen(
-          catalog: _NoVoices(),
-          preferences: VoicePreferences(),
-          preview: FakeVoice(CallLog()),
-        ),
+        home: const Scaffold(
+            body: SingleChildScrollView(child: DictationSettingCard())),
       ),
     ));
     await tester.pumpAndSettle();

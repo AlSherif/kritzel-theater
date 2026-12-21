@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/theater/theater.dart'
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures/real_photos.dart';
+import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
 /// A stage set from an image on a real device with the real OpenCV (ADR-0015): the owner's
@@ -39,6 +40,7 @@ import 'support/typing.dart';
 /// set with a scene each.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

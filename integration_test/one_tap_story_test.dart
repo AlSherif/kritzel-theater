@@ -37,6 +37,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'fixtures/real_photos.dart';
 import 'fixtures/real_scan_answers.dart';
+import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
 /// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
@@ -54,6 +55,7 @@ import 'support/typing.dart';
 /// `create-story-chooser-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

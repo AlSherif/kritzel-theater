@@ -30,6 +30,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/quiet_hints.dart';
 
 /// Speaks a line only when the test lets it ([release]): the show holds at its first line, with
 /// the roles at their start.
@@ -64,6 +65,7 @@ const _fox = RoleId('fox');
 /// keeps what was saved. Screenshot `editor-stage`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

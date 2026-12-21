@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -213,7 +214,9 @@ class _StageSetFromImageScreenState
     final bar = roomyTitle(context, Text(l10n.stageSetFromImageTitle),
         subtitle: progress == null
             ? null
-            : Text(progress, key: const ValueKey('fromImageProgress')));
+            : Text(progress, key: const ValueKey('fromImageProgress')),
+        trailing: ScreenHint(
+            id: 'stageSetFromImage', text: l10n.hintStageSetFromImage));
     return Scaffold(
       appBar: AppBar(
         title: bar.title,

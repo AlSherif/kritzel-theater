@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
+import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
 /// The whole M2 loop on a real device with the real OpenCV, in English: the owner's real
@@ -42,6 +43,7 @@ import 'support/typing.dart';
 /// `stage-set-stage-en`. Every saved cut is measured (ADR-0014).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;
