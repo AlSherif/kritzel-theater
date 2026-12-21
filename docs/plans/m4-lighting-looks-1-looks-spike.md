@@ -255,3 +255,6 @@ revision 2 covered by that approval and the owner's decisions named above.
   edge (gradient squeezed to the oval); the glowing rainbow's second arc sits outside the main one; `CloudLook.clamped`
   clamps a too-large or inverted size instead of throwing; sun and moon variants have their own `sunGlow` /
   `moonGlow` (a moon variant overrode the sun's glow in the lab), `glow` stays the mood's common factor.
+- Gates on the head: format, analyze, `flutter test` (3423 passed, 19 skipped), boundaries, SPDX, licences,
+  build_runner (no change), docs validator (2 known warnings). Own simulator clone and emulator deleted, own
+  `build/eval/looks` and `build/eval/lighting` removed. Next: push `feat/looks-spike` and open the PR (intent).
