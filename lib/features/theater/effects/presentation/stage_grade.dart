@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../domain/light_rules.dart';
+import '../domain/look_grade.dart';
 import 'stage_geometry.dart';
 
 /// Loads the grade shader (`shaders/stage_grade.frag`); null where it can't load.
@@ -70,6 +71,16 @@ class StageGrade extends PositionComponent {
   double tintTarget = 0;
   double _tint = 0;
 
+  /// The looks spike's grade (plan looks-spike, items 1–5): the hue-selective saturation, the
+  /// split tone and the vignette of the combined season and mood looks ([look]), and the sky
+  /// region's grade of the time of day ([sky]). Their amounts ease like the darkness; the
+  /// colours switch at once. Without shader filters they are left out (the fallback keeps the
+  /// lighting spike's colour matrix).
+  LookGrade look = LookGrade.neutral;
+  SkyGrade sky = SkyGrade.none;
+  double _warm = 1, _green = 1, _cool = 1, _split = 0, _vignette = 0;
+  double _skyAmount = 0;
+
   /// Up to three pools of light (stage units).
   List<LightPool> pools = const [];
 
@@ -101,7 +112,31 @@ class StageGrade extends PositionComponent {
       (_stageLevel - 1).abs() > 0.001 ||
       (_saturation - 1).abs() > 0.001 ||
       (_contrast - 1).abs() > 0.001 ||
-      _tint > 0.001;
+      _tint > 0.001 ||
+      (_warm - 1).abs() > 0.001 ||
+      (_green - 1).abs() > 0.001 ||
+      (_cool - 1).abs() > 0.001 ||
+      _split > 0.001 ||
+      _vignette > 0.001 ||
+      _skyAmount > 0.001;
+
+  /// The looks' amounts now (eased): the hue bands' saturation, the split tone, the vignette
+  /// and the sky region's grade.
+  ({
+    double warm,
+    double green,
+    double cool,
+    double split,
+    double vignette,
+    double sky
+  }) get looks => (
+        warm: _warm,
+        green: _green,
+        cool: _cool,
+        split: _split,
+        vignette: _vignette,
+        sky: _skyAmount
+      );
 
   /// The scene's saturation, contrast and tint amount now (eased).
   ({double saturation, double contrast, double tint}) get air =>
@@ -120,6 +155,12 @@ class StageGrade extends PositionComponent {
     _saturation = _toward(_saturation, saturationTarget, step);
     _contrast = _toward(_contrast, contrastTarget, step);
     _tint = _toward(_tint, tintTarget, step);
+    _warm = _toward(_warm, look.warm, step);
+    _green = _toward(_green, look.green, step);
+    _cool = _toward(_cool, look.cool, step);
+    _split = _toward(_split, look.split, step);
+    _vignette = _toward(_vignette, look.vignette, step);
+    _skyAmount = _toward(_skyAmount, sky.amount, step);
     final shadeStep = shadeSeconds <= 0 ? 1.0 : dt / shadeSeconds;
     final target = shadeTarget;
     _shadeDarkness = _toward(
@@ -217,6 +258,34 @@ class StageGrade extends PositionComponent {
     set(t.g);
     set(t.b);
     set(_tint);
+    // The looks spike's uniforms (uSel, uSplitLo, uSplitHi, uSky, uSkyShape, uVig).
+    set(_warm);
+    set(_green);
+    set(_cool);
+    set(0);
+    final lo = ui.Color(look.shadows), hi = ui.Color(look.highlights);
+    set(lo.r);
+    set(lo.g);
+    set(lo.b);
+    set(_split);
+    set(hi.r);
+    set(hi.g);
+    set(hi.b);
+    set(0);
+    final sc = ui.Color(sky.colour);
+    set(sc.r);
+    set(sc.g);
+    set(sc.b);
+    set(_skyAmount);
+    set(sky.height);
+    set(sky.softness);
+    set(sky.keep);
+    set(0);
+    final vc = ui.Color(look.vignetteColour);
+    set(_vignette);
+    set(vc.r);
+    set(vc.g);
+    set(vc.b);
   }
 
   /// The scene's air as a colour matrix (saturation, contrast, tint), for the fallback.
