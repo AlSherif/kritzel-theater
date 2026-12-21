@@ -272,3 +272,17 @@ the library's trip form; no new arrow), size M → L. Approved by the owner 2026
   (`LibraryTripCollector`, bar, "Add to my story" on the Figures pick bar and the stage set sheet, no "Create a story"
   or "Make a story" doors on the trip), the maker's merge and "New" marks; the Figures pick bar's button wraps (it
   overflowed a phone with the longer label). Integration tests still to write (with T3's).
+- Tests (f81ad83): unit tests for the switch per way, its mark and the door's wiring; widget tests at four sizes in
+  both languages (`story_types_screen_test.dart`, the trip form in `library_home_screen_test.dart`); device tests
+  `one_tap_idea_test.dart`, `story_trip_test.dart` (shared `support/library_story.dart`), the switch in
+  `make_story_test.dart`. Full `flutter test`: 3158 passed, 12 skipped.
+- T5 done (7ab6b2d): `KRITZEL_STORY_LIBRARY=1` in `story_eval_test.dart`, a dry-run test for the eight library
+  requests. Live 2026-12-21: 16 stories (4 prompts × b/c × Muse Ember 1.1 and Claude Haiku 5.5 at `low`), all valid
+  (2 repaired), input 10,690–13,069 characters, at most 5 of 29–31 figures and 3 of 3 stage sets used, 0.0267 USD; no
+  tightening needed. Deviation: type c built like `StoryMaterial` (`libraryCandidates` + `buildStoryRequest`), not
+  through `OneTapStory` with fakes (the use case adds only rows and storage, covered by unit tests; the check is about
+  the writer's input). Decision 6's `"optional": true` is a heading in the writer's input text ("Optional … from the
+  family's library"), as the input is text.
+- T6 docs (this commit's predecessor): ADR-0018 amendment, `stories.md`, `drawings.md`, architecture §6 with the
+  trip's sequence, glossary, FIRST_DRAFT.md (question 8), TASKS.md (type b and c ticked), `docs/log.md`, the
+  evaluation's "Story types b and c". OKF validator: conformant (2 old warnings).
