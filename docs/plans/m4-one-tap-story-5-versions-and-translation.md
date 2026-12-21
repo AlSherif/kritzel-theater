@@ -232,3 +232,8 @@ owner 2026-12-20 with the answers above (revision 1).
   (3) `translationTargetOf` lives in `library/domain/story.dart` (the tab and `writing` both need it; `library`
   can't use `writing`); (4) `WritingProblemCard.message` for the translate screen's own words (invalid, too long).
   `flutter test test/features/stories test/app test/features/editor` 1,050 passed.
+- T6 done: `test/eval/translation_eval.dart` (+ `translation_eval_test.dart`, skipped without a key, and
+  `translation_eval_dry_run_test.dart` against a fake OpenRouter, in every `flutter test`); live run on the owner's
+  key, Muse Ember 1.1 `low`: 6/6 translations valid in one send each, 0 texts over the asked or the stored limit, all
+  role names translated, both Decision 8 stories named the German figures in English (Hedgehog/Owl, Fox/Cat);
+  **0.0044 USD** of 0.05. Results in `docs/evaluations/story-generation.md`, "Translation".
