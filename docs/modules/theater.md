@@ -253,6 +253,18 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
   cross-fade, paper dissolve, iris, paper wipe). The developer player's lighting lab (`tool/story_player/lighting_lab.dart`)
   shows them on the demo meadow, paper or the six real sheets.
+- **Looks prototypes (not wired in yet)** from the looks spike ([evaluation](../evaluations/looks.md), plan
+  [looks-spike](../plans/m4-lighting-looks-1-looks-spike.md), 2026-12-21), for format v5: in `effects/domain/` (pure)
+  `look_grade.dart` (`LookGrade` with hue bands, split tone and vignette, `LookGrade.combine` in the order time →
+  season → weather → mood, `SkyGrade`, `GlowScale`), `scene_time.dart` (`SceneTime`, `NightStrength` with `nightTone`,
+  `TimeLook`, `sceneDarkness`, `lowSunAt`), `look_style.dart` (`LookStyle`, `variantFor`, `scaledGlow`),
+  `effect_variants.dart` (`LightningLook`, `CloudLook`, `StreamLook`, `SkyBodiesLook`, `RainbowLook`, `GlowHint`,
+  `MagicGlowLook`) and `toolkit.dart` (`ColourWashSpec`, `ParticleSpec` with their ranges); in `effects/presentation/`
+  `ColourWash`, `MagicGlow` and `variant_recipes.dart` (clouds, rain, snow and the toolkit's particles as
+  `PaperParticles` recipes, a figure or a backdrop box as sprite), and variant parameters on `StageGrade` (the shader's
+  new uniforms), `ThunderFlash` (bolt shapes), `PaperRainbow` (its glow), `CornerSky` (sky bodies) and `LightGlow`
+  (ray count and droop). The developer player's looks lab (`tool/story_player/looks_lab.dart`) reads the draft look
+  definitions (`tool/story_player/looks/*.json` with `looks.v1.schema.json`) through `look_definitions.dart`.
 
 ## Speaker cues
 While a line plays, the stage shows who speaks (plan [speaker-cues](../plans/m2.5-figure-model-library-1-speaker-cues.md)). The runner puts the

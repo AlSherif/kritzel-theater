@@ -44,8 +44,8 @@ void main() {
   }, skip: list == null || list.isEmpty, timeout: Timeout.none);
 }
 
-const _cellWidth = 480.0;
-const _label = 26.0;
+const _cellWidth = 400.0;
+const _label = 22.0;
 
 Future<void> _montage(
     String name, List<String> pictures, String shots, String out) async {
@@ -78,7 +78,7 @@ Future<void> _montage(
       text: TextSpan(
           text: label,
           style: const TextStyle(
-              fontFamily: 'Roboto', fontSize: 16, color: Color(0xFFFFFFFF))),
+              fontFamily: 'Roboto', fontSize: 14, color: Color(0xFFFFFFFF))),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: _cellWidth - 8);
     text.paint(canvas, Offset(x + 6, y + 4));
