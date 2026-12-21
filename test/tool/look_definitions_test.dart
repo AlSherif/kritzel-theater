@@ -192,6 +192,20 @@ void main() {
       expect(
           library.particles('particles.spriteConfetti')!.shape.name, 'sprite');
     });
+
+    test('a moon variant leaves the sun\'s glow alone', () {
+      final b = library.bodies([
+        library.bodiesOf(library.find(LookAxis.variant, 'sun.bright')),
+        library.bodiesOf(library.find(LookAxis.variant, 'moon.lame')),
+      ]);
+      expect(b.glowOf(sun: true), 1.15);
+      expect(b.glowOf(sun: false), 0.5);
+      final boring = library.bodies([
+        library.bodiesOf(library.find(LookAxis.variant, 'sun.bright')),
+        library.mood('boring').bodies,
+      ]);
+      expect(boring.glowOf(sun: true), closeTo(0.6 * 1.15, 1e-9));
+    });
   });
 
   group('ADR-0026', () {

@@ -642,7 +642,7 @@ class _LooksLabState extends State<LooksLab> {
         colour: look.colour,
         reach: look.reach,
         core: look.core,
-        strength: (look.strength * b.glow).clamp(0.0, 1.0),
+        strength: (look.strength * b.glowOf(sun: true)).clamp(0.0, 1.0),
         twinkleHz: look.twinkleHz,
         flickerHz: look.flickerHz,
         rays: look.rays && b.rays > 0,

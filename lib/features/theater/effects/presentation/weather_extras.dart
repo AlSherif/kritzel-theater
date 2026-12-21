@@ -343,7 +343,12 @@ class PaperRainbow extends PositionComponent with Fading {
     final arcs = [
       (outer, 1.0, colours),
       if (variant?.twoArcs ?? false)
-        (outer.inflate(band * 4.5), 0.45, colours.reversed.toList()),
+        // Outside the main arc's bands with a gap of one and a half bands.
+        (
+          outer.inflate(band * (colours.length + 1.5)),
+          0.45,
+          colours.reversed.toList()
+        ),
     ];
     if (variant != null && variant.glow > 0) {
       // The rainbow's own light: each band blurred wide, drawn once.

@@ -326,7 +326,7 @@ wash preset, a particle preset ("Particles"), a piece of the backdrop as particl
   darkening mood, or `normal` with `spooky`.
 - **K15 A drawn sun keeps glowing through snow and storm** (the snowstorm and storm answers on the demo meadow): the
   weather greys the stage but not the drawn sun's glow. Recommended for plan 5: a weather scales the sun's glow
-  (`sunGlow` in the weather's definition, e.g. 0.3 for snowy, rainy and stormy, 0.6 for cloudy and foggy).
+  (the sky bodies' `sunGlow` in the weather's definition, e.g. 0.3 for snowy, rainy and stormy, 0.6 for cloudy and foggy).
 
 ## Definitions
 Binding for plans 2–6 (plan 4 turns the draft into the shipped definitions and their loader).
@@ -357,7 +357,8 @@ a look without a format bump. Colours are `#RRGGBB`.
 A **grade**: `saturation`, `contrast`, `level` (factors around 1), `tint` and `tintAmount`, `warm`, `green`, `cool`
 (the saturation of the warm, green and blue hue bands), `shadows`, `highlights` and `split` (the split tone),
 `vignette` and `vignetteColour`. **Sky bodies**: `sunScale`, `moonScale`, `rays`, `droop`, `moonFull`, `starCount`,
-`starSize`, `twinkle`, `glow`.
+`starSize`, `twinkle`, `glow` (a factor on every body's glow, a mood's), `sunGlow` and `moonGlow` (a sun or moon
+variant's own, kept apart so a moon variant never changes the sun's glow).
 
 **Loading and fallback (ADR-0026).** A file that is not JSON or not this format is skipped; a file of a newer version
 is read as far as understood (a note says so); a definition without `id`, a known `axis`, both labels and a writer

@@ -47,18 +47,18 @@
       "bodies": { "starCount": 0.5, "starSize": 0.6, "twinkle": 0.2 } },
 
     { "id": "sun.bright", "axis": "variant", "renderer": "sun", "labels": { "de": "Strahlende Sonne", "en": "Bright sun" }, "writerHint": "A big sun with long rays.", "default": true,
-      "bodies": { "sunScale": 1.2, "rays": 12, "glow": 1.15 } },
+      "bodies": { "sunScale": 1.2, "rays": 12, "sunGlow": 1.15 } },
     { "id": "sun.gentle", "axis": "variant", "renderer": "sun", "labels": { "de": "Sanfte Sonne", "en": "Gentle sun" }, "writerHint": "A soft sun with short rays.",
-      "bodies": { "sunScale": 1, "rays": 8, "glow": 0.9 } },
+      "bodies": { "sunScale": 1, "rays": 8, "sunGlow": 0.9 } },
     { "id": "sun.lame", "axis": "variant", "renderer": "sun", "labels": { "de": "Lahme Sonne", "en": "Lame sun" }, "writerHint": "A small pale sun with five drooping rays (the boring look).",
-      "bodies": { "sunScale": 0.6, "rays": 5, "droop": 0.85, "glow": 0.6 } },
+      "bodies": { "sunScale": 0.6, "rays": 5, "droop": 0.85, "sunGlow": 0.6 } },
 
     { "id": "moon.crescent", "axis": "variant", "renderer": "moon", "labels": { "de": "Mondsichel", "en": "Crescent moon" }, "writerHint": "A small crescent moon.", "default": true,
       "bodies": { "moonScale": 1, "moonFull": false } },
     { "id": "moon.full", "axis": "variant", "renderer": "moon", "labels": { "de": "Vollmond", "en": "Full moon" }, "writerHint": "A big full moon with a strong glow.",
-      "bodies": { "moonScale": 1.4, "moonFull": true, "glow": 1.2 } },
+      "bodies": { "moonScale": 1.4, "moonFull": true, "moonGlow": 1.2 } },
     { "id": "moon.lame", "axis": "variant", "renderer": "moon", "labels": { "de": "Lahmer Mond", "en": "Lame moon" }, "writerHint": "A tiny pale moon (the boring look).",
-      "bodies": { "moonScale": 0.6, "glow": 0.5 } },
+      "bodies": { "moonScale": 0.6, "moonGlow": 0.5 } },
 
     { "id": "rainbow.bright", "axis": "variant", "renderer": "rainbow", "labels": { "de": "Regenbogen", "en": "Rainbow" }, "writerHint": "A bright rainbow with a soft glow.", "default": true,
       "rainbow": { "alpha": 0.9, "glow": 0.55 } },

@@ -232,6 +232,14 @@ void main() {
     test('variants hold their ranges', () {
       expect(const CloudLook(count: 99, speed: 0).clamped().count, 16);
       expect(const CloudLook(speed: 0).clamped().speed, 2);
+      // A too-large or inverted size is clamped, never thrown.
+      expect(const CloudLook(size: (800, 900)).clamped().size, (600, 700));
+      expect(const CloudLook(size: (30, 40)).clamped().size, (60, 60));
+      expect(
+          const SkyBodiesLook(glow: 0.5, sunGlow: 1.2, moonGlow: 3)
+              .clamped()
+              .glowOf(sun: false),
+          1);
       expect(const StreamLook(count: 900).clamped().count,
           ParticleBudget.perEffect);
       expect(const SkyBodiesLook(droop: 3).clamped().droop, 1);

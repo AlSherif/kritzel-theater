@@ -378,7 +378,8 @@ class CornerSky extends PositionComponent with Fading {
         look: _scaled(
             glowFor(body,
                 strength: strength, mood: mood, time: time, weather: weather),
-            factor: bodies.clamped().glow * glowFactor),
+            factor: bodies.clamped().glowOf(sun: body == LightSourceKind.sun) *
+                glowFactor),
         box: ui.Rect.fromCircle(center: bodyAt, radius: bodyDrawn / 2),
         style: style,
         reduceMotion: reduceMotion,
