@@ -197,3 +197,22 @@ owner 2026-12-20 with the answers above (revision 1).
   `Unchanged`, so a re-trimmed clip reloads). Decision: `moveStart` with a point without unknown fields keeps those of
   the place it replaces (ADR-0026), so the same place is `Unchanged` and a move keeps them. `flutter test
   test/features/stories/script test/features/editor` 120 passed.
+- T2 done (c4b1fa1): `script/domain/script_texts.dart`: `ScriptText` (id, kind, text, stored `maxLength`),
+  `ScriptTextKind` (name, line, stageWish), `storyTexts` (ids by position: `n<i>`, `s<i>.d<j>`/`s<i>.t<j>[.<k>]`,
+  `s<i>.w`; opaque steps and unknown fields not listed) and `withTexts` (trimmed; `Unchanged`; refused:
+  `EditRefusal.noSuchText` (new), empty, too long, `breaksRule` through the part's `checkedEdit`, formerly `_checked`);
+  an empty stage wish removes it. Decision: stage wishes are translated too (the review shows them). The fixture walk
+  covers v3 and v4 `good/` (unknown_parts and newer_version are checked by a round trip that keeps their extras and
+  opaque steps). `flutter test test/features/stories/script` 105 passed.
+- T3 done: `StoryTranslator` port + `TranslatedTexts` + `TranslationProblem` (`TranslationAiFailed` with the writer's
+  `AuthorAiProblem`, `TranslationInvalid`, `TranslationTooLong`), adapter `OpenRouterStoryTranslator` (retry on
+  `AiInvalidOutput`, one repair round for a missing title/id or a text over its stored limit, an unknown id ignored,
+  estimate ×3), format `llm/translation_format.dart` (schema `{title, texts: [{id, text}]}`, asked limit per text = the
+  writer's for its kind or 1.5× the original, below the stored limit; output cap 8000), use case `TranslateStory`
+  (`call(id)`, `estimate`, `keep` after `TranslationNotStored`), `translationTargetOf`, `withoutRecordings`; providers
+  `storyTranslatorProvider`, `translateStoryProvider`; the writer's cast line asks for names in the story's language
+  (Decision 8). Decisions: the translation is `newVersionOf(original)` + title/language/script, so like "Make a new
+  story from this" it drops `sample` (a derived story is the family's) and keeps every other mark, unknown ones
+  included; a translated script that breaks a rule (too long to play) is `TranslationInvalid` (no second repair: the
+  adapter doesn't know the script); no `appOverrides()` change, the translator is a port inside `stories` like the
+  writer, built from the wired gateway. `flutter test test/features/stories/writing` 198 passed.

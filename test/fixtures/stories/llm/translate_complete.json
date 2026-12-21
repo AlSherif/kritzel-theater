@@ -1,0 +1,11 @@
+{
+  "title": "Hoppel and the Ball",
+  "texts": [
+    {"id": "n0", "text": "Hoppel"},
+    {"id": "n1", "text": "Hedgehog"},
+    {"id": "s0.t0", "text": "One sunny morning Hoppel finds a red ball."},
+    {"id": "s0.t1", "text": "Look, Hedgehog! A ball!"},
+    {"id": "s0.t3.1", "text": "Let's play together!"},
+    {"id": "s0.w", "text": "A rainbow over the meadow"}
+  ]
+}
