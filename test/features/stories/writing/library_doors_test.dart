@@ -26,15 +26,13 @@ void main() {
     const doors = LibraryStoryDoors.home();
     expect(doors.onTrip, isFalse);
     expect(doors.addToStory, isFalse);
-    expect(
-        [
-          doors.createStory,
-          doors.openDraft,
-          doors.makeNewFrom,
-          doors.translate,
-          doors.withPictures,
-        ],
-        everyElement(isNotNull));
+    expect([
+      doors.createStory,
+      doors.openDraft,
+      doors.makeNewFrom,
+      doors.translate,
+      doors.withPictures,
+    ], everyElement(isNotNull));
   });
 
   test(
@@ -43,14 +41,12 @@ void main() {
     final doors = LibraryStoryDoors.trip(LibraryTripCollector());
     expect(doors.onTrip, isTrue);
     expect(doors.addToStory, isTrue);
-    expect(
-        [
-          doors.createStory,
-          doors.openDraft,
-          doors.makeNewFrom,
-          doors.translate,
-          doors.withPictures,
-        ],
-        everyElement(isNull));
+    expect([
+      doors.createStory,
+      doors.openDraft,
+      doors.makeNewFrom,
+      doors.translate,
+      doors.withPictures,
+    ], everyElement(isNull));
   });
 }
