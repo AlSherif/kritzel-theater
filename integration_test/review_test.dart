@@ -128,19 +128,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Hides the on-screen keyboard and waits until its inset animation is over.
+  /// Hides the on-screen keyboard and waits until its inset has stayed at zero for a while.
   ///
   /// `pumpAndSettle` doesn't wait for the platform's keyboard animation, so a tap
   /// right after typing can land on a layout that is still moving (seen on the
-  /// Android tablet emulator: the facing tap missed).
+  /// Android tablet emulator: the facing tap missed). A slow emulator may also show the
+  /// keyboard only after it was asked to hide it (IME `onShown` after `onRequestHide`), so
+  /// a zero inset right after unfocusing proves nothing: it must stay zero for 600 ms.
   Future<void> hideKeyboard(WidgetTester tester) async {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    for (var i = 0; i < 30 && tester.view.viewInsets.bottom > 0; i++) {
+    var hiddenFor = 0;
+    for (var i = 0; i < 100 && hiddenFor < 6; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump();
+      hiddenFor = tester.view.viewInsets.bottom > 0 ? 0 : hiddenFor + 1;
     }
     await tester.pumpAndSettle();
   }
@@ -237,7 +241,15 @@ void main() {
       await tester.pumpAndSettle();
       await hideKeyboard(tester);
       expect(controllerOf(tester).session!.figure(pair.key)!.name, 'Pair');
-      await tapKey(tester, 'facing-left');
+      // The flip must show before saving: a tap during a late keyboard move misses (tablet
+      // emulator), so tap again while the panel doesn't show it yet.
+      for (var i = 0;
+          i < 3 &&
+              controllerOf(tester).session!.selectedFigure!.orientation !=
+                  FigureOrientation.sideLeft;
+          i++) {
+        await tapKey(tester, 'facing-left');
+      }
       expect(controllerOf(tester).session!.selectedFigure!.orientation,
           FigureOrientation.sideLeft);
       await takeScreenshot(tester, 'review-${locale.languageCode}');

@@ -65,6 +65,7 @@ void main() {
     String? name,
     int sprite = 1,
     PixelBox? box,
+    FigureOrientation orientation = FigureOrientation.sideRight,
   }) =>
       FigureDraft(
         id: id,
@@ -73,6 +74,7 @@ void main() {
         box: box ?? PixelBox(x: 10, y: 20, width: 30, height: 40),
         defaultRole: defaultRole,
         name: name,
+        orientation: orientation,
       );
 
   /// An M2.5 actor-free version of [source] with its files, as the library made them before
@@ -521,6 +523,46 @@ void main() {
     expect([for (final d in await reopened.drawings()) d.id], [drawing.id]);
     expect((await reopened.figure(fox.id))!.name, 'Fox');
     expect(await reopened.spriteBytes(fox.id), [1, 1]);
+  });
+
+  test(
+      'a review save writes the orientation of a kept, a merged and a new figure, '
+      'and they read back after reopening (in-place save, review E3)',
+      () async {
+    final file = File('${temp.path}/drawings.sqlite');
+    var reopened = open(DrawingsDatabase(NativeDatabase(file)));
+    final drawing = await reopened.addDrawing(jpeg([1]));
+    final [fox, left, right] = await reopened.saveFigures(drawing.id, [
+      draft(name: 'Fox'),
+      draft(name: 'Left half', sprite: 2),
+      draft(name: 'Right half', sprite: 3),
+    ]);
+
+    // The fox is kept and turned; the halves are merged into a new figure that looks left
+    // (the review keeps neither half's id); a new owl faces front.
+    final [keptFox, pair, owl] = await reopened.saveFigures(drawing.id, [
+      draft(id: fox.id, name: 'Fox', orientation: FigureOrientation.sideLeft),
+      draft(name: 'Pair', sprite: 4, orientation: FigureOrientation.sideLeft),
+      draft(name: 'Owl', sprite: 5, orientation: FigureOrientation.front),
+    ]);
+    expect(keptFox.id, fox.id);
+    expect(keptFox.orientation, FigureOrientation.sideLeft);
+    expect(pair.orientation, FigureOrientation.sideLeft);
+    await reopened.close();
+
+    reopened = open(DrawingsDatabase(NativeDatabase(file)));
+    addTearDown(reopened.close);
+    final saved = {
+      for (final f in await reopened.figures(drawing: drawing.id)) f.name: f,
+    };
+    expect(saved.keys, unorderedEquals(['Fox', 'Pair', 'Owl']));
+    expect(saved['Fox']!.id, fox.id);
+    expect(saved['Fox']!.orientation, FigureOrientation.sideLeft);
+    expect(saved['Pair']!.orientation, FigureOrientation.sideLeft);
+    expect(saved['Owl']!.orientation, FigureOrientation.front);
+    expect(await reopened.figure(left.id), isNull);
+    expect(await reopened.figure(right.id), isNull);
+    expect(owl.orientation, FigureOrientation.front);
   });
 
   test('the real codec reads the size and makes a 512 px JPEG thumbnail',
