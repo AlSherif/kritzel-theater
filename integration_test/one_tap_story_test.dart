@@ -46,10 +46,11 @@ import 'support/typing.dart';
 /// recorded story that casts the first figure under the name the prompt gives. (a) home →
 /// "Create a story" → "One picture, one tap" → the prompt "Die Katze heißt Mimi" → a real photo
 /// → the review shows a story with "Mimi" → it plays; the Stories, Figures and Stage sets tabs
-/// list what was made. (b) "Stop" while the story is written keeps the figures and the stage set
-/// and keeps the story that still arrives as a draft. (c) A failed scan still cuts on the device
-/// and the story is written; the actors' parts and mouths are asked for after the cut (plan
-/// mouths) and stored. (d) A photo whose paper isn't found shows the crop step. (e) home →
+/// list what was made; the actors' parts and mouths were asked for after the cut, one request
+/// for the picture (plan mouths), and stored. (b) "Stop" while the story is written keeps the
+/// figures and the stage set and keeps the story that still arrives as a draft. (c) A failed
+/// scan still cuts on the device, a failed parts request leaves the figures without parts, and
+/// the story is written. (d) A photo whose paper isn't found shows the crop step. (e) home →
 /// "Play a story" → the Stories tab → a story's play button plays it; the Stories tab's "Create
 /// a story" opens the same chooser, which marks the way used last time, after a restart too.
 /// Screenshots `one-tap-<locale>`, `one-tap-progress-en`, `one-tap-review-<locale>` and
@@ -224,13 +225,15 @@ void main() {
       expect(await stageSets.stageSets(), hasLength(1));
       expect(await library.figures(), isNotEmpty);
 
-      // Plan mouths: the actors' parts and mouths were asked for after the cut and stored.
-      expect(gateway.parts, greaterThan(0));
+      // Plan mouths: the actors' parts and mouths were asked for after the cut, in one
+      // request for the picture, and stored.
+      expect(gateway.parts, 1);
+      expect(gateway.partsActors, greaterThan(0));
       final mouths = [
         for (final f in await library.figures())
           (await library.figureMetadata(f.id))?.description?.mouth
       ].nonNulls;
-      expect(mouths, hasLength(gateway.parts));
+      expect(mouths, hasLength(gateway.partsActors));
 
       // The draft plays as it is.
       await tapKey(tester, 'reviewPlay', settled: false);
@@ -289,7 +292,10 @@ void main() {
   testWidgets('a failed scan still cuts on the device and writes the story',
       (tester) async {
     await start(tester, const Locale('en'));
-    gateway.failScans = true;
+    gateway
+      ..failScans = true
+      // Plan mouths: a failed parts request still ends in the review.
+      ..failParts = true;
     await openOneTap(tester);
     await pickCat(tester);
     await waitFor(tester, find.byKey(const ValueKey('storyReview')),
@@ -355,10 +361,12 @@ void main() {
 }
 
 /// The AI: a scan answers with the default model's recorded answer for the cat photo (or fails
-/// with [failScans]); a figure's parts request with a head and a mouth (plan mouths); a story
+/// with [failScans]); a drawing's parts request (the one-tap chain asks per drawing, plan
+/// mouths) with a head and a mouth for every actor it lists (or fails with [failParts]); a story
 /// casts the first figure, named after the prompt's "heißt …".
 class _Gateway implements AiGateway {
-  var scans = 0, writes = 0, parts = 0;
+  var scans = 0, writes = 0, parts = 0, partsActors = 0;
+  var failParts = false;
   final scanTexts = <String>[];
   var failScans = false;
   Completer<void>? holdWrites;
@@ -370,25 +378,49 @@ class _Gateway implements AiGateway {
   @override
   Future<AiResult> complete(AiRequest request) async {
     final text = request.parts.whereType<AiText>().map((t) => t.text).join();
-    if (request.schemaName == 'figure_parts') {
+    if (request.schemaName == 'drawing_parts') {
       parts++;
+      if (failParts) throw const AiOffline();
+      // One entry per listed actor ("1: box [x0, y0, x1, y1], …"), in the actor's box.
+      final listed = RegExp(
+              r'^(\d+): box \[([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\]',
+              multiLine: true)
+          .allMatches(text)
+          .toList();
+      partsActors += listed.length;
+      List<double> inBox(Match m, double x0, double y0, double x1, double y1) {
+        final b = [for (var i = 2; i <= 5; i++) double.parse(m.group(i)!)];
+        return [
+          b[0] + x0 * (b[2] - b[0]),
+          b[1] + y0 * (b[3] - b[1]),
+          b[0] + x1 * (b[2] - b[0]),
+          b[1] + y1 * (b[3] - b[1]),
+        ];
+      }
+
       return AiResult(
           json: {
-            'parts': [
-              {
-                'label': 'head',
-                'summary': '',
-                'box': [0.2, 0.0, 0.8, 0.4],
-                'attach': [0.5, 0.4],
-                'attachedTo': -1,
-                'link': 'joint',
-              },
+            'figures': [
+              for (final m in listed)
+                {
+                  'figure': int.parse(m.group(1)!),
+                  'parts': [
+                    {
+                      'label': 'head',
+                      'summary': '',
+                      'box': inBox(m, 0.2, 0.0, 0.8, 0.4),
+                      'attach': inBox(m, 0.5, 0.4, 0.5, 0.4).sublist(0, 2),
+                      'attachedTo': -1,
+                      'link': 'joint',
+                    },
+                  ],
+                  'mouth': inBox(m, 0.4, 0.25, 0.6, 0.32),
+                },
             ],
-            'mouth': [0.4, 0.25, 0.6, 0.32],
           },
           model: 'fake/parts',
           usage: const AiUsage(
-              inputTokens: 800, outputTokens: 120, costUsd: 0.0003));
+              inputTokens: 1500, outputTokens: 300, costUsd: 0.0005));
     }
     if (request.slot == AiModelSlot.vision) {
       scans++;
