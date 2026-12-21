@@ -126,9 +126,14 @@ final class CloudLook {
   final double shade;
   final double wobble;
 
+  static (double, double) _clampedSize((double, double) size) {
+    final min = size.$1.clamp(60.0, 600.0);
+    return (min, size.$2.clamp(min, 700.0));
+  }
+
   CloudLook clamped() => CloudLook(
         count: count.clamp(1, 16),
-        size: (size.$1.clamp(60.0, 600.0), size.$2.clamp(size.$1, 700.0)),
+        size: _clampedSize(size),
         speed: speed.clamp(2.0, 220.0),
         alpha: alpha.clamp(0.2, 1.0),
         colours: colours.take(5).toList(),
@@ -187,6 +192,8 @@ final class SkyBodiesLook {
     this.starSize = 1,
     this.twinkle = 1,
     this.glow = 1,
+    this.sunGlow = 1,
+    this.moonGlow = 1,
     this.droop = 0,
   });
 
@@ -199,8 +206,16 @@ final class SkyBodiesLook {
   final double starCount;
   final double starSize;
   final double twinkle;
+
+  /// A factor on every sky body's glow (a mood's), times [sunGlow] or [moonGlow] (a sun or
+  /// moon variant's own; kept apart so a moon variant never changes the sun's glow).
   final double glow;
+  final double sunGlow;
+  final double moonGlow;
   final double droop;
+
+  /// The glow factor of the sun ([sun]) or the moon.
+  double glowOf({required bool sun}) => glow * (sun ? sunGlow : moonGlow);
 
   SkyBodiesLook clamped() => SkyBodiesLook(
         sunScale: sunScale.clamp(0.4, 2.5),
@@ -211,6 +226,8 @@ final class SkyBodiesLook {
         starSize: starSize.clamp(0.4, 2.5),
         twinkle: twinkle.clamp(0.0, 3.0),
         glow: glow.clamp(0.0, 2.0),
+        sunGlow: sunGlow.clamp(0.0, 2.0),
+        moonGlow: moonGlow.clamp(0.0, 2.0),
         droop: droop.clamp(0.0, 1.0),
       );
 }

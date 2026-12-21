@@ -251,3 +251,7 @@ revision 2 covered by that approval and the owner's decisions named above.
   `docs/evaluations/looks.md` with 11 picture sheets (JPEG, quality 62), rubric 67–70 of 72, findings K1–K15.
   Decision: a separate `LOOKS_LAB_AUTO=bench` in the looks lab rather than extending `LIGHTING_LAB_AUTO` (the looks
   lab owns the looks' cases).
+- Review (`/code-review` medium, 4 findings, all confirmed and fixed): the magic glow's halo now fades out at its oval's
+  edge (gradient squeezed to the oval); the glowing rainbow's second arc sits outside the main one; `CloudLook.clamped`
+  clamps a too-large or inverted size instead of throwing; sun and moon variants have their own `sunGlow` /
+  `moonGlow` (a moon variant overrode the sun's glow in the lab), `glow` stays the mood's common factor.

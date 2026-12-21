@@ -503,6 +503,8 @@ final class LookLibrary {
       starSize: _num(j['starSize'], 1),
       twinkle: _num(j['twinkle'], 1),
       glow: _num(j['glow'], 1),
+      sunGlow: _num(j['sunGlow'], 1),
+      moonGlow: _num(j['moonGlow'], 1),
       droop: _num(j['droop'], 0),
     ).clamped();
   }

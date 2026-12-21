@@ -60,19 +60,27 @@ class MagicGlow extends PositionComponent with Fading {
     final c = box.center;
     final r0 = math.max(box.width, box.height) / 2;
     final r = r0 * (1 + look.reach);
-    canvas.drawOval(
-        ui.Rect.fromCenter(
-            center: c, width: (box.width / 2 + r - r0) * 2, height: r * 2),
-        ui.Paint()
-          ..shader = ui.Gradient.radial(c, r, [
-            colour.withValues(alpha: 0.55 * s),
-            colour.withValues(alpha: 0.3 * s),
-            colour.withValues(alpha: 0),
-          ], const [
-            0,
-            0.55,
-            1
-          ]));
+    // The halo hugs the figure: an oval as wide as the figure plus the reach, its gradient
+    // squeezed to the same oval so it fades out at the oval's edge on every side.
+    final squeeze = (box.width / 2 + r - r0) / r;
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..scale(squeeze, 1)
+      ..drawCircle(
+          ui.Offset.zero,
+          r,
+          ui.Paint()
+            ..shader = ui.Gradient.radial(ui.Offset.zero, r, [
+              colour.withValues(alpha: 0.55 * s),
+              colour.withValues(alpha: 0.3 * s),
+              colour.withValues(alpha: 0),
+            ], const [
+              0,
+              0.55,
+              1
+            ]))
+      ..restore();
     canvas.drawCircle(
         c,
         r * 0.7,

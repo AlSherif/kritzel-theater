@@ -72,6 +72,8 @@
         "starSize": { "type": "number", "minimum": 0.4, "maximum": 2.5 },
         "twinkle": { "type": "number", "minimum": 0, "maximum": 3 },
         "glow": { "type": "number", "minimum": 0, "maximum": 2 },
+        "sunGlow": { "type": "number", "minimum": 0, "maximum": 2 },
+        "moonGlow": { "type": "number", "minimum": 0, "maximum": 2 },
         "droop": { "$ref": "#/$defs/share" }
       }
     },
