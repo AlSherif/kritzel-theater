@@ -294,3 +294,8 @@ the library's trip form; no new arrow), size M → L. Approved by the owner 2026
   longer overrides the family's toggle (38329e2).
 - Device tests on own Android 34 emulator clones (Pixel 7, Pixel Tablet): the first `one_tap_idea_test` run hung in
   `pumpAndSettle` after "Play" (the theater never settles); fixed by tapping play without settling.
+- Device tests passed on both own clones (Pixel 7 phone, Pixel Tablet, Android 34): `one_tap_idea_test`,
+  `story_trip_test` (after 7e4098c: a story built from picked figures counts the stage set's picture as its source, as
+  before this plan; the test asked for the figures' drawings too), `make_story_test`, `one_tap_story_test`. Clones
+  stopped and deleted.
+- Intent: push `feat/story-types-b-c` and open the PR (title `feat(stories): story types b and c`).
