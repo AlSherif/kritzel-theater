@@ -422,6 +422,12 @@ sequenceDiagram
   reported "All tests passed!" (plan [ci-hardening](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). The runner counts a
   reported result after a grace period and retries an attempt without a result once after an adb and app restart;
   `test_run_integration_tests.sh` covers these paths with a fake `flutter`.
+- **A cold-booted emulator is slow for minutes:** after "boot completed" the Android emulator keeps starting and
+  compiling its own apps; a file that ran about two minutes after the boot missed the app's own time limit (the
+  cut-out model's 30 s, `cut_out_model_test`), and the first file of a shard hung or failed more often
+  (`ai_settings_test`). The runner's `DEVICE_SETTLE` hook (Android: `android_settle.sh`) waits before the first file
+  until the 1-minute load is below 2 (at most 240 s) and notes the wait in the job summary (plan
+  [ask-the-ai-again](../plans/m4-one-tap-story-7-ask-the-ai-again.md)).
 - **AI providers change under the app** (ADR-0017): a free model chosen by the evaluation was withdrawn the day it was
   picked, models change their box convention (0..1 vs 0..1000) or their schema support, and providers differ on what a
   strict schema may hold. Mitigation: models are configuration with a recommended order (`assets/ai_access/models.json`),
