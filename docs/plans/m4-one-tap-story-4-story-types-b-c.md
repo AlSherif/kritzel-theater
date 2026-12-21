@@ -250,3 +250,25 @@ question 8: "One idea, one tap" as a one-tap flow reusing plan 2's screen, sessi
 first two ways remembered per way, the marks it sets (plan 1's open marks), the trip from the builder into the
 library and back (a door the builder defines,
 the library's trip form; no new arrow), size M → L. Approved by the owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/story-types-b-c` from `origin/main` 79d7521 (plan 3 merged as PR #154) plus plan 3's
+  two notes commits; baseline fe5f95c (since then plans 1–3: the chooser, `OneTapStory`, `StoryMarks`, hints; nothing
+  the plan relies on changed against it); worktree clean before the first edit.
+- T1 done (e200f67): `FigureCatalog.figureEntries()` (every cut-out with its and its drawing's metadata, two reads);
+  `flutter test test/features/drawings/library` passed.
+- T2 done (1032a82): `writing/domain/library_candidates.dart` (pure scoring, field weights 5/3/1, stems and compounds,
+  4 per drawing, 24 figures, 3 stage sets), the budget in `buildStoryRequest` (candidates whole while within 14000;
+  own material over the limit stays TooMuch), optional places and figures in the request, `usedOptional` for the
+  sources. Decisions: the language bridge is the fixed tag words only (open tags like `kind:knight` need the German
+  `what`/summary a German scan writes; no dictionary); the recorded answers live beside their tests, not in
+  `test/fixtures/` (two small maps); review and change rounds count the script's own figures and stage sets as own.
+- T3 done (80a7bcf): the idea way (`StoryMaking.idea`, `OneTapSession.idea`, `OneTapStory.runIdea`/`writeIdea`, an empty
+  idea takes a random story idea), the chooser's third way (disabled with "Scan a picture first" without figures),
+  the switch per way (default on; the maker opened from a library door reads the builder's), marks `made-from-idea`
+  and `with-library-things` (`keptBy` drops the latter). Existing tests: the one-tap screen's photo buttons sit lower
+  on a phone in landscape (scrolled to); `app_test` gives the chooser an in-memory drawing library.
+- T4 done (e9198b9): `VisitLibrary` door (`visitLibraryProvider`, null = no button), the library's trip form
+  (`LibraryTripCollector`, bar, "Add to my story" on the Figures pick bar and the stage set sheet, no "Create a story"
+  or "Make a story" doors on the trip), the maker's merge and "New" marks; the Figures pick bar's button wraps (it
+  overflowed a phone with the longer label). Integration tests still to write (with T3's).
