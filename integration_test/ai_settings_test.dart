@@ -183,8 +183,10 @@ void main() {
       expect(await models.modelFor(AiModelSlot.vision),
           'qwen/qwen3-vl-8b-instruct');
 
-      // Withdraw the consent: the key stays, nothing can be sent.
+      // Withdraw the consent: the key stays, nothing can be sent. The button shows once the
+      // consent card read the stored consent (a platform channel; slow on a busy emulator).
       final withdraw = find.byKey(const ValueKey('aiConsentWithdraw'));
+      await waitFor(tester, withdraw, 'the consent card\'s "Withdraw" button');
       await tester.ensureVisible(withdraw);
       await tester.pumpAndSettle();
       await tester.tap(withdraw);

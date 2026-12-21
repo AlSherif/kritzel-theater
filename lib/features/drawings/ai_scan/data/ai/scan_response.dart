@@ -40,7 +40,7 @@ DrawingAnalysis parseScan(
     drawing: _drawing(json['drawing'], boxes, top),
     figures: [
       for (final figure in figures)
-        if (figure is Map) _figure(FieldReader(figure, boxes)),
+        if (figure is Map) readFigureFinding(FieldReader(figure, boxes)),
     ],
     extras: top.extras,
   );
@@ -63,7 +63,9 @@ DrawingFindings _drawing(Object? value, BoxConvention boxes, FieldReader top) {
   );
 }
 
-FigureFinding _figure(FieldReader read) => FigureFinding(
+/// One figure of an answer as [read] holds it (shared with the per-figure assessment, plan
+/// ask-the-ai-again: there the answer has no `box` and no `colours`, which then read as none).
+FigureFinding readFigureFinding(FieldReader read) => FigureFinding(
       box: read.box('box'),
       name: read.text('name'),
       role: read.choice('role', DefaultRole.values),

@@ -145,3 +145,93 @@ Revision 1 — self-review and an `isaqb-software-architect` check in planning m
 operation of the existing `DrawingAnalyzer` port in `ai_scan`, the record is owned by `drawings`' library like the
 parts record, the process is a use case in `ai_scan/domain`, the screens are the existing AI results and figure sheet
 (reuse rule). Approved by the owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/ask-the-ai-again` from `origin/main` 1d9b185 (plan 6 merged as PR #157) plus plan 6's
+  closing notes commit c2d4149; baseline fe5f95c (since then plans 1–6: `FindParts`, parts format 2 with the mouth,
+  descriptions v3, the one-tap chain; the request, record and apply pieces this plan reuses are as it describes);
+  worktree clean before the first edit.
+- T1 done (bca5aec): `DrawingAnalyzer.assessFigure`/`estimateFigure`, `FigureInput`, `canAssessFigure` (= the parts
+  rule), `FigureAssessment` (the `FigureFinding` with model, cost, language; `extras` = the finding's);
+  `figure_assessment_request.dart` reuses the scan's figure node: `scanFigureProperties` and `figureFieldLines()` were
+  extracted from `scan_request.dart` (the scan's prompt and schema checked byte-identical before/after) and the
+  assessment asks them without `box` and `colours` (colours measured on the device; a `box`/`colours` the model sends
+  anyway is kept in the extras, never applied); `readFigureFinding` shared with the scan parser; the name and "what" go
+  as the parts request's text part (`partsFigureText`, one wording for both); an answer with none of the asked fields is
+  invalid output. Every analyzer fake (unit, three integration tests, `tool/marionette_main.dart`) gained the two
+  methods. Adapter and parser tests on recorded answers (`assessment_valid.json`, `assessment_extras.json`).
+  `flutter test test/features/drawings/ai_scan`: 198 passed.
+- T2 done (7395932): table `figure_assessments` (one row per figure: `result_json` = the record's fields and the
+  finding's side by side, `applied_json` = the figure's changes as the scan record stores them), `drawings.sqlite`
+  schema 12 (additive, `from11To12` creates the table; schema dump and helpers regenerated, the stray
+  `test/features/stories/migration_test.dart` that `make-migrations` generated deleted); `FigureAssessmentAccess`
+  (its own accessor, the table test counts 10 tables) and `figure_assessment_codec.dart` (record version 1, unknown
+  fields kept in `StoredAssessment.unknown`/`appliedUnknown` and written back, a newer record read as far as understood
+  and never replaced, a broken one reads as none); `analysis_codec.dart` exposes `findingToJson`/`findingFromJson` and
+  `appliedFigureToJson`/`appliedFigureFromJson` (the scan record's JSON unchanged). `DrawingLibrary.assessmentRecord`,
+  `applyFigureAssessment`, `canStoreAssessment`; `applyAssessment` = the scan's `applyFinding` (finding index 0).
+  Decision: the undo and the next apply follow `latestApplied` (the newer of the drawing's scan entry and the figure's
+  assessment), and the scan's apply uses it too, so an undo after any order of scans and assessments goes back to the
+  value from before the AI first changed it (the established "first before" rule of PR #86), not to an earlier AI value;
+  reason: one undo rule for both records. Decision: a newer description is left as it is (as the scan does), only a newer
+  assessment record blocks the send. Tests: library (apply, family wins, undo/before, second assessment, scan after it,
+  plate refused, cascade, unknown/newer/broken record), migration v11 → v12 (`migration_test.dart`; the plan's
+  `drawings_tables_test.dart` is the table-ownership test, updated). `flutter test test/features/drawings/library
+  test/architecture`: 336 passed; migration test 88 passed.
+- T3 done (ce7c4d5): use case `ReassessFigure` (`ai_scan/domain/reassess_figure_use_case.dart`: re-reads the figure,
+  refuses a figure too small or a newer record before sending, stores and applies, `Reassessed` with the changed-field
+  count or `ReassessFailed`), `FigureAssessmentRun` and `askAgainWithAi` (`figure_assessment_widgets.dart`: the parts
+  run's question with the send notice, progress, Stop, Retry, Settings, "n changes"), the action in `FigureFields`
+  (`figureAskAgain` after the colours, `figureAskAgainTooSmall` under 200 px; pending name/what/summary saved first,
+  the answer shown with its undo at once), on the AI results' figure page (the note on unknown elements counts the
+  assessment's, `assessmentUnknownsOf`) and in the figure sheet; the review's saved note offers it
+  (`reviewSavedAskAgain`) for `ReviewSession.recut` figures the AI found. l10n en/de (`askAgain*`). Decision: offered on
+  every cut-out figure in the pager and the sheet, not only AI-found ones; reason: a family-cut figure gains the same
+  fresh look, and the rule "the family's value wins" holds either way. Decision: no `reassessFigureProvider`;
+  `askAgainWithAi` builds the use case as `findPartsWithAi` does; reason: a provider would have no user. Decision
+  (after T4's live check): the "what" goes along only when the family set it; reason: the model repeated a sent "what"
+  word for word 26 of 26 times and looked again without it. Tests: `ask_the_ai_again_test.dart` (use case, run, sheet at
+  four sizes × en/de, cancel/failure/retry, AI results page at phone and tablet), review session `recut`, review saved
+  note offer; `flutter test test/features/drawings`: 1146 passed (before the "what" rule; its file re-run: 14 passed).
+  `integration_test/ask_the_ai_again_test.dart` passed on my own Android phone emulator clone (`AskAgain_Phone_Agent`,
+  API 34, animations off): 2 passed (its "what sent" expectation changed after that run with the rule; CI runs it);
+  the clone deleted afterwards.
+- T4 done (5cb2f35): harness `test/eval/assessment_eval.dart` (runner `assessment_eval_test.dart`,
+  skipped without a key; dry run `assessment_eval_dry_run_test.dart` in every `flutter test`). Live on
+  `meta/muse-ember-1.1` (minimal, German), the 13 actors the app asks (the other 5 of the 18 are under 200 px, so the
+  app doesn't offer the action there; deviation from "18 actors": the app's own rule), three passes (after the scan,
+  the family's names = expected.json's names, the family's names without "what"; the third pass added after the first
+  run showed the "what" repeated): 39 of 39 valid, every name sent kept, every actor an actor, a sent "what" repeated
+  26 of 26 (hence T3's "what" rule). Spent 0.0086 USD by the harness's count over both runs (0.0037 + 0.0049); the
+  key's usage 3.1296 → 3.1369 USD (+0.0073; cap 0.05). Results in `docs/evaluations/ai-scan.md`, "Asking again for one
+  figure".
+- T5 docs done (a1aef0e, d3f1af6): ADR-0017 amendment "asking the AI again for one figure", `drawings.md` (structure,
+  level-2 diagram labels, data access, data model with `FIGURE_ASSESSMENTS`, the v11 → v12 migration, the section
+  "Asking the AI again"), glossary ("Assessment (ask the AI again)"), `TASKS.md` (the task ticked; follow-up: keep the
+  parts record across a review save), `docs/log.md`. Docs validator: conformant, 2 known warnings.
+- Review (`/code-review` medium on the branch): 3 findings, all confirmed and fixed (5af97e8): (1) a review save
+  replaced the figure rows and the cascade deleted the kept figures' assessment records: now read before and written
+  back as the metadata is (test added); the parts record has the same pre-existing loss: a `TASKS.md` follow-up, not
+  fixed here (outside the plan); (2) the review's late match of an assessed figure to an open finding
+  (`applyAnalysisTo`) passed no "before" and looked older than the assessment: it now chains through `latestApplied`
+  and drops the superseded assessment record (a newer version's stays; test added); (3) any `StateError` mapped to
+  "not stored" without retry: only a newer record is "not stored" now (test added).
+- Gates: `dart format` (0 changed), `flutter analyze` (no issues), `dart run build_runner build` (nothing changed),
+  `check_boundaries.py` (0 violations), `check_spdx.py`, `check_licenses.sh`, `fetch_assets.py --check`, docs
+  validator; full `flutter test` 3320 passed, 16 skipped (live evals without a key; partly before the review fixes).
+  After the review fixes: `flutter test test/features/drawings test/architecture test/eval` 1225 passed, 16 skipped.
+- Push intent: push `feat/ask-the-ai-again` to `origin` and open the PR (not merged by this session).
+- Pushed `feat/ask-the-ai-again` at 75e7f89; PR #158 https://github.com/AlSherif/kritzel-theater/pull/158; runs: CI
+  50753649568, Platform 50753649666 (CLA 50753649606 done). Not merged by this session; this note is local only
+  (not pushed, to spare a platform rerun).
+- Platform fix (coordinator's follow-up, 2026-12-21): PR #158's `android-test (phone 2/3)` failed at
+  `cut_out_model_test.dart:107` twice (and `ai_settings_test` once at its withdraw step). Not plan 7's code (it doesn't
+  touch the review's load path): the new test file moved `cut_out_model_test` to second place in the shard, starting
+  about 2 min after the emulator's cold boot (failed at 2:04 and 2:11 after boot, passed at 2:42 and, in the nightly,
+  4:54), when the boot's background work pushes the first model cut past the cut assist's 30 s limit. Fixed in CI, not
+  the app (the 30 s is a product rule for real phones): `DEVICE_SETTLE` hook in `run_integration_tests.sh` with
+  `android_settle.sh` (waits until the 1-minute load < 2, at most 240 s; self-test cases added), the test names the
+  model call's outcome on failure, `ai_settings_test` waits for the Withdraw button. Local check on an own API 34 phone
+  clone (2 cores, rebooted, as CI: build-once APK, `SHARD=2/3`): settled after 107 s, all 11 files passed (cut_out_model
+  82 s); clone deleted. Gates: format, analyze, runner self-test, SPDX, boundaries, docs validator passed.
+- Push intent: push the fix to `feat/ask-the-ai-again` and refresh PR #158's body.

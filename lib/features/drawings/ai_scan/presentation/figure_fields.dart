@@ -8,7 +8,8 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/field_row.dart';
 import '../../../../core/widgets/removable_chip.dart';
 import '../../library/library.dart';
-import '../domain/drawing_analyzer.dart' show canFindParts;
+import '../domain/drawing_analyzer.dart' show canAssessFigure, canFindParts;
+import '../domain/reassess_figure_use_case.dart' show Reassessed;
 import 'ai_labels.dart';
 import 'figure_parts_widgets.dart' show partLabel, partTooltip;
 import 'parts_overlay.dart';
@@ -85,6 +86,10 @@ class AiTagChips extends StatelessWidget {
 /// Writes happen at once (a name when it is submitted or left, or when the fields close), through
 /// the callbacks; without [onOrientation] or [onDescription] those rows are left out. A failed
 /// write shows the value before again.
+///
+/// With [onAskAgain], a cut-out ends with "Ask the AI again" (plan ask-the-ai-again): the AI
+/// looks at the figure as it is cut now, with its name, and the fields show its answer (applied
+/// under the family's values) with the undo back to the values from before the AI.
 class FigureFields extends StatefulWidget {
   const FigureFields({
     super.key,
@@ -97,6 +102,7 @@ class FigureFields extends StatefulWidget {
     this.applied,
     this.partsRecord,
     this.onFindParts,
+    this.onAskAgain,
     this.colours = const [],
   });
 
@@ -129,6 +135,11 @@ class FigureFields extends StatefulWidget {
   /// Null: no button (the parts are still shown).
   final Future<StoredParts?> Function()? onFindParts;
 
+  /// Asks the AI again about the figure ("Ask the AI again", with its question, consent and
+  /// progress) and returns the stored answer with the figure after it, or null if nothing was
+  /// stored (cancelled, failed). Null: no button.
+  final Future<Reassessed?> Function()? onAskAgain;
+
   /// Its measured main colours.
   final List<ColourShare> colours;
 
@@ -147,6 +158,10 @@ class _FigureFieldsState extends State<FigureFields> {
   var _descriptionWrites = 0;
   var _closing = false;
   late StoredParts? _partsRecord = widget.partsRecord;
+
+  /// What the AI last set ([FigureFields.applied], then an answer asked for here).
+  late AppliedFigure? _applied = widget.applied;
+  var _askingAgain = false;
 
   /// The rows (`FieldRow.id`) whose last change here was a redo: their undo is offered again.
   final _redone = <String>{};
@@ -170,6 +185,7 @@ class _FigureFieldsState extends State<FigureFields> {
     if (!identical(old.partsRecord, widget.partsRecord)) {
       _partsRecord = widget.partsRecord;
     }
+    if (!identical(old.applied, widget.applied)) _applied = widget.applied;
   }
 
   @override
@@ -344,6 +360,58 @@ class _FigureFieldsState extends State<FigureFields> {
           if (f != FigureDescriptionField.parts) f,
       });
     });
+  }
+
+  /// Asks the AI again and shows its answer once stored (the library applied it under the
+  /// family's values; the undo follows it from now on).
+  Future<void> _askAgain() async {
+    final ask = widget.onAskAgain;
+    if (ask == null || _askingAgain) return;
+    // What was typed and not yet saved goes with the request.
+    _saveName();
+    _saveText(FigureDescriptionField.what, _what);
+    _saveText(FigureDescriptionField.summary, _summary);
+    setState(() => _askingAgain = true);
+    Reassessed? result;
+    try {
+      result = await ask();
+    } on Object {
+      result = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _askingAgain = false;
+      if (result == null) return;
+      _applied = result.record.applied;
+      _redone.clear();
+      _figure = result.figure;
+      _name.show(result.figure.name);
+      _description = result.description;
+      _what.show(result.description?.what);
+      _summary.show(result.description?.summary);
+    });
+  }
+
+  Widget _askAgainRow(BuildContext context, AppLocalizations l10n) {
+    if (!canAssessFigure(_figure)) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Text(l10n.askAgainTooSmall(AnalysisLimits.minPartsLongSide),
+            key: const ValueKey('figureAskAgainTooSmall'),
+            style: Theme.of(context).textTheme.bodyMedium),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: OutlinedButton.icon(
+        key: const ValueKey('figureAskAgain'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        // While the question, consent and progress are open, the button waits.
+        onPressed: _askingAgain ? null : _askAgain,
+        icon: const Icon(Icons.auto_awesome),
+        label: Text(l10n.askAgainButton, textAlign: TextAlign.center),
+      ),
+    );
   }
 
   /// Removes part [index] and offers to put it back (plan exploration-fixes, Decision 5): the
@@ -572,18 +640,17 @@ class _FigureFieldsState extends State<FigureFields> {
 
   /// [undo] while [field] (row [id]) holds the AI's value.
   VoidCallback? _undo(FigureField field, String id, VoidCallback undo) =>
-      widget.applied
-                  ?.canUndo(_figure, field, afterRedo: _redone.contains(id)) ??
+      _applied?.canUndo(_figure, field, afterRedo: _redone.contains(id)) ??
               false
           ? undo
           : null;
 
   /// [redo] while [field] holds the value from before the AI.
   VoidCallback? _redo(FigureField field, VoidCallback redo) =>
-      widget.applied?.canRedo(_figure, field) ?? false ? redo : null;
+      _applied?.canRedo(_figure, field) ?? false ? redo : null;
 
   VoidCallback? _undoDescription(FigureDescriptionField field) {
-    final applied = widget.applied;
+    final applied = _applied;
     final current = _description;
     if (applied == null ||
         current == null ||
@@ -599,7 +666,7 @@ class _FigureFieldsState extends State<FigureFields> {
   }
 
   VoidCallback? _redoDescription(FigureDescriptionField field) {
-    final applied = widget.applied;
+    final applied = _applied;
     final current = _description;
     if (applied == null ||
         current == null ||
@@ -625,7 +692,7 @@ class _FigureFieldsState extends State<FigureFields> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final figure = _figure;
-    final applied = widget.applied;
+    final applied = _applied;
     final description = _description;
     final roleRedone = _redone.contains('role');
     final roleUndo = applied != null &&
@@ -869,6 +936,8 @@ class _FigureFieldsState extends State<FigureFields> {
           ],
         ],
         if (widget.colours.isNotEmpty) ColourSwatches(colours: widget.colours),
+        if (widget.onAskAgain != null && !figure.isPlate)
+          _askAgainRow(context, l10n),
       ],
     );
   }

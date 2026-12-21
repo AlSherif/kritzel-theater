@@ -96,6 +96,18 @@ FindingApplied applyFinding(Figure figure, FigureDescription? description,
   );
 }
 
+/// Applies a per-figure [assessment] ("Ask the AI again", plan ask-the-ai-again) to [figure]
+/// with its stored [description] by the scan's rules ([applyFinding]): only the fields the
+/// family didn't set, the family's name always kept, the AI's earlier values replaced; a field
+/// that still holds the [previous] AI value ([latestApplied]) keeps the value from before the AI
+/// first changed it as its "before", so the undo goes back to the family's value or the
+/// figure's first one. The colours stay the measured ones: the assessment has none.
+FindingApplied applyAssessment(Figure figure, FigureDescription? description,
+        FigureAssessment assessment, AppliedFigure? previous,
+        {bool descriptionReadable = true}) =>
+    applyFinding(figure, description, assessment.finding, 0, previous,
+        descriptionReadable: descriptionReadable);
+
 /// What applying an analysis's drawing findings to the drawing's stored description gives: the
 /// description [after] it and what changed ([change]; null: nothing to record or store). The
 /// store writes [after] when [change] isn't null.

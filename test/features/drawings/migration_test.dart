@@ -30,6 +30,7 @@ import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
+import 'generated/schema_v12.dart' as v12;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1173,6 +1174,88 @@ void main() {
       expect(renamed.foundByAi, isTrue, reason: 'an edit keeps the mark');
       expect([for (final f in await library.figures(drawing: id)) f.foundByAi],
           [false, false, true]);
+    });
+  });
+
+  group('v11 → v12 (plan ask-the-ai-again: the assessment record)', () {
+    const created = '2026-12-21T09:00:00.000Z';
+    const drawing = v11.DrawingsData(
+      id: 'd1',
+      widthPx: 400,
+      heightPx: 300,
+      origin: 'scanned',
+      createdAt: created,
+    );
+    const figure = v11.FiguresData(
+      id: 'fox',
+      drawingId: 'd1',
+      defaultRole: 'actor',
+      name: 'Fox',
+      makesSounds: 1,
+      view: 'side',
+      headingDeg: 0,
+      boxX: 0,
+      boxY: 0,
+      boxW: 300,
+      boxH: 240,
+      createdAt: created,
+      familyEdited: 'name',
+      foundByAi: 1,
+    );
+
+    test('adds an empty assessment table; everything else stays', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 11,
+        newVersion: 12,
+        createOld: v11.DatabaseAtV11.new,
+        createNew: v12.DatabaseAtV12.new,
+        openTestedDatabase: DrawingsDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.drawings, [drawing]);
+          batch.insertAll(oldDb.figures, [figure]);
+        },
+        validateItems: (newDb) async {
+          final rows = await newDb.select(newDb.figures).get();
+          expect(rows.single.name, 'Fox');
+          expect(rows.single.foundByAi, 1);
+          expect(await newDb.select(newDb.figureAssessments).get(), isEmpty);
+        },
+      );
+    });
+
+    test('the upgraded library stores an assessment and keeps the name',
+        () async {
+      final schema = await verifier.schemaAt(11);
+      final old = v11.DatabaseAtV11(schema.newConnection());
+      await old.batch((batch) {
+        batch.insertAll(old.drawings, [drawing]);
+        batch.insertAll(old.figures, [figure]);
+      });
+      await old.close();
+
+      final temp = await Directory.systemTemp.createTemp('drawings_migration');
+      addTearDown(() => temp.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(schema.newConnection()),
+        DrawingFiles(() async => Directory('${temp.path}/drawings')),
+      );
+      addTearDown(library.close);
+
+      const fox = FigureId('fox');
+      expect(await library.assessmentRecord(fox), isNull);
+      await library.applyFigureAssessment(
+          fox,
+          FigureAssessment(
+              formatVersion: 1,
+              model: 'm',
+              language: 'de',
+              finding: FigureFinding(
+                  name: 'Reineke', what: 'Fuchs', role: DefaultRole.actor)));
+      final upgraded = (await library.figure(fox))!;
+      expect(upgraded.name, 'Fox', reason: 'the family\'s name stays');
+      expect((await library.figureMetadata(fox))!.description!.what, 'Fuchs');
+      expect((await library.assessmentRecord(fox))!.assessment.finding.name,
+          'Reineke');
     });
   });
 }

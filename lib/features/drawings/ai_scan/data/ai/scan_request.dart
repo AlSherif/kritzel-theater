@@ -78,17 +78,7 @@ The image is a photo of a child's drawing: the paper, straightened. List what is
 FIGURES: every separate thing a family would want as a figure of its own: characters (people, animals, creatures), things that could be held or moved (a ball, a cake), and scenery (a house, a tree, the sun, a cloud). Not: the ground, the sky, scribbled or painted background areas, frames, writing or tiny marks. At most ${AnalysisLimits.askedFigures}, the most important first.
 
 For each figure:
-- what: what it is, in a few words, at most ${AnalysisLimits.askedWhatLength} characters ("rabbit", "princess with a crown").
-- box: [x0, y0, x1, y1], exactly four numbers: the smallest box around the whole figure (hair, ears, tail, feet and anything it holds included), as fractions of the image's width and height measured from its top left corner: x0 left edge, y0 top edge, x1 right edge, y1 bottom edge, each from 0 to 1, with x0 < x1 and y0 < y1. Not pixels, not 0 to 1000, not y first.
-- name: a short, friendly name a child might give it, at most ${AnalysisLimits.askedNameLength} characters ("Hoppel", "the big tree"); "" if none fits.
-- role: "actor" for a character that could speak and act in a story, "movable" for a thing that is moved in a story, "fixed" for scenery that stays in its place; "unknown" if you can't tell.
-- makesSounds: true if it would make sounds in a story (a barking dog, a ringing clock), otherwise false.
-- view: how it is drawn: "side_left" (from the side, facing left), "side_right" (from the side, facing right), "front", "top" (from above, like a boat or a car seen from above), "none" (no direction, like a ball or the sun); "unknown" if you can't tell.
-- heading: only for view "top": the direction it points in, in whole degrees counter-clockwise, 0 = right, 90 = up; 0 for every other view.
-- sizeClass: how big it is in its own world, not on the paper: "tiny" (a ladybird, a ring), "small" (a mouse, a cup), "medium" (a child, a dog, a chair), "large" (a horse, a car, a tree), "huge" (a house, a mountain, the sun); "unknown" if you can't tell.
-- colours: up to ${AnalysisLimits.askedColours} main colours, from the list.
-- summary: one or two short sentences about how it looks, at most ${AnalysisLimits.askedSummaryLength} characters.
-- tags, in English (whatever the language of the texts), up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits: from the list: form (its outline shape only, not its pose or how it is drawn), mood (the feeling it shows or gives), character (its personality, for characters only; an empty list for things), pose (what its body does; not the view); in your own words, lowercase and singular, one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters: kind (what it is, from general to specific: "animal", "cat"; "person", "princess"; "plant", "tree"; also vehicle, building, food, toy, furniture, …).
+${figureFieldLines()}
 
 DRAWING, as a whole:
 - title: a short title for the drawing, at most ${AnalysisLimits.askedTitleLength} characters.
@@ -101,6 +91,40 @@ THE FAMILY'S WORDS: a text after the image may say what the family wrote about t
 
 Write every name, what, title, summary and setting in $name, with its own letters (in German ä, ö, ü and ß, not ae, oe or ue); every tag word in English, once. Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
 }
+
+/// The fields of one figure as the scan's instructions list them, one line each; without [box]
+/// and [colours] for the per-figure assessment (plan ask-the-ai-again: one figure, cut out, its
+/// colours measured on the device).
+String figureFieldLines({bool box = true, bool colours = true}) => [
+      for (final MapEntry(:key, :value) in _figureFieldLines.entries)
+        if ((box || key != 'box') && (colours || key != 'colours')) value,
+    ].join('\n');
+
+/// The scan's figure fields' instruction lines, by field, in the answer's order.
+final Map<String, String> _figureFieldLines = {
+  'what':
+      '''- what: what it is, in a few words, at most ${AnalysisLimits.askedWhatLength} characters ("rabbit", "princess with a crown").''',
+  'box':
+      '''- box: [x0, y0, x1, y1], exactly four numbers: the smallest box around the whole figure (hair, ears, tail, feet and anything it holds included), as fractions of the image's width and height measured from its top left corner: x0 left edge, y0 top edge, x1 right edge, y1 bottom edge, each from 0 to 1, with x0 < x1 and y0 < y1. Not pixels, not 0 to 1000, not y first.''',
+  'name':
+      '''- name: a short, friendly name a child might give it, at most ${AnalysisLimits.askedNameLength} characters ("Hoppel", "the big tree"); "" if none fits.''',
+  'role':
+      '''- role: "actor" for a character that could speak and act in a story, "movable" for a thing that is moved in a story, "fixed" for scenery that stays in its place; "unknown" if you can't tell.''',
+  'makesSounds':
+      '''- makesSounds: true if it would make sounds in a story (a barking dog, a ringing clock), otherwise false.''',
+  'view':
+      '''- view: how it is drawn: "side_left" (from the side, facing left), "side_right" (from the side, facing right), "front", "top" (from above, like a boat or a car seen from above), "none" (no direction, like a ball or the sun); "unknown" if you can't tell.''',
+  'heading':
+      '''- heading: only for view "top": the direction it points in, in whole degrees counter-clockwise, 0 = right, 90 = up; 0 for every other view.''',
+  'sizeClass':
+      '''- sizeClass: how big it is in its own world, not on the paper: "tiny" (a ladybird, a ring), "small" (a mouse, a cup), "medium" (a child, a dog, a chair), "large" (a horse, a car, a tree), "huge" (a house, a mountain, the sun); "unknown" if you can't tell.''',
+  'colours':
+      '''- colours: up to ${AnalysisLimits.askedColours} main colours, from the list.''',
+  'summary':
+      '''- summary: one or two short sentences about how it looks, at most ${AnalysisLimits.askedSummaryLength} characters.''',
+  'tags':
+      '''- tags, in English (whatever the language of the texts), up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits: from the list: form (its outline shape only, not its pose or how it is drawn), mood (the feeling it shows or gives), character (its personality, for characters only; an empty list for things), pose (what its body does; not the view); in your own words, lowercase and singular, one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters: kind (what it is, from general to specific: "animal", "cat"; "person", "princess"; "plant", "tree"; also vehicle, building, food, toy, furniture, …).''',
+};
 
 /// A text field: no length limit in the schema (Anthropic rejects `maxLength`, Gemini ignores
 /// it); the limit asked for is in the instructions, and "" means unknown.
@@ -127,25 +151,29 @@ Map<String, Object?> tagsSchema(List<TagCategory> categories) =>
 /// The figure views the scan offers, as the answer names them.
 const scanViews = ['side_left', 'side_right', 'front', 'top', 'none'];
 
+/// The fields of one figure in the scan's answer, in order; the per-figure assessment (plan
+/// ask-the-ai-again) asks the same fields without `box` and `colours`.
+final Map<String, Map<String, Object?>> scanFigureProperties = {
+  'what': _text,
+  'box': numberList,
+  'name': _text,
+  'role': _choice(DefaultRole.values.map((r) => r.name)),
+  'makesSounds': PortableSchema.boolean,
+  'view': _choice(scanViews),
+  'heading': PortableSchema.integer,
+  'sizeClass': _choice(SizeClass.values.map((s) => s.name)),
+  'colours': PortableSchema.list(PortableSchema.choice(
+      [for (final colour in ColourWord.values) colour.name])),
+  'summary': _text,
+  'tags': tagsSchema(TagCategory.figureCategories),
+};
+
 /// The strict JSON schema of the answer, in the subset every candidate provider accepts
 /// (ADR-0017; OpenRouter passes it on as it is): every object closed and every field required,
 /// no union types, no null, no length or count limits (they are in the instructions; the parser
 /// keeps whatever comes, owner 2026-12-15).
 final Map<String, Object?> scanSchema = PortableSchema.object({
-  'figures': PortableSchema.list(PortableSchema.object({
-    'what': _text,
-    'box': numberList,
-    'name': _text,
-    'role': _choice(DefaultRole.values.map((r) => r.name)),
-    'makesSounds': PortableSchema.boolean,
-    'view': _choice(scanViews),
-    'heading': PortableSchema.integer,
-    'sizeClass': _choice(SizeClass.values.map((s) => s.name)),
-    'colours': PortableSchema.list(PortableSchema.choice(
-        [for (final colour in ColourWord.values) colour.name])),
-    'summary': _text,
-    'tags': tagsSchema(TagCategory.figureCategories),
-  })),
+  'figures': PortableSchema.list(PortableSchema.object(scanFigureProperties)),
   'drawing': PortableSchema.object({
     'title': _text,
     'summary': _text,

@@ -353,3 +353,43 @@ final class StoredParts {
       ? (parts: before, mouth: beforeMouth)
       : (parts: current?.parts ?? const [], mouth: current?.mouth);
 }
+
+/// The assessment record of one figure (plan ask-the-ai-again, ADR-0017 as amended): the AI's
+/// latest answer for it as the parser kept it ([assessment], extras included), when it came and
+/// what applying it changed ([applied], by the rules of the scan's [AppliedFigure]: the value
+/// before and the AI's per changed field, for the undo; [AppliedFigure.finding] is 0, the one
+/// figure answered). One per figure; asking again replaces it. Text only: no image data, no
+/// prompt. [unknown] and [appliedUnknown] hold the fields of the stored record a newer app
+/// wrote (ADR-0026), kept as they were.
+final class StoredAssessment {
+  StoredAssessment(
+      {required this.assessment,
+      required this.assessedAt,
+      required this.applied,
+      UnknownFields unknown = const {},
+      UnknownFields appliedUnknown = const {}})
+      : unknown = Map.unmodifiable(unknown),
+        appliedUnknown = Map.unmodifiable(appliedUnknown);
+
+  final FigureAssessment assessment;
+  final DateTime assessedAt;
+  final AppliedFigure applied;
+  final UnknownFields unknown;
+  final UnknownFields appliedUnknown;
+}
+
+/// What the AI last set on [figure], for the undo and the next apply's "before": the entry of
+/// the drawing's [scan] record or the figure's [assessment] record, whichever came later (an
+/// assessment answers the figure as it is now; a later scan of the whole drawing replaces what
+/// it set). Null when neither has one.
+AppliedFigure? latestApplied(FigureId figure,
+    {StoredAnalysis? scan, StoredAssessment? assessment}) {
+  final scanned = scan?.applied.of(figure);
+  if (assessment == null || assessment.applied.figure != figure) {
+    return scanned;
+  }
+  if (scanned == null || !scan!.analysedAt.isAfter(assessment.assessedAt)) {
+    return assessment.applied;
+  }
+  return scanned;
+}

@@ -6,12 +6,15 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/drawings.md, "Structure (level 2)".
 library;
 
-export 'domain/drawing_analyzer.dart' show canFindParts, DrawingAnalyzer;
+export 'domain/drawing_analyzer.dart'
+    show canAssessFigure, canFindParts, DrawingAnalyzer;
+export 'domain/reassess_figure_use_case.dart' show Reassessed;
 export 'presentation/ai_results_pager.dart' show AiResultsPager;
 export 'presentation/ai_scan_providers.dart'
     show analyzeDrawingProvider, drawingAnalyzerProvider, findPartsProvider;
 export 'presentation/ai_scan_run.dart' show AiScanRun;
 export 'presentation/ai_scan_widgets.dart'
     show aiFoundToCut, AiScanProgress, checkAiResults;
+export 'presentation/figure_assessment_widgets.dart' show askAgainWithAi;
 export 'presentation/figure_fields.dart' show FigureFields;
 export 'presentation/figure_parts_widgets.dart' show findPartsWithAi;

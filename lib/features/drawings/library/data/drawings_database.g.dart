@@ -3554,6 +3554,416 @@ class FigurePartAnalysesCompanion
   }
 }
 
+class $FigureAssessmentsTable extends FigureAssessments
+    with TableInfo<$FigureAssessmentsTable, FigureAssessmentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FigureAssessmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _figureIdMeta =
+      const VerificationMeta('figureId');
+  @override
+  late final GeneratedColumn<String> figureId = GeneratedColumn<String>(
+      'figure_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES figures (id) ON DELETE CASCADE'));
+  static const VerificationMeta _assessedAtMeta =
+      const VerificationMeta('assessedAt');
+  @override
+  late final GeneratedColumn<DateTime> assessedAt = GeneratedColumn<DateTime>(
+      'assessed_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+      'model', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _formatVersionMeta =
+      const VerificationMeta('formatVersion');
+  @override
+  late final GeneratedColumn<int> formatVersion = GeneratedColumn<int>(
+      'format_version', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _languageMeta =
+      const VerificationMeta('language');
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+      'language', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _resultJsonMeta =
+      const VerificationMeta('resultJson');
+  @override
+  late final GeneratedColumn<String> resultJson = GeneratedColumn<String>(
+      'result_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _appliedJsonMeta =
+      const VerificationMeta('appliedJson');
+  @override
+  late final GeneratedColumn<String> appliedJson = GeneratedColumn<String>(
+      'applied_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        figureId,
+        assessedAt,
+        model,
+        formatVersion,
+        language,
+        resultJson,
+        appliedJson
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'figure_assessments';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<FigureAssessmentRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('figure_id')) {
+      context.handle(_figureIdMeta,
+          figureId.isAcceptableOrUnknown(data['figure_id']!, _figureIdMeta));
+    } else if (isInserting) {
+      context.missing(_figureIdMeta);
+    }
+    if (data.containsKey('assessed_at')) {
+      context.handle(
+          _assessedAtMeta,
+          assessedAt.isAcceptableOrUnknown(
+              data['assessed_at']!, _assessedAtMeta));
+    } else if (isInserting) {
+      context.missing(_assessedAtMeta);
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+          _modelMeta, model.isAcceptableOrUnknown(data['model']!, _modelMeta));
+    } else if (isInserting) {
+      context.missing(_modelMeta);
+    }
+    if (data.containsKey('format_version')) {
+      context.handle(
+          _formatVersionMeta,
+          formatVersion.isAcceptableOrUnknown(
+              data['format_version']!, _formatVersionMeta));
+    } else if (isInserting) {
+      context.missing(_formatVersionMeta);
+    }
+    if (data.containsKey('language')) {
+      context.handle(_languageMeta,
+          language.isAcceptableOrUnknown(data['language']!, _languageMeta));
+    } else if (isInserting) {
+      context.missing(_languageMeta);
+    }
+    if (data.containsKey('result_json')) {
+      context.handle(
+          _resultJsonMeta,
+          resultJson.isAcceptableOrUnknown(
+              data['result_json']!, _resultJsonMeta));
+    } else if (isInserting) {
+      context.missing(_resultJsonMeta);
+    }
+    if (data.containsKey('applied_json')) {
+      context.handle(
+          _appliedJsonMeta,
+          appliedJson.isAcceptableOrUnknown(
+              data['applied_json']!, _appliedJsonMeta));
+    } else if (isInserting) {
+      context.missing(_appliedJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {figureId};
+  @override
+  FigureAssessmentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FigureAssessmentRow(
+      figureId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}figure_id'])!,
+      assessedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}assessed_at'])!,
+      model: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}model'])!,
+      formatVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}format_version'])!,
+      language: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}language'])!,
+      resultJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}result_json'])!,
+      appliedJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}applied_json'])!,
+    );
+  }
+
+  @override
+  $FigureAssessmentsTable createAlias(String alias) {
+    return $FigureAssessmentsTable(attachedDatabase, alias);
+  }
+}
+
+class FigureAssessmentRow extends DataClass
+    implements Insertable<FigureAssessmentRow> {
+  final String figureId;
+  final DateTime assessedAt;
+  final String model;
+  final int formatVersion;
+  final String language;
+  final String resultJson;
+  final String appliedJson;
+  const FigureAssessmentRow(
+      {required this.figureId,
+      required this.assessedAt,
+      required this.model,
+      required this.formatVersion,
+      required this.language,
+      required this.resultJson,
+      required this.appliedJson});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['figure_id'] = Variable<String>(figureId);
+    map['assessed_at'] = Variable<DateTime>(assessedAt);
+    map['model'] = Variable<String>(model);
+    map['format_version'] = Variable<int>(formatVersion);
+    map['language'] = Variable<String>(language);
+    map['result_json'] = Variable<String>(resultJson);
+    map['applied_json'] = Variable<String>(appliedJson);
+    return map;
+  }
+
+  FigureAssessmentsCompanion toCompanion(bool nullToAbsent) {
+    return FigureAssessmentsCompanion(
+      figureId: Value(figureId),
+      assessedAt: Value(assessedAt),
+      model: Value(model),
+      formatVersion: Value(formatVersion),
+      language: Value(language),
+      resultJson: Value(resultJson),
+      appliedJson: Value(appliedJson),
+    );
+  }
+
+  factory FigureAssessmentRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FigureAssessmentRow(
+      figureId: serializer.fromJson<String>(json['figureId']),
+      assessedAt: serializer.fromJson<DateTime>(json['assessedAt']),
+      model: serializer.fromJson<String>(json['model']),
+      formatVersion: serializer.fromJson<int>(json['formatVersion']),
+      language: serializer.fromJson<String>(json['language']),
+      resultJson: serializer.fromJson<String>(json['resultJson']),
+      appliedJson: serializer.fromJson<String>(json['appliedJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'figureId': serializer.toJson<String>(figureId),
+      'assessedAt': serializer.toJson<DateTime>(assessedAt),
+      'model': serializer.toJson<String>(model),
+      'formatVersion': serializer.toJson<int>(formatVersion),
+      'language': serializer.toJson<String>(language),
+      'resultJson': serializer.toJson<String>(resultJson),
+      'appliedJson': serializer.toJson<String>(appliedJson),
+    };
+  }
+
+  FigureAssessmentRow copyWith(
+          {String? figureId,
+          DateTime? assessedAt,
+          String? model,
+          int? formatVersion,
+          String? language,
+          String? resultJson,
+          String? appliedJson}) =>
+      FigureAssessmentRow(
+        figureId: figureId ?? this.figureId,
+        assessedAt: assessedAt ?? this.assessedAt,
+        model: model ?? this.model,
+        formatVersion: formatVersion ?? this.formatVersion,
+        language: language ?? this.language,
+        resultJson: resultJson ?? this.resultJson,
+        appliedJson: appliedJson ?? this.appliedJson,
+      );
+  FigureAssessmentRow copyWithCompanion(FigureAssessmentsCompanion data) {
+    return FigureAssessmentRow(
+      figureId: data.figureId.present ? data.figureId.value : this.figureId,
+      assessedAt:
+          data.assessedAt.present ? data.assessedAt.value : this.assessedAt,
+      model: data.model.present ? data.model.value : this.model,
+      formatVersion: data.formatVersion.present
+          ? data.formatVersion.value
+          : this.formatVersion,
+      language: data.language.present ? data.language.value : this.language,
+      resultJson:
+          data.resultJson.present ? data.resultJson.value : this.resultJson,
+      appliedJson:
+          data.appliedJson.present ? data.appliedJson.value : this.appliedJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FigureAssessmentRow(')
+          ..write('figureId: $figureId, ')
+          ..write('assessedAt: $assessedAt, ')
+          ..write('model: $model, ')
+          ..write('formatVersion: $formatVersion, ')
+          ..write('language: $language, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('appliedJson: $appliedJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(figureId, assessedAt, model, formatVersion,
+      language, resultJson, appliedJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FigureAssessmentRow &&
+          other.figureId == this.figureId &&
+          other.assessedAt == this.assessedAt &&
+          other.model == this.model &&
+          other.formatVersion == this.formatVersion &&
+          other.language == this.language &&
+          other.resultJson == this.resultJson &&
+          other.appliedJson == this.appliedJson);
+}
+
+class FigureAssessmentsCompanion extends UpdateCompanion<FigureAssessmentRow> {
+  final Value<String> figureId;
+  final Value<DateTime> assessedAt;
+  final Value<String> model;
+  final Value<int> formatVersion;
+  final Value<String> language;
+  final Value<String> resultJson;
+  final Value<String> appliedJson;
+  final Value<int> rowid;
+  const FigureAssessmentsCompanion({
+    this.figureId = const Value.absent(),
+    this.assessedAt = const Value.absent(),
+    this.model = const Value.absent(),
+    this.formatVersion = const Value.absent(),
+    this.language = const Value.absent(),
+    this.resultJson = const Value.absent(),
+    this.appliedJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FigureAssessmentsCompanion.insert({
+    required String figureId,
+    required DateTime assessedAt,
+    required String model,
+    required int formatVersion,
+    required String language,
+    required String resultJson,
+    required String appliedJson,
+    this.rowid = const Value.absent(),
+  })  : figureId = Value(figureId),
+        assessedAt = Value(assessedAt),
+        model = Value(model),
+        formatVersion = Value(formatVersion),
+        language = Value(language),
+        resultJson = Value(resultJson),
+        appliedJson = Value(appliedJson);
+  static Insertable<FigureAssessmentRow> custom({
+    Expression<String>? figureId,
+    Expression<DateTime>? assessedAt,
+    Expression<String>? model,
+    Expression<int>? formatVersion,
+    Expression<String>? language,
+    Expression<String>? resultJson,
+    Expression<String>? appliedJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (figureId != null) 'figure_id': figureId,
+      if (assessedAt != null) 'assessed_at': assessedAt,
+      if (model != null) 'model': model,
+      if (formatVersion != null) 'format_version': formatVersion,
+      if (language != null) 'language': language,
+      if (resultJson != null) 'result_json': resultJson,
+      if (appliedJson != null) 'applied_json': appliedJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FigureAssessmentsCompanion copyWith(
+      {Value<String>? figureId,
+      Value<DateTime>? assessedAt,
+      Value<String>? model,
+      Value<int>? formatVersion,
+      Value<String>? language,
+      Value<String>? resultJson,
+      Value<String>? appliedJson,
+      Value<int>? rowid}) {
+    return FigureAssessmentsCompanion(
+      figureId: figureId ?? this.figureId,
+      assessedAt: assessedAt ?? this.assessedAt,
+      model: model ?? this.model,
+      formatVersion: formatVersion ?? this.formatVersion,
+      language: language ?? this.language,
+      resultJson: resultJson ?? this.resultJson,
+      appliedJson: appliedJson ?? this.appliedJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (figureId.present) {
+      map['figure_id'] = Variable<String>(figureId.value);
+    }
+    if (assessedAt.present) {
+      map['assessed_at'] = Variable<DateTime>(assessedAt.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (formatVersion.present) {
+      map['format_version'] = Variable<int>(formatVersion.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (resultJson.present) {
+      map['result_json'] = Variable<String>(resultJson.value);
+    }
+    if (appliedJson.present) {
+      map['applied_json'] = Variable<String>(appliedJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FigureAssessmentsCompanion(')
+          ..write('figureId: $figureId, ')
+          ..write('assessedAt: $assessedAt, ')
+          ..write('model: $model, ')
+          ..write('formatVersion: $formatVersion, ')
+          ..write('language: $language, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('appliedJson: $appliedJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$DrawingsDatabase extends GeneratedDatabase {
   _$DrawingsDatabase(QueryExecutor e) : super(e);
   $DrawingsDatabaseManager get managers => $DrawingsDatabaseManager(this);
@@ -3570,6 +3980,8 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
       $DrawingAnalysesTable(this);
   late final $FigurePartAnalysesTable figurePartAnalyses =
       $FigurePartAnalysesTable(this);
+  late final $FigureAssessmentsTable figureAssessments =
+      $FigureAssessmentsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3583,7 +3995,8 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
         figureMetadataEntries,
         drawingMetadataEntries,
         drawingAnalyses,
-        figurePartAnalyses
+        figurePartAnalyses,
+        figureAssessments
       ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
@@ -3656,6 +4069,13 @@ abstract class _$DrawingsDatabase extends GeneratedDatabase {
                 limitUpdateKind: UpdateKind.delete),
             result: [
               TableUpdate('figure_part_analyses', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('figures',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('figure_assessments', kind: UpdateKind.delete),
             ],
           ),
         ],
@@ -4438,6 +4858,22 @@ final class $$FiguresTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$FigureAssessmentsTable, List<FigureAssessmentRow>>
+      _figureAssessmentsRefsTable(_$DrawingsDatabase db) =>
+          MultiTypedResultKey.fromTable(db.figureAssessments,
+              aliasName: 'figures__id__figure_assessments__figure_id');
+
+  $$FigureAssessmentsTableProcessedTableManager get figureAssessmentsRefs {
+    final manager = $$FigureAssessmentsTableTableManager(
+            $_db, $_db.figureAssessments)
+        .filter((f) => f.figureId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_figureAssessmentsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$FiguresTableFilterComposer
@@ -4572,6 +5008,27 @@ class $$FiguresTableFilterComposer
             $$FigurePartAnalysesTableFilterComposer(
               $db: $db,
               $table: $db.figurePartAnalyses,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> figureAssessmentsRefs(
+      Expression<bool> Function($$FigureAssessmentsTableFilterComposer f) f) {
+    final $$FigureAssessmentsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.figureAssessments,
+        getReferencedColumn: (t) => t.figureId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FigureAssessmentsTableFilterComposer(
+              $db: $db,
+              $table: $db.figureAssessments,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -4797,6 +5254,28 @@ class $$FiguresTableAnnotationComposer
                 ));
     return f(composer);
   }
+
+  Expression<T> figureAssessmentsRefs<T extends Object>(
+      Expression<T> Function($$FigureAssessmentsTableAnnotationComposer a) f) {
+    final $$FigureAssessmentsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.figureAssessments,
+            getReferencedColumn: (t) => t.figureId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$FigureAssessmentsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.figureAssessments,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$FiguresTableTableManager extends RootTableManager<
@@ -4814,7 +5293,8 @@ class $$FiguresTableTableManager extends RootTableManager<
         {bool drawingId,
         bool figureTagsRefs,
         bool figureMetadataEntriesRefs,
-        bool figurePartAnalysesRefs})> {
+        bool figurePartAnalysesRefs,
+        bool figureAssessmentsRefs})> {
   $$FiguresTableTableManager(_$DrawingsDatabase db, $FiguresTable table)
       : super(TableManagerState(
           db: db,
@@ -4911,13 +5391,15 @@ class $$FiguresTableTableManager extends RootTableManager<
               {drawingId = false,
               figureTagsRefs = false,
               figureMetadataEntriesRefs = false,
-              figurePartAnalysesRefs = false}) {
+              figurePartAnalysesRefs = false,
+              figureAssessmentsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (figureTagsRefs) db.figureTags,
                 if (figureMetadataEntriesRefs) db.figureMetadataEntries,
-                if (figurePartAnalysesRefs) db.figurePartAnalyses
+                if (figurePartAnalysesRefs) db.figurePartAnalyses,
+                if (figureAssessmentsRefs) db.figureAssessments
               ],
               addJoins: <
                   T extends TableManagerState<
@@ -4982,6 +5464,18 @@ class $$FiguresTableTableManager extends RootTableManager<
                                 .figurePartAnalysesRefs,
                         currentColumn: 'id',
                         referencedColumn: 'figure_id',
+                        typedResults: items),
+                  if (figureAssessmentsRefs)
+                    await $_getPrefetchedDataByColumns<FigureRow, $FiguresTable,
+                            FigureAssessmentRow, $FigureAssessmentsTable>(
+                        currentTable: table,
+                        referencedTable: $$FiguresTableReferences
+                            ._figureAssessmentsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$FiguresTableReferences(db, table, p0)
+                                .figureAssessmentsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'figure_id',
                         typedResults: items)
                 ];
               },
@@ -5005,7 +5499,8 @@ typedef $$FiguresTableProcessedTableManager = ProcessedTableManager<
         {bool drawingId,
         bool figureTagsRefs,
         bool figureMetadataEntriesRefs,
-        bool figurePartAnalysesRefs})>;
+        bool figurePartAnalysesRefs,
+        bool figureAssessmentsRefs})>;
 typedef $$BackdropsTableCreateCompanionBuilder = BackdropsCompanion Function({
   required String id,
   Value<String?> name,
@@ -7158,6 +7653,316 @@ typedef $$FigurePartAnalysesTableProcessedTableManager = ProcessedTableManager<
     (FigurePartAnalysisRow, $$FigurePartAnalysesTableReferences),
     FigurePartAnalysisRow,
     PrefetchHooks Function({bool figureId})>;
+typedef $$FigureAssessmentsTableCreateCompanionBuilder
+    = FigureAssessmentsCompanion Function({
+  required String figureId,
+  required DateTime assessedAt,
+  required String model,
+  required int formatVersion,
+  required String language,
+  required String resultJson,
+  required String appliedJson,
+  Value<int> rowid,
+});
+typedef $$FigureAssessmentsTableUpdateCompanionBuilder
+    = FigureAssessmentsCompanion Function({
+  Value<String> figureId,
+  Value<DateTime> assessedAt,
+  Value<String> model,
+  Value<int> formatVersion,
+  Value<String> language,
+  Value<String> resultJson,
+  Value<String> appliedJson,
+  Value<int> rowid,
+});
+
+final class $$FigureAssessmentsTableReferences extends BaseReferences<
+    _$DrawingsDatabase, $FigureAssessmentsTable, FigureAssessmentRow> {
+  $$FigureAssessmentsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $FiguresTable _figureIdTable(_$DrawingsDatabase db) =>
+      db.figures.createAlias('figure_assessments__figure_id__figures__id');
+
+  $$FiguresTableProcessedTableManager get figureId {
+    final $_column = $_itemColumn<String>('figure_id')!;
+
+    final manager = $$FiguresTableTableManager($_db, $_db.figures)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_figureIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$FigureAssessmentsTableFilterComposer
+    extends Composer<_$DrawingsDatabase, $FigureAssessmentsTable> {
+  $$FigureAssessmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get assessedAt => $composableBuilder(
+      column: $table.assessedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get model => $composableBuilder(
+      column: $table.model, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get language => $composableBuilder(
+      column: $table.language, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get resultJson => $composableBuilder(
+      column: $table.resultJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get appliedJson => $composableBuilder(
+      column: $table.appliedJson, builder: (column) => ColumnFilters(column));
+
+  $$FiguresTableFilterComposer get figureId {
+    final $$FiguresTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableFilterComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureAssessmentsTableOrderingComposer
+    extends Composer<_$DrawingsDatabase, $FigureAssessmentsTable> {
+  $$FigureAssessmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get assessedAt => $composableBuilder(
+      column: $table.assessedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get model => $composableBuilder(
+      column: $table.model, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get language => $composableBuilder(
+      column: $table.language, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get resultJson => $composableBuilder(
+      column: $table.resultJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get appliedJson => $composableBuilder(
+      column: $table.appliedJson, builder: (column) => ColumnOrderings(column));
+
+  $$FiguresTableOrderingComposer get figureId {
+    final $$FiguresTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableOrderingComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureAssessmentsTableAnnotationComposer
+    extends Composer<_$DrawingsDatabase, $FigureAssessmentsTable> {
+  $$FigureAssessmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get assessedAt => $composableBuilder(
+      column: $table.assessedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<int> get formatVersion => $composableBuilder(
+      column: $table.formatVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get resultJson => $composableBuilder(
+      column: $table.resultJson, builder: (column) => column);
+
+  GeneratedColumn<String> get appliedJson => $composableBuilder(
+      column: $table.appliedJson, builder: (column) => column);
+
+  $$FiguresTableAnnotationComposer get figureId {
+    final $$FiguresTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.figureId,
+        referencedTable: $db.figures,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$FiguresTableAnnotationComposer(
+              $db: $db,
+              $table: $db.figures,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$FigureAssessmentsTableTableManager extends RootTableManager<
+    _$DrawingsDatabase,
+    $FigureAssessmentsTable,
+    FigureAssessmentRow,
+    $$FigureAssessmentsTableFilterComposer,
+    $$FigureAssessmentsTableOrderingComposer,
+    $$FigureAssessmentsTableAnnotationComposer,
+    $$FigureAssessmentsTableCreateCompanionBuilder,
+    $$FigureAssessmentsTableUpdateCompanionBuilder,
+    (FigureAssessmentRow, $$FigureAssessmentsTableReferences),
+    FigureAssessmentRow,
+    PrefetchHooks Function({bool figureId})> {
+  $$FigureAssessmentsTableTableManager(
+      _$DrawingsDatabase db, $FigureAssessmentsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FigureAssessmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FigureAssessmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FigureAssessmentsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> figureId = const Value.absent(),
+            Value<DateTime> assessedAt = const Value.absent(),
+            Value<String> model = const Value.absent(),
+            Value<int> formatVersion = const Value.absent(),
+            Value<String> language = const Value.absent(),
+            Value<String> resultJson = const Value.absent(),
+            Value<String> appliedJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FigureAssessmentsCompanion(
+            figureId: figureId,
+            assessedAt: assessedAt,
+            model: model,
+            formatVersion: formatVersion,
+            language: language,
+            resultJson: resultJson,
+            appliedJson: appliedJson,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String figureId,
+            required DateTime assessedAt,
+            required String model,
+            required int formatVersion,
+            required String language,
+            required String resultJson,
+            required String appliedJson,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FigureAssessmentsCompanion.insert(
+            figureId: figureId,
+            assessedAt: assessedAt,
+            model: model,
+            formatVersion: formatVersion,
+            language: language,
+            resultJson: resultJson,
+            appliedJson: appliedJson,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$FigureAssessmentsTable, FigureAssessmentRow>(
+                        table),
+                    $$FigureAssessmentsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({figureId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (figureId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.figureId,
+                    referencedTable:
+                        $$FigureAssessmentsTableReferences._figureIdTable(db),
+                    referencedColumn: $$FigureAssessmentsTableReferences
+                        ._figureIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$FigureAssessmentsTableProcessedTableManager = ProcessedTableManager<
+    _$DrawingsDatabase,
+    $FigureAssessmentsTable,
+    FigureAssessmentRow,
+    $$FigureAssessmentsTableFilterComposer,
+    $$FigureAssessmentsTableOrderingComposer,
+    $$FigureAssessmentsTableAnnotationComposer,
+    $$FigureAssessmentsTableCreateCompanionBuilder,
+    $$FigureAssessmentsTableUpdateCompanionBuilder,
+    (FigureAssessmentRow, $$FigureAssessmentsTableReferences),
+    FigureAssessmentRow,
+    PrefetchHooks Function({bool figureId})>;
 
 class $DrawingsDatabaseManager {
   final _$DrawingsDatabase _db;
@@ -7181,4 +7986,6 @@ class $DrawingsDatabaseManager {
       $$DrawingAnalysesTableTableManager(_db, _db.drawingAnalyses);
   $$FigurePartAnalysesTableTableManager get figurePartAnalyses =>
       $$FigurePartAnalysesTableTableManager(_db, _db.figurePartAnalyses);
+  $$FigureAssessmentsTableTableManager get figureAssessments =>
+      $$FigureAssessmentsTableTableManager(_db, _db.figureAssessments);
 }
