@@ -241,3 +241,15 @@ the same per-figure record, so the choice changes no format. Approved by the own
 - T5 started: truth file `test/fixtures/drawings/real/mouths.json` (13 actors the app asks: 10 with a mouth, 1 without,
   2 too faint), eval `test/eval/mouths_eval.dart` with dry run. Key usage before the live check: 3.1073 USD of 6
   (2.8927 left); cap 0.10 USD.
+- T5 done: live check (`test/eval/mouths_eval_test.dart`, Muse Ember 1.1 minimal, two rounds, budget passed as 0.09)
+  spent 0.0223 USD by the harness's count; the key's usage went 3.1073 → 3.1266 USD (+0.0193; 2.8734 left). Per
+  figure 26/26 valid, 20 of 20 drawn mouths found, 0 missed, 0 where none, 6.2 parts, 2.2 s, 0.0086 USD; per drawing
+  12 sends, 26/26, 20 of 20, 0 missed, 2 where none (the princess whose head is turned away, both rounds), 6.2 parts,
+  3.0 s per request, 0.0064 USD. Decision 10's rule holds, so (9) `oneTapPartsAsking = perDrawing`. (10) The per-drawing
+  request asks at most eight actors (`drawingPartsActors`; 8 × 8 parts stays well under its 16000-token cap) and further
+  requests take the rest; the gate's bound per picture is the requests for twelve actors (two per-drawing requests);
+  a stop is checked between requests. (11) The chain step on host: scan with the one-tap prompt, the cut assist, then
+  one per-drawing request per photo: 14 actors, 14 valid, 13 mouths. (12) Deviation: the "one one-tap run per photo"
+  ran the chain up to the parts (scan, cut, parts) without writing stories: the story step is unchanged by this plan and
+  plan 2 measured it; the stories would have cost about 0.07 USD of the 0.10 cap. Results in
+  `docs/evaluations/ai-scan.md`, "Parts: the mouth"; dry run `test/eval/mouths_eval_dry_run_test.dart`.
