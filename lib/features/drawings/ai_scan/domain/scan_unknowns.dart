@@ -48,3 +48,20 @@ List<ScanUnknown> scanUnknownsOf(DrawingAnalysis analysis) {
       ...of(figure.extras, figure.tags.extra, figure: i + 1, name: figure.name),
   ];
 }
+
+/// Everything an [assessment] of one figure (plan ask-the-ai-again) holds that the app doesn't
+/// use: its extras and unknown tag categories, listed as the scan's ([scanUnknownsOf]) under
+/// the figure's [name].
+List<ScanUnknown> assessmentUnknownsOf(FigureAssessment assessment,
+        {String? name}) =>
+    [
+      for (final MapEntry(:key, :value) in assessment.finding.extras.entries)
+        ScanUnknown(figure: 1, figureName: name, field: key, value: value),
+      for (final MapEntry(:key, :value)
+          in assessment.finding.tags.extra.entries)
+        ScanUnknown(
+            figure: 1,
+            figureName: name,
+            field: key.isEmpty ? 'tags' : 'tags.$key',
+            value: value),
+    ];

@@ -350,8 +350,8 @@ void main() {
       final jpeg = _sentImage(request);
       expect(_size(jpeg), (width: 768, height: 512));
       // The transparent frame is white.
-      expect(_mean(jpeg, cv.Rect(0, 0, 100, 60)),
-          everyElement(greaterThan(245)));
+      expect(
+          _mean(jpeg, cv.Rect(0, 0, 100, 60)), everyElement(greaterThan(245)));
       expect(request.parts.whereType<AiText>().single.text,
           'The figure is called "Hoppel". It is: Hase.');
       expect(assessment.finding.name, 'Hoppel');
@@ -369,16 +369,16 @@ void main() {
       // A cut answer (`finish_reason: length`) reaches the analyzer as the gateway's invalid
       // output.
       gateway.failure = const AiInvalidOutput();
-      await expectLater(analyzer.assessFigure(input),
-          throwsA(isA<AnalysisInvalidOutput>()));
+      await expectLater(
+          analyzer.assessFigure(input), throwsA(isA<AnalysisInvalidOutput>()));
       gateway.failure = const AiNoCredit();
       await expectLater(
           analyzer.assessFigure(input), throwsA(isA<AnalysisNoCredit>()));
       gateway
         ..failure = null
         ..json = const {'figures': []};
-      await expectLater(analyzer.assessFigure(input),
-          throwsA(isA<AnalysisInvalidOutput>()));
+      await expectLater(
+          analyzer.assessFigure(input), throwsA(isA<AnalysisInvalidOutput>()));
     });
 
     test('an estimate and the request that follows prepare the image once',

@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
+import '../domain/reassess_figure_use_case.dart' show Reassessed;
 import '../domain/scan_unknowns.dart';
 import 'drawing_fields.dart';
 import 'ai_scan_providers.dart';
 import 'figure_fields.dart';
+import 'figure_assessment_widgets.dart' show askAgainWithAi;
 import 'figure_parts_widgets.dart' show findPartsWithAi;
 
 /// "Check the AI's results" (plan ai-results-review, Decision 3): one page per picture, then one
@@ -65,11 +67,11 @@ final class _DrawingPage extends _Page {
 
 final class _FigurePage extends _Page {
   const _FigurePage(this.figure, this.number, this.count, this.metadata,
-      this.applied, this.parts);
+      this.applied, this.parts, this.assessment, this.latest);
 
   /// The same page as figure [number] of [count].
-  _FigurePage renumbered(int number, int count) =>
-      _FigurePage(figure, number, count, metadata, applied, parts);
+  _FigurePage renumbered(int number, int count) => _FigurePage(
+      figure, number, count, metadata, applied, parts, assessment, latest);
 
   final Figure figure;
 
@@ -77,10 +79,18 @@ final class _FigurePage extends _Page {
   final int number;
   final int count;
   final FigureMetadata? metadata;
+
+  /// What the scan set on it (matched to a finding): it was found by the AI.
   final AppliedFigure? applied;
 
   /// Its parts record (plan figure-parts).
   final StoredParts? parts;
+
+  /// Its assessment record (plan ask-the-ai-again).
+  final StoredAssessment? assessment;
+
+  /// What the AI set last, the scan or an assessment ([latestApplied]): the undo follows it.
+  final AppliedFigure? latest;
 }
 
 /// The last page: "Make a stage set from these" (with [onMakeStageSet]).
@@ -116,13 +126,16 @@ Future<List<_Page>> _loadPages(
             ? a.box.x.compareTo(b.box.x)
             : a.box.y.compareTo(b.box.y));
     for (final (j, figure) in figures.indexed) {
+      final assessment = await library.assessmentRecord(figure.id);
       pages.add(_FigurePage(
           figure,
           j + 1,
           figures.length,
           await library.figureMetadata(figure.id),
           record?.applied.of(figure.id),
-          await library.partsRecord(figure.id)));
+          await library.partsRecord(figure.id),
+          assessment,
+          latestApplied(figure.id, scan: record, assessment: assessment)));
     }
   }
   return pages;
@@ -137,6 +150,9 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
   final _controller = PageController();
   var _index = 0;
   var _onePerPhoto = false;
+
+  /// The answers asked for here, by figure (their unknown fields show on the figure's page).
+  final _assessed = <FigureId, StoredAssessment>{};
 
   @override
   void initState() {
@@ -464,31 +480,44 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         :final number,
         :final count,
         :final metadata,
-        :final applied,
-        :final parts
+        :final latest,
+        :final parts,
+        :final assessment
       ) =>
         (
           l10n.aiResultsFigure(number, count),
           FigureSprite(figure: figure.id),
-          FigureFields(
-            figure: figure,
-            description: metadata?.description,
-            applied: applied,
-            colours: metadata?.measured?.colours ?? const [],
-            onRename: (name) =>
-                _ignoreGone(() => _library.updateFigure(figure.id, name: name)),
-            onDefaultRole: (role, makesSounds) => _ignoreGone(() =>
-                _library.updateFigure(figure.id,
-                    defaultRole: role, makesSounds: makesSounds)),
-            onOrientation: (orientation) => _ignoreGone(() =>
-                _library.updateFigure(figure.id, orientation: orientation)),
-            onDescription: (description) =>
-                _library.setFigureDescription(figure.id, description),
-            partsRecord: parts,
-            onFindParts: () async => (await findPartsWithAi(context,
-                figures: [figure],
-                analyzer: ref.read(drawingAnalyzerProvider),
-                library: _library))[figure.id],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // What the AI said about the figure that the app doesn't use yet (ADR-0026, rule 4).
+              if (_assessed[figure.id] ?? assessment case final asked?)
+                if (assessmentUnknownsOf(asked.assessment, name: figure.name)
+                    case final unknowns when unknowns.isNotEmpty)
+                  ScanUnknownsNote(unknowns: unknowns),
+              FigureFields(
+                figure: figure,
+                description: metadata?.description,
+                applied: latest,
+                colours: metadata?.measured?.colours ?? const [],
+                onRename: (name) => _ignoreGone(
+                    () => _library.updateFigure(figure.id, name: name)),
+                onDefaultRole: (role, makesSounds) => _ignoreGone(() =>
+                    _library.updateFigure(figure.id,
+                        defaultRole: role, makesSounds: makesSounds)),
+                onOrientation: (orientation) => _ignoreGone(() =>
+                    _library.updateFigure(figure.id, orientation: orientation)),
+                onDescription: (description) =>
+                    _library.setFigureDescription(figure.id, description),
+                partsRecord: parts,
+                onFindParts: () async => (await findPartsWithAi(context,
+                    figures: [figure],
+                    analyzer: ref.read(drawingAnalyzerProvider),
+                    library: _library))[figure.id],
+                onAskAgain: () => _askAgain(figure),
+              ),
+            ],
           ),
         ),
       _EndPage() => throw StateError('the end page is built above'),
@@ -549,6 +578,19 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         ),
       );
     });
+  }
+
+  /// "Ask the AI again" about [figure] (plan ask-the-ai-again); its answer's unknown fields show
+  /// on its page.
+  Future<Reassessed?> _askAgain(Figure figure) async {
+    final result = (await askAgainWithAi(context,
+        figures: [figure],
+        analyzer: ref.read(drawingAnalyzerProvider),
+        library: _library))[figure.id];
+    if (result != null && mounted) {
+      setState(() => _assessed[figure.id] = result.record);
+    }
+    return result;
   }
 
   /// A figure deleted meanwhile has nothing to change.
