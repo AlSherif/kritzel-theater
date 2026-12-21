@@ -196,3 +196,23 @@ gate's bound, the per-drawing request measured against the per-figure one (Decis
 per-drawing request stays inside `drawings/ai_scan` behind `DrawingAnalyzer` (no new arrow), and a stored result is
 the same per-figure record, so the choice changes no format. Approved by the owner 2026-12-20 with the answers above
 (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/mouths` from `origin/main` 00d641b (plan 5 merged as PR #156) plus plan 5's two notes
+  commits; baseline fe5f95c (since then plans 1–5; the parts request, records and `FindFigures` are as the plan
+  describes); worktree clean before the first edit.
+- T1 done (3253ffb): parts format 2 (`mouth` beside the parts in the one answer; `[]` or no field = none, a clamped or
+  unusable box kept in the answer's extras), `FigureParts.mouth`; parts record v2 (`mouth` in both JSONs, unknown fields
+  kept in `StoredParts.unknown`/`beforeUnknown` and written back, a newer record read as far as understood and still
+  never replaced, v1 reads with no mouth); description v3 for figures and drawings (`FigureDescription.mouth` under the
+  `parts` field's rules and undo, `unknown` fields kept and written back, a newer one read leniently: unknown words
+  left out, wrong types still rejected; v2 reads with no mouth). Decisions: (1) a newer description is now read but
+  never rewritten: `figureDescriptionUnreadable`/`drawingDescriptionUnreadable` (names kept) also answer true for a
+  newer version, so every write still refuses it (ADR-0026's "never rewritten in a lower version"; a description has
+  no "new copy" like a story); (2) a stored part's unknown key goes into the part's `extras` (what couldn't be mapped),
+  since a part has one extras map; (3) the records have no JSON Schema (only the story format has one); the answer's
+  schema `partsSchema` and fixtures in `test/fixtures/drawings/records/` are the record's contract. `flutter test
+  test/features/drawings/library` + parsing: 341 passed.
+- T2 done (a53a30a): the overlay draws the mouth (rounded box, `mouthColour`), a "Mouth"/"Mund" chip with ✕ and an undo
+  snack bar (`mouthRemoved`); removing a part keeps the mouth; the parts row shows while only a mouth is there; the
+  parts' undo/redo carries the mouth. Widget tests at the four sizes in en/de: `figure_parts_test` 33 passed.
