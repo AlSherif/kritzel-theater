@@ -6,7 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/stories/writing/writing.dart'
+import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart'
     show OneTapScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';

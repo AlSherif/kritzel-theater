@@ -17,6 +17,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
+import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/writing/data/create_story_choices.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';

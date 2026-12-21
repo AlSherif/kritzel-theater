@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kritzel_theater/features/drawings/drawings.dart' show FigureId;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/app_localizations.dart';
 import '../../stage_sets/stage_sets.dart' show StageSetId;
 
 /// What the family collected on a trip from the story maker into the library ("Add to my
@@ -38,3 +39,57 @@ final visitLibraryProvider = Provider<VisitLibrary?>((ref) => null);
 /// `lib/app/library_trip_wiring.dart`).
 List<Override> visitLibraryOverrides(VisitLibrary visit) =>
     [visitLibraryProvider.overrideWithValue(visit)];
+
+/// What the family adds to the story on a trip from the story maker into the library ("Add to
+/// my story"; plan story-types-b-c, Decision 10): stage sets and figures, each once, in the
+/// order added.
+class LibraryTripCollector {
+  final _stageSets = <StageSetId>[];
+  final _figures = <FigureId>[];
+
+  void addStageSet(StageSetId id) {
+    if (!_stageSets.contains(id)) _stageSets.add(id);
+  }
+
+  void addFigures(Iterable<FigureId> ids) {
+    for (final id in ids) {
+      if (!_figures.contains(id)) _figures.add(id);
+    }
+  }
+
+  LibraryTrip get collected =>
+      LibraryTrip(stageSets: _stageSets, figures: _figures);
+}
+
+/// The bar on top of the library on a trip: "Back to my story" ends the trip (the system back
+/// does too).
+class LibraryTripBar extends StatelessWidget {
+  const LibraryTripBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      key: const ValueKey('tripBar'),
+      color: colors.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: Row(children: [
+          Expanded(
+            child: Text(l10n.tripLine,
+                style: TextStyle(color: colors.onSecondaryContainer)),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.icon(
+            key: const ValueKey('tripBack'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.arrow_back),
+            label: Text(l10n.tripBack),
+          ),
+        ]),
+      ),
+    );
+  }
+}

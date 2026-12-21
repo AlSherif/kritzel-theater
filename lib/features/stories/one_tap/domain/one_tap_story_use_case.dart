@@ -22,8 +22,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         FindStopped,
         PartsFound;
 
-import '../../library/library.dart'
-    show Story, StoryBrief, StoryId, StoryLibrary, newStoryId;
+import '../../library/library.dart' show Story, StoryBrief;
 import '../../script/script.dart' show DrawingRef;
 import '../../stage_sets/stage_sets.dart'
     show
@@ -33,12 +32,23 @@ import '../../stage_sets/stage_sets.dart'
         StageSet,
         StageSetFromPictures,
         draftHintOf;
+import '../../writing/writing.dart'
+    show
+        AuthorProblem,
+        MakerInputs,
+        StoryMaking,
+        StoryRequestBuild,
+        StoryRequestReady,
+        StoryRequestTooMuch,
+        StoryToWrite,
+        WriteFailed,
+        WriteFailure,
+        WriteStory,
+        Written,
+        WrittenLate,
+        briefOf,
+        surpriseSeed;
 import 'one_tap_session.dart';
-import 'script_author.dart';
-import 'story_making.dart';
-import 'story_request.dart';
-import 'story_request_source.dart';
-import 'story_session.dart';
 
 /// How a one-tap run ended.
 sealed class OneTapEnd {
@@ -156,8 +166,8 @@ final class OneTapRun {
 /// model, saved); then one stage set from the pictures ([StageSetFromPictures], one screen per
 /// picture joined by ways to the right, the AI scan's draft rule: the figures whose default
 /// role isn't fixed taken out, the rest painted); then the story from the brief (the prompt,
-/// the stage set, the language) by the writer ([ScriptAuthor]), stored as a draft with the
-/// mark `made-from-picture` ([draftOf]).
+/// the stage set, the language) through [WriteStory], the one write path it shares with the
+/// maker (review E2), stored as a draft with the mark `made-from-picture`.
 ///
 /// Every failure falls back as the screens do: a failed scan cuts on the device alone; a
 /// picture without figures stays a painted screen (the writer then tells a narrator's story); a
@@ -168,41 +178,32 @@ final class OneTapStory {
     required FindFigures findFigures,
     required FigureCatalog figures,
     required StageSetFromPictures stageSets,
-    required StoryRequestSource material,
-    required ScriptAuthor author,
-    required StoryLibrary library,
+    required WriteStory writer,
     DateTime Function() clock = DateTime.now,
-    String Function() newId = newStoryId,
     int Function(int count)? pick,
   })  : _pick = pick ?? Random().nextInt,
         _find = findFigures,
         _figures = figures,
         _stageSets = stageSets,
-        _material = material,
-        _author = author,
-        _library = library,
-        _clock = clock,
-        _newId = newId;
+        _writer = writer,
+        _clock = clock;
 
   final FindFigures _find;
   final FigureCatalog _figures;
   final StageSetFromPictures _stageSets;
-  final StoryRequestSource _material;
-  final ScriptAuthor _author;
-  final StoryLibrary _library;
+  final WriteStory _writer;
   final DateTime Function() _clock;
-  final String Function() _newId;
   final int Function(int count) _pick;
 
   /// What one tap may cost at most in USD: every picture's scan with [prompt] as its hint, its
   /// actors' parts and mouths (a bound per picture, plan mouths) and the writer's largest
-  /// request ([ScriptAuthor.maxCostUsd]; the figures don't exist yet); null when a part can't
+  /// request ([WriteStory.maxCostUsd]; the figures don't exist yet); null when a part can't
   /// be estimated (the gate asks then).
   Future<double?> estimateUsd(List<Drawing> pictures,
       {required String prompt, required String language}) async {
     final scans =
         await _find.estimate(pictures, hint: prompt, language: language);
-    final writer = await _author.maxCostUsd(language);
+    final writer = await _writer.maxCostUsd(language);
     if (scans == null || writer == null) return null;
     return scans + writer;
   }
@@ -233,10 +234,9 @@ final class OneTapStory {
       StoryBrief brief,
       {required String language}) async {
     final build =
-        await _material.build(brief, language: language, withLibrary: true);
+        await _writer.request(brief, language: language, withLibrary: true);
     final cost = switch (build) {
-      StoryRequestReady(:final request) =>
-        await _author.estimateCostUsd(request),
+      StoryRequestReady(:final request) => await _writer.estimateUsd(request),
       StoryRequestTooMuch() => null,
     };
     return (build: build, costUsd: cost);
@@ -272,7 +272,7 @@ final class OneTapStory {
     final StoryRequestBuild build;
     try {
       build =
-          await _material.build(brief, language: language, withLibrary: true);
+          await _writer.request(brief, language: language, withLibrary: true);
     } on Object {
       run._row(OneTapStep.choosing, null, OneTapState.failed);
       return run._end(const OneTapWriteFailed(OneTapWriteFailure.failed, null));
@@ -280,12 +280,7 @@ final class OneTapStory {
     run._row(OneTapStep.choosing, null, OneTapState.done);
     if (run.session.stopping) return run._end(const OneTapStopped());
     run._row(OneTapStep.writing, null, OneTapState.running);
-    final end = await _writeBuilt(build, brief,
-        language: language,
-        making: StoryMaking.idea,
-        withLibrary: true,
-        pictures: const [],
-        stageSet: null);
+    final end = await _write(_idea(brief, language), build, null);
     await _finishWriting(run, end);
   }
 
@@ -296,17 +291,19 @@ final class OneTapStory {
     final StoryRequestBuild build;
     try {
       build =
-          await _material.build(brief, language: language, withLibrary: true);
+          await _writer.request(brief, language: language, withLibrary: true);
     } on Object {
       return const OneTapWriteFailed(OneTapWriteFailure.failed, null);
     }
-    return _writeBuilt(build, brief,
-        language: language,
-        making: StoryMaking.idea,
-        withLibrary: true,
-        pictures: const [],
-        stageSet: null);
+    return _write(_idea(brief, language), build, null);
   }
+
+  /// What "One idea, one tap" writes: [brief] with the library, no pictures.
+  static StoryToWrite _idea(StoryBrief brief, String language) => StoryToWrite(
+      brief: brief,
+      language: language,
+      making: StoryMaking.idea,
+      withLibrary: true);
 
   /// The end of the writing row: a story that arrives after "Stop" gets one more try to be
   /// stored; otherwise the row and the run end with [end].
@@ -315,11 +312,8 @@ final class OneTapStory {
       // Stopped while writing: a story that arrived but wasn't stored gets one more try (it is
       // paid for; the family has moved on, so nothing else is shown).
       if (end case OneTapWriteFailed(:final story?)) {
-        try {
-          await _library.save(story);
-        } on Object {
-          // Nothing else to do, as the maker after "Stop waiting".
-        }
+        // Nothing else to do when it fails, as the maker after "Stop waiting".
+        await _writer.saveAgain(story);
       }
       return;
     }
@@ -476,11 +470,8 @@ final class OneTapStory {
   Future<OneTapEnd> keep(OneTapWriteFailed failed) async {
     final story = failed.story;
     if (story == null) return failed;
-    try {
-      return OneTapDone(await _library.save(story), failed.stageSet);
-    } on Object {
-      return failed;
-    }
+    final stored = await _writer.saveAgain(story);
+    return stored == null ? failed : OneTapDone(stored, failed.stageSet);
   }
 
   /// Writes the story on [stageSet] (made from [pictures]) with [prompt] in [language] and
@@ -491,87 +482,42 @@ final class OneTapStory {
       {required String prompt,
       required String language,
       bool withLibrary = false}) async {
-    final inputs = MakerInputs(
+    final story = StoryToWrite.of(MakerInputs(
       stageSets: [stageSet.id],
       pictures: [for (final p in pictures) DrawingRef(p.id.value)],
       prompt: prompt,
       language: language,
       making: StoryMaking.picture,
       withLibrary: withLibrary,
-    );
-    final brief = briefOf(inputs);
+    ));
     final StoryRequestBuild build;
     try {
-      build = await _material.build(brief,
+      build = await _writer.request(story.brief,
           language: language, withLibrary: withLibrary);
     } on Object {
       return OneTapWriteFailed(OneTapWriteFailure.failed, stageSet);
     }
-    return _writeBuilt(build, brief,
-        language: language,
-        making: StoryMaking.picture,
-        withLibrary: withLibrary,
-        pictures: inputs.pictures,
-        stageSet: stageSet);
+    return _write(story, build, stageSet);
   }
 
-  /// Writes the story from [build] and stores it as a draft: its sources are [pictures], the
-  /// drawings behind the brief's stage sets and those of the library's candidates it used.
-  Future<OneTapEnd> _writeBuilt(StoryRequestBuild build, StoryBrief brief,
-      {required String language,
-      required StoryMaking making,
-      required bool withLibrary,
-      required List<DrawingRef> pictures,
-      required StageSet? stageSet}) async {
-    final StoryRequest request;
-    final List<DrawingRef> sources;
-    try {
-      switch (build) {
-        case StoryRequestReady(request: final ready):
-          request = ready;
-        case StoryRequestTooMuch():
-          return OneTapWriteFailed(OneTapWriteFailure.tooMuch, stageSet);
-      }
-      sources = {
-        ...pictures,
-        ...await _material.drawingsOf(brief.stageSets),
-      }.toList();
-    } on Object {
-      return OneTapWriteFailed(OneTapWriteFailure.failed, stageSet);
-    }
-    final AuthoredStory authored;
-    try {
-      authored = await _author.write(request);
-    } on AuthorProblem catch (problem) {
-      return OneTapWriteFailed(OneTapWriteFailure.author, stageSet,
-          problem: problem);
-    } on Object {
-      return OneTapWriteFailed(OneTapWriteFailure.failed, stageSet);
-    }
-    var all = sources;
-    final used = usedOptional(authored.script, request);
-    if (used.stageSets.isNotEmpty || used.figures.isNotEmpty) {
-      try {
-        all = {
-          ...sources,
-          ...await _material.drawingsOf(used.stageSets, figures: used.figures),
-        }.toList();
-      } on Object {
-        // The story keeps the sources it had.
-      }
-    }
-    final draft = draftOf(authored,
-        id: StoryId(_newId()),
-        brief: brief,
-        sources: all,
-        now: _clock().toUtc(),
-        making: making,
-        withLibrary: withLibrary);
-    try {
-      return OneTapDone(await _library.save(draft), stageSet);
-    } on Object {
-      return OneTapWriteFailed(OneTapWriteFailure.notSaved, stageSet,
-          story: draft);
-    }
+  /// Writes [story] from [build] through [WriteStory] (stored as a draft) and says how it
+  /// ended for the run on [stageSet].
+  Future<OneTapEnd> _write(
+      StoryToWrite story, StoryRequestBuild build, StageSet? stageSet) async {
+    final end = await _writer.write(story, request: Future.value(build));
+    return switch (end) {
+      Written(:final story, saved: true) => OneTapDone(story, stageSet),
+      Written(:final story) =>
+        OneTapWriteFailed(OneTapWriteFailure.notSaved, stageSet, story: story),
+      WriteFailed(failure: WriteFailure.tooMuch) =>
+        OneTapWriteFailed(OneTapWriteFailure.tooMuch, stageSet),
+      WriteFailed(failure: WriteFailure.author, :final problem) =>
+        OneTapWriteFailed(OneTapWriteFailure.author, stageSet,
+            problem: problem),
+      // No caller stops waiting here: the run ends on "Stop" instead.
+      WriteFailed() ||
+      WrittenLate() =>
+        OneTapWriteFailed(OneTapWriteFailure.failed, stageSet),
+    };
   }
 }

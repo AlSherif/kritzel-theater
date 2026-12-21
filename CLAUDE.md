@@ -67,9 +67,10 @@ or a per-install Kritzel AI key.
   ask-the-ai-again → modifiers-round-2; story format v4 and ADR-0026 "Robustness and extensibility" in plan 1) is done,
   merged as PRs #151, #153, #154, #155, #156, #157, #158 and #160 (with its close-out PR; the owner's device checks are
   open, listed in `TASKS.md`); its architecture review merged as PR #162 (findings E1–E8, decided by the owner
-  2026-12-21: "fix everything as recommended, but rather sooner than later"); next: the single plan
-  review-fixes-one-tap-story (E3–E7, `docs/plans/m4-single-review-fixes-one-tap-story.md`), then a single plan for E1 +
-  E2 (one `WriteStory` use case, then the part `one_tap`), then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
+  2026-12-21: "fix everything as recommended, but rather sooner than later"); the single plan
+  review-fixes-one-tap-story (E3–E7, `docs/plans/m4-single-review-fixes-one-tap-story.md`) merged as PR #164; current:
+  the single plan write-story-one-tap-part (E1 + E2: one `WriteStory` use case, the part `one_tap`;
+  `docs/plans/m4-single-write-story-one-tap-part.md`), then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
   it runs; see `TASKS.md`), then the single plan tablet-effects (`docs/plans/m4-single-tablet-effects.md`), then the
   architecture review of "Lighting & looks". "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
   right, go ahead, make the plans and implement as planned."; plans written, revision 1 each,
@@ -279,7 +280,9 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
   too (`script`, the bottom part: the script model and its validation, domain only; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;
-  `writing` → `script`, `library`, `stage_sets`; later `sharing` → all three, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
+  `writing` → `script`, `library`, `stage_sets`; `one_tap` → `writing`, `library`, `stage_sets`, `script`: the "Create a
+  story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
+  `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
   `theater` has enforced parts too (`effects`; `stage` → `effects`; `performance` → `stage`, `effects`) along `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
