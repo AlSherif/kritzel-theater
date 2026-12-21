@@ -92,6 +92,8 @@ void main() {
       await h.fill(tester);
       await run(tester, size, [h.room.id]);
       expect(find.byKey(const ValueKey('figureChooser')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('hint-stageSetFromImage')), findsOneWidget);
       // Nothing is taken out at first, and that is a choice too: the whole image as background.
       expect(
           tester
@@ -312,6 +314,7 @@ void main() {
       await h.tapKey(tester, 'fromImageFindFigures');
       // The same "Find figures" as at the end of a scan; without an account no switch.
       expect(find.byKey(const ValueKey('findFiguresStep')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-scan.done')), findsOneWidget);
       expect(find.text(l10n.findFiguresTitle), findsWidgets);
       expect(find.byKey(const ValueKey('scanReviewFigures')), findsOneWidget);
       expect(find.byKey(const ValueKey('findFiguresWithAi')), findsNothing);

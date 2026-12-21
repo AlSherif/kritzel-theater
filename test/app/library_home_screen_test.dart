@@ -60,6 +60,9 @@ void main() {
       expect(tabBar(tester).controller!.index, 1);
       expect(find.byType(FiguresTab), findsOneWidget);
       expect(find.text('Mia'), findsOneWidget);
+      // The shown tab's spoken hint (plan screen-hints).
+      expect(
+          find.byKey(const ValueKey('hint-library.figures')), findsOneWidget);
       // The bar scrolls where the labels don't fit (a phone in portrait), not on a tablet.
       if (size.width < 600) expect(tabBar(tester).isScrollable, isTrue);
       if (size.width >= 1024) expect(tabBar(tester).isScrollable, isFalse);
@@ -78,14 +81,21 @@ void main() {
       await h.tapKey(tester, 'libraryTab-stageSets');
       expect(find.byType(StageSetsTab), findsOneWidget);
       expect(find.byKey(const ValueKey('newStageSet')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('hint-library.stageSets')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-library.figures')), findsNothing);
       await h.tapKey(tester, 'libraryTab-images');
       expect(find.byType(ImagesTab), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-library.images')), findsOneWidget);
       expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-sounds');
       expect(find.byType(SoundsTab), findsOneWidget);
       expect(find.byKey(const ValueKey('soundsEmpty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-library.sounds')), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-stories');
       expect(find.byType(StoriesTab), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('hint-library.stories')), findsOneWidget);
       expect(find.byKey(const ValueKey('storiesEmpty')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -94,6 +104,7 @@ void main() {
         (tester) async {
       await pump(tester, size, locale: 'de');
       expect(find.text('Bibliothek'), findsOneWidget);
+      expect(find.byTooltip('Hinweis noch mal hören'), findsOneWidget);
       for (final text in ['Geschichten', 'Figuren', 'Kulissen', 'Bilder']) {
         expect(find.text(text), findsOneWidget);
       }

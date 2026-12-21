@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
@@ -293,6 +294,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       appBar: AppBar(
         title: Text(l10n.storyReviewTitle),
         actions: [
+          ScreenHint(id: 'storyReview', text: l10n.hintStoryReview),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton.tonalIcon(

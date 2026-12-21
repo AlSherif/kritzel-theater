@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -230,7 +231,9 @@ class _FindFiguresScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.findFiguresTitle)),
+      appBar: AppBar(
+          title: Text(l10n.findFiguresTitle),
+          actions: [ScreenHint(id: 'scan.done', text: l10n.hintScanDone)]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

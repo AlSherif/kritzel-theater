@@ -365,6 +365,7 @@ void main() {
       final split = controller.session!.figures.firstWhere((f) => f.fromSplit);
       expect(find.byKey(ValueKey('splitBadge-${split.key}')), findsOneWidget);
       expect(find.text('Figures'), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-review')), findsOneWidget);
       expect(find.text('Tap figures to select them. Pinch to zoom.'),
           findsOneWidget);
       expect(tester.takeException(), isNull);

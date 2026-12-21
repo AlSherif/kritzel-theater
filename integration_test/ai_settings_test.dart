@@ -19,6 +19,7 @@ import 'package:kritzel_theater/features/ai_access/domain/cost_gate.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
 /// The AI settings on a real device (iOS simulator, Android emulator) with the real secure
@@ -31,6 +32,7 @@ import 'support/typing.dart';
 /// and `ai-cost-gate-send-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
 
   /// The fake OpenRouter: the key check and the model list; anything else fails the test.
   final requests = <String>[];

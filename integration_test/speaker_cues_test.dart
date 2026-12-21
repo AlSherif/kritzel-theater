@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
+
 /// Speaker cues on a real device (iOS simulator, Android emulator), in English: open the stage
 /// settings ("Stage") through the parent gate, pick glow + speech bubble, play the sample show and freeze it
 /// on a role line (screenshot `cue-glow-bubble-en`) and on a narrator line (`cue-narrator-en`);
@@ -19,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// script-author, Decision 14). The settings are reset to the defaults afterwards.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   // The Flame stages (show and settings preview) animate continuously: show every frame.
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 

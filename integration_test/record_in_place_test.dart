@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
+
 /// Records with the device's microphone instead of the stand-in (locally, after granting the
 /// simulator the microphone: `xcrun simctl privacy <udid> grant microphone <bundle id>`).
 const _realRecorder = bool.fromEnvironment('KRITZEL_REAL_RECORDER');
@@ -90,6 +92,7 @@ const _line4 = 'It took the stone home and smiled.';
 /// the story, and the line speaks again. Screenshots `editor`, `editor-record`, `sounds-tab`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;
