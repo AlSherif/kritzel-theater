@@ -216,3 +216,20 @@ Approved by the owner 2026-12-20 with the answers above (revision 1).
   title shrunk below the 2.0-text-scale check otherwise); (8) integration tests stay quiet through
   `integration_test/support/quiet_hints.dart`. Widget tests per screen check the button; `test/core/widgets/roomy_title_test.dart`.
   Affected tests (review, stage sets, core, ai_scan) passed.
+- T4 done (432d585): `integration_test/screen_hints_test.dart` (fresh memory, a recording fake voice, on-device fake
+  dictation; English: home, scan, back stops, again, button, off + play all again, on again, chooser, writer, the
+  microphone stops the writer's hint; German: home and scan). Locally on own Android 34 emulator clones (Pixel 7 phone,
+  Pixel Tablet): `screen_hints_test`, `voice_settings_test` and `dictation_test` passed on both; the first German run
+  failed on `pageBack` (it looks for the English tooltip), fixed with the app bar's `BackButton`.
+- T5 docs done (e0117aa): ADR-0019 amendment, `audio.md` "Spoken hints (part `hints`)" and the voices/dictation
+  texts, architecture §5 rows and glossary, `drawings`/`stories`/`editor`/`theater` pages, `TASKS.md` ticked,
+  `docs/log.md`; OKF validator conformant (2 tolerated warnings, as before).
+- `/code-review` medium (on e0117aa): 4 findings. Fixed (f96c614): (a) the button spoke into an open dictation or
+  recording: `play` now refuses while dictation, a recording or a show holds the focus; (b) one `VoiceUnavailable`
+  (e.g. a cold engine's timeout) silenced hints for the run: the button stays tappable with a muted speaker and
+  "Hints can't be spoken on this device", a tap retries, a spoken hint clears it (revises decision 5); (c) a hint whose
+  voice failed was marked heard: lines count as heard once spoken or stopped, not on failure. Not confirmed: (d) a
+  hint's stop silencing the theater's first line through the shared own voice: the stop reaches `NeuralVoice` (its
+  generation and stop signal) synchronously in the theater's claim, and the playback's stop goes down the same
+  platform channel before any later play, so it can't land after the show's first line; with (a) no hint starts
+  during a show.
