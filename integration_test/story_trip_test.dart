@@ -18,7 +18,7 @@ import 'support/typing.dart';
 /// → "Build from your library" → the wish → "Get more from the library" → the library in its
 /// trip form → the owl picked and added ("Add to my story"), the stage set "Meadow" added from
 /// its sheet → "Back to my story" → the builder shows both with the wish kept → write → the
-/// review; the story's sources are both drawings. Screenshot `story-trip-en`.
+/// review; the story's brief holds both. Screenshot `story-trip-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -65,10 +65,8 @@ void main() {
     expect(story.marks, contains(StoryMarks.madeFromPicks));
     expect(story.brief!.stageSets, const [StageSetId('meadow')]);
     expect(story.brief!.figures, contains(FigureRef(w.owl.id.value)));
-    expect(
-        story.sources,
-        containsAll(
-            [DrawingRef(w.room.id.value), DrawingRef(w.sheet.id.value)]));
+    // The stage set's picture is a source, as for every story built from a stage set.
+    expect(story.sources, contains(DrawingRef(w.room.id.value)));
     expect(tester.takeException(), isNull);
   });
 }

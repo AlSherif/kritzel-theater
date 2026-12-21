@@ -55,7 +55,7 @@ void main() {
     // The owl was cast: its drawing is a source of the story.
     expect(story.sources, contains(DrawingRef(w.sheet.id.value)));
 
-    await w.tapKey(tester, 'reviewPlay');
+    await w.tapKey(tester, 'reviewPlay', settled: false);
     await w.waitFor(tester, find.byType(TheaterScreen));
     await w.waitFor(tester, find.byKey(const ValueKey('close')));
     await tester.tap(find.byKey(const ValueKey('close')));
