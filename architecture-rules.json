@@ -27,7 +27,7 @@
     },
     "audio": {
       "playback": [],
-      "voices": ["playback", "dictation"],
+      "voices": ["playback"],
       "recordings": ["playback", "hints"],
       "dictation": ["playback"],
       "hints": ["voices", "playback"]

@@ -97,9 +97,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await hold.up();
-    // The settings hub, then the voice settings.
+    // The settings hub, then the voice settings (on "Sound and speech").
     await waitFor('settings hub',
-        () => shows(find.byKey(const ValueKey('settingsVoices'))),
+        () => shows(find.byKey(const ValueKey('settingsSoundAndSpeech'))),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
     // The app language switches the app at once and back.
@@ -112,13 +112,15 @@ void main() {
     expect(find.text(l10n.settingsLanguage), findsOneWidget);
     report('app language: German and back to the device language');
     expect(find.byKey(const ValueKey('settingsStage')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('settingsVoices')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settingsVoices')));
+    await tester.tap(find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await waitFor('voice settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
     await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(l10n.settingsSoundAndSpeech), findsOneWidget);
     expect(find.text(l10n.settingsVoices), findsOneWidget);
     expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
 

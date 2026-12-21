@@ -127,10 +127,10 @@ void main() {
     await tester.tap(key('settings'));
     await tester.pumpAndSettle();
     await holdGate();
-    await waitFor('settings hub', key('settingsVoices'));
-    await tester.ensureVisible(key('settingsVoices'));
+    await waitFor('settings hub', key('settingsSoundAndSpeech'));
+    await tester.ensureVisible(key('settingsSoundAndSpeech'));
     await tester.pumpAndSettle();
-    await tester.tap(key('settingsVoices'));
+    await tester.tap(key('settingsSoundAndSpeech'));
     await waitFor('voice settings', key('dictationAllowDeviceService'),
         limit: const Duration(minutes: 1));
     await tester.ensureVisible(key('dictationAllowDeviceService'));

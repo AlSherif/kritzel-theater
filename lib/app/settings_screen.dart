@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
 import '../features/ai_access/ai_access.dart';
-import '../features/audio/audio.dart';
 import '../features/theater/theater.dart';
 import 'app_language.dart';
+import 'sound_and_speech_screen.dart';
 
 /// The settings hub (behind the parent gate of the start screen's settings button): the app's
-/// language on top (no gate of its own: the hub is gated), the stage settings (theater), the
-/// voice settings (audio), the AI settings (OpenRouter connection and models) and the licences page (with the
+/// language on top (no gate of its own: the hub is gated), the stage settings (theater), "Sound
+/// and speech" (`audio`'s voices, dictation and spoken hints, composed here), the AI settings (OpenRouter connection and models) and the licences page (with the
 /// own voices' credits, ADR-0021).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -71,11 +71,11 @@ class SettingsScreen extends ConsumerWidget {
                       () => const StageSettingsScreen()),
                   const SizedBox(height: 12),
                   entry(
-                      'settingsVoices',
+                      'settingsSoundAndSpeech',
                       Icons.record_voice_over,
-                      l10n.settingsVoices,
-                      l10n.settingsVoicesHint,
-                      () => const VoiceSettingsScreen()),
+                      l10n.settingsSoundAndSpeech,
+                      l10n.settingsSoundAndSpeechHint,
+                      () => const SoundAndSpeechScreen()),
                   const SizedBox(height: 12),
                   entry('settingsAi', Icons.auto_awesome, l10n.settingsAi,
                       l10n.settingsAiHint, () => const AiSettingsScreen()),

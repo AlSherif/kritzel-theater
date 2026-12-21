@@ -107,7 +107,6 @@ flowchart LR
     hints["hints<br/>ScreenHint, ScreenHints, HintMemory, hint setting"]
   end
   voices -- "play clips" --> playback
-  voices -- "the dictation setting in the Voices settings" --> dictation
   recordings -- "listen, play; claims the sound focus" --> playback
   recordings -- "the record sheet's hint" --> hints
   dictation -- "claims the sound focus" --> playback

@@ -7,7 +7,6 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../dictation/dictation.dart';
 import '../data/flutter_tts_voice.dart';
 import '../data/neural_voice.dart';
 import '../data/personal_voice_channel.dart';
@@ -22,7 +21,9 @@ import '../domain/voice_source.dart';
 import 'personal_voice_card.dart';
 import 'voice_providers.dart';
 
-/// The family's voice settings ("Voices", in the settings hub next to the theater's "Stage").
+/// The family's voice settings: the "Voices" section of the settings hub's "Sound and speech"
+/// page, which the app shell composes with the dictation and the hint settings (plan
+/// screen-hints, Decision 7). A section, not a screen: the page scrolls and has the app bar.
 ///
 /// The speaking tempo, an always-shown short hint on installing premium or enhanced
 /// system voices ("How?" expands the steps) and, per app language (German, English), the voice
@@ -36,12 +37,9 @@ import 'voice_providers.dart';
 /// language, marked "Personal Voice". Chosen in the list it speaks every part; with "Narrator
 /// only" it speaks only the narrator and the figures keep the voice chosen in the list.
 ///
-/// *Speaking instead of typing* ([DictationSettingCard], part `dictation`): the parent's switch
-/// for the device's speech recognition and what can listen per language (ADR-0024).
-///
 /// The app's own voices come from [voicePacksProvider] (tests override it).
-class VoiceSettingsScreen extends ConsumerStatefulWidget {
-  const VoiceSettingsScreen({
+class VoiceSettingsSection extends ConsumerStatefulWidget {
+  const VoiceSettingsSection({
     super.key,
     this.catalog,
     this.preferences,
@@ -66,14 +64,14 @@ class VoiceSettingsScreen extends ConsumerStatefulWidget {
   final VoiceSource? preview;
 
   @override
-  ConsumerState<VoiceSettingsScreen> createState() =>
-      _VoiceSettingsScreenState();
+  ConsumerState<VoiceSettingsSection> createState() =>
+      _VoiceSettingsSectionState();
 }
 
 /// The voice languages of the app: language code and the BCP 47 tag the shows speak in.
 const _languages = [('de', 'de-DE'), ('en', 'en-US')];
 
-class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
+class _VoiceSettingsSectionState extends ConsumerState<VoiceSettingsSection> {
   // One engine for the list and the preview: each FlutterTts takes over the plugin's callbacks.
   late final FlutterTts _tts = FlutterTts();
   late final PersonalVoicePort _personalVoice =
@@ -274,60 +272,56 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
       ..._languages.where((l) => l.$1 == appLanguage),
       ..._languages.where((l) => l.$1 != appLanguage),
     ];
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsVoices)),
-      body: SafeArea(
-        child: voices == null
-            ? const Center(child: CircularProgressIndicator())
-            // A column, not a lazy list: a few dozen voices at most.
-            : SingleChildScrollView(
-                key: const ValueKey('voiceSettingsScroll'),
-                padding: const EdgeInsets.all(16),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 960),
-                    child: Column(
-                      key: const ValueKey('voiceSettingsList'),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _TempoChoice(tempo: _tempo, onChanged: _chooseTempo),
-                        const SizedBox(height: 12),
-                        const _PremiumHint(),
-                        if (_personalAccess !=
-                            PersonalVoiceAccess.unsupported) ...[
-                          const SizedBox(height: 12),
-                          PersonalVoiceCard(
-                            access: _personalAccess,
-                            hasVoice: voices.any((v) => v.personal),
-                            onRequest: () => unawaited(_requestPersonal()),
-                          ),
-                        ],
-                        for (final (code, tag) in languages) ...[
-                          const SizedBox(height: 16),
-                          _LanguageVoices(
-                            code: code,
-                            tag: tag,
-                            voices: localVoicesFor(voices, tag),
-                            automatic: chooseVoice(voices, tag),
-                            preferredId: _preferred[code],
-                            narratorId: _narrator[code],
-                            credits: _credits,
-                            onChanged: (id) => _chooseVoice(code, tag, id),
-                            onNarrator: (id) => _chooseNarrator(code, tag, id),
-                            onPreview: () => _speakPreview(code, tag),
-                            onNarratorPreview: () =>
-                                _speakPreview(code, tag, narrator: true),
-                          ),
-                        ],
-                        // Dictation (part `dictation`, ADR-0024): the parent's speech setting.
-                        const SizedBox(height: 16),
-                        const DictationSettingCard(),
-                      ],
-                    ),
-                  ),
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      key: const ValueKey('voiceSettings'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.settingsVoices,
+            key: const ValueKey('voiceSettingsHeading'),
+            style: textTheme.headlineSmall),
+        const SizedBox(height: 12),
+        if (voices == null)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          Column(
+            key: const ValueKey('voiceSettingsList'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _TempoChoice(tempo: _tempo, onChanged: _chooseTempo),
+              const SizedBox(height: 12),
+              const _PremiumHint(),
+              if (_personalAccess != PersonalVoiceAccess.unsupported) ...[
+                const SizedBox(height: 12),
+                PersonalVoiceCard(
+                  access: _personalAccess,
+                  hasVoice: voices.any((v) => v.personal),
+                  onRequest: () => unawaited(_requestPersonal()),
                 ),
-              ),
-      ),
+              ],
+              for (final (code, tag) in languages) ...[
+                const SizedBox(height: 16),
+                _LanguageVoices(
+                  code: code,
+                  tag: tag,
+                  voices: localVoicesFor(voices, tag),
+                  automatic: chooseVoice(voices, tag),
+                  preferredId: _preferred[code],
+                  narratorId: _narrator[code],
+                  credits: _credits,
+                  onChanged: (id) => _chooseVoice(code, tag, id),
+                  onNarrator: (id) => _chooseNarrator(code, tag, id),
+                  onPreview: () => _speakPreview(code, tag),
+                  onNarratorPreview: () =>
+                      _speakPreview(code, tag, narrator: true),
+                ),
+              ],
+            ],
+          ),
+      ],
     );
   }
 }
