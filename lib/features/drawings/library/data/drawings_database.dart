@@ -24,8 +24,10 @@ class Drawings extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Figures cut out of a drawing; the box is in the drawing's pixels. Row order (rowid) is the
-/// order they were saved in. `default_role` is `fixed`, `movable` or `actor` with `makes_sounds`
+/// Figures cut out of a drawing; the box is in the drawing's pixels. `save_order` is the order
+/// they were saved in (schema v13, plan review-fixes-one-tap-story; before, the rowid): each write
+/// takes the next value, a review save gives every cut-out it saves a new one in the drafts' order
+/// and updates a kept figure's row in place, so the rows linked to it stay. `default_role` is `fixed`, `movable` or `actor` with `makes_sounds`
 /// (ADR-0015 as amended 2026-12-11; schema v2–v7 stored `suggested_role` `scenery`, `prop` or
 /// `actor` with `speaks`, schema v1 `kind` with `character` and `can_speak`). `view` is `side`, `top`,
 /// `front` or `none` with `heading_deg` in degrees (side: 0 or 180, top: 0..359, else null;
@@ -55,6 +57,7 @@ class Figures extends Table {
   TextColumn get plateRemovedJson => text().nullable()();
   TextColumn get familyEdited => text().withDefault(const Constant(''))();
   BoolColumn get foundByAi => boolean().withDefault(const Constant(false))();
+  IntColumn get saveOrder => integer()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -225,7 +228,7 @@ class DrawingsDatabase extends _$DrawingsDatabase {
   /// Raise it with a new step in [migration], then run `dart run drift_dev make-migrations`
   /// (schema dump in `drift_schemas/drawings/`, helpers for the migration test).
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -343,6 +346,18 @@ class DrawingsDatabase extends _$DrawingsDatabase {
     // v12 (plan ask-the-ai-again): the assessment record per figure.
     from11To12: (m, schema) async {
       await m.createTable(schema.figureAssessments);
+    },
+    // v13 (plan review-fixes-one-tap-story, review E3): the save order becomes a column, taken
+    // from the rowid, so a review save can update kept figures in place (their linked rows
+    // stay). The rebuild keeps every row and id; foreign keys are off, so nothing cascades.
+    from12To13: (m, schema) async {
+      await m.alterTable(TableMigration(
+        schema.figures,
+        columnTransformer: {
+          schema.figures.saveOrder: const CustomExpression<int>('rowid'),
+        },
+        newColumns: [schema.figures.saveOrder],
+      ));
     },
   );
 }

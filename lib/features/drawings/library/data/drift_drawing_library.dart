@@ -304,22 +304,18 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     ];
     final (saved, removed) = await _withStagedFiles(ids, drafts, () async {
       final now = _now();
-      // The kept figures' metadata, written again below: the replace takes it along by cascade.
-      final kept = [
-        for (final d in drafts)
-          if (d.id case final id?) id
-      ];
-      final previous = await _metadata.figureRows(kept);
-      // Their assessment records too (the undo of "Ask the AI again"; plan ask-the-ai-again).
-      final assessments = await _assessments.rowsOf(kept);
       // Read and checked inside the transaction, so overlapping saves of one drawing see each
-      // other's figures.
+      // other's figures. Kept figures are updated in place: their tags, description, parts and
+      // assessment records (and any row a newer version linked to them) stay.
       final result = await _rows.saveCutOuts(drawing, ids, drafts, now);
-      // A kept figure keeps its description; its measured look is the new cut's (none:
-      // measured again in the background).
-      await _metadata.insertFigureMetadata(
-          ids, [for (final d in drafts) d.measured], previous, now);
-      await _assessments.restore(assessments);
+      // A kept figure's measured look is the new cut's (none: measured again in the
+      // background); a new figure gets its metadata as an added one does.
+      await _metadata.writeSavedLooks(
+          ids, [for (final d in drafts) d.measured], now,
+          kept: {
+            for (final d in drafts)
+              if (d.id case final id?) id
+          });
       return result;
     });
     for (final id in removed) {
@@ -342,7 +338,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       final now = _now();
       final added = await _rows.addCutOuts(drawing, ids, drafts, now);
       await _metadata.insertFigureMetadata(
-          ids, [for (final d in drafts) d.measured], const {}, now);
+          ids, [for (final d in drafts) d.measured], now);
       return added;
     });
     if (added.isNotEmpty) _changed();
@@ -659,7 +655,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
         }
         await _rows.addCutOuts(sample.id, ids, drafts, now);
         await _metadata.insertFigureMetadata(
-            ids, [for (final d in drafts) d.measured], const {}, now);
+            ids, [for (final d in drafts) d.measured], now);
         if (sample.analysis != null) {
           await _scan.applyTo(
               sample.id,
