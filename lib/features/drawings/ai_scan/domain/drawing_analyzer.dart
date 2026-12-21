@@ -49,10 +49,15 @@ enum PartsAsking {
   perDrawing,
 }
 
-/// How the one-tap chain asks for its actors' parts: chosen by the live check of plan mouths
-/// (docs/evaluations/ai-scan.md, "Parts: the mouth"). "Find parts of figures" always asks per
-/// figure.
-const oneTapPartsAsking = PartsAsking.perFigure;
+/// How the one-tap chain asks for its actors' parts: per drawing, chosen by the live check of
+/// plan mouths (docs/evaluations/ai-scan.md, "Parts: the mouth": as many mouths found and
+/// missed and as many parts per figure as per figure, for fewer requests and less cost). "Find
+/// parts of figures" always asks per figure.
+const oneTapPartsAsking = PartsAsking.perDrawing;
+
+/// Actors one per-drawing parts request asks for at most (plan mouths): more go in further
+/// requests, so an answer stays well under its token cap (8 actors × 8 parts).
+const drawingPartsActors = 8;
 
 /// Actors per picture the one-tap gate's estimate bounds the per-figure parts requests with
 /// (plan mouths: the six real photos have 1 to 6); more are still asked while the run's actual

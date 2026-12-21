@@ -93,18 +93,20 @@ final class FindParts {
   }
 
   /// What the parts of one picture's actors may cost at most before they exist (the one-tap
-  /// gate, plan mouths, Decision 5): one request per drawing at its largest answer, or
-  /// [partsBoundActors] per-figure requests; null when it can't be estimated now.
+  /// gate, plan mouths, Decision 5): the requests for [partsBoundActors] actors at their
+  /// largest answers (one per figure, or one per [drawingPartsActors] per drawing); null when it
+  /// can't be estimated now.
   Future<double?> boundUsd(
       {required String language,
       PartsAsking asking = oneTapPartsAsking}) async {
     try {
+      final perRequest = asking == PartsAsking.perFigure
+          ? 1
+          : math.min(drawingPartsActors, partsBoundActors);
       final cost = await _analyzer.estimatePartsBound(
-          asking: asking, language: language, figures: partsBoundActors);
+          asking: asking, language: language, figures: perRequest);
       if (cost == null) return null;
-      return asking == PartsAsking.perFigure
-          ? cost.maxUsd * partsBoundActors
-          : cost.maxUsd;
+      return cost.maxUsd * (partsBoundActors / perRequest).ceil();
     } on Object {
       return null;
     }
@@ -150,8 +152,8 @@ final class FindParts {
   /// within [budgetUsd] (null: no limit; an actor whose request could pass it is left without
   /// parts, [ActorsParts.skipped]); [cancelled] ends it after the running request. Per figure:
   /// one request each, in order, a failure leaves that figure without parts and the next goes
-  /// on. Per drawing: one request for all of them, each answer stored per figure as a
-  /// per-figure answer is.
+  /// on. Per drawing: one request for up to [drawingPartsActors] of them at a time, each answer
+  /// stored per figure as a per-figure answer is.
   Future<ActorsParts> forActors(Drawing drawing, List<Figure> actors,
       {required String language,
       PartsAsking asking = oneTapPartsAsking,
@@ -161,8 +163,8 @@ final class FindParts {
     return switch (asking) {
       PartsAsking.perFigure => _perFigure(actors,
           language: language, budgetUsd: budgetUsd, cancelled: cancelled),
-      PartsAsking.perDrawing =>
-        _perDrawing(drawing, actors, language: language, budgetUsd: budgetUsd),
+      PartsAsking.perDrawing => _perDrawing(drawing, actors,
+          language: language, budgetUsd: budgetUsd, cancelled: cancelled),
     };
   }
 
@@ -199,74 +201,103 @@ final class FindParts {
   }
 
   Future<ActorsParts> _perDrawing(Drawing drawing, List<Figure> actors,
-      {required String language, double? budgetUsd}) async {
+      {required String language,
+      double? budgetUsd,
+      bool Function()? cancelled}) async {
+    final outcomes = <FigureId, PartsOutcome>{};
+    var spent = 0.0;
     try {
-      final storable = [
-        for (final figure in actors)
-          if (await _library.canStoreParts(figure.id)) figure,
-      ];
-      final outcomes = <FigureId, PartsOutcome>{
-        for (final figure in actors)
-          if (!storable.contains(figure))
-            figure.id: const PartsFailed(AnalysisNotStored()),
-      };
+      final storable = <Figure>[];
+      for (final figure in actors) {
+        if (await _library.canStoreParts(figure.id)) {
+          storable.add(figure);
+        } else {
+          outcomes[figure.id] = const PartsFailed(AnalysisNotStored());
+        }
+      }
       if (storable.isEmpty) return ActorsParts(outcomes, spentUsd: 0);
       final bytes = await _library.drawingBytes(drawing.id);
       if (bytes == null) throw const AnalysisImageUnusable();
-      final input = DrawingPartsInput(
-        jpeg: bytes,
-        width: drawing.widthPx,
-        height: drawing.heightPx,
-        language: language,
-        actors: [
-          for (final figure in storable)
-            PartsActor(
-              box: _boxIn(figure.box, drawing),
-              name: figure.name,
-              what:
-                  (await _library.figureMetadata(figure.id))?.description?.what,
-            ),
-        ],
-      );
-      if (budgetUsd != null) {
-        final most = (await _analyzer.estimatePartsBound(
-                asking: PartsAsking.perDrawing,
-                language: language,
-                figures: storable.length))
-            ?.maxUsd;
-        if (most == null || most > budgetUsd) {
-          return ActorsParts(outcomes, spentUsd: 0, skipped: storable.length);
+      // A few actors per request, so one answer stays well under its token cap.
+      for (var from = 0; from < storable.length; from += drawingPartsActors) {
+        if (cancelled?.call() ?? false) {
+          return ActorsParts(outcomes, spentUsd: spent, stopped: true);
         }
-      }
-      final answers = await _analyzer.findDrawingParts(input);
-      var spent = 0.0;
-      for (final (i, figure) in storable.indexed) {
-        final parts = i < answers.length ? answers[i] : null;
-        if (parts == null) {
-          // Left out by the answer: no parts for it, nothing else changes.
-          outcomes[figure.id] = const PartsFailed(AnalysisInvalidOutput());
+        final chunk = storable.sublist(
+            from, math.min(storable.length, from + drawingPartsActors));
+        final input = DrawingPartsInput(
+          jpeg: bytes,
+          width: drawing.widthPx,
+          height: drawing.heightPx,
+          language: language,
+          actors: [
+            for (final figure in chunk)
+              PartsActor(
+                box: _boxIn(figure.box, drawing),
+                name: figure.name,
+                what: (await _library.figureMetadata(figure.id))
+                    ?.description
+                    ?.what,
+              ),
+          ],
+        );
+        double? most;
+        try {
+          most = (await _analyzer.estimatePartsBound(
+                  asking: PartsAsking.perDrawing,
+                  language: language,
+                  figures: chunk.length))
+              ?.maxUsd;
+        } on Object {
+          most = null;
+        }
+        if (budgetUsd != null && (most == null || spent + most > budgetUsd)) {
+          return ActorsParts(outcomes,
+              spentUsd: spent, skipped: storable.length - from);
+        }
+        final List<FigureParts?> answers;
+        try {
+          answers = await _analyzer.findDrawingParts(input);
+        } on AnalysisFailure catch (failure) {
+          for (final figure in chunk) {
+            outcomes[figure.id] = PartsFailed(failure);
+          }
+          // An answer that came but couldn't be read was paid for: counted at its maximum.
+          if (failure is AnalysisInvalidOutput) spent += most ?? 0;
           continue;
         }
-        spent += parts.costUsd ?? 0;
-        try {
-          outcomes[figure.id] =
-              PartsStored(await _library.applyParts(figure.id, parts));
-        } on StateError {
-          outcomes[figure.id] = const PartsFailed(AnalysisNotStored());
-        } on Object {
-          outcomes[figure.id] = const PartsFailed(AnalysisImageUnusable());
+        for (final (i, figure) in chunk.indexed) {
+          final parts = i < answers.length ? answers[i] : null;
+          if (parts == null) {
+            // Left out by the answer: no parts for it, nothing else changes.
+            outcomes[figure.id] = const PartsFailed(AnalysisInvalidOutput());
+            continue;
+          }
+          spent += parts.costUsd ?? 0;
+          try {
+            outcomes[figure.id] =
+                PartsStored(await _library.applyParts(figure.id, parts));
+          } on StateError {
+            outcomes[figure.id] = const PartsFailed(AnalysisNotStored());
+          } on Object {
+            outcomes[figure.id] = const PartsFailed(AnalysisImageUnusable());
+          }
         }
       }
       return ActorsParts(outcomes, spentUsd: spent);
     } on AnalysisFailure catch (failure) {
-      return ActorsParts(
-          {for (final figure in actors) figure.id: PartsFailed(failure)},
-          spentUsd: 0);
+      return ActorsParts({
+        ...outcomes,
+        for (final figure in actors)
+          if (!outcomes.containsKey(figure.id)) figure.id: PartsFailed(failure),
+      }, spentUsd: spent);
     } on Object {
       return ActorsParts({
+        ...outcomes,
         for (final figure in actors)
-          figure.id: const PartsFailed(AnalysisImageUnusable()),
-      }, spentUsd: 0);
+          if (!outcomes.containsKey(figure.id))
+            figure.id: const PartsFailed(AnalysisImageUnusable()),
+      }, spentUsd: spent);
     }
   }
 

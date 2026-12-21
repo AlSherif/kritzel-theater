@@ -83,7 +83,8 @@ void main() {
       final parts = FindParts(analyzer: analyzer, library: library);
       final actors = await parts.actorsOf([knight, ball, tree, bird]);
       expect(actors.map((f) => f.name), ['knight', 'ball']);
-      final result = await parts.forActors(_drawing, actors, language: 'de');
+      final result = await parts.forActors(_drawing, actors,
+          language: 'de', asking: PartsAsking.perFigure);
       expect(analyzer.partsSent.map((i) => i.name), ['knight', 'ball']);
       expect(result.found, 2);
       expect(result.spentUsd, closeTo(0.0006, 1e-12));
@@ -106,7 +107,8 @@ void main() {
         partsAnswer(['arm']),
       ]);
       final result = await FindParts(analyzer: analyzer, library: library)
-          .forActors(_drawing, [knight, ball], language: 'en');
+          .forActors(_drawing, [knight, ball],
+              language: 'en', asking: PartsAsking.perFigure);
       expect(result.outcomes[knight.id], isA<PartsFailed>());
       expect(result.outcomes[ball.id], isA<PartsStored>());
       expect((result.found, result.failed), (1, 1));
@@ -118,7 +120,8 @@ void main() {
         partsAnswer(['arm'])
       ]);
       final result = await FindParts(analyzer: analyzer, library: library)
-          .forActors(_drawing, [knight], language: 'en');
+          .forActors(_drawing, [knight],
+              language: 'en', asking: PartsAsking.perFigure);
       expect(analyzer.partsSent, isEmpty);
       expect((result.outcomes[knight.id]! as PartsFailed).failure,
           isA<AnalysisNotStored>());
@@ -133,7 +136,7 @@ void main() {
       var stop = false;
       final done = FindParts(analyzer: analyzer, library: library).forActors(
           _drawing, [knight, ball],
-          language: 'en', cancelled: () => stop);
+          language: 'en', asking: PartsAsking.perFigure, cancelled: () => stop);
       await Future<void>.delayed(Duration.zero);
       stop = true;
       analyzer.gate!.complete();
@@ -152,22 +155,22 @@ void main() {
       ]);
       final result = await FindParts(analyzer: analyzer, library: library)
           .forActors(_drawing, [...library.stored.values],
-              language: 'en', budgetUsd: 0.0025);
+              language: 'en', asking: PartsAsking.perFigure, budgetUsd: 0.0025);
       // 0 + 0.002 ≤ 0.0025, 0.0003 + 0.002 ≤ 0.0025, 0.0006 + 0.002 > 0.0025.
       expect(analyzer.partsSent, hasLength(2));
       expect(result.skipped, 1);
       expect(result.spentUsd, closeTo(0.0006, 1e-12));
     });
 
-    test('the bound: twelve figures per figure, one request per drawing',
+    test('the bound: twelve figures per figure, eight per drawing request',
         () async {
       final analyzer = FakeAnalyzer(const []);
       final parts = FindParts(analyzer: analyzer, library: _Library(const []));
-      expect(await parts.boundUsd(language: 'de'),
-          closeTo(0.002 * partsBoundActors, 1e-12));
       expect(
-          await parts.boundUsd(language: 'de', asking: PartsAsking.perDrawing),
-          closeTo(0.002, 1e-12));
+          await parts.boundUsd(language: 'de', asking: PartsAsking.perFigure),
+          closeTo(0.002 * partsBoundActors, 1e-12));
+      // 12 actors: two per-drawing requests of up to eight (the one-tap default).
+      expect(await parts.boundUsd(language: 'de'), closeTo(0.004, 1e-12));
       analyzer.partsBound = null;
       expect(await parts.boundUsd(language: 'de'), isNull);
     });
@@ -193,6 +196,61 @@ void main() {
       expect(result.outcomes[knight.id], isA<PartsStored>());
       expect(result.outcomes[ball.id], isA<PartsFailed>());
       expect(analyzer.partsSent, isEmpty);
+    });
+
+    test('more than eight actors go in further requests; a stop between them',
+        () async {
+      final many = [
+        for (var i = 0; i < 10; i++)
+          _figure('a$i', DefaultRole.actor, x: i * 90)
+      ];
+      final library = _Library(many);
+      final analyzer = FakeAnalyzer(const [], drawingPartsAnswers: [
+        [
+          for (var i = 0; i < 8; i++) partsAnswer(['arm'], costUsd: 0.0001)
+        ],
+        [
+          for (var i = 0; i < 2; i++) partsAnswer(['arm'], costUsd: 0.0001)
+        ],
+      ]);
+      final result = await FindParts(analyzer: analyzer, library: library)
+          .forActors(_drawing, many, language: 'de');
+      expect(analyzer.drawingPartsSent.map((i) => i.actors.length), [8, 2]);
+      expect(result.found, 10);
+      expect(result.spentUsd, closeTo(0.001, 1e-12));
+
+      var stop = false;
+      final again = FakeAnalyzer(const [], drawingPartsAnswers: [
+        [
+          for (var i = 0; i < 8; i++) partsAnswer(['arm'])
+        ],
+      ])
+        ..gate = Completer<void>();
+      final done = FindParts(analyzer: again, library: library)
+          .forActors(_drawing, many, language: 'de', cancelled: () => stop);
+      await Future<void>.delayed(Duration.zero);
+      stop = true;
+      again.gate!.complete();
+      final stopped = await done;
+      expect(stopped.stopped, isTrue);
+      expect(again.drawingPartsSent, hasLength(1));
+      expect(stopped.found, 8, reason: 'the running request is kept');
+    });
+
+    test('within the budget: a request that could pass it is not sent',
+        () async {
+      final library = _Library([knight, ball]);
+      final analyzer = FakeAnalyzer(const [], drawingPartsAnswers: [
+        [
+          partsAnswer(['arm']),
+          partsAnswer(['arm'])
+        ]
+      ]);
+      final result = await FindParts(analyzer: analyzer, library: library)
+          .forActors(_drawing, [knight, ball],
+              language: 'de', budgetUsd: 0.001);
+      expect(analyzer.drawingPartsSent, isEmpty);
+      expect(result.skipped, 2);
     });
 
     test('a failed request leaves every actor without parts', () async {
