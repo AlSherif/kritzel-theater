@@ -7,11 +7,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -39,6 +36,7 @@ import 'fixtures/real_photos.dart';
 import 'fixtures/real_scan_answers.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/start_app.dart';
 
 /// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
 /// model the build carries and a fake AI (no key, no request leaves the device): the scan
@@ -153,20 +151,15 @@ void main() {
       source = _Source();
       await binding.convertFlutterSurfaceToImage();
     }
-    await tester.pumpWidget(ProviderScope(
-      key: UniqueKey(),
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        stageSetLibraryProvider.overrideWithValue(stageSets),
-        storyLibraryProvider.overrideWithValue(stories),
-        aiGatewayProvider.overrideWithValue(gateway),
-        photoSourceProvider.overrideWithValue(source),
-        // An AI account is connected (the key itself is never read here).
-        aiAccountConnectedProvider.overrideWith((ref) async => true),
-        ...appOverrides(),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester, key: UniqueKey(), overrides: [
+      drawingLibraryProvider.overrideWithValue(library),
+      stageSetLibraryProvider.overrideWithValue(stageSets),
+      storyLibraryProvider.overrideWithValue(stories),
+      aiGatewayProvider.overrideWithValue(gateway),
+      photoSourceProvider.overrideWithValue(source),
+      // An AI account is connected (the key itself is never read here).
+      aiAccountConnectedProvider.overrideWith((ref) async => true),
+    ]);
     await tester.pumpAndSettle();
   }
 

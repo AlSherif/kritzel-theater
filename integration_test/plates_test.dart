@@ -5,10 +5,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -21,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fixtures/real_photos.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// Background plates and "Cut more from this image" on a real device with the real OpenCV: the
 /// owner's real cat photo is scanned and its figures saved; the drawing's automatic background
@@ -100,14 +99,11 @@ void main() {
           DrawingFiles(() async => root));
       addTearDown(library.close);
       await binding.convertFlutterSurfaceToImage();
-      Widget app() => ProviderScope(
-            overrides: [
-              drawingLibraryProvider.overrideWithValue(library),
-              photoSourceProvider.overrideWithValue(
-                  _Source([_Photo(realPhotos['cat-by-tree-sideways']!)])),
-            ],
-            child: const KritzelTheaterApp(),
-          );
+      Widget app() => kritzelApp(overrides: [
+            drawingLibraryProvider.overrideWithValue(library),
+            photoSourceProvider.overrideWithValue(
+                _Source([_Photo(realPhotos['cat-by-tree-sideways']!)])),
+          ]);
       await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app()));
       await tester.pumpAndSettle();
 

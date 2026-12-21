@@ -5,11 +5,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -30,6 +27,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// A wide stage set on a real device with the real OpenCV (plan wide-stage-sets): the owner's
 /// real photo `girl-in-her-room.jpg` and a synthetic sheet are scanned, so each drawing gets its
@@ -138,19 +136,15 @@ void main() {
       final stories = DriftStoryLibrary(storiesDb, closeDatabase: false);
       addTearDown(stories.close);
       await binding.convertFlutterSurfaceToImage();
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          drawingLibraryProvider.overrideWithValue(library),
-          stageSetLibraryProvider.overrideWithValue(stageSets),
-          storyLibraryProvider.overrideWithValue(stories),
-          ...appOverrides(),
-          photoSourceProvider.overrideWithValue(_Source([
-            _Photo(realPhotos['girl-in-her-room']!),
-            _Photo(sheetPhoto),
-          ])),
-        ],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester, overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        storyLibraryProvider.overrideWithValue(stories),
+        photoSourceProvider.overrideWithValue(_Source([
+          _Photo(realPhotos['girl-in-her-room']!),
+          _Photo(sheetPhoto),
+        ])),
+      ]);
       await tester.pumpAndSettle();
 
       // Scan both photos and save their figures as found.

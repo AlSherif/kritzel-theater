@@ -5,10 +5,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -28,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fixtures/real_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/start_app.dart';
 
 /// A stage set from an image on a real device with the real OpenCV (ADR-0015): the owner's
 /// real photo `girl-in-her-room.jpg` is scanned and its figures saved (the largest, the girl,
@@ -137,15 +136,12 @@ void main() {
           () async => Directory('${root.path}/stories'));
       addTearDown(stageSets.close);
       await binding.convertFlutterSurfaceToImage();
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          drawingLibraryProvider.overrideWithValue(library),
-          stageSetLibraryProvider.overrideWithValue(stageSets),
-          photoSourceProvider.overrideWithValue(
-              _Source([_Photo(realPhotos['girl-in-her-room']!)])),
-        ],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester, overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        photoSourceProvider.overrideWithValue(
+            _Source([_Photo(realPhotos['girl-in-her-room']!)])),
+      ]);
       await tester.pumpAndSettle();
 
       // Scan and save the found figures; the largest is the girl.

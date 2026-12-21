@@ -14,7 +14,9 @@ import 'usage_wiring.dart';
 /// play on ([stageOverrides]; a test may pass its own [stage], e.g. a theater with a held
 /// voice), the story editor they open ([editorOverrides]) and the story maker's trip into the
 /// library ([libraryTripOverrides], plan story-types-b-c). Applied by `lib/main.dart`'s
-/// scope and by every integration test that starts the app; `test/app/app_overrides_test.dart`
+/// scope and by every integration test that starts the app, through
+/// `integration_test/support/start_app.dart` (review E5; `test/architecture/integration_app_guard_test.dart`
+/// checks it); `test/app/app_overrides_test.dart`
 /// checks that each port provider resolves to a wired implementation. A port left unwired
 /// fails safe: its default refuses (a delete doesn't go ahead, a stage throws).
 List<Override> appOverrides({StoryStage stage = const TheaterStoryStage()}) => [

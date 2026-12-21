@@ -4,10 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/app/app.dart';
-import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
@@ -25,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/fixtures/drawings/synthetic.dart';
+import 'start_app.dart';
 
 /// A library for the story types that take from it (plan story-types-b-c) on a device: the
 /// drawing "room" with the fox, its background plate and the stage set "Meadow" with the fox on
@@ -103,18 +101,13 @@ class LibraryStoryWorld {
 
   /// The app over the seeded libraries.
   Future<void> startApp(WidgetTester tester) async {
-    await tester.pumpWidget(ProviderScope(
-      key: UniqueKey(),
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        stageSetLibraryProvider.overrideWithValue(stageSets),
-        storyLibraryProvider.overrideWithValue(stories),
-        aiGatewayProvider.overrideWithValue(gateway),
-        aiAccountConnectedProvider.overrideWith((ref) async => true),
-        ...appOverrides(),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester, key: UniqueKey(), overrides: [
+      drawingLibraryProvider.overrideWithValue(library),
+      stageSetLibraryProvider.overrideWithValue(stageSets),
+      storyLibraryProvider.overrideWithValue(stories),
+      aiGatewayProvider.overrideWithValue(gateway),
+      aiAccountConnectedProvider.overrideWith((ref) async => true),
+    ]);
     await tester.pumpAndSettle();
   }
 

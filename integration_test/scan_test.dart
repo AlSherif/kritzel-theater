@@ -5,10 +5,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
@@ -20,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/owl_photo.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// The scan flow on a real device with the real OpenCV: a fake photo source hands over a
 /// synthetic photo and the real owl photo; both are cropped (the first twice, after going back
@@ -65,13 +64,10 @@ void main() {
       // Android can only capture the Flutter surface after converting it to an image; once per
       // test (a no-op on iOS).
       await binding.convertFlutterSurfaceToImage();
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          drawingLibraryProvider.overrideWithValue(library),
-          photoSourceProvider.overrideWithValue(_Source(photos)),
-        ],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester, overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        photoSourceProvider.overrideWithValue(_Source(photos)),
+      ]);
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('scanDrawing')));
