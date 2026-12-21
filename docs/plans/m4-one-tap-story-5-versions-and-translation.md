@@ -257,3 +257,5 @@ owner 2026-12-20 with the answers above (revision 1).
 - Pushed `feat/versions-and-translation` (head 7c10866) and opened PR #156; runs: CI 50726213438, Platform
   50726213364, CLA 50726213362. Also passed on the phone clone: `one_tap_story_test`. The emulator clones are
   deleted. Not merged: the coordinator watches CI, merges and closes the plan (next branch `feat/mouths`).
+- Done: PR #156 merged into main as 00d641b (head 7c10866, CI green); branch deleted locally and on GitHub, `main`
+  pulled; the next plan's branch `feat/mouths` carries these notes. Not to be resumed.
