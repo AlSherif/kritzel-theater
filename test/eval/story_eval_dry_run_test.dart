@@ -14,6 +14,9 @@ import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'ai_scan_eval.dart' show RecordingClient;
+import 'package:kritzel_theater/features/stories/writing/presentation/writing_providers.dart'
+    show fixedTagLabelsIn;
+
 import 'story_eval.dart';
 import 'story_inputs.dart' hide ModifierKind, StoryModifier;
 import 'story_modifiers.dart';
@@ -334,6 +337,63 @@ void main() {
       expect(file.readAsStringSync(), isNot(contains(_fakeKey)),
           reason: file.path);
     }
+  });
+
+  test(
+      'the library types (plan story-types-b-c): every request within the '
+      'limits, candidates offered as optional, text only', () {
+    final byId = inputsById(inputs);
+    final prompts = libraryPrompts();
+    expect(prompts, hasLength(8));
+    for (final prompt in prompts) {
+      final input = byId[prompt.input]!;
+      final build =
+          libraryRequestOf(input, prompt, inputs, tagLabels: fixedTagLabelsIn);
+      expect(build, isA<StoryRequestReady>(), reason: prompt.id);
+      final request = (build as StoryRequestReady).request;
+      expect(request.hasOptional, isTrue, reason: prompt.id);
+      // Loose candidates at most 24; a stage set brings the figures on its screens whole.
+      final onSets = {
+        for (final p in request.places)
+          for (final f in p.screen.figures) f.figure
+      };
+      final loose = request.figures
+          .where((f) => f.optional && !onSets.contains(f.ref))
+          .length;
+      expect(loose, inInclusiveRange(1, maxCandidateFigures),
+          reason: prompt.id);
+      expect({
+        for (final p in request.places)
+          if (p.optional) p.stageSet.id
+      }, hasLength(lessThanOrEqualTo(maxCandidateStageSets)));
+      final text = request.inputText;
+      expect(text, contains('Optional figures from the family\'s library'));
+      expect(text, isNot(contains('plate:')), reason: prompt.id);
+      for (final f in request.figures) {
+        expect(text, isNot(contains(f.ref.id)), reason: prompt.id);
+      }
+      switch (libraryWayOf(prompt)!) {
+        case LibraryWay.b:
+          // The way's own stage set stays the heart of the story.
+          expect(request.places.where((p) => !p.optional), isNotEmpty);
+          expect(request.places.first.optional, isFalse);
+        case LibraryWay.c:
+          expect(request.places.every((p) => p.optional), isTrue);
+          expect(request.figures.every((f) => f.optional), isTrue);
+      }
+      final write = writeRequestOf(request);
+      expect(() => checkRequestLimits(write), returnsNormally,
+          reason: prompt.id);
+    }
+    // The German prompt about a knight and a dog finds them on the device.
+    final knight = (libraryRequestOf(byId['library-prompt-only']!,
+            prompts.firstWhere((p) => p.id == 'library-c-de'), inputs,
+            tagLabels: fixedTagLabelsIn) as StoryRequestReady)
+        .request;
+    // ignore: avoid_print
+    print('library-c-de offers: ${[
+      for (final f in knight.figures) f.facts?.name
+    ].join(', ')}');
   });
 
   test('the live check counts missing end steps and scenes without weather',

@@ -272,6 +272,114 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
 }
 
 // ---------------------------------------------------------------------------------------------
+// Story types b and c (plan story-types-b-c, Decision 7): the six photos as the family's
+// library, one stage set per photo (its live figures placed) and every photo's figures.
+
+/// What a library job is: type b, the picture way with the switch on (the input's own stage
+/// set and figures, the rest of the library as candidates), or type c, one idea, one tap
+/// (nothing own, the whole library as candidates).
+enum LibraryWay { b, c }
+
+/// The library's prompts (Decision 7): German, English, style-led and none, each as type b on
+/// the input [ownInput] and as type c.
+List<WriterPrompt> libraryPrompts({String ownInput = 'cat-by-tree-sideways'}) {
+  const texts = [
+    ('de', 'de', 'Ein Ritter sucht seinen Hund im Wald'),
+    ('en', 'en', 'The owl and the cat have a picnic'),
+    ('style', 'de', 'Bleistift-Ritter und eine dunkle Burg'),
+    ('none', 'de', ''),
+  ];
+  return [
+    for (final way in LibraryWay.values)
+      for (final (id, language, text) in texts)
+        WriterPrompt(
+            'library-${way.name}-$id',
+            way == LibraryWay.b ? ownInput : 'library-prompt-only',
+            language,
+            text),
+  ];
+}
+
+/// The way of a library prompt's id, or null for another prompt.
+LibraryWay? libraryWayOf(WriterPrompt prompt) =>
+    switch (RegExp(r'^library-([bc])-').firstMatch(prompt.id)?.group(1)) {
+      'b' => LibraryWay.b,
+      'c' => LibraryWay.c,
+      _ => null,
+    };
+
+/// Builds a library prompt's request the way the app's `StoryMaterial` does: the pre-selection
+/// ([libraryCandidates]) over the library's text facts, the fixed tag words' labels of the
+/// story's language as [tagLabels], then [buildStoryRequest] with the candidates as optional.
+/// Another prompt gets [requestOf].
+StoryRequestBuild libraryRequestOf(
+    StoryInput input, WriterPrompt prompt, List<StoryInput> inputs,
+    {required Map<String, String> Function(String language) tagLabels}) {
+  final way = libraryWayOf(prompt);
+  if (way == null) return requestOf(input, prompt);
+  final created = DateTime.utc(2026, 12, 19);
+  final singles = [
+    for (final i in inputs)
+      if (i.kind == InputKind.stageSet) i
+  ];
+  final facts = <FigureRef, FigureFacts>{};
+  final sets = <StageSet>[];
+  final setCandidates = <StageSetCandidate>[];
+  final figureCandidates = <FigureCandidate>[];
+  for (final single in singles) {
+    final material = inputMaterial(single);
+    facts.addAll(material.facts);
+    final set = material.stageSets.single;
+    sets.add(set);
+    final photo = single.places.single.photo;
+    setCandidates.add(StageSetCandidate(
+      stageSet: set,
+      summary: photo.analysis.drawing.summary,
+      descriptionTags: photo.analysis.drawing.tags.prefixed,
+      figureNames: [
+        for (final f in single.places.single.placed)
+          if (f.name.isNotEmpty) f.name
+      ],
+    ));
+    for (final f in photo.figures) {
+      figureCandidates.add(FigureCandidate(
+        ref: FigureRef(f.id),
+        drawing: DrawingRef(photo.name),
+        facts: material.facts[FigureRef(f.id)]!,
+        createdAt: created,
+        drawingSummary: photo.analysis.drawing.summary,
+      ));
+    }
+  }
+  final own = way == LibraryWay.b
+      ? sets.where((s) => s.id.value == input.id).toList()
+      : <StageSet>[];
+  final choice = libraryCandidates(
+    prompt: prompt.text,
+    figures: figureCandidates,
+    stageSets: setCandidates,
+    ownStageSets: [for (final s in own) s.id],
+    ownFigures: [
+      for (final s in own)
+        for (final screen in s.screens)
+          for (final f in screen.figures) f.figure
+    ],
+    tagLabels: tagLabels(prompt.language),
+  );
+  return buildStoryRequest(
+    StoryBrief(
+      prompt: prompt.text.isEmpty ? null : prompt.text,
+      stageSets: [for (final s in own) s.id],
+    ),
+    language: prompt.language,
+    stageSets: own,
+    facts: facts,
+    optionalStageSets: [for (final c in choice.stageSets) c.stageSet],
+    optionalFigures: [for (final c in choice.figures) c.ref],
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // What the live check counts (Decisions 15 and 17).
 
 const _weatherKinds = {
@@ -348,6 +456,7 @@ final class StoryEvalConfig {
     this.promptShards = 1,
     this.out = writerOut,
     this.completionTimeout = const Duration(seconds: 240),
+    this.request,
   });
 
   final String apiKey;
@@ -364,6 +473,11 @@ final class StoryEvalConfig {
   /// The client's timeout around a send (a transport that waits on rate limits needs longer;
   /// plan free-scan-model-spike).
   final Duration completionTimeout;
+
+  /// Builds a prompt's request instead of [requestOf] (the story types that take from the
+  /// library, [libraryRequestOf]).
+  final StoryRequestBuild Function(StoryInput input, WriterPrompt prompt)?
+      request;
 }
 
 /// One send of a job.
@@ -414,6 +528,11 @@ final class StoryJob {
   /// Change round: scenes asked to change, scenes not asked that stayed identical / changed.
   int? requested, unchangedKept, unchangedChanged;
 
+  /// The library's candidates offered and those the story used (plan story-types-b-c), and
+  /// the request's input text in characters.
+  int? offeredFigures, offeredStageSets, usedFigures, usedStageSets;
+  int? inputCharacters;
+
   String get key => '$model|${prompt.id}|${flow.name}';
 
   double get costUsd => calls.fold<double>(0, (s, c) => s + (c.costUsd ?? 0));
@@ -458,6 +577,11 @@ final class StoryJob {
       'requested': requested,
       'unchangedKept': unchangedKept,
       'unchangedChanged': unchangedChanged,
+      'inputCharacters': inputCharacters,
+      'offeredFigures': offeredFigures,
+      'offeredStageSets': offeredStageSets,
+      'usedFigures': usedFigures,
+      'usedStageSets': usedStageSets,
       'outputTokens': calls.fold<int>(0, (s, c) => s + c.record.outputTokens),
       'reasoningTokens':
           calls.fold<int>(0, (s, c) => s + (c.record.reasoningTokens ?? 0)),
@@ -675,7 +799,8 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
       for (final prompt in prompts) {
         final input = byId[prompt.input]!;
         final StoryRequest request;
-        switch (requestOf(input, prompt, photos: photos)) {
+        switch (config.request?.call(input, prompt) ??
+            requestOf(input, prompt, photos: photos)) {
           case StoryRequestReady(request: final ready):
             request = ready;
           case StoryRequestTooMuch(:final characters):
@@ -685,9 +810,25 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
             mergeResults(config.out, [job]);
             continue;
         }
-        final written = StoryJob(model, prompt, Flow.write);
+        final written = StoryJob(model, prompt, Flow.write)
+          ..inputCharacters = request.inputText.length;
+        if (request.hasOptional) {
+          written
+            ..offeredFigures = request.figures.where((f) => f.optional).length
+            ..offeredStageSets = {
+              for (final p in request.places)
+                if (p.optional) p.stageSet.id
+            }.length;
+        }
         await run(written, () => author.write(request));
         final story = written.story;
+        if (story != null && request.hasOptional) {
+          final used = usedOptional(story.script, request);
+          written
+            ..usedFigures = used.figures.length
+            ..usedStageSets = used.stageSets.length;
+          mergeResults(config.out, [written]);
+        }
         if (!config.flows.contains(Flow.change) ||
             story == null ||
             prompt.changes.isEmpty) {
