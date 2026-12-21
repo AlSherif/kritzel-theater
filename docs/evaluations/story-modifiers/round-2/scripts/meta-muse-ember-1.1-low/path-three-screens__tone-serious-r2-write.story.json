@@ -1,0 +1,376 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-path-three-screens__tone-serious-r2-write",
+  "title": "Quaki Finds the Way Home",
+  "language": "en",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:path-three-screens__tone-serious-r2",
+   "tone:serious"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "animals-in-enclosures/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "cat",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "owl",
+      "name": "die Eule",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s1"
+      },
+      "onStage": [
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.36
+        },
+        "facing": "right",
+        "scale": 0.12100000000000001,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.2931428571428572,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quaki stops. He has lost the way home.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "I made a mistake. I hurried and turned the wrong way.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "I am sorry. I do not know the way either.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.55,
+         "y": 0.55
+        },
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s2"
+      },
+      "onStage": [
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s2"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "cat"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.35,
+         "y": 0.6
+        },
+        "from": "left",
+        "scale": 0.5428571428571429,
+        "durationMs": 1000
+       },
+       {
+        "type": "enter",
+        "role": "hoppel",
+        "to": {
+         "x": 0.2,
+         "y": 0.6
+        },
+        "from": "left",
+        "scale": 0.34571428571428575,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Little cat, please help us. Quaki is lost.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "I truly do not know the way home. I must not guess.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Follow the path right. The owl knows this meadow well.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s3"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s3"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "owl"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.25,
+         "y": 0.8
+        },
+        "from": "left",
+        "scale": 0.5428571428571429,
+        "durationMs": 1000
+       },
+       {
+        "type": "enter",
+        "role": "hoppel",
+        "to": {
+         "x": 0.12,
+         "y": 0.8
+        },
+        "from": "left",
+        "scale": 0.34571428571428575,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Owl, I lost my way because I hurried. Please help me.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "I will wake and answer carefully. Go along the fence.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Past the pink box, then the little house. Walk slowly.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "I will listen well this time. I will not hurry.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "I will walk with you until you know the way.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.35,
+         "y": 0.85
+        },
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

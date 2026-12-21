@@ -1,0 +1,370 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-path-three-screens__tone-unbearablyBoring-r2-write",
+  "title": "Quaki Counts One, Very Slowly",
+  "language": "en",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:path-three-screens__tone-unbearablyBoring-r2",
+   "tone:unbearablyBoring"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "the little Cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "the Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s1"
+      },
+      "onStage": [
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.2931428571428572,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "This is Quaki, a small green frog, sitting down.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "I am lost. Nothing is happening. Please, something soon?",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "No. Nothing happened. I shall take one step: one.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.5,
+         "y": 0.55
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "One. I shall ask the cat the way home.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s2"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s2"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "katze"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.4,
+         "y": 0.75
+        },
+        "from": "left",
+        "scale": 0.2931428571428572,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Hello, little Cat. I am lost. Which way is home?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The cat thought, looked away, then looked back. Slowly.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Home is back that way. Take one step, stop, then one step.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Like this? One.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "quaki",
+        "to": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Yes. One. Ask the owl. She knows, slowly.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s3"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.28,
+         "y": 0.9
+        },
+        "from": "left",
+        "scale": 0.2931428571428572,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Dear Owl, I am lost. Which way is home?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Hmm. Home is... that way. Mostly one step at a time.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "One?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "One. Let us count it together.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "clouds"
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Then a huge rainbow sparkled over the owl! But all were counting, and she had dozed off. One.",
+        "recording": null
+       }
+      ],
+      "stageWish": "A huge bright rainbow sparkles over the owl at the end."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,315 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "anthropic-claude-haiku-5.5-low-path-three-screens__tone-sadHopeful-r2-write",
+  "title": "Quaki Finds the Way Home",
+  "language": "en",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:anthropic/claude-haiku-5.5@low",
+   "flow:write",
+   "prompt:path-three-screens__tone-sadHopeful-r2",
+   "tone:sadHopeful"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "animals-in-enclosures/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kitty",
+      "name": "Little Cat",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "owl",
+      "name": "Owl",
+      "figure": "painted-owl-on-branch/0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s1"
+      },
+      "onStage": [
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.2931428571428572,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Oh no. I can't find my pond. I miss my pond and my friends.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s2"
+      },
+      "onStage": [
+       {
+        "role": "kitty",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s2"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "kitty"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "quaki",
+        "to": {
+         "x": 0.3,
+         "y": 0.8
+        },
+        "from": "left",
+        "scale": 0.2931428571428572,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kitty"
+        },
+        "text": "Hello, little frog. Why are you so sad?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "I am lost. I miss my pond. Can you show me the way home?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kitty"
+        },
+        "text": "Let's play! Spin around with me and you will feel better.",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "kitty",
+        "turns": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Spinning is fun, but I still miss my home. Who knows the way?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kitty"
+        },
+        "text": "Try the owl in the trees. She is very wise.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "path-three-screens/s3"
+      },
+      "onStage": [
+       {
+        "role": "owl",
+        "at": {
+         "x": 0.5,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.3,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2931428571428572,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "path-three-screens/s3"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "owl",
+        "quaki"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Owl, are you awake? I am lost and I miss my pond.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Shh, I am listening. Tell me about your pond.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "La la, pond and sky, sing me home, I'm not shy.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "owl"
+        },
+        "text": "Now you can always find home by singing. Goodnight, little frog.",
+        "recording": null
+       }
+      ],
+      "stageWish": "A soft moon glows above the owl and the tree branch."
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,427 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "cat-by-tree-sideways__tone-dreamy-r2",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "dreamy",
+ "variant": "tone:dreamy@r2",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.002675,
+ "latencyMs": 17709,
+ "title": "Die kleinen Herzen der Katze",
+ "scenes": 3,
+ "estimatedSeconds": 69.6,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3,
+  "a size outside 0.1-3 (enter)": 5
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__tone-dreamy-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2227,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 4325,
+ "reasoningTokens": 2178,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 17709,
+   "costUsd": 0.002675,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5125,
+   "outputTokens": 4325,
+   "reasoningTokens": 2178,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleinen Herzen der Katze",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Am Abend schweben die kleinen Herzen der Katze davon, und die Katze merkt, dass sie fort sind."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "paper",
+      "summary": "Die Katze sucht im Zauberlicht und findet zwei Herzen, die nur funkeln, wenn man sich an den Händen hält."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "summary": "Die Katze wird müde und gähnt, und der Zauber verblasst. Doch die Herzen kehren sanft zurück."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "herz1",
+      "name": "das kleine Herz",
+      "figure": "f2",
+      "voice": "high"
+     },
+     {
+      "role": "herz2",
+      "name": "das kleine Herz",
+      "figure": "f3",
+      "voice": "high"
+     },
+     {
+      "role": "herz3",
+      "name": "das kleine Herz",
+      "figure": "f4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       },
+       {
+        "role": "herz1",
+        "figure": "f2",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 0.11,
+        "looks": "left"
+       },
+       {
+        "role": "herz2",
+        "figure": "f3",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "left"
+       },
+       {
+        "role": "herz3",
+        "figure": "f4",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Es ist Abend. Die kleine Katze sitzt still auf ihrem Strich und träumt.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "exit",
+        "who": "herz1",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "top",
+        "seconds": 4,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "exit",
+        "who": "herz2",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "left",
+        "seconds": 4,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "exit",
+        "who": "herz3",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "right",
+        "seconds": 4,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Oh nein, meine kleinen Herzen sind weggeschwebt!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Katze schaut sich um. Wo mögen sie nur sein?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "paper",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.5,
+        "y": 0.85,
+        "size": 1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herz1",
+        "text": "",
+        "x": 0.35,
+        "y": 0.5,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0.11,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herz2",
+        "text": "",
+        "x": 0.65,
+        "y": 0.45,
+        "side": "right",
+        "seconds": 3,
+        "amount": 0.1,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Da sind sie! Aber sie funkeln nur, wenn wir uns an den Händen halten.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Katze streckt eine Pfote aus, und das kleine Herz glüht sanft auf.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich bin so müde... aaah.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herz1",
+        "text": "",
+        "x": 0.62,
+        "y": 0.2,
+        "side": "top",
+        "seconds": 3,
+        "amount": 0.11,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herz2",
+        "text": "",
+        "x": 0.53,
+        "y": 0.31,
+        "side": "left",
+        "seconds": 3,
+        "amount": 0.1,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herz3",
+        "text": "",
+        "x": 0.74,
+        "y": 0.31,
+        "side": "right",
+        "seconds": 3,
+        "amount": 0.1,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Herzen schweben sanft zurück über den Kopf der Katze und schlafen friedlich ein.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

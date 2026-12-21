@@ -1,0 +1,1079 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "cat-by-tree-sideways__tone-unbearablyBoring-r1",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "unbearablyBoring",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 2,
+ "repaired": true,
+ "costUsd": 0.002791142,
+ "latencyMs": 14474,
+ "title": "Die kleine Katze sucht ihre Herzen",
+ "scenes": 3,
+ "estimatedSeconds": 69.1,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 4
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-unbearablyBoring-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2776,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 6933,
+ "reasoningTokens": 2312,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 6655,
+   "costUsd": 0.001231122,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2927,
+   "outputTokens": 3452,
+   "reasoningTokens": 1528,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "das kleine Herz",
+      "role": "herzoben",
+      "voice": "normal"
+     },
+     {
+      "figure": "f3",
+      "name": "das kleine Herz",
+      "role": "herzlinks",
+      "voice": "normal"
+     },
+     {
+      "figure": "f4",
+      "name": "das kleine Herz",
+      "role": "herzrechts",
+      "voice": "normal"
+     }
+    ],
+    "look": "crayon",
+    "mood": "calm",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Die kleine Katze hat ihre drei Herzen über sich. Sie fallen ganz langsam herunter und verschwinden woandershin."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Die Katze sucht und zählt ihre Schritte: eins, zwei, eins, zwei. Sie findet ein Herz wieder."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 3,
+      "summary": "Noch einmal zählt die Katze eins, zwei. Sie findet die anderen Herzen und wird müde."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "herzoben",
+        "size": 0.11,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "f3",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 0.1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "herzrechts",
+        "size": 0.1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Heute ist ein ganz normaler Tag. Die Wolke ist grau. Grau ist nicht bunt. Das ist wichtig zu wissen.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich habe drei kleine Herzen über mir. Das ist schön.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 4,
+          "side": "none",
+          "text": "",
+          "who": "herzoben",
+          "x": 0.62,
+          "y": 0.5
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 4,
+          "side": "none",
+          "text": "",
+          "who": "herzlinks",
+          "x": 0.53,
+          "y": 0.55
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 4,
+          "side": "none",
+          "text": "",
+          "who": "herzrechts",
+          "x": 0.74,
+          "y": 0.55
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, die Herzen fallen herunter. Ganz langsam. Sehr langsam.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "left",
+          "text": "",
+          "who": "herzoben",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "left",
+          "text": "",
+          "who": "herzlinks",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "right",
+          "text": "",
+          "who": "herzrechts",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Herzen sind jetzt woanders. Woanders ist nicht hier. Mehr ist noch nicht passiert.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich zähle: eins, zwei. Eins, zwei. Ich suche meine Herzen.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.25,
+        "y": 0.8
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Der graue Strich auf dem Boden ist grau und er ist ein Strich. Er liegt da. Er tut nichts. Er bleibt da liegen.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.4,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Eins, zwei. Eins, zwei.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.55,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Eins, zwei. Immer noch eins, zwei.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "top",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0.55,
+        "y": 0.35
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Da ist ein Herz. Es hat sich nicht viel bewegt.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Das Herz ist gefunden. Gefunden ist nicht verloren. Das ist der Unterschied.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.45,
+        "y": 0.8
+       },
+       {
+        "figure": "f3",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 0.1,
+        "x": 0.5,
+        "y": 0.35
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.6,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Eins, zwei. Eins, zwei.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "top",
+        "text": "",
+        "who": "herzoben",
+        "x": 0.62,
+        "y": 0.3
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.75,
+        "y": 0.8
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Eins, zwei. Und noch ein Herz.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "top",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0.78,
+        "y": 0.35
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und das dritte Herz. Jetzt sind sie wieder da.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Am Ende sind alle Herzen wieder da. Es war eine lange Suche. Es ist immer noch grau.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Danke. Jetzt bin ich müde. Eins, zwei. Gute Nacht.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Die kleine Katze sucht ihre Herzen"
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 7819,
+   "costUsd": 0.00156002,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 4881,
+   "outputTokens": 3481,
+   "reasoningTokens": 784,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Katze sucht ihre Herzen",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Die kleine Katze hat ihre drei Herzen über sich. Sie fallen ganz langsam herunter und verschwinden woandershin."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "summary": "Die Katze sucht und zählt ihre Schritte: eins, zwei, eins, zwei. Sie findet ein Herz wieder."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "summary": "Noch einmal zählt die Katze eins, zwei. Sie findet die anderen Herzen und wird müde."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f1",
+      "voice": "high"
+     },
+     {
+      "role": "herzoben",
+      "name": "das kleine Herz",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "f3",
+      "voice": "normal"
+     },
+     {
+      "role": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "f4",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "right"
+       },
+       {
+        "role": "herzoben",
+        "figure": "f2",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 0.11,
+        "looks": "right"
+       },
+       {
+        "role": "herzlinks",
+        "figure": "f3",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "left"
+       },
+       {
+        "role": "herzrechts",
+        "figure": "f4",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Heute ist ein ganz normaler Tag. Die Wolke ist grau. Grau ist nicht bunt.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich habe drei kleine Herzen über mir. Das ist schön.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "herzoben",
+          "text": "",
+          "x": 0.62,
+          "y": 0.5,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herzlinks",
+          "text": "",
+          "x": 0.53,
+          "y": 0.55,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herzrechts",
+          "text": "",
+          "x": 0.74,
+          "y": 0.55,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Oh, die Herzen fallen herunter. Ganz langsam.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "exit",
+          "who": "herzoben",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "left",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "exit",
+          "who": "herzlinks",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "left",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "exit",
+          "who": "herzrechts",
+          "text": "",
+          "x": 0,
+          "y": 0,
+          "side": "right",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Herzen sind jetzt woanders. Woanders ist nicht hier.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Eins, zwei. Ich suche meine Herzen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.25,
+        "y": 0.8,
+        "size": 1.21,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Der graue Strich ist grau. Er liegt da. Er bleibt da liegen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.4,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Eins, zwei. Eins, zwei.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.55,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Eins, zwei. Immer noch eins, zwei.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herzlinks",
+        "text": "",
+        "x": 0.55,
+        "y": 0.35,
+        "side": "top",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Da ist ein Herz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Gefunden ist nicht verloren. Das ist der Unterschied.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.45,
+        "y": 0.8,
+        "size": 1.21,
+        "looks": "right"
+       },
+       {
+        "role": "herzlinks",
+        "figure": "f3",
+        "x": 0.5,
+        "y": 0.35,
+        "size": 0.1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.6,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Eins, zwei. Eins, zwei.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herzoben",
+        "text": "",
+        "x": 0.62,
+        "y": 0.3,
+        "side": "top",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.75,
+        "y": 0.8,
+        "side": "none",
+        "seconds": 1.5,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Eins, zwei. Und noch ein Herz.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "herzrechts",
+        "text": "",
+        "x": 0.78,
+        "y": 0.35,
+        "side": "top",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Und das dritte Herz. Jetzt sind sie wieder da.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Am Ende sind alle Herzen wieder da. Es ist immer noch grau.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Jetzt bin ich müde. Eins, zwei. Gute Nacht.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

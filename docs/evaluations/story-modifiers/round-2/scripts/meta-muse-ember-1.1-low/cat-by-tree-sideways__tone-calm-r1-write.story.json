@@ -1,0 +1,438 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__tone-calm-r1-write",
+  "title": "Die kleine Katze und ihre Herzen",
+  "language": "de",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:cat-by-tree-sideways__tone-calm-r1",
+   "tone:calm"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herza",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzb",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzc",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       },
+       {
+        "role": "herza",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzb",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzc",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am Abend sitzt die kleine Katze ruhig da. Über ihr schweben drei kleine Herzen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Meine Herzen sind bei mir. Ich bin ganz ruhig.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "herza",
+          "to": {
+           "x": 0.62,
+           "y": 0.15
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "herzb",
+          "to": {
+           "x": 0.3,
+           "y": 0.25
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "herzc",
+          "to": {
+           "x": 0.9,
+           "y": 0.25
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh, meine Herzen schweben fort. Wo seid ihr denn?",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich suche euch überall: zuerst links, ganz leise.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.3,
+         "y": 0.8
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "flip",
+        "role": "katze",
+        "durationMs": 300
+       },
+       {
+        "type": "enter",
+        "role": "herzb",
+        "to": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "from": "left",
+        "scale": 0.1,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Und jetzt rechts. Vielleicht seid ihr dort oben?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.66,
+         "y": 0.8
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "enter",
+          "role": "herza",
+          "to": {
+           "x": 0.62,
+           "y": 0.2
+          },
+          "from": "up",
+          "scale": 0.1,
+          "durationMs": 2000
+         },
+         {
+          "type": "enter",
+          "role": "herzc",
+          "to": {
+           "x": 0.74,
+           "y": 0.31
+          },
+          "from": "right",
+          "scale": 0.1,
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Da seid ihr ja! Kommt zu mir zurück, meine Herzen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       },
+       {
+        "role": "herza",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzb",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzc",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Herzen sind wieder da. Sie schweben ganz nah bei der kleinen Katze.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "herza",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "herzb",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "herzc",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Jetzt sind wir wieder zusammen. Gute Nacht, meine Herzen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze und ihre Herzen ruhen nun alle. Schlaf gut.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,536 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__tone-exciting-r2-genre-rhyme-write",
+  "title": "Die kleine Katze sucht ihre Herzen",
+  "language": "de",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:cat-by-tree-sideways__tone-exciting-r2-genre-rhyme",
+   "tone:exciting",
+   "genre:rhyme"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzmitte",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       },
+       {
+        "role": "herzmitte",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Meine Herzen sind weg, oh nein!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "herzmitte",
+        "to": {
+         "x": 0.9,
+         "y": 0.15
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.15,
+         "y": 0.15
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.95,
+         "y": 0.4
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Wind bläst sie hinaus, ganz klein!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "herzmitte",
+        "toward": "up",
+        "durationMs": 1000
+       },
+       {
+        "type": "exit",
+        "role": "herzlinks",
+        "toward": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "exit",
+        "role": "herzrechts",
+        "toward": "right",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Kommt zurück! Kommt zurück!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Doch fort sind sie, welch ein Missgeschick!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.3,
+         "y": 0.63
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich suche hier, ich suche dort,",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "katze",
+        "durationMs": 300
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.6,
+         "y": 0.63
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und alle Herzen sind schon fort!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.35,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich suche weiter ganz allein,",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzmitte",
+        "to": {
+         "x": 0.75,
+         "y": 0.25
+        },
+        "from": "right",
+        "scale": 0.1,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Nur Blätter wirbeln, groß und klein!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "exit",
+        "role": "herzmitte",
+        "toward": "up",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich dreh mich schnell im Kreis herum,",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.2,
+         "y": 0.25
+        },
+        "from": "left",
+        "scale": 0.1,
+        "durationMs": 2000
+       },
+       {
+        "type": "spin",
+        "role": "katze",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "fallOver",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 900
+       },
+       {
+        "type": "exit",
+        "role": "herzrechts",
+        "toward": "left",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da falle ich um, plumps, bumm!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.5,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Kommt zurück! Kommt zurück!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.35,
+         "y": 0.35
+        },
+        "from": "left",
+        "scale": 0.1,
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "herzlinks",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das kleinste Herz hört dich, welch ein Glück!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Du hast mich gefunden, oh fein!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzmitte",
+        "to": {
+         "x": 0.5,
+         "y": 0.22
+        },
+        "from": "up",
+        "scale": 0.1,
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.65,
+         "y": 0.35
+        },
+        "from": "right",
+        "scale": 0.1,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und alle Herzen kehren heim!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Jetzt tanzen wir, ihr Herzen mein!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "herzlinks",
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "herzmitte",
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "herzrechts",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und lasst uns alle glücklich sein!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

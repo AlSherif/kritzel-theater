@@ -1,0 +1,469 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "cat-by-tree-sideways__tone-serious-r2",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "serious",
+ "variant": "tone:serious@r2",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.000993402,
+ "latencyMs": 5783,
+ "title": "Die kleine Katze und ihre Herzen",
+ "scenes": 3,
+ "estimatedSeconds": 73.7,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3,
+  "a size outside 0.1-3 (enter)": 3
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-serious-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2245,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2787,
+ "reasoningTokens": 1249,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 5783,
+   "costUsd": 0.000993402,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 2856,
+   "outputTokens": 2787,
+   "reasoningTokens": 1249,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "die kleine Katze",
+      "role": "katze",
+      "voice": "high"
+     },
+     {
+      "figure": "f2",
+      "name": "das kleine Herz",
+      "role": "herzoben",
+      "voice": "normal"
+     },
+     {
+      "figure": "f3",
+      "name": "das kleine Herz",
+      "role": "herzlinks",
+      "voice": "normal"
+     },
+     {
+      "figure": "f4",
+      "name": "das kleine Herz",
+      "role": "herzrechts",
+      "voice": "normal"
+     }
+    ],
+    "look": "crayon",
+    "mood": "calm",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Die kleine Katze sitzt mit ihren drei Herzen da, doch die Herzen driften langsam fort."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Die kleine Katze sucht überall nach ihren Herzen und merkt, wie sehr sie ihr fehlen."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 3,
+      "summary": "Mutig bleibt die Katze sitzen, gibt ehrlich zu, dass sie sie verloren hat, und die Herzen kommen zurück."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "herzoben",
+        "size": 0.11,
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "figure": "f3",
+        "looks": "left",
+        "role": "herzlinks",
+        "size": 0.1,
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "figure": "f4",
+        "looks": "right",
+        "role": "herzrechts",
+        "size": 0.1,
+        "x": 0.74,
+        "y": 0.31
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Die kleine Katze sitzt ruhig da. Drei kleine Herzen schweben über ihr.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich passe gut auf euch auf. Ihr gehört zu mir.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "parts": [],
+        "seconds": 2,
+        "side": "none",
+        "text": "",
+        "who": "herzoben",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "top",
+          "text": "",
+          "who": "herzoben",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "left",
+          "text": "",
+          "who": "herzlinks",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "action": "exit",
+          "amount": 0,
+          "seconds": 3,
+          "side": "right",
+          "text": "",
+          "who": "herzrechts",
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Wo seid ihr? Ich habe euch verloren!",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "left",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.85
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Die kleine Katze sucht überall. Sie schaut links, sie schaut rechts.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.25,
+        "y": 0.85
+       },
+       {
+        "action": "turn",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hier seid ihr nicht. Ich vermisse euch so sehr.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "katze",
+        "x": 0.7,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Soll ich weiter suchen oder erst zugeben, dass ich Angst habe?",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "katze",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Da bleibt sie sitzen, still und mutig, und wartet.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ich habe euch verloren. Es tut mir leid. Ich rufe euch ehrlich zurück.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "enter",
+        "amount": 0.1,
+        "parts": [],
+        "seconds": 2,
+        "side": "left",
+        "text": "",
+        "who": "herzlinks",
+        "x": 0.53,
+        "y": 0.31
+       },
+       {
+        "action": "enter",
+        "amount": 0.1,
+        "parts": [],
+        "seconds": 2,
+        "side": "right",
+        "text": "",
+        "who": "herzrechts",
+        "x": 0.74,
+        "y": 0.31
+       },
+       {
+        "action": "enter",
+        "amount": 0.11,
+        "parts": [],
+        "seconds": 2,
+        "side": "top",
+        "text": "",
+        "who": "herzoben",
+        "x": 0.62,
+        "y": 0.2
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Da seid ihr. Ich halte euch nicht fest. Ich höre zu, wenn ihr da seid.",
+        "who": "katze",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Die Herzen sind zurück, weil die kleine Katze ehrlich war und gewartet hat.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     }
+    ],
+    "title": "Die kleine Katze und ihre Herzen"
+   }
+  }
+ ]
+}

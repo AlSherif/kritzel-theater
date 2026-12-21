@@ -1,0 +1,527 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "cat-by-tree-sideways__tone-funny-r2",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "funny",
+ "variant": "tone:funny@r2",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.001169872,
+ "latencyMs": 9756,
+ "title": "Die kleine Katze und Pling!",
+ "scenes": 3,
+ "estimatedSeconds": 59.2,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 9
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/cat-by-tree-sideways__tone-funny-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2265,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3289,
+ "reasoningTokens": 1425,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9756,
+   "costUsd": 0.001169872,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 2867,
+   "outputTokens": 3289,
+   "reasoningTokens": 1425,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Katze und Pling!",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Die kleine Katze sitzt mit ihren drei Herzen da, doch die Herzen hüpfen plötzlich weg."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "summary": "Die Katze sucht überall und macht dabei lustige Fehler: unter der Pfote, im Ohr und hinter dem Schwanz."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "summary": "Überraschung: Die Herzen wollten nur kuscheln. Sie kommen zurück und setzen sich wieder über die Katze."
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f1",
+      "voice": "high"
+     },
+     {
+      "role": "herz1",
+      "name": "das kleine Herz",
+      "figure": "f2",
+      "voice": "high"
+     },
+     {
+      "role": "herz2",
+      "name": "das kleine Herz",
+      "figure": "f3",
+      "voice": "high"
+     },
+     {
+      "role": "herz3",
+      "name": "das kleine Herz",
+      "figure": "f4",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "right"
+       },
+       {
+        "role": "herz1",
+        "figure": "f2",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 0.11,
+        "looks": "right"
+       },
+       {
+        "role": "herz2",
+        "figure": "f3",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "left"
+       },
+       {
+        "role": "herz3",
+        "figure": "f4",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die kleine Katze sitzt friedlich da. Über ihrem Kopf schimmern drei kleine Herzen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Was für ein schöner Tag! Pling!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "herz1",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "herz2",
+        "text": "",
+        "x": 0.42,
+        "y": 0.42,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "herz3",
+        "text": "",
+        "x": 0.86,
+        "y": 0.42,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Huch! Meine Herzen hüpfen weg! Kommt zurück! Pling!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wiggle",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.5,
+        "y": 0.78,
+        "size": 1.21,
+        "looks": "left"
+       },
+       {
+        "role": "herz1",
+        "figure": "f2",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 0.11,
+        "looks": "right"
+       },
+       {
+        "role": "herz2",
+        "figure": "f3",
+        "x": 0.18,
+        "y": 0.68,
+        "size": 0.1,
+        "looks": "left"
+       },
+       {
+        "role": "herz3",
+        "figure": "f4",
+        "x": 0.86,
+        "y": 0.68,
+        "size": 0.1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich suche überall! Unter meiner Pfote? Pling!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.3,
+        "y": 0.78,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "herz3",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Aha! Da kitzelt etwas! Sicher steckt ein Herz in meinem Ohr!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "katze",
+        "text": "",
+        "x": 0.72,
+        "y": 0.78,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Die Katze sucht im Ohr, hinter dem Schwanz und sogar unter der Nase.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Unter der Nase? Auch nicht! Pling, wo seid ihr?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.62,
+        "y": 0.75,
+        "size": 1.21,
+        "looks": "right"
+       },
+       {
+        "role": "herz1",
+        "figure": "f2",
+        "x": 0.2,
+        "y": 0.55,
+        "size": 0.11,
+        "looks": "left"
+       },
+       {
+        "role": "herz2",
+        "figure": "f3",
+        "x": 0.18,
+        "y": 0.68,
+        "size": 0.1,
+        "looks": "left"
+       },
+       {
+        "role": "herz3",
+        "figure": "f4",
+        "x": 0.88,
+        "y": 0.6,
+        "size": 0.1,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Vielleicht wollen meine Herzen nur... umarmt werden?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "herz1",
+          "text": "",
+          "x": 0.62,
+          "y": 0.2,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herz2",
+          "text": "",
+          "x": 0.53,
+          "y": 0.31,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herz3",
+          "text": "",
+          "x": 0.74,
+          "y": 0.31,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Da kommen die Herzen zurück! Sie wollten nur kuscheln und setzen sich wieder über die Katze.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ihr seid wieder da! Pling, pling, pling!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "katze",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

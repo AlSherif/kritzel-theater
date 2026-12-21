@@ -1,0 +1,1297 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "path-three-screens__tone-dreamy-r2",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "tone": "dreamy",
+ "variant": "tone:dreamy@r2",
+ "formatVersion": 1,
+ "failure": "AuthorInvalid",
+ "problems": [
+  "tooLong (scene null)"
+ ],
+ "valid": false,
+ "sends": 2,
+ "repaired": true,
+ "costUsd": 0.002655688,
+ "latencyMs": 14527,
+ "title": null,
+ "scenes": null,
+ "estimatedSeconds": null,
+ "look": null,
+ "mood": null,
+ "answeredMood": null,
+ "answeredLook": null,
+ "needs": null,
+ "takenFromBackground": null,
+ "endsMissing": null,
+ "noWeather": null,
+ "script": null,
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7246,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 6973,
+ "reasoningTokens": 2196,
+ "promptText": "Quaki gets lost and asks the cat and the owl for the way home.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9757,
+   "costUsd": 0.00132293,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Meta",
+   "finishReason": "stop",
+   "inputTokens": 4525,
+   "outputTokens": 3718,
+   "reasoningTokens": 1244,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Quaki's Sparkling Way Home",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "On the meadow, Quaki realizes he has hopped too far and cannot find the way home. Hoppel decides to go with him to ask for help."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "Quaki and Hoppel ask the little cat for the way home. The cat shows them a sparkling path that only glows while friends stay close together."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "The sleepy owl almost falls asleep, and the sparkles fade when Quaki hops ahead alone. He returns to Hoppel, and together the path glows again."
+     },
+     {
+      "scene": 4,
+      "id": "",
+      "place": "p1",
+      "summary": "Quaki and Hoppel follow the sparkling path home to the meadow, where one little sparkle stays behind by the pink box."
+     }
+    ],
+    "cast": [
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "high"
+     },
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "f1",
+      "voice": "high"
+     },
+     {
+      "role": "cat",
+      "name": "die kleine Katze",
+      "figure": "f9",
+      "voice": "normal"
+     },
+     {
+      "role": "owl",
+      "name": "die Eule",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "On the green meadow, Quaki looked left and right, and then he looked very surprised.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Oh no, Hoppel. I hopped and hopped, and now I do not know the way home.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "quaki",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Do not worry, Quaki. I will stay right beside you. Let us ask the little cat.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "quaki",
+          "text": "",
+          "x": 0.5,
+          "y": 0.55,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "hoppel",
+          "text": "",
+          "x": 0.38,
+          "y": 0.5,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       }
+      ],
+      "stageWish": "Soft white clouds drift slowly over the meadow."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.18,
+        "y": 0.7,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.08,
+        "y": 0.66,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "cat",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Hello, little cat. Please, can you show us the way home?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "cat",
+        "text": "Yes. Follow the tiny hearts. They sparkle only while you two stay close and hop together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "cat",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "I hear you. Close together, hop by hop. Ready, Quaki?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "quaki",
+          "text": "",
+          "x": 0.82,
+          "y": 0.72,
+          "side": "none",
+          "seconds": 3,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "hoppel",
+          "text": "",
+          "x": 0.7,
+          "y": 0.68,
+          "side": "none",
+          "seconds": 3,
+          "amount": 0
+         }
+        ]
+       }
+      ],
+      "stageWish": "A gentle sparkling heart path glows on the ground between the friends."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.2,
+        "y": 0.82,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.1,
+        "y": 0.78,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "owl",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Whooo... hello, little friends. The sparkling way home goes back through the meadow.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Thank you, owl! I will hop quickly, all by myself, to find it fast.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.72,
+        "y": 0.85,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Quaki, wait! The sparkles have gone. They only glow when we stay close together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.28,
+        "y": 0.82,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "quaki",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "That is right. Together you shine. Now go gently, and good night.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "quaki",
+          "text": "",
+          "x": 0.85,
+          "y": 0.88,
+          "side": "none",
+          "seconds": 3,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "hoppel",
+          "text": "",
+          "x": 0.73,
+          "y": 0.84,
+          "side": "none",
+          "seconds": 3,
+          "amount": 0
+         }
+        ]
+       }
+      ],
+      "stageWish": "Red autumn leaves sparkle softly, and the sparkle path fades when Quaki hops alone, then glows again when the friends are together."
+     },
+     {
+      "scene": 4,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": true,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.2,
+        "y": 0.55,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.1,
+        "y": 0.5,
+        "size": 0.35,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "quaki",
+          "text": "",
+          "x": 0.42,
+          "y": 0.44,
+          "side": "none",
+          "seconds": 3,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "hoppel",
+          "text": "",
+          "x": 0.31,
+          "y": 0.36,
+          "side": "none",
+          "seconds": 3,
+          "amount": 0
+         }
+        ]
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 5,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "left"
+       },
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "clouds",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Look, Hoppel! We are home. And we got here because we stayed together.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Yes, Quaki. And now I can see one tiny sparkle by the pink box.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "narrator",
+        "text": "Quaki and Hoppel smiled. The magic path was gone, but one little sparkle stayed, to light their dreams.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": "One tiny heart-shaped sparkle glows softly beside the pink box."
+     }
+    ]
+   }
+  },
+  {
+   "kind": "repair",
+   "latencyMs": 4770,
+   "costUsd": 0.001332758,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 6110,
+   "outputTokens": 3255,
+   "reasoningTokens": 952,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f2",
+      "name": "Quaki",
+      "role": "quaki",
+      "voice": "high"
+     },
+     {
+      "figure": "f1",
+      "name": "Hoppel",
+      "role": "hoppel",
+      "voice": "high"
+     },
+     {
+      "figure": "f9",
+      "name": "die kleine Katze",
+      "role": "cat",
+      "voice": "normal"
+     },
+     {
+      "figure": "f13",
+      "name": "die Eule",
+      "role": "owl",
+      "voice": "deep"
+     }
+    ],
+    "look": "crayon",
+    "mood": "calm",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "On the meadow, Quaki realizes he has hopped too far and cannot find the way home. Hoppel decides to go with him to ask for help."
+     },
+     {
+      "id": "",
+      "place": "p2",
+      "scene": 2,
+      "summary": "Quaki and Hoppel ask the little cat for the way home. The cat shows them a sparkling path that only glows while friends stay close together."
+     },
+     {
+      "id": "",
+      "place": "p3",
+      "scene": 3,
+      "summary": "The sleepy owl almost falls asleep, and the sparkles fade when Quaki hops ahead alone. He returns to Hoppel, and together the path glows again."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 4,
+      "summary": "Quaki and Hoppel follow the sparkling path home to the meadow, where one little sparkle stays behind by the pink box."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "Soft white clouds drift slowly over the meadow.",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "On the meadow, Quaki looked around and felt lost.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, Hoppel, I do not know the way home.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Do not worry. Stay beside me. Let us ask the little cat.",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 1,
+          "side": "none",
+          "text": "",
+          "who": "quaki",
+          "x": 0.5,
+          "y": 0.55
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 1,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.38,
+          "y": 0.5
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p2",
+      "scene": 2,
+      "stageWish": "A gentle sparkling heart path glows on the ground between the friends.",
+      "start": [
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.18,
+        "y": 0.7
+       },
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.08,
+        "y": 0.66
+       },
+       {
+        "figure": "f9",
+        "looks": "left",
+        "role": "cat",
+        "size": 1.21,
+        "x": 0.66,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Hello, little cat. Please, show us the way home?",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Follow the tiny hearts. They sparkle while you stay close together.",
+        "who": "cat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "cat",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Close together, hop by hop. Ready, Quaki?",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "quaki",
+          "x": 0.82,
+          "y": 0.72
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.7,
+          "y": 0.68
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p3",
+      "scene": 3,
+      "stageWish": "Red autumn leaves sparkle softly, and the sparkle path fades when Quaki hops alone, then glows again when the friends are together.",
+      "start": [
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.2,
+        "y": 0.82
+       },
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.1,
+        "y": 0.78
+       },
+       {
+        "figure": "f13",
+        "looks": "left",
+        "role": "owl",
+        "size": 2.35,
+        "x": 0.5,
+        "y": 0.86
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Whooo... hello. The sparkling way goes back through the meadow.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Thank you! I will hop fast, all by myself!",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.72,
+        "y": 0.85
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Wait! The sparkles have gone. They glow when we are together.",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "parts": [],
+        "seconds": 1,
+        "side": "none",
+        "text": "",
+        "who": "quaki",
+        "x": 0.28,
+        "y": 0.82
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes. Together you shine. Go gently, and good night.",
+        "who": "owl",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "quaki",
+          "x": 0.85,
+          "y": 0.88
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.73,
+          "y": 0.84
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "pan"
+     },
+     {
+      "id": "",
+      "journey": true,
+      "place": "p1",
+      "scene": 4,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.2,
+        "y": 0.55
+       },
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.1,
+        "y": 0.5
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "together",
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "quaki",
+          "x": 0.42,
+          "y": 0.44
+         },
+         {
+          "action": "move",
+          "amount": 0,
+          "seconds": 2,
+          "side": "none",
+          "text": "",
+          "who": "hoppel",
+          "x": 0.31,
+          "y": 0.36
+         }
+        ],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 5,
+      "stageWish": "One tiny heart-shaped sparkle glows softly beside the pink box.",
+      "start": [
+       {
+        "figure": "f2",
+        "looks": "left",
+        "role": "quaki",
+        "size": 0.54,
+        "x": 0.42,
+        "y": 0.44
+       },
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "hoppel",
+        "size": 0.35,
+        "x": 0.31,
+        "y": 0.36
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "clouds",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Look! We are home, because we stayed together.",
+        "who": "quaki",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Yes. See the tiny sparkle by the pink box?",
+        "who": "hoppel",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "One little sparkle stayed to light their dreams.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Quaki's Sparkling Way Home"
+   }
+  }
+ ]
+}

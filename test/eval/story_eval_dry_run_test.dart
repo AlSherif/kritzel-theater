@@ -510,7 +510,7 @@ void main() {
     expect({
       for (final p in round2Prompts({Round2Run.seeds})) p.input,
     }, hasLength(2), reason: 'the ideas take the inputs in turn');
-    expect(count(Round2Run.newSeeds), newSeeds.length * round2SeedBases.length);
+    expect(count(Round2Run.newSeeds), newSeeds.length);
     expect(count(Round2Run.combos), 2 * round2Combos.length);
     expect(round2RunsFrom({'KRITZEL_STORY_ROUND2': 'all'}),
         Round2Run.values.toSet());

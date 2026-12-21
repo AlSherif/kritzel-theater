@@ -1,0 +1,347 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "cat-by-tree-sideways__tone-exciting-r1",
+ "input": "cat-by-tree-sideways",
+ "language": "de",
+ "flow": "write",
+ "tone": "exciting",
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0025579,
+ "latencyMs": 17132,
+ "title": "Die kleine Katze und ihre Herzen",
+ "scenes": 2,
+ "estimatedSeconds": 17.3,
+ "look": "crayon",
+ "mood": "exciting",
+ "answeredMood": "exciting",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 5
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__tone-exciting-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 2387,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 4094,
+ "reasoningTokens": 2476,
+ "promptText": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 17132,
+   "costUsd": 0.0025579,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 5109,
+   "outputTokens": 4094,
+   "reasoningTokens": 2476,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Katze und ihre Herzen",
+    "mood": "exciting",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Die kleine Katze sitzt auf ihrem Bodenstrich. Plötzlich pustet der Wind ihre Herzen weg, und die Katze ruft: Schnell!"
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "summary": "Die Katze streckt sich, fängt ihre Herzen im letzten Moment ein und ruft: Ich hab euch alle drei!"
+     }
+    ],
+    "cast": [
+     {
+      "role": "katze",
+      "name": "die kleine Katze",
+      "figure": "f1",
+      "voice": "high"
+     },
+     {
+      "role": "herzoben",
+      "name": "das kleine Herz",
+      "figure": "f2",
+      "voice": "normal"
+     },
+     {
+      "role": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "f3",
+      "voice": "normal"
+     },
+     {
+      "role": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "f4",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       },
+       {
+        "role": "herzoben",
+        "figure": "f2",
+        "x": 0.62,
+        "y": 0.2,
+        "size": 0.11,
+        "looks": "right"
+       },
+       {
+        "role": "herzlinks",
+        "figure": "f3",
+        "x": 0.53,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "right"
+       },
+       {
+        "role": "herzrechts",
+        "figure": "f4",
+        "x": 0.74,
+        "y": 0.31,
+        "size": 0.1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Huch! Der Wind pustet meine Herzen weg!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "herzlinks",
+          "text": "",
+          "x": 0.08,
+          "y": 0.25,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herzrechts",
+          "text": "",
+          "x": 0.93,
+          "y": 0.2,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Schnell, sie sind schon fast weg!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "exit",
+        "who": "herzoben",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "top",
+        "seconds": 1,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "katze",
+        "figure": "f1",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       },
+       {
+        "role": "herzlinks",
+        "figure": "f3",
+        "x": 0.08,
+        "y": 0.25,
+        "size": 0.1,
+        "looks": "right"
+       },
+       {
+        "role": "herzrechts",
+        "figure": "f4",
+        "x": 0.93,
+        "y": 0.2,
+        "size": 0.1,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Halt! Bleibt hier, meine Herzen!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "together",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": [
+         {
+          "action": "move",
+          "who": "herzlinks",
+          "text": "",
+          "x": 0.4,
+          "y": 0.3,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         },
+         {
+          "action": "move",
+          "who": "herzrechts",
+          "text": "",
+          "x": 0.6,
+          "y": 0.3,
+          "side": "none",
+          "seconds": 2,
+          "amount": 0
+         }
+        ]
+       },
+       {
+        "action": "effect",
+        "who": "katze",
+        "text": "stretch",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "katze",
+        "text": "Ich hab euch! Alle drei!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "end",
+        "who": "stage",
+        "text": "wind",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}
