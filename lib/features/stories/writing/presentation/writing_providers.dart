@@ -10,9 +10,12 @@ import '../../stage_sets/stage_sets.dart';
 import '../../library/library.dart';
 import '../data/create_story_choices.dart';
 import '../data/openrouter_script_author.dart';
+import '../data/openrouter_story_translator.dart';
 import '../data/story_material.dart';
 import '../domain/one_tap_story_use_case.dart';
 import '../domain/script_author.dart';
+import '../domain/story_translator.dart';
+import '../domain/translate_story_use_case.dart';
 
 /// The writer (plan script-author): on `ai_access`'s gateway, the story slot.
 final scriptAuthorProvider = Provider<ScriptAuthor>(
@@ -55,4 +58,14 @@ final oneTapStoryProvider = Provider<OneTapStory>((ref) => OneTapStory(
       material: ref.watch(storyMaterialProvider),
       author: ref.watch(scriptAuthorProvider),
       library: ref.watch(storyLibraryProvider),
+    ));
+
+/// The translator (plan versions-and-translation): on `ai_access`'s gateway, the story slot.
+final storyTranslatorProvider = Provider<StoryTranslator>(
+    (ref) => OpenRouterStoryTranslator(ref.watch(aiGatewayProvider)));
+
+/// "Translate this story" as a use case: the translator and the story store.
+final translateStoryProvider = Provider<TranslateStory>((ref) => TranslateStory(
+      library: ref.watch(storyLibraryProvider),
+      translator: ref.watch(storyTranslatorProvider),
     ));

@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import '../../script/script.dart';
+import 'script_author.dart' show AuthorAiProblem;
+
+/// Translates a story's texts (plan versions-and-translation, Decision 6): the port in
+/// `writing/domain`, its adapter on `ai_access`'s gateway in `writing/data` (the `story` slot,
+/// text only). Nothing is sent without the family's tap: the caller asks `ensureAiSend` with
+/// [estimateCostUsd] first. Throws a [TranslationProblem].
+abstract interface class StoryTranslator {
+  /// [texts] (as `storyTexts` lists them) and the story's [title] from language [from] into
+  /// [to] (BCP 47, `de` or `en`): one answer, one retry when it is cut off or unreadable, one
+  /// repair round when an id is missing or a text is empty or too long. The result names every
+  /// id of [texts], each within its stored limit.
+  Future<TranslatedTexts> translate(List<ScriptText> texts, String title,
+      {required String from, required String to});
+
+  /// What one [translate] may cost at most in USD: the first send, the retry and the repair
+  /// (review B7); null when the price is unknown (offline, not connected, no consent yet).
+  Future<double?> estimateCostUsd(List<ScriptText> texts, String title,
+      {required String from, required String to});
+}
+
+/// What the translator wrote: the [title] and a text per id, the [answer] as the model wrote it
+/// (never cut or dropped), who answered and what it cost.
+final class TranslatedTexts {
+  TranslatedTexts(
+      {required this.title,
+      required Map<String, String> texts,
+      this.answer = const {},
+      this.model,
+      this.costUsd,
+      this.sends = 1})
+      : texts = Map.unmodifiable(texts);
+
+  final String title;
+  final Map<String, String> texts;
+  final Map<String, Object?> answer;
+  final String? model;
+
+  /// What the sends cost as the provider reported it; null when it didn't say.
+  final double? costUsd;
+
+  /// How many requests were sent (1 to 3).
+  final int sends;
+}
+
+/// Why a translation failed.
+sealed class TranslationProblem implements Exception {
+  const TranslationProblem({this.costUsd, this.sends = 0});
+
+  /// What the sends so far cost, as far as known.
+  final double? costUsd;
+
+  /// How many requests were sent (0 when nothing went out).
+  final int sends;
+}
+
+/// The AI request failed ([problem], one to one with `ai_access`'s `AiProblem`).
+final class TranslationAiFailed extends TranslationProblem {
+  const TranslationAiFailed(this.problem,
+      {this.dailyLimitResetsAt, super.costUsd, super.sends});
+
+  final AuthorAiProblem problem;
+
+  /// When a free model's daily limit resets (UTC), for [AuthorAiProblem.rateLimited].
+  final DateTime? dailyLimitResetsAt;
+
+  @override
+  String toString() => 'TranslationAiFailed(${problem.name})';
+}
+
+/// The answer still misses texts, or has empty or too long ones, after the repair round
+/// ([problems]); or the translated story breaks a rule the original kept (too long to play).
+/// [answer] is the last answer (paid for, never dropped).
+final class TranslationInvalid extends TranslationProblem {
+  TranslationInvalid(List<String> problems,
+      {this.answer, super.costUsd, super.sends})
+      : problems = List.unmodifiable(problems);
+
+  final List<String> problems;
+  final Map<String, Object?>? answer;
+
+  @override
+  String toString() => 'TranslationInvalid($problems)';
+}
+
+/// The story is too long for one request (the gateway's text limit); nothing was sent.
+final class TranslationTooLong extends TranslationProblem {
+  const TranslationTooLong();
+
+  @override
+  String toString() => 'TranslationTooLong()';
+}
