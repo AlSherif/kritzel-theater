@@ -28,6 +28,12 @@ abstract interface class ScriptAuthor {
   /// unknown (offline, not connected, no consent yet).
   Future<double?> estimateCostUsd(StoryRequest request,
       {StoryScript? changing, List<ChangeRequest> changes = const []});
+
+  /// What one [write] in [language] may cost at most in USD for the largest request the writer
+  /// takes ([maxStoryInputCharacters] of input; the first send, the retry and the repair): the
+  /// bound the one-tap story asks the cost gate with before its figures and stage set exist
+  /// (plan one-tap-story, Decision 5). Null when the price is unknown.
+  Future<double?> maxCostUsd(String language);
 }
 
 /// One change the family asks for: for [scene] (a `Scene.id`), or the whole story (null).

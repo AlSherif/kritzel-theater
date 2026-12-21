@@ -123,6 +123,9 @@ void main() {
       await saveSample(tester, testStory, 'de');
       await saveSample(tester, testSecondStory, 'en');
       await pumpHome(tester, size, locale: const Locale('de'));
+      // At the bottom of the home (plan one-tap-story): scrolled to on a phone.
+      await tester.ensureVisible(find.byKey(const ValueKey('playSampleShow')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('playSampleShow')));
       await pumpUntilRealIo(tester, () => stage.played.isNotEmpty,
           what: 'the sample story');
@@ -136,6 +139,9 @@ void main() {
     await saveSample(tester, testStory, 'de');
     await saveSample(tester, testSecondStory, 'en');
     await pumpHome(tester, const Size(390, 844), locale: const Locale('en'));
+    // At the bottom of the home (plan one-tap-story): scrolled to on a phone.
+    await tester.ensureVisible(find.byKey(const ValueKey('playSampleShow')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('playSampleShow')));
     await pumpUntilRealIo(tester, () => stage.played.isNotEmpty,
         what: 'the sample story');
@@ -145,6 +151,9 @@ void main() {
   testWidgets('plays the built-in show when the sample story was deleted',
       (tester) async {
     await pumpHome(tester, const Size(1366, 1024), locale: const Locale('de'));
+    // At the bottom of the home (plan one-tap-story): scrolled to on a phone.
+    await tester.ensureVisible(find.byKey(const ValueKey('playSampleShow')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('playSampleShow')));
     await pumpUntilRealIo(
         tester, () => find.byType(TheaterScreen).evaluate().isNotEmpty,
@@ -163,6 +172,9 @@ void main() {
     await saveSample(tester, testStory, 'de');
     catalog.ids.clear();
     await pumpHome(tester, const Size(390, 844), locale: const Locale('de'));
+    // At the bottom of the home (plan one-tap-story): scrolled to on a phone.
+    await tester.ensureVisible(find.byKey(const ValueKey('playSampleShow')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('playSampleShow')));
     await pumpUntilRealIo(
         tester, () => find.byType(TheaterScreen).evaluate().isNotEmpty,

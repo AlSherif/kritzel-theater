@@ -1,0 +1,377 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// "Create a story" and "One picture, one tap" (plan one-tap-story, T3) at phone and tablet
+// sizes, in English and German: the chooser with the way used last time, the one-tap screen
+// without an AI account, a run from picked photos to the review, the crop step for a photo
+// whose paper isn't found, "Stop" and the writer failing. A fake chain, a fake writer and fake
+// photos: nothing leaves the device. Synthetic pictures only.
+
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations_de.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations_en.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show aiAccountConnectedProvider;
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryMarks;
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show stageSetFlatsProvider;
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/create_story_choices.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
+import '../../drawings/library_tabs/library_tab_harness.dart';
+import 'fake_find_figures.dart';
+import 'fake_script_author.dart';
+
+class _Painter implements FlatPainter {
+  @override
+  Future<String> stamp(FlatRecipe recipe) async => 'v1';
+
+  @override
+  Future<Uint8List> paint(FlatRecipe recipe) async =>
+      Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]);
+}
+
+class _Photo implements PickedPhoto {
+  _Photo(this.bytes);
+
+  final Uint8List bytes;
+  var discarded = false;
+
+  @override
+  Future<Uint8List> readBytes() async => bytes;
+
+  @override
+  Future<void> discard() async => discarded = true;
+}
+
+class _Source implements PhotoSource {
+  List<_Photo> next = [];
+  int? limit;
+
+  @override
+  Future<PickedPhoto?> takePhoto() async =>
+      next.isEmpty ? null : next.removeAt(0);
+
+  @override
+  Future<List<PickedPhoto>> pickPhotos(
+      {int limit = maxPhotosPerSession}) async {
+    this.limit = limit;
+    final picked = next;
+    next = [];
+    return picked;
+  }
+}
+
+/// Records what it was asked to play.
+final class _Stage implements StoryStage {
+  final played = <Story>[];
+
+  @override
+  Future<void> playStory(BuildContext context, StoryId story) async {}
+
+  @override
+  Future<void> playDraft(BuildContext context, Story story) async =>
+      played.add(story);
+
+  @override
+  Future<void> playStageSet(BuildContext context, StageSet set,
+      {required bool Function(FigureRef figure) available,
+      List<ShowFigure> extras = const [],
+      bool stored = true}) async {}
+
+  @override
+  Future<void> tryOnStage(BuildContext context, {StageSetId? stageSet}) async {}
+}
+
+void main() {
+  final h = LibraryTabHarness.install();
+  late FakeFindFigures chain;
+  late FakeScriptAuthor author;
+  late _Source source;
+  late _Stage stage;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(aiTestConsent);
+    h.remover.painted = libraryRealJpeg;
+    chain = FakeFindFigures(h);
+    author = FakeScriptAuthor(title: 'Mimi im Garten');
+    source = _Source();
+    stage = _Stage();
+  });
+
+  Future<void> pumpHome(WidgetTester tester, Size size,
+      {String locale = 'en', bool connected = true}) async {
+    await h.pump(
+        tester,
+        size,
+        Builder(
+            builder: (context) => TextButton(
+                key: const ValueKey('openCreate'),
+                onPressed: () => openCreateStory(context),
+                child: const Text('open'))),
+        locale: locale,
+        extra: [
+          findFiguresProvider.overrideWithValue(chain),
+          scriptAuthorProvider.overrideWithValue(author),
+          photoSourceProvider.overrideWithValue(source),
+          storyStageProvider.overrideWithValue(stage),
+          stageSetFlatsProvider
+              .overrideWithValue(StageSetFlats(h.stageSets, _Painter())),
+          aiAccountConnectedProvider.overrideWith((ref) async => connected),
+        ]);
+  }
+
+  Future<void> openOneTap(WidgetTester tester) async {
+    await h.tapKey(tester, 'openCreate');
+    await h.tapKey(tester, 'createFromPicture');
+    expect(find.byType(OneTapScreen), findsOneWidget);
+  }
+
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    final l10n = locale == 'en' ? AppLocalizationsEn() : AppLocalizationsDe();
+
+    testWidgets(
+        'the chooser: two ways in order, the last one marked ($label, '
+        '$locale)', (tester) async {
+      await pumpHome(tester, size, locale: locale);
+      await h.tapKey(tester, 'openCreate');
+      expect(find.text(l10n.createStory), findsOneWidget);
+      final picture =
+          tester.getTopLeft(find.byKey(const ValueKey('createFromPicture')));
+      final library =
+          tester.getTopLeft(find.byKey(const ValueKey('createFromLibrary')));
+      expect(picture.dy, lessThan(library.dy));
+      expect(find.text(l10n.createFromPicture), findsOneWidget);
+      expect(find.text(l10n.createFromLibraryLine), findsOneWidget);
+      expect(find.text(l10n.createStoryLastTime), findsNothing);
+      expect(
+          tester
+              .getSize(find.byKey(const ValueKey('createFromLibrary')))
+              .height,
+          greaterThanOrEqualTo(96));
+
+      // "Build from your library" opens the maker and is remembered.
+      await h.tapKey(tester, 'createFromLibrary');
+      expect(find.byType(StoryMakerScreen), findsOneWidget);
+      expect(
+          await tester.runAsync(CreateStoryChoices().last), StoryMaking.picks);
+      await tester.tap(find.byType(BackButton));
+      await h.settle(tester);
+      await h.tapKey(tester, 'openCreate');
+      expect(
+          find.byKey(const ValueKey('createFromLibrary-last')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('createFromPicture-last')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('without an AI account it says so ($label, $locale)',
+        (tester) async {
+      await pumpHome(tester, size, locale: locale, connected: false);
+      await openOneTap(tester);
+      expect(find.text(l10n.oneTapNoAccount), findsOneWidget);
+      expect(find.byKey(const ValueKey('oneTapSettings')), findsOneWidget);
+      expect(find.byKey(const ValueKey('oneTapPickPhotos')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'two picked photos: one tap makes the story and opens its review '
+        '($label, $locale)', (tester) async {
+      await pumpHome(tester, size, locale: locale);
+      await openOneTap(tester);
+      expect(find.text(l10n.createFromPicture), findsOneWidget);
+      await tester.enterText(
+          find.byKey(const ValueKey('oneTapPrompt')), 'Die Katze heißt Mimi');
+      await h.tapKey(tester, 'oneTapLanguage-de');
+      source.next = [
+        _Photo(Uint8List.fromList([1, 2, 3])),
+        _Photo(Uint8List.fromList([4, 5, 6])),
+      ];
+      await h.tapKey(tester, 'oneTapPickPhotos');
+      await h.settle(tester);
+      expect(source.limit, StageSetLimits.maxScreens);
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      expect(chain.hints, ['Die Katze heißt Mimi', 'Die Katze heißt Mimi']);
+      expect(author.requests.single.language, 'de');
+      final stored = (await tester.runAsync(h.stories.stories))!.single;
+      expect(stored.title, 'Mimi im Garten');
+      expect(stored.marks, contains(StoryMarks.madeFromPicture));
+      expect((await tester.runAsync(h.stageSets.stageSets))!, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'a photo without found paper opens the crop step ($label, $locale)',
+        (tester) async {
+      await pumpHome(tester, size, locale: locale);
+      await openOneTap(tester);
+      chain.paperNotFound = 1;
+      source.next = [
+        _Photo(Uint8List.fromList([1, 2, 3]))
+      ];
+      await h.tapKey(tester, 'oneTapTakePhoto');
+      expect(find.byKey(const ValueKey('cropCornerEditor')), findsOneWidget);
+      expect(find.text(l10n.scanAdjustHint), findsOneWidget);
+      await h.tapKey(tester, 'scanSave');
+      await h.settle(tester);
+      expect(chain.corners, hasLength(2));
+      expect(chain.corners.last, isNotNull);
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('skipping the crop step makes nothing', (tester) async {
+    await pumpHome(tester, librarySizes.first.$1);
+    await openOneTap(tester);
+    chain.paperNotFound = 1;
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await h.tapKey(tester, 'oneTapTakePhoto');
+    await h.tapKey(tester, 'scanSkip');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('oneTapChoosing')), findsOneWidget);
+    expect(chain.hints, isEmpty);
+    expect(author.requests, isEmpty);
+  });
+
+  testWidgets(
+      'the writer fails: try again writes on the same stage set; the '
+      'progress shows every step', (tester) async {
+    await pumpHome(tester, librarySizes[2].$1);
+    await openOneTap(tester);
+    author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await h.tapKey(tester, 'oneTapPickPhotos');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
+    for (final key in [
+      'oneTapRow-looking-0',
+      'oneTapRow-cutting-0',
+      'oneTapRow-stageSet-all',
+      'oneTapRow-writing-all',
+    ]) {
+      expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+    }
+    expect(find.byKey(const ValueKey('oneTapToMaker')), findsOneWidget);
+    await h.tapKey(tester, 'writingRetry');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+    expect(author.requests, hasLength(2));
+    expect((await tester.runAsync(h.stageSets.stageSets))!, hasLength(1));
+  });
+
+  testWidgets(
+      'declining the gate keeps the pictures; the notice names them; "Make '
+      'the story" takes one tap while the gate is asked', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final l10n = AppLocalizationsEn();
+    await pumpHome(tester, librarySizes.first.$1);
+    await openOneTap(tester);
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await h.tapKey(tester, 'oneTapPickPhotos');
+    expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+    await h.tapKey(tester, 'parentGateCancel');
+    expect(find.byKey(const ValueKey('oneTapPictures')), findsOneWidget);
+    // The picture goes to the AI scan: the notice says so, not "text only".
+    await tester.ensureVisible(find.byKey(const ValueKey('oneTapNotice')));
+    expect(find.textContaining(l10n.aiSendNoticePictures(1)), findsOneWidget);
+    expect(find.textContaining(l10n.aiSendNoticeText), findsNothing);
+    expect(chain.hints, isEmpty);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('oneTapGo')));
+    await tester.tap(find.byKey(const ValueKey('oneTapGo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+    expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('oneTapGo')))
+            .onPressed,
+        isNull);
+    await h.tapKey(tester, 'parentGateCancel');
+    expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('oneTapGo')))
+            .onPressed,
+        isNotNull);
+    expect(author.requests, isEmpty);
+  });
+
+  testWidgets(
+      'while "try again" writes, the failure and its buttons are gone and the '
+      'writing row runs', (tester) async {
+    await pumpHome(tester, librarySizes[1].$1);
+    await openOneTap(tester);
+    author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await h.tapKey(tester, 'oneTapPickPhotos');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
+    author.hold();
+    await tester.ensureVisible(find.byKey(const ValueKey('writingRetry')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('writingRetry')));
+    for (var i = 0; i < 500 && author.requests.length < 2; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    expect(author.requests, hasLength(2));
+    expect(find.byKey(const ValueKey('writingProblem')), findsNothing);
+    expect(find.byKey(const ValueKey('oneTapToMaker')), findsNothing);
+    expect(find.byKey(const ValueKey('oneTapStop')), findsNothing);
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('oneTapRow-writing-all')),
+            matching: find.byType(CircularProgressIndicator)),
+        findsOneWidget);
+    author.release();
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+  });
+
+  testWidgets(
+      'stop while writing keeps the stage set; the late story is a draft',
+      (tester) async {
+    await pumpHome(tester, librarySizes[3].$1);
+    await openOneTap(tester);
+    author.hold();
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    // Not settled: the writing row's spinner runs until the writer answers.
+    await tester.tap(find.byKey(const ValueKey('oneTapPickPhotos')));
+    for (var i = 0; i < 500 && author.requests.isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    expect(author.requests, hasLength(1));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('oneTapStop')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('oneTapStopped')), findsOneWidget);
+    expect((await tester.runAsync(h.stageSets.stageSets))!, hasLength(1));
+    author.release();
+    await h.settle(tester);
+    final stored = (await tester.runAsync(h.stories.stories))!;
+    expect(stored.single.isDraft, isTrue);
+    await h.tapKey(tester, 'oneTapClose');
+    expect(find.byType(OneTapScreen), findsNothing);
+  });
+}

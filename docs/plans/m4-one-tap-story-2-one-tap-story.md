@@ -299,3 +299,84 @@ v4 and the marks set from the start (Decision 14), the AI scan's note (Decision 
 unknown fields and newer versions: the format work moved to plan 1 (its Decision 12), this plan sets the marks only.
 Approved by the owner 2026-12-20
 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-20: branch `feat/one-tap-story` at 20612fe (origin/main b6fcb97 = plan 1 merged as PR #151, plus plan 1's
+  two notes commits); baseline fe5f95c; worktree clean before the first edit.
+- T1 done (0894250): `FindFigures` port + `FindFiguresChain` (`scanning/domain/find_figures_use_case.dart`), events
+  `Analysing`, `Analysed(findings)`, `AnalysisFailed`, `Cutting`, ends `FiguresSaved`/`FiguresFound` (save off)/
+  `FindFailed`/`FindStopped` (added: a stop needs its own end), `done` future; `straighten(bytes, {corners})` (new
+  `StraightenPhoto.straighten`, so the caller keeps the photo for the crop step after `PaperNotFound`); model entries
+  `ai_scan/ai_scan_model.dart` and `review/review_model.dart` so `scanning/domain` stays pure; `findFiguresProvider`
+  exported. `AnalysisInput.hint` (≤ `maxScanHintLength` 1000, trimmed, blank = none), sent as a text part after the
+  image; the instructions got a "THE FAMILY'S WORDS" paragraph. The chain saves in "Cut more" mode (a drawing's saved
+  figures are left out and kept). Tests: chain with fakes (9), request with and without a hint.
+- T2 done (4e402c0, ai_access cd8988d): `FindFiguresStep` (`scanning/presentation/find_figures_step.dart`) at the end
+  of a scan: one "Find figures" (key `scanReviewFigures` kept), the switch "With the AI" (`findFiguresWithAi`,
+  `drawings.findFigures.withAi`, default on) only with an account; a run with a failed picture stays for "try again",
+  the next tap opens the review. `findFiguresIn` (exported) for "Stage set from an image": "Find the figures"
+  (`fromImageFindFigures`) on a picture without cut-outs, back with `draftHintOf`'s preselection. Decision: "connected"
+  is a new `aiAccountConnectedProvider` in `ai_access` (key stored, no network; refreshed on connect/disconnect), an
+  additive export, because no exported way said whether an account exists. `ensureAiSend(alsoSlots:)` done here too
+  (T3's path). `scanAnalyze` string removed. Tests: scan screen (AI first at the four sizes, switch off remembered,
+  German), from-image "Find the figures" (four sizes, en/de), cost gate two slots, connected provider; integration
+  `ai_scan_test`, `stage_set_drafts_test` adjusted. `flutter test test/features/drawings` 1,035 passed (before T2's
+  edits), `scanning` 102 passed after.
+- T4b done (8b06aca): `StoryMarks` (`library/domain/story_marks.dart`: `made-from-picture`, `made-from-picks`,
+  `made-from-idea`, `with-library-things`, `keptBy`), `StoryMaking` (`writing/domain/story_making.dart`);
+  `MakerInputs.making`/`keptMarks`, `draftOf(making:, kept:)`; `newVersionOf` keeps every mark but draft and sample.
+  The builder's stories now carry `made-from-picks` (maker tests updated).
+- T3 done (bb9318d drawings, 28a601b stories): `OneTapSession`, `OneTapStory` (+ `OneTapRun`, ends `OneTapDone`/
+  `OneTapStopped`/`OneTapWriteFailed`/`OneTapFailed`), `StoryRequestSource` port (implemented by `StoryMaterial`),
+  `ScriptAuthor.maxCostUsd` (the largest request × 3), `OneTapController`, `OneTapScreen`, `CreateStoryScreen` +
+  `createStoryWays` + `openCreateStory`, `CreateStoryChoices` (`stories.createStory.last`), home and Stories tab.
+  Decisions: (1) the draft rule takes out every non-fixed cut-out on every picture, analysed or not (one tap has no
+  step to choose them); (2) "Stop" while writing ends the run at once, the use case still stores a late story as a
+  draft; (3) after a writer failure: "Try again" and "Build from your library" with the stage set preselected,
+  instead of "Open the stage set" (stories reaches the stage set editor only inside `stage_sets`; the maker is the
+  existing flow); (4) straightened pictures stay in the library when the gate is declined: the screen keeps them with
+  "Make the story" and "Other pictures"; (5) the crop step for one photo is a new `drawings` export
+  `askPaperCorners` (the scan's corner editor and buttons, shared `CropStepLayout`); (6) German labels use the app's
+  word "Kulisse" for stage set; (7) the play button is an `IconButton.filled` (64 dp) in its own semantics node;
+  (8) small shared helpers: `storyReviewRoute`, `makerProblemOf`, `openWritingAiSettings`. No new port to wire in
+  `appOverrides()` (the one-tap provider is built from wired ones). Tests: use case with a fake chain on real stores
+  (9), screen and chooser at the four sizes (en/de alternating, 19), home order and doors, Stories tab play button;
+  `flutter test test/features/stories test/features/ai_access test/app` 1,119 passed.
+- T4c done (f8fa3ab): `scanUnknownsOf` (`ai_scan/domain/scan_unknowns.dart`: the answer's, the picture's and each
+  figure's extras and unknown tag categories) and the note on a picture's AI results (`aiResultsUnknowns`, a dialog
+  with the list); the integration `ai_scan_test` checks it with an extra field. Boundary fix 54a50b8 (the model entry).
+- T5 done (4e4e24a): C9 measured (`stage_set_usage_size_test.dart`, 300 stage sets × 3 screens × 6 figures, 300
+  stories, host debug JIT, medians): stage set 0.15 ms, screen 0.21 ms, figure 18.6 ms, plate 17.7 ms, `allUses`
+  25.7 ms; all under 100 ms, so no `stage_set_uses` index (Decision 9); numbers in `stories.md`, TASKS line kept.
+  Deviation: `flutter test` has no release mode, so only debug numbers.
+- T6 done (0fcf70f, 74b5fba): `test/eval/one_tap_eval.dart` + dry run + live test (skipped without a key). Live, the
+  app's defaults (`meta/muse-ember-1.1`, vision minimal, story low), German, six real photos, with a prompt naming one
+  figure: 6/6 stories, the name in the scan and the cast 6/6, actors whole 16/18 (host fallback path), 0.0101 USD;
+  without a prompt: 6/6 stories, 16/18, 0.0106 USD. Total 0.0207 USD (cap 0.10). Deviation: the cut runs the fallback
+  path (the on-device model doesn't run on the host); results in `ai-scan.md`, "The one-tap chain".
+- T7 docs done (76508e6): ADR-0017 amendment, ADR-0016 note, architecture §6 runtime view + glossary + `writing` size,
+  `drawings.md`, `stories.md` (Create a story, one tap, play button, C9), `ai_access.md`, FIRST_DRAFT.md (the home),
+  TASKS.md (batch line ticked, C9 numbers), log; OKF validator conformant.
+- T4 integration (`integration_test/one_tap_story_test.dart`, en/de walk, stop, failed scans, crop step, play and
+  chooser; `make_story_test` through the chooser; the sample tests scroll to the sample): first run on my own Android
+  phone emulator hung in `pumpAndSettle` inside the theater (Flame never settles); fixed by tapping play without
+  settling and closing the theater as `make_story_test` does.
+  Then 7/7 passed on the phone emulator (`one_tap_story_test`), and `make_story_test` (3), `sample_show_test` and
+  `sample_stories_test` passed there too (commit 14a536f). Not run on a tablet emulator or an iOS simulator (no
+  native change; CI runs Android phone and tablet).
+- Checks before review: `dart format` clean, `flutter analyze` clean, `flutter test` 3,053 passed (12 skipped),
+  `check_boundaries` 0 violations (fixed one: `scan_unknowns.dart` imported `library`'s internals), `check_spdx`,
+  `check_licenses` passed, OKF validator conformant, no drift change (build_runner not needed).
+- `/code-review` medium on the branch: 7 findings, fixed in 7a743e0 and 495343d: (1) the one-tap notice said "only
+  text" although the pictures go to the scan: now `AiSendNotice.estimated` with the pictures, estimated again when the
+  prompt or the language changes; (2) "Try again" after a story that couldn't be stored now stores it again without
+  the writer (`OneTapStory.keep`, no cost gate; the card offers it only there, `retryNotSaved`); (3) while "Try again"
+  writes, the failure card and its buttons are gone and the writing row runs; (4) "Make the story" can't start two
+  runs (busy while the gate is asked); (5) after a skipped crop step the screen goes back to straightening until every
+  photo is done; (6) a story that arrives after "Stop" and fails to store gets a second try; (7) the end of a scan
+  offers the AI for pictures never sent (not reproducible in the app today, since the step is rebuilt after "More
+  photos"; kept as a guard with a regression test). New tests: use case (2), screen (2), scan screen (1); 648 passed
+  in the affected folders.
+- After the rebase on origin/main 0b42cfb (PRs #150, #152; no conflicts): `flutter test` 3,058 passed (12 skipped),
+  `one_tap_story_test` 7/7 on the phone emulator; my emulator stopped and its AVDs deleted.
+- Intent: push `feat/one-tap-story` and open the PR (2026-12-21).

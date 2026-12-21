@@ -72,6 +72,33 @@ void main() {
       expect(scanFormatVersion, 2);
     });
 
+    test('a hint goes as one text part after the image (plan one-tap-story)',
+        () {
+      final request = scanRequest(jpeg, 'de', hint: '  Die Katze heißt Mimi ');
+      expect(request.parts, hasLength(2));
+      expect(request.parts.first, isA<AiImage>());
+      final text = (request.parts.last as AiText).text;
+      expect(text, contains('"""\nDie Katze heißt Mimi\n"""'));
+      expect(text, contains('The family wrote'));
+      // Blank or no hint: the image alone.
+      expect(scanRequest(jpeg, 'de', hint: '   ').parts, hasLength(1));
+      expect(scanRequest(jpeg, 'de').parts, hasLength(1));
+      // The instructions say how to use the family's words.
+      expect(scanInstructions('en'), contains("THE FAMILY'S WORDS"));
+      expect(scanInstructions('en'), contains('Never add a figure'));
+    });
+
+    test('the analysis input keeps a trimmed hint and refuses a long one', () {
+      AnalysisInput input(String? hint) => AnalysisInput(
+          jpeg: jpeg, width: 10, height: 10, language: 'de', hint: hint);
+      expect(input(' Mimi ').hint, 'Mimi');
+      expect(input('  ').hint, isNull);
+      expect(input(null).hint, isNull);
+      expect(input('a' * maxScanHintLength).hint, hasLength(maxScanHintLength));
+      expect(() => input('a' * (maxScanHintLength + 1)), throwsArgumentError);
+      expect(input('x').withHint('y').hint, 'y');
+    });
+
     test(
         'tags in English: fixed lists as enums in the schema, open words as '
         'text', () {

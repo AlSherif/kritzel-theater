@@ -8,4 +8,5 @@ library;
 
 export 'presentation/drawing_figure_chooser.dart' show DrawingFigureChooser;
 export 'presentation/review_controller.dart' show ReviewMode;
+export 'presentation/review_providers.dart' show figureProposalsProvider;
 export 'presentation/review_screen.dart' show FigureReviewScreen;

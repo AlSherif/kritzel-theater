@@ -112,6 +112,7 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
     state = const AsyncData(AiWaitingForLogin());
     try {
       state = AsyncData(await _service.connectByLogin(login.run));
+      ref.invalidate(aiAccountConnectedProvider);
       return null;
     } on Object catch (failure) {
       // Any failure, errors included, ends the waiting state.
@@ -129,6 +130,7 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   Future<Object?> pasteKey(String key) async {
     try {
       state = AsyncData(await _service.connectWithKey(key));
+      ref.invalidate(aiAccountConnectedProvider);
       return null;
     } on Object catch (failure) {
       return failure;
@@ -139,8 +141,21 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   Future<void> disconnect() async {
     await _service.disconnect();
     state = const AsyncData(AiDisconnected());
+    ref.invalidate(aiAccountConnectedProvider);
   }
 }
+
+/// Whether an AI account is connected on this device: a key is stored (read from the secure
+/// storage only, nothing is sent; plan one-tap-story). For screens that offer the AI only with
+/// an account ("Find figures" with the AI, the one-tap story); a rejected key still counts (the
+/// send then says so). Read again after the settings connect or disconnect.
+final aiAccountConnectedProvider = FutureProvider<bool>((ref) async {
+  try {
+    return await ref.watch(keyStoreProvider).read() != null;
+  } on Object {
+    return false;
+  }
+});
 
 /// The connection state of the AI settings (tests override it with a fake notifier).
 final aiConnectionProvider =

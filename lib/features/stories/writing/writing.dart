@@ -29,6 +29,7 @@ export 'domain/script_author.dart'
         ScriptAuthor,
         mergeChangedScenes,
         rolesOf;
+export 'domain/story_making.dart' show StoryMaking;
 export 'domain/story_modifiers.dart'
     show
         ModifierKind,
@@ -57,9 +58,29 @@ export 'domain/story_request.dart'
         suggestedLook;
 export 'domain/story_session.dart'
     show MakerInputs, briefOf, canWrite, newVersionOf;
+export 'domain/one_tap_session.dart'
+    show OneTapRow, OneTapSession, OneTapState, OneTapStep;
+export 'domain/one_tap_story_use_case.dart'
+    show
+        OneTapDone,
+        OneTapEnd,
+        OneTapFailed,
+        OneTapRun,
+        OneTapStopped,
+        OneTapStory,
+        OneTapWriteFailed,
+        OneTapWriteFailure;
+export 'domain/story_request_source.dart' show StoryRequestSource;
+export 'presentation/create_story_screen.dart'
+    show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
+export 'presentation/one_tap_screen.dart' show OneTapScreen;
 export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'presentation/story_maker_screen.dart' show StoryMakerScreen;
 export 'presentation/story_review_screen.dart' show StoryReviewScreen;
 export 'presentation/writing_providers.dart'
-    show scriptAuthorProvider, storyMaterialProvider;
+    show
+        createStoryChoicesProvider,
+        oneTapStoryProvider,
+        scriptAuthorProvider,
+        storyMaterialProvider;

@@ -189,6 +189,31 @@ one text-only request through the `ScriptAuthor` port (gateway → OpenRouter), 
 draft; the review plays it through the `StoryStage` port (the theater), sends change rounds the same way and removes
 the draft mark on "Done". The sequence is in [stories, Make a story](../modules/stories.md#make-a-story-and-the-review).
 
+**One-tap story** (plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md)): "Create a story" → "One picture,
+one tap" takes or picks 1 to 6 photos and an optional prompt; `stories/writing`'s `OneTapStory` use case runs
+`drawings`' chain per picture, then the stage set core and the writer; one consent and cost question covers every send.
+
+```mermaid
+sequenceDiagram
+  participant S as OneTapScreen and controller (stories/writing)
+  participant U as OneTapStory (stories/writing/domain)
+  participant F as FindFigures chain (drawings/scanning)
+  participant P as StageSetFromPictures (stories/stage_sets)
+  participant W as ScriptAuthor (stories/writing)
+  S->>F: straighten each photo (crop step only if the paper isn't found)
+  S->>S: ensureAiSend(vision + story, scan estimates + writer bound)
+  S->>U: run(pictures, prompt, language)
+  loop each picture
+    U->>F: run(drawing, analyze, hint = prompt, save)
+    F-->>U: progress, figures saved
+  end
+  U->>P: choose plates (non-fixed taken out), draft, save
+  U->>W: write(request from the brief)
+  W-->>U: story
+  U-->>S: draft stored (made-from-picture), progress done
+  S->>S: open the story's review
+```
+
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
   Network access to AI providers exists only in `ai_access/data` (ADR-0005). Text-to-speech uses only on-device voices,
@@ -402,7 +427,8 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
   [chain-use-cases](../plans/m4-one-tap-story-1-chain-use-cases.md) (2026-12-20; hand-written lines, generated drift
   code left out): about 18,440 (`stage_sets` 8,250, `writing` 5,430, `library` 2,790, `script` 1,860). `writing`
   takes most of "One-tap story"; each new flow there gets its own session and controller, and `stories` is revisited
-  when `writing` passes about 8,000 lines (review D9). The stage set editor screen was split into its panels
+  when `writing` passes about 8,000 lines (review D9). After plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md) `writing` holds
+  about 6,960 lines (2026-12-20). The stage set editor screen was split into its panels
   (`stage_sets/presentation/editor/`, 1,545 → about 1,070 lines of screen state).
 - **`theater` holds the performance** (ADR-0023): about 10,650 lines in three enforced parts (`effects` 4,770, `stage`
   4,590, `performance` 1,260; measured 2026-12-20), depending on `stories`, `drawings` and `audio`. The `editor` (plan
@@ -497,6 +523,8 @@ the draft mark on "Done". The sequence is in [stories, Make a story](../modules/
 | Draft | A written story the family hasn't finished: stored at once with the system mark `draft`, listed under "Drafts", opened in the review; "Done" removes the mark (`stories`). |
 | Review | The screen after writing: title, who plays, what happens, the scenes with a change field each, play, change, done, write again, make a new story from this, throw away (`StoryReviewScreen`, `stories`' part `writing`). |
 | Change round | The family asks for changes to a written story (per scene or for the whole story); the writer answers only the changed and new scenes with the new outline, and the app keeps every untouched scene as it was (`stories`' part `writing`). |
+| One-tap story | "Create a story" → "One picture, one tap": 1 to 6 photos and an optional prompt become figures, one stage set and a written story draft without a stop in between; one consent and cost question covers every send; the prompt is also the scan's hint for names and roles; the story carries the mark `made-from-picture` (`stories`' part `writing`, `drawings`' chain `FindFigures`). |
+| Create a story | The one chooser for every way to make a story (one picture, one tap; from the library), reached from the home and the Stories tab; it remembers the way chosen last (`stories`' part `writing`). |
 | Effects look | A stage setting: effects as each story says (the writer's paper or crayon from the drawings), or always paper, or always crayon (`theater`). |
 
 [^first-draft]: FIRST_DRAFT.md (product decisions and research)

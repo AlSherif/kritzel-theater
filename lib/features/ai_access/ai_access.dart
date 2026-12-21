@@ -35,7 +35,7 @@ export 'presentation/ai_limit_message.dart'
 export 'presentation/ai_problem_message.dart'
     show aiProblemMessage, aiProblemNeedsSettings, aiTextLanguageOf;
 export 'presentation/ai_providers.dart'
-    show aiConnectionProvider, aiGatewayProvider;
+    show aiAccountConnectedProvider, aiConnectionProvider, aiGatewayProvider;
 export 'presentation/ai_send_notice.dart' show AiSendNotice;
 export 'presentation/ai_settings_screen.dart' show AiSettingsScreen;
 export 'presentation/ensure_ai_consent.dart' show ensureAiConsent, ensureAiSend;

@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "AI scan: vision models on the six real photos"
-description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18) and the parts request again on the cut-out figures on white as the app sends them (plan figure-parts, 17 of 17 valid for both recommended models, 0.017 USD, the 200 px threshold stays).
+description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the one-tap chain on the six photos (plan one-tap-story, a prompt naming a figure reached the scan and the story 6 of 6, 6 stories, 0.021 USD for both runs), the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18) and the parts request again on the cut-out figures on white as the app sends them (plan figure-parts, 17 of 17 valid for both recommended models, 0.017 USD, the 200 px threshold stays).
 tags: [evaluation, drawings, ai, openrouter, vision, ai-scan, m3]
 generated: { by: test/eval/ai_scan_eval_test.dart, at: 2026-12-16T01:14:33Z }
 ---
@@ -336,6 +336,35 @@ Overlays (local, not committed), under `/Users/patric.sherif/private/development
 - `ai-scan-parts/meta-muse-ember-1.1-free-minimal/animals-in-enclosures-4.png` (bad: a crown on a tiny bird);
 - `ai-scan-boxes/openai-gpt-6-luna-low/painted-owl-on-branch.png` (the owl's box is right, it is called a bear);
 - the repeat's overlays: `repeat/ai-scan-parts/<model>/…`.
+
+### The one-tap chain (plan one-tap-story, 2026-12-20)
+The one-tap story's live check (`test/eval/one_tap_eval_test.dart`, dry run `one_tap_eval_dry_run_test.dart`): per real
+photo the scan with a German prompt naming one figure as the family's words (the scan hint), the cut assist with the AI's
+boxes, the whole-figure check of every expected actor, then a story from those figures (one paper screen, every finding
+where it stands) with the same prompt as the wish. The app's defaults: `meta/muse-ember-1.1` for both slots (vision
+`minimal`, story `low`), German. The cut runs on the host on the fallback path (the boxes with the repair): the cut-out
+model only runs on the device, where the model path cut every actor whole in the cut-out fix.
+
+| Photo | Prompt | Figures | Name in scan | Actors whole | Story | Name in cast | Cost |
+|---|---|---|---|---|---|---|---|
+| family-on-meadow-sideways | Die größte Person ist die Mama und heißt Rosa. | 7 | yes | 4/5 (middle person: 1.1 % foreign) | "Mama Rosa und die Kinder draußen" | yes | $0.0021 |
+| cat-by-tree-sideways | Die Katze heißt Mimi. | 4 | yes | 1/1 | "Mimi und die Herzen" | yes | $0.0017 |
+| painted-owl-on-branch | Die Eule heißt Olli. | 6 | yes | 1/1 | "Olli und die Herbstblätter" | yes | $0.0017 |
+| pencil-princesses-sideways | Die Prinzessin mit dem Stern heißt Stella. | 8 | yes | 4/5 (child: head, top) | "Stella und ihre Freunde" | yes | $0.0014 |
+| animals-in-enclosures | Der Frosch heißt Quaki. | 8 | yes | 5/5 | "Quaki und seine Freunde" | yes | $0.0014 |
+| girl-in-her-room | Das Mädchen heißt Lena. | 12 | yes | 1/1 | "Lena und der kleine Stern" | yes | $0.0019 |
+
+Every photo yields a story (6 of 6, each written in one send); the prompt's name is in the scan's names and the story's
+cast 6 of 6 (acceptance: 5 of 6). Actors whole on the fallback path: 16 of 18 with the hinted answers (the cut-out fix
+measured 17 of 18 with the recorded answers without a hint; the two misses are the fallback's known borderline cases, a
+neighbour's 1.1 % and the small child's head; on the device the model path cuts them). Scans took 2.2–3.5 s, stories
+3.7–7.9 s. **Spent: 0.0101 USD** by the answers' usage (budget 0.10 USD); the key's usage rose by 0.006 USD
+(3.0555 → 3.0615) right after the run.
+
+The same run without a prompt (`KRITZEL_EVAL_PROMPT=0`): 6 of 6 stories (one needed a second send), the AI's own names
+("Hoppel", "das Kätzchen"), 16 of 18 actors whole (the family's middle person 3.0 % foreign; the small child had no
+finding of its own), 0.0106 USD. The hint changes the names and does not cost the cut: the same actors pass with and
+without it. **Both runs: 0.0207 USD.**
 
 ### Round 1 (2026-12-15, default efforts)
 | Model | Actors @0.5 | Items @0.5 | Roles | Valid scans / parts | Time per scan | Cost per drawing |

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/roomy_title.dart';
+import '../domain/stage_set_drafts.dart';
 import '../domain/stage_set_from_pictures_use_case.dart';
 import '../domain/stage_set_plates.dart';
 import 'stage_sets_providers.dart';
@@ -83,7 +84,19 @@ class _StageSetFromImageScreenState
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// The figures were just found here ("Find the figures"): the AI's draft is preselected.
+  var _aiFound = false;
+
+  /// "Find the figures" in a picture without cut-outs (plan one-tap-story): the same flow as at
+  /// the end of a scan (the AI first when connected, then the review), then back here with the
+  /// AI's draft preselected (the movable figures and actors, [draftHintOf]).
+  Future<void> _findFigures() async {
+    await findFiguresIn(context, widget.drawing);
+    if (!mounted) return;
+    await _load(afterFinding: true);
+  }
+
+  Future<void> _load({bool afterFinding = false}) async {
     final Drawing drawing;
     final List<Figure> cutOuts;
     final Uint8List? image;
@@ -102,14 +115,26 @@ class _StageSetFromImageScreenState
     }
     if (!mounted) return;
     final ids = {for (final f in cutOuts) f.id};
+    final found = afterFinding && cutOuts.isNotEmpty
+        ? draftHintOf(
+            analysed: drawing.analysedAt != null,
+            cutOuts: [
+              for (final f in cutOuts)
+                (id: f.id, fixed: f.defaultRole == DefaultRole.fixed),
+            ],
+          )
+        : null;
     setState(() {
       _data = (drawing: drawing, cutOuts: cutOuts);
       _preview = image;
-      _takenOut = switch (widget.current) {
-        AllCutOutsRemoved() => ids,
-        ChosenRemoved(:final removed) => removed.intersection(ids),
-        null => widget.preselected?.intersection(ids) ?? const {},
-      };
+      _aiFound = found != null && found.takenOut.isNotEmpty;
+      _takenOut = found != null
+          ? found.takenOut
+          : switch (widget.current) {
+              AllCutOutsRemoved() => ids,
+              ChosenRemoved(:final removed) => removed.intersection(ids),
+              null => widget.preselected?.intersection(ids) ?? const {},
+            };
     });
     if (_takenOut.isNotEmpty) _schedulePreview();
   }
@@ -341,8 +366,19 @@ class _StageSetFromImageScreenState
           data.cutOuts.isEmpty ? l10n.fromImageNoParts : l10n.fromImageHint,
           key: const ValueKey('fromImageHint'),
         ),
-        if (widget.current == null &&
-            (widget.preselected?.isNotEmpty ?? false) &&
+        if (data.cutOuts.isEmpty) ...[
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(
+            key: const ValueKey('fromImageFindFigures'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+            onPressed: _making ? null : _findFigures,
+            icon: const Icon(Icons.auto_fix_high),
+            label: Text(l10n.fromImageFindFigures),
+          ),
+        ],
+        if ((_aiFound ||
+                widget.current == null &&
+                    (widget.preselected?.isNotEmpty ?? false)) &&
             data.cutOuts.isNotEmpty) ...[
           const SizedBox(height: 8),
           Row(children: [

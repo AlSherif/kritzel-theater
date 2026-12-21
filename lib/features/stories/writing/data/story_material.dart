@@ -7,6 +7,7 @@ import '../../library/library.dart' show StoryBrief;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../domain/story_request.dart';
+import '../domain/story_request_source.dart';
 
 /// Reads what a [StoryBrief] names from the libraries and builds its [StoryRequest] (plan
 /// script-author, Decision 3): the chosen stage sets from the [StageSetLibrary], and per figure
@@ -14,13 +15,14 @@ import '../domain/story_request.dart';
 /// default role, what it is, its tags, how it is drawn, its size class and its drawing's title,
 /// style and technique. Only text leaves the device later; a figure or stage set that is gone
 /// is left out.
-final class StoryMaterial {
+final class StoryMaterial implements StoryRequestSource {
   StoryMaterial(this._catalog, this._stageSets);
 
   final FigureCatalog _catalog;
   final StageSetLibrary _stageSets;
 
   /// The request for [brief] in [language].
+  @override
   Future<StoryRequestBuild> build(StoryBrief brief,
       {required String language}) async {
     final sets = <StageSet>[
@@ -48,6 +50,7 @@ final class StoryMaterial {
   /// The drawings behind [stageSets]' screens (their plates' drawings), in order, each once:
   /// with the picked pictures, a story's `sources` (its card's picture). A gone stage set or
   /// plate is left out.
+  @override
   Future<List<DrawingRef>> drawingsOf(List<StageSetId> stageSets) async {
     final found = <DrawingRef>{};
     for (final id in stageSets) {

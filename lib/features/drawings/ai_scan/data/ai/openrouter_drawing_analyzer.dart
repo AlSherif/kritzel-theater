@@ -48,7 +48,8 @@ final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
   Future<AiRequest> _scanRequest(AnalysisInput input) async => scanRequest(
       await _image(
           input, () => _prepare(input.jpeg, maxLongSide: scanMaxLongSide)),
-      input.language);
+      input.language,
+      hint: input.hint);
 
   Future<AiRequest> _partsRequest(PartsInput input) async => partsRequest(
         await _image(

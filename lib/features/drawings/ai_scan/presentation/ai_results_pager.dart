@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
+import '../domain/scan_unknowns.dart';
 import 'drawing_fields.dart';
 import 'ai_scan_providers.dart';
 import 'figure_fields.dart';
@@ -438,11 +439,22 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         (
           number == 0 ? l10n.aiResultsPicture : l10n.aiScanPicture(number),
           DrawingThumbnail(drawing: drawing),
-          DrawingFields(
-            description: description,
-            applied: record?.applied,
-            onDescription: (description) =>
-                _library.setDrawingDescription(drawing.id, description),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // What the AI said that the app doesn't use yet (ADR-0026, rule 4).
+              if (record != null)
+                if (scanUnknownsOf(record.analysis) case final unknowns
+                    when unknowns.isNotEmpty)
+                  ScanUnknownsNote(unknowns: unknowns),
+              DrawingFields(
+                description: description,
+                applied: record?.applied,
+                onDescription: (description) =>
+                    _library.setDrawingDescription(drawing.id, description),
+              ),
+            ],
           ),
         ),
       _FigurePage(
@@ -566,5 +578,69 @@ class _KeepAliveState extends State<_KeepAlive>
   Widget build(BuildContext context) {
     super.build(context);
     return widget.child;
+  }
+}
+
+/// "The AI also said N things the app doesn't use yet" (ADR-0026, rule 4): a short note on a
+/// picture's AI results; tapping it lists them (field names and values as text).
+class ScanUnknownsNote extends StatelessWidget {
+  const ScanUnknownsNote({super.key, required this.unknowns});
+
+  final List<ScanUnknown> unknowns;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const ValueKey('aiResultsUnknowns'),
+          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          onPressed: () => _show(context),
+          icon: const Icon(Icons.more_horiz),
+          label: Text(l10n.aiResultsUnknowns(unknowns.length),
+              textAlign: TextAlign.start),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _show(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String where(ScanUnknown u) => switch (u) {
+          ScanUnknown(figure: null) => l10n.aiResultsUnknownsPicture,
+          ScanUnknown(:final figure?, :final figureName?) =>
+            '${l10n.aiResultsUnknownsFigure(figure)} ($figureName)',
+          ScanUnknown(:final figure?) => l10n.aiResultsUnknownsFigure(figure),
+        };
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.aiResultsUnknownsTitle),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            key: const ValueKey('aiResultsUnknownsList'),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final u in unknowns)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${where(u)} · ${u.field}'),
+                  subtitle: Text(u.valueText),
+                ),
+            ]),
+          ),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('aiResultsUnknownsClose'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.sheetClose),
+          ),
+        ],
+      ),
+    );
   }
 }
