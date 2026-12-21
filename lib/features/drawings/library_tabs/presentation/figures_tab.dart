@@ -34,12 +34,17 @@ typedef _Contents = ({
 /// info button). A plate without a name of its own is named after its picture ("Background of
 /// Dec 18", "Background 2 of Forest"; exploration U30). "Make a story" ([onMakeStory], plan
 /// prompt-screen) turns tapping into picking: the picked figures get a tick, and a bar says
-/// "Make a story (n)"; background plates are not picked (they are a stage set's base).
+/// "Make a story (n)"; background plates are not picked (they are a stage set's base). With
+/// [addToStory] (the library opened from the story maker, plan story-types-b-c) the same door
+/// reads "Add to my story" and adds the picked figures to that story instead.
 class FiguresTab extends ConsumerWidget {
-  const FiguresTab({super.key, this.onMakeStory});
+  const FiguresTab({super.key, this.onMakeStory, this.addToStory = false});
 
   /// Null: no "Make a story".
   final MakeStory? onMakeStory;
+
+  /// Whether [onMakeStory] adds to the story being made ("Add to my story").
+  final bool addToStory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -207,7 +212,9 @@ class FiguresTab extends ConsumerWidget {
                         onPressed: () =>
                             ref.read(_pickProvider.notifier).start(),
                         icon: const Icon(Icons.auto_stories),
-                        label: Text(l10n.figuresPickForStory),
+                        label: Text(addToStory
+                            ? l10n.tripAddToStory
+                            : l10n.figuresPickForStory),
                       ),
                   ],
                 ),
@@ -236,17 +243,24 @@ class FiguresTab extends ConsumerWidget {
                 style: TextStyle(color: colors.onSecondaryContainer)),
           ),
           const SizedBox(width: 8),
-          FilledButton.icon(
-            key: const ValueKey('figuresMakeStory'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: picked.isEmpty
-                ? null
-                : () {
-                    ref.read(_pickProvider.notifier).stop();
-                    onMakeStory?.call(context, figures: picked);
-                  },
-            icon: const Icon(Icons.auto_stories),
-            label: Text(l10n.figuresMakeStory(picked.length)),
+          // A longer label ("Add to my story (n)") wraps instead of overflowing a phone.
+          Flexible(
+            child: FilledButton.icon(
+              key: const ValueKey('figuresMakeStory'),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+              onPressed: picked.isEmpty
+                  ? null
+                  : () {
+                      ref.read(_pickProvider.notifier).stop();
+                      onMakeStory?.call(context, figures: picked);
+                    },
+              icon: Icon(addToStory ? Icons.playlist_add : Icons.auto_stories),
+              label: Text(
+                  addToStory
+                      ? l10n.tripAddFigures(picked.length)
+                      : l10n.figuresMakeStory(picked.length),
+                  textAlign: TextAlign.center),
+            ),
           ),
           IconButton(
             key: const ValueKey('figuresPickCancel'),

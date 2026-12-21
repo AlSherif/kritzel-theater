@@ -84,6 +84,8 @@ export 'domain/one_tap_story_use_case.dart'
 export 'domain/story_request_source.dart' show StoryRequestSource;
 export 'presentation/create_story_screen.dart'
     show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
+export 'presentation/library_trip.dart'
+    show LibraryTrip, VisitLibrary, visitLibraryOverrides, visitLibraryProvider;
 export 'presentation/one_tap_screen.dart' show OneTapScreen;
 export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
