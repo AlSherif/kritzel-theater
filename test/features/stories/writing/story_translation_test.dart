@@ -16,6 +16,8 @@ import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show StageSetId;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/translation_format.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_story_translator.dart';
@@ -158,6 +160,16 @@ void main() {
       expect(result.texts.keys, texts.map((t) => t.id));
     });
 
+    test('a story without a title needs none back', () async {
+      final answer = _answer('translate_complete')..['title'] = '';
+      final gateway = _FakeGateway([answer]);
+      final result = await OpenRouterStoryTranslator(gateway)
+          .translate(texts, '', from: 'de', to: 'en');
+      expect(gateway.requests, hasLength(1));
+      expect(result.title, '');
+      expect(result.texts.keys, texts.map((t) => t.id));
+    });
+
     test('a too long name is repaired; still too long, the translation fails',
         () async {
       Map<String, Object?> tooLong() {
@@ -296,6 +308,31 @@ void main() {
               .line
               .recording,
           const ClipRef('rec-1'));
+    });
+
+    test('the brief keeps the wish but not the original\'s own lines',
+        () async {
+      library.storiesById[const StoryId('orig')] = meadowStory().copyWith(
+          brief: () => StoryBrief(
+              prompt: 'Hoppel findet einen Ball',
+              ownLines: const ['Hoppel: Schau, Igel! Ein Ball!'],
+              tone: 'funny',
+              stageSets: const [StageSetId('wiese')]));
+      final translated = await translateWith([_answer('translate_complete')])
+          .call(const StoryId('orig'));
+      final brief = translated.brief!;
+      expect(brief.ownLines, isEmpty);
+      expect((brief.prompt, brief.tone), ('Hoppel findet einen Ball', 'funny'));
+      expect(brief.stageSets, const [StageSetId('wiese')]);
+    });
+
+    test('an untitled story keeps its empty title', () async {
+      library.storiesById[const StoryId('orig')] =
+          meadowStory().copyWith(title: '');
+      final translated =
+          await translateWith([_answer('translate_complete')..['title'] = ''])
+              .call(const StoryId('orig'));
+      expect(translated.title, '');
     });
 
     test('an English story is translated into German', () async {

@@ -237,3 +237,16 @@ owner 2026-12-20 with the answers above (revision 1).
   key, Muse Ember 1.1 `low`: 6/6 translations valid in one send each, 0 texts over the asked or the stored limit, all
   role names translated, both Decision 8 stories named the German figures in English (Hedgehog/Owl, Fox/Cat);
   **0.0044 USD** of 0.05. Results in `docs/evaluations/story-generation.md`, "Translation".
+- T5 done: `integration_test/story_versions_test.dart` (a new version, then "Translate into English" from the card's
+  menu with a fake gateway: one card with "Version 3" and "EN · DE", the versions sheet lists three; the translation
+  plays in English; in the German app an English story becomes German) and `make_story_test.dart` opens the card's
+  menu first. Run locally on own Android emulator clones (Pixel 7 and Pixel Tablet, API 34): both files pass on
+  both. Screenshots `story-versions-en`, `story-translate-de`.
+- T7 done: ADR-0018 amendment, ADR-0023 note, `stories.md`, `editor.md`, glossary (version, chain, translate),
+  TASKS.md (translate, versions, D5, role names ticked), `docs/log.md`; OKF validator conformant (2 old warnings).
+  Also `tool/sample_stories/sample_build.dart` accepts an `Unchanged` polish step (analyze found the switch).
+- Review (`/code-review` medium): three findings, all confirmed and fixed: (1) a story without a title failed
+  translation (the missing title went to the repair round): a blank title is no longer asked back; (2) choosing a
+  scene's own backdrop again counted as an edit when the stored one carried unknown fields: `swapBackdrop` compares
+  the choice ignoring the stored unknown fields (they stay); (3) a translation kept the brief's own lines in the
+  original language, which a change round would put back: the translation's brief drops them, the wish stays.

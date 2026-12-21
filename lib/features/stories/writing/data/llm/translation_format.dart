@@ -148,12 +148,12 @@ TranslationAnswer readTranslation(Map<String, Object?> answer) {
 }
 
 /// The problems of [read] against the [texts] asked for, as the repair round lists them:
-/// a missing title, a missing id, a text over its stored limit. Empty when the answer is
-/// complete; an id that wasn't asked for is ignored.
-List<String> translationProblems(
-    TranslationAnswer read, List<ScriptText> texts) {
+/// a missing title (unless the story has none: [withTitle] false), a missing id, a text over
+/// its stored limit. Empty when the answer is complete; an id that wasn't asked for is ignored.
+List<String> translationProblems(TranslationAnswer read, List<ScriptText> texts,
+    {bool withTitle = true}) {
   return [
-    if (read.title == null) 'the title is missing',
+    if (withTitle && read.title == null) 'the title is missing',
     if (read.title case final title?
         when title.runes.length > ScriptLimits.maxNameLength)
       'the title is too long (at most ${askedTitleLimitOf(title)} characters)',
