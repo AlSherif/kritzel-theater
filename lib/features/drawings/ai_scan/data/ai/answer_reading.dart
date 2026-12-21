@@ -68,9 +68,14 @@ List<double> _unitOrThousandths(List<double> v) => [
 /// Reads the fields of one answer object ([source]) and collects what it can't map, and every
 /// field nobody read, in [extras]; boxes and points under [convention], tags as a [TagSet].
 final class FieldReader extends AnswerReader {
-  FieldReader(super.source, this.convention);
+  FieldReader(super.source, this.convention,
+      {this.minBoxSide = AnalysisLimits.minBoxSide});
 
   final BoxConvention convention;
+
+  /// The smallest side a box may have ([NormRect.sanitized]); smaller where the answer's
+  /// fractions are of a larger picture than the figure the box belongs to (plan mouths).
+  final double minBoxSide;
 
   /// The box [key] means under [convention] ([NormRect.sanitized]); the value as written is kept
   /// when the box had to be clamped or swapped, or is unusable (then null).
@@ -78,7 +83,7 @@ final class FieldReader extends AnswerReader {
     final v = numbers(key, 4);
     if (v == null) return null;
     final c = _converted(v, convention);
-    final box = NormRect.sanitized(c[0], c[1], c[2], c[3]);
+    final box = NormRect.sanitized(c[0], c[1], c[2], c[3], minSide: minBoxSide);
     if (box == null || !_same(box.toList(), c)) keep(key);
     return box;
   }

@@ -39,12 +39,14 @@ class _Library implements DrawingLibrary {
   final Map<FigureId, Figure> stored;
   final applied = <FigureId, FigureParts>{};
   final notStorable = <FigureId>{};
+  final noSprite = <FigureId>{};
 
   @override
   Future<Figure?> figure(FigureId id) async => stored[id];
 
   @override
-  Future<Uint8List?> spriteBytes(FigureId id) async => Uint8List(1);
+  Future<Uint8List?> spriteBytes(FigureId id) async =>
+      noSprite.contains(id) ? null : Uint8List(1);
 
   @override
   Future<Uint8List?> drawingBytes(DrawingId id) async => Uint8List(1);
@@ -112,6 +114,20 @@ void main() {
       expect(result.outcomes[knight.id], isA<PartsFailed>());
       expect(result.outcomes[ball.id], isA<PartsStored>());
       expect((result.found, result.failed), (1, 1));
+    });
+
+    test('a figure that can\'t be prepared fails alone, within a budget',
+        () async {
+      final library = _Library([knight, ball])..noSprite.add(knight.id);
+      final analyzer = FakeAnalyzer(const [], partsAnswers: [
+        partsAnswer(['arm'])
+      ]);
+      final result = await FindParts(analyzer: analyzer, library: library)
+          .forActors(_drawing, [knight, ball],
+              language: 'en', asking: PartsAsking.perFigure, budgetUsd: 1);
+      expect(result.outcomes[knight.id], isA<PartsFailed>());
+      expect(result.outcomes[ball.id], isA<PartsStored>());
+      expect(result.skipped, 0);
     });
 
     test('a record a newer version wrote is not paid for', () async {
@@ -253,6 +269,18 @@ void main() {
       expect(result.skipped, 2);
     });
 
+    test('an answer without a reported cost counts at its maximum', () async {
+      final library = _Library([knight, ball]);
+      final analyzer = FakeAnalyzer(const [], drawingPartsAnswers: [
+        [null, null]
+      ]);
+      final result = await FindParts(analyzer: analyzer, library: library)
+          .forActors(_drawing, [knight, ball], language: 'de', budgetUsd: 1);
+      expect(result.failed, 2);
+      expect(result.spentUsd, greaterThan(0),
+          reason: 'the request was paid for though no entry matched');
+    });
+
     test('a failed request leaves every actor without parts', () async {
       final library = _Library([knight, ball]);
       final analyzer = FakeAnalyzer(const [],
@@ -333,6 +361,20 @@ void main() {
       });
       expect(answers[1]!.mouth, isNull);
       expect(answers[1]!.parts, isEmpty);
+
+      // A thin mouth on a small figure: under the picture's smallest box, kept in the figure.
+      final small = [PartsActor(box: NormRect(0.1, 0.1, 0.25, 0.3))];
+      final thin = parseDrawingParts({
+        'figures': [
+          {
+            'figure': 1,
+            'parts': <Object?>[],
+            'mouth': [0.15, 0.2, 0.2, 0.206],
+          },
+        ],
+      }, model: 'm', language: 'en', actors: small);
+      expect(thin.single!.mouth, isNotNull);
+      expect(thin.single!.mouth!.height, closeTo(0.03, 1e-9));
       expect(
           () => parseDrawingParts(const {},
               model: 'm', language: 'en', actors: actors),
