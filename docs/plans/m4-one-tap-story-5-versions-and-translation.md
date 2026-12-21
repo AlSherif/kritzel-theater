@@ -254,3 +254,6 @@ owner 2026-12-20 with the answers above (revision 1).
   3,210 passed, 13 skipped. Also on the phone clone: `stories_test`, `sample_stories_test`, `manual_adjustment_test`,
   `record_in_place_test` pass. Intent: push `feat/versions-and-translation` to `origin` and open the PR (no merge;
   the coordinator merges).
+- Pushed `feat/versions-and-translation` (head 7c10866) and opened PR #156; runs: CI 50726213438, Platform
+  50726213364, CLA 50726213362. Also passed on the phone clone: `one_tap_story_test`. The emulator clones are
+  deleted. Not merged: the coordinator watches CI, merges and closes the plan (next branch `feat/mouths`).
