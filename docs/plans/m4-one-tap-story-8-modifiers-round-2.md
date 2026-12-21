@@ -203,3 +203,6 @@ close-out (T5), since the tablet measurement became a single plan after "Lightin
   conflicted with `main` (PR #159 added log lines on the same day), so `main` was merged in (only `docs/log.md`, both
   entries kept; main's change is docs only) and pushed as head 3dec67f; body links refreshed to it. Runs on 3dec67f:
   CI 50789649448, Platform 50789649401. Not merged (the coordinator watches CI and merges).
+- Done: PR #160 merged into main as 3c77ba9 (head 3dec67f, CI and Platform green); the batch closed on
+  `docs/close-one-tap-story` with its close-out PR (`TASKS.md`, `CLAUDE.md` "Batches", `docs/log.md`, the D9 check:
+  `stories/writing` 9,271 lines, so "revisit `stories` (D9)" goes to the review). Not to be resumed.

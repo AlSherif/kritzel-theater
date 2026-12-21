@@ -59,12 +59,12 @@ vision LLM → generate a short story script from a prompt or the user's own lin
     (shutdown, credit limit) loses at most the task in progress. Before a remote write (push, PR, merge) it notes the
     intent in the execution notes, afterwards the result (SHA, PR URL). The last line of a finished plan is
     `- Done: … Not to be resumed.`
-- **Batches:** current: the M4 batch "One-tap story" (approved by the owner 2026-12-20 with the answers recorded in
-  the plans: "otherwise let's continue as proposed"; revision 1 of each plan, `docs/plans/m4-one-tap-story-*`, 8 plans:
+- **Batches:** the M4 batch "One-tap story" (approved by the owner 2026-12-20 with the answers recorded in the plans:
+  "otherwise let's continue as proposed"; revision 1 of each plan, `docs/plans/m4-one-tap-story-*`, 8 plans:
   chain-use-cases → one-tap-story → screen-hints → story-types-b-c → versions-and-translation → mouths →
-  ask-the-ai-again → modifiers-round-2 (with the batch close-out); budget 0.80 USD; one story format bump to v4 and
-  ADR-0026 "Robustness and extensibility", both in plan 1 (open system marks, unknown fields kept, newer versions opened); it starts once `main` is green),
-  its architecture review, then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
+  ask-the-ai-again → modifiers-round-2; story format v4 and ADR-0026 "Robustness and extensibility" in plan 1) is done,
+  merged as PRs #151, #153, #154, #155, #156, #157, #158 and #160 (with its close-out PR; the owner's device checks are
+  open, listed in `TASKS.md`); next: its architecture review, then the M4 batch "Lighting & looks" (its format becomes v5; plans 2, 3 and 6 revised before
   it runs; see `TASKS.md`), then the single plan tablet-effects (`docs/plans/m4-single-tablet-effects.md`), then the
   architecture review of "Lighting & looks". "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
   right, go ahead, make the plans and implement as planned."; plans written, revision 1 each,
