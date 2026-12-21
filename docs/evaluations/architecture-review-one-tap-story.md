@@ -9,7 +9,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T14:00:00Z }
 # Architecture review of the M4 batch "One-tap story"
 Status: review done 2026-12-21 on `main` at 4f1e190 (plans 1–8 merged, the close-out PR #161 included), with the
 `isaqb-software-architect` lens. It reports findings only; which of them go into `TASKS.md` or into the plans of the
-next batch is the owner's call.
+next batch is the owner's call. The owner decided on 2026-12-21: all findings as recommended, sooner where it has
+minimal drawbacks (see [The owner's decisions](#the-owners-decisions-2026-12-21)).
 Scope: `git diff fe5f95c..4f1e190` for the batch's PRs #151 chain-use-cases, #153 one-tap-story, #154 screen-hints,
 #155 story-types-b-c, #156 versions-and-translation, #157 mouths, #158 ask-the-ai-again and #160 modifiers-round-2
 (plans `docs/plans/m4-one-tap-story-*`); [ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md), the
@@ -64,6 +65,21 @@ to watch (E8).
 | E8 | low | Sizes to watch: `drawings` +15 % (`ai_scan` 3,813 → 5,787), the barrel 108 → 131 names, `story_storage_codec.dart` (1,222) now the largest file, `figure_fields.dart` 1,008 | XS (rules) | The revision of "Lighting & looks" plans 2 and 3 |
 
 Sizes: XS under an hour, S a few hours, M about a day or one plan task, L a plan of its own.
+
+## The owner's decisions (2026-12-21)
+> "E1–E8 -> fix everything as recommended, but rather sooner than later, if it can be done with minimal drawbacks.
+> let's try to no carry around old baggage for too long anymore."
+
+Placed as follows (two single plans before "Lighting & looks", one after the other):
+- **E3, E4, E5, E6, E7 and the records of E8:** single plan
+  [review-fixes-one-tap-story](../plans/m4-single-review-fixes-one-tap-story.md). Pulled forward under "sooner":
+  E3's in-place save (`drawings.sqlite` schema 13, an explicit save order; recommended for "Lighting & looks" plan 2)
+  replaces the restore, and E6's move of the trip's rules into `stories/writing` (recommended for the trip's next
+  change) is done now. E4 moves D3's points in `TASKS.md`; the merge of both repair loops stays in the easy AI access
+  batch's first plan. E8's rules are lines for the revision of "Lighting & looks" in `TASKS.md`.
+- **E1 and E2:** the next single plan, planned after review-fixes-one-tap-story merges: one `WriteStory` use case in
+  `writing/domain`, then the enforced part `one_tap` above `writing` (the recommended option), no behaviour change,
+  before "Lighting & looks" plan 6.
 
 ## Measurements
 - `python3 scripts/check_boundaries.py`: 0 violations across 7 modules, 5 parts in `audio`, 6 in `drawings`, 4 in

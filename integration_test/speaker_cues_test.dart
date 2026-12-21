@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart';
@@ -12,6 +10,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// Speaker cues on a real device (iOS simulator, Android emulator), in English: open the stage
 /// settings ("Stage") through the parent gate, pick glow + speech bubble, play the sample show and freeze it
@@ -173,7 +172,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
+    await pumpKritzelApp(tester);
     await tester.pumpAndSettle();
 
     // Glow + speech bubble.

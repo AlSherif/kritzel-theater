@@ -6,10 +6,8 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -26,6 +24,7 @@ import '../test/support/synthetic_photo.dart';
 import 'fixtures/real_photos.dart';
 import 'fixtures/real_truth.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
 /// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
@@ -75,14 +74,11 @@ void main() {
     // Android can only capture the Flutter surface after converting it to an image; once per
     // test (a no-op on iOS).
     await binding.convertFlutterSurfaceToImage();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        drawingLibraryProvider.overrideWithValue(library),
-        photoSourceProvider
-            .overrideWithValue(_Source([for (final p in photos) _Photo(p)])),
-      ],
-      child: const KritzelTheaterApp(),
-    ));
+    await pumpKritzelApp(tester, overrides: [
+      drawingLibraryProvider.overrideWithValue(library),
+      photoSourceProvider
+          .overrideWithValue(_Source([for (final p in photos) _Photo(p)])),
+    ]);
     await tester.pumpAndSettle();
     return library;
   }
