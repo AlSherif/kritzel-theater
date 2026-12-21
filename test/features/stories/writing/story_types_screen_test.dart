@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// More from the library (plan story-types-b-c, T3 and T4) at phone and tablet sizes, in English
+// and German: the chooser's three ways (the idea way disabled without figures), "One idea, one
+// tap" from the idea to the review, an empty idea, the library switch on the one-tap screen and
+// in the maker (remembered per way), and the maker's "Get more from the library" with what
+// comes back marked "New". A fake writer and a fake trip: nothing leaves the device. Synthetic
+// figures only.
+
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations_de.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations_en.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show aiAccountConnectedProvider;
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryMarks;
+import 'package:kritzel_theater/features/stories/writing/data/create_story_choices.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
+import '../../drawings/library_tabs/library_tab_harness.dart';
+import 'fake_find_figures.dart';
+import 'fake_script_author.dart';
+
+void main() {
+  final h = LibraryTabHarness.install();
+  late FakeScriptAuthor author;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(aiTestConsent);
+    author = FakeScriptAuthor(title: 'Der dunkle Ritter');
+  });
+
+  Future<void> pumpHome(WidgetTester tester, Size size,
+      {String locale = 'en', VisitLibrary? visit}) async {
+    await h.pump(
+        tester,
+        size,
+        Builder(
+            builder: (context) => Column(children: [
+                  TextButton(
+                      key: const ValueKey('openCreate'),
+                      onPressed: () => openCreateStory(context),
+                      child: const Text('open')),
+                  TextButton(
+                      key: const ValueKey('openMaker'),
+                      onPressed: () => openStoryMaker(context),
+                      child: const Text('maker')),
+                ])),
+        locale: locale,
+        extra: [
+          findFiguresProvider.overrideWithValue(FakeFindFigures(h)),
+          scriptAuthorProvider.overrideWithValue(author),
+          aiAccountConnectedProvider.overrideWith((ref) async => true),
+          if (visit != null) ...visitLibraryOverrides(visit),
+        ]);
+  }
+
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    final l10n = locale == 'en' ? AppLocalizationsEn() : AppLocalizationsDe();
+
+    testWidgets(
+        'the chooser: three ways in order; the idea way waits for figures '
+        '($label, $locale)', (tester) async {
+      await pumpHome(tester, size, locale: locale);
+      await h.tapKey(tester, 'openCreate');
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      expect(top('createFromPicture'), lessThan(top('createFromIdea')));
+      expect(top('createFromIdea'), lessThan(top('createFromLibrary')));
+      expect(find.text(l10n.createFromIdea), findsOneWidget);
+      expect(find.text(l10n.createFromIdeaLine), findsOneWidget);
+      expect(find.text(l10n.createFromLibraryLine), findsOneWidget);
+      // No cut-out figure yet: disabled, and it says why.
+      expect(find.byKey(const ValueKey('createFromIdea-disabled')),
+          findsOneWidget);
+      expect(find.text(l10n.createFromIdeaNeedsFigures), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('createFromIdea')));
+      await h.settle(tester);
+      expect(find.byType(OneTapScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'one idea, one tap: the idea, the story from the library, the review '
+        '($label, $locale)', (tester) async {
+      await h.fill(tester);
+      await pumpHome(tester, size, locale: locale);
+      await h.tapKey(tester, 'openCreate');
+      expect(
+          find.byKey(const ValueKey('createFromIdea-disabled')), findsNothing);
+      await h.tapKey(tester, 'createFromIdea');
+      expect(find.byType(OneTapScreen), findsOneWidget);
+      expect(find.text(l10n.createFromIdea), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-oneTapIdea')), findsOneWidget);
+      expect(find.text(l10n.oneTapIdeaLabel), findsOneWidget);
+      // The idea way always takes from the library: no switch, no photos.
+      expect(find.byKey(const ValueKey('oneTapWithLibrary')), findsNothing);
+      expect(find.byKey(const ValueKey('oneTapTakePhoto')), findsNothing);
+      await tester.enterText(
+          find.byKey(const ValueKey('oneTapPrompt')), 'Mia und der Ball');
+      await h.tapKey(tester, 'oneTapGo');
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      final request = author.requests.single;
+      expect(request.figures.first.facts!.name, anyOf('Mia', 'Ball'));
+      expect(request.figures.every((f) => f.optional), isTrue);
+      final stored = (await tester.runAsync(h.stories.stories))!.single;
+      expect(stored.marks,
+          containsAll([StoryMarks.madeFromIdea, StoryMarks.withLibraryThings]));
+      expect(
+          await tester.runAsync(CreateStoryChoices().last), StoryMaking.idea);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'the library switch: on the one-tap screen and in the maker, '
+        'remembered per way ($label, $locale)', (tester) async {
+      await h.fill(tester);
+      await pumpHome(tester, size, locale: locale);
+      await h.tapKey(tester, 'openCreate');
+      await h.tapKey(tester, 'createFromPicture');
+      final picture = find.byKey(const ValueKey('oneTapWithLibrary'));
+      expect(picture, findsOneWidget);
+      expect(find.text(l10n.withLibrarySwitch), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(picture).value, isTrue);
+      await h.tapKey(tester, 'oneTapWithLibrary');
+      expect(tester.widget<SwitchListTile>(picture).value, isFalse);
+      expect(
+          await tester.runAsync(
+              () => CreateStoryChoices().withLibrary(StoryMaking.picture)),
+          isFalse);
+      await tester.tap(find.byType(BackButton));
+      await h.settle(tester);
+
+      // The maker's own switch starts on and keeps its own state.
+      await h.tapKey(tester, 'openMaker');
+      final maker = find.byKey(const ValueKey('makerWithLibrary'));
+      expect(tester.widget<SwitchListTile>(maker).value, isTrue);
+      await h.tapKey(tester, 'makerWithLibrary');
+      expect(tester.widget<SwitchListTile>(maker).value, isFalse);
+      expect(
+          await tester.runAsync(
+              () => CreateStoryChoices().withLibrary(StoryMaking.picks)),
+          isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'get more from the library: back with the picks kept, the added ones '
+        'picked and the new ones marked ($label, $locale)', (tester) async {
+      await h.fill(tester);
+      final trip = Completer<LibraryTrip>();
+      var visits = 0;
+      await pumpHome(tester, size, locale: locale, visit: (context) {
+        visits++;
+        return trip.future;
+      });
+      await h.tapKey(tester, 'openMaker');
+      expect(find.text(l10n.makerVisitLibrary), findsOneWidget);
+      await tester.enterText(
+          find.byKey(const ValueKey('makerPrompt')), 'Ein Fest');
+      await h.tapKey(tester, 'maker-tone-funny');
+      await h.tapKey(tester, 'makerVisitLibrary');
+      expect(visits, 1);
+      // The family scans a new picture on the trip and adds one of its figures.
+      final made = (await tester.runAsync(() async {
+        final drawing = await h.library.addDrawing(libraryTestJpeg);
+        final [fox, _] = await h.library.saveFigures(drawing.id, [
+          h.draft(DefaultRole.actor, 'Fox'),
+          h.draft(DefaultRole.actor, 'Owl', x: 80),
+        ]);
+        return fox;
+      }))!;
+      trip.complete(LibraryTrip(figures: [made.id]));
+      await h.settle(tester);
+      expect(
+          find.byKey(ValueKey('makerFigure-${made.id.value}')), findsOneWidget);
+      expect(find.text('Ein Fest'), findsOneWidget);
+      expect(
+          tester
+              .widget<ChoiceChip>(
+                  find.byKey(const ValueKey('maker-tone-funny')))
+              .selected,
+          isTrue);
+      // The figure made on the trip and not added: first in the chooser, marked new.
+      await h.tapKey(tester, 'makerAddFigures');
+      final cards = find.byWidgetPredicate((w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('makerChooseFigure-'));
+      expect((tester.widget(cards.first).key! as ValueKey<String>).value,
+          isNot(contains(made.id.value)));
+      final owl = (await tester.runAsync(h.library.figures))!
+          .firstWhere((f) => f.name == 'Owl');
+      expect((tester.widget(cards.first).key! as ValueKey<String>).value,
+          'makerChooseFigure-${owl.id.value}');
+      expect(find.byKey(ValueKey('makerNewFigure-${owl.id.value}')),
+          findsOneWidget);
+      expect(find.text(l10n.makerNew), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('an empty idea takes a story idea from the writer\'s list',
+      (tester) async {
+    await h.fill(tester);
+    await pumpHome(tester, librarySizes.first.$1);
+    await h.tapKey(tester, 'openCreate');
+    await h.tapKey(tester, 'createFromIdea');
+    await h.tapKey(tester, 'oneTapGo');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+    final brief = author.requests.single.brief;
+    expect(brief.prompt, isNull);
+    expect(storySeeds.map((s) => s.id), contains(brief.seed));
+  });
+
+  testWidgets('without the door the maker offers no trip', (tester) async {
+    await h.fill(tester);
+    await pumpHome(tester, librarySizes.first.$1);
+    await h.tapKey(tester, 'openMaker');
+    expect(find.byKey(const ValueKey('makerVisitLibrary')), findsNothing);
+  });
+}

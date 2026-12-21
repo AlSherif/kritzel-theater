@@ -11,10 +11,12 @@ import '../../../../core/widgets/full_sheet.dart';
 import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
+import '../domain/story_making.dart';
 import '../domain/story_session.dart';
 import 'story_maker_controller.dart';
 import 'story_maker_screen.dart';
 import 'story_review_screen.dart';
+import 'writing_providers.dart';
 
 /// The ways into the writer (plan prompt-screen, Decision 1: one screen, four doors). The
 /// library's tabs don't use `writing` (the Stories and Stage sets tabs are other parts, the
@@ -25,12 +27,18 @@ import 'story_review_screen.dart';
 /// with stage sets offers them ("Make a new stage set" too); one without, or "new", opens the
 /// existing "stage set from an image" flow (pre-filled with the AI's drafts when it was
 /// analysed); the stage set saved there is used. Leaving that flow without saving opens nothing.
+/// A [prompt] pre-fills the idea; the library switch starts as given ([withLibrary]) or as the
+/// family left it last time on this device (plan story-types-b-c).
 Future<void> openStoryMaker(BuildContext context,
     {List<StageSetId> stageSets = const [],
     List<DrawingId> pictures = const [],
-    List<FigureId> figures = const []}) async {
+    List<FigureId> figures = const [],
+    String prompt = '',
+    bool? withLibrary}) async {
   final navigator = Navigator.of(context);
   final language = aiTextLanguageOf(context);
+  final choices = ProviderScope.containerOf(context, listen: false)
+      .read(createStoryChoicesProvider);
   final sets = [...stageSets];
   for (final picture in pictures) {
     if (!context.mounted) return;
@@ -38,13 +46,16 @@ Future<void> openStoryMaker(BuildContext context,
     if (set == null) return;
     if (!sets.contains(set)) sets.add(set);
   }
+  final library = withLibrary ?? await choices.withLibrary(StoryMaking.picks);
   await navigator.push(MaterialPageRoute<void>(
     builder: (_) => StoryMakerScreen(
       inputs: MakerInputs(
         stageSets: sets,
         figures: [for (final f in figures) FigureRef(f.value)],
         pictures: [for (final p in pictures) DrawingRef(p.value)],
+        prompt: prompt,
         language: language,
+        withLibrary: library,
       ),
     ),
   ));

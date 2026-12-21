@@ -15,6 +15,7 @@ import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
+import '../domain/figure_catalog.dart';
 import '../domain/figure.dart';
 import '../domain/figure_deleter.dart';
 import '../domain/figure_orientation.dart';
@@ -520,6 +521,18 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   @override
   Future<DrawingMetadata?> drawingMetadata(DrawingId id) =>
       _metadata.drawingMetadata(id);
+
+  @override
+  Future<List<FigureEntry>> figureEntries() async {
+    final figures = await _rows.readFigures();
+    final metadata = await _metadata.allMetadata();
+    return [
+      for (final figure in figures)
+        FigureEntry(figure,
+            metadata: metadata.figures[figure.id.value],
+            drawing: metadata.drawings[figure.drawing.value]),
+    ];
+  }
 
   @override
   Future<FigureDescription> setFigureDescription(

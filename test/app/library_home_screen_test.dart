@@ -251,4 +251,77 @@ void main() {
     expect(container.read(libraryTabProvider), LibraryTab.stageSets);
     expect(find.byType(StageSetsTab), findsOneWidget);
   });
+
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    testWidgets(
+        'the trip form: back to my story, "Add to my story" collects and '
+        'stays; no second story ($label, $locale)', (tester) async {
+      await h.fill(tester);
+      await tester.runAsync(() => h.stageSets.save(StageSet(
+            id: const StageSetId('garden'),
+            title: 'Garden',
+            screens: [StageScreen(base: const PaperScreenBase())],
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          )));
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final scope = ProviderContainer(overrides: h.overrides);
+      addTearDown(scope.dispose);
+      LibraryTrip? back;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: scope,
+        child: MaterialApp(
+          locale: Locale(locale),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+                builder: (context) => TextButton(
+                    key: const ValueKey('visit'),
+                    onPressed: () async => back = await visitLibrary(context),
+                    child: const Text('visit'))),
+          ),
+        ),
+      ));
+      await h.tapKey(tester, 'visit');
+      final l10n = lookupAppLocalizations(Locale(locale));
+      expect(find.byKey(const ValueKey('tripBar')), findsOneWidget);
+      expect(find.text(l10n.tripBack), findsOneWidget);
+
+      // Figures: "Add to my story" picks; the bar adds them and the library stays open.
+      expect(find.text(l10n.tripAddToStory), findsOneWidget);
+      await h.tapKey(tester, 'figuresPickForStory');
+      final mia = h.figures['Mia']!.id;
+      final tile = find.byKey(ValueKey('figure-${mia.value}'));
+      await tester.scrollUntilVisible(tile, 100,
+          scrollable: h.scrollableOf('libraryFigures'));
+      await tester.tapAt(tester.getTopLeft(tile) + const Offset(24, 24));
+      await h.settle(tester);
+      expect(find.text(l10n.tripAddFigures(1)), findsOneWidget);
+      await h.tapKey(tester, 'figuresMakeStory');
+      expect(find.byKey(const ValueKey('tripAdded')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tripBar')), findsOneWidget);
+
+      // Stage sets: the sheet's "Add to my story".
+      await h.tapKey(tester, 'libraryTab-stageSets');
+      await h.tapKey(tester, 'stageSet-garden');
+      expect(find.text(l10n.tripAddToStory), findsOneWidget);
+      await h.tapKey(tester, 'stageSetMakeStory');
+
+      // No door that would start a second story.
+      await h.tapKey(tester, 'libraryTab-stories');
+      expect(find.byKey(const ValueKey('storiesMakeStory')), findsNothing);
+      final stories = tester.widget<StoriesTab>(find.byType(StoriesTab));
+      expect((stories.onOpenDraft, stories.onMakeNewFrom), (null, null));
+
+      await h.tapKey(tester, 'tripBack');
+      expect(find.byType(LibraryHomeScreen), findsNothing);
+      expect(back!.figures, [mia]);
+      expect(back!.stageSets, const [StageSetId('garden')]);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

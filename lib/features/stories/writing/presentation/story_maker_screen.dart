@@ -17,6 +17,7 @@ import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../domain/story_modifiers.dart';
 import '../domain/story_session.dart';
+import 'library_trip.dart';
 import 'story_maker_controller.dart';
 import 'story_review_screen.dart';
 import 'writing_providers.dart';
@@ -26,6 +27,9 @@ import 'writing_widgets.dart';
 /// (more from the library's choosers), the wish (an idea, typed or said through `audio`'s
 /// [DictationButton], or "My own lines"), tone, genre and, without a prompt, a story idea
 /// ("Surprise me" picks one), the story's language, the send notice and "Write the story".
+/// The switch "The AI may add more from the library" (plan story-types-b-c) lets the writer take
+/// candidates from the library too; "Get more from the library" opens the library through the
+/// [VisitLibrary] door and comes back here with what was added ("New" in the choosers).
 /// Writing asks first whether the inputs fit, then for consent and the cost gate
 /// ([ensureAiSend]); while the writer works a cover offers "Stop waiting"; a written story is
 /// stored as a draft and the review replaces this screen.
@@ -56,6 +60,10 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
   var _handedOver = false;
   Map<StageSetId, StageSet> _sets = const {};
   Map<FigureId, Figure> _figures = const {};
+
+  // What was made during trips into the library: first and marked "New" in the choosers.
+  final _newSets = <StageSetId>{};
+  final _newFigures = <FigureId>{};
 
   // What the send notice estimates; changes a moment after typing stops.
   var _noticeKey = 0;
@@ -131,15 +139,75 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         builder: (_) => StoryReviewScreen(controller: _c)));
   }
 
+  void _setWithLibrary(bool on) {
+    _update(_c.inputs.copyWith(withLibrary: on));
+    unawaited(ref
+        .read(createStoryChoicesProvider)
+        .rememberWithLibrary(_c.inputs.making, on));
+  }
+
+  /// "Get more from the library" (plan story-types-b-c, Decision 10): the library in its trip
+  /// form; back here, what was added joins the picks, the library is read again and what was
+  /// made meanwhile is marked new. Everything typed and picked stays.
+  Future<void> _visitLibrary() async {
+    final visit = ref.read(visitLibraryProvider);
+    if (visit == null) return;
+    FocusScope.of(context).unfocus();
+    final sets = {..._sets.keys};
+    final figures = {..._figures.keys};
+    final LibraryTrip trip;
+    try {
+      trip = await visit(context);
+    } on Object {
+      return;
+    }
+    if (!mounted) return;
+    await _load();
+    if (!mounted) return;
+    final inputs = _c.inputs;
+    setState(() {
+      _newSets.addAll(_sets.keys.where((id) => !sets.contains(id)));
+      _newFigures.addAll(_figures.keys.where((id) => !figures.contains(id)));
+    });
+    _update(inputs.copyWith(
+      stageSets: {
+        ...inputs.stageSets,
+        for (final id in trip.stageSets)
+          if (_sets.containsKey(id)) id,
+      }.toList(),
+      figures: {
+        ...inputs.figures,
+        for (final id in trip.figures)
+          if (_figures.containsKey(id)) FigureRef(id.value),
+      }.toList(),
+    ));
+  }
+
+  /// The chooser's way into the library when it is empty: closes the chooser, then the trip.
+  VoidCallback? _visitFromChooser(BuildContext sheet) =>
+      ref.read(visitLibraryProvider) == null
+          ? null
+          : () {
+              Navigator.of(sheet).pop();
+              unawaited(_visitLibrary());
+            };
+
   Future<void> _addStageSet() async {
     final l10n = AppLocalizations.of(context);
-    final sets =
-        _sets.values.where((s) => !_c.inputs.stageSets.contains(s.id)).toList();
+    final sets = [
+      for (final s in _sets.values)
+        if (!_c.inputs.stageSets.contains(s.id)) s
+    ]..sort((a, b) =>
+        (_newSets.contains(a.id) ? 0 : 1) - (_newSets.contains(b.id) ? 0 : 1));
     final picked = await showFullSheet<StageSetId>(
       context,
       closeKey: 'makerChooserClose',
       builder: (context) => _StageSetChooser(
-          sets: sets, figures: _figures, title: l10n.makerChooseStageSet),
+          sets: sets,
+          figures: _figures,
+          isNew: _newSets,
+          onVisitLibrary: _visitFromChooser(context),
+          title: l10n.makerChooseStageSet),
     );
     if (picked == null || !mounted) return;
     _update(_c.inputs.copyWith(stageSets: [..._c.inputs.stageSets, picked]));
@@ -147,14 +215,20 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
 
   Future<void> _addFigures() async {
     final l10n = AppLocalizations.of(context);
-    final figures = _figures.values
-        .where((f) => !f.isPlate && !_c.inputs.figures.contains(_refOf(f)))
-        .toList();
+    final figures = [
+      for (final f in _figures.values)
+        if (!f.isPlate && !_c.inputs.figures.contains(_refOf(f))) f
+    ]..sort((a, b) =>
+        (_newFigures.contains(a.id) ? 0 : 1) -
+        (_newFigures.contains(b.id) ? 0 : 1));
     final picked = await showFullSheet<List<FigureId>>(
       context,
       closeKey: 'makerChooserClose',
-      builder: (context) =>
-          _FigureChooser(figures: figures, title: l10n.makerChooseFigures),
+      builder: (context) => _FigureChooser(
+          figures: figures,
+          isNew: _newFigures,
+          onVisitLibrary: _visitFromChooser(context),
+          title: l10n.makerChooseFigures),
     );
     if (picked == null || picked.isEmpty || !mounted) return;
     _update(_c.inputs.copyWith(figures: [
@@ -254,6 +328,15 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
             style: Theme.of(context).textTheme.bodyMedium),
       const SizedBox(height: 8),
       Wrap(spacing: 12, runSpacing: 8, children: [
+        if (ref.watch(visitLibraryProvider) != null)
+          OutlinedButton.icon(
+            key: const ValueKey('makerVisitLibrary'),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, writingButtonHeight)),
+            onPressed: _visitLibrary,
+            icon: const Icon(Icons.travel_explore),
+            label: Text(l10n.makerVisitLibrary),
+          ),
         OutlinedButton.icon(
           key: const ValueKey('makerAddStageSet'),
           style: OutlinedButton.styleFrom(
@@ -271,6 +354,13 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
           label: Text(l10n.makerAddFigures),
         ),
       ]),
+      if (inputs.making.hasLibrarySwitch) ...[
+        const SizedBox(height: 8),
+        withLibrarySwitch(context,
+            key: 'makerWithLibrary',
+            value: inputs.withLibrary,
+            onChanged: _setWithLibrary),
+      ],
     ];
   }
 
@@ -456,11 +546,21 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
 /// Picks one stage set (its first scene's look and its title).
 class _StageSetChooser extends StatelessWidget {
   const _StageSetChooser(
-      {required this.sets, required this.figures, required this.title});
+      {required this.sets,
+      required this.figures,
+      required this.title,
+      this.isNew = const {},
+      this.onVisitLibrary});
 
   final List<StageSet> sets;
   final Map<FigureId, Figure> figures;
   final String title;
+
+  /// Made during a trip into the library: marked "New".
+  final Set<StageSetId> isNew;
+
+  /// "Get more from the library" in the empty state; null without the door.
+  final VoidCallback? onVisitLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -474,11 +574,10 @@ class _StageSetChooser extends StatelessWidget {
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
         if (sets.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(l10n.makerNoStageSets,
-                key: const ValueKey('makerNoStageSets')),
-          )
+          _EmptyChooser(
+              textKey: 'makerNoStageSets',
+              text: l10n.makerNoStageSets,
+              onVisitLibrary: onVisitLibrary)
         else
           Flexible(
             child: GridView.builder(
@@ -504,8 +603,16 @@ class _StageSetChooser extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.all(8),
-                      child: Text(sets[i].title ?? l10n.stageSetUnnamed,
-                          overflow: TextOverflow.ellipsis),
+                      child: Row(children: [
+                        if (isNew.contains(sets[i].id)) ...[
+                          _NewMark(id: 'makerNewStageSet-${sets[i].id.value}'),
+                          const SizedBox(width: 6),
+                        ],
+                        Expanded(
+                          child: Text(sets[i].title ?? l10n.stageSetUnnamed,
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                      ]),
                     ),
                   ]),
                 ),
@@ -519,10 +626,20 @@ class _StageSetChooser extends StatelessWidget {
 
 /// Picks figures (several; "Done" closes with them).
 class _FigureChooser extends StatefulWidget {
-  const _FigureChooser({required this.figures, required this.title});
+  const _FigureChooser(
+      {required this.figures,
+      required this.title,
+      this.isNew = const {},
+      this.onVisitLibrary});
 
   final List<Figure> figures;
   final String title;
+
+  /// Made during a trip into the library: marked "New".
+  final Set<FigureId> isNew;
+
+  /// "Get more from the library" in the empty state; null without the door.
+  final VoidCallback? onVisitLibrary;
 
   @override
   State<_FigureChooser> createState() => _FigureChooserState();
@@ -554,11 +671,10 @@ class _FigureChooserState extends State<_FigureChooser> {
           ]),
         ),
         if (widget.figures.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(l10n.makerNoFigures,
-                key: const ValueKey('makerNoFigures')),
-          )
+          _EmptyChooser(
+              textKey: 'makerNoFigures',
+              text: l10n.makerNoFigures,
+              onVisitLibrary: widget.onVisitLibrary)
         else
           Flexible(
             child: GridView.builder(
@@ -596,6 +712,13 @@ class _FigureChooserState extends State<_FigureChooser> {
                             textAlign: TextAlign.center,
                             overflow: TextOverflow.ellipsis),
                       ),
+                      if (widget.isNew.contains(figure.id))
+                        Positioned(
+                          top: 6,
+                          left: 6,
+                          child:
+                              _NewMark(id: 'makerNewFigure-${figure.id.value}'),
+                        ),
                       if (on)
                         Positioned(
                           top: 6,
@@ -610,6 +733,65 @@ class _FigureChooserState extends State<_FigureChooser> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// A chooser with nothing to choose: says so and, with the door, offers the library.
+class _EmptyChooser extends StatelessWidget {
+  const _EmptyChooser(
+      {required this.textKey, required this.text, this.onVisitLibrary});
+
+  final String textKey;
+  final String text;
+  final VoidCallback? onVisitLibrary;
+
+  @override
+  Widget build(BuildContext context) {
+    final visit = onVisitLibrary;
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text, key: ValueKey(textKey)),
+          if (visit != null) ...[
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              key: const ValueKey('makerChooserVisitLibrary'),
+              style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, writingButtonHeight)),
+              onPressed: visit,
+              icon: const Icon(Icons.travel_explore),
+              label: Text(AppLocalizations.of(context).makerVisitLibrary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "New": made during a trip into the library.
+class _NewMark extends StatelessWidget {
+  const _NewMark({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      key: ValueKey(id),
+      decoration: BoxDecoration(
+          color: colors.tertiaryContainer,
+          borderRadius: BorderRadius.circular(8)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(AppLocalizations.of(context).makerNew,
+            style: TextStyle(color: colors.onTertiaryContainer)),
+      ),
     );
   }
 }

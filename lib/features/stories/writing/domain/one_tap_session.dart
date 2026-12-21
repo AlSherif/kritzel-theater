@@ -4,6 +4,9 @@
 /// figures are cut out; then the stage set is made and the story written. A list, so a later
 /// step (the parts with the mouth, plan mouths) joins it here.
 enum OneTapStep {
+  /// Choosing from the family's library on the device ("One idea, one tap").
+  choosing,
+
   /// The AI scan of one picture (only when the AI may look).
   looking,
 
@@ -83,6 +86,13 @@ final class OneTapSession {
       const OneTapRow(OneTapStep.writing, null, OneTapState.waiting),
     ]);
   }
+
+  /// A run of "One idea, one tap" (plan story-types-b-c): choosing from the library, then
+  /// writing.
+  factory OneTapSession.idea() => OneTapSession._(const [
+        OneTapRow(OneTapStep.choosing, null, OneTapState.waiting),
+        OneTapRow(OneTapStep.writing, null, OneTapState.waiting),
+      ]);
 
   final List<OneTapRow> rows;
 

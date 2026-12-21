@@ -224,11 +224,21 @@ void main() {
     testWidgets('"Create a story" opens the chooser on a $label',
         (tester) async {
       SharedPreferences.setMockInitialValues({});
-      await pumpApp(tester, size: size);
+      // The chooser asks the drawings whether there are figures (the idea way needs some).
+      final library = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => Directory.systemTemp),
+      );
+      addTearDown(library.close);
+      await pumpApp(tester,
+          size: size,
+          overrides: [drawingLibraryProvider.overrideWithValue(library)]);
       await tester.tap(find.byKey(const ValueKey('homeCreateStory')));
       await settleRealIo(tester, quietRounds: 10);
       expect(find.byType(CreateStoryScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('createFromPicture')), findsOneWidget);
+      expect(find.byKey(const ValueKey('createFromIdea-disabled')),
+          findsOneWidget);
       expect(find.byKey(const ValueKey('createFromLibrary')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

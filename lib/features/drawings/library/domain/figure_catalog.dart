@@ -52,4 +52,20 @@ abstract interface class FigureCatalog {
   /// The drawing's metadata, or null until something is stored for it (or for an unknown id).
   /// A legacy saved backdrop's flat image has none.
   Future<DrawingMetadata?> drawingMetadata(DrawingId id);
+
+  /// Every cut-out figure (no background plates) with its metadata and its drawing's, in the
+  /// order they were saved: one read for a whole library (plan story-types-b-c, Decision 5; the
+  /// writer's pre-selection scores them by their text).
+  Future<List<FigureEntry>> figureEntries();
+}
+
+/// A cut-out [figure] with what the library knows of it: its [metadata] and its drawing's
+/// ([drawing]); each null until something is stored. Values this version can't read stay in the
+/// store (ADR-0026); the entry holds only what it reads.
+final class FigureEntry {
+  const FigureEntry(this.figure, {this.metadata, this.drawing});
+
+  final Figure figure;
+  final FigureMetadata? metadata;
+  final DrawingMetadata? drawing;
 }

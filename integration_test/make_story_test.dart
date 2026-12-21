@@ -19,6 +19,8 @@ import 'package:kritzel_theater/features/drawings/library/data/drawings_database
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryMarks;
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
@@ -38,7 +40,8 @@ import 'support/typing.dart';
 /// Then the doors of the Stage sets, Figures and Images tabs (a picture with a stage set offers
 /// it; one without opens "stage set from an image"), a draft kept over a fresh provider scope
 /// on the same database, "Make a new story from this", and a German story made in the English
-/// app playing with German voices. Screenshots `make-story-maker`, `make-story-review`.
+/// app playing with German voices; the library switch is on and marks the story.
+/// Screenshots `make-story-maker`, `make-story-review`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -212,6 +215,14 @@ void main() {
     await tapKey(tester, 'storiesMakeStory');
     await tapKey(tester, 'createFromLibrary');
     expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
+    // The library switch (plan story-types-b-c) starts on.
+    await waitFor(tester, find.byKey(const ValueKey('makerWithLibrary')));
+    expect(
+        tester
+            .widget<SwitchListTile>(
+                find.byKey(const ValueKey('makerWithLibrary')))
+            .value,
+        isTrue);
     await tapKey(tester, 'makerAddStageSet');
     await tapKey(tester, 'makerChooseStageSet-meadow');
     expect(find.byKey(const ValueKey('makerStageSet-meadow')), findsOneWidget);
@@ -227,6 +238,8 @@ void main() {
     expect(gateway.writes, 1);
     final id = await onlyStory(stories);
     expect((await stories.stories()).single.isDraft, isTrue);
+    expect((await stories.story(StoryId(id)))!.marks,
+        contains(StoryMarks.withLibraryThings));
     expect(find.byKey(const ValueKey('reviewScene-scene_1')), findsOneWidget);
     await binding.takeScreenshot('make-story-review');
 

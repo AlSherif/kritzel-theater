@@ -201,3 +201,22 @@ Widget storySendNotice(Future<double?> Function() estimate, Object key) =>
         null => null,
       },
     );
+
+/// The switch "The AI may add more from the library" (plan story-types-b-c): on "One picture,
+/// one tap" and in the story maker; a choice while creating, never a setting.
+Widget withLibrarySwitch(BuildContext context,
+    {required String key,
+    required bool value,
+    required ValueChanged<bool> onChanged}) {
+  final l10n = AppLocalizations.of(context);
+  return SwitchListTile(
+    key: ValueKey(key),
+    contentPadding: EdgeInsets.zero,
+    minTileHeight: 64,
+    secondary: const Icon(Icons.collections_bookmark, size: 32),
+    title: Text(l10n.withLibrarySwitch),
+    subtitle: Text(l10n.withLibrarySwitchLine),
+    value: value,
+    onChanged: onChanged,
+  );
+}
