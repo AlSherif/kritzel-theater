@@ -237,3 +237,4 @@ parts record, the process is a use case in `ai_scan/domain`, the screens are the
 - Push intent: push the fix to `feat/ask-the-ai-again` and refresh PR #158's body.
 - Pushed the fix at 05bf2a5; PR #158 body refreshed (links, Testing); runs: CI 50772215323, Platform 50772215263 (CLA
   50772209682 passed). Not merged by this session; this note is local only (not pushed, to spare a platform rerun).
+- Done: merged as PR #158 (0b5cecd) after the CI fix for the emulator's cold-boot load (android_settle.sh, DEVICE_SETTLE) and one rerun of the known ai_results_test flake. Not to be resumed.
