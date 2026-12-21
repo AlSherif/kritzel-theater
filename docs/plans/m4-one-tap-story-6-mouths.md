@@ -267,3 +267,6 @@ the same per-figure record, so the choice changes no format. Approved by the own
 - Local gates: format, analyze, boundaries (0 violations), SPDX, licences, assets check pass; full `flutter test`
   3266 passed (15 skipped: the live evals without a key), before the review fixes; after them `test/features/drawings`,
   `test/features/stories` and the eval dry run again. Push intent: `git push -u origin feat/mouths`, then the PR.
+- Pushed `feat/mouths` (head 5cbb7b7), PR #157 https://github.com/AlSherif/kritzel-theater/pull/157; runs CI
+  50738663481, Platform 50738663521, CLA 50738663489. Handed back to the coordinator for CI and the merge (this note is
+  a local commit, not pushed).
