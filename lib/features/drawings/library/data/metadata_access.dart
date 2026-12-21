@@ -40,20 +40,17 @@ class MetadataAccess extends DatabaseAccessor<DrawingsDatabase>
   }
 
   /// Every figure's and every drawing's metadata, by id: one read each for a whole library.
-  Future<
-      ({
-        Map<String, FigureMetadata> figures,
-        Map<String, DrawingMetadata> drawings
-      })> allMetadata() async => (
-        figures: {
-          for (final row in await select(figureMetadataEntries).get())
-            row.figureId: figureMetadataFromRow(row),
-        },
-        drawings: {
-          for (final row in await select(drawingMetadataEntries).get())
-            row.drawingId: drawingMetadataFromRow(row),
-        },
-      );
+  Future<({Map<String, FigureMetadata> figures, Map<String, DrawingMetadata> drawings})>
+      allMetadata() async => (
+            figures: {
+              for (final row in await select(figureMetadataEntries).get())
+                row.figureId: figureMetadataFromRow(row),
+            },
+            drawings: {
+              for (final row in await select(drawingMetadataEntries).get())
+                row.drawingId: drawingMetadataFromRow(row),
+            },
+          );
 
   /// Whether [id]'s stored description can't be read by this version (a newer format).
   Future<bool> figureDescriptionUnreadable(FigureId id) async {

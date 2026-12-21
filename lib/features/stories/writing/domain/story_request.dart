@@ -83,12 +83,16 @@ final class FigureFacts {
 }
 
 /// A place a scene can play on: a screen of a chosen stage set, by its opaque [alias] (`p1` …).
+/// An [optional] place is a screen of a stage set the pre-selection offered from the library
+/// (plan story-types-b-c): the writer uses it only when it fits.
 final class StoryPlace {
-  const StoryPlace(this.alias, this.stageSet, this.screen, this.number);
+  const StoryPlace(this.alias, this.stageSet, this.screen, this.number,
+      {this.optional = false});
 
   final String alias;
   final StageSet stageSet;
   final StageScreen screen;
+  final bool optional;
 
   /// The screen's place in its stage set's path, 1 first.
   final int number;
@@ -114,12 +118,15 @@ final class StoryPlace {
 }
 
 /// A figure the story may cast, by its opaque [alias] (`f1` …): the family's chosen figures and
-/// the figures placed in the chosen stage sets.
+/// the figures placed in the chosen stage sets; [optional] ones the pre-selection offered from
+/// the library (or that stand on an offered stage set; plan story-types-b-c), which the writer
+/// casts only when they fit.
 final class StoryFigure {
-  const StoryFigure(this.alias, this.ref, this.facts);
+  const StoryFigure(this.alias, this.ref, this.facts, {this.optional = false});
 
   final String alias;
   final FigureRef ref;
+  final bool optional;
 
   /// Null when the library has no facts for it (a figure deleted since it was placed).
   final FigureFacts? facts;
@@ -198,6 +205,10 @@ final class StoryRequest {
   StoryPlace? placeOf(ScreenRef ref) =>
       places.where((p) => p.ref == ref).firstOrNull;
 
+  /// Whether the request offers anything optional from the library.
+  bool get hasOptional =>
+      places.any((p) => p.optional) || figures.any((f) => f.optional);
+
   /// The request's input as text (the writer's user message): the places, the figures, the
   /// drawings' look and the family's wish. With [only] (a follow-up on a story: a change round,
   /// a repair), the places and figures the story uses in full and the others by id and name, so
@@ -236,54 +247,149 @@ final class StoryRequestTooMuch extends StoryRequestBuild {
 /// without facts, gone from the library, left out), then the figures placed in the stage sets,
 /// each library figure once. Modifier ids this version doesn't
 /// know are left out of the request (the brief keeps them).
+///
+/// [storyFigures] (what a written story casts beyond the brief) count as chosen. The library's
+/// candidates follow (plan story-types-b-c, Decision 4): first the
+/// [optionalStageSets] (each with its screens and the figures on them), then the
+/// [optionalFigures] (with facts), in their order, each added whole while the input stays
+/// within [limit] and left out otherwise; they are marked optional. Too much is only the
+/// family's own material over the limit.
 StoryRequestBuild buildStoryRequest(
   StoryBrief brief, {
   required String language,
   required List<StageSet> stageSets,
   required Map<FigureRef, FigureFacts> facts,
+  List<FigureRef> storyFigures = const [],
+  List<StageSet> optionalStageSets = const [],
+  List<FigureRef> optionalFigures = const [],
   int limit = maxStoryInputCharacters,
 }) {
-  final places = <StoryPlace>[
-    for (final set in stageSets)
-      for (final (i, screen) in set.screens.indexed)
-        StoryPlace('p?', set, screen, i + 1),
-  ];
-  final numbered = [
-    for (final (i, p) in places.indexed)
-      StoryPlace('p${i + 1}', p.stageSet, p.screen, p.number),
-  ];
   final refs = <FigureRef>{
     // A chosen figure the library no longer has is left out; a placed one stays (its
     // placement names it and the flat image shows it).
-    for (final ref in brief.figures)
+    for (final ref in [...brief.figures, ...storyFigures])
       if (facts.containsKey(ref)) ref,
     for (final set in stageSets)
       for (final screen in set.screens)
         for (final placed in screen.figures) placed.figure,
   };
-  final figures = [
-    for (final (i, ref) in refs.indexed)
-      StoryFigure('f${i + 1}', ref, facts[ref]),
-  ];
-  final request = StoryRequest._(
-    brief: brief,
-    language: language,
-    ownLines: ownLinesOf(brief.ownLines),
-    tone: modifierOf(ModifierKind.tone, brief.tone),
-    genre: modifierOf(ModifierKind.genre, brief.genre),
-    seed: modifierOf(ModifierKind.seed, brief.seed),
-    places: numbered,
-    figures: figures,
-    plates: {
-      for (final place in numbered)
-        if (place.screen.base case PlateScreenBase(:final plate))
-          if (facts[plate] case final f?) plate: f,
-    },
-  );
+  StoryRequest requestOf(List<StageSet> extraSets, List<FigureRef> extraRefs) {
+    final places = <StoryPlace>[
+      for (final (sets, optional) in [(stageSets, false), (extraSets, true)])
+        for (final set in sets)
+          for (final (i, screen) in set.screens.indexed)
+            StoryPlace('p?', set, screen, i + 1, optional: optional),
+    ];
+    final numbered = [
+      for (final (i, p) in places.indexed)
+        StoryPlace('p${i + 1}', p.stageSet, p.screen, p.number,
+            optional: p.optional),
+    ];
+    final all = <FigureRef>{...refs, ...extraRefs};
+    final figures = [
+      for (final (i, ref) in all.indexed)
+        StoryFigure('f${i + 1}', ref, facts[ref],
+            optional: !refs.contains(ref)),
+    ];
+    return StoryRequest._(
+      brief: brief,
+      language: language,
+      ownLines: ownLinesOf(brief.ownLines),
+      tone: modifierOf(ModifierKind.tone, brief.tone),
+      genre: modifierOf(ModifierKind.genre, brief.genre),
+      seed: modifierOf(ModifierKind.seed, brief.seed),
+      places: numbered,
+      figures: figures,
+      plates: {
+        for (final place in numbered)
+          if (place.screen.base case PlateScreenBase(:final plate))
+            if (facts[plate] case final f?) plate: f,
+      },
+    );
+  }
+
+  var request = requestOf(const [], const []);
   final characters = request.inputText.length;
-  return characters > limit
-      ? StoryRequestTooMuch(characters, limit)
-      : StoryRequestReady(request);
+  if (characters > limit) return StoryRequestTooMuch(characters, limit);
+  final ownSets = {for (final s in stageSets) s.id};
+  final extraSets = <StageSet>[];
+  final extraRefs = <FigureRef>[];
+  bool fits(StoryRequest next) => next.inputText.length <= limit;
+  for (final set in optionalStageSets) {
+    if (ownSets.contains(set.id) || extraSets.any((s) => s.id == set.id)) {
+      continue;
+    }
+    final placed = [
+      for (final screen in set.screens)
+        for (final p in screen.figures)
+          if (!refs.contains(p.figure) && !extraRefs.contains(p.figure))
+            p.figure,
+    ];
+    final next = requestOf([...extraSets, set], [...extraRefs, ...placed]);
+    if (!fits(next)) continue;
+    extraSets.add(set);
+    extraRefs.addAll(placed.toSet());
+    request = next;
+  }
+  for (final ref in optionalFigures) {
+    if (refs.contains(ref) ||
+        extraRefs.contains(ref) ||
+        !facts.containsKey(ref)) {
+      continue;
+    }
+    final next = requestOf(extraSets, [...extraRefs, ref]);
+    if (!fits(next)) continue;
+    extraRefs.add(ref);
+    request = next;
+  }
+  return StoryRequestReady(request);
+}
+
+/// What of the library's optional candidates [script] uses (plan story-types-b-c): the stage
+/// sets whose optional screens its scenes play on and the optional figures it casts, places or
+/// transforms into; their drawings join the story's sources.
+({List<StageSetId> stageSets, List<FigureRef> figures}) usedOptional(
+    StoryScript script, StoryRequest request) {
+  final uses = scriptUses(script);
+  final stageSets = <StageSetId>{
+    for (final ref in uses.screens)
+      if (request.placeOf(ref) case final place? when place.optional)
+        place.stageSet.id,
+  };
+  return (
+    stageSets: [...stageSets],
+    figures: [
+      for (final f in request.figures)
+        if (f.optional && uses.figures.contains(f.ref)) f.ref,
+    ],
+  );
+}
+
+/// The figures and screens [script] uses: every cast figure, every placement's figure, every
+/// figure a role turns into, and every screen a scene plays on.
+({Set<FigureRef> figures, Set<ScreenRef> screens}) scriptUses(
+    StoryScript script) {
+  final figures = <FigureRef>{for (final c in script.cast) c.figure};
+  final screens = <ScreenRef>{};
+  void visit(TimelineStep step) {
+    switch (step) {
+      case TogetherStep(:final steps):
+        steps.forEach(visit);
+      case TransformStep(:final to):
+        figures.add(to);
+      default:
+        break;
+    }
+  }
+
+  for (final scene in script.scenes) {
+    if (scene.backdrop case ScreenBackdrop(:final screen)) screens.add(screen);
+    for (final p in scene.onStage) {
+      if (p.figure case final f?) figures.add(f);
+    }
+    [...?scene.travel?.during, ...scene.timeline].forEach(visit);
+  }
+  return (figures: figures, screens: screens);
 }
 
 /// The look the chosen drawings suggest (Decision 13): `crayon` when most drawings with a
@@ -359,8 +465,9 @@ String _describe(
       final set = place.stageSet;
       if (!identical(set, current)) {
         current = set;
-        out.writeln('Stage set ${_quote(set.title)}, setting '
-            '${_quote(set.setting)}'
+        out.writeln('${place.optional ? 'Optional stage set from the '
+                'family\'s library' : 'Stage set'} ${_quote(set.title)}, '
+            'setting ${_quote(set.setting)}'
             '${set.tags.isEmpty ? '' : ', tags ${set.tags.join(', ')}'}. '
             'Its screens are places in path order; a story usually plays '
             'them in order (it may use fewer or come back).');
@@ -402,8 +509,14 @@ String _describe(
     out.writeln('${only == null ? 'Figures' : 'Figures (those the story uses)'}'
         ' (id: name; what it is; default role; speaks or silent; size in its '
         'world; drawn looking; description; tags):');
+    var optionalHeading = false;
     for (final figure in request.figures) {
       if (only != null && !only.figures.contains(figure.alias)) continue;
+      if (figure.optional && !optionalHeading) {
+        optionalHeading = true;
+        out.writeln('Optional figures from the family\'s library (use only '
+            'those that fit the idea; leave the rest out):');
+      }
       final d = figure.facts;
       if (d == null) {
         out.writeln('- ${figure.alias}: (no description)');
