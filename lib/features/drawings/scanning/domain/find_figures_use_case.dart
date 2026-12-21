@@ -320,13 +320,22 @@ final class FindFiguresChain implements FindFigures {
   Future<bool> _findParts(FindFiguresRun run, List<Figure> saved,
       {required String language, required double? budgetUsd}) async {
     final parts = _parts!;
-    final actors = await parts.actorsOf(saved);
-    if (actors.isEmpty) return false;
-    run.report(FindingParts(actors.length));
-    final result = await parts.forActors(run.drawing, actors,
-        language: language,
-        budgetUsd: budgetUsd,
-        cancelled: () => run.cancelled);
+    final List<Figure> actors;
+    final ai.ActorsParts result;
+    try {
+      actors = await parts.actorsOf(saved);
+      if (actors.isEmpty) return false;
+      run.report(FindingParts(actors.length));
+      result = await parts.forActors(run.drawing, actors,
+          language: language,
+          budgetUsd: budgetUsd,
+          cancelled: () => run.cancelled);
+    } on Object {
+      // The figures are saved: a failing parts step leaves them without parts, the run ends
+      // as saved. No details: they could describe the family's drawing.
+      run.report(PartsFound(found: 0, failed: saved.length));
+      return false;
+    }
     run.report(PartsFound(
         found: result.found,
         failed: result.failed,

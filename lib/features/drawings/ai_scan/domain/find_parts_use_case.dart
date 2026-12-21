@@ -178,10 +178,18 @@ final class FindParts {
       if (cancelled?.call() ?? false) {
         return ActorsParts(outcomes, spentUsd: spent, stopped: true);
       }
-      final prepared = inputOf(figure, language);
-      // Keep a failed preparation from being unhandled: the request reports it.
-      prepared.ignore();
-      Future<PartsInput> input() => prepared;
+      final PartsInput prepared;
+      try {
+        prepared = await inputOf(figure, language);
+      } on AnalysisFailure catch (failure) {
+        // This figure can't be sent (its sprite is gone): the next one goes on.
+        outcomes[figure.id] = PartsFailed(failure);
+        continue;
+      } on Object {
+        outcomes[figure.id] = const PartsFailed(AnalysisImageUnusable());
+        continue;
+      }
+      Future<PartsInput> input() async => prepared;
       final most = (await estimate(input))?.maxUsd;
       if (budgetUsd != null && (most == null || spent + most > budgetUsd)) {
         return ActorsParts(outcomes,
@@ -266,6 +274,14 @@ final class FindParts {
           if (failure is AnalysisInvalidOutput) spent += most ?? 0;
           continue;
         }
+        // The request is paid once, whatever became of its entries: its reported cost (the
+        // answered figures' shares), else its estimate's maximum.
+        final answered = answers.nonNulls.toList();
+        final reported =
+            answered.isEmpty || answered.any((parts) => parts.costUsd == null)
+                ? null
+                : answered.fold(0.0, (sum, parts) => sum + parts.costUsd!);
+        spent += reported ?? most ?? 0;
         for (final (i, figure) in chunk.indexed) {
           final parts = i < answers.length ? answers[i] : null;
           if (parts == null) {
@@ -273,7 +289,6 @@ final class FindParts {
             outcomes[figure.id] = const PartsFailed(AnalysisInvalidOutput());
             continue;
           }
-          spent += parts.costUsd ?? 0;
           try {
             outcomes[figure.id] =
                 PartsStored(await _library.applyParts(figure.id, parts));

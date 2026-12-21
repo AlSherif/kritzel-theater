@@ -156,15 +156,18 @@ class _Library implements DrawingLibrary {
   /// enough for parts, with [roleAfterScan].
   DefaultRole roleAfterScan = DefaultRole.actor;
   final partsApplied = <FigureId, FigureParts>{};
+  bool failReadBack = false;
 
   @override
-  Future<Figure?> figure(FigureId id) async => Figure(
-      id: id,
-      drawing: _drawing.id,
-      name: 'Mimi',
-      defaultRole: roleAfterScan,
-      box: PixelBox(x: 0, y: 0, width: 300, height: 400),
-      createdAt: DateTime.utc(2026, 12, 20));
+  Future<Figure?> figure(FigureId id) async => failReadBack
+      ? throw StateError('read failed')
+      : Figure(
+          id: id,
+          drawing: _drawing.id,
+          name: 'Mimi',
+          defaultRole: roleAfterScan,
+          box: PixelBox(x: 0, y: 0, width: 300, height: 400),
+          createdAt: DateTime.utc(2026, 12, 20));
 
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async => Uint8List(1);
@@ -397,6 +400,16 @@ void main() {
           chain(model: _BoxModel(), parts: true).run(_drawing, language: 'en');
       final events = await run.progress.toList();
       expect((events[4] as PartsFound).partly, isTrue);
+      expect(await run.done, isA<FiguresSaved>());
+    });
+
+    test('a parts step that throws still ends with the figures saved',
+        () async {
+      library.failReadBack = true;
+      final run =
+          chain(model: _BoxModel(), parts: true).run(_drawing, language: 'en');
+      final events = await run.progress.toList();
+      expect(events.whereType<PartsFound>().single.partly, isTrue);
       expect(await run.done, isA<FiguresSaved>());
     });
 
