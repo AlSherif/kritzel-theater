@@ -129,6 +129,16 @@ void main() {
       expect((failed as ReassessFailed).failure, isA<AnalysisNoCredit>());
       expect((await stored(tester, knight)).defaultRole, DefaultRole.movable);
 
+      // A state error on the way (not a newer record) is an ordinary failure: try again.
+      final odd = ReassessFigure(
+          analyzer:
+              FakeAnalyzer(const [], assessmentAnswers: [StateError('closed')]),
+          library: h.library);
+      final failedOdd =
+          (await tester.runAsync(() => odd.call(knight, language: 'de')))!;
+      expect((failedOdd as ReassessFailed).failure,
+          isNot(isA<AnalysisNotStored>()));
+
       final small = await tester
           .runAsync(() => reassess.call(h.figures['Mia']!, language: 'de'));
       expect((small as ReassessFailed).failure, isA<AnalysisImageUnusable>());

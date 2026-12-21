@@ -238,6 +238,82 @@ void main() {
     expect(await db.select(db.figureAssessments).get(), isEmpty);
   });
 
+  test(
+      'a save of the drawing keeps the record of a kept figure, not of a '
+      'removed one', () async {
+    await library.applyFigureAssessment(figure.id, assessmentOf(dragon()));
+    final before = await library.assessmentRecord(figure.id);
+    // The review saves the figure again (same id, a new cut) with a new one beside it.
+    final draft = FigureDraft(
+      id: figure.id,
+      spritePng: Uint8List.fromList([2]),
+      maskPng: Uint8List.fromList([2]),
+      box: PixelBox(x: 22, y: 30, width: 238, height: 220),
+      defaultRole: DefaultRole.actor,
+    );
+    final other = FigureDraft(
+      spritePng: Uint8List.fromList([3]),
+      maskPng: Uint8List.fromList([3]),
+      box: PixelBox(x: 300, y: 10, width: 50, height: 50),
+      defaultRole: DefaultRole.movable,
+    );
+    final [_, added] = await library.saveFigures(drawing.id, [draft, other]);
+    final after = await library.assessmentRecord(figure.id);
+    expect(after, isNotNull);
+    expect(after!.assessedAt, before!.assessedAt);
+    expect(after.applied.fields.keys, before.applied.fields.keys);
+    expect(after.applied.fields, isNotEmpty);
+    expect(await library.assessmentRecord(added.id), isNull);
+    // Saved without the figure: its record goes with it.
+    await library.saveFigures(drawing.id, [
+      FigureDraft(
+        id: added.id,
+        spritePng: Uint8List.fromList([3]),
+        maskPng: Uint8List.fromList([3]),
+        box: PixelBox(x: 300, y: 10, width: 50, height: 50),
+        defaultRole: DefaultRole.movable,
+      )
+    ]);
+    expect(await db.select(db.figureAssessments).get(), isEmpty);
+  });
+
+  test(
+      'the review matching the assessed figure to an open finding later: the '
+      'scan entry takes the before along, the record is superseded', () async {
+    // The scan found something elsewhere: the figure stays unmatched.
+    await library.applyAnalysis(
+        drawing.id,
+        DrawingAnalysis(
+          formatVersion: 2,
+          model: 'test/model',
+          language: 'de',
+          drawing: DrawingFindings(),
+          figures: [
+            FigureFinding(
+                box: NormRect(0.9, 0.9, 1, 1),
+                name: 'Lizzy',
+                role: DefaultRole.movable,
+                what: 'Eidechse'),
+          ],
+        ),
+        analysedAt: DateTime.utc(2026, 12, 21, 8));
+    await library.applyFigureAssessment(figure.id, assessmentOf(dragon()),
+        assessedAt: DateTime.utc(2026, 12, 21, 9));
+    expect((await library.figure(figure.id))!.name, 'Fauchi');
+
+    final stored = await library.applyAnalysisTo(drawing.id, {figure.id: 0});
+    final entry = stored!.applied.of(figure.id)!;
+    expect((await library.figure(figure.id))!.name, 'Lizzy');
+    expect((await description())!.what, 'Eidechse');
+    expect(await library.assessmentRecord(figure.id), isNull);
+    // The undo goes back to before any AI: no name, a movable thing.
+    expect(entry.fields[FigureField.name]!.before, isNull);
+    expect(entry.fields[FigureField.defaultRole]?.before ?? DefaultRole.movable,
+        DefaultRole.movable);
+    expect(entry.description!.before?.what, isNull);
+    expect(entry.description!.before?.summary, isNull);
+  });
+
   group('the stored record (ADR-0026)', () {
     Future<FigureAssessmentRow> row() =>
         db.select(db.figureAssessments).getSingle();

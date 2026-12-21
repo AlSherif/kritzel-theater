@@ -86,15 +86,24 @@ final class ReassessFigure {
       if (!canAssessFigure(figure)) throw const AnalysisImageUnusable();
       // Nothing is paid for that couldn't be stored (architecture review A8).
       if (!await _library.canStoreAssessment(figure.id)) {
-        throw StateError('The assessment was written by a newer version');
+        throw const AnalysisNotStored();
       }
       final assessment = await _analyzer
           .assessFigure(await (input ?? () => inputOf(figure, language))());
       final before = await _library.figure(figure.id);
       final described = (await _library.figureMetadata(figure.id))?.description;
       // Stored even when the family left meanwhile: the answer is paid for.
-      final record =
-          await _library.applyFigureAssessment(figure.id, assessment);
+      final StoredAssessment record;
+      try {
+        record = await _library.applyFigureAssessment(figure.id, assessment);
+      } on StateError {
+        // Only a newer version's record written meanwhile is "not stored"; any other state
+        // error is an ordinary failure the family may try again.
+        if (!await _library.canStoreAssessment(figure.id)) {
+          throw const AnalysisNotStored();
+        }
+        rethrow;
+      }
       final stored = await _library.figure(figure.id);
       if (before == null || stored == null) {
         throw ArgumentError('Deleted meanwhile');
@@ -111,9 +120,6 @@ final class ReassessFigure {
           changed: before.changedFields(stored).length + descriptionChanged);
     } on AnalysisFailure catch (failure) {
       return ReassessFailed(failure);
-    } on StateError {
-      // The record it would replace is a newer version's: left as it is.
-      return const ReassessFailed(AnalysisNotStored());
     } on Object {
       // No details are logged: they could describe the family's drawing. The figure was
       // deleted meanwhile, or its file can't be read.

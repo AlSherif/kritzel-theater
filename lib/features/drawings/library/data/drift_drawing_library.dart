@@ -86,7 +86,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   late final _rows = LibraryAccess(_db);
   late final _metadata = MetadataAccess(_db);
   late final ScanRecordAccess _scan = ScanRecordAccess(_db, _rows, _metadata,
-      assessmentOf: (id) => _assessments.record(id));
+      assessmentOf: (id) => _assessments.record(id),
+      supersedeAssessment: (id) => _assessments.supersede(id));
   late final _parts = PartsRecordAccess(_db, _rows, _metadata);
   late final FigureAssessmentAccess _assessments =
       FigureAssessmentAccess(_db, _rows, _metadata, _scan.analysis);
@@ -304,10 +305,13 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     final (saved, removed) = await _withStagedFiles(ids, drafts, () async {
       final now = _now();
       // The kept figures' metadata, written again below: the replace takes it along by cascade.
-      final previous = await _metadata.figureRows([
+      final kept = [
         for (final d in drafts)
           if (d.id case final id?) id
-      ]);
+      ];
+      final previous = await _metadata.figureRows(kept);
+      // Their assessment records too (the undo of "Ask the AI again"; plan ask-the-ai-again).
+      final assessments = await _assessments.rowsOf(kept);
       // Read and checked inside the transaction, so overlapping saves of one drawing see each
       // other's figures.
       final result = await _rows.saveCutOuts(drawing, ids, drafts, now);
@@ -315,6 +319,7 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
       // measured again in the background).
       await _metadata.insertFigureMetadata(
           ids, [for (final d in drafts) d.measured], previous, now);
+      await _assessments.restore(assessments);
       return result;
     });
     for (final id in removed) {
