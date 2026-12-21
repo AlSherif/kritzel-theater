@@ -1,0 +1,769 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
+
+import '../../../tool/story_player/look_definitions.dart';
+import '../../../tool/story_player/looks/looks_embedded.dart';
+import '../ai_scan_eval.dart' show RecordingClient;
+
+// The toolkit with the AI (plan looks-spike, Decision 5): can the writer's models pick a
+// scene's looks from the draft definitions' ids and fill the toolkit's parameters so that the
+// result fits the scene? Twelve scene descriptions, text only (eight scenes of the story spike's
+// and the modifiers spike's stored stories, four written here), one request per scene and model
+// through the app's own gateway and client (`data_collection: deny`, the kid-safe preamble);
+// the key comes from the environment only and is never written. Each answer is scored
+// automatically (valid, ids known, toolkit values within the ranges, at most two toolkit uses)
+// and stored in the looks lab's answer format (`LOOKS_ANSWER`), whose pictures the rubric reads.
+
+/// The writer's models (assets/ai_access/models.json, slot `story`): the default and the paid
+/// fallback, at the slot's effort.
+const toolkitModels = [
+  (id: 'meta/muse-ember-1.1', effort: 'low'),
+  (id: 'anthropic/claude-haiku-5.5', effort: 'low'),
+];
+
+/// One scene to dress: where it comes from, its story tone, its backdrop in the lab, its roles
+/// and its text.
+typedef LookScene = ({
+  String id,
+  String source,
+  String tone,
+  String backdrop,
+  List<String> roles,
+  String text,
+});
+
+/// The stored scenes: (id, file, scene index: 0 first, -1 last, else that index, tone).
+const _stored = [
+  (
+    'storm',
+    'docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/meadow-storm-c.story.json',
+    1,
+    'exciting'
+  ),
+  (
+    'lamp-box',
+    'docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/room-box-c.story.json',
+    -1,
+    'funny'
+  ),
+  (
+    'spooky-fence',
+    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/animals-in-enclosures__tone-spooky-c.story.json',
+    0,
+    'spooky'
+  ),
+  (
+    'bedtime',
+    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/girl-in-her-room__tone-calm-c.story.json',
+    0,
+    'calm'
+  ),
+  (
+    'dance',
+    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__tone-funny-c.story.json',
+    0,
+    'funny'
+  ),
+  (
+    'owl-branch',
+    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__tone-exciting-c.story.json',
+    0,
+    'exciting'
+  ),
+  (
+    'cat-song',
+    'docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__tone-sadHopeful-r2-write.story.json',
+    -1,
+    'sadHopeful'
+  ),
+  (
+    'grey-day',
+    'docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__tone-unbearablyBoring-r2-write.story.json',
+    0,
+    'unbearablyBoring'
+  ),
+];
+
+/// The four scenes written for the spike (Decision 5).
+const List<LookScene> writtenScenes = [
+  (
+    id: 'magic-burst',
+    source: 'written',
+    tone: 'dreamy',
+    backdrop: 'Demo meadow',
+    roles: ['Fuchs', 'Eule', 'Igel'],
+    text: 'Erzähler: Die Eule hebt ihren Zauberstab. Eule: "Eins, zwei, drei – '
+        'Sternenzauber herbei!" Erzähler: Ein Funkenregen sprüht aus dem Stab und '
+        'regnet glitzernd auf den Igel. Igel: "Oh! Ich glitzere ja überall!" Fuchs: '
+        '"Du leuchtest wie ein kleiner Stern!"',
+  ),
+  (
+    id: 'sunset',
+    source: 'written',
+    tone: 'calm',
+    backdrop: 'Demo meadow',
+    roles: ['Fuchs', 'Eule', 'Igel'],
+    text: 'Erzähler: Die Sonne geht hinter dem Hügel unter, der Himmel wird orange und '
+        'rosa. Fuchs: "Schau, wie schön der Himmel leuchtet." Igel: "Bald ist es Zeit '
+        'nach Hause zu gehen." Eule: "Ich wache gleich erst richtig auf."',
+  ),
+  (
+    id: 'moonlit',
+    source: 'written',
+    tone: 'spooky',
+    backdrop: 'Demo meadow',
+    roles: ['Fuchs', 'Eule', 'Igel'],
+    text: 'Erzähler: Der große Vollmond scheint auf die Wiese, alles ist still. Igel '
+        '(flüstert): "Da hinten bewegt sich etwas." Eule: "Hu-huu, keine Angst, ich '
+        'sehe nach." Erzähler: Das Mondlicht fällt genau auf den Igel.',
+  ),
+  (
+    id: 'snowstorm',
+    source: 'written',
+    tone: 'exciting',
+    backdrop: 'Demo meadow',
+    roles: ['Fuchs', 'Eule', 'Igel'],
+    text: 'Erzähler: Mitten im Winter zieht ein Schneesturm auf, der Wind pfeift. '
+        'Fuchs: "Schnell, wir müssen die Höhle finden, bevor alles weiß ist!" Igel: '
+        '"Ich sehe nichts mehr vor lauter Flocken!" Eule: "Folgt mir, ich kenne den Weg!"',
+  ),
+];
+
+/// The sheet the lab shows for a stored story's drawing.
+String _backdropOf(String drawing) {
+  final m = RegExp(r'^plate:([a-z-]+)').firstMatch(drawing);
+  if (m != null) return m.group(1)!;
+  final s = RegExp(r'^([a-z-]+)/').firstMatch(drawing);
+  return s?.group(1) ?? 'Demo meadow';
+}
+
+/// The twelve scenes: the eight stored ones, read from their story files, and the four written.
+List<LookScene> lookScenes() => [
+      for (final (id, file, index, tone) in _stored)
+        _storedScene(id, file, index, tone),
+      ...writtenScenes,
+    ];
+
+LookScene _storedScene(String id, String file, int index, String tone) {
+  final json =
+      jsonDecode(File(file).readAsStringSync()) as Map<String, Object?>;
+  final story = (json['story'] ?? json) as Map<String, Object?>;
+  final script = (story['content']! as Map)['script'] as Map<String, Object?>;
+  final scenes = script['scenes']! as List;
+  final scene = scenes[index < 0 ? scenes.length + index : index]!
+      as Map<String, Object?>;
+  final names = {
+    for (final c in script['cast']! as List)
+      (c as Map)['id'] as String: c['name'] as String,
+  };
+  final backdrop = scene['backdrop'] as Map<String, Object?>?;
+  final drawing = '${backdrop?['drawing'] ?? backdrop?['screen'] ?? ''}';
+  final lines = <String>[];
+  for (final step in scene['timeline']! as List) {
+    final s = step as Map<String, Object?>;
+    switch (s['type']) {
+      case 'say':
+        final speaker = s['speaker'] as Map<String, Object?>?;
+        final who = speaker?['type'] == 'role'
+            ? names[speaker!['role']] ?? 'Someone'
+            : 'Narrator';
+        lines.add('$who: ${s['text']}');
+      case 'stageEffect':
+        lines.add('(stage: ${s['kind']})');
+    }
+    if (lines.length >= 10) break;
+  }
+  final onStage = [
+    for (final r in (scene['onStage'] as List?) ?? const [])
+      names[(r as Map)['role']] ?? '${r['role']}',
+  ];
+  return (
+    id: id,
+    source: file,
+    tone: tone,
+    backdrop: _backdropOf(drawing),
+    roles: onStage.isEmpty
+        ? names.values.take(3).toList()
+        : onStage.take(3).toList(),
+    text: lines.join('\n'),
+  );
+}
+
+/// The renderers the writer may pick a variant for.
+const variantRenderers = [
+  'lightning',
+  'clouds',
+  'rain',
+  'snow',
+  'stars',
+  'sun',
+  'moon',
+  'rainbow'
+];
+
+/// The instructions (system message): what each axis does, its ids with the writer hints, the
+/// variants, the toolkit's presets and ranges, and the rules. [tightened] adds round 2's rules.
+String toolkitInstructions(LookLibrary lib, {bool tightened = false}) {
+  String list(LookAxis axis) => [
+        for (final id in lib.ids(axis))
+          '- $id: ${lib.find(axis, id)!.writerHint}'
+      ].join('\n');
+  final variants = [
+    for (final r in variantRenderers)
+      '- $r: ${[
+        for (final id in lib.variantIds(r))
+          '$id (${lib.find(LookAxis.variant, id)!.writerHint})'
+      ].join('; ')}'
+  ].join('\n');
+  final presets = [
+    for (final id in lib.ids(LookAxis.toolkit))
+      '- $id: ${lib.find(LookAxis.toolkit, id)!.writerHint} '
+          '${jsonEncode(lib.find(LookAxis.toolkit, id)!.json['wash'] ?? lib.find(LookAxis.toolkit, id)!.json['particles'])}'
+  ].join('\n');
+  return '''
+You dress one scene of a children's paper-puppet theater with light and colour. You get the
+scene's text, its story tone and its roles (the characters on stage). Choose the scene's look
+from the ids below and, if the scene asks for it, up to two uses of the effect toolkit.
+
+Time of day (time):
+${list(LookAxis.time)}
+nightStrength: soft, normal or strong (only matters for night and moonlitNight; use normal otherwise).
+
+Season:
+${list(LookAxis.season)}
+
+Weather:
+${list(LookAxis.weather)}
+
+Mood look (colours the whole scene):
+${list(LookAxis.mood)}
+
+Effect variants per renderer ("auto" lets the mood and weather pick; name one only when the
+scene needs that one):
+$variants
+
+Magic glow on a character (hint: warm, golden, white, silver, blue, green, pink, purple, red,
+changing; "none" for no glow): only for something magical, glowing or special about one role.
+rainbow: true only if the scene shows or talks about a rainbow.
+
+Effect toolkit (washes: a colour wash; particles: custom particles). Presets with their values:
+$presets
+A wash: colours 2–5 hex colours "#RRGGBB"; region stage, sky, ground or target (around the role
+in "target"); motion still, drift, pulse or cycle; blend tint, glow or shade; strength 0–0.6
+(tint), 0–0.5 (glow), 0–0.45 (shade); speed 0–12 cycles a minute.
+Particles: shape star, dot, scrap, heart, leaf, drop, flake, spark or sprite (little copies of
+the role in "from"); colours 0–5 hex colours; source role, point, edgeTop, edgeLeft, edgeRight,
+edgeBottom; from: the role they start at ("" for an edge); to: the role they fly to ("" for none);
+speed 10–900 stage units a second (the stage is 1600 wide, 900 high); directionDeg 0–360 (0 right, 90
+down, 270 up; -1 when they fly to "to" or from an edge); rate 1–60 a second; reach 40–2400;
+spread 0–360 degrees; gravity -600 to 1200 (negative rises); size 10–140 (sprite at most 90);
+burst true for one burst, false for a stream of a few seconds.
+Start from a preset ("preset": its id) and change its values to fit, or use "custom".
+Use the toolkit only where the text shows something the looks above can't (a spell, a burst of
+joy, leaves blowing in); most scenes need none. washes and particles together: at most two.
+${tightened ? '''
+Rules learned from the first round:
+- "neutral" weather switches off every look, the mood's colours too: use it only when the text
+  asks for the drawing exactly as it is. Indoors or in fair weather use "clear".
+- A storm or thunder in the text is "stormy"; rain without thunder is "rainy".
+- Don't repeat with the toolkit what the looks already do: sunrise and sunset already colour the
+  sky (no sky wash), a season already colours the stage, a magic glow already lights its
+  character (no wash on the same character).
+- lightOn: the role the moonlight (moonlitNight) or the low evening sun (sunset) falls on, ""
+  for none.
+- Name a variant only when the text asks for it; otherwise "auto".
+- Particles from a role fly up (directionDeg 270) or to a role; a wash stays at strength 0.4 or
+  below.
+''' : ''}
+Answer with the JSON object only; "why" in one short English sentence.''';
+}
+
+/// The answer's JSON Schema (the portable subset: closed objects, every field required).
+Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles,
+    {bool tightened = false}) {
+  Map<String, Object?> str([List<String>? values]) =>
+      {'type': 'string', if (values != null) 'enum': values};
+  const num = {'type': 'number'};
+  Map<String, Object?> obj(Map<String, Object?> properties) => {
+        'type': 'object',
+        'properties': properties,
+        'required': [...properties.keys],
+        'additionalProperties': false,
+      };
+  final who = ['', ...roles];
+  final colours = {'type': 'array', 'items': str()};
+  return obj({
+    'time': str(lib.ids(LookAxis.time)),
+    'nightStrength': str([for (final n in NightStrength.values) n.name]),
+    'season': str(lib.ids(LookAxis.season)),
+    'weather': str(lib.ids(LookAxis.weather)),
+    'mood': str(lib.ids(LookAxis.mood)),
+    'variants': obj({
+      for (final r in variantRenderers) r: str(['auto', ...lib.variantIds(r)]),
+    }),
+    'rainbow': {'type': 'boolean'},
+    if (tightened) 'lightOn': str(who),
+    'magicGlow': obj({
+      'target': str(who),
+      'hint': str(['none', for (final h in _hints) h]),
+    }),
+    'washes': {
+      'type': 'array',
+      'items': obj({
+        'preset': str([
+          'custom',
+          for (final id in lib.ids(LookAxis.toolkit))
+            if (id.startsWith('wash.')) id
+        ]),
+        'colours': colours,
+        'region': str([for (final r in WashRegion.values) r.name]),
+        'motion': str([for (final m in WashMotion.values) m.name]),
+        'blend': str([for (final b in WashBlend.values) b.name]),
+        'strength': num,
+        'speed': num,
+        'target': str(who),
+        'why': str(),
+      }),
+    },
+    'particles': {
+      'type': 'array',
+      'items': obj({
+        'preset': str([
+          'custom',
+          for (final id in lib.ids(LookAxis.toolkit))
+            if (id.startsWith('particles.')) id
+        ]),
+        'shape': str([for (final s in ToolkitShape.values) s.name]),
+        'colours': colours,
+        'source': str([
+          for (final s in ParticleSource.values)
+            if (s != ParticleSource.light) s.name
+        ]),
+        'from': str(who),
+        'to': str(who),
+        'speed': num,
+        'directionDeg': num,
+        'rate': num,
+        'reach': num,
+        'spread': num,
+        'gravity': num,
+        'size': num,
+        'burst': {'type': 'boolean'},
+        'why': str(),
+      }),
+    },
+    'why': str(),
+  });
+}
+
+const _hints = [
+  'warm',
+  'golden',
+  'white',
+  'silver',
+  'blue',
+  'green',
+  'pink',
+  'purple',
+  'red',
+  'changing'
+];
+
+/// The request for one scene.
+AiRequest toolkitRequest(LookLibrary lib, LookScene scene,
+        {bool tightened = false}) =>
+    AiRequest(
+      slot: AiModelSlot.story,
+      instructions: toolkitInstructions(lib, tightened: tightened),
+      parts: [
+        AiText('Story tone: ${scene.tone}\n'
+            'Roles on stage: ${scene.roles.join(', ')}\n'
+            'Scene:\n${scene.text}'),
+      ],
+      schemaName: 'scene_look',
+      jsonSchema: toolkitSchema(lib, scene.roles, tightened: tightened),
+      maxOutputTokens: 1200,
+    );
+
+/// What the automatic scoring found in one answer.
+final class LookScore {
+  bool valid = false;
+  int unknownIds = 0;
+  int outOfRange = 0;
+  int badColours = 0;
+  int toolUses = 0;
+  bool tooManyTools = false;
+  bool moodFitsTone = false;
+  bool weatherFitsTone = false;
+  final List<String> problems = [];
+
+  /// Valid, ids known, within the ranges, at most two toolkit uses.
+  bool get clean =>
+      valid &&
+      unknownIds == 0 &&
+      outOfRange == 0 &&
+      badColours == 0 &&
+      !tooManyTools;
+}
+
+/// The tones' default mood looks and weathers (docs/evaluations/looks.md, "Defaults per tone").
+const toneMood = {
+  'funny': 'cheerful',
+  'exciting': 'exciting',
+  'calm': 'calm',
+  'spooky': 'spooky',
+  'sadHopeful': 'sadHopeful',
+  'serious': 'serious',
+  'dreamy': 'dreamy',
+  'unbearablyBoring': 'boring',
+};
+const toneWeather = {
+  'funny': {'sunny'},
+  'exciting': {'clear', 'stormy', 'rainy', 'snowy'},
+  'calm': {'clear'},
+  'spooky': {'foggy', 'cloudy', 'clear'},
+  'sadHopeful': {'cloudy', 'rainy', 'sunny'},
+  'serious': {'clear', 'cloudy'},
+  'dreamy': {'foggy', 'clear'},
+  'unbearablyBoring': {'cloudy'},
+};
+
+/// Scores [answer] for [scene] (Decision 5).
+LookScore scoreLook(
+    LookLibrary lib, LookScene scene, Map<String, Object?> answer) {
+  final s = LookScore();
+  bool known(LookAxis axis, Object? id) {
+    final ok = id is String && lib.find(axis, id) != null;
+    if (!ok) {
+      s.unknownIds++;
+      s.problems.add('unknown ${axis.name} $id');
+    }
+    return ok;
+  }
+
+  try {
+    known(LookAxis.time, answer['time']);
+    known(LookAxis.season, answer['season']);
+    known(LookAxis.weather, answer['weather']);
+    known(LookAxis.mood, answer['mood']);
+    final variants = answer['variants']! as Map<String, Object?>;
+    for (final r in variantRenderers) {
+      final v = variants[r];
+      if (v != 'auto' && lib.variant(r, v as String?)?.id != v) {
+        s.unknownIds++;
+        s.problems.add('unknown $r variant $v');
+      }
+    }
+    void range(String what, Object? value, double min, double max) {
+      final v = (value as num?)?.toDouble();
+      if (v == null || v < min || v > max) {
+        s.outOfRange++;
+        s.problems.add('$what $value outside $min..$max');
+      }
+    }
+
+    void colours(Object? list, int min, int max) {
+      final l = list! as List;
+      if (l.length < min || l.length > max) {
+        s.outOfRange++;
+        s.problems.add('${l.length} colours (want $min–$max)');
+      }
+      for (final c in l) {
+        if (c is! String || !RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(c)) {
+          s.badColours++;
+          s.problems.add('colour $c');
+        }
+      }
+    }
+
+    final washes = answer['washes']! as List;
+    final particles = answer['particles']! as List;
+    for (final raw in washes) {
+      final w = raw! as Map<String, Object?>;
+      colours(w['colours'], 2, 5);
+      final blend = WashBlend.values.byName(w['blend']! as String);
+      range(
+          'wash strength', w['strength'], 0, ColourWashSpec.maxStrength(blend));
+      range('wash speed', w['speed'], 0, 12);
+      if (w['region'] == 'target' && !scene.roles.contains(w['target'])) {
+        s.problems.add('wash target "${w['target']}" is no role');
+      }
+    }
+    for (final raw in particles) {
+      final p = raw! as Map<String, Object?>;
+      colours(p['colours'], 0, 5);
+      range('speed', p['speed'], ParticleSpec.speedRange.min,
+          ParticleSpec.speedRange.max);
+      final dir = (p['directionDeg'] as num?)?.toDouble();
+      if (dir != -1) range('directionDeg', dir, 0, 360);
+      range('rate', p['rate'], ParticleSpec.rateRange.min,
+          ParticleSpec.rateRange.max);
+      range('reach', p['reach'], ParticleSpec.reachRange.min,
+          ParticleSpec.reachRange.max);
+      range('spread', p['spread'], 0, 360);
+      range('gravity', p['gravity'], ParticleSpec.gravityRange.min,
+          ParticleSpec.gravityRange.max);
+      range(
+          'size',
+          p['size'],
+          ParticleSpec.sizeRange.min,
+          p['shape'] == 'sprite'
+              ? ParticleSpec.maxSpriteSize
+              : ParticleSpec.sizeRange.max);
+    }
+    s
+      ..toolUses = washes.length + particles.length
+      ..tooManyTools = washes.length + particles.length > 2
+      ..moodFitsTone = answer['mood'] == toneMood[scene.tone]
+      ..weatherFitsTone =
+          toneWeather[scene.tone]?.contains(answer['weather']) ?? false
+      ..valid = true;
+    if (s.tooManyTools) s.problems.add('${s.toolUses} toolkit uses');
+  } on Object catch (e) {
+    s
+      ..valid = false
+      ..problems.add('not readable: $e');
+  }
+  return s;
+}
+
+/// The answer in the looks lab's format (`LOOKS_ANSWER`), its scene's roles first.
+Map<String, Object?> labLook(LookScene scene, Map<String, Object?> answer) => {
+      'time': answer['time'],
+      'nightStrength': answer['nightStrength'],
+      'season': answer['season'],
+      'weather': answer['weather'],
+      'mood': answer['mood'],
+      'variants': {
+        for (final MapEntry(:key, :value)
+            in (answer['variants']! as Map<String, Object?>).entries)
+          if (value != 'auto') key: value,
+      },
+      'rainbow': answer['rainbow'],
+      if (answer['lightOn'] case final String on when on.isNotEmpty)
+        'lightOn': on,
+      'roles': scene.roles,
+      if ((answer['magicGlow']! as Map)['hint'] != 'none')
+        'magicGlow': answer['magicGlow'],
+      'toolkit': [
+        for (final raw in answer['washes']! as List)
+          {
+            'wash': {...(raw! as Map<String, Object?>)}
+              ..remove('why')
+              ..remove('preset')
+              ..remove('target'),
+            'target': (raw as Map)['target'],
+            'why': raw['why'],
+          },
+        for (final raw in answer['particles']! as List)
+          {
+            'particles': {
+              ...(raw! as Map<String, Object?>),
+              if ((raw as Map)['directionDeg'] == -1) 'directionDeg': null,
+            }
+              ..remove('why')
+              ..remove('preset')
+              ..remove('from')
+              ..remove('to'),
+            'from': raw['from'] == '' ? null : raw['from'],
+            'to': raw['to'] == '' ? null : raw['to'],
+            'why': raw['why'],
+          },
+      ],
+    };
+
+/// One model's run over the scenes.
+final class ToolkitRun {
+  ToolkitRun(this.model, this.round);
+
+  final String model;
+  final int round;
+  final answers = <String, Map<String, Object?>>{};
+  final scores = <String, LookScore>{};
+  final failures = <String, String>{};
+  double costUsd = 0;
+  final times = <int>[];
+}
+
+final class ToolkitEvalConfig {
+  ToolkitEvalConfig({
+    required this.apiKey,
+    required this.outDir,
+    this.budgetUsd = 0.50,
+    this.round = 1,
+    this.models = toolkitModels,
+  });
+
+  final String apiKey;
+  final String outDir;
+  final double budgetUsd;
+
+  /// 1: the first instructions; 2: the tightened ones.
+  final int round;
+  final List<({String id, String effort})> models;
+}
+
+/// What a scene's send may cost at most (Haiku 5.5: ~4k tokens in, 1.2k out).
+const _reserveUsd = 0.012;
+
+final class _Consent implements ConsentCheck {
+  const _Consent();
+
+  @override
+  Future<bool> hasCurrentConsent() async => true;
+}
+
+final class _Key implements KeyStore {
+  const _Key(this._key);
+
+  final String _key;
+
+  @override
+  Future<String?> read() async => _key;
+
+  @override
+  Future<void> write(String key) => throw UnsupportedError('read only');
+
+  @override
+  Future<void> delete() => throw UnsupportedError('read only');
+}
+
+final class _Model implements ModelChoice {
+  const _Model(this.model);
+
+  final String model;
+
+  @override
+  Future<String> modelFor(AiModelSlot slot) async => model;
+}
+
+/// The library the eval asks from: the embedded draft.
+LookLibrary toolkitLibrary() => LookLibrary.read(embeddedLookFiles);
+
+/// Runs every model over the scenes within the budget; writes the raw answers and the lab's
+/// answer files.
+Future<List<ToolkitRun>> runToolkitEvaluation(ToolkitEvalConfig config,
+    {required RecordingClient Function() http,
+    void Function(String line)? progress}) async {
+  final say = progress ?? (_) {};
+  final lib = toolkitLibrary();
+  final scenes = lookScenes();
+  final runs = <ToolkitRun>[];
+  var spent = 0.0;
+  for (final m in config.models) {
+    final client = http();
+    final gateway = PolicyGateway(
+      consent: const _Consent(),
+      keys: _Key(config.apiKey),
+      models: _Model(m.id),
+      provider: OpenRouterClient(
+          http: client, reasoningEffort: (_, __) async => m.effort),
+    );
+    final run = ToolkitRun(m.id, config.round);
+    runs.add(run);
+    try {
+      for (final scene in scenes) {
+        if (spent + _reserveUsd > config.budgetUsd) {
+          run.failures[scene.id] = 'skipped: budget';
+          continue;
+        }
+        final watch = Stopwatch()..start();
+        try {
+          final result = await gateway.complete(
+              toolkitRequest(lib, scene, tightened: config.round > 1));
+          final answer = result.json;
+          run.answers[scene.id] = answer;
+          run.scores[scene.id] = scoreLook(lib, scene, answer);
+          final cost = client.last.costUsd ?? result.usage.costUsd ?? 0;
+          run.costUsd += cost;
+          spent += cost;
+        } on AiFailure catch (failure) {
+          run.failures[scene.id] = failure.runtimeType.toString();
+          final cost = client.last.costUsd ?? 0;
+          run.costUsd += cost;
+          spent += cost;
+        }
+        run.times.add(watch.elapsedMilliseconds);
+        say('${m.id} r${config.round} ${scene.id}: '
+            '${run.failures[scene.id] ?? (run.scores[scene.id]!.clean ? 'clean' : run.scores[scene.id]!.problems.join('; '))} '
+            '(spent \$${spent.toStringAsFixed(4)})');
+      }
+    } finally {
+      client.close();
+    }
+    if (client.privacyViolations > 0) {
+      throw StateError('a request went without data_collection: deny');
+    }
+    _write(config, run, scenes);
+  }
+  return runs;
+}
+
+String _slug(String model) => model.replaceAll('/', '-');
+
+void _write(ToolkitEvalConfig config, ToolkitRun run, List<LookScene> scenes) {
+  const encoder = JsonEncoder.withIndent('  ');
+  final base = '${config.outDir}/${_slug(run.model)}-r${run.round}';
+  File('$base.answers.json')
+    ..createSync(recursive: true)
+    ..writeAsStringSync('${encoder.convert({
+          'model': run.model,
+          'round': run.round,
+          'costUsd': run.costUsd,
+          'scenes': {
+            for (final s in scenes)
+              s.id: {
+                'tone': s.tone,
+                'answer': run.answers[s.id],
+                'failure': run.failures[s.id],
+                'problems': run.scores[s.id]?.problems,
+              },
+          },
+        })}\n');
+  File('$base.lab.json').writeAsStringSync('${encoder.convert({
+        'model': '${run.model}-r${run.round}',
+        'scenes': [
+          for (final s in scenes)
+            if (run.answers[s.id] case final a?)
+              {
+                'scene': s.id,
+                'backdrop': s.backdrop,
+                'look': labLook(s, a),
+              },
+        ],
+      })}\n');
+}
+
+/// The report's table rows for [runs].
+String toolkitReport(List<ToolkitRun> runs) {
+  final b = StringBuffer()
+    ..writeln(
+        '| Model | Round | Answers | Clean | Out of range | Unknown ids | '
+        'Toolkit uses | Mood = tone | Weather fits tone | Cost (USD) | Median ms |')
+    ..writeln('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (final r in runs) {
+    final scores = r.scores.values;
+    final times = [...r.times]..sort();
+    b.writeln('| ${r.model} | ${r.round} | ${r.answers.length}/'
+        '${r.answers.length + r.failures.length} | '
+        '${scores.where((s) => s.clean).length} | '
+        '${scores.fold(0, (a, s) => a + s.outOfRange)} | '
+        '${scores.fold(0, (a, s) => a + s.unknownIds)} | '
+        '${scores.fold(0, (a, s) => a + s.toolUses)} | '
+        '${scores.where((s) => s.moodFitsTone).length} | '
+        '${scores.where((s) => s.weatherFitsTone).length} | '
+        '${r.costUsd.toStringAsFixed(4)} | '
+        '${times.isEmpty ? '-' : times[times.length ~/ 2]} |');
+  }
+  return b.toString();
+}

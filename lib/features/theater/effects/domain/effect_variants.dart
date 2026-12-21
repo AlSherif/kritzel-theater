@@ -1,0 +1,324 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+
+import 'light_rules.dart';
+import 'look_grade.dart';
+
+// The effect variants of the looks spike (plan looks-spike, items 5–7; Decision 4): every
+// variant is a parameter set of one renderer (the lightning of `ThunderFlash`, the clouds, rain
+// and snow of `PaperParticles`, the stars, sun and moon of `CornerSky`, the rainbow of
+// `PaperRainbow`, the magic glow), picked by a mood look or named by the writer by id
+// (`lightning.diagonal`, `clouds.storm` …). The values come from the draft definitions
+// (`variants.json`); these types, their ranges and the rules stay code. Pure Dart.
+
+/// The bolt a lightning draws: [none] (sheet lightning: only the sky flashes), [zigzag] (the
+/// lighting spike's short paper bolt, now the boring look's "lame lightning"), [diagonal] (a
+/// long jagged bolt slanting across the sky), [forked] (a diagonal bolt with side branches).
+enum BoltShape { none, zigzag, diagonal, forked }
+
+/// One lightning variant. [flashes] 1–2 (never more: no strobe), each [ThunderRules.flashSeconds]
+/// long and at least [ThunderRules.flashGapSeconds] apart; [flash] 0..1 the flash's brightness
+/// at normal strength; [sharp] true for a snap-on flash (a tenth of the flash rising instead of a
+/// quarter); [darkSky] 0..0.5 how much the stage darkens before and between the flashes (the
+/// scary storm's dark sky); [boltWidth] stage units; [branches] 0–3 side forks; [angleDeg] the
+/// bolt's slant from straight down; [length] share of the stage's height; [shake] 0..1;
+/// [boltColour] and [edgeColour] ARGB.
+final class LightningLook {
+  const LightningLook({
+    this.shape = BoltShape.zigzag,
+    this.flashes = 2,
+    this.flash = 0.6,
+    this.sharp = false,
+    this.darkSky = 0,
+    this.boltWidth = 16,
+    this.branches = 0,
+    this.angleDeg = 0,
+    this.length = 0.3,
+    this.shake = 1,
+    this.boltColour = 0xFFFFE45C,
+    this.edgeColour = 0xFFE0A21A,
+  });
+
+  /// The lighting spike's thunder, unchanged (the boring look's lame one).
+  static const LightningLook lame = LightningLook();
+
+  final BoltShape shape;
+  final int flashes;
+  final double flash;
+  final bool sharp;
+  final double darkSky;
+  final double boltWidth;
+  final int branches;
+  final double angleDeg;
+  final double length;
+  final double shake;
+  final int boltColour;
+  final int edgeColour;
+
+  /// Held in its ranges: at most two flashes and a flash of at most 0.95 (no strobe, no
+  /// white-out), at most three branches.
+  LightningLook clamped() => LightningLook(
+        shape: shape,
+        flashes: flashes.clamp(1, ThunderRules.flashes),
+        flash: flash.clamp(0.0, 0.95),
+        sharp: sharp,
+        darkSky: darkSky.clamp(0.0, 0.5),
+        boltWidth: boltWidth.clamp(4.0, 40.0),
+        branches: branches.clamp(0, 3),
+        angleDeg: angleDeg.clamp(-45.0, 45.0),
+        length: length.clamp(0.15, 0.85),
+        shake: shake.clamp(0.0, 1.5),
+        boltColour: boltColour,
+        edgeColour: edgeColour,
+      );
+
+  /// The flash's brightness (0..1) at [t] seconds into a lightning of [strength]: the
+  /// lighting spike's rule ([ThunderRules.flashAt]) with this variant's count, brightness and
+  /// rise; the gap between flashes never shorter than the spike's 0.38 s.
+  double flashAt(double t, LightStrength strength) {
+    final rise = sharp ? 0.1 : 0.25;
+    for (var i = 0; i < flashes.clamp(1, ThunderRules.flashes); i++) {
+      final start =
+          i * (ThunderRules.flashSeconds + ThunderRules.flashGapSeconds);
+      final x = (t - start) / ThunderRules.flashSeconds;
+      if (x >= 0 && x <= 1) {
+        final shape = x < rise ? x / rise : 1 - (x - rise) / (1 - rise);
+        final peak = (flash * (0.6 + 0.65 * strength.value)).clamp(0.0, 0.95);
+        return shape * peak * (i == 0 ? 1 : 0.7);
+      }
+    }
+    return 0;
+  }
+
+  /// How long it plays (seconds): its flashes or its shake, whichever is longer, plus the
+  /// dark sky's ease out.
+  double get seconds => math.max(
+      ThunderRules.shakeSeconds,
+      flashes.clamp(1, ThunderRules.flashes) *
+              (ThunderRules.flashSeconds + ThunderRules.flashGapSeconds) +
+          (darkSky > 0 ? 0.6 : 0));
+}
+
+/// A cloud variant (the cut-out clouds of `PaperParticles`): [count] clouds at most, [size]
+/// stage units (min, max), [speed] stage units a second (sideways), [alpha] 0..1, [colours]
+/// ARGB (empty: the drawing's palette), [band] the share of the stage's height they drift in,
+/// [shade] 0..0.5 how much they darken the stage under them (a stage tint), [wobble] 0..1 how
+/// much they bob.
+final class CloudLook {
+  const CloudLook({
+    this.count = 7,
+    this.size = (220, 380),
+    this.speed = 26,
+    this.alpha = 0.92,
+    this.colours = const [],
+    this.band = 0.3,
+    this.shade = 0.12,
+    this.wobble = 0,
+  });
+
+  final int count;
+  final (double, double) size;
+  final double speed;
+  final double alpha;
+  final List<int> colours;
+  final double band;
+  final double shade;
+  final double wobble;
+
+  static (double, double) _clampedSize((double, double) size) {
+    final min = size.$1.clamp(60.0, 600.0);
+    return (min, size.$2.clamp(min, 700.0));
+  }
+
+  CloudLook clamped() => CloudLook(
+        count: count.clamp(1, 16),
+        size: _clampedSize(size),
+        speed: speed.clamp(2.0, 220.0),
+        alpha: alpha.clamp(0.2, 1.0),
+        colours: colours.take(5).toList(),
+        band: band.clamp(0.1, 0.6),
+        shade: shade.clamp(0.0, 0.5),
+        wobble: wobble.clamp(0.0, 1.0),
+      );
+}
+
+/// A rain or snow variant (the streams of `PaperParticles`): [count] particles at intensity 1
+/// (held under the per-effect cap), [speed] a factor on the recipe's speed, [size] a factor on
+/// its size, [slantDeg] the fall's slant from straight down (wind), [sway] a factor on the
+/// sideways sway (snow), [alpha] 0..1, [tint] 0..0.4 the stage tint it brings (a rain sky).
+final class StreamLook {
+  const StreamLook({
+    this.count = 140,
+    this.speed = 1,
+    this.size = 1,
+    this.slantDeg = 8,
+    this.sway = 1,
+    this.alpha = 0.85,
+    this.tint = 0.2,
+  });
+
+  final int count;
+  final double speed;
+  final double size;
+  final double slantDeg;
+  final double sway;
+  final double alpha;
+  final double tint;
+
+  StreamLook clamped() => StreamLook(
+        count: count.clamp(5, 150),
+        speed: speed.clamp(0.2, 2.5),
+        size: size.clamp(0.4, 2.0),
+        slantDeg: slantDeg.clamp(-50.0, 50.0),
+        sway: sway.clamp(0.0, 3.0),
+        alpha: alpha.clamp(0.2, 1.0),
+        tint: tint.clamp(0.0, 0.4),
+      );
+}
+
+/// The stars, sun and moon of the sky (the corner sky and the drawn ones' glows): [sunScale] and
+/// [moonScale] the corner bodies' size; [rays] the sun's ray count (0: none); [moonFull] a full
+/// moon instead of the crescent; [starCount] a factor on the corner sky's stars; [starSize] a
+/// factor on their size; [twinkle] a factor on their twinkle; [glow] a factor on the bodies'
+/// glows; [droop] 0..1 the boring look's sagging rays and slower twinkle (the "lame scale").
+final class SkyBodiesLook {
+  const SkyBodiesLook({
+    this.sunScale = 1,
+    this.moonScale = 1,
+    this.rays = 12,
+    this.moonFull = false,
+    this.starCount = 1,
+    this.starSize = 1,
+    this.twinkle = 1,
+    this.glow = 1,
+    this.sunGlow = 1,
+    this.moonGlow = 1,
+    this.droop = 0,
+  });
+
+  static const SkyBodiesLook plain = SkyBodiesLook();
+
+  final double sunScale;
+  final double moonScale;
+  final int rays;
+  final bool moonFull;
+  final double starCount;
+  final double starSize;
+  final double twinkle;
+
+  /// A factor on every sky body's glow (a mood's), times [sunGlow] or [moonGlow] (a sun or
+  /// moon variant's own; kept apart so a moon variant never changes the sun's glow).
+  final double glow;
+  final double sunGlow;
+  final double moonGlow;
+  final double droop;
+
+  /// The glow factor of the sun ([sun]) or the moon.
+  double glowOf({required bool sun}) => glow * (sun ? sunGlow : moonGlow);
+
+  SkyBodiesLook clamped() => SkyBodiesLook(
+        sunScale: sunScale.clamp(0.4, 2.5),
+        moonScale: moonScale.clamp(0.4, 2.5),
+        rays: rays.clamp(0, 24),
+        moonFull: moonFull,
+        starCount: starCount.clamp(0.0, 4.0),
+        starSize: starSize.clamp(0.4, 2.5),
+        twinkle: twinkle.clamp(0.0, 3.0),
+        glow: glow.clamp(0.0, 2.0),
+        sunGlow: sunGlow.clamp(0.0, 2.0),
+        moonGlow: moonGlow.clamp(0.0, 2.0),
+        droop: droop.clamp(0.0, 1.0),
+      );
+}
+
+/// A rainbow variant: [alpha] 0..1 at normal strength, [glow] 0..1 the soft light along its
+/// bands (item 7: "the rainbow as a light source that lights itself"), [bandWidth] a factor on
+/// the bands' width, [twoArcs] a fainter second arc outside it, [pale] 0..1 how washed out the
+/// colours are.
+final class RainbowLook {
+  const RainbowLook({
+    this.alpha = 0.82,
+    this.glow = 0.5,
+    this.bandWidth = 1,
+    this.twoArcs = false,
+    this.pale = 0,
+  });
+
+  final double alpha;
+  final double glow;
+  final double bandWidth;
+  final bool twoArcs;
+  final double pale;
+
+  RainbowLook clamped() => RainbowLook(
+        alpha: alpha.clamp(0.2, 1.0),
+        glow: glow.clamp(0.0, 1.0),
+        bandWidth: bandWidth.clamp(0.5, 2.0),
+        twoArcs: twoArcs,
+        pale: pale.clamp(0.0, 0.9),
+      );
+}
+
+/// The colour hints of a magic glow on a figure (item 7), as format v5 names them.
+enum GlowHint {
+  warm,
+  golden,
+  white,
+  silver,
+  blue,
+  green,
+  pink,
+  purple,
+  red,
+  changing
+}
+
+/// A magic glow on a figure or an optional light (item 7): a halo behind it in [colours] (one
+/// colour, or several it cycles through at [cycleHz]), [strength] 0..1, [reach] a share of the
+/// figure's size beyond it, [pulseHz] a slow breathing (≤ 1 Hz), [sparkles] a few motes around
+/// it (0..1).
+final class MagicGlowLook {
+  const MagicGlowLook({
+    required this.colours,
+    this.cycleHz = 0,
+    this.strength = 0.7,
+    this.reach = 0.5,
+    this.pulseHz = 0.5,
+    this.sparkles = 0,
+  });
+
+  final List<int> colours;
+  final double cycleHz;
+  final double strength;
+  final double reach;
+  final double pulseHz;
+  final double sparkles;
+
+  MagicGlowLook clamped() => MagicGlowLook(
+        colours:
+            colours.isEmpty ? const [0xFFFFD36B] : colours.take(6).toList(),
+        cycleHz: cycleHz.clamp(0.0, 0.5),
+        strength: strength.clamp(0.0, 1.0),
+        reach: reach.clamp(0.1, 1.5),
+        pulseHz: pulseHz.clamp(0.0, 1.0),
+        sparkles: sparkles.clamp(0.0, 1.0),
+      );
+
+  /// The colour at [t] seconds: the one colour, or a walk around [colours] by hue (the shorter
+  /// way round), one colour every 1 / [cycleHz] seconds, eased.
+  int colourAt(double t) {
+    final list = colours.isEmpty ? const [0xFFFFD36B] : colours;
+    if (list.length == 1 || cycleHz <= 0) return list.first;
+    final pos = (t * cycleHz) % list.length;
+    final i = pos.floor();
+    final f = pos - i;
+    final e = f * f * (3 - 2 * f);
+    final (h0, s0, v0) = argbHsv(list[i]);
+    final (h1, s1, v1) = argbHsv(list[(i + 1) % list.length]);
+    var dh = h1 - h0;
+    if (dh > 180) dh -= 360;
+    if (dh < -180) dh += 360;
+    return hsvArgb(h0 + dh * e, s0 + (s1 - s0) * e, v0 + (v1 - v0) * e);
+  }
+}

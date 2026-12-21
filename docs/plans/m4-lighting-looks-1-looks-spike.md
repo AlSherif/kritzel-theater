@@ -202,3 +202,59 @@ It changes no product behaviour beyond them.
 
 Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
 revision 2 covered by that approval and the owner's decisions named above.
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/looks-spike` from `origin/main` at 97ca607 (the revision PR #171 merged; the plan's
+  baseline 0cfd10e is its ancestor, nothing since touches the effects part); working tree clean before the first edit.
+- T1–T3 (built together: they share the grade shader and the types): `effects/domain/` gains `look_grade.dart`
+  (`LookGrade` with hue-band saturation, split tone, vignette; `combine` in the order time → season → weather → mood,
+  saturation floor 0.45 so no stack turns grey; `SkyGrade`; `GlowScale`), `scene_time.dart` (`SceneTime` day, sunrise,
+  sunset, night, moonlitNight; `NightStrength` 0.66 / 0.78 / 0.88, cap 0.92; `TimeLook`, `lowSunAt`), `look_style.dart`
+  (`LookStyle` for seasons and mood looks, `variantFor`, `scaledGlow`), `effect_variants.dart` (lightning, clouds,
+  rain/snow, sky bodies, rainbow, magic glow with `GlowHint`) and `toolkit.dart` (`ColourWashSpec`, `ParticleSpec` with
+  ranges); `stage_grade.frag` + `StageGrade` gain the looks' uniforms in the same pass; `ThunderFlash` (lightning
+  variants: diagonal, forked, sheet, dark sky; null keeps the spike's thunder), `PaperRainbow` (glow, two arcs, pale),
+  `CornerSky` (body scale, rays and droop, full moon, star size, glow scale, low-sun position), `PaperShape` heart and
+  spark, `PaperAtlas.sprite`, `PaperParticles` (`sprite`, `bounds`, recipe `spreadDeg`), `StageEffects.play` (optional
+  recipe, tint and cloud band), new `ColourWash`, `MagicGlow`, `variant_recipes.dart` (`cloudRecipe`, `streamRecipe`,
+  `customParticles`). All additions keep the existing behaviour when not used (the stage passes none of them).
+  Tests: `test/features/theater/effects/looks_test.dart` (25), `flutter test test/features/theater/effects/` 144 passed.
+  Decision: the night steps are code constants (like `LightStrength`), their share per time of day is data.
+- T4 (code): draft definitions `tool/story_player/looks/{times,seasons,weathers,moods,variants,toolkit}.json` +
+  `looks.v1.schema.json` (draft 2020-12, no `additionalProperties: false`); reader `tool/story_player/look_definitions.dart`
+  (ADR-0026: unknown keys kept and noted, newer versions read, broken definitions skipped, unknown ids fall back to the
+  axis's neutral entry, a variant to its renderer's default); `looks/looks_embedded.dart` (generated copy so the lab has
+  the files on any device; `UPDATE_LOOKS=1 flutter test test/tool/look_definitions_test.dart`); the looks lab
+  `tool/story_player/looks_lab.dart` (palette button, `STORY_PLAYER_LOOKS=1`, `LOOKS_LAB_AUTO=tour|bench|answers`,
+  `LOOKS_DIR` to read edited files on a simulator) reusing `LightingLabGame`. Test `test/tool/look_definitions_test.dart`
+  (12). Decisions: weather `neutral` and a family setting "Looks: off" drop the season, weather and mood grades but keep
+  the time of day (night is a story event); the toolkit's reach range widened to 40..2400 (a stream from an edge must
+  cross the 1600-unit stage with its margins; the first round of the eval told the models 1920 by mistake, fixed afterwards). The tour on the simulator follows with T6's measurements.
+- T5 (code): `test/eval/looks/toolkit_eval.dart` (12 scenes: 8 read from the stored story-spike and modifiers-spike
+  scripts, 4 written; one request per scene and model through `PolicyGateway` + `OpenRouterClient`, portable schema
+  with the draft's ids as enums; automatic scoring; answers + the lab's `LOOKS_ANSWER` files), the live test
+  `toolkit_eval_test.dart` (key from the environment only, skipped in CI) and `toolkit_eval_dry_test.dart` (6 tests,
+  no key). Decision: the answer names variants per renderer with "auto" and the toolkit as `washes`/`particles` arrays
+  (the portable subset has no `oneOf`), roles by name, which the lab maps to its three figures in order.
+- T5 (runs): key usage before 3.5278 USD (limit 6); round 1 (both models, 12 scenes each) 0.0172 USD, round 2 (the one
+  tightening: "neutral" only when asked, storms are "stormy", no toolkit use repeating a look, and a new `lightOn`
+  field for the moonlight's or evening sun's target) 0.0175 USD; usage after 3.5624 USD (+0.0346, cap 0.50). All 48
+  answers valid, ids known and within the ranges; toolkit uses 11/7 (r1) → 6/5 (r2); answers in
+  `docs/evaluations/looks/raw/`. Decision: the lab plays `lightOn` for the moonlight and the evening sun.
+- T6: two tours on an own iPhone 18 Pro simulator clone (128 + 10 crayon pictures) and the 48 answers played in the
+  lab; fixes after the first tour (deeper night colour per strength, no sun pool at night, stronger mood and season
+  grades, a magic glow keeps a pool at night, sun variants on a drawn sun, the dusk light aimed away from the sun,
+  boring's shimmer halved, the forked flash 0.8) and after the answers (the night colour's least brightness per
+  strength, `LookGrade.atNight` fades a mood's darkening and vignette with the night). Bench (`LOOKS_LAB_AUTO=bench`,
+  18 cases) on an own Android emulator (Pixel 7 size, API 34, animations off) and the simulator: 60 fps everywhere,
+  worst case iPhone raster p90 7.0 ms with 214 of 300 particles; emulator deleted afterwards. Report
+  `docs/evaluations/looks.md` with 11 picture sheets (JPEG, quality 62), rubric 67–70 of 72, findings K1–K15.
+  Decision: a separate `LOOKS_LAB_AUTO=bench` in the looks lab rather than extending `LIGHTING_LAB_AUTO` (the looks
+  lab owns the looks' cases).
+- Review (`/code-review` medium, 4 findings, all confirmed and fixed): the magic glow's halo now fades out at its oval's
+  edge (gradient squeezed to the oval); the glowing rainbow's second arc sits outside the main one; `CloudLook.clamped`
+  clamps a too-large or inverted size instead of throwing; sun and moon variants have their own `sunGlow` /
+  `moonGlow` (a moon variant overrode the sun's glow in the lab), `glow` stays the mood's common factor.
+- Gates on the head: format, analyze, `flutter test` (3423 passed, 19 skipped), boundaries, SPDX, licences,
+  build_runner (no change), docs validator (2 known warnings). Own simulator clone and emulator deleted, own
+  `build/eval/looks` and `build/eval/lighting` removed. Next: push `feat/looks-spike` and open the PR (intent).

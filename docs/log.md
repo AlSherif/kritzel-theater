@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-21
+* **Add**: [Looks](/evaluations/looks.md), the looks spike (plan [looks-spike](/plans/m4-lighting-looks-1-looks-spike.md), plan 1 of "Lighting & looks"): a darker night in three strengths with a deeper night colour, the times of day (sunrise, sunset, moonlit night), seasons, stronger mood looks, "unbearably boring", effect variants, magic glows and the effect toolkit as prototypes in `theater/effects` and a looks lab in the developer player, all from draft look definitions (`tool/story_player/looks/`); the toolkit with the writer models (48/48 valid answers, 0.0346 USD); binding sections "Definitions", "Parameters for format v5", "Defaults per tone" and the scary variants. [Theater](/modules/theater.md) ("Effects") lists the new prototypes, not wired.
 * **Update**: the M4 batch "Lighting & looks" revised before it runs, revision 2 of each of the six plans (covered by the batch's approval of 2026-12-20 and the owner's decisions of 2026-12-21; one owner question, Q1, in plan 6), checked with `isaqb-software-architect` in planning mode on plans 3 and 6. The changes per plan:
   * [looks-spike](/plans/m4-lighting-looks-1-looks-spike.md): it prepares format v5; the draft definitions follow ADR-0026; the spike lists the scary variants for the audience limits.
   * [glow-tags](/plans/m4-lighting-looks-2-glow-tags.md): the scan record v3 is under ADR-0026; "Ask the AI again" asks the same words; the new fields get a widget file of their own; `ai_scan`'s records are counted (E8); the plan starts from schema 13.

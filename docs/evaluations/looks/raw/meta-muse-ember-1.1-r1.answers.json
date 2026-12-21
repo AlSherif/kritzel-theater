@@ -1,0 +1,576 @@
+{
+  "model": "meta/muse-ember-1.1",
+  "round": 1,
+  "costUsd": 0.005282804000000001,
+  "scenes": {
+    "storm": {
+      "tone": "exciting",
+      "answer": {
+        "magicGlow": {
+          "hint": "none",
+          "target": ""
+        },
+        "mood": "exciting",
+        "nightStrength": "normal",
+        "particles": [],
+        "rainbow": false,
+        "season": "none",
+        "time": "day",
+        "variants": {
+          "clouds": "clouds.storm",
+          "lightning": "lightning.diagonal",
+          "moon": "auto",
+          "rain": "rain.downpour",
+          "rainbow": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto"
+        },
+        "washes": [],
+        "weather": "stormy",
+        "why": "A small exciting thunderstorm brings dark storm clouds and heavy rain that soon pass by."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "lamp-box": {
+      "tone": "funny",
+      "answer": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "clear",
+        "mood": "cheerful",
+        "variants": {
+          "lightning": "auto",
+          "clouds": "auto",
+          "rain": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto",
+          "moon": "auto",
+          "rainbow": "auto"
+        },
+        "rainbow": false,
+        "magicGlow": {
+          "target": "die kleine Kiste",
+          "hint": "warm"
+        },
+        "washes": [
+          {
+            "preset": "wash.magicAura",
+            "colours": [
+              "#FFB35C",
+              "#FFE27A",
+              "#FFFFFF"
+            ],
+            "region": "target",
+            "motion": "pulse",
+            "blend": "glow",
+            "strength": 0.4,
+            "speed": 6,
+            "target": "die kleine Kiste",
+            "why": "The little lamp from the box glows warmly in the room."
+          }
+        ],
+        "particles": [
+          {
+            "preset": "particles.hearts",
+            "shape": "heart",
+            "colours": [
+              "#FF6FA0",
+              "#FF4D6A",
+              "#FFB0D0"
+            ],
+            "source": "role",
+            "from": "das Mädchen",
+            "to": "",
+            "speed": 140,
+            "directionDeg": 270,
+            "rate": 24,
+            "reach": 360,
+            "spread": 70,
+            "gravity": -20,
+            "size": 40,
+            "burst": true,
+            "why": "The girl happily sings and dances with joy."
+          }
+        ],
+        "why": "A warm glowing lamp and happy dancing make this a cheerful indoor moment."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "spooky-fence": {
+      "tone": "spooky",
+      "answer": {
+        "magicGlow": {
+          "hint": "none",
+          "target": ""
+        },
+        "mood": "spooky",
+        "nightStrength": "strong",
+        "particles": [],
+        "rainbow": false,
+        "season": "none",
+        "time": "night",
+        "variants": {
+          "clouds": "auto",
+          "lightning": "auto",
+          "moon": "auto",
+          "rain": "auto",
+          "rainbow": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto"
+        },
+        "washes": [
+          {
+            "blend": "shade",
+            "colours": [
+              "#4A7A5A",
+              "#5A3A7A"
+            ],
+            "motion": "pulse",
+            "preset": "wash.spookyGround",
+            "region": "ground",
+            "speed": 3,
+            "strength": 0.35,
+            "target": "",
+            "why": "A green-violet shade creeps over the meadow ground, making the shadows feel mysterious."
+          }
+        ],
+        "weather": "clear",
+        "why": "A dark spooky night on the meadow makes the rustling at the fence feel mysterious."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "bedtime": {
+      "tone": "calm",
+      "answer": {
+        "time": "night",
+        "nightStrength": "soft",
+        "season": "none",
+        "weather": "clear",
+        "mood": "calm",
+        "variants": {
+          "lightning": "auto",
+          "clouds": "auto",
+          "rain": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto",
+          "moon": "auto",
+          "rainbow": "auto"
+        },
+        "rainbow": false,
+        "magicGlow": {
+          "target": "Bildschirm",
+          "hint": "warm"
+        },
+        "washes": [],
+        "particles": [],
+        "why": "A soft calm night fits the quiet evening room, the gentle lamp, and the girl falling asleep."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "dance": {
+      "tone": "funny",
+      "answer": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "sunny",
+        "mood": "cheerful",
+        "variants": {
+          "lightning": "auto",
+          "clouds": "auto",
+          "rain": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto",
+          "moon": "auto",
+          "rainbow": "auto"
+        },
+        "rainbow": false,
+        "magicGlow": {
+          "target": "",
+          "hint": "none"
+        },
+        "washes": [],
+        "particles": [],
+        "why": "A sunny day with warm cheerful colours fits the funny meadow dance and friendly laughter."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "owl-branch": {
+      "tone": "exciting",
+      "answer": {
+        "magicGlow": {
+          "hint": "none",
+          "target": ""
+        },
+        "mood": "exciting",
+        "nightStrength": "normal",
+        "particles": [
+          {
+            "burst": false,
+            "colours": [
+              "#E0862A",
+              "#C8502A",
+              "#E8B83A",
+              "#8A5A2A"
+            ],
+            "directionDeg": -1,
+            "from": "",
+            "gravity": 0,
+            "preset": "particles.fallingLeaves",
+            "rate": 12,
+            "reach": 1100,
+            "shape": "leaf",
+            "size": 38,
+            "source": "edgeTop",
+            "speed": 120,
+            "spread": 40,
+            "to": "",
+            "why": "Autumn leaves blow in with the strong wind."
+          },
+          {
+            "burst": false,
+            "colours": [
+              "#FFE27A",
+              "#FF9FD6",
+              "#FFFFFF"
+            ],
+            "directionDeg": 270,
+            "from": "the Owl",
+            "gravity": -10,
+            "preset": "custom",
+            "rate": 8,
+            "reach": 320,
+            "shape": "star",
+            "size": 24,
+            "source": "role",
+            "speed": 80,
+            "spread": 180,
+            "to": "",
+            "why": "A gentle sparkle shows the owl's cozy nap."
+          }
+        ],
+        "rainbow": false,
+        "season": "autumn",
+        "time": "day",
+        "variants": {
+          "clouds": "auto",
+          "lightning": "auto",
+          "moon": "auto",
+          "rain": "auto",
+          "rainbow": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto"
+        },
+        "washes": [],
+        "weather": "cloudy",
+        "why": "A windy autumn day with blowing leaves and a cozy sparkle by the owl."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "cat-song": {
+      "tone": "sadHopeful",
+      "answer": {
+        "time": "night",
+        "nightStrength": "soft",
+        "season": "none",
+        "weather": "clear",
+        "mood": "sadHopeful",
+        "variants": {
+          "lightning": "auto",
+          "clouds": "auto",
+          "rain": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto",
+          "moon": "auto",
+          "rainbow": "auto"
+        },
+        "rainbow": false,
+        "magicGlow": {
+          "target": "die kleine Katze",
+          "hint": "pink"
+        },
+        "washes": [
+          {
+            "preset": "wash.magicAura",
+            "colours": [
+              "#FF9FD6",
+              "#7FC8FF",
+              "#FFFFFF"
+            ],
+            "region": "target",
+            "motion": "pulse",
+            "blend": "glow",
+            "strength": 0.4,
+            "speed": 6,
+            "target": "die kleine Katze",
+            "why": "A soft magical glow shows her little song giving her hope."
+          }
+        ],
+        "particles": [
+          {
+            "preset": "particles.hearts",
+            "shape": "heart",
+            "colours": [
+              "#FF6FA0",
+              "#FF4D6A",
+              "#FFB0D0"
+            ],
+            "source": "role",
+            "from": "die kleine Katze",
+            "to": "",
+            "speed": 140,
+            "directionDeg": 270,
+            "rate": 24,
+            "reach": 360,
+            "spread": 70,
+            "gravity": -20,
+            "size": 40,
+            "burst": true,
+            "why": "Little hearts rise again as she joyfully finds them back."
+          }
+        ],
+        "why": "A gentle hopeful night with pink heart magic shows her sadness turning into happy reunion."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "grey-day": {
+      "tone": "unbearablyBoring",
+      "answer": {
+        "magicGlow": {
+          "hint": "none",
+          "target": ""
+        },
+        "mood": "boring",
+        "nightStrength": "normal",
+        "particles": [],
+        "rainbow": false,
+        "season": "none",
+        "time": "day",
+        "variants": {
+          "clouds": "clouds.plainGrey",
+          "lightning": "lightning.lame",
+          "moon": "moon.lame",
+          "rain": "auto",
+          "rainbow": "rainbow.pale",
+          "snow": "auto",
+          "stars": "stars.dull",
+          "sun": "sun.lame"
+        },
+        "washes": [],
+        "weather": "cloudy",
+        "why": "A plain grey, uneventful day with flat clouds and drooping light matches the unbearably boring tone."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "magic-burst": {
+      "tone": "dreamy",
+      "answer": {
+        "magicGlow": {
+          "hint": "golden",
+          "target": "Igel"
+        },
+        "mood": "dreamy",
+        "nightStrength": "soft",
+        "particles": [
+          {
+            "burst": false,
+            "colours": [
+              "#FFE27A",
+              "#FFFFFF"
+            ],
+            "directionDeg": -1,
+            "from": "Eule",
+            "gravity": 20,
+            "preset": "particles.sparksTo",
+            "rate": 30,
+            "reach": 1200,
+            "shape": "spark",
+            "size": 30,
+            "source": "role",
+            "speed": 420,
+            "spread": 14,
+            "to": "Igel",
+            "why": "Golden sparks fly from the owl's wand and rain glittering onto the hedgehog."
+          }
+        ],
+        "rainbow": false,
+        "season": "none",
+        "time": "night",
+        "variants": {
+          "clouds": "auto",
+          "lightning": "auto",
+          "moon": "auto",
+          "rain": "auto",
+          "rainbow": "auto",
+          "snow": "auto",
+          "stars": "stars.twinkling",
+          "sun": "auto"
+        },
+        "washes": [
+          {
+            "blend": "glow",
+            "colours": [
+              "#FF9FD6",
+              "#7FC8FF",
+              "#FFFFFF"
+            ],
+            "motion": "pulse",
+            "preset": "wash.magicAura",
+            "region": "target",
+            "speed": 6,
+            "strength": 0.4,
+            "target": "Igel",
+            "why": "A soft magical glow makes the hedgehog shine like a little star."
+          }
+        ],
+        "weather": "clear",
+        "why": "A soft dreamy night lets the owl's star magic sparkle gently over the glowing hedgehog."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "sunset": {
+      "tone": "calm",
+      "answer": {
+        "magicGlow": {
+          "hint": "none",
+          "target": ""
+        },
+        "mood": "calm",
+        "nightStrength": "normal",
+        "particles": [],
+        "rainbow": false,
+        "season": "none",
+        "time": "sunset",
+        "variants": {
+          "clouds": "auto",
+          "lightning": "auto",
+          "moon": "auto",
+          "rain": "auto",
+          "rainbow": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto"
+        },
+        "washes": [
+          {
+            "blend": "tint",
+            "colours": [
+              "#FF8A4D",
+              "#FF6FA0",
+              "#9A6CD8"
+            ],
+            "motion": "drift",
+            "preset": "wash.sunsetSky",
+            "region": "sky",
+            "speed": 2,
+            "strength": 0.4,
+            "target": "",
+            "why": "The sky turns orange and pink as the sun goes down behind the hill."
+          }
+        ],
+        "weather": "clear",
+        "why": "A calm sunset with an orange-pink sky as the day ends and Eule wakes up."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "moonlit": {
+      "tone": "spooky",
+      "answer": {
+        "time": "moonlitNight",
+        "nightStrength": "strong",
+        "season": "none",
+        "weather": "clear",
+        "mood": "spooky",
+        "variants": {
+          "lightning": "auto",
+          "clouds": "auto",
+          "rain": "auto",
+          "snow": "auto",
+          "stars": "auto",
+          "sun": "auto",
+          "moon": "moon.full",
+          "rainbow": "auto"
+        },
+        "rainbow": false,
+        "magicGlow": {
+          "target": "Igel",
+          "hint": "silver"
+        },
+        "washes": [],
+        "particles": [],
+        "why": "A big full moon lights the quiet meadow and puts a soft silver glow on Igel while Eule looks around."
+      },
+      "failure": null,
+      "problems": []
+    },
+    "snowstorm": {
+      "tone": "exciting",
+      "answer": {
+        "magicGlow": {
+          "hint": "none",
+          "target": ""
+        },
+        "mood": "exciting",
+        "nightStrength": "normal",
+        "particles": [
+          {
+            "burst": false,
+            "colours": [
+              "#FFFFFF",
+              "#DCE8F8"
+            ],
+            "directionDeg": -1,
+            "from": "",
+            "gravity": 30,
+            "preset": "particles.flakesFromLeft",
+            "rate": 24,
+            "reach": 2000,
+            "shape": "flake",
+            "size": 28,
+            "source": "edgeLeft",
+            "speed": 340,
+            "spread": 20,
+            "to": "",
+            "why": "Snowflakes blow in from the side in the whistling winter wind."
+          }
+        ],
+        "rainbow": false,
+        "season": "winter",
+        "time": "day",
+        "variants": {
+          "clouds": "clouds.snow",
+          "lightning": "auto",
+          "moon": "auto",
+          "rain": "auto",
+          "rainbow": "auto",
+          "snow": "snow.flurry",
+          "stars": "auto",
+          "sun": "auto"
+        },
+        "washes": [],
+        "weather": "snowy",
+        "why": "A mid-winter snowstorm with sideways-blowing flakes makes the urgent search for the cave exciting."
+      },
+      "failure": null,
+      "problems": []
+    }
+  }
+}

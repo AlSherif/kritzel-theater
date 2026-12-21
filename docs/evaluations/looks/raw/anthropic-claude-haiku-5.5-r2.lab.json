@@ -1,0 +1,365 @@
+{
+  "model": "anthropic/claude-haiku-5.5-r2",
+  "scenes": [
+    {
+      "scene": "storm",
+      "backdrop": "family-on-meadow-sideways",
+      "look": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "stormy",
+        "mood": "exciting",
+        "variants": {
+          "lightning": "lightning.sheet"
+        },
+        "rainbow": false,
+        "roles": [
+          "Große Schwester",
+          "Lena",
+          "Paul"
+        ],
+        "toolkit": []
+      }
+    },
+    {
+      "scene": "lamp-box",
+      "backdrop": "girl-in-her-room",
+      "look": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "clear",
+        "mood": "cheerful",
+        "variants": {},
+        "rainbow": false,
+        "roles": [
+          "das Mädchen",
+          "die kleine Kiste"
+        ],
+        "magicGlow": {
+          "target": "die kleine Kiste",
+          "hint": "warm"
+        },
+        "toolkit": []
+      }
+    },
+    {
+      "scene": "spooky-fence",
+      "backdrop": "animals-in-enclosures",
+      "look": {
+        "time": "night",
+        "nightStrength": "strong",
+        "season": "none",
+        "weather": "clear",
+        "mood": "spooky",
+        "variants": {},
+        "rainbow": false,
+        "roles": [
+          "Hoppel",
+          "Brauni",
+          "Rotkäppchen"
+        ],
+        "toolkit": []
+      }
+    },
+    {
+      "scene": "bedtime",
+      "backdrop": "girl-in-her-room",
+      "look": {
+        "time": "night",
+        "nightStrength": "soft",
+        "season": "none",
+        "weather": "clear",
+        "mood": "calm",
+        "variants": {},
+        "rainbow": false,
+        "roles": [
+          "Mädchen",
+          "Bildschirm"
+        ],
+        "toolkit": [
+          {
+            "particles": {
+              "shape": "spark",
+              "colours": [
+                "#FFE27A",
+                "#FFFFFF"
+              ],
+              "source": "role",
+              "speed": 420,
+              "directionDeg": null,
+              "rate": 30,
+              "reach": 800,
+              "spread": 14,
+              "gravity": 0,
+              "size": 30,
+              "burst": false
+            },
+            "from": "Mädchen",
+            "to": "Bildschirm",
+            "why": "A few gentle golden sparks fly from the girl to the screen for the sparkle cue."
+          }
+        ]
+      }
+    },
+    {
+      "scene": "dance",
+      "backdrop": "family-on-meadow-sideways",
+      "look": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "sunny",
+        "mood": "cheerful",
+        "variants": {},
+        "rainbow": false,
+        "roles": [
+          "Big Sister",
+          "Ben",
+          "Nina"
+        ],
+        "toolkit": []
+      }
+    },
+    {
+      "scene": "owl-branch",
+      "backdrop": "painted-owl-on-branch",
+      "look": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "autumn",
+        "weather": "clear",
+        "mood": "exciting",
+        "variants": {},
+        "rainbow": false,
+        "roles": [
+          "the Branch",
+          "the Owl",
+          "the Red Leaf"
+        ],
+        "toolkit": [
+          {
+            "particles": {
+              "shape": "leaf",
+              "colours": [
+                "#E0862A",
+                "#C8502A",
+                "#E8B83A",
+                "#8A5A2A"
+              ],
+              "source": "edgeTop",
+              "speed": 70,
+              "directionDeg": null,
+              "rate": 6,
+              "reach": 1100,
+              "spread": 40,
+              "gravity": 0,
+              "size": 38,
+              "burst": false
+            },
+            "from": null,
+            "to": null,
+            "why": "The wind blows autumn leaves down from the top of the stage."
+          },
+          {
+            "particles": {
+              "shape": "spark",
+              "colours": [
+                "#FFE27A",
+                "#FFFFFF"
+              ],
+              "source": "role",
+              "speed": 420,
+              "directionDeg": null,
+              "rate": 30,
+              "reach": 800,
+              "spread": 14,
+              "gravity": 0,
+              "size": 30,
+              "burst": false
+            },
+            "from": "the Owl",
+            "to": "the Branch",
+            "why": "A little sparkle flies from the Owl to the Branch when they become friends."
+          }
+        ]
+      }
+    },
+    {
+      "scene": "cat-song",
+      "backdrop": "cat-by-tree-sideways",
+      "look": {
+        "time": "night",
+        "nightStrength": "soft",
+        "season": "none",
+        "weather": "clear",
+        "mood": "sadHopeful",
+        "variants": {
+          "stars": "stars.soft"
+        },
+        "rainbow": false,
+        "roles": [
+          "die kleine Katze"
+        ],
+        "magicGlow": {
+          "target": "die kleine Katze",
+          "hint": "warm"
+        },
+        "toolkit": [
+          {
+            "particles": {
+              "shape": "heart",
+              "colours": [
+                "#FF6FA0",
+                "#FF4D6A",
+                "#FFB0D0"
+              ],
+              "source": "role",
+              "speed": 140,
+              "directionDeg": 270,
+              "rate": 24,
+              "reach": 360,
+              "spread": 70,
+              "gravity": -20,
+              "size": 40,
+              "burst": true
+            },
+            "from": "die kleine Katze",
+            "to": null,
+            "why": "The cat's hearts come back to her, so a burst of little hearts rises from her as she feels hopeful."
+          }
+        ]
+      }
+    },
+    {
+      "scene": "grey-day",
+      "backdrop": "cat-by-tree-sideways",
+      "look": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "cloudy",
+        "mood": "boring",
+        "variants": {
+          "clouds": "clouds.plainGrey",
+          "sun": "sun.lame"
+        },
+        "rainbow": false,
+        "roles": [
+          "die kleine Katze",
+          "das kleine Herz",
+          "das kleine Herz"
+        ],
+        "toolkit": []
+      }
+    },
+    {
+      "scene": "magic-burst",
+      "backdrop": "Demo meadow",
+      "look": {
+        "time": "night",
+        "nightStrength": "soft",
+        "season": "none",
+        "weather": "clear",
+        "mood": "dreamy",
+        "variants": {},
+        "rainbow": false,
+        "roles": [
+          "Fuchs",
+          "Eule",
+          "Igel"
+        ],
+        "magicGlow": {
+          "target": "Igel",
+          "hint": "silver"
+        },
+        "toolkit": [
+          {
+            "particles": {
+              "shape": "spark",
+              "colours": [
+                "#FFE27A",
+                "#FFFFFF"
+              ],
+              "source": "role",
+              "speed": 420,
+              "directionDeg": null,
+              "rate": 30,
+              "reach": 600,
+              "spread": 14,
+              "gravity": 0,
+              "size": 30,
+              "burst": false
+            },
+            "from": "Eule",
+            "to": "Igel",
+            "why": "The owl's star magic sparkles from her wand over to the hedgehog."
+          }
+        ]
+      }
+    },
+    {
+      "scene": "sunset",
+      "backdrop": "Demo meadow",
+      "look": {
+        "time": "sunset",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "clear",
+        "mood": "calm",
+        "variants": {},
+        "rainbow": false,
+        "roles": [
+          "Fuchs",
+          "Eule",
+          "Igel"
+        ],
+        "toolkit": []
+      }
+    },
+    {
+      "scene": "moonlit",
+      "backdrop": "Demo meadow",
+      "look": {
+        "time": "moonlitNight",
+        "nightStrength": "normal",
+        "season": "none",
+        "weather": "clear",
+        "mood": "spooky",
+        "variants": {
+          "moon": "moon.full"
+        },
+        "rainbow": false,
+        "lightOn": "Igel",
+        "roles": [
+          "Fuchs",
+          "Eule",
+          "Igel"
+        ],
+        "toolkit": []
+      }
+    },
+    {
+      "scene": "snowstorm",
+      "backdrop": "Demo meadow",
+      "look": {
+        "time": "day",
+        "nightStrength": "normal",
+        "season": "winter",
+        "weather": "snowy",
+        "mood": "exciting",
+        "variants": {
+          "snow": "snow.flurry"
+        },
+        "rainbow": false,
+        "roles": [
+          "Fuchs",
+          "Eule",
+          "Igel"
+        ],
+        "toolkit": []
+      }
+    }
+  ]
+}

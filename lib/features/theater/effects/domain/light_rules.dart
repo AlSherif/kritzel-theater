@@ -64,7 +64,8 @@ enum StageWeather {
 /// How one light source glows now: a soft disc of [colour] reaching [reach] times the source's
 /// half size beyond its edge, brightest in a core of [core] of that, at [strength] (0..1).
 /// [twinkleHz] pulses a star; [flickerHz] makes a flame breathe (never faster than 1 Hz).
-/// [rays] draws soft crayon rays (the sun).
+/// [rays] draws soft crayon rays (the sun): [rayCount] of them, sagging by [droop] 0..1 (the
+/// looks spike's "unbearably boring" sun).
 final class GlowLook {
   const GlowLook({
     required this.kind,
@@ -75,6 +76,8 @@ final class GlowLook {
     this.twinkleHz = 0,
     this.flickerHz = 0,
     this.rays = false,
+    this.rayCount = 12,
+    this.droop = 0,
   });
 
   final LightSourceKind kind;
@@ -85,6 +88,8 @@ final class GlowLook {
   final double twinkleHz;
   final double flickerHz;
   final bool rays;
+  final int rayCount;
+  final double droop;
 }
 
 /// The glow of a light source of [kind] (Decision 5 and the owner's words of 2026-12-19): stars
@@ -164,6 +169,8 @@ GlowLook shadedGlow(GlowLook look, double shadeDarkness) => GlowLook(
       twinkleHz: look.twinkleHz,
       flickerHz: look.flickerHz,
       rays: look.rays,
+      rayCount: look.rayCount,
+      droop: look.droop,
     );
 
 /// What the stage adds to the sky (Decision 5, the owner's rule of 2026-12-19): a small paper

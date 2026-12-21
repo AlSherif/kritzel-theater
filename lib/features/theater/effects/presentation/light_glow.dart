@@ -7,7 +7,10 @@ import 'package:flame/components.dart';
 import 'package:kritzel_theater/core/crayon.dart';
 
 import '../domain/effect_look.dart';
+import '../domain/effect_variants.dart';
 import '../domain/light_rules.dart';
+import '../domain/look_grade.dart';
+import '../domain/look_style.dart';
 import 'paper_shapes.dart';
 import 'stage_geometry.dart';
 import 'stage_light.dart' show Fading;
@@ -239,12 +242,15 @@ class LightGlow extends PositionComponent with Fading {
     final c = box.center;
     final r0 = sourceRadius * 0.9, r1 = outerRadius * 0.95;
     final turn = reduceMotion ? 0.0 : _shownClock * 0.05;
-    const count = 12;
+    final count = _look.rayCount;
+    final droop = _look.droop.clamp(0.0, 1.0);
     for (var i = 0; i < count; i++) {
       final a = turn + i * 2 * math.pi / count;
       final long = i.isEven ? 1.0 : 0.75;
-      final tip =
-          c + ui.Offset(math.cos(a), math.sin(a)) * (r0 + (r1 - r0) * long);
+      // A drooping ray sags toward the ground (the boring sun).
+      final tip = c +
+          ui.Offset(math.cos(a), math.sin(a)) * (r0 + (r1 - r0) * long) +
+          ui.Offset(0, (r1 - r0) * long * droop * 0.8);
       final left = c + ui.Offset(math.cos(a - 0.09), math.sin(a - 0.09)) * r0;
       final right = c + ui.Offset(math.cos(a + 0.09), math.sin(a + 0.09)) * r0;
       final path = ui.Path()
@@ -293,6 +299,10 @@ class CornerSky extends PositionComponent with Fading {
     this.mood = EffectMood.cheerful,
     this.weather = StageWeather.clear,
     this.reduceMotion = false,
+    this.bodies = SkyBodiesLook.plain,
+    this.glowScale = GlowScale.none,
+    this.glowFactor = 1,
+    this.bodyPosition,
     int seed = 0,
     super.priority,
   })  : _random = math.Random(seed),
@@ -305,6 +315,16 @@ class CornerSky extends PositionComponent with Fading {
   final EffectMood mood;
   final StageWeather weather;
   final bool reduceMotion;
+
+  /// The looks spike's sky variants (plan looks-spike, items 2, 5 and 6): the bodies' size, the
+  /// sun's rays and their droop, a full moon, the stars' size and twinkle; [glowScale] the scene
+  /// looks' scaling of every glow (the boring look's tiny glows); [glowFactor] the time of day's
+  /// factor on the body's glow (a moonlit night's strong moon); [bodyPosition] where the body
+  /// stands instead of the top corner (the low sun of a sunrise or sunset, stage units).
+  final SkyBodiesLook bodies;
+  final GlowScale glowScale;
+  final double glowFactor;
+  final ui.Offset? bodyPosition;
   final math.Random _random;
 
   @override
@@ -320,7 +340,30 @@ class CornerSky extends PositionComponent with Fading {
 
   /// Where the corner body stands (stage units).
   ui.Offset get bodyAt =>
+      bodyPosition ??
       ui.Offset(sky.right ? StageGeometry.width - inset : inset, inset);
+
+  /// The body's drawn size (stage units).
+  double get bodyDrawn =>
+      bodySize *
+      (sky.sun ? bodies.clamped().sunScale : bodies.clamped().moonScale);
+
+  GlowLook _scaled(GlowLook look, {double factor = 1}) {
+    final b = bodies.clamped();
+    final s = scaledGlow(look, glowScale);
+    return GlowLook(
+      kind: s.kind,
+      colour: s.colour,
+      reach: s.reach,
+      core: s.core,
+      strength: (s.strength * factor).clamp(0.0, 1.0),
+      twinkleHz: s.twinkleHz * b.twinkle,
+      flickerHz: s.flickerHz,
+      rays: s.rays && b.rays > 0,
+      rayCount: b.rays,
+      droop: b.droop,
+    );
+  }
 
   @override
   Future<void> onLoad() async {
@@ -332,9 +375,12 @@ class CornerSky extends PositionComponent with Fading {
     if (body != null) {
       _body = _paintBody(body);
       add(LightGlow(
-        look: glowFor(body,
-            strength: strength, mood: mood, time: time, weather: weather),
-        box: ui.Rect.fromCircle(center: bodyAt, radius: bodySize / 2),
+        look: _scaled(
+            glowFor(body,
+                strength: strength, mood: mood, time: time, weather: weather),
+            factor: bodies.clamped().glowOf(sun: body == LightSourceKind.sun) *
+                glowFactor),
+        box: ui.Rect.fromCircle(center: bodyAt, radius: bodyDrawn / 2),
         style: style,
         reduceMotion: reduceMotion,
         priority: -1,
@@ -348,10 +394,10 @@ class CornerSky extends PositionComponent with Fading {
         at = ui.Offset(120 + _random.nextDouble() * (StageGeometry.width - 240),
             30 + _random.nextDouble() * StageGeometry.height * 0.2);
       } while (++tries < 20 && (at - bodyAt).distance < 220);
-      final r = 5 + _random.nextDouble() * 5;
+      final r = (5 + _random.nextDouble() * 5) * bodies.clamped().starSize;
       add(LightGlow(
-        look: glowFor(LightSourceKind.star,
-            strength: strength, mood: mood, time: time, weather: weather),
+        look: _scaled(glowFor(LightSourceKind.star,
+            strength: strength, mood: mood, time: time, weather: weather)),
         box: ui.Rect.fromCircle(center: at, radius: r),
         style: style,
         reduceMotion: reduceMotion,
@@ -368,7 +414,11 @@ class CornerSky extends PositionComponent with Fading {
     final c = const ui.Offset(s / 2, s / 2);
     final ui.Path shape;
     final ui.Color colour;
-    if (kind == LightSourceKind.moon) {
+    if (kind == LightSourceKind.moon && bodies.moonFull) {
+      shape = ui.Path()
+        ..addOval(ui.Rect.fromCircle(center: c, radius: s * 0.42));
+      colour = const ui.Color(0xFFF8F0D0);
+    } else if (kind == LightSourceKind.moon) {
       final round = ui.Path()
         ..addOval(ui.Rect.fromCircle(center: c, radius: s * 0.42));
       final bite = ui.Path()
@@ -423,7 +473,7 @@ class CornerSky extends PositionComponent with Fading {
     canvas.drawImageRect(
         body,
         ui.Offset.zero & ui.Size(body.width.toDouble(), body.height.toDouble()),
-        ui.Rect.fromCircle(center: bodyAt, radius: bodySize / 2),
+        ui.Rect.fromCircle(center: bodyAt, radius: bodyDrawn / 2),
         ui.Paint()
           ..color = ui.Color.fromRGBO(0, 0, 0, level)
           ..filterQuality = ui.FilterQuality.medium);
