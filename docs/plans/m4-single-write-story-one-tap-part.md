@@ -252,3 +252,13 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
   quiet store, as `_keep` did); (2) a late change round in the review set the screen state only after the save, so a
   send started during the save could be overtaken (`WriteStory.changedStory` builds the changed story without storing
   it; `_changedWhileAway` shows it first, then stores it, as before). Tests: `keep` with `waiting`, `changedStory`.
+- T6 gates: `fetch_assets.py --check` (20 verified), `build_runner build` (no diff), `dart format` (0 changed),
+  `flutter analyze` (no issues), `flutter test` (3378 passed, 17 skipped, after the review fixes),
+  `check_boundaries.py` (0 violations, 5 parts in `stories`), `check_spdx.py`, `check_licenses.sh` (permissive only),
+  docs validator (conformant, 2 known warnings).
+- T6 device run: own AVD `WriteStory_Phone` (config of `Pixel_7`, fresh data), cold boot, animations off,
+  `DEVICE_SETTLE` (settled after 1 s); the suite built once after the review fixes; the affected files run with the
+  CI runner (a copy that takes the file list): `app_test`, `make_story_test`, `one_tap_idea_test`,
+  `one_tap_story_test`, `screen_hints_test`, `story_trip_test`, `story_versions_test` all passed on the first
+  attempt. Emulator stopped, AVD deleted.
+- Before push: intent to push `feat/write-story-one-tap-part` and open the PR.
