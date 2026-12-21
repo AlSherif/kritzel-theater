@@ -29,6 +29,15 @@ export 'domain/script_author.dart'
         ScriptAuthor,
         mergeChangedScenes,
         rolesOf;
+export 'domain/library_candidates.dart'
+    show
+        FigureCandidate,
+        LibraryChoice,
+        StageSetCandidate,
+        libraryCandidates,
+        maxCandidateFigures,
+        maxCandidateStageSets,
+        maxCandidatesPerDrawing;
 export 'domain/story_making.dart' show StoryMaking;
 export 'domain/story_modifiers.dart'
     show
@@ -53,6 +62,8 @@ export 'domain/story_request.dart'
         StoryRequestTooMuch,
         buildStoryRequest,
         figuresTakenFromBackground,
+        scriptUses,
+        usedOptional,
         maxStoryInputCharacters,
         paperPlace,
         suggestedLook;

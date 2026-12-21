@@ -104,6 +104,7 @@ export 'rendering/presentation/rendering_providers.dart'
 export 'review/presentation/drawing_figure_chooser.dart'
     show DrawingFigureChooser;
 export 'library/presentation/drawing_thumbnail.dart' show DrawingThumbnail;
+export 'ai_scan/presentation/ai_labels.dart' show fixedTagWordLabels;
 export 'ai_scan/presentation/figure_fields.dart' show AiTagChips;
 export 'library/presentation/figure_sprite.dart' show FigureSprite;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab;

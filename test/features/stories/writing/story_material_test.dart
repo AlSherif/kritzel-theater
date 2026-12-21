@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
@@ -44,6 +45,8 @@ final class _Catalog implements FigureCatalog {
     'plate-meadow':
         _figure('plate-meadow', 'meadow', role: DefaultRole.fixed, plate: true),
     // The chosen cat is gone.
+    'knight': _figure('knight', 'castle', name: 'Ritter Kunibert'),
+    'cow': _figure('cow', 'farm', name: 'Muh'),
   };
 
   @override
@@ -51,15 +54,30 @@ final class _Catalog implements FigureCatalog {
 
   @override
   Future<FigureMetadata?> figureMetadata(FigureId id) async =>
-      id.value == 'rabbit'
+      id.value == 'knight'
           ? FigureMetadata(
               description: FigureDescription(
-                  what: 'Hase',
-                  summary: 'Ein weißer Hase.',
-                  sizeClass: SizeClass.small,
-                  tags: TagSet.fromPrefixed(const ['kind:animal']),
+                  what: 'Ritter',
+                  tags: TagSet.fromPrefixed(const ['kind:knight']),
                   source: DescriptionSource.ai))
-          : null;
+          : id.value == 'rabbit'
+              ? FigureMetadata(
+                  description: FigureDescription(
+                      what: 'Hase',
+                      summary: 'Ein weißer Hase.',
+                      sizeClass: SizeClass.small,
+                      tags: TagSet.fromPrefixed(const ['kind:animal']),
+                      source: DescriptionSource.ai))
+              : null;
+
+  @override
+  Future<List<FigureEntry>> figureEntries() async => [
+        for (final f in _figures.values)
+          if (!f.isPlate)
+            FigureEntry(f,
+                metadata: await figureMetadata(f.id),
+                drawing: await drawingMetadata(f.drawing)),
+      ];
 
   @override
   Future<DrawingMetadata?> drawingMetadata(DrawingId id) async {
@@ -82,6 +100,12 @@ final class _Sets implements StageSetLibrary {
   @override
   Future<StageSet?> stageSet(StageSetId id) async =>
       id.value == 'set1' ? meadowSet() : null;
+
+  @override
+  Future<List<StageSet>> stageSets() async => [meadowSet()];
+
+  @override
+  Future<StoredStageSetDescription?> description(StageSetId id) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -121,5 +145,68 @@ void main() {
     expect(request.inputText, contains('technique crayon'));
     // The plate screen a is painted from is read too (its drawing's title and look).
     expect(request.inputText, contains('painted from the drawing "Die Wiese"'));
+  });
+
+  test('with the library: candidates scored by the prompt, marked optional',
+      () async {
+    final build = await StoryMaterial(_Catalog(), _Sets()).build(
+        StoryBrief(prompt: 'Eine Rittergeschichte', figures: const []),
+        language: 'de',
+        withLibrary: true);
+    final request = (build as StoryRequestReady).request;
+    // The meadow's figures come with its stage set; of the others the knight first (the
+    // prompt names it), then the rest; plates never.
+    final ids = [for (final f in request.figures) f.ref.id];
+    expect(ids.indexOf('knight'), lessThan(ids.indexOf('cow')));
+    expect(request.figures.every((f) => f.optional), isTrue);
+    expect(
+        request.figures.map((f) => f.ref.id), isNot(contains('plate-meadow')));
+    // The meadow stage set is offered too, with its screens.
+    expect(request.places.every((p) => p.optional), isTrue);
+    expect(request.places, hasLength(2));
+    expect(request.brief.figures, isEmpty);
+  });
+
+  test('without the library: no candidates', () async {
+    final build = await StoryMaterial(_Catalog(), _Sets())
+        .build(StoryBrief(prompt: 'Eine Rittergeschichte'), language: 'de');
+    final request = (build as StoryRequestReady).request;
+    expect(request.figures, isEmpty);
+    expect(request.places, isEmpty);
+  });
+
+  test('a written story\'s script brings what it uses into the request',
+      () async {
+    final script = StoryScript(
+      cast: [
+        CastMember(
+            id: const RoleId('ritter'),
+            name: 'Kunibert',
+            figure: const FigureRef('knight')),
+      ],
+      scenes: [
+        Scene(
+            id: 's1',
+            backdrop: ScreenBackdrop(
+                screenRefOf(const StageSetId('set1'), const ScreenId('b'))),
+            timeline: const [
+              SayStep(Narrator(), 'Hallo.'),
+            ]),
+      ],
+    );
+    final build = await StoryMaterial(_Catalog(), _Sets())
+        .build(StoryBrief(prompt: 'Ritter'), language: 'de', script: script);
+    final request = (build as StoryRequestReady).request;
+    expect(request.figures.first.ref, const FigureRef('knight'));
+    expect(request.figures.first.optional, isFalse);
+    expect(request.places.map((p) => p.ref.id), ['set1/a', 'set1/b']);
+  });
+
+  test('drawingsOf: the stage sets\' plates, then the figures\' drawings',
+      () async {
+    final drawings = await StoryMaterial(_Catalog(), _Sets()).drawingsOf(
+        const [StageSetId('set1')],
+        figures: const [FigureRef('owl'), FigureRef('gone')]);
+    expect(drawings, const [DrawingRef('meadow'), DrawingRef('owl')]);
   });
 }
