@@ -264,3 +264,6 @@ the same per-figure record, so the choice changes no format. Approved by the own
   reports the figures without parts and ends `FiguresSaved`; (4) per figure, one figure whose sprite was missing
   skipped every later one under a budget; now it fails alone; (5) a newer description's or parts record's unknown part
   link made the whole description unreadable; now the link reads as none and is kept in the part's extras (ADR-0026).
+- Local gates: format, analyze, boundaries (0 violations), SPDX, licences, assets check pass; full `flutter test`
+  3266 passed (15 skipped: the live evals without a key), before the review fixes; after them `test/features/drawings`,
+  `test/features/stories` and the eval dry run again. Push intent: `git push -u origin feat/mouths`, then the PR.
