@@ -262,3 +262,20 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
 - T4 done (2ed265c): `integration_test/support/start_app.dart` (`kritzelApp`, `pumpKritzelApp`, `kritzelAppContainer`,
   `pumpKritzelAppIn`), 25 test files and `support/library_story.dart` switched, guard
   `test/architecture/integration_app_guard_test.dart`.
+- T5 done (fab4365): E4 (D3's bullets under the easy-AI-access line, both loops named), E7 (§5/§11 of the
+  architecture, the stories database comment, CLAUDE.md's `DEVICE_SETTLE`, TASKS.md "Script format v5"), E8's rules
+  under "Lighting & looks", the review report's "The owner's decisions (2026-12-21)" and the TASKS.md review line with
+  this plan and the next (E1 + E2).
+- T6 done (941e601): document-with-okf impact check; updated `docs/modules/drawings.md` (schema 13, save order,
+  in-place save), `docs/modules/stories.md` (library doors), ADR-0014/0018/0026 notes, §6 and §8 of the architecture,
+  `docs/log.md`. Docs validator: conformant, the 2 known warnings.
+- T7 gates: `fetch_assets.py --check` (20 verified), `build_runner build` (no diff), `dart format` (0 changed),
+  `flutter analyze` (no issues), `flutter test` (3357 passed, 17 skipped), `check_boundaries.py` (0 violations),
+  `check_spdx.py`, `check_licenses.sh` (permissive only). `/code-review` medium: no important findings. A format fix
+  of the doors test (def0636).
+- T7 device run: own AVD `Review_Fixes_Phone` (clone of `Pixel_7`), cold boot, animations off, settled after 127 s;
+  whole suite built once: 30 of 32 files passed on the first run; `ai_settings_test` and `dictation_test` failed with
+  Riverpod's "Tried to change the number of overrides": their harness `ProviderScope` replaces the app's scope at the
+  same place in the tree, and the app's scope now carries `appOverrides()`. Fix (99b86f1): the harness scopes get a
+  `UniqueKey()`. Rebuilt and reran both files: passed (7 and 3 tests). Emulator stopped, AVD deleted.
+- Before push: intent to push `feat/review-fixes-one-tap-story` and open the PR.
