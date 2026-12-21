@@ -24,6 +24,10 @@ class FakeScriptAuthor implements ScriptAuthor {
   /// The painted figures the next story casts.
   List<BackgroundFigure> takeFromBackground = const [];
 
+  /// A change round casts the request's first optional figure (one of the library's
+  /// candidates, plan story-types-b-c) as "guest" in the scenes it changes.
+  bool castOptionalInChange = false;
+
   /// Calls wait until [release].
   void hold() => _hold = Completer<void>();
   void release() {
@@ -109,6 +113,9 @@ class FakeScriptAuthor implements ScriptAuthor {
       for (final c in changes)
         if (c.scene == null) c.text
     ];
+    final guest = castOptionalInChange
+        ? request.figures.where((f) => f.optional).firstOrNull
+        : null;
     final script = mergeChangedScenes(
       current,
       order: [for (final s in current.scenes) SceneEntry.existing(s.id)],
@@ -118,10 +125,21 @@ class FakeScriptAuthor implements ScriptAuthor {
             scene.id: Scene(
               id: scene.id,
               backdrop: scene.backdrop,
+              onStage: [
+                if (guest != null)
+                  const Placement(
+                      role: RoleId('guest'), at: StagePoint(0.6, 0.9)),
+              ],
               timeline: [SayStep(const Narrator(), 'Changed: $text')],
             ),
       },
-      cast: const [],
+      cast: [
+        if (guest != null)
+          CastMember(
+              id: const RoleId('guest'),
+              name: guest.facts?.name ?? 'Guest',
+              figure: guest.ref),
+      ],
       mood: current.mood,
       style: current.style,
     );

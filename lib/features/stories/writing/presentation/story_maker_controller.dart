@@ -318,14 +318,6 @@ class StoryMakerController extends ChangeNotifier {
     _problem = null;
     _busy = true;
     _notify();
-    final current = _story;
-    if (current != null) {
-      return _applyChange(current, authored);
-    }
-    final sources = {
-      ..._inputs.pictures,
-      ...await _safeDrawings(),
-    }.toList();
     StoryRequest? request;
     try {
       if (await this.request() case StoryRequestReady(request: final ready)) {
@@ -334,6 +326,14 @@ class StoryMakerController extends ChangeNotifier {
     } on Object {
       request = null;
     }
+    final current = _story;
+    if (current != null) {
+      return _applyChange(current, authored, request);
+    }
+    final sources = {
+      ..._inputs.pictures,
+      ...await _safeDrawings(),
+    }.toList();
     return _keep(++_generation, authored, briefOf(_inputs),
         await _withUsed(sources, authored, request));
   }
@@ -484,41 +484,50 @@ class StoryMakerController extends ChangeNotifier {
       if (generation != _generation &&
           problem is AuthorOwnLinesLost &&
           problem.story != null) {
-        return _changedWhileAway(story, problem.story!);
+        return _changedWhileAway(story, problem.story!, request);
       }
       return _fail(generation, _problemOf(problem));
     } on Object {
       return _fail(generation, const MakerFailed());
     }
-    if (generation != _generation) return _changedWhileAway(story, authored);
-    return _applyChange(story, authored);
+    if (generation != _generation) {
+      return _changedWhileAway(story, authored, request);
+    }
+    return _applyChange(story, authored, request);
   }
 
   /// A change round the family stopped waiting for still arrived (it was paid for): it
   /// replaces the story the review shows, as it is now (a rename meanwhile is kept), or, when
   /// the session moved on to another story, the stored one quietly.
-  Future<bool> _changedWhileAway(Story asked, AuthoredStory authored) async {
+  Future<bool> _changedWhileAway(
+      Story asked, AuthoredStory authored, StoryRequest request) async {
     final current = _story;
     if (current != null && current.id == asked.id && !_busy) {
       final renamed = current.title != asked.title;
-      return _applyChange(current, authored, keepTitle: renamed);
+      return _applyChange(current, authored, request, keepTitle: renamed);
     }
     try {
       await _library.save(
-          storyWith(asked, title: authored.title, script: authored.script));
+          storyWith(asked, title: authored.title, script: authored.script)
+              .copyWith(
+                  sources: await _withUsed(asked.sources, authored, request)));
     } on Object {
       // The family has moved on.
     }
     return false;
   }
 
-  /// [authored] (a change round's answer) replaces [story]'s title and script; the typed
-  /// changes are done; stored at once.
-  Future<bool> _applyChange(Story story, AuthoredStory authored,
+  /// [authored] (a change round's answer) replaces [story]'s title and script; the drawings of
+  /// library candidates it now uses join the sources; the typed changes are done; stored at
+  /// once.
+  Future<bool> _applyChange(
+      Story story, AuthoredStory authored, StoryRequest? request,
       {bool keepTitle = false}) async {
+    final sources = await _withUsed(story.sources, authored, request);
     final changed = storyWith(story,
-        title: keepTitle ? story.title : authored.title,
-        script: authored.script);
+            title: keepTitle ? story.title : authored.title,
+            script: authored.script)
+        .copyWith(sources: sources);
     _story = changed;
     if (authored.outline.isNotEmpty) _outline = authored.outline;
     _toAsk = authored.takenFromBackground;
