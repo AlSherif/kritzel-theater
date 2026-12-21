@@ -1563,6 +1563,23 @@ creating a story."
   prompt become figures, a stage set and a story draft in one run) and "From my library" (the maker). Later ways
   (one idea, one tap) join the same list. The chooser remembers the way chosen last.
 
+### Ways to create a story, the library switch and the trip (owner, 2026-12-20): **DECIDED, built in plan story-types-b-c**
+The owner's answer to question 8 of the batch "One-tap story" (2026-12-20, verbatim): "Q8: a, b, and c should not be
+in settings at all, they are just choices you make during story creation. i am not sure if the story needs to know how
+it was created, but i guess it makes sense to add a tag (or system tag, mark - whatever we already use). but yes, we can
+have a choice "one-tap from picture", "build from stage set/resources", "one-tap from idea". "Also use things from the
+library" could be a switch on the first two. The second option "build from stage set/resources" should allow to go
+into resources and add different resources and even scan a new image and build new figures and stagesets and still
+return to continue preparing for the story. Your question: the device can remember the last choice on creation and the
+stories themselves know via tag/mark."
+- **Three ways in "Create a story":** "One picture, one tap", "One idea, one tap" (an idea or none; the AI builds the
+  story from the library; needs at least one cut-out figure) and "Build from your library".
+- **The switch** "The AI may add more from the library" on the first and the third way, remembered per way on the
+  device, on by default; no setting. The device picks candidates by their text metadata; only text goes to the AI.
+- **Marks:** `made-from-idea` and `with-library-things` (with `made-from-picture`, `made-from-picks`).
+- **The trip:** "Get more from the library" in the builder opens the library (scan, cut, stage sets as always), "Add to
+  my story" collects, "Back to my story" returns with everything kept; what is new is marked.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
