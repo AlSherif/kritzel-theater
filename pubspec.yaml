@@ -23,7 +23,7 @@ dependencies:
   http: ^1.7.0
   image_picker: ^1.2.4
   intl: any
-  material_ui: ^1.13.0
+  material_ui: ^1.14.0
   opencv_dart: ^2.3.3
   path_provider: ^2.1.6
   record: ^7.2.0
