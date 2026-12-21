@@ -6,8 +6,10 @@ import 'dart:typed_data';
 import '../../library/library_model.dart';
 
 /// The AI scan of a drawing (ADR-0017): one request per straightened drawing returns a rough box
-/// and descriptive findings per figure; a separate request lists the parts of one cut-out
-/// figure. The cut itself stays on the device: no mask ever comes from the AI.
+/// and descriptive findings per figure; a separate request lists the parts (and the mouth, plan
+/// mouths) of one cut-out figure, or of every actor of one drawing at once ([findDrawingParts],
+/// the one-tap chain's choice by [oneTapPartsAsking]). The cut itself stays on the device: no
+/// mask ever comes from the AI.
 ///
 /// Implemented in `data/ai/` on `ai_access`'s gateway; this file stays pure Dart.
 abstract interface class DrawingAnalyzer {
@@ -23,7 +25,44 @@ abstract interface class DrawingAnalyzer {
 
   /// What [findParts] would cost; null when it can't be estimated now.
   Future<AnalysisCost?> estimateParts(PartsInput input);
+
+  /// Lists the parts and the mouth of every actor in [input] in one request on the drawing
+  /// (plan mouths, Decision 10): one entry per actor, in order, its boxes in 0..1 of the actor's
+  /// own image (as [findParts] gives them); null for an actor the answer left out. Throws an
+  /// [AnalysisFailure].
+  Future<List<FigureParts?>> findDrawingParts(DrawingPartsInput input);
+
+  /// What a parts request may cost at most before the figures exist (the one-tap gate's
+  /// bound, plan mouths): with [PartsAsking.perFigure] one request for a figure, with
+  /// [PartsAsking.perDrawing] one request on a drawing with [figures] actors; null when it
+  /// can't be estimated now.
+  Future<AnalysisCost?> estimatePartsBound(
+      {required PartsAsking asking, required String language, int figures = 1});
 }
+
+/// How the parts of a drawing's actors are asked for (plan mouths, Decision 10).
+enum PartsAsking {
+  /// One request per figure, on its cut-out sprite ("Find parts of figures").
+  perFigure,
+
+  /// One request per drawing: the straightened picture with the actors' boxes as text.
+  perDrawing,
+}
+
+/// How the one-tap chain asks for its actors' parts: per drawing, chosen by the live check of
+/// plan mouths (docs/evaluations/ai-scan.md, "Parts: the mouth": as many mouths found and
+/// missed and as many parts per figure as per figure, for fewer requests and less cost). "Find
+/// parts of figures" always asks per figure.
+const oneTapPartsAsking = PartsAsking.perDrawing;
+
+/// Actors one per-drawing parts request asks for at most (plan mouths): more go in further
+/// requests, so an answer stays well under its token cap (8 actors × 8 parts).
+const drawingPartsActors = 8;
+
+/// Actors per picture the one-tap gate's estimate bounds the per-figure parts requests with
+/// (plan mouths: the six real photos have 1 to 6); more are still asked while the run's actual
+/// spend stays within the amount the parent agreed to.
+const partsBoundActors = 12;
 
 /// The languages the AI writes names, summaries and tag words in.
 const analysisLanguages = {'de', 'en'};
@@ -110,6 +149,38 @@ final class PartsInput {
   final String language;
   final String? name;
   final String? what;
+}
+
+/// One actor of a [DrawingPartsInput]: its [box] in 0..1 of the drawing and, when known, its
+/// [name] and [what] it is.
+final class PartsActor {
+  const PartsActor({required this.box, this.name, this.what});
+
+  final NormRect box;
+  final String? name;
+  final String? what;
+}
+
+/// What the per-drawing parts request gets (plan mouths, Decision 10): the stored straightened
+/// drawing ([jpeg], [width] × [height] pixels), the app's language and its [actors] (at least
+/// one).
+final class DrawingPartsInput {
+  DrawingPartsInput({
+    required this.jpeg,
+    required this.width,
+    required this.height,
+    required this.language,
+    required List<PartsActor> actors,
+  }) : actors = List.unmodifiable(actors) {
+    _checkImage(jpeg, width, height, language);
+    if (actors.isEmpty) throw ArgumentError('No actors');
+  }
+
+  final Uint8List jpeg;
+  final int width;
+  final int height;
+  final String language;
+  final List<PartsActor> actors;
 }
 
 /// Why a scan or a parts request failed. Nothing is retried automatically: each call may cost

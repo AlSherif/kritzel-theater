@@ -41,6 +41,33 @@ final class Cutting extends FindFiguresProgress {
   const Cutting();
 }
 
+/// The parts and mouths of [actors] saved figures are being asked for (plan mouths; only when
+/// the run analyses and has a parts step).
+final class FindingParts extends FindFiguresProgress {
+  const FindingParts(this.actors);
+
+  final int actors;
+}
+
+/// The parts step ended: [found] actors got their parts and mouth stored, [failed] requests
+/// failed, [skipped] actors were left out because the next request could pass the run's budget;
+/// the answers cost [spentUsd]. An actor without parts wobbles when it speaks.
+final class PartsFound extends FindFiguresProgress {
+  const PartsFound(
+      {required this.found,
+      this.failed = 0,
+      this.skipped = 0,
+      this.spentUsd = 0});
+
+  final int found;
+  final int failed;
+  final int skipped;
+  final double spentUsd;
+
+  /// Whether some actors are left without parts.
+  bool get partly => failed > 0 || skipped > 0;
+}
+
 /// How a run ended.
 sealed class FindFiguresEnd extends FindFiguresProgress {
   const FindFiguresEnd();
@@ -119,8 +146,9 @@ final class FindFiguresRun {
 /// ([estimate]), and per drawing a [run]: the AI scan (optional, with the family's hint) → the
 /// figures proposed with the cut assist and the on-device model → saved. Every failure falls
 /// back as the screens do: a failed scan cuts on the device alone, the model's failure takes
-/// the cut assist's fallback (ADR-0025). The steps are a list in [run], so a later step (the
-/// parts with the mouth, plan mouths) joins it there.
+/// the cut assist's fallback (ADR-0025). After the save, a run that analyses asks for the parts
+/// and mouth of every saved actor (plan mouths, Decision 2; [FindingParts], [PartsFound]): a
+/// failed request leaves that figure without parts and the run goes on.
 ///
 /// The caller asks for consent and the cost gate (`ensureAiSend`) before a run that analyses.
 /// Images, hints and answers are never logged. Exported by `drawings.dart` as a port for the
@@ -133,18 +161,26 @@ abstract interface class FindFigures {
       {PaperCorners? corners, bool Function()? cancelled});
 
   /// What the AI scans of [drawings] with [hint] in [language] may cost at most, in USD
-  /// (summed); null when one can't be estimated now (offline, not connected, no consent).
+  /// (summed), the parts of their actors included ([partsBoundUsd] per picture); null when one
+  /// can't be estimated now (offline, not connected, no consent).
   Future<double?> estimate(List<Drawing> drawings,
       {String? hint, required String language});
 
+  /// What the parts of one picture's actors may cost at most (plan mouths, Decision 5: one
+  /// request per drawing at its largest answer, or a bound of actors per picture); 0 without a
+  /// parts step; null when it can't be estimated now.
+  Future<double?> partsBoundUsd({required String language});
+
   /// Starts the chain on [drawing]: with [analyze] the AI scan first (with [hint], in
   /// [language]), then the figures found and cut out; with [save] they are stored (in addition
-  /// to the drawing's saved ones, which they leave out).
+  /// to the drawing's saved ones, which they leave out), and with [analyze] their actors' parts
+  /// and mouths asked for while the answers cost at most [partsBudgetUsd] (null: no limit).
   FindFiguresRun run(Drawing drawing,
       {bool analyze = true,
       String? hint,
       required String language,
-      bool save = true});
+      bool save = true,
+      double? partsBudgetUsd});
 }
 
 /// The chain on plan 1's step use cases.
@@ -153,13 +189,18 @@ final class FindFiguresChain implements FindFigures {
     required StraightenPhoto straightenPhoto,
     required ai.AnalyzeDrawing analyzeDrawing,
     required FigureProposals proposals,
+    ai.FindParts? findParts,
   })  : _straighten = straightenPhoto,
         _analyze = analyzeDrawing,
-        _proposals = proposals;
+        _proposals = proposals,
+        _parts = findParts;
 
   final StraightenPhoto _straighten;
   final ai.AnalyzeDrawing _analyze;
   final FigureProposals _proposals;
+
+  /// The parts step (null: none).
+  final ai.FindParts? _parts;
 
   @override
   Future<StraightenOutcome?> straighten(Uint8List photo,
@@ -170,13 +211,21 @@ final class FindFiguresChain implements FindFigures {
   Future<double?> estimate(List<Drawing> drawings,
       {String? hint, required String language}) async {
     var sum = 0.0;
+    final parts = await partsBoundUsd(language: language);
+    if (parts == null) return null;
     for (final drawing in drawings) {
       final cost = await _analyze.estimate(
           () => _analyze.inputOf(drawing, language, hint: _hint(hint)));
       if (cost == null) return null;
-      sum += cost.maxUsd;
+      sum += cost.maxUsd + parts;
     }
     return sum;
+  }
+
+  @override
+  Future<double?> partsBoundUsd({required String language}) async {
+    final parts = _parts;
+    return parts == null ? 0 : parts.boundUsd(language: language);
   }
 
   /// [hint] cut to what a scan takes (the caller's limit is the same or lower).
@@ -194,10 +243,15 @@ final class FindFiguresChain implements FindFigures {
       {bool analyze = true,
       String? hint,
       required String language,
-      bool save = true}) {
+      bool save = true,
+      double? partsBudgetUsd}) {
     final run = FindFiguresRun(drawing);
     unawaited(_go(run,
-        analyze: analyze, hint: _hint(hint), language: language, save: save));
+        analyze: analyze,
+        hint: _hint(hint),
+        language: language,
+        save: save,
+        partsBudgetUsd: partsBudgetUsd));
     return run;
   }
 
@@ -205,7 +259,8 @@ final class FindFiguresChain implements FindFigures {
       {required bool analyze,
       required String? hint,
       required String language,
-      required bool save}) async {
+      required bool save,
+      required double? partsBudgetUsd}) async {
     final drawing = run.drawing;
     if (analyze) {
       run.report(const Analysing());
@@ -248,10 +303,48 @@ final class FindFiguresChain implements FindFigures {
       final saved = await _proposals.saveFigures(
           drawing, prepared.bytes, proposed,
           mode: ReviewMode.more);
+      if (analyze && _parts != null && saved.figures.isNotEmpty) {
+        if (await _findParts(run, saved.figures,
+            language: language, budgetUsd: partsBudgetUsd)) {
+          return;
+        }
+      }
       run.finish(FiguresSaved(saved.figures));
     } on Object {
       // No details: they could describe the family's drawing.
       run.finish(const FindFailed());
     }
+  }
+
+  /// The parts step on the [saved] figures' actors; true when a stop ended the run there.
+  Future<bool> _findParts(FindFiguresRun run, List<Figure> saved,
+      {required String language, required double? budgetUsd}) async {
+    final parts = _parts!;
+    final List<Figure> actors;
+    final ai.ActorsParts result;
+    try {
+      actors = await parts.actorsOf(saved);
+      if (actors.isEmpty) return false;
+      run.report(FindingParts(actors.length));
+      result = await parts.forActors(run.drawing, actors,
+          language: language,
+          budgetUsd: budgetUsd,
+          cancelled: () => run.cancelled);
+    } on Object {
+      // The figures are saved: a failing parts step leaves them without parts, the run ends
+      // as saved. No details: they could describe the family's drawing.
+      run.report(PartsFound(found: 0, failed: saved.length));
+      return false;
+    }
+    run.report(PartsFound(
+        found: result.found,
+        failed: result.failed,
+        skipped: result.skipped,
+        spentUsd: result.spentUsd));
+    if (result.stopped || run.cancelled) {
+      run.finish(const FindStopped());
+      return true;
+    }
+    return false;
   }
 }

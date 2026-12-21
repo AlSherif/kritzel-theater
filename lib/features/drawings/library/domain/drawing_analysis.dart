@@ -201,7 +201,7 @@ final class FigureFinding {
 
 /// The parts of one figure. [formatVersion] is the parts format's version, stored with the
 /// result; [extras] holds the answer's top-level fields the parser didn't map (entries of
-/// `parts` that weren't objects under `parts`).
+/// `parts` that weren't objects under `parts`, a mouth box it couldn't use).
 final class FigureParts {
   FigureParts({
     required this.formatVersion,
@@ -209,6 +209,7 @@ final class FigureParts {
     this.costUsd,
     required this.language,
     required List<PartFinding> parts,
+    this.mouth,
     AnswerExtras extras = const {},
   })  : parts = List.unmodifiable(parts),
         extras = Map.unmodifiable(extras);
@@ -218,6 +219,12 @@ final class FigureParts {
   final double? costUsd;
   final String language;
   final List<PartFinding> parts;
+
+  /// The figure's drawn mouth (a mouth, a beak, a snout's mouth) in 0..1 of the figure image
+  /// that was sent; null when none is drawn (parts format 2, plan mouths). Beside the parts, not
+  /// one of them: a part has a joint and a parent, the mouth is a region the stage moves while
+  /// the figure speaks.
+  final NormRect? mouth;
   final AnswerExtras extras;
 }
 

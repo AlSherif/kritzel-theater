@@ -12,7 +12,8 @@ import '../../drawings/library_tabs/library_tab_harness.dart';
 
 /// Answers each run as the chain does: the AI scan (stored, or failing), then an actor and the
 /// scenery cut and saved; cancel ends after the running step. [hold] keeps the cut of every
-/// picture waiting until completed.
+/// picture waiting until completed. With [parts], a run that analyses reports the parts step
+/// ([partsFor]: what each picture's step reports; default: every actor found, nothing spent).
 class FakeFindFigures implements FindFigures {
   FakeFindFigures(this.h);
 
@@ -22,6 +23,18 @@ class FakeFindFigures implements FindFigures {
   final failScan = <int>{};
   Completer<void>? hold;
   double? scanCost = 0.004;
+
+  /// The parts bound per picture ([partsBoundUsd]); null: can't be estimated.
+  double? partsBound = 0.006;
+
+  /// Whether runs that analyse have a parts step.
+  bool parts = false;
+
+  /// The parts step's report per picture index.
+  final partsFor = <int, PartsFound>{};
+
+  /// The budget each run was given.
+  final partsBudgets = <double?>[];
 
   /// How many of the next photos without corners have no paper found (the crop step).
   int paperNotFound = 0;
@@ -50,17 +63,25 @@ class FakeFindFigures implements FindFigures {
   @override
   Future<double?> estimate(List<Drawing> drawings,
           {String? hint, required String language}) async =>
-      scanCost == null ? null : scanCost! * drawings.length;
+      scanCost == null
+          ? null
+          : (scanCost! + (parts ? partsBound ?? 0 : 0)) * drawings.length;
+
+  @override
+  Future<double?> partsBoundUsd({required String language}) async =>
+      parts ? partsBound : 0;
 
   @override
   FindFiguresRun run(Drawing drawing,
       {bool analyze = true,
       String? hint,
       required String language,
-      bool save = true}) {
+      bool save = true,
+      double? partsBudgetUsd}) {
     final index = hints.length;
     hints.add(hint);
     analysed.add(analyze);
+    partsBudgets.add(partsBudgetUsd);
     final run = FindFiguresRun(drawing);
     unawaited(() async {
       if (analyze) {
@@ -90,6 +111,11 @@ class FakeFindFigures implements FindFigures {
         h.draft(DefaultRole.actor, index == 0 ? 'Mimi' : 'Rex', height: 120),
         h.draft(DefaultRole.fixed, 'Tree', height: 180, x: 80),
       ]);
+      if (analyze && parts) {
+        run.report(const FindingParts(1));
+        run.report(partsFor[index] ?? const PartsFound(found: 1));
+        if (run.cancelled) return run.finish(const FindStopped());
+      }
       return run.finish(FiguresSaved(saved));
     }());
     return run;

@@ -542,6 +542,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       OneTapStep.choosing => l10n.oneTapRowChoosing,
       OneTapStep.looking => l10n.oneTapRowLooking(number),
       OneTapStep.cutting => l10n.oneTapRowCutting(number),
+      OneTapStep.parts => l10n.oneTapRowParts(number),
       OneTapStep.stageSet => l10n.oneTapRowStageSet,
       OneTapStep.writing => l10n.oneTapRowWriting,
     };
@@ -552,12 +553,15 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       OneTapState.running => const SizedBox.square(
           dimension: 24, child: CircularProgressIndicator(strokeWidth: 3)),
       OneTapState.done => Icon(Icons.check_circle, color: colors.primary),
-      OneTapState.failedOn => Icon(Icons.info_outline, color: colors.tertiary),
+      OneTapState.failedOn ||
+      OneTapState.partly =>
+        Icon(Icons.info_outline, color: colors.tertiary),
       OneTapState.failed => Icon(Icons.error_outline, color: colors.error),
       OneTapState.stopped => Icon(Icons.stop_circle, color: colors.outline),
     };
     final subtitle = switch (row.state) {
       OneTapState.failedOn => l10n.oneTapRowFailedOn,
+      OneTapState.partly => l10n.oneTapRowPartsPartly,
       OneTapState.stopped => l10n.oneTapRowStopped,
       _ => null,
     };

@@ -275,16 +275,26 @@ final class StoredAnalysis {
       p.x >= box.x0 && p.x <= box.x1 && p.y >= box.y0 && p.y <= box.y1;
 }
 
+/// A figure's parts field: its [parts] and its [mouth] (plan mouths: the mouth belongs to the
+/// parts field).
+typedef PartsValue = ({List<PartFinding> parts, NormRect? mouth});
+
 /// The parts record of one figure (plan figure-parts, ADR-0017 as amended): the AI's answer as
-/// the parser kept it ([result], extras included), when it was made and the figure's parts
-/// [before] it. One per figure; finding parts again replaces it. Text only: no image data, no
-/// prompt.
+/// the parser kept it ([result], extras and the mouth included), when it was made and the
+/// figure's parts and mouth [before] it ([beforeMouth]). One per figure; finding parts again
+/// replaces it. Text only: no image data, no prompt. [unknown] and [beforeUnknown] hold the
+/// fields of the stored record a newer app wrote (ADR-0026), kept as they were.
 final class StoredParts {
   StoredParts(
       {required this.result,
       required this.analysedAt,
-      List<PartFinding> before = const []})
-      : before = List.unmodifiable(before);
+      List<PartFinding> before = const [],
+      this.beforeMouth,
+      UnknownFields unknown = const {},
+      UnknownFields beforeUnknown = const {}})
+      : before = List.unmodifiable(before),
+        unknown = Map.unmodifiable(unknown),
+        beforeUnknown = Map.unmodifiable(beforeUnknown);
 
   final FigureParts result;
   final DateTime analysedAt;
@@ -293,11 +303,18 @@ final class StoredParts {
   /// while the parts still held that run's answer ([firstBefore]).
   final List<PartFinding> before;
 
-  FigureDescription get _after =>
-      FigureDescription(parts: result.parts, source: DescriptionSource.ai);
+  /// The figure's mouth before the AI set it, by the rule of [before].
+  final NormRect? beforeMouth;
 
-  FigureDescription get _before =>
-      FigureDescription(parts: before, source: DescriptionSource.family);
+  /// Unknown fields of the record's answer part and of its "before" part (ADR-0026).
+  final UnknownFields unknown;
+  final UnknownFields beforeUnknown;
+
+  FigureDescription get _after => FigureDescription(
+      parts: result.parts, mouth: result.mouth, source: DescriptionSource.ai);
+
+  FigureDescription get _before => FigureDescription(
+      parts: before, mouth: beforeMouth, source: DescriptionSource.family);
 
   /// Whether the parts row offers to put the parts of [current] back to [before], by the undo
   /// rule of [AppliedFigure.canUndo] with the parts list as one field: they still are the AI's
@@ -324,11 +341,15 @@ final class StoredParts {
   /// [current] with the AI's parts put back (to be stored as the family's).
   FigureDescription redone(FigureDescription current) => current.withFieldFrom(
       FigureDescriptionField.parts,
-      FigureDescription(parts: result.parts, source: DescriptionSource.family));
+      FigureDescription(
+          parts: result.parts,
+          mouth: result.mouth,
+          source: DescriptionSource.family));
 
-  /// The "before" a new run records for the figure's [current] parts: [before] while they
-  /// still are this run's answer ([canUndo]), else [current]'s parts (the rule of
-  /// [AppliedFigure.firstBefore]).
-  List<PartFinding> firstBefore(FigureDescription? current) =>
-      canUndo(current) ? before : current?.parts ?? const [];
+  /// The "before" a new run records for the figure's [current] parts and mouth: [before] and
+  /// [beforeMouth] while they still are this run's answer ([canUndo]), else [current]'s (the
+  /// rule of [AppliedFigure.firstBefore]).
+  PartsValue firstBefore(FigureDescription? current) => canUndo(current)
+      ? (parts: before, mouth: beforeMouth)
+      : (parts: current?.parts ?? const [], mouth: current?.mouth);
 }

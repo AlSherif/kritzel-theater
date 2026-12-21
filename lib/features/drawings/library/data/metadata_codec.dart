@@ -5,21 +5,29 @@ import 'dart:convert';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory, TagSet;
 
+import '../domain/description_vocabulary.dart' show SizeClass;
 import '../domain/metadata.dart';
 import 'analysis_codec.dart';
 import 'drawings_database.dart';
 
 // The JSON sections of the metadata tables (ADR-0014), like the story storage format: every key
-// is written, unknown or missing keys are rejected (a [FormatException]), each section has a
-// version (`measured`: the `measured_version` column, which is [measuredVersion] of the rules
-// that measured it; `description`: its `version` key), and older versions are migrated here.
-// Stored names are fixed strings, not Dart enum names.
+// is written, each section has a version (`measured`: the `measured_version` column, which is
+// [measuredVersion] of the rules that measured it; `description`: its `version` key), and older
+// versions are migrated here. Stored names are fixed strings, not Dart enum names. The measured
+// sections and descriptions up to version 2 are read strictly (unknown or missing keys are a
+// [FormatException]); descriptions from version 3 on follow ADR-0026 (rule 2): an unknown key is
+// kept beside the typed description (`unknown`) and written back unchanged, a missing key is
+// empty, an unknown word in a closed list (a colour, a size, a field name) is left out, and a
+// description of a newer version is read as far as it is understood. Only a broken value (a
+// wrong type, a box outside 0..1) is rejected. A newer description is never rewritten
+// ([isNewerDescription]; `MetadataAccess` refuses the write).
 
 /// The version of the description sections' JSON. Raise it with a migration in
 /// [decodeFigureDescription] / [decodeDrawingDescription]. Version 2 (plan ai-scan): the AI
 /// scan's fields (summary, size class, categorized tags stored in English, parts, stage set
-/// title, setting) and the family's marks per field.
-const descriptionVersion = 2;
+/// title, setting) and the family's marks per field. Version 3 (plan mouths): a figure's
+/// `mouth`, unknown keys kept (ADR-0026); a version 2 section reads with no mouth.
+const descriptionVersion = 3;
 
 const _words = {
   ColourWord.red: 'red',
@@ -161,12 +169,27 @@ int _descriptionVersionOf(Map<String, Object?> json) {
   if (version is! int || version < 1) {
     throw FormatException('Description version $version');
   }
-  if (version > descriptionVersion) {
-    throw FormatException(
-        'Description version $version is newer than $descriptionVersion');
-  }
   return version;
 }
+
+/// Whether the description section [json] was written by a newer version of the app: it is
+/// read as far as it is understood and never rewritten (ADR-0026).
+bool isNewerDescription(String json) =>
+    isNewerRecordJson(json, descriptionVersion);
+
+/// The keys of [o] outside [known], kept as they were.
+UnknownFields _unknownOf(Map<String, Object?> o, Set<String> known) => {
+      for (final MapEntry(:key, :value) in o.entries)
+        if (!known.contains(key)) key: value,
+    };
+
+/// The words of [value] (a list of strings) that [names] knows; unknown words are left out
+/// (version 3 on); anything but a list of strings is a [FormatException].
+List<T> _knownWords<T>(Object? value, Map<T, String> names, String what) => [
+      for (final word in _list(value, _stringItem, what))
+        for (final MapEntry(:key, value: name) in names.entries)
+          if (name == word) key,
+    ];
 
 const _figureFields = {
   FigureDescriptionField.what: 'what',
@@ -196,9 +219,33 @@ Set<F> _edited<F>(Object? json, Map<F, String> names) => {
         _named(names, name, 'field'),
     };
 
-/// A figure description as stored: (JSON, source).
+const _figureKeys = {
+  'version',
+  'what',
+  'summary',
+  'sizeClass',
+  'tags',
+  'colours',
+  'parts',
+  'mouth',
+  'editedByFamily',
+};
+
+const _drawingKeys = {
+  'version',
+  'title',
+  'summary',
+  'tags',
+  'stageSetTitle',
+  'setting',
+  'editedByFamily',
+};
+
+/// A figure description as stored: (JSON, source). Its unknown keys are written back as they
+/// were.
 (String, String) encodeFigureDescription(FigureDescription d) => (
       jsonEncode({
+        ...d.unknown,
         'version': descriptionVersion,
         'what': d.what,
         'summary': d.summary,
@@ -206,6 +253,7 @@ Set<F> _edited<F>(Object? json, Map<F, String> names) => {
         'tags': tagsToJson(d.tags),
         'colours': [for (final w in d.colours) _words[w]],
         'parts': [for (final p in d.parts) partToJson(p)],
+        'mouth': rectToJson(d.mouth),
         'editedByFamily': [
           for (final f in FigureDescriptionField.values)
             if (d.editedByFamily.contains(f)) _figureFields[f],
@@ -216,7 +264,8 @@ Set<F> _edited<F>(Object? json, Map<F, String> names) => {
 
 /// The figure description stored as [json] by [source]; a version 1 section (M2.5: `category`,
 /// `attributes`, a single `editedByFamily` flag) is migrated: the category becomes the `kind`
-/// tag, the attributes the `form` tags, the flag marks every field or none.
+/// tag, the attributes the `form` tags, the flag marks every field or none; a version 2 section
+/// has no mouth; from version 3 on (a newer one included) it is read by ADR-0026's rules.
 FigureDescription decodeFigureDescription(String json, String source) {
   final raw = jsonDecode(json);
   if (raw is! Map<String, Object?>) {
@@ -225,7 +274,9 @@ FigureDescription decodeFigureDescription(String json, String source) {
   final sourceValue = _named(_sources, source, 'description source');
   List<ColourWord> colours(Object? v) =>
       _list(v, (w) => _named(_words, w, 'colour word'), 'colours');
-  if (_descriptionVersionOf(raw) == 1) {
+  final version = _descriptionVersionOf(raw);
+  if (version >= 3) return _figureFromV3(raw, sourceValue);
+  if (version == 1) {
     final o = _object(
         raw,
         const {
@@ -276,9 +327,43 @@ FigureDescription decodeFigureDescription(String json, String source) {
   );
 }
 
-/// A drawing description as stored: (JSON, source).
+/// A size class word: an unknown word is no size (version 3 on); not a string is broken.
+SizeClass? _knownSize(Object? value) {
+  try {
+    return sizeClassFromJson(value);
+  } on FormatException {
+    if (value is String) return null;
+    rethrow;
+  }
+}
+
+FigureDescription _figureFromV3(
+        Map<String, Object?> o, DescriptionSource source) =>
+    FigureDescription(
+      what: _text(o['what'], 'what'),
+      summary: _text(o['summary'], 'summary'),
+      sizeClass: _knownSize(o['sizeClass']),
+      tags: o['tags'] == null ? TagSet.empty : tagsFromJson(o['tags']),
+      colours: o['colours'] == null
+          ? const []
+          : _knownWords(o['colours'], _words, 'colours'),
+      parts: o['parts'] == null
+          ? const []
+          : _list(o['parts'], partFromJson, 'parts'),
+      mouth: rectFromJson(o['mouth']),
+      source: source,
+      editedByFamily: o['editedByFamily'] == null
+          ? const {}
+          : _knownWords(o['editedByFamily'], _figureFields, 'editedByFamily')
+              .toSet(),
+      unknown: _unknownOf(o, _figureKeys),
+    );
+
+/// A drawing description as stored: (JSON, source). Its unknown keys are written back as they
+/// were.
 (String, String) encodeDrawingDescription(DrawingDescription d) => (
       jsonEncode({
+        ...d.unknown,
         'version': descriptionVersion,
         'title': d.title,
         'summary': d.summary,
@@ -295,14 +380,31 @@ FigureDescription decodeFigureDescription(String json, String source) {
 
 /// The drawing description stored as [json] by [source]; a version 1 section (`themes`,
 /// `style`, `mood`, one flag) is migrated: the themes become `theme` tags, the style a `style`
-/// tag, the mood a `mood` tag, the flag marks every field or none.
+/// tag, the mood a `mood` tag, the flag marks every field or none; a version 2 section is read
+/// as it is; from version 3 on (a newer one included) it is read by ADR-0026's rules.
 DrawingDescription decodeDrawingDescription(String json, String source) {
   final raw = jsonDecode(json);
   if (raw is! Map<String, Object?>) {
     throw const FormatException('description: not an object');
   }
   final sourceValue = _named(_sources, source, 'description source');
-  if (_descriptionVersionOf(raw) == 1) {
+  final version = _descriptionVersionOf(raw);
+  if (version >= 3) {
+    return DrawingDescription(
+      title: _text(raw['title'], 'title'),
+      summary: _text(raw['summary'], 'summary'),
+      tags: raw['tags'] == null ? TagSet.empty : tagsFromJson(raw['tags']),
+      stageSetTitle: _text(raw['stageSetTitle'], 'stageSetTitle'),
+      setting: _text(raw['setting'], 'setting'),
+      source: sourceValue,
+      editedByFamily: raw['editedByFamily'] == null
+          ? const {}
+          : _knownWords(raw['editedByFamily'], _drawingFields, 'editedByFamily')
+              .toSet(),
+      unknown: _unknownOf(raw, _drawingKeys),
+    );
+  }
+  if (version == 1) {
     final o = _object(
         raw,
         const {'version', 'title', 'themes', 'style', 'mood', 'editedByFamily'},
@@ -345,8 +447,8 @@ DrawingDescription decodeDrawingDescription(String json, String source) {
   );
 }
 
-/// [decode], or null if the section is absent or can't be read (a newer version, an unknown
-/// key): such a section reads as absent and stays stored as it is.
+/// [decode], or null if the section is absent or can't be read (a broken value): such a section
+/// reads as absent and stays stored as it is.
 T? _orNull<T>(T Function() decode) {
   try {
     return decode();

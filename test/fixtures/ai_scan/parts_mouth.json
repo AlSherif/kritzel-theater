@@ -1,0 +1,13 @@
+{
+  "parts": [
+    {
+      "label": "Kopf",
+      "summary": "Ein runder Kopf.",
+      "box": [0.3, 0.0, 0.7, 0.35],
+      "attach": [0.5, 0.35],
+      "attachedTo": -1,
+      "link": "joint"
+    }
+  ],
+  "mouth": [0.42, 0.22, 0.58, 0.28]
+}

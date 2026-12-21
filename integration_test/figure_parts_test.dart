@@ -220,4 +220,15 @@ class _PartsAnalyzer implements DrawingAnalyzer {
 
   @override
   Future<AnalysisCost?> estimate(AnalysisInput input) async => null;
+
+  @override
+  Future<List<FigureParts?>> findDrawingParts(DrawingPartsInput input) =>
+      throw UnimplementedError('no per-drawing parts in this test');
+
+  @override
+  Future<AnalysisCost?> estimatePartsBound(
+          {required PartsAsking asking,
+          required String language,
+          int figures = 1}) async =>
+      null;
 }

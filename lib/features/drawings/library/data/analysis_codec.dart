@@ -178,9 +178,12 @@ List<ColourWord> coloursFromJson(Object? json) => [
         _named(_colours, c, 'colour word'),
     ];
 
-List<double>? _rectToJson(NormRect? box) => box?.toList();
+/// [box] as stored: `[x0, y0, x1, y1]`, or null.
+List<double>? rectToJson(NormRect? box) => box?.toList();
 
-NormRect? _rectFromJson(Object? json) {
+/// The box stored as [json] (null stays null); a value that isn't a box in 0..1 is a
+/// [FormatException].
+NormRect? rectFromJson(Object? json) {
   if (json == null) return null;
   final v = [
     for (final n in _list(json, 'box')) _numberOrNull(n, 'box') ?? double.nan
@@ -207,23 +210,44 @@ AnswerExtras _extrasFromJson(Object? json) =>
 Map<String, Object?> partToJson(PartFinding part) => {
       'label': part.label,
       'summary': part.summary,
-      'box': _rectToJson(part.box),
+      'box': rectToJson(part.box),
       'attach': _pointToJson(part.attach),
       'attachedTo': part.attachedTo,
       'link': part.link == null ? null : _links[part.link],
       'extras': part.extras,
     };
 
+const _partKeys = {
+  'label',
+  'summary',
+  'box',
+  'attach',
+  'attachedTo',
+  'link',
+  'extras'
+};
+
+/// The part stored as [json]. A key this version doesn't know (a newer app's) is kept in the
+/// part's extras, which hold what couldn't be mapped (ADR-0026).
 PartFinding partFromJson(Object? json) {
   final o = _map(json, 'part');
+  final unknown = {
+    for (final MapEntry(:key, :value) in o.entries)
+      if (!_partKeys.contains(key)) key: value,
+  };
+  // A link word a newer version added is left out and kept in the extras (ADR-0026): the
+  // rest of the part, and of the description or record holding it, still reads.
+  final link = o['link'];
+  final known = link is String && !_links.containsValue(link) ? null : link;
+  if (link != known) unknown['link'] = link;
   return PartFinding(
     label: _text(o['label'], 'label'),
     summary: _text(o['summary'], 'summary'),
-    box: _rectFromJson(o['box']),
+    box: rectFromJson(o['box']),
     attach: _pointFromJson(o['attach']),
     attachedTo: _intOrNull(o['attachedTo'], 'attachedTo'),
-    link: _namedOrNull(_links, o['link'], 'part link'),
-    extras: _extrasFromJson(o['extras']),
+    link: _namedOrNull(_links, known, 'part link'),
+    extras: {..._extrasFromJson(o['extras']), ...unknown},
   );
 }
 
@@ -240,7 +264,7 @@ FigureOrientation? _orientationFromJson(Object? json) {
 // The analysis.
 
 Map<String, Object?> _findingToJson(FigureFinding f) => {
-      'box': _rectToJson(f.box),
+      'box': rectToJson(f.box),
       'name': f.name,
       'role': f.role == null ? null : _roles[f.role],
       'makesSounds': f.makesSounds,
@@ -257,7 +281,7 @@ Map<String, Object?> _findingToJson(FigureFinding f) => {
 FigureFinding _findingFromJson(Object? json) {
   final o = _map(json, 'figure finding');
   return FigureFinding(
-    box: _rectFromJson(o['box']),
+    box: rectFromJson(o['box']),
     name: _text(o['name'], 'name'),
     role: _namedOrNull(_roles, o['role'], 'role'),
     makesSounds: _boolOrNull(o['makesSounds'], 'makesSounds'),

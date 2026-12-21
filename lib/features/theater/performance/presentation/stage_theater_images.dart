@@ -11,7 +11,7 @@ import '../../stage/stage.dart';
 
 /// [TheaterImages] from the family's library: a `FigureRef` names the drawings module's
 /// `FigureId` with the same string, and a sprite comes with its figure's orientation
-/// ([spriteOrientation]). A `DrawingRef` is first looked up as a stage set's flat image (stored,
+/// ([spriteOrientation]) and its mouth, when the parts request found one (plan mouths). A `DrawingRef` is first looked up as a stage set's flat image (stored,
 /// through `stories`' [StageSetCatalog], or one of the in-memory [previews]), then as a drawings
 /// `DrawingId`. Missing ones read as
 /// null.
@@ -37,10 +37,14 @@ final class StageTheaterImages implements TheaterImages {
     final bytes = await _library.spriteBytes(id);
     if (bytes == null) return null;
     final found = await _library.figure(id);
+    final mouth = (await _library.figureMetadata(id))?.description?.mouth;
     return FigureImage(bytes,
         orientation: found == null
             ? SpriteOrientation.sideRight
-            : spriteOrientation(found.orientation));
+            : spriteOrientation(found.orientation),
+        mouth: mouth == null
+            ? null
+            : SpriteBox(mouth.x0, mouth.y0, mouth.x1, mouth.y1));
   }
 
   @override
