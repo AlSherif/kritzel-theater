@@ -190,3 +190,8 @@ close-out (T5), since the tablet measurement became a single plan after "Lightin
   `round1Seeds`) so the `-r1` jobs stay reproducible; the dry run checks the app list holds the chosen texts. Unit
   tests (25 ideas, the new ones last) and a widget test of every idea chip at the four sizes in both languages pass;
   `flutter test test/features/stories/writing` 222 passed.
+- T3 done: the report "Round 2" in `docs/evaluations/story-modifiers.md` (method, results, scene counts, examples,
+  chosen texts beside round 1's, cost, deviations, reproduce), its summary and description; `docs/modules/stories.md`
+  (25 ideas), `docs/log.md`, `TASKS.md` (the line ticked; the one-scene finding as a note under writer-looks, the
+  writer's next live run). Scene counts: Haiku's one-scene stories are a one-screen-input-without-prompt effect (room:
+  9 of 11 → 6 of 11; path 4 of 10 → 3 of 10; with a tone 0); the refined texts lower it, don't remove it.
