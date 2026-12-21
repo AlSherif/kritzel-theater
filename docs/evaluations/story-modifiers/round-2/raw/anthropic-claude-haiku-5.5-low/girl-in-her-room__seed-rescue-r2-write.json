@@ -1,0 +1,273 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "girl-in-her-room__seed-rescue-r2",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "rescue",
+ "variant": "seed:rescue@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0021528,
+ "latencyMs": 13270,
+ "title": "Die kleine Kiste",
+ "scenes": 1,
+ "estimatedSeconds": 33.2,
+ "look": "crayon",
+ "mood": "calm",
+ "answeredMood": "calm",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__seed-rescue-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4148,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3103,
+ "reasoningTokens": 1769,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 13270,
+   "costUsd": 0.0021528,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 6013,
+   "outputTokens": 3103,
+   "reasoningTokens": 1769,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Die kleine Kiste",
+    "mood": "calm",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Am Abend ist die kleine Kiste unter den Stuhl gerutscht. Das Mädchen und der Bildschirm suchen zusammen eine Idee. Das Licht der kleinen Lampe hilft, und die Kiste wird wieder gefunden."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "das Mädchen",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "f8",
+      "voice": "high"
+     },
+     {
+      "role": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "f2",
+      "voice": "normal"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "right"
+       },
+       {
+        "role": "kiste",
+        "figure": "f2",
+        "x": 0.55,
+        "y": 0.62,
+        "size": 0.19,
+        "looks": "right"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "f8",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 0.53,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Oh je, die kleine Kiste ist unter den Stuhl gerutscht!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Dann hole ich sie zurück.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "maedchen",
+        "text": "",
+        "x": 0.62,
+        "y": 0.7,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ich komme nicht ran, sie ist zu weit hinten.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Es wird dunkel. Wir brauchen eine gute Idee!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ich habe eine Idee: Wir machen Licht an!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Mit dem Licht sehe ich sie! Sie liegt hinter dem Stuhl.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "kiste",
+        "text": "",
+        "x": 0.66,
+        "y": 0.72,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Hurra, da ist sie!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "end",
+        "who": "stage",
+        "text": "light",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Gut gemacht. Jetzt können wir alle schlafen gehen.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

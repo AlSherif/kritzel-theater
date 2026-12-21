@@ -1,0 +1,422 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "path-three-screens__seed-fightTheDragon-r2",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "seed": "fightTheDragon",
+ "variant": "seed:fightTheDragon@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.002753,
+ "latencyMs": 17126,
+ "title": "The Sleepy Owl and the Red Leaves",
+ "scenes": 3,
+ "estimatedSeconds": 69.4,
+ "look": "crayon",
+ "mood": "spookyButKind",
+ "answeredMood": "spookyButKind",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/path-three-screens__seed-fightTheDragon-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7320,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3994,
+ "reasoningTokens": 1854,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 17126,
+   "costUsd": 0.002753,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 7560,
+   "outputTokens": 3994,
+   "reasoningTokens": 1854,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Sleepy Owl and the Red Leaves",
+    "mood": "spookyButKind",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Hoppel and Quaki set out in the night meadow. Hoppel warns that a big owl is sleeping down the path."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "summary": "Hoppel and Quaki come to the little cat, who is sleepy and dreaming of hearts. She points them on toward the owl."
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "summary": "The friends tiptoe toward the owl, but shouting wakes her. She explains she guards the red leaves for her cosy nest, so the friends help her gather them."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "high"
+     },
+     {
+      "role": "kitten",
+      "name": "die kleine Katze",
+      "figure": "f9",
+      "voice": "high"
+     },
+     {
+      "role": "owl",
+      "name": "die Eule",
+      "figure": "f13",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Shh, Quaki. A big owl is sleeping down the path.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Then let us tiptoe past her, quiet as mice!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.6,
+        "y": 0.6,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "move",
+        "who": "quaki",
+        "text": "",
+        "x": 0.66,
+        "y": 0.7,
+        "side": "none",
+        "seconds": 3,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p2",
+      "transition": "pan",
+      "journey": true,
+      "start": [
+       {
+        "role": "kitten",
+        "figure": "f9",
+        "x": 0.66,
+        "y": 0.63,
+        "size": 1.21,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.25,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.15,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "kitten",
+        "text": "Purr... who is tiptoeing past my little hearts?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Hello, kitty! We are looking for the owl. Which way?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "kitten",
+        "text": "Go right, and be gentle. She is very tired today.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 3,
+      "id": "",
+      "place": "p3",
+      "transition": "pan",
+      "journey": false,
+      "start": [
+       {
+        "role": "owl",
+        "figure": "f13",
+        "x": 0.5,
+        "y": 0.86,
+        "size": 2.35,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "night",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "hoppel",
+        "text": "",
+        "x": 0.2,
+        "y": 0.8,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "enter",
+        "who": "quaki",
+        "text": "",
+        "x": 0.12,
+        "y": 0.85,
+        "side": "left",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Quiet, quiet, we tiptoe past the owl...",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "HELLO, OWL! WE ARE HERE!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "bounce",
+        "who": "owl",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 2,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Hoo! Who is making all that noise? I was dreaming.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "I guard the red leaves for my cosy nest. They are my blankets.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Then let us help you gather them, dear owl!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "owl",
+        "text": "Hoo, hoo! Thank you, friends. Now we can all rest.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": "Soft red leaves float down over the owl and friends at the end."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,379 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "path-three-screens__seed-birthdaySurprise-r2",
+ "input": "path-three-screens",
+ "language": "en",
+ "flow": "write",
+ "seed": "birthdaySurprise",
+ "variant": "seed:birthdaySurprise@r2",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0025925,
+ "latencyMs": 14975,
+ "title": "The Surprise for Hoppel",
+ "scenes": 2,
+ "estimatedSeconds": 47.4,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {},
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/path-three-screens__seed-birthdaySurprise-r2-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 7215,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 3680,
+ "reasoningTokens": 1754,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 14975,
+   "costUsd": 0.0025925,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 7525,
+   "outputTokens": 3680,
+   "reasoningTokens": 1754,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "The Surprise for Hoppel",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "It is Hoppel's birthday. His friends whisper and hide a big bag, and they try to keep him busy at the fence."
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "summary": "Hoppel's friends keep him from peeking. Then they surprise him with a cake, and he shows he made a cake for them too."
+     }
+    ],
+    "cast": [
+     {
+      "role": "hoppel",
+      "name": "Hoppel",
+      "figure": "f1",
+      "voice": "normal"
+     },
+     {
+      "role": "quaki",
+      "name": "Quaki",
+      "figure": "f2",
+      "voice": "deep"
+     },
+     {
+      "role": "brauni",
+      "name": "Brauni",
+      "figure": "f3",
+      "voice": "normal"
+     },
+     {
+      "role": "piepsi",
+      "name": "Piepsi",
+      "figure": "f6",
+      "voice": "high"
+     },
+     {
+      "role": "rotkappchen",
+      "name": "Rotkäppchen",
+      "figure": "f5",
+      "voice": "high"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "cut",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "brauni",
+        "figure": "f3",
+        "x": 0.57,
+        "y": 0.45,
+        "size": 0.64,
+        "looks": "left"
+       },
+       {
+        "role": "rotkappchen",
+        "figure": "f5",
+        "x": 0.71,
+        "y": 0.58,
+        "size": 0.36,
+        "looks": "left"
+       },
+       {
+        "role": "piepsi",
+        "figure": "f6",
+        "x": 0.8,
+        "y": 0.6,
+        "size": 0.38,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Good morning! Today is my birthday. Let's walk to the fence!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Oh no, my hat is still at home. Wait for me, Hoppel!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Quaki, go back for it. Hoppel, let's count the clouds first!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Why is Piepsi carrying such a big bag?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "It is full of... um... acorns! Lots and lots of acorns!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "rotkappchen",
+        "text": "Let's play hide and seek by the little house!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     },
+     {
+      "scene": 2,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "hoppel",
+        "figure": "f1",
+        "x": 0.31,
+        "y": 0.36,
+        "size": 0.35,
+        "looks": "right"
+       },
+       {
+        "role": "quaki",
+        "figure": "f2",
+        "x": 0.42,
+        "y": 0.44,
+        "size": 0.54,
+        "looks": "right"
+       },
+       {
+        "role": "brauni",
+        "figure": "f3",
+        "x": 0.57,
+        "y": 0.45,
+        "size": 0.64,
+        "looks": "left"
+       },
+       {
+        "role": "rotkappchen",
+        "figure": "f5",
+        "x": 0.71,
+        "y": 0.58,
+        "size": 0.36,
+        "looks": "left"
+       },
+       {
+        "role": "piepsi",
+        "figure": "f6",
+        "x": 0.8,
+        "y": 0.6,
+        "size": 0.38,
+        "looks": "left"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "Why is everyone whispering behind the fence?",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "brauni",
+        "text": "Oh, nothing! Hoppel, sit down and close your eyes.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "quaki",
+        "text": "Ready, one, two, three!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "piepsi",
+        "text": "Surprise, Hoppel!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "hoppel",
+        "text": "A cake! You made it for me... and I made one for you too!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "rotkappchen",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "rotkappchen",
+        "text": "Happy birthday, Hoppel! Let's eat cake together!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

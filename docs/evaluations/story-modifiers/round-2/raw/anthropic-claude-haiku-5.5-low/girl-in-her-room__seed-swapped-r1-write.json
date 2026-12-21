@@ -1,0 +1,245 @@
+{
+ "model": "anthropic/claude-haiku-5.5@low",
+ "prompt": "girl-in-her-room__seed-swapped-r1",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "swapped",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.0017471,
+ "latencyMs": 9951,
+ "title": "Getauscht!",
+ "scenes": 1,
+ "estimatedSeconds": 39.1,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {},
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/girl-in-her-room__seed-swapped-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4117,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2302,
+ "reasoningTokens": 1088,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 9951,
+   "costUsd": 0.0017471,
+   "answeredBy": "anthropic/claude-haiku-5.5",
+   "provider": "Azure",
+   "finishReason": "stop",
+   "inputTokens": 5961,
+   "outputTokens": 2302,
+   "reasoningTokens": 1088,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "title": "Getauscht!",
+    "mood": "cheerful",
+    "look": "crayon",
+    "outline": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "summary": "Das Mädchen und der Bildschirm tauschen im Zimmer für einen Tag ihre Rollen. Am Ende tauschen sie wieder zurück und sind dankbar füreinander."
+     }
+    ],
+    "cast": [
+     {
+      "role": "maedchen",
+      "name": "das Mädchen",
+      "figure": "f1",
+      "voice": "high"
+     },
+     {
+      "role": "bildschirm",
+      "name": "der Bildschirm",
+      "figure": "f8",
+      "voice": "deep"
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 1,
+      "id": "",
+      "place": "p1",
+      "transition": "fade",
+      "journey": false,
+      "start": [
+       {
+        "role": "maedchen",
+        "figure": "f1",
+        "x": 0.52,
+        "y": 0.65,
+        "size": 0.83,
+        "looks": "right"
+       },
+       {
+        "role": "bildschirm",
+        "figure": "f8",
+        "x": 0.45,
+        "y": 0.63,
+        "size": 0.53,
+        "looks": "right"
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "who": "stage",
+        "text": "day",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Ich wünschte, ich hätte heute deinen Tag!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Dann tauschen wir doch! Ich bin gespannt, was du alles machst.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "maedchen",
+        "text": "sparkle",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Oh, ich stehe ganz still und mein Bild leuchtet nur. Das ist ruhig hier!",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "wait",
+        "who": "",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 2,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Und ich kann die Kiste holen! Schau, wie leicht das geht.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "effect",
+        "who": "bildschirm",
+        "text": "wobble",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Jetzt weiß ich, wie viel Arbeit das ist. Ich bin froh, wenn ich wieder ich bin.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "spin",
+        "who": "maedchen",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 1,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "bildschirm",
+        "text": "Zurücktauschen! Danke, dass du mich verstanden hast.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       },
+       {
+        "action": "say",
+        "who": "maedchen",
+        "text": "Gern geschehen! Morgen erzähle ich dir alles über meinen Tag.",
+        "x": 0,
+        "y": 0,
+        "side": "none",
+        "seconds": 0,
+        "amount": 0,
+        "parts": []
+       }
+      ],
+      "stageWish": ""
+     }
+    ]
+   }
+  }
+ ]
+}

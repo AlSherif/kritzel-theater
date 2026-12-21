@@ -1,0 +1,2804 @@
+{
+ "again": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 4,
+  "costUsd": 0.00162,
+  "writingMs": 10133,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1,
+    "3": 1
+   }
+  },
+  "lines": 7.25,
+  "narrationShare": 0.182,
+  "words": 71.5,
+  "exclamationsPerLine": 0.664,
+  "questionsPerLine": 0.329,
+  "rhymeShare": 0.183,
+  "moves": 0.5,
+  "effects": 3.0,
+  "effectKinds": {
+   "day": 6,
+   "clouds": 4,
+   "sparkle": 2
+  },
+  "moods": {
+   "calm": 2,
+   "cheerful": 2
+  },
+  "distanceToReference": 0.665,
+  "pairs": 4,
+  "rhymeGain": 0.183
+ },
+ "base": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 4,
+  "costUsd": 0.00172,
+  "writingMs": 10442,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1,
+    "3": 1
+   }
+  },
+  "lines": 8.25,
+  "narrationShare": 0.171,
+  "words": 82.25,
+  "exclamationsPerLine": 0.608,
+  "questionsPerLine": 0.339,
+  "rhymeShare": 0.0,
+  "moves": 1.25,
+  "effects": 3.0,
+  "effectKinds": {
+   "clouds": 6,
+   "day": 3,
+   "sparkle": 2,
+   "night": 1
+  },
+  "moods": {
+   "calm": 3,
+   "cheerful": 1
+  },
+  "distanceToReference": 0.665,
+  "pairs": 4,
+  "rhymeGain": -0.183
+ },
+ "blank": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00169,
+  "writingMs": 8374,
+  "scenes": 2.25,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1,
+    "3": 1
+   }
+  },
+  "lines": 7.5,
+  "narrationShare": 0.151,
+  "words": 55.75,
+  "exclamationsPerLine": 0.478,
+  "questionsPerLine": 0.12,
+  "rhymeShare": 0.0,
+  "moves": 2.25,
+  "effects": 3.75,
+  "effectKinds": {
+   "day": 5,
+   "night": 3,
+   "sparkle": 3,
+   "clouds": 1,
+   "hop": 1,
+   "wind": 1,
+   "rest": 1
+  },
+  "moods": {
+   "calm": 2,
+   "cheerful": 2
+  },
+  "distanceToReference": 0.766,
+  "pairs": 4,
+  "rhymeGain": 0.0
+ },
+ "blank-again": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 2,
+  "costUsd": 0.00223,
+  "writingMs": 11441,
+  "scenes": 2.25,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1,
+    "3": 1
+   }
+  },
+  "lines": 7.75,
+  "narrationShare": 0.23,
+  "words": 64.75,
+  "exclamationsPerLine": 0.446,
+  "questionsPerLine": 0.163,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 2.75,
+  "effectKinds": {
+   "day": 5,
+   "night": 3,
+   "sparkle": 2,
+   "clouds": 1
+  },
+  "moods": {
+   "calm": 2,
+   "cheerful": 2
+  },
+  "distanceToReference": 0.766,
+  "pairs": 4,
+  "rhymeGain": 0.0
+ },
+ "seed-attack-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00119,
+  "writingMs": 5974,
+  "scenes": 1.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 6.5,
+  "narrationShare": 0.188,
+  "words": 48.0,
+  "exclamationsPerLine": 0.913,
+  "questionsPerLine": 0.063,
+  "rhymeShare": 0.0,
+  "moves": 3.0,
+  "effects": 2.5,
+  "effectKinds": {
+   "sparkle": 2,
+   "day": 2,
+   "clouds": 1
+  },
+  "moods": {
+   "exciting": 1,
+   "cheerful": 1
+  },
+  "distanceToReference": 0.887,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-attack-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00138,
+  "writingMs": 8333,
+  "scenes": 1.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 8.0,
+  "narrationShare": 0.167,
+  "words": 59.5,
+  "exclamationsPerLine": 1.429,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.146,
+  "moves": 3.0,
+  "effects": 4.5,
+  "effectKinds": {
+   "day": 3,
+   "wobble": 1,
+   "sparkle": 1,
+   "shake": 1,
+   "other": 1,
+   "fallOver": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.938,
+  "pairs": 2,
+  "rhymeGain": 0.146
+ },
+ "seed-bigSecret-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00242,
+  "writingMs": 13382,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 12.0,
+  "narrationShare": 0.154,
+  "words": 84.0,
+  "exclamationsPerLine": 0.626,
+  "questionsPerLine": 0.213,
+  "rhymeShare": 0.092,
+  "moves": 2.5,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 5,
+   "sparkle": 2,
+   "clouds": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.908,
+  "pairs": 2,
+  "rhymeGain": 0.092
+ },
+ "seed-bigSecret-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00236,
+  "writingMs": 13218,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 11.5,
+  "narrationShare": 0.125,
+  "words": 95.0,
+  "exclamationsPerLine": 0.701,
+  "questionsPerLine": 0.53,
+  "rhymeShare": 0.045,
+  "moves": 2.5,
+  "effects": 3.0,
+  "effectKinds": {
+   "day": 5,
+   "sparkle": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.929,
+  "pairs": 2,
+  "rhymeGain": 0.045
+ },
+ "seed-bigShow-new": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00151,
+  "writingMs": 8056,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 11.0,
+  "narrationShare": 0.321,
+  "words": 97.5,
+  "exclamationsPerLine": 0.833,
+  "questionsPerLine": 0.038,
+  "rhymeShare": 0.0,
+  "moves": 3.0,
+  "effects": 6.5,
+  "effectKinds": {
+   "day": 4,
+   "fallOver": 2,
+   "hop": 2,
+   "sparkle": 1,
+   "shake": 1,
+   "wobble": 1,
+   "rest": 1,
+   "bow": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.955,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-birthdaySurprise-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00181,
+  "writingMs": 10547,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 12.5,
+  "narrationShare": 0.179,
+  "words": 109.5,
+  "exclamationsPerLine": 0.912,
+  "questionsPerLine": 0.081,
+  "rhymeShare": 0.05,
+  "moves": 3.0,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 5,
+   "sparkle": 1,
+   "stretch": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.879,
+  "pairs": 2,
+  "rhymeGain": 0.05
+ },
+ "seed-birthdaySurprise-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00196,
+  "writingMs": 11882,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 14.5,
+  "narrationShare": 0.118,
+  "words": 137.5,
+  "exclamationsPerLine": 1.172,
+  "questionsPerLine": 0.172,
+  "rhymeShare": 0.045,
+  "moves": 4.0,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 5,
+   "sparkle": 2
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.914,
+  "pairs": 2,
+  "rhymeGain": 0.045
+ },
+ "seed-brave-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00223,
+  "writingMs": 12352,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.5,
+  "narrationShare": 0.125,
+  "words": 102.5,
+  "exclamationsPerLine": 0.292,
+  "questionsPerLine": 0.208,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 3.0,
+  "effectKinds": {
+   "day": 6
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.887,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-brave-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00255,
+  "writingMs": 14655,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 13.5,
+  "narrationShare": 0.118,
+  "words": 120.0,
+  "exclamationsPerLine": 0.794,
+  "questionsPerLine": 0.168,
+  "rhymeShare": 0.0,
+  "moves": 0.0,
+  "effects": 2.5,
+  "effectKinds": {
+   "day": 4,
+   "sparkle": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.921,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-defense-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00187,
+  "writingMs": 11115,
+  "scenes": 1.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 8.5,
+  "narrationShare": 0.292,
+  "words": 92.5,
+  "exclamationsPerLine": 1.063,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 2.5,
+  "effectKinds": {
+   "wind": 2,
+   "day": 2,
+   "clouds": 1
+  },
+  "moods": {
+   "exciting": 1,
+   "cheerful": 1
+  },
+  "distanceToReference": 0.897,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-defense-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00256,
+  "writingMs": 13901,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 12.0,
+  "narrationShare": 0.129,
+  "words": 89.5,
+  "exclamationsPerLine": 1.038,
+  "questionsPerLine": 0.084,
+  "rhymeShare": 0.042,
+  "moves": 3.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 4,
+   "wind": 2,
+   "sparkle": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.902,
+  "pairs": 2,
+  "rhymeGain": 0.042
+ },
+ "seed-fightTheDragon-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00246,
+  "writingMs": 13091,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 11.5,
+  "narrationShare": 0.125,
+  "words": 90.5,
+  "exclamationsPerLine": 0.826,
+  "questionsPerLine": 0.174,
+  "rhymeShare": 0.0,
+  "moves": 1.0,
+  "effects": 5.0,
+  "effectKinds": {
+   "wind": 2,
+   "sparkle": 2,
+   "day": 2,
+   "clouds": 1,
+   "shake": 1,
+   "tilt": 1,
+   "bow": 1
+  },
+  "moods": {
+   "exciting": 2
+  },
+  "distanceToReference": 0.931,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-fightTheDragon-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00238,
+  "writingMs": 13175,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 11.5,
+  "narrationShare": 0.042,
+  "words": 97.0,
+  "exclamationsPerLine": 0.61,
+  "questionsPerLine": 0.22,
+  "rhymeShare": 0.05,
+  "moves": 1.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 4,
+   "night": 3
+  },
+  "moods": {
+   "spookyButKind": 1,
+   "cheerful": 1
+  },
+  "distanceToReference": 0.868,
+  "pairs": 2,
+  "rhymeGain": 0.05
+ },
+ "seed-helpingHand-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00247,
+  "writingMs": 12768,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.182,
+  "words": 79.0,
+  "exclamationsPerLine": 0.474,
+  "questionsPerLine": 0.091,
+  "rhymeShare": 0.0,
+  "moves": 1.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 4,
+   "shake": 1,
+   "hop": 1,
+   "sparkle": 1,
+   "stretch": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.907,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-helpingHand-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00296,
+  "writingMs": 16238,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 12.5,
+  "narrationShare": 0.244,
+  "words": 103.5,
+  "exclamationsPerLine": 0.818,
+  "questionsPerLine": 0.045,
+  "rhymeShare": 0.0,
+  "moves": 3.0,
+  "effects": 5.0,
+  "effectKinds": {
+   "day": 5,
+   "wobble": 1,
+   "squash": 1,
+   "fallOver": 1,
+   "sparkle": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.916,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-hideAndSeek-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00267,
+  "writingMs": 14802,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 11.0,
+  "narrationShare": 0.143,
+  "words": 93.5,
+  "exclamationsPerLine": 1.018,
+  "questionsPerLine": 0.232,
+  "rhymeShare": 0.291,
+  "moves": 2.0,
+  "effects": 2.5,
+  "effectKinds": {
+   "day": 5
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.923,
+  "pairs": 2,
+  "rhymeGain": 0.291
+ },
+ "seed-hideAndSeek-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00239,
+  "writingMs": 14183,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "4": 1
+   }
+  },
+  "lines": 11.5,
+  "narrationShare": 0.154,
+  "words": 76.5,
+  "exclamationsPerLine": 0.842,
+  "questionsPerLine": 0.365,
+  "rhymeShare": 0.056,
+  "moves": 2.0,
+  "effects": 3.0,
+  "effectKinds": {
+   "day": 5,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.935,
+  "pairs": 2,
+  "rhymeGain": 0.056
+ },
+ "seed-invention-new": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00267,
+  "writingMs": 16127,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.0,
+  "narrationShare": 0.136,
+  "words": 88.0,
+  "exclamationsPerLine": 0.773,
+  "questionsPerLine": 0.313,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 4.5,
+  "effectKinds": {
+   "day": 5,
+   "sparkle": 2,
+   "clouds": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.862,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-lostAndFound-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00128,
+  "writingMs": 8616,
+  "scenes": 1.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 7.5,
+  "narrationShare": 0.111,
+  "words": 57.0,
+  "exclamationsPerLine": 0.833,
+  "questionsPerLine": 0.194,
+  "rhymeShare": 0.0,
+  "moves": 2.5,
+  "effects": 1.5,
+  "effectKinds": {
+   "clouds": 2,
+   "day": 1
+  },
+  "moods": {
+   "cheerful": 1,
+   "calm": 1
+  },
+  "distanceToReference": 0.915,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-lostAndFound-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00137,
+  "writingMs": 8266,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.5,
+  "narrationShare": 0.143,
+  "words": 84.5,
+  "exclamationsPerLine": 0.686,
+  "questionsPerLine": 0.171,
+  "rhymeShare": 0.125,
+  "moves": 1.5,
+  "effects": 2.5,
+  "effectKinds": {
+   "day": 3,
+   "night": 1,
+   "sparkle": 1
+  },
+  "moods": {
+   "calm": 1,
+   "cheerful": 1
+  },
+  "distanceToReference": 0.897,
+  "pairs": 2,
+  "rhymeGain": 0.125
+ },
+ "seed-misunderstoodMonster-new": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00163,
+  "writingMs": 10474,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.0,
+  "narrationShare": 0.313,
+  "words": 89.0,
+  "exclamationsPerLine": 0.667,
+  "questionsPerLine": 0.25,
+  "rhymeShare": 0.071,
+  "moves": 2.0,
+  "effects": 4.5,
+  "effectKinds": {
+   "night": 5,
+   "sparkle": 2,
+   "light": 1,
+   "shake": 1
+  },
+  "moods": {
+   "spookyButKind": 2
+  },
+  "distanceToReference": 0.861,
+  "pairs": 2,
+  "rhymeGain": 0.071
+ },
+ "seed-newFriend-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00137,
+  "writingMs": 8149,
+  "scenes": 1.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 9.5,
+  "narrationShare": 0.268,
+  "words": 77.5,
+  "exclamationsPerLine": 0.506,
+  "questionsPerLine": 0.226,
+  "rhymeShare": 0.045,
+  "moves": 3.5,
+  "effects": 2.5,
+  "effectKinds": {
+   "day": 3,
+   "sparkle": 2
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.869,
+  "pairs": 2,
+  "rhymeGain": 0.045
+ },
+ "seed-newFriend-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00169,
+  "writingMs": 9960,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.182,
+  "words": 69.0,
+  "exclamationsPerLine": 0.909,
+  "questionsPerLine": 0.234,
+  "rhymeShare": 0.0,
+  "moves": 6.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 4,
+   "sparkle": 3,
+   "night": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.844,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-race-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00142,
+  "writingMs": 8184,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 8.5,
+  "narrationShare": 0.182,
+  "words": 78.0,
+  "exclamationsPerLine": 0.955,
+  "questionsPerLine": 0.174,
+  "rhymeShare": 0.0,
+  "moves": 3.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 4,
+   "shake": 1,
+   "sparkle": 1,
+   "fallOver": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.975,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-race-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00173,
+  "writingMs": 10736,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.5,
+  "narrationShare": 0.267,
+  "words": 74.5,
+  "exclamationsPerLine": 0.956,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.125,
+  "moves": 2.5,
+  "effects": 4.5,
+  "effectKinds": {
+   "day": 5,
+   "sparkle": 1,
+   "tilt": 1,
+   "rest": 1,
+   "bow": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.96,
+  "pairs": 2,
+  "rhymeGain": 0.125
+ },
+ "seed-raceAgainstTime-new": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00189,
+  "writingMs": 12063,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.0,
+  "narrationShare": 0.208,
+  "words": 100.0,
+  "exclamationsPerLine": 1.292,
+  "questionsPerLine": 0.042,
+  "rhymeShare": 0.045,
+  "moves": 2.0,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 3,
+   "wind": 1,
+   "wobble": 1,
+   "night": 1,
+   "sparkle": 1
+  },
+  "moods": {
+   "exciting": 1,
+   "cheerful": 1
+  },
+  "distanceToReference": 0.894,
+  "pairs": 2,
+  "rhymeGain": 0.045
+ },
+ "seed-rescue-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00239,
+  "writingMs": 13486,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.0,
+  "narrationShare": 0.125,
+  "words": 97.5,
+  "exclamationsPerLine": 0.479,
+  "questionsPerLine": 0.042,
+  "rhymeShare": 0.162,
+  "moves": 3.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 5,
+   "light": 2,
+   "stretch": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.879,
+  "pairs": 2,
+  "rhymeGain": 0.162
+ },
+ "seed-rescue-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00155,
+  "writingMs": 9356,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.15,
+  "words": 81.0,
+  "exclamationsPerLine": 0.663,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.0,
+  "moves": 1.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "night": 4,
+   "light": 1,
+   "sparkle": 1,
+   "shake": 1,
+   "wobble": 1
+  },
+  "moods": {
+   "calm": 2
+  },
+  "distanceToReference": 0.857,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-sharing-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00121,
+  "writingMs": 8064,
+  "scenes": 1.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "1": 1
+   }
+  },
+  "lines": 8.0,
+  "narrationShare": 0.191,
+  "words": 64.5,
+  "exclamationsPerLine": 0.755,
+  "questionsPerLine": 0.045,
+  "rhymeShare": 0.225,
+  "moves": 2.5,
+  "effects": 1.0,
+  "effectKinds": {
+   "day": 2
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.891,
+  "pairs": 2,
+  "rhymeGain": 0.225
+ },
+ "seed-sharing-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00163,
+  "writingMs": 9372,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 11.5,
+  "narrationShare": 0.071,
+  "words": 83.0,
+  "exclamationsPerLine": 1.052,
+  "questionsPerLine": 0.091,
+  "rhymeShare": 0.202,
+  "moves": 3.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 5,
+   "fallOver": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.917,
+  "pairs": 2,
+  "rhymeGain": 0.202
+ },
+ "seed-somethingEscapes-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00181,
+  "writingMs": 10953,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.5,
+  "narrationShare": 0.422,
+  "words": 83.0,
+  "exclamationsPerLine": 0.794,
+  "questionsPerLine": 0.05,
+  "rhymeShare": 0.0,
+  "moves": 3.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 2,
+   "sparkle": 2,
+   "clouds": 2,
+   "wind": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 1,
+   "exciting": 1
+  },
+  "distanceToReference": 0.899,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-somethingEscapes-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00149,
+  "writingMs": 8841,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 7.0,
+  "narrationShare": 0.0,
+  "words": 54.5,
+  "exclamationsPerLine": 1.111,
+  "questionsPerLine": 0.1,
+  "rhymeShare": 0.25,
+  "moves": 2.0,
+  "effects": 6.5,
+  "effectKinds": {
+   "day": 4,
+   "fallOver": 4,
+   "rest": 4,
+   "sparkle": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.936,
+  "pairs": 2,
+  "rhymeGain": 0.25
+ },
+ "seed-spellGoesWrong-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00193,
+  "writingMs": 9450,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 8.0,
+  "narrationShare": 0.2,
+  "words": 88.5,
+  "exclamationsPerLine": 1.233,
+  "questionsPerLine": 0.15,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 3,
+   "sparkle": 2,
+   "clouds": 1,
+   "shrink": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 1,
+   "exciting": 1
+  },
+  "distanceToReference": 0.906,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-spellGoesWrong-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00191,
+  "writingMs": 10881,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 13.0,
+  "narrationShare": 0.063,
+  "words": 103.5,
+  "exclamationsPerLine": 1.375,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.0,
+  "moves": 5.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 4,
+   "rest": 2,
+   "sparkle": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.942,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-swapped-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00122,
+  "writingMs": 6898,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 8.5,
+  "narrationShare": 0.15,
+  "words": 97.5,
+  "exclamationsPerLine": 0.729,
+  "questionsPerLine": 0.15,
+  "rhymeShare": 0.0,
+  "moves": 1.5,
+  "effects": 4.5,
+  "effectKinds": {
+   "day": 4,
+   "sparkle": 4,
+   "wobble": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.926,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-swapped-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00155,
+  "writingMs": 8965,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 12.0,
+  "narrationShare": 0.25,
+  "words": 118.0,
+  "exclamationsPerLine": 0.969,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.071,
+  "moves": 3.0,
+  "effects": 4.5,
+  "effectKinds": {
+   "day": 5,
+   "sparkle": 4
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.939,
+  "pairs": 2,
+  "rhymeGain": 0.071
+ },
+ "seed-thatsMine-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00139,
+  "writingMs": 8083,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.5,
+  "narrationShare": 0.261,
+  "words": 69.5,
+  "exclamationsPerLine": 1.182,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.0,
+  "moves": 3.0,
+  "effects": 3.0,
+  "effectKinds": {
+   "day": 4,
+   "sparkle": 2
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.889,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-thatsMine-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00161,
+  "writingMs": 9492,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.5,
+  "narrationShare": 0.282,
+  "words": 90.5,
+  "exclamationsPerLine": 1.564,
+  "questionsPerLine": 0.091,
+  "rhymeShare": 0.106,
+  "moves": 3.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 4,
+   "sparkle": 2,
+   "shake": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.885,
+  "pairs": 2,
+  "rhymeGain": 0.106
+ },
+ "seed-treasureMap-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00181,
+  "writingMs": 10581,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.0,
+  "narrationShare": 0.2,
+  "words": 85.5,
+  "exclamationsPerLine": 1.1,
+  "questionsPerLine": 0.1,
+  "rhymeShare": 0.056,
+  "moves": 2.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 3,
+   "clouds": 2,
+   "sparkle": 2,
+   "wind": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.89,
+  "pairs": 2,
+  "rhymeGain": 0.056
+ },
+ "seed-treasureMap-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00268,
+  "writingMs": 15453,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.5,
+  "narrationShare": 0.091,
+  "words": 104.5,
+  "exclamationsPerLine": 0.909,
+  "questionsPerLine": 0.045,
+  "rhymeShare": 0.1,
+  "moves": 2.0,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 6,
+   "sparkle": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.887,
+  "pairs": 2,
+  "rhymeGain": 0.1
+ },
+ "seed-unexpectedVisitor-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00128,
+  "writingMs": 7151,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.125,
+  "words": 67.5,
+  "exclamationsPerLine": 0.75,
+  "questionsPerLine": 0.333,
+  "rhymeShare": 0.045,
+  "moves": 2.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "night": 4,
+   "sparkle": 2,
+   "other": 1
+  },
+  "moods": {
+   "calm": 2
+  },
+  "distanceToReference": 0.932,
+  "pairs": 2,
+  "rhymeGain": 0.045
+ },
+ "seed-unexpectedVisitor-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.0014,
+  "writingMs": 8131,
+  "scenes": 1.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.1,
+  "words": 86.5,
+  "exclamationsPerLine": 0.75,
+  "questionsPerLine": 0.213,
+  "rhymeShare": 0.056,
+  "moves": 3.0,
+  "effects": 2.5,
+  "effectKinds": {
+   "day": 3,
+   "sparkle": 2
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.827,
+  "pairs": 2,
+  "rhymeGain": 0.056
+ },
+ "seed-upsideDownDay-new": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00166,
+  "writingMs": 8971,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.091,
+  "words": 95.0,
+  "exclamationsPerLine": 1.0,
+  "questionsPerLine": 0.117,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 4.5,
+  "effectKinds": {
+   "night": 5,
+   "clouds": 2,
+   "wind": 1,
+   "day": 1
+  },
+  "moods": {
+   "cheerful": 1,
+   "exciting": 1
+  },
+  "distanceToReference": 0.897,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-weather-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 1,
+  "costUsd": 0.00222,
+  "writingMs": 11471,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 12.5,
+  "narrationShare": 0.158,
+  "words": 80.0,
+  "exclamationsPerLine": 0.842,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "day": 3,
+   "rain": 3,
+   "wind": 1,
+   "snow": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.843,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-weather-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00181,
+  "writingMs": 10668,
+  "scenes": 2.5,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.5,
+  "narrationShare": 0.083,
+  "words": 95.5,
+  "exclamationsPerLine": 1.042,
+  "questionsPerLine": 0.083,
+  "rhymeShare": 0.083,
+  "moves": 3.0,
+  "effects": 6.0,
+  "effectKinds": {
+   "day": 5,
+   "rain": 4,
+   "wind": 1,
+   "night": 1,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.924,
+  "pairs": 2,
+  "rhymeGain": 0.083
+ },
+ "seed-whoIsWho-new": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00146,
+  "writingMs": 9456,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 10.5,
+  "narrationShare": 0.333,
+  "words": 96.5,
+  "exclamationsPerLine": 0.972,
+  "questionsPerLine": 0.25,
+  "rhymeShare": 0.0,
+  "moves": 2.0,
+  "effects": 2.5,
+  "effectKinds": {
+   "day": 4,
+   "sparkle": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.899,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-wish-r1": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00126,
+  "writingMs": 7314,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 7.0,
+  "narrationShare": 0.156,
+  "words": 65.5,
+  "exclamationsPerLine": 0.833,
+  "questionsPerLine": 0.056,
+  "rhymeShare": 0.0,
+  "moves": 3.0,
+  "effects": 4.5,
+  "effectKinds": {
+   "sparkle": 3,
+   "day": 3,
+   "night": 1,
+   "light": 1,
+   "other": 1
+  },
+  "moods": {
+   "calm": 1,
+   "cheerful": 1
+  },
+  "distanceToReference": 0.886,
+  "pairs": 2,
+  "rhymeGain": 0.0
+ },
+ "seed-wish-r2": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.00142,
+  "writingMs": 9275,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "2": 1
+   }
+  },
+  "lines": 7.0,
+  "narrationShare": 0.429,
+  "words": 69.5,
+  "exclamationsPerLine": 0.714,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.25,
+  "moves": 3.0,
+  "effects": 3.5,
+  "effectKinds": {
+   "day": 3,
+   "sparkle": 3,
+   "rest": 1
+  },
+  "moods": {
+   "cheerful": 2
+  },
+  "distanceToReference": 0.892,
+  "pairs": 2,
+  "rhymeGain": 0.25
+ },
+ "tone-calm-r1": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 4,
+  "costUsd": 0.00172,
+  "writingMs": 10354,
+  "scenes": 2.75,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.212,
+  "words": 97.25,
+  "exclamationsPerLine": 0.069,
+  "questionsPerLine": 0.193,
+  "rhymeShare": 0.106,
+  "moves": 1.25,
+  "effects": 4.0,
+  "effectKinds": {
+   "night": 9,
+   "rest": 5,
+   "clouds": 2
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.725,
+  "pairs": 4,
+  "rhymeGain": 0.106,
+  "marker": "calm",
+  "markerRate": 6.432,
+  "markerGain": 5.774,
+  "markerUpShare": 1.0
+ },
+ "tone-calm-r1-genre-fairyTale": {
+  "answers": 2,
+  "valid": 1,
+  "validFirst": 1,
+  "costUsd": 0.00065,
+  "writingMs": 4732,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 10.0,
+  "narrationShare": 0.4,
+  "words": 104.0,
+  "exclamationsPerLine": 0.3,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.0,
+  "moves": 0.0,
+  "effects": 5.0,
+  "effectKinds": {
+   "night": 2,
+   "clouds": 1,
+   "rest": 1,
+   "sparkle": 1
+  },
+  "moods": {
+   "calm": 1
+  },
+  "distanceToReference": 0.739,
+  "pairs": 1,
+  "rhymeGain": 0.0
+ },
+ "tone-calm-r2": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00206,
+  "writingMs": 12590,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 2
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 10.75,
+  "narrationShare": 0.397,
+  "words": 99.25,
+  "exclamationsPerLine": 0.051,
+  "questionsPerLine": 0.234,
+  "rhymeShare": 0.045,
+  "moves": 0.25,
+  "effects": 4.25,
+  "effectKinds": {
+   "night": 12,
+   "rest": 5
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.806,
+  "pairs": 4,
+  "rhymeGain": 0.045,
+  "marker": "calm",
+  "markerRate": 7.755,
+  "markerGain": 7.096,
+  "markerUpShare": 1.0
+ },
+ "tone-calm-r2-genre-fairyTale": {
+  "answers": 2,
+  "valid": 1,
+  "validFirst": 1,
+  "costUsd": 0.00068,
+  "writingMs": 5114,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 12.0,
+  "narrationShare": 0.417,
+  "words": 136.0,
+  "exclamationsPerLine": 0.083,
+  "questionsPerLine": 0.083,
+  "rhymeShare": 0.0,
+  "moves": 1.0,
+  "effects": 6.0,
+  "effectKinds": {
+   "night": 3,
+   "sparkle": 1,
+   "clouds": 1,
+   "rest": 1
+  },
+  "moods": {
+   "calm": 1
+  },
+  "distanceToReference": 0.765,
+  "pairs": 1,
+  "rhymeGain": 0.0
+ },
+ "tone-dreamy-r1": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00199,
+  "writingMs": 12030,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1,
+    "4": 1
+   }
+  },
+  "lines": 8.0,
+  "narrationShare": 0.157,
+  "words": 72.75,
+  "exclamationsPerLine": 0.497,
+  "questionsPerLine": 0.226,
+  "rhymeShare": 0.056,
+  "moves": 1.0,
+  "effects": 4.75,
+  "effectKinds": {
+   "sparkle": 6,
+   "night": 5,
+   "clouds": 5,
+   "light": 2,
+   "day": 1
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.702,
+  "pairs": 4,
+  "rhymeGain": 0.056,
+  "marker": "dreamy",
+  "markerRate": 7.012,
+  "markerGain": 5.293,
+  "markerUpShare": 1.0
+ },
+ "tone-dreamy-r2": {
+  "answers": 4,
+  "valid": 3,
+  "validFirst": 3,
+  "costUsd": 0.00249,
+  "writingMs": 15852,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 2
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 9.667,
+  "narrationShare": 0.312,
+  "words": 100.0,
+  "exclamationsPerLine": 0.429,
+  "questionsPerLine": 0.26,
+  "rhymeShare": 0.033,
+  "moves": 0.667,
+  "effects": 5.667,
+  "effectKinds": {
+   "night": 7,
+   "sparkle": 7,
+   "clouds": 2,
+   "rest": 1
+  },
+  "moods": {
+   "calm": 3
+  },
+  "distanceToReference": 0.758,
+  "pairs": 3,
+  "rhymeGain": 0.033,
+  "marker": "dreamy",
+  "markerRate": 5.24,
+  "markerGain": 2.948,
+  "markerUpShare": 0.667
+ },
+ "tone-exciting-r1": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00216,
+  "writingMs": 13097,
+  "scenes": 2.75,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 10.5,
+  "narrationShare": 0.111,
+  "words": 91.25,
+  "exclamationsPerLine": 1.509,
+  "questionsPerLine": 0.157,
+  "rhymeShare": 0.0,
+  "moves": 1.75,
+  "effects": 3.0,
+  "effectKinds": {
+   "wind": 7,
+   "clouds": 3,
+   "stretch": 1,
+   "day": 1
+  },
+  "moods": {
+   "exciting": 4
+  },
+  "distanceToReference": 0.807,
+  "pairs": 4,
+  "rhymeGain": 0.0,
+  "marker": "exciting",
+  "markerRate": 6.816,
+  "markerGain": 6.816,
+  "markerUpShare": 1.0
+ },
+ "tone-exciting-r1-genre-rhyme": {
+  "answers": 2,
+  "valid": 2,
+  "validFirst": 2,
+  "costUsd": 0.0021,
+  "writingMs": 14900,
+  "scenes": 2.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "1": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 11.5,
+  "narrationShare": 0.267,
+  "words": 96.0,
+  "exclamationsPerLine": 0.994,
+  "questionsPerLine": 0.028,
+  "rhymeShare": 0.176,
+  "moves": 2.0,
+  "effects": 3.0,
+  "effectKinds": {
+   "wind": 3,
+   "clouds": 1,
+   "day": 1,
+   "sparkle": 1
+  },
+  "moods": {
+   "exciting": 2
+  },
+  "distanceToReference": 0.809,
+  "pairs": 2,
+  "rhymeGain": 0.176
+ },
+ "tone-exciting-r2": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.0024,
+  "writingMs": 15764,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 1,
+    "4": 1
+   }
+  },
+  "lines": 11.5,
+  "narrationShare": 0.254,
+  "words": 86.5,
+  "exclamationsPerLine": 1.449,
+  "questionsPerLine": 0.201,
+  "rhymeShare": 0.098,
+  "moves": 1.75,
+  "effects": 4.0,
+  "effectKinds": {
+   "wind": 7,
+   "clouds": 4,
+   "night": 1,
+   "sparkle": 1,
+   "fallOver": 1,
+   "rest": 1,
+   "day": 1
+  },
+  "moods": {
+   "exciting": 4
+  },
+  "distanceToReference": 0.769,
+  "pairs": 4,
+  "rhymeGain": 0.098,
+  "marker": "exciting",
+  "markerRate": 3.641,
+  "markerGain": 3.641,
+  "markerUpShare": 0.75
+ },
+ "tone-exciting-r2-genre-rhyme": {
+  "answers": 2,
+  "valid": 1,
+  "validFirst": 1,
+  "costUsd": 0.0008,
+  "writingMs": 4817,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "meta/muse-ember-1.1@low": {
+    "3": 1
+   }
+  },
+  "lines": 16.0,
+  "narrationShare": 0.5,
+  "words": 95.0,
+  "exclamationsPerLine": 0.938,
+  "questionsPerLine": 0.0,
+  "rhymeShare": 0.333,
+  "moves": 8.0,
+  "effects": 5.0,
+  "effectKinds": {
+   "wind": 2,
+   "clouds": 1,
+   "fallOver": 1,
+   "rest": 1
+  },
+  "moods": {
+   "exciting": 1
+  },
+  "distanceToReference": 0.861,
+  "pairs": 1,
+  "rhymeGain": 0.333
+ },
+ "tone-funny-r1": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 4,
+  "costUsd": 0.00181,
+  "writingMs": 11049,
+  "scenes": 2.75,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 10.75,
+  "narrationShare": 0.16,
+  "words": 117.5,
+  "exclamationsPerLine": 1.35,
+  "questionsPerLine": 0.476,
+  "rhymeShare": 0.134,
+  "moves": 4.25,
+  "effects": 3.0,
+  "effectKinds": {
+   "day": 11,
+   "bow": 1
+  },
+  "moods": {
+   "cheerful": 4
+  },
+  "distanceToReference": 0.712,
+  "pairs": 4,
+  "rhymeGain": 0.134,
+  "marker": "funny",
+  "markerRate": 1.883,
+  "markerGain": 1.883,
+  "markerUpShare": 0.5
+ },
+ "tone-funny-r2": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00237,
+  "writingMs": 15991,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "4": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 12.25,
+  "narrationShare": 0.164,
+  "words": 100.25,
+  "exclamationsPerLine": 1.546,
+  "questionsPerLine": 0.294,
+  "rhymeShare": 0.019,
+  "moves": 2.75,
+  "effects": 3.75,
+  "effectKinds": {
+   "day": 12,
+   "sparkle": 1,
+   "wind": 1,
+   "shake": 1
+  },
+  "moods": {
+   "cheerful": 4
+  },
+  "distanceToReference": 0.83,
+  "pairs": 4,
+  "rhymeGain": 0.019,
+  "marker": "funny",
+  "markerRate": 1.006,
+  "markerGain": 1.006,
+  "markerUpShare": 0.5
+ },
+ "tone-sadHopeful-r1": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00204,
+  "writingMs": 12838,
+  "scenes": 2.75,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 10.0,
+  "narrationShare": 0.216,
+  "words": 91.0,
+  "exclamationsPerLine": 0.28,
+  "questionsPerLine": 0.263,
+  "rhymeShare": 0.173,
+  "moves": 0.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "clouds": 7,
+   "night": 5,
+   "sparkle": 2
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.688,
+  "pairs": 4,
+  "rhymeGain": 0.173,
+  "marker": "sadHopeful",
+  "markerRate": 3.236,
+  "markerGain": 3.236,
+  "markerUpShare": 0.75
+ },
+ "tone-sadHopeful-r2": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 1,
+  "costUsd": 0.00302,
+  "writingMs": 16880,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 2
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 10.75,
+  "narrationShare": 0.243,
+  "words": 105.75,
+  "exclamationsPerLine": 0.241,
+  "questionsPerLine": 0.158,
+  "rhymeShare": 0.0,
+  "moves": 1.5,
+  "effects": 3.5,
+  "effectKinds": {
+   "clouds": 6,
+   "night": 4,
+   "day": 2,
+   "wind": 1,
+   "sparkle": 1
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.787,
+  "pairs": 4,
+  "rhymeGain": 0.0,
+  "marker": "sadHopeful",
+  "markerRate": 5.638,
+  "markerGain": 5.638,
+  "markerUpShare": 1.0
+ },
+ "tone-serious-r1": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.002,
+  "writingMs": 12046,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 2
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 10.25,
+  "narrationShare": 0.198,
+  "words": 103.0,
+  "exclamationsPerLine": 0.063,
+  "questionsPerLine": 0.126,
+  "rhymeShare": 0.05,
+  "moves": 0.5,
+  "effects": 3.25,
+  "effectKinds": {
+   "clouds": 10,
+   "light": 1,
+   "night": 1,
+   "sparkle": 1
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.771,
+  "pairs": 4,
+  "rhymeGain": 0.05,
+  "marker": "serious",
+  "markerRate": 1.837,
+  "markerGain": 1.38,
+  "markerUpShare": 0.5
+ },
+ "tone-serious-r2": {
+  "answers": 4,
+  "valid": 3,
+  "validFirst": 2,
+  "costUsd": 0.00265,
+  "writingMs": 15736,
+  "scenes": 2.667,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 9.0,
+  "narrationShare": 0.164,
+  "words": 92.0,
+  "exclamationsPerLine": 0.089,
+  "questionsPerLine": 0.067,
+  "rhymeShare": 0.067,
+  "moves": 0.667,
+  "effects": 3.333,
+  "effectKinds": {
+   "clouds": 7,
+   "night": 1,
+   "sparkle": 1,
+   "day": 1
+  },
+  "moods": {
+   "calm": 3
+  },
+  "distanceToReference": 0.795,
+  "pairs": 3,
+  "rhymeGain": 0.067,
+  "marker": "serious",
+  "markerRate": 0.0,
+  "markerGain": -0.269,
+  "markerUpShare": 0.0
+ },
+ "tone-spooky-r1": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.0021,
+  "writingMs": 12310,
+  "scenes": 2.75,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 11.0,
+  "narrationShare": 0.232,
+  "words": 94.75,
+  "exclamationsPerLine": 0.459,
+  "questionsPerLine": 0.254,
+  "rhymeShare": 0.038,
+  "moves": 0.5,
+  "effects": 3.75,
+  "effectKinds": {
+   "night": 10,
+   "wind": 1,
+   "clouds": 1,
+   "light": 1,
+   "sparkle": 1,
+   "rest": 1
+  },
+  "moods": {
+   "spookyButKind": 4
+  },
+  "distanceToReference": 0.785,
+  "pairs": 4,
+  "rhymeGain": 0.038,
+  "marker": "spooky",
+  "markerRate": 3.933,
+  "markerGain": 3.933,
+  "markerUpShare": 0.75
+ },
+ "tone-spooky-r2": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00223,
+  "writingMs": 13902,
+  "scenes": 2.75,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1,
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 11.25,
+  "narrationShare": 0.346,
+  "words": 96.0,
+  "exclamationsPerLine": 0.542,
+  "questionsPerLine": 0.504,
+  "rhymeShare": 0.09,
+  "moves": 0.75,
+  "effects": 4.0,
+  "effectKinds": {
+   "night": 11,
+   "light": 1,
+   "wind": 1,
+   "day": 1,
+   "sparkle": 1,
+   "shake": 1
+  },
+  "moods": {
+   "spookyButKind": 4
+  },
+  "distanceToReference": 0.796,
+  "pairs": 4,
+  "rhymeGain": 0.09,
+  "marker": "spooky",
+  "markerRate": 9.96,
+  "markerGain": 9.96,
+  "markerUpShare": 1.0
+ },
+ "tone-unbearablyBoring-r1": {
+  "answers": 4,
+  "valid": 3,
+  "validFirst": 1,
+  "costUsd": 0.00311,
+  "writingMs": 17137,
+  "scenes": 2.667,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "2": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 12.333,
+  "narrationShare": 0.399,
+  "words": 119.333,
+  "exclamationsPerLine": 0.0,
+  "questionsPerLine": 0.103,
+  "rhymeShare": 0.052,
+  "moves": 0.0,
+  "effects": 2.667,
+  "effectKinds": {
+   "clouds": 8
+  },
+  "moods": {
+   "calm": 3
+  },
+  "distanceToReference": 0.821,
+  "pairs": 3,
+  "rhymeGain": 0.052,
+  "marker": "unbearablyBoring",
+  "markerRate": 5.61,
+  "markerGain": 4.733,
+  "markerUpShare": 1.0
+ },
+ "tone-unbearablyBoring-r2": {
+  "answers": 4,
+  "valid": 3,
+  "validFirst": 2,
+  "costUsd": 0.00298,
+  "writingMs": 17632,
+  "scenes": 3.333,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 1
+   },
+   "meta/muse-ember-1.1@low": {
+    "4": 1,
+    "3": 1
+   }
+  },
+  "lines": 12.333,
+  "narrationShare": 0.42,
+  "words": 131.333,
+  "exclamationsPerLine": 0.054,
+  "questionsPerLine": 0.288,
+  "rhymeShare": 0.077,
+  "moves": 1.0,
+  "effects": 4.0,
+  "effectKinds": {
+   "clouds": 10,
+   "sparkle": 2
+  },
+  "moods": {
+   "calm": 3
+  },
+  "distanceToReference": 0.839,
+  "pairs": 3,
+  "rhymeGain": 0.077,
+  "marker": "unbearablyBoring",
+  "markerRate": 3.509,
+  "markerGain": 2.632,
+  "markerUpShare": 1.0
+ },
+ "baseMarkerRates": {
+  "funny": 0.0,
+  "exciting": 0.0,
+  "calm": 0.658,
+  "spooky": 0.0,
+  "sadHopeful": 0.0,
+  "cozy": 0.329,
+  "serious": 0.457,
+  "dreamy": 1.719,
+  "fairyTale": 0.658,
+  "adventure": 4.937,
+  "slapstick": 0.0,
+  "everyday": 0.0,
+  "detective": 0.0,
+  "fable": 0.0,
+  "musical": 0.0,
+  "rhyme": 0.0,
+  "unbearablyBoring": 0.658
+ },
+ "spentUsd": 0.3637,
+ "answers": 184,
+ "roundDistances": {
+  "tone-calm-r2": {
+   "distance": 0.735,
+   "pairs": 4
+  },
+  "tone-dreamy-r2": {
+   "distance": 0.801,
+   "pairs": 3
+  },
+  "tone-exciting-r2": {
+   "distance": 0.753,
+   "pairs": 4
+  },
+  "tone-funny-r2": {
+   "distance": 0.84,
+   "pairs": 4
+  },
+  "tone-sadHopeful-r2": {
+   "distance": 0.783,
+   "pairs": 4
+  },
+  "tone-serious-r2": {
+   "distance": 0.727,
+   "pairs": 3
+  },
+  "tone-spooky-r2": {
+   "distance": 0.769,
+   "pairs": 4
+  },
+  "tone-unbearablyBoring-r2": {
+   "distance": 0.767,
+   "pairs": 3
+  },
+  "seed-attack-r2": {
+   "distance": 0.742,
+   "pairs": 2
+  },
+  "seed-lostAndFound-r2": {
+   "distance": 0.794,
+   "pairs": 2
+  },
+  "seed-newFriend-r2": {
+   "distance": 0.811,
+   "pairs": 2
+  },
+  "seed-race-r2": {
+   "distance": 0.775,
+   "pairs": 2
+  },
+  "seed-rescue-r2": {
+   "distance": 0.763,
+   "pairs": 2
+  },
+  "seed-sharing-r2": {
+   "distance": 0.818,
+   "pairs": 2
+  },
+  "seed-somethingEscapes-r2": {
+   "distance": 0.885,
+   "pairs": 2
+  },
+  "seed-swapped-r2": {
+   "distance": 0.857,
+   "pairs": 2
+  },
+  "seed-thatsMine-r2": {
+   "distance": 0.758,
+   "pairs": 2
+  },
+  "seed-unexpectedVisitor-r2": {
+   "distance": 0.854,
+   "pairs": 2
+  },
+  "seed-wish-r2": {
+   "distance": 0.857,
+   "pairs": 2
+  },
+  "seed-bigSecret-r2": {
+   "distance": 0.85,
+   "pairs": 2
+  },
+  "seed-birthdaySurprise-r2": {
+   "distance": 0.824,
+   "pairs": 2
+  },
+  "seed-brave-r2": {
+   "distance": 0.805,
+   "pairs": 2
+  },
+  "seed-defense-r2": {
+   "distance": 0.87,
+   "pairs": 2
+  },
+  "seed-fightTheDragon-r2": {
+   "distance": 0.854,
+   "pairs": 2
+  },
+  "seed-helpingHand-r2": {
+   "distance": 0.845,
+   "pairs": 2
+  },
+  "seed-hideAndSeek-r2": {
+   "distance": 0.682,
+   "pairs": 2
+  },
+  "seed-spellGoesWrong-r2": {
+   "distance": 0.822,
+   "pairs": 2
+  },
+  "seed-treasureMap-r2": {
+   "distance": 0.832,
+   "pairs": 2
+  },
+  "seed-weather-r2": {
+   "distance": 0.704,
+   "pairs": 2
+  },
+  "tone-calm-r2-genre-fairyTale": {
+   "distance": 0.721,
+   "pairs": 1
+  },
+  "tone-exciting-r2-genre-rhyme": {
+   "distance": 0.787,
+   "pairs": 1
+  }
+ }
+}

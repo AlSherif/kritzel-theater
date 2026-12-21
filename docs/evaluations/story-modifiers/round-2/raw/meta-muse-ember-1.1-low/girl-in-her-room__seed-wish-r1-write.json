@@ -1,0 +1,435 @@
+{
+ "model": "meta/muse-ember-1.1@low",
+ "prompt": "girl-in-her-room__seed-wish-r1",
+ "input": "girl-in-her-room",
+ "language": "de",
+ "flow": "write",
+ "seed": "wish",
+ "noPrompt": true,
+ "formatVersion": 1,
+ "failure": null,
+ "problems": [],
+ "valid": true,
+ "sends": 1,
+ "repaired": false,
+ "costUsd": 0.000732182,
+ "latencyMs": 4083,
+ "title": "Der Wunsch und die Kiste",
+ "scenes": 3,
+ "estimatedSeconds": 47.6,
+ "look": "crayon",
+ "mood": "cheerful",
+ "answeredMood": "cheerful",
+ "answeredLook": "crayon",
+ "needs": {
+  "a size outside 0.1-3 (start)": 3,
+  "an effect on a figure the stage has no kind for": 1,
+  "a size outside 0.1-3 (grow)": 1
+ },
+ "takenFromBackground": 0,
+ "endsMissing": [],
+ "noWeather": [],
+ "script": "docs/evaluations/story-modifiers/round-2/scripts/meta-muse-ember-1.1-low/girl-in-her-room__seed-wish-r1-write.story.json",
+ "requested": null,
+ "unchangedKept": null,
+ "unchangedChanged": null,
+ "inputCharacters": 4072,
+ "offeredFigures": null,
+ "offeredStageSets": null,
+ "usedFigures": null,
+ "usedStageSets": null,
+ "outputTokens": 2058,
+ "reasoningTokens": 643,
+ "promptText": "",
+ "callLog": [
+  {
+   "kind": "story",
+   "latencyMs": 4083,
+   "costUsd": 0.000732182,
+   "answeredBy": "meta/muse-ember-1.1",
+   "provider": "Google",
+   "finishReason": "stop",
+   "inputTokens": 3391,
+   "outputTokens": 2058,
+   "reasoningTokens": 643,
+   "failure": null,
+   "error": null,
+   "providerError": null,
+   "answer": {
+    "cast": [
+     {
+      "figure": "f1",
+      "name": "das Mädchen",
+      "role": "maedchen",
+      "voice": "high"
+     },
+     {
+      "figure": "f8",
+      "name": "der Bildschirm",
+      "role": "bildschirm",
+      "voice": "normal"
+     },
+     {
+      "figure": "f2",
+      "name": "die kleine Kiste",
+      "role": "kiste",
+      "voice": "normal"
+     }
+    ],
+    "look": "crayon",
+    "mood": "cheerful",
+    "outline": [
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 1,
+      "summary": "Das Mädchen sieht die kleine Kiste und wünscht sich eine große Überraschung vom Bildschirm."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 2,
+      "summary": "Die Kiste wächst, aber statt Spielen kommen viele weiche Sterne heraus. Das ist anders als gedacht."
+     },
+     {
+      "id": "",
+      "place": "p1",
+      "scene": 3,
+      "summary": "Das Mädchen wünscht sich die Kiste klein zurück und freut sich über die Sterne zum Leuchten."
+     }
+    ],
+    "scenes": [
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 1,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.55,
+        "y": 0.62
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Im Zimmer steht das Mädchen neben der kleinen Kiste.",
+        "who": "narrator",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ach, wenn die kleine Kiste doch groß wäre und voller Überraschungen!",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Dein Wunsch kommt, aber ein bisschen anders als gedacht!",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 1,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 2,
+      "stageWish": "Viele weiche Sterne glitzern aus der Kiste.",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.55,
+        "y": 0.62
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "grow",
+        "amount": 2.6,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Wow, die Kiste ist groß! Aber wo sind die Spiele?",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "sparkle",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Sieh nur, lauter weiche Sterne zum Leuchten kommen heraus!",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "wiggle",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Oh, anders, aber wunderschön!",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "fade"
+     },
+     {
+      "id": "",
+      "journey": false,
+      "place": "p1",
+      "scene": 3,
+      "stageWish": "",
+      "start": [
+       {
+        "figure": "f1",
+        "looks": "right",
+        "role": "maedchen",
+        "size": 0.83,
+        "x": 0.52,
+        "y": 0.65
+       },
+       {
+        "figure": "f2",
+        "looks": "right",
+        "role": "kiste",
+        "size": 0.19,
+        "x": 0.55,
+        "y": 0.62
+       },
+       {
+        "figure": "f8",
+        "looks": "right",
+        "role": "bildschirm",
+        "size": 0.53,
+        "x": 0.45,
+        "y": 0.63
+       }
+      ],
+      "steps": [
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "day",
+        "who": "stage",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Jetzt wünsche ich mir, dass die Kiste wieder klein ist.",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "effect",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "grow",
+        "amount": 0.4,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "kiste",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Und die leuchtenden Sterne behalten wir als die schönste Überraschung.",
+        "who": "bildschirm",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "bounce",
+        "amount": 3,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "action": "say",
+        "amount": 0,
+        "parts": [],
+        "seconds": 0,
+        "side": "none",
+        "text": "Ja! Mein Wunsch ist wahr geworden, nur ein bisschen anders.",
+        "who": "maedchen",
+        "x": 0,
+        "y": 0
+       }
+      ],
+      "transition": "cut"
+     }
+    ],
+    "title": "Der Wunsch und die Kiste"
+   }
+  }
+ ]
+}

@@ -456,6 +456,19 @@ const round2Tones = [
           'a beginning and an end.'),
 ];
 
+/// The one tightening (Decision 2): round 2's `serious` and `dreamy` each made one story too
+/// long for 90 seconds on the three-screen path (after the repair), so they end with a reminder
+/// of the length (`-r2t`).
+final round2Tightened = [
+  for (final t in round2Tones)
+    if (const {'serious', 'dreamy'}.contains(t.id))
+      StoryModifier(ModifierKind.tone, t.id,
+          en: t.en,
+          de: t.de,
+          instruction: '${t.instruction} Keep it short: a few lines per '
+              'scene.'),
+];
+
 /// Round 2's story idea texts (one per idea of the app's list).
 const round2Seeds = [
   StoryModifier(ModifierKind.seed, 'lostAndFound',
@@ -755,6 +768,9 @@ enum Round2Run {
 
   /// Round 1's and round 2's tone with a genre.
   combos,
+
+  /// The tightened round-2 tones ([round2Tightened], `-r2t`).
+  tightened,
 }
 
 /// The prompts of [runs] in [rounds] (`r1`, `r2`; the new ideas count as `r2`), restricted to
@@ -829,6 +845,14 @@ List<WriterPrompt> round2Prompts(
                 seed: newSeedCarrier,
                 rewrites: [rewriteFor(s, id: newSeedCarrier)],
                 variant: 'seed:${s.id}@new'),
+    if (runs.contains(Round2Run.tightened) && rounds.contains('r2'))
+      for (final b in toneBases)
+        for (final t in round2Tightened)
+          if (picked(t.id, toneIds))
+            make(b, 'tone-${t.id}-r2t',
+                tone: t.id,
+                rewrites: [rewriteFor(t)],
+                variant: 'tone:${t.id}@r2t'),
     if (runs.contains(Round2Run.combos))
       for (final (t, g) in round2Combos)
         for (final round in ['r1', 'r2'])
