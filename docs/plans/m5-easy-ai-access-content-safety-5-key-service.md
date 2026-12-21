@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Easy AI access & content safety · 5/9 · The key service"
+title: "M5 · Easy AI access & content safety · 5/8 · The key service"
 description: "Fifth plan of the batch (ADR-0027): the minimal key service in services/key_service (AGPL, TypeScript on Cloudflare Workers with D1): register an anonymous install (random install id, App Attest or Play Integrity, an invite code in the beta), create one OpenRouter key per install with a guardrail and a limit through the management API, return it once with an install secret, rotate it on a re-registration, redeem an invite code later; D1 tables for installs, invites, the purchase ledger (used by plan 7) and a daily counter; abuse limits; no request bodies or IP addresses kept. OpenRouter, Apple and Google are behind ports with fakes until the owner opens the accounts (owner step e); nothing is deployed. The OpenAPI spec is generated from the code and checked in CI; the service gets its CI job, its docs page and the deployment view (architecture §7). 0 USD."
 tags: [plan, key-service, cloudflare, workers, d1, typescript, openapi, ai_access, privacy, m5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
@@ -8,18 +8,18 @@ contract_version: 3
 plan_id: key-service
 milestone: M5
 batch: "Easy AI access & content safety"
-revision: 1
+revision: 2
 mode: detailed
 baseline: e2b967d
 ---
-# M5 · Easy AI access & content safety · 5/9 · The key service
+# M5 · Easy AI access & content safety · 5/8 · The key service
 
 Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 5 (the report's plan line 2). Inputs:
 [ADR-0027](../architecture/adr/0027-kritzel-ai-per-install-keys.md); [easy AI access](../evaluations/easy-ai-access.md)
 ("Key handling and abuse", "Recommended architecture", the architecture check I1–I8); decisions 2, 4 and 9 (owner,
 2026-12-21: invite codes with about 1 USD a beta family a month, an account balance of about 20 USD without auto
 top-up, a 10-credit starter for public installs; Cloudflare Workers, the service in this repository); decision 11 as
-clarified (no `:free` models on Kritzel AI keys, **the owner's yes pending**). Mode **detailed**: a second deployable,
+clarified (no `:free` models on Kritzel AI keys, **decided 2026-12-21**: "The rest as recommended"). Mode **detailed**: a second deployable,
 a new process boundary with a contract, secrets, money and abuse.
 
 **When and where:** after plan 4 is merged; worktree `../kritzel-theater-next`, branch `feat/key-service`. It adds the
@@ -129,7 +129,7 @@ GET  /v1/challenge → 200 { challenge }   (App Attest's one-time challenge, kep
   - `[observability] enabled = false` and no `console.*` outside `src/log.ts`, which logs only route, status and a
     duration;
   - a source test enforces this;
-  - the privacy points go into plan 9's policy.
+  - the privacy points go into plan 8's policy.
 - **Secrets** (host only, never in the repository): `OPENROUTER_MANAGEMENT_KEY`, `GUARDRAIL_ID`, `INSTALL_PEPPER`; later
   (plan 7) the store keys. `wrangler.toml` holds only names and non-secret defaults.
 
@@ -153,7 +153,7 @@ flowchart LR
 | 2. The key handed out | Once at registration, with an install secret for later calls; a re-registration with the secret rotates the key | A key lost before it was stored must be recoverable without a second live key; the secret binds later calls to the install without an account | judgement |
 | 3. Invite allowance | 1.00 USD a month (`limit_reset: monthly`, OpenRouter resets on the 1st UTC per its guardrail docs; the key reset date is V3, unverified, harmless for the beta), 3 devices per code, an expiry day | Decision 4 | owner |
 | 4. Starter | 0.05 USD once, only with a verified attestation; none on F-Droid (it never registers) | Decision 4; farming bounded by attestation and the daily cap | owner |
-| 5. No `:free` models | The guardrail's allowlist holds only paid model ids | Decision 11 as clarified (pending): shared free limits, none passes the scan; if the owner wants them, only the guardrail changes | coordinator |
+| 5. No `:free` models | The guardrail's allowlist holds only paid model ids | Decision 11 as clarified (decided 2026-12-21): shared free limits, none passes the scan; free models stay with the own key | coordinator |
 | 6. Attestation now | App Attest verified in the service per Apple's documented steps (CBOR attestation, the certificate chain to Apple's App Attest root, the nonce, the app id `TEAMID.app.kritzeltheater.kritzel_theater` from `APP_ID` config), tested with test vectors from a test CA; Play Integrity through Google's decode API behind the port, fake until owner step e (a Google Cloud project and a service account) | Both need the owner's accounts for a live check; the code and its tests don't | ADR-0027 |
 | 7. Contract | `npm run spec` writes `openapi.json` from the routes; CI fails when it differs; the app's client is generated from it in plan 6 | CLAUDE.md "API contracts" | CLAUDE.md |
 | 8. Services-only PRs | `classify_changes.sh` treats a change only under `services/` like docs for the device jobs (they don't touch the app); the `key-service` job in `ci.yml` runs on every PR that touches `services/` | Saves the ~35-minute device run for service changes | CLAUDE.md CI rules |
@@ -217,3 +217,23 @@ none.
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21: a second deployable
 justified by a secret that may not live in the app; hexagonal in the Workers idiom; the spec from code; data
 minimised to hashes and days). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-21): **approved by the owner** with the batch on PR #163, in these words:
+
+> "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+> audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the see
+> the effort and barriers etc.
+> Language check: the check should first run on the prompt or rather on the data package that is sent to AI before it
+> is sent (block the request and propose a solution based on where the bad language was found). only after that we
+> send and check the response
+> scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+> have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+> check if ios and android offer anything in that regard.
+> The rest as recommended."
+
+"The rest as recommended" settles the open points: the licence exception for Google's Play Integrity and
+Play Billing libraries in the `play` flavour only; decision 11 (free models only with an own key, through the
+setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
+only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
+This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as decided; the privacy plan is plan 8. No change of scope.

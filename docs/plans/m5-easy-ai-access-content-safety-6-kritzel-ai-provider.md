@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Easy AI access & content safety · 6/9 · Kritzel AI in the app"
+title: "M5 · Easy AI access & content safety · 6/8 · Kritzel AI in the app"
 description: "Sixth plan of the batch (ADR-0027): the provider 'Kritzel AI' in ai_access's new part kritzel_ai. It covers: an anonymous install id; App Attest through an own iOS channel and Play Integrity through an own channel in the play flavour; registration with an optional invite code behind the parent gate, through a Dart client generated from the key service's OpenAPI spec; the per-install key and install secret in secure storage; Kritzel AI as the default way for a store build without an own key, with the own key kept as a choice; the allowance left shown as stories; its own consent version naming the project and OpenRouter; the 'allowance used up' message. Architecture §3, §5 (level 1) and §6 updated. Test doubles until owner step e; 0 USD on the eval key; the live end-to-end check is deferred to the project's account."
 tags: [plan, ai_access, kritzel-ai, key-service, app-attest, play-integrity, consent, openapi, m5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
@@ -8,15 +8,15 @@ contract_version: 3
 plan_id: kritzel-ai-provider
 milestone: M5
 batch: "Easy AI access & content safety"
-revision: 1
+revision: 2
 mode: detailed
 baseline: e2b967d
 ---
-# M5 · Easy AI access & content safety · 6/9 · Kritzel AI in the app
+# M5 · Easy AI access & content safety · 6/8 · Kritzel AI in the app
 
 Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 6 (the report's plan line 3). Inputs:
 [ADR-0027](../architecture/adr/0027-kritzel-ai-per-install-keys.md); plans 1 (provider port), 4 (flavours) and 5 (the
-service and its `openapi.json`); decisions 1, 2, 4 (owner, 2026-12-21) and 11 as clarified (**pending**); the
+service and its `openapi.json`); decisions 1, 2, 4 (owner, 2026-12-21) and 11 as clarified (**decided 2026-12-21**: "The rest as recommended"); the
 [rules research](../evaluations/easy-ai-access-rules.md) (Apple 5.1.2(i): name the third party and get explicit
 permission). Mode **detailed**: a new provider, native code on both platforms, a new consent, a generated client.
 
@@ -96,7 +96,7 @@ Needs no account: the service runs locally (`wrangler dev` with the fake provisi
     cropped paper area and the story text to OpenRouter, its processor, without storage for training (deny), no
     account, an anonymous install id);
   - the own-key consent keeps its version;
-  - the wording is drafted here and finalised in plan 9 with the privacy policy.
+  - the wording is drafted here and finalised in plan 8 with the privacy policy.
 
 ```mermaid
 sequenceDiagram
@@ -120,7 +120,7 @@ sequenceDiagram
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
 | 1. Default way in store builds | Kritzel AI when no own key is stored; the own account stays one tap away | The beta's goal: no OpenRouter account needed (Q9 changed) | owner |
-| 2. Allowance shown as stories | `floor(remaining / storyCostUsd)` rounded down to tens below 100 ("about 40 stories"), "fewer than 10" near the end; a note "An AI background clean-up uses about 12 stories" | The coordinator's recommendation: stories, not euros (the owner's yes pending; numbers are config) | coordinator |
+| 2. Allowance shown as stories | `floor(remaining / storyCostUsd)` rounded down to tens below 100 ("about 40 stories"), "fewer than 10" near the end; a note "An AI background clean-up uses about 12 stories" | The coordinator's recommendation: stories, not euros (decided 2026-12-21; numbers are config) | coordinator |
 | 3. Install id | 128 random bits from `Random.secure`, hex, in secure storage with the key and the secret; deleted with "Disconnect Kritzel AI" (which also asks the service to delete the key: a later plan line if not needed for the beta) | No personal account (ADR-0027 decision 7) | ADR-0027 |
 | 4. Generator | openapi-generator's `dart` generator over the committed spec | CLAUDE.md: consumers use generated clients; Apache-2.0 tool, plain `http` output fits the network guard | CLAUDE.md |
 | 5. Test doubles | Fakes for `KeyService` and `InstallAttestation` in unit, widget and integration tests; a local end-to-end run against `wrangler dev` (fake provisioner) by the executor, reported in the PR | Accounts come at owner step e (CLAUDE.md: money and accounts wait for the owner) | owner |
@@ -177,11 +177,30 @@ extensions: running openapi-generator through `npx` (download of the pinned tool
 dependency in the `play` flavour only. No call to the deployed service, OpenRouter's management API or a store. VCS
 writes as the batch pipeline describes. **Licence note:** the Play Integrity library is Google's proprietary SDK, outside
 the licence allowlist; decision 10 ("10. okay") and ADR-0027 decision 6 allow it in the `play` flavour only, which
-the coordinator asks the owner to confirm explicitly with the batch's approval (CLAUDE.md: a licence outside the
-allowlist is the owner's stop). Blocking questions: none (decision 11's answer changes only the guardrail and
-`allowsFreeModels`).
+the owner confirmed with the batch's approval (2026-12-21, "The rest as recommended"; CLAUDE.md, "Hard rules"). Any
+other licence outside the allowlist is still the owner's stop. Blocking questions: none.
 
 ## Review
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21: Kritzel AI inside
 `ai_access` as a part, no new module; the key service as an external node of the app's level 1 and a deployable of
 §7; the generated client over the committed spec). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-21): **approved by the owner** with the batch on PR #163, in these words:
+
+> "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+> audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the see
+> the effort and barriers etc.
+> Language check: the check should first run on the prompt or rather on the data package that is sent to AI before it
+> is sent (block the request and propose a solution based on where the bad language was found). only after that we
+> send and check the response
+> scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+> have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+> check if ios and android offer anything in that regard.
+> The rest as recommended."
+
+"The rest as recommended" settles the open points: the licence exception for Google's Play Integrity and
+Play Billing libraries in the `play` flavour only; decision 11 (free models only with an own key, through the
+setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
+only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
+This revision: decision 11 and the Play Integrity licence exception marked as decided; the privacy plan is plan 8. No change of scope.

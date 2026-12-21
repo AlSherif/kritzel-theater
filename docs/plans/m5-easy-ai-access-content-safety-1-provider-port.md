@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Easy AI access & content safety · 1/9 · The provider port, one repair loop and free models in the settings"
+title: "M5 · Easy AI access & content safety · 1/8 · The provider port, one repair loop and free models in the settings"
 description: "First plan of the batch 'Easy AI access & content safety' (ADR-0027): ai_access gets enforced parts (gateway, settings), a provider port with provider definitions as data (today's OpenRouter connection becomes the first definition), the review's D3 (the gateway chooses each model's output mode, runs the consumer's answer check and one repair send that estimate counts) with E4 (the translator's and the writer's copies of the send-retry-repair loop go), the 'free model busy' message, and the parent-gated setting that shows unmeasured free models with a warning (the picker otherwise offers only measured models). No service, no new provider yet. Live check up to 0.10 USD on the owner's eval key."
 tags: [plan, ai_access, provider, gateway, repair, free-models, settings, m5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
@@ -8,11 +8,11 @@ contract_version: 3
 plan_id: provider-port
 milestone: M5
 batch: "Easy AI access & content safety"
-revision: 1
+revision: 2
 mode: detailed
 baseline: e2b967d
 ---
-# M5 · Easy AI access & content safety · 1/9 · The provider port, one repair loop and free models in the settings
+# M5 · Easy AI access & content safety · 1/8 · The provider port, one repair loop and free models in the settings
 
 Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 1 (replaces the D3 bullets under the
 postponed free-models line, the review's E4 placement, and the "show unmeasured free models" line). Inputs:
@@ -20,8 +20,8 @@ postponed free-models line, the review's E4 placement, and the "show unmeasured 
 possible); the "Story writing" review's D3 ([review](../evaluations/architecture-review-story-writing.md)); the
 "One-tap story" review's E4 ([review](../evaluations/architecture-review-one-tap-story.md)); the owner on free models
 (2026-12-20: "add a setting, which enables display of unknown or unmeasured free models, with an explicit warning";
-2026-12-21, decision 11: "we can allow free models via the settings", the clarification awaits the owner's yes:
-FIRST_DRAFT.md, "Easy AI access: the owner's decisions"). Mode **detailed**: the gateway's public behaviour and every
+2026-12-21, decision 11: "we can allow free models via the settings", the clarification approved on 2026-12-21, "The rest as
+recommended": FIRST_DRAFT.md, "Easy AI access: the owner's decisions"). Mode **detailed**: the gateway's public behaviour and every
 AI consumer's send path change.
 
 **When and where:** first plan of the batch, after the architecture review of "Lighting & looks" is merged; worktree
@@ -129,7 +129,7 @@ flowchart LR
 | 1. Parts in `ai_access` | `gateway` and `settings` now; `safety`, `kritzel_ai`, `purchases` from plans 2, 6, 7 | The batch roughly doubles the module (about 3,500 → 8,000 lines); parts keep each concern graspable like `drawings`, `stories`, `audio` and `theater`; a new top-level module for purchases is not needed while credits are AI budget (I2) | isaqb |
 | 2. Providers as data | `providers.json` with definitions, one adapter `OpenAiCompatibleProvider` | ADR-0026 (open, definition-driven), ADR-0027 decision 1; the own endpoint and Kritzel AI become definitions, not new clients | ADR-0027 |
 | 3. One repair in the gateway | The consumer passes a pure `AnswerCheck`; the gateway sends at most one repair; the writer keeps only its domain repair (lost own lines) on top | D3 (accepted 2026-12-20), E4; today's writer allows three sends: the live check (Decision 6) shows whether one gateway repair plus the domain repair keeps validity | review |
-| 4. Free models | With the family's own key: measured models by default, a parent-gated switch shows the unmeasured free ones with a warning; with Kritzel AI (plan 6): none | The owner's setting (2026-12-20) and decision 11 as clarified (the owner's yes pending; if the owner wants free models in Kritzel AI too, plan 6's guardrail and `allowsFreeModels` change, nothing here) | owner |
+| 4. Free models | With the family's own key: measured models by default, a parent-gated switch shows the unmeasured free ones with a warning; with Kritzel AI (plan 6): none | The owner's setting (2026-12-20) and decision 11 as clarified (decided 2026-12-21: "The rest as recommended") | owner |
 | 5. "Free model busy" | An upstream 429 on a `:free` model (no daily-limit headers, not the key's daily count) → `AiRateLimited(freeModelBusy: true)`, message "This free model is busy; try again in a few minutes or use the paid model" with the AI settings as the way out | [free-models](../evaluations/free-models.md): 210 upstream 429s; "your limit is used up" was wrong | owner 2026-12-20 |
 | 6. Live check | The writer (flow c, 6 stories) and the translator (3 translations) on the default model through the new loop, compared with the stored rounds' validity; up to **0.10 USD** on the owner's eval key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, read only inside the command, never printed; about 2.4 USD left), usage noted before and after | The repair loop moves; validity must not drop | owner budget |
 
@@ -187,3 +187,23 @@ the batch pipeline describes. Blocking questions: none (decision 11's yes change
 ## Review
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21; the parts, the provider
 port as data, D3's placement). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-21): **approved by the owner** with the batch on PR #163, in these words:
+
+> "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+> audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the see
+> the effort and barriers etc.
+> Language check: the check should first run on the prompt or rather on the data package that is sent to AI before it
+> is sent (block the request and propose a solution based on where the bad language was found). only after that we
+> send and check the response
+> scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+> have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+> check if ios and android offer anything in that regard.
+> The rest as recommended."
+
+"The rest as recommended" settles the open points: the licence exception for Google's Play Integrity and
+Play Billing libraries in the `play` flavour only; decision 11 (free models only with an own key, through the
+setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
+only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
+This revision: the free models' decision marked as decided; the numbering. No change of scope.
