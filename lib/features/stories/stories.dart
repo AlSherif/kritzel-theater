@@ -101,6 +101,8 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
         showStageSetsOf,
         stageSetsFocusProvider;
 export 'writing/presentation/create_story_screen.dart' show openCreateStory;
+export 'writing/presentation/library_doors.dart'
+    show LibraryStoryDoors, LibraryTripBar, LibraryTripCollector;
 export 'writing/presentation/library_trip.dart'
     show LibraryTrip, VisitLibrary, visitLibraryOverrides, visitLibraryProvider;
 export 'writing/presentation/story_doors.dart'
