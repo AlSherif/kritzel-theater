@@ -11,7 +11,9 @@ Status: researched 2026-12-20 with plan [easy-ai-access-spike](../plans/m4-singl
 account, no key, no login, no request to a model, no message to a vendor. Every fact below names its source and is
 marked *verified* (read in the official source on 2026-12-20) or *unverified* (memory, a third party, a flattened
 table, or not readable without a login). Nothing here is legal or tax advice: the points a lawyer or a tax adviser must
-check are listed as such. The owner decides everything in "The owner's decisions".
+check are listed as such. The owner decides everything in "The owner's decisions". The follow-up research on the
+vendor questions, the Kids Category and the German business rules: [easy AI access: rules](easy-ai-access-rules.md)
+(2026-12-21).
 
 ## In short
 - **A free model can't carry the beta.** No free model passes for the scan or the parts ([free models](free-models.md)),
@@ -328,42 +330,59 @@ flowchart LR
   module later (I2). They are in the decisions below and in the plan lines.
 
 ## The owner's decisions
-1. **Architecture.** Recommended: keep A (own key, own endpoint) and add Kritzel AI through per-install keys from a
-   minimal key service (C + D). *Alternative:* a full proxy (E): simpler keys, but the project's server sees every
-   drawing. *Or* stay with A only: the beta keeps the OpenRouter hurdle. *Either way:* B (free through project
-   accounts) and F (own model) are out for the beta.
-2. **ADR-0001 and "no accounts".** Recommended: accept the exception (a service that stores only install id, key hash,
-   attestation key id and a purchase ledger, never drawings, prompts or stories) and read "no accounts" as "no personal
-   accounts" (an anonymous install id is allowed). *If no:* only A remains.
-3. **Ask OpenRouter first.** Recommended: you send the vendor questions V1–V5 below before the batch is planned; the
-   batch starts with the answer. *If V1 is "no":* decide between the relay (privacy rule change) and staying with A.
-4. **Beta funding.** Recommended: invite codes with a project-funded monthly allowance of about 1 USD per family, an
-   account balance of about 20 USD without auto top-up, and a starter of 10 credits for later public installs. *Alternative:*
-   no invite codes, attestation only (cheaper to build, any tester's build can register).
-5. **Purchases.** Recommended: consumable packs (e.g. 50 credits for 0.99 EUR, 150 for 2.49 EUR) built in the batch
-   and switched on with the public release; a monthly plan later, once the first families' use is known. *Alternative:*
-   the monthly plan first (Google's subscription fee may be lower, V6).
-6. **Kids Category.** Recommended: not listed in Apple's Kids Category (it bars sending device data to third parties,
-   which every AI path does); a general category, age rating for all, the parent gate on AI, purchases and links.
-7. **Lawyer.** Recommended: before the public release (not needed for a private TestFlight beta with friends' families,
-   *judgement*), a lawyer checks the privacy policy, the consent text, the roles (L4), Art. 8 and COPPA (L5) and the
-   CSAM screening note (O12).
-8. **Business steps.** Recommended: register as a sole trader before selling (the DSA trader address is published),
-   a tax adviser on VAT and income, the stores' paid agreements; an organisation account (D-U-N-S) only if a company
-   is founded. These are your steps; no plan does them.
-9. **Service host and repository.** Recommended: the service in this repository under AGPL (a new top-level folder
-   `services/`), hosted on Cloudflare Workers with D1 (about 5 USD a month). *Alternative:* a small EU VPS (EU company,
-   more operations).
-10. **F-Droid and flavours.** Recommended: introduce a Play and an F-Droid flavour; F-Droid keeps the own key and the
-    own endpoint, without Kritzel AI, purchases or Play Integrity. iOS has one build (App Attest is Apple's own).
-11. **Free models.** Recommended: no free model through the project account for the beta; the 0 USD recheck stays;
-    the unmeasured-free-models setting comes with the batch's picker work (already decided).
-12. **Draft ADR.** Recommended: accept the draft below (numbered when accepted). *If changed:* the batch follows the
-    changed version.
+The owner answered on 2026-12-21 (FIRST_DRAFT.md, "Easy AI access: the owner's answers"): **decided** 2, 4, 9
+and 12; **researched** by the follow-up spike 3, 6 and 8 ([easy AI access: vendor rules, German business rules and
+the Kids question](easy-ai-access-rules.md), plan [easy-ai-access-rules-spike](../plans/m4-single-easy-ai-access-rules-spike.md));
+**open** 1, 5, 7, 10 and 11.
+
+1. **Open (implied by 12, waits for the owner's confirmation).** **Architecture.** Recommended: keep A (own key, own
+   endpoint) and add Kritzel AI through per-install keys from a minimal key service (C + D). *Alternative:* a full proxy
+   (E): simpler keys, but the project's server sees every drawing. *Or* stay with A only: the beta keeps the OpenRouter
+   hurdle. *Either way:* B (free through project accounts) and F (own model) are out for the beta.
+2. **Decided 2026-12-21 ("okay, sounds fine").** **ADR-0001 and "no accounts".** Recommended: accept the exception (a
+   service that stores only install id, key hash, attestation key id and a purchase ledger, never drawings, prompts or
+   stories) and read "no accounts" as "no personal accounts" (an anonymous install id is allowed). *If no:* only A
+   remains.
+3. **Researched 2026-12-21** ("can you start a spike to research that?"): V1–V8 answered as far as public sources allow,
+   messages drafted for the owner to send ([rules](easy-ai-access-rules.md), "Vendor questions V1–V8"). **Ask OpenRouter
+   first.** Recommended: you send the vendor questions V1–V5 below before the batch is planned; the batch starts with
+   the answer. *If V1 is "no":* decide between the relay (privacy rule change) and staying with A.
+4. **Decided 2026-12-21 ("okay.").** **Beta funding.** Recommended: invite codes with a project-funded monthly allowance
+   of about 1 USD per family, an account balance of about 20 USD without auto top-up, and a starter of 10 credits for
+   later public installs. *Alternative:* no invite codes, attestation only (cheaper to build, any tester's build can
+   register).
+5. **Open;** the follow-up recommends the subscription first ([rules](easy-ai-access-rules.md), "Updated
+   recommendations"). **Purchases.** Recommended: consumable packs (e.g. 50 credits for 0.99 EUR, 150 for 2.49 EUR)
+   built in the batch and switched on with the public release; a monthly plan later, once the first families' use is
+   known. *Alternative:* the monthly plan first (Google's subscription fee may be lower, V6).
+6. **Researched 2026-12-21** (the owner: clean the metadata; are drawings then still personal information?): Apple 5.1.4
+   lists drawings as children's personal information, so still no Kids Category ([rules](easy-ai-access-rules.md),
+   "Question 6"). **Kids Category.** Recommended: not listed in Apple's Kids Category (it bars sending device data to
+   third parties, which every AI path does); a general category, age rating for all, the parent gate on AI, purchases
+   and links.
+7. **Open;** the follow-up adds points to the lawyer's list ([rules](easy-ai-access-rules.md)). **Lawyer.** Recommended:
+   before the public release (not needed for a private TestFlight beta with friends' families, *judgement*), a lawyer
+   checks the privacy policy, the consent text, the roles (L4), Art. 8 and COPPA (L5) and the CSAM screening note (O12).
+8. **Researched 2026-12-21** ("research please what the rules are in germany"): the steps in order in
+   [rules](easy-ai-access-rules.md), "What you have to do, in order". **Business steps.** Recommended: register as a
+   sole trader before selling (the DSA trader address is published), a tax adviser on VAT and income, the stores' paid
+   agreements; an organisation account (D-U-N-S) only if a company is founded. These are your steps; no plan does them.
+9. **Decided 2026-12-21 ("ok"):** Cloudflare Workers, the service in this repository. **Service host and repository.**
+   Recommended: the service in this repository under AGPL (a new top-level folder `services/`), hosted on Cloudflare
+   Workers with D1 (about 5 USD a month). *Alternative:* a small EU VPS (EU company, more operations).
+10. **Open.** **F-Droid and flavours.** Recommended: introduce a Play and an F-Droid flavour; F-Droid keeps the own key
+    and the own endpoint, without Kritzel AI, purchases or Play Integrity. iOS has one build (App Attest is Apple's
+    own).
+11. **Open.** **Free models.** Recommended: no free model through the project account for the beta; the 0 USD recheck
+    stays; the unmeasured-free-models setting comes with the batch's picker work (already decided).
+12. **Decided 2026-12-21 ("fine"):** the draft ADR is accepted; it implies decision 1's architecture, which waits for
+    the owner's confirmation; numbered when the batch is planned. **Draft ADR.** Recommended: accept the draft below
+    (numbered when accepted). *If changed:* the batch follows the changed version.
 
 ## Draft ADR (proposed, unnumbered)
 **ADR-00xx: Kritzel AI: per-install OpenRouter keys from a minimal key service**
-Status: *proposed* by the easy AI access spike (2026-12-20); numbered when the owner accepts it.
+Status: *proposed* by the easy AI access spike (2026-12-20); accepted by the owner on 2026-12-21 (decision 12,
+"fine"), numbered when the implementation batch is planned, after the owner confirms decision 1.
 
 **Context.** Beta families must scan and get stories without an OpenRouter account (Q9 changed 2026-12-20). ADR-0001
 rules out an own backend, CLAUDE.md rules out secrets in code and personal accounts and keeps drawings away from
