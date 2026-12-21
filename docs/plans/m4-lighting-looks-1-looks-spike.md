@@ -241,3 +241,13 @@ revision 2 covered by that approval and the owner's decisions named above.
   field for the moonlight's or evening sun's target) 0.0175 USD; usage after 3.5624 USD (+0.0346, cap 0.50). All 48
   answers valid, ids known and within the ranges; toolkit uses 11/7 (r1) → 6/5 (r2); answers in
   `docs/evaluations/looks/raw/`. Decision: the lab plays `lightOn` for the moonlight and the evening sun.
+- T6: two tours on an own iPhone 18 Pro simulator clone (128 + 10 crayon pictures) and the 48 answers played in the
+  lab; fixes after the first tour (deeper night colour per strength, no sun pool at night, stronger mood and season
+  grades, a magic glow keeps a pool at night, sun variants on a drawn sun, the dusk light aimed away from the sun,
+  boring's shimmer halved, the forked flash 0.8) and after the answers (the night colour's least brightness per
+  strength, `LookGrade.atNight` fades a mood's darkening and vignette with the night). Bench (`LOOKS_LAB_AUTO=bench`,
+  18 cases) on an own Android emulator (Pixel 7 size, API 34, animations off) and the simulator: 60 fps everywhere,
+  worst case iPhone raster p90 7.0 ms with 214 of 300 particles; emulator deleted afterwards. Report
+  `docs/evaluations/looks.md` with 11 picture sheets (JPEG, quality 62), rubric 67–70 of 72, findings K1–K15.
+  Decision: a separate `LOOKS_LAB_AUTO=bench` in the looks lab rather than extending `LIGHTING_LAB_AUTO` (the looks
+  lab owns the looks' cases).
