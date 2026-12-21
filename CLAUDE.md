@@ -2,7 +2,9 @@
 
 A Flutter app for families: photograph a kid's drawing → cut out the figures as sprites (on device) → name them with a
 vision LLM → generate a short story script from a prompt or the user's own lines → play it as a live paper-puppet theater
-(Flame) with captions and on-device TTS. App only, no own backend; AI calls go to OpenRouter with the parent's own key.
+(Flame) with captions and on-device TTS. One app plus one minimal key service (ADR-0027: per-install keys for "Kritzel
+AI", never sees drawings), no other backend; AI calls go straight from the app to OpenRouter with the parent's own key
+or a per-install Kritzel AI key.
 
 - **Product decisions and research:** `FIRST_DRAFT.md` (record new product decisions there, with a date)
 - **Architecture:** `docs/` (OKF bundle; architecture document, ADRs, module pages, plans)
@@ -72,7 +74,15 @@ vision LLM → generate a short story script from a prompt or the user's own lin
   architecture review of "Lighting & looks". "Lighting & looks" (approved by the owner 2026-12-20: "The rest you got
   right, go ahead, make the plans and implement as planned."; plans written, revision 1 each,
   `docs/plans/m4-lighting-looks-*`, 6 plans: looks-spike → glow-tags → script-format-v4 → scene-looks →
-  lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40); after its review, the extensibility spike; the offline batch and `.story` sharing before the beta. The UI design
+  lights-and-toolkit → writer-looks (with the batch close-out); budget 1.00 USD: 0.50 + 0.10 + 0.40); after its review, the M5 batch "Easy AI access & content safety" (approved
+  by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
+  `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
+  build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
+  close-out); ADR-0027 accepted), then the extensibility spike; the offline batch, `.story` export and import, the M5
+  audio spike and the basic figure animation, then the beta preparation (owner, 2026-12-21: beta in Germany; target
+  countries the UK, Germany, Austria, Switzerland and Ireland). The image check spike
+  (`docs/plans/m5-single-image-check-spike.md`, 0 USD, its own worktree) runs alongside, off the batch's path; the image
+  check itself runs only on export or upload and is planned after the spike, by the owner's decision. The UI design
   exploration (with a logo idea and app icon sketches) starts right after "Story writing" closes (owner, 2026-12-20).
   Single-plan spikes alongside, approved by the owner 2026-12-20, each in its own worktree with 0 USD: the free scan
   model spike (`docs/plans/m4-single-free-scan-model-spike.md`), the on-device inpainting models spike
@@ -144,13 +154,20 @@ vision LLM → generate a short story script from a prompt or the user's own lin
 ## Hard rules
 - **License AGPL-3.0.** SPDX header (`// SPDX-License-Identifier: AGPL-3.0-or-later`) in every source file.
   Only permissive dependency licences (MIT, BSD, Apache-2.0, Zlib, ISC) plus MPL-2.0 (file-level copyleft, App Store compatible), enforced by `scripts/check_licenses.sh`. No GPL, LGPL or AGPL: it would block App Store builds and dual licensing; an exception needs the owner's decision.
-- **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most).
+  Exception (owner, 2026-12-21, ADR-0027): Google's proprietary Play Integrity and Play Billing libraries, in the
+  Android `play` flavour only (native Gradle dependencies, outside the Dart check; the `fdroid` flavour carries neither).
+- **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most). With
+  ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
+  nor Kritzel AI or purchases (planned in the batch "Easy AI access & content safety").
 - **CLA:** no outside contribution is merged until its author has signed the CLA (needed for App Store builds and dual licensing).
 - **Kids' privacy:** drawings stay on device. Only the cropped paper area goes to OpenRouter, only after parent consent,
-  never in the background, always with `provider.data_collection: "deny"`. No analytics, no accounts, no logging of
-  images, prompts or story text. Speech is recognized on the device; exception: the platform speech recognition,
+  never in the background, always with `provider.data_collection: "deny"`. No analytics, no personal accounts (an
+  anonymous random install id for Kritzel AI is allowed, ADR-0027), no logging of images, prompts or story text. The key
+  service never receives drawings, prompts or story text and keeps no request bodies or IP addresses (ADR-0027). Speech is recognized on the device; exception: the platform speech recognition,
   which may send the voice to Apple or Google, only when a parent switched it on (owner, 2026-12-19).
-- **No secrets in code.** The OpenRouter key lives only in `flutter_secure_storage`. Model names are config, not hard-coded.
+- **No secrets in code.** The OpenRouter key and the per-install Kritzel AI key live only in `flutter_secure_storage`;
+  the key service's management and store keys only in its host's secret store (ADR-0027). Model names are config, not
+  hard-coded.
 - **The story model is the central contract** between LLM, player and editor (ADR-0003): Dart types in `stories` (the part
   `script` and `Story` with its sealed StoryContent; ADR-0023); JSON formats are serializers. Any change to the persisted storage
   format: bump its version, update its JSON Schema and fixtures, add a migration so old stories and `.story` files still load.
@@ -256,7 +273,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 
 ## Project specifics
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
-- **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app, no backend.
+- **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app; outside it one minimal key service (`services/key_service/`, TypeScript on Cloudflare Workers with D1, AGPL, ADR-0027; planned in the batch "Easy AI access & content safety").
 - **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `audioplayers` + `record` (`audio`; `record` for the recordings), `flutter_onnxruntime` (`audio`: the own voices; `drawings`: the cut-out model), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`); on-device speech-to-text through own channels in `audio` (ADR-0024); planned: go_router (when deep links or many routes need it); Android + iOS, phones and tablets.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`.
 - **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
@@ -272,9 +289,9 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Use cases (owner, 2026-12-20; ADR-0002 amendment):** a process (scan a photo, cut figures, make a stage set, write a story) is a use case in the owning module's (or part's) `domain/` (`…_use_case.dart`, ports in, results or a progress stream out, no `BuildContext`, `Navigator`, widgets or `Ref`); screens and controllers call it and keep only UI state; a cross-module task's orchestrator lives in the module that owns the task; applied from the first plan of "One-tap story" on and by every plan that touches a process, no refactor of the whole app at once.
 - **Outside the modules:** `lib/main.dart` + `lib/app/` = composition root (shell, settings hub, wiring; a router later); `lib/core/` = technical helpers without business rules, imports no module.
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
-- **API contracts:** none provided across a process boundary. OpenRouter is consumed through a hand-written client in `ai_access/data` (ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
+- **API contracts:** the key service's HTTP API (planned, ADR-0027): an OpenAPI spec generated from the service's code, committed and checked in CI, the app's client generated from it. OpenRouter is consumed through a hand-written client in `ai_access/data` (ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram and the modules' level-2 diagrams with the code).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
 - **Commit scopes:** the module names (`resources`, `audio` and `editor` included) plus `app`, `core`, `docs`, `ci`, `deps`.
-- **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `stories/script`; domains reach AI only through their own ports.
+- **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there; to the key service only the install id, attestation, an invite code and purchase receipts, ADR-0027), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `stories/script`; domains reach AI only through their own ports.
 <!-- /arch:project-specifics -->
