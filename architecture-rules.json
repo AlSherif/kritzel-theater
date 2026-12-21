@@ -28,8 +28,9 @@
     "audio": {
       "playback": [],
       "voices": ["playback", "dictation"],
-      "recordings": ["playback"],
-      "dictation": []
+      "recordings": ["playback", "hints"],
+      "dictation": ["playback"],
+      "hints": ["voices", "playback"]
     },
     "stories": {
       "script": [],

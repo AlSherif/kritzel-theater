@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/dictation/data/dictation_preferences.dart';
 import 'package:kritzel_theater/features/audio/dictation/dictation.dart';
+import 'package:kritzel_theater/features/audio/playback/playback.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,6 +75,25 @@ void main() {
   }
 
   Future<bool> allowed() => DictationPreferences().allowDeviceService();
+
+  testWidgets(
+      'holds the sound focus from the tap until listening ends (plan '
+      'screen-hints)', (tester) async {
+    final dictation = FakeDictation(DictationAvailability.onDevice);
+    await pump(tester, dictation);
+    final focus =
+        ProviderScope.containerOf(tester.element(key('dictationButton')))
+            .read(soundFocusProvider);
+    final hint = focus.claim(SoundUse.hint);
+    await tapMic(tester);
+    expect(hint.held, isFalse, reason: 'a playing hint stops');
+    expect(focus.holder?.use, SoundUse.dictation);
+    dictation.hear('Hello', isFinal: true);
+    await dictation.end();
+    await tester.pumpAndSettle();
+    expect(focus.holder, isNull);
+    expect(texts, ['Hello']);
+  });
 
   for (final (size, label) in sizes) {
     group('on a $label', () {

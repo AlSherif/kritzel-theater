@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/audio/audio.dart'
+    show SoundUse, soundFocusProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
@@ -219,6 +221,22 @@ void main() {
     expect(find.text('open'), findsOneWidget);
     expect(voice.stops, greaterThan(0));
     expect(voice.lines, hasLength(1));
+  });
+
+  testWidgets(
+      'the show holds the sound focus while the theater is open (plan '
+      'screen-hints)', (tester) async {
+    voice = FakeVoice(log, manual: true);
+    await pumpHome(tester);
+    final focus = ProviderScope.containerOf(tester.element(find.text('open')))
+        .read(soundFocusProvider);
+    final hint = focus.claim(SoundUse.hint);
+    await openTheater(tester);
+    expect(hint.held, isFalse, reason: 'a playing hint stops');
+    expect(focus.holder?.use, SoundUse.show);
+    await tester.tap(find.byKey(const ValueKey('close')));
+    await tester.pumpAndSettle();
+    expect(focus.holder, isNull);
   });
 
   testWidgets('the close button is labelled in German', (tester) async {

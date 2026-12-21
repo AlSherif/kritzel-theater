@@ -100,14 +100,19 @@ in `architecture-rules.json`). `voices` uses `dictation` only to show its `Dicta
 %% arch:level-2 audio
 flowchart LR
   subgraph audio_["audio (level-1 block; public entry audio.dart)"]
-    playback["playback<br/>AudioPlayback, Clip, DevicePlayback"]
+    playback["playback<br/>AudioPlayback, Clip, DevicePlayback, SoundFocus"]
     voices["voices<br/>VoiceSource, SpokenLine, RoutingVoice, own Piper voices, packs, clip cache,<br/>system voices, Personal Voice, voice preferences, Voices settings"]
     recordings["recordings<br/>Recording, RecordingCatalog, Recorder, audio.sqlite, record sheet, Sounds tab"]
     dictation["dictation<br/>Dictation, dictationRoute, channels, setting, ensureDictation, DictationButton"]
+    hints["hints<br/>ScreenHint, ScreenHints, HintMemory, hint setting"]
   end
   voices -- "play clips" --> playback
   voices -- "the dictation setting in the Voices settings" --> dictation
-  recordings -- "listen, play" --> playback
+  recordings -- "listen, play; claims the sound focus" --> playback
+  recordings -- "the record sheet's hint" --> hints
+  dictation -- "claims the sound focus" --> playback
+  hints -- "the narrator's voice" --> voices
+  hints -- "the sound focus" --> playback
 ```
 
 ## Voices (part `voices`)
