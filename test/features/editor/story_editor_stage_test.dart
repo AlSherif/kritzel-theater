@@ -276,6 +276,10 @@ void main() {
       await tap(tester, 'editorSwapBackdrop');
       expect(key('screenChoicePaper'), findsOneWidget);
       await tap(tester, 'screenChoice-garden-${set.screens.single.id.value}');
+      // The stage shows paper until the screen is resolved (real I/O, no spinner): wait for it.
+      await pumpUntilRealIo(
+          tester, () => game(tester).views.single.backdrop is ImageBackdrop,
+          what: 'the chosen screen resolved on stage');
       expect(game(tester).views.single.backdrop, isA<ImageBackdrop>(),
           reason: 'the screen as resolved');
 

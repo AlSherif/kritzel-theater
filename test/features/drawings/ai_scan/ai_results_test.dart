@@ -28,6 +28,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
 
 import 'fake_analyzer.dart';
 import '../library_tabs/library_tab_harness.dart';
+import '../../../support/real_io.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -414,6 +415,21 @@ void main() {
     String shownName(WidgetTester tester) =>
         inView<TextField>(tester, 'figureName').controller!.text;
 
+    /// Confirms "back to the background" for the figure in view and waits until its page has
+    /// gone. The delete is real I/O without a spinner, so a settle of a fixed number of quiet
+    /// rounds can end before it on a loaded runner (the flaky "Picture 2" vs. "Figure 1 of 1",
+    /// and a figure still stored).
+    Future<void> confirmToBackground(WidgetTester tester) async {
+      final name = shownName(tester);
+      await h.tapKey(tester, 'aiResultsToBackgroundYes');
+      await pumpUntilRealIo(
+          tester,
+          () => !allInView<TextField>(tester, 'figureName')
+              .any((field) => field.controller!.text == name),
+          what: "$name's page to go");
+      await h.settle(tester);
+    }
+
     for (final (size, label) in librarySizes) {
       for (final locale in ['en', 'de']) {
         testWidgets(
@@ -634,7 +650,7 @@ void main() {
                 .of(h.figures['Mia']!.id)!
                 .finding;
         await h.tapKey(tester, 'aiResultsToBackground');
-        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        await confirmToBackground(tester);
         expect(await figure('Mia'), isNull);
         // Her finding is rejected: the cut assist never offers it again (plan
         // exploration-fixes, Decision 1).
@@ -654,7 +670,7 @@ void main() {
         await next(tester);
         expect(shownHeading(tester), l10n.aiResultsFigure(2, 2));
         await h.tapKey(tester, 'aiResultsToBackground');
-        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        await confirmToBackground(tester);
         expect(await figure('House'), isNull);
         await paintedOnce(2);
         expect(shownHeading(tester), l10n.aiScanPicture(2));
@@ -665,7 +681,7 @@ void main() {
         expect(shownHeading(tester), l10n.aiResultsFigure(2, 2));
         expect(shownName(tester), 'Ball');
         await h.tapKey(tester, 'aiResultsToBackground');
-        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        await confirmToBackground(tester);
         expect(await figure('Ball'), isNull);
         expect(shownHeading(tester), l10n.aiResultsFigure(1, 1));
         expect(shownName(tester), 'Sun');
@@ -676,7 +692,7 @@ void main() {
         expect(shownHeading(tester), l10n.aiResultsFigure(1, 1));
         expect(shownName(tester), 'Tree');
         await h.tapKey(tester, 'aiResultsToBackground');
-        await h.tapKey(tester, 'aiResultsToBackgroundYes');
+        await confirmToBackground(tester);
         expect(await figure('Tree'), isNull);
         expect(shownHeading(tester), l10n.aiScanPicture(2));
         await h.tapKey(tester, 'aiResultsPrevious');
