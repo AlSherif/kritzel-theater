@@ -145,3 +145,19 @@ Revision 1 — self-review and an `isaqb-software-architect` check in planning m
 operation of the existing `DrawingAnalyzer` port in `ai_scan`, the record is owned by `drawings`' library like the
 parts record, the process is a use case in `ai_scan/domain`, the screens are the existing AI results and figure sheet
 (reuse rule). Approved by the owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/ask-the-ai-again` from `origin/main` 1d9b185 (plan 6 merged as PR #157) plus plan 6's
+  closing notes commit c2d4149; baseline fe5f95c (since then plans 1–6: `FindParts`, parts format 2 with the mouth,
+  descriptions v3, the one-tap chain; the request, record and apply pieces this plan reuses are as it describes);
+  worktree clean before the first edit.
+- T1 done (bca5aec): `DrawingAnalyzer.assessFigure`/`estimateFigure`, `FigureInput`, `canAssessFigure` (= the parts
+  rule), `FigureAssessment` (the `FigureFinding` with model, cost, language; `extras` = the finding's);
+  `figure_assessment_request.dart` reuses the scan's figure node: `scanFigureProperties` and `figureFieldLines()` were
+  extracted from `scan_request.dart` (the scan's prompt and schema checked byte-identical before/after) and the
+  assessment asks them without `box` and `colours` (colours measured on the device; a `box`/`colours` the model sends
+  anyway is kept in the extras, never applied); `readFigureFinding` shared with the scan parser; the name and "what" go
+  as the parts request's text part (`partsFigureText`, one wording for both); an answer with none of the asked fields is
+  invalid output. Every analyzer fake (unit, three integration tests, `tool/marionette_main.dart`) gained the two
+  methods. Adapter and parser tests on recorded answers (`assessment_valid.json`, `assessment_extras.json`).
+  `flutter test test/features/drawings/ai_scan`: 198 passed.
