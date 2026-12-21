@@ -92,7 +92,10 @@ void main() {
     }
 
     final heard = <String>[];
+    // Each pump a new scope (its own key): the app's scope between the two harness pumps has more
+    // overrides, which a scope can't drop or add when it is updated.
     Widget harness() => ProviderScope(
+          key: UniqueKey(),
           overrides: [dictationProvider.overrideWithValue(dictation)],
           child: MaterialApp(
             locale: locale,

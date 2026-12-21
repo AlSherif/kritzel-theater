@@ -280,7 +280,10 @@ void main() {
 
       // A paid send (the bundled default model) that would cost 2 cents: the parent gate.
       final result = <bool>[];
+      // A new scope (its own key): the app's scope above has more overrides, which a scope
+      // can't drop when it is updated.
       await tester.pumpWidget(ProviderScope(
+        key: UniqueKey(),
         overrides: [openRouterClientProvider.overrideWithValue(client)],
         child: MaterialApp(
           locale: locale,
