@@ -145,8 +145,10 @@ class LibraryStoryWorld {
   }
 
   /// Taps the widget with [key] once it is built (scrolled to in the screen's list if it isn't
-  /// yet) and free to take the tap; then settles.
-  Future<void> tapKey(WidgetTester tester, String key) async {
+  /// yet) and free to take the tap; then settles, unless [settled] is false (the theater's game
+  /// loop never settles).
+  Future<void> tapKey(WidgetTester tester, String key,
+      {bool settled = true}) async {
     final finder = find.byKey(ValueKey(key));
     final clock = Stopwatch()..start();
     while (!shows(finder)) {
@@ -171,7 +173,11 @@ class LibraryStoryWorld {
       await tester.pump();
     }
     await tester.tap(free.first);
-    await settle(tester);
+    if (settled) {
+      await settle(tester);
+    } else {
+      await tester.pump();
+    }
   }
 }
 
