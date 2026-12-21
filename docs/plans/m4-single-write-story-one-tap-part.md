@@ -222,3 +222,8 @@ accounts). Blocking questions: none.
 Revision 1 — self-review done (stranger test); approved by the owner's message of 2026-12-21 quoted above.
 
 ## Execution notes (nonbinding)
+- Step 1 (before the plan): the plan review-fixes-one-tap-story closed on this branch (notes commit cherry-picked,
+  `Done` line, old branch deleted after checking only its plan file differed).
+- T1 done: `WriteStory` (`writing/domain/write_story_use_case.dart`), `StoryToWrite`, the end types,
+  `writeStoryProvider`; `write_story_test.dart` 18 tests pass; `FakeScriptAuthor.castOptionalInWrite` added for the
+  sources rule.

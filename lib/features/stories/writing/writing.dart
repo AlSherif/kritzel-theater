@@ -91,6 +91,19 @@ export 'domain/story_translator.dart'
         TranslationInvalid,
         TranslationProblem,
         TranslationTooLong;
+export 'domain/write_story_use_case.dart'
+    show
+        ChangeEnd,
+        ChangeFailed,
+        Changed,
+        ChangedLate,
+        StoryToWrite,
+        WriteEnd,
+        WriteFailed,
+        WriteFailure,
+        WriteStory,
+        Written,
+        WrittenLate;
 export 'domain/translate_story_use_case.dart'
     show TranslateStory, TranslationNotStored, withoutRecordings;
 export 'presentation/create_story_screen.dart'
@@ -117,4 +130,5 @@ export 'presentation/writing_providers.dart'
         scriptAuthorProvider,
         storyMaterialProvider,
         storyTranslatorProvider,
-        translateStoryProvider;
+        translateStoryProvider,
+        writeStoryProvider;

@@ -16,6 +16,7 @@ import '../domain/one_tap_story_use_case.dart';
 import '../domain/script_author.dart';
 import '../domain/story_translator.dart';
 import '../domain/translate_story_use_case.dart';
+import '../domain/write_story_use_case.dart';
 
 /// The writer (plan script-author): on `ai_access`'s gateway, the story slot.
 final scriptAuthorProvider = Provider<ScriptAuthor>(
@@ -28,6 +29,14 @@ final storyMaterialProvider = Provider<StoryMaterial>((ref) => StoryMaterial(
       ref.watch(stageSetLibraryProvider),
       usage: ref.watch(storiesResourceUsageProvider),
       tagLabels: fixedTagLabelsIn,
+    ));
+
+/// "Write a story" as a use case (review E2): the request from the libraries, the writer and
+/// the story store; the maker and the one-tap ways share it.
+final writeStoryProvider = Provider<WriteStory>((ref) => WriteStory(
+      material: ref.watch(storyMaterialProvider),
+      author: ref.watch(scriptAuthorProvider),
+      library: ref.watch(storyLibraryProvider),
     ));
 
 /// The labels of the fixed tag words (`TagCategory.fixedWords`) in [language] (`de`, `en`),
