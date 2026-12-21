@@ -140,6 +140,9 @@ class TheaterGame extends FlameGame implements StagePort {
   /// How each figure's sprite is drawn, as the image port reported it (small; kept for the
   /// stage's lifetime, also for scenery figures whose images come and go).
   final Map<FigureRef, SpriteOrientation> _orientations = {};
+
+  /// Where each figure's mouth is on its sprite (plan mouths; none: it wobbles when it talks).
+  final Map<FigureRef, SpriteBox> _mouths = {};
   late final SceneDrawings _drawings = SceneDrawings(_decodeScenery);
   final Map<RoleId, FigureComponent> _onStage = {};
 
@@ -307,7 +310,10 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The sprite bytes of [figure]; notes its orientation.
   Future<Uint8List?> _figureBytes(FigureRef figure) async {
     final image = await _images.figure(figure);
-    if (image != null) _orientations[figure] = image.orientation;
+    if (image != null) {
+      _orientations[figure] = image.orientation;
+      if (image.mouth case final mouth?) _mouths[figure] = mouth;
+    }
     return image?.bytes;
   }
 
@@ -600,6 +606,7 @@ class TheaterGame extends FlameGame implements StagePort {
     for (final figure in leaving.keys) {
       figure
         ..endCue()
+        ..stopTalking()
         ..setDimmed(false);
     }
     _speakerLeft();
@@ -1007,7 +1014,9 @@ class TheaterGame extends FlameGame implements StagePort {
     // A role that is not on stage gets no figure cue (and no spotlight).
     final speaker = _onStage[role];
     if (speaker == null) return;
-    speaker.startCue(style);
+    speaker
+      ..startCue(style)
+      ..startTalking(cueMoves: style.moves);
     if (style == SpeakerCueStyle.spotlight) {
       for (final figure in _onStage.values) {
         if (!identical(figure, speaker)) figure.setDimmed(true);
@@ -1019,6 +1028,7 @@ class TheaterGame extends FlameGame implements StagePort {
     for (final figure in _onStage.values) {
       figure
         ..endCue()
+        ..stopTalking()
         ..setDimmed(false);
     }
     vignette.show(false);
@@ -1095,6 +1105,7 @@ class TheaterGame extends FlameGame implements StagePort {
       orientation: _orientationOf(figureRef, sprite),
       art: size,
       artComponent: art,
+      mouth: sprite == null ? null : _mouths[figureRef],
       position: foot.clone(),
     )
       ..scale.setValues(scale, scale)

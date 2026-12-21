@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/library_model.dart'
+    show DescriptionSource, FigureDescription, NormRect;
 import 'package:kritzel_theater/features/theater/performance/domain/stage_preview.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/show_choice.dart';
@@ -186,6 +188,9 @@ void main() {
       final sprite = (await images.figure(const FigureRef('f')))!;
       expect(sprite.bytes, [1]);
       expect(sprite.orientation, const SpriteOrientation(SpriteView.top, 135));
+      // Plan mouths: the mouth the parts request found, as the theater's own box.
+      expect(sprite.mouth, const SpriteBox(0.4, 0.3, 0.6, 0.4));
+      expect((await images.figure(const FigureRef('g')))!.mouth, isNull);
       expect(await images.drawing(const DrawingRef('d')), [2]);
       expect(await images.figure(const FigureRef('x')), isNull);
       expect(await images.drawing(const DrawingRef('x')), isNull);
@@ -218,11 +223,21 @@ class _FakeStageSets implements StageSetCatalog {
 class _FakeLibrary implements FigureCatalog {
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async =>
-      id.value == 'f' ? Uint8List.fromList([1]) : null;
+      id.value == 'f' || id.value == 'g' ? Uint8List.fromList([1]) : null;
 
   @override
-  Future<Figure?> figure(FigureId id) async => id.value == 'f'
-      ? libFigure('f', orientation: FigureOrientation.top(135))
+  Future<Figure?> figure(FigureId id) async => switch (id.value) {
+        'f' => libFigure('f', orientation: FigureOrientation.top(135)),
+        'g' => libFigure('g'),
+        _ => null,
+      };
+
+  @override
+  Future<FigureMetadata?> figureMetadata(FigureId id) async => id.value == 'f'
+      ? FigureMetadata(
+          description: FigureDescription(
+              mouth: NormRect(0.4, 0.3, 0.6, 0.4),
+              source: DescriptionSource.ai))
       : null;
 
   @override
