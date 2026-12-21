@@ -3,11 +3,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/voices/data/bundled_voice_packs.dart';
 import 'package:kritzel_theater/features/audio/voices/data/personal_voice_channel.dart';
@@ -20,6 +18,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
@@ -89,7 +88,7 @@ void main() {
 
     bool shows(Finder finder) => finder.evaluate().isNotEmpty;
 
-    await tester.pumpWidget(const ProviderScope(child: KritzelTheaterApp()));
+    await pumpKritzelApp(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settings')));
     await tester.pumpAndSettle();

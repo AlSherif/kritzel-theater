@@ -5,10 +5,8 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
@@ -26,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
 
 /// "Ask the AI again" on a real device with a fake AI (no key, no request leaves the device;
 /// plan ask-the-ai-again): the AI scan found a fox in a drawing and called it "Foxy"; the
@@ -121,13 +120,10 @@ void main() {
       final analyzer = _AssessAnalyzer(locale);
 
       await binding.convertFlutterSurfaceToImage();
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          drawingLibraryProvider.overrideWithValue(library),
-          drawingAnalyzerProvider.overrideWithValue(analyzer),
-        ],
-        child: const KritzelTheaterApp(),
-      ));
+      await pumpKritzelApp(tester, overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        drawingAnalyzerProvider.overrideWithValue(analyzer),
+      ]);
       await tester.pumpAndSettle();
       await tapKey(tester, 'library');
       await tapKey(tester, 'libraryTab-figures');
