@@ -105,6 +105,12 @@ void main() {
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        // CI's emulators start with animations off, which the stage reads as reduced
+        // motion (nothing moves); this test is about the motion, so it turns them on.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: false),
+          child: child!,
+        ),
         home: TheaterScreen(
           script: script,
           language: 'en-US',
