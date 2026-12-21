@@ -224,3 +224,14 @@ parts record, the process is a use case in `ai_scan/domain`, the screens are the
 - Pushed `feat/ask-the-ai-again` at 75e7f89; PR #158 https://github.com/AlSherif/kritzel-theater/pull/158; runs: CI
   50753649568, Platform 50753649666 (CLA 50753649606 done). Not merged by this session; this note is local only
   (not pushed, to spare a platform rerun).
+- Platform fix (coordinator's follow-up, 2026-12-21): PR #158's `android-test (phone 2/3)` failed at
+  `cut_out_model_test.dart:107` twice (and `ai_settings_test` once at its withdraw step). Not plan 7's code (it doesn't
+  touch the review's load path): the new test file moved `cut_out_model_test` to second place in the shard, starting
+  about 2 min after the emulator's cold boot (failed at 2:04 and 2:11 after boot, passed at 2:42 and, in the nightly,
+  4:54), when the boot's background work pushes the first model cut past the cut assist's 30 s limit. Fixed in CI, not
+  the app (the 30 s is a product rule for real phones): `DEVICE_SETTLE` hook in `run_integration_tests.sh` with
+  `android_settle.sh` (waits until the 1-minute load < 2, at most 240 s; self-test cases added), the test names the
+  model call's outcome on failure, `ai_settings_test` waits for the Withdraw button. Local check on an own API 34 phone
+  clone (2 cores, rebooted, as CI: build-once APK, `SHARD=2/3`): settled after 107 s, all 11 files passed (cut_out_model
+  82 s); clone deleted. Gates: format, analyze, runner self-test, SPDX, boundaries, docs validator passed.
+- Push intent: push the fix to `feat/ask-the-ai-again` and refresh PR #158's body.
