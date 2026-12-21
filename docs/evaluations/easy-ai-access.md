@@ -330,9 +330,13 @@ flowchart LR
   module later (I2). They are in the decisions below and in the plan lines.
 
 ## The owner's decisions
-The owner answered on 2026-12-21 in two rounds (FIRST_DRAFT.md, "Easy AI access: the owner's answers" and "Easy AI
-access: the owner's decisions"): **decided** 1, 2, 4, 5, 6, 7, 8, 9, 10 and 12; **closed without vendor messages** 3;
-**pending the owner's yes** 11 (as clarified below). 3, 6 and 8 were researched by the follow-up spike ([easy AI
+The owner answered on 2026-12-21 in three rounds (FIRST_DRAFT.md, "Easy AI access: the owner's answers" and "Easy AI
+access: the owner's decisions", with the third answer on PR #163): **decided** 1, 2, 4, 5, 6, 7, 8, 9, 10, 11 and 12;
+**closed without vendor messages** 3. The third answer ("The rest as recommended") also settled the licence exception
+for Google's Play Integrity and Play Billing libraries (the `play` flavour only), the parent gate as a maths question
+in words, the allowance shown as "about 150 stories a month" and Q1–Q8 as recommended; it changed the language check
+(the outgoing package first, a hit blocks with a fix), postponed the image check (export and upload only, after a
+spike that includes the platforms) and set the target countries (the UK, Germany, Austria, Switzerland and Ireland). 3, 6 and 8 were researched by the follow-up spike ([easy AI
 access: vendor rules, German business rules and the Kids question](easy-ai-access-rules.md), plan
 [easy-ai-access-rules-spike](../plans/m4-single-easy-ai-access-rules-spike.md)). The draft ADR is
 [ADR-0027](../architecture/adr/0027-kritzel-ai-per-install-keys.md); the plan lines below became the M5 batch "Easy AI
@@ -373,8 +377,9 @@ access & content safety" (`TASKS.md`, plans `docs/plans/m5-easy-ai-access-conten
    third parties, which every AI path does); a general category, age rating for all, the parent gate on AI, purchases
    and links.
 7. **Decided 2026-12-21: no lawyer, the risks accepted** ("we can already judge a lot of these things from the
-   research"); the owner added content rules: a language check for every audience but the oldest, a local image check
-   ("ideally"), every story marked with its audience, an online sharing spike after the beta, story export and import
+   research"); the owner added content rules: a language check for every audience but the oldest (by the third
+   answer: the outgoing package first), a local image check ("ideally"; by the third answer postponed to export and
+   upload, after a spike), every story marked with its audience, an online sharing spike after the beta, story export and import
    for the beta. Earlier: open; the follow-up added points to the lawyer's list ([rules](easy-ai-access-rules.md)). **Lawyer.** Recommended:
    before the public release (not needed for a private TestFlight beta with friends' families, *judgement*), a lawyer
    checks the privacy policy, the consent text, the roles (L4), Art. 8 and COPPA (L5) and the CSAM screening note (O12).
@@ -390,7 +395,7 @@ access & content safety" (`TASKS.md`, plans `docs/plans/m5-easy-ai-access-conten
 10. **Decided 2026-12-21 ("10. okay").** **F-Droid and flavours.** Recommended: introduce a Play and an F-Droid flavour; F-Droid keeps the own key
     and the own endpoint, without Kritzel AI, purchases or Play Integrity. iOS has one build (App Attest is Apple's
     own).
-11. **Pending the owner's yes** (the owner, 2026-12-21: "we can allow free models via the settings or what do you
+11. **Decided 2026-12-21 ("The rest as recommended")** (the owner, 2026-12-21: "we can allow free models via the settings or what do you
     mean?"; the coordinator's answer: with an own key free models stay selectable in the settings behind the warning
     setting already decided; the project-paid Kritzel AI keys offer no `:free` models, since their free limits are
     shared and none passes the scan or the parts today; one can be added if it passes later). **Free models.** Recommended: no free model through the project account for the beta; the 0 USD recheck
@@ -457,8 +462,9 @@ free tiers through a proxy. Details: [easy AI access](easy-ai-access.md), "Optio
 
 ## Plan lines for the implementation batch (moved to `TASKS.md` on 2026-12-21)
 Each line names the owner decision it needed. After the owner's decisions of 2026-12-21 they became the M5 batch
-"Easy AI access & content safety" in `TASKS.md` (9 plans, `docs/plans/m5-easy-ai-access-content-safety-*`, with the
-audience setting, the language check, the image check and the store texts added); the lines below are the spike's
+"Easy AI access & content safety" in `TASKS.md` (8 plans since the third answer, `docs/plans/m5-easy-ai-access-content-safety-*`, with
+the audience setting, the language check and the store texts added; the image check left the batch for a spike and
+the owner's decision); the lines below are the spike's
 original proposal.
 1. **`ai_access` provider port and D3** (decision 1): output mode per model, the check and one repair in the gateway,
    the provider behind a port, the "free model busy" message, the unmeasured-free-models setting; no service needed.

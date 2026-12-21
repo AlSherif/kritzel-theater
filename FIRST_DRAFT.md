@@ -1599,7 +1599,7 @@ What each means:
   answer: not legally (still a trader with the same steps), but the fees are lower and a lapsing monthly allowance is
   likely fine, so subscriptions first, pending V6 and V7.
 
-### Easy AI access: the owner's decisions (owner, 2026-12-21): **DECIDED; M5 batch "Easy AI access & content safety" planned**
+### Easy AI access: the owner's decisions (owner, 2026-12-21): **DECIDED; M5 batch "Easy AI access & content safety" approved**
 The owner's second answer on the twelve decisions of the [easy AI access](docs/evaluations/easy-ai-access.md) report
 and on the [rules research](docs/evaluations/easy-ai-access-rules.md), verbatim:
 
@@ -1651,7 +1651,7 @@ What each means:
   - 1 EUR is about 190 stories without clean-up, or about 18 with one clean-up each.
   - Cloudflare's free tier likely covers the beta; the paid plan (about 4.60 EUR a month) is covered by about 13
     full-use subscribers.
-  - **Recommended (the owner's confirmation pending):** 1.99 EUR a month with a 1 EUR allowance, shown as stories
+  - **Recommended, decided with the third answer below:** 1.99 EUR a month with a 1 EUR allowance, shown as stories
     ("about 150 stories a month"), not as euros, with a cost note for the AI clean-up (about 12 stories each); a yearly
     plan later (e.g. 19.99 EUR); consumable packs later as an add-on that never expires. Decision 4's 10-credit starter
     for public installs and the beta's invite-code allowance (about 1 USD a month) stay.
@@ -1664,13 +1664,15 @@ What each means:
   - a Gewerbe with the Kleinunternehmer rule is enough;
   - OpenRouter's terms fit this use;
   - OpenRouter's 18+ rule is disregarded (the parent is the user).
-- **7, the owner's new content rules (decided; details recommended, the owner's confirmation pending):**
+- **7, the owner's new content rules (decided; the details settled by the third answer below):**
   - **A check for improper language** for every audience but the oldest, on the device. It covers the AI's text and the
     family's typed or dictated input to the AI. Recommended: a German and English word list plus the model's
     instruction; on a hit one silent retry, then "not suitable for this audience" with a parent-gated override.
+    *Changed by the third answer:* the outgoing package is checked first and a hit blocks the send with a fix.
   - **Pictures scanned on the device for improper content**, "ideally": a spike first for a small, permissively
     licensed on-device model (nudity, violence) that doesn't flag children's drawings falsely. Recommended: it runs
-    before a picture goes to the AI and on import, a flagged picture isn't sent, a parent may override.
+    before a picture goes to the AI and on import, a flagged picture isn't sent, a parent may override. *Changed by the
+    third answer:* postponed; only on export or upload, decided after a spike that also looks at the platforms.
   - **Every story is marked with its intended audience.** Recommended: child (the default), teen, adult, plus an
     optional custom text added to the fixed rules; story cards show the audience; an import above the device's
     audience opens only behind the parent gate.
@@ -1687,21 +1689,22 @@ What each means:
   - "plan the rest before beta".
 
   The IHK: membership comes with the Gewerbe, but no fee is due at this size (§ 3 IHKG: none while the profit stays at
-  or under 5,200 EUR, none in the first two years for a new founder). Recommended (the owner's confirmation pending):
+  or under 5,200 EUR, none in the first two years for a new founder). Recommended (decided with the third answer):
   - get a USt-IdNr when opening the accounts: a Kleinunternehmer still owes reverse-charge VAT on services bought abroad
     (OpenRouter, Cloudflare), § 13b UStG;
   - a postal address for the Impressum and the DSA trader details (the owner's own, or a business-address service).
 - **10 (decided):** Android gets a `play` and an `fdroid` flavour; F-Droid keeps the own key and the own endpoint, without
   Kritzel AI, purchases or Play Integrity; iOS has one build.
-- **11 (pending the owner's yes):** with the family's own key, free models stay selectable in the AI settings behind the
+- **11 (decided with the third answer, "The rest as recommended"):** with the family's own key, free models stay selectable in the AI settings behind the
   parent-gated "show unmeasured free models" setting with its warning (decided 2026-12-20). The project-paid Kritzel AI
   keys offer no `:free` models: their free limits are shared per account, and none passes the scan or the parts today;
   one can be added to Kritzel AI's guardrail if it passes the 0 USD recheck later.
 - **"Everything else as recommended":** the rules research's recommendations for 5–8 apply where the owner said nothing
-  else. The order before the beta (recommended, the owner's confirmation pending):
+  else. The order before the beta (recommended, decided with the third answer):
   1. the review fixes (2 plans);
   2. the batch "Lighting & looks", the single plan tablet-effects and that batch's architecture review;
-  3. the batch "Easy AI access & content safety" (9 plans, with the image check spike alongside before it);
+  3. the batch "Easy AI access & content safety" (8 plans since the third answer; the image check spike alongside,
+     off the batch's path);
   4. the extensibility spike;
   5. the offline batch, `.story` export and import, the M5 audio spike and the system pieces, and the basic figure
      animation;
@@ -1710,11 +1713,45 @@ What each means:
 - **Beta and release countries:**
   - the beta runs in Germany;
   - the public release goes to the German- and English-speaking EU countries: Germany, Austria, Luxembourg, Belgium,
-    Ireland and Malta;
+    Ireland and Malta (*replaced by the third answer:* the UK, Germany, Austria, Switzerland and Ireland);
   - the US (and COPPA) are out of scope.
 - **The website (recommended):** a static project site on GitHub Pages (`kritzeltheater.app`, the website line's
   stage 1) with the Impressum, the privacy policy and the terms for the allowance and credits, drafted from the
   research; the owner provides the address.
+- **The owner's third answer (2026-12-21, on PR #163; it approves the batch with the changes below), verbatim:**
+
+  > "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+  > audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the
+  > see the effort and barriers etc.
+  > Language check: the check should first run on the prompt or rather on the data package that is sent to AI before
+  > it is sent (block the request and propose a solution based on where the bad language was found). only after that
+  > we send and check the response
+  > scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+  > have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+  > check if ios and android offer anything in that regard.
+  > The rest as recommended."
+
+  What it means:
+  - **Target countries:** the UK, Germany, Austria, Switzerland and Ireland; the beta stays in Germany. This replaces
+    Germany, Austria, Luxembourg, Belgium, Ireland and Malta. English may go to more countries later. The texts are in
+    German for Germany, Austria and Switzerland and in English for the UK and Ireland. The effort and barriers of the
+    two non-EU countries got a first pass in the [rules research](docs/evaluations/easy-ai-access-rules.md) ("The
+    target countries UK and Switzerland"): the UK GDPR, the ICO Children's Code and, only with online sharing, the
+    Online Safety Act; the Swiss revFADP; Swiss VAT on Google Play is the developer's (likely none below the Swiss
+    threshold, to confirm). The privacy plan checks the open points first.
+  - **Language check:** before any request leaves, the whole outgoing package is checked (the prompt, the family's
+    typed or dictated text, figure names, story text sent for a change or translation, the extra rules, any other
+    text). A hit blocks the send and shows where the word was found, with a fix that opens the screen that edits that
+    place (change the idea, rename the figure, change or remove the line). Only a clean package is sent; then the
+    answer is checked as before (one silent retry, then the parent-gated choice with the kept answer).
+  - **Pictures:** the image check is postponed; it runs only when a story or picture is exported or uploaded, never
+    before an AI send. The image check spike assesses a local model and what iOS (SensitiveContentAnalysis) and Android
+    (ContentSafetyManager, SafetyCore) offer; the owner decides afterwards. It left the batch, which now has 8 plans.
+  - **"The rest as recommended"** settles: the licence exception for Google's Play Integrity and Play Billing libraries
+    in the `play` flavour only (CLAUDE.md, "Hard rules"); decision 11 (free models only with an own key, through the
+    setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+    stories a month"; Q1–Q8 as recommended, Q3 replaced by the picture answer (Q4's import rule stays; Q6 the website
+    and the address; Q7 the USt-IdNr; Q8 the order before the beta).
 
 ### The home: play a story, create a story (owner, 2026-12-20): **DECIDED, built in plan one-tap-story**
 The owner's answer to question 5 of the batch "One-tap story" (2026-12-20, verbatim): "play example should be at the
