@@ -22,7 +22,9 @@
 /// ([stageSetCasting], [ShowFigure]) and the stage set canvas for its chooser. The writer's
 /// doors ([openStoryMaker], [openStoryDraft], [makeNewStoryFrom], plan prompt-screen; "Create a
 /// story", [openCreateStory], plan one-tap-story) are
-/// passed by the composition root to the library's tabs, which don't use the writer.
+/// passed by the composition root to the library's tabs, which don't use the writer; the
+/// maker's trip into the library ([VisitLibrary], plan story-types-b-c) is a door the
+/// composition root wires with the library screen ([visitLibraryOverrides]).
 ///
 /// Inside, the module has parts (ADR-0018): `script` (the script model and its validation),
 /// `stage_sets` (stage sets, their database, editor, tab and AI) and `library` (the Story model,
@@ -98,6 +100,8 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
         showStageSetsOf,
         stageSetsFocusProvider;
 export 'writing/presentation/create_story_screen.dart' show openCreateStory;
+export 'writing/presentation/library_trip.dart'
+    show LibraryTrip, VisitLibrary, visitLibraryOverrides, visitLibraryProvider;
 export 'writing/presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'writing/presentation/story_maker_screen.dart' show StoryMakerScreen;

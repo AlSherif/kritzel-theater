@@ -61,15 +61,20 @@ SliverGridDelegate _grid(BuildContext context) =>
 /// described a small mark. A stage set's sheet edits its tags and offers try on stage, "Play
 /// through" (several screens), "Make a story" (plan prompt-screen), edit, "Let the AI describe
 /// this stage set" (plan stage-set-drafts), duplicate and edit, rename and delete (behind the
-/// parent gate).
+/// parent gate). With [addToStory] (the library opened from the story maker, plan
+/// story-types-b-c) "Make a story" reads "Add to my story" and adds the stage set to that story.
 class StageSetsTab extends ConsumerStatefulWidget {
-  const StageSetsTab({super.key, this.onTry, this.onMakeStory});
+  const StageSetsTab(
+      {super.key, this.onTry, this.onMakeStory, this.addToStory = false});
 
   /// Null: no "try on stage" action.
   final TryStageSet? onTry;
 
   /// Null: no "Make a story" action.
   final MakeStoryOnStageSet? onMakeStory;
+
+  /// Whether [onMakeStory] adds to the story being made ("Add to my story").
+  final bool addToStory;
 
   @override
   ConsumerState<StageSetsTab> createState() => _StageSetsTabState();
@@ -285,8 +290,11 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                 libraryActionTile(context, 'stageSetPlayThrough',
                     Icons.play_circle, l10n.stageSetPlayThrough),
               if (widget.onMakeStory != null)
-                libraryActionTile(context, 'stageSetMakeStory',
-                    Icons.auto_stories, l10n.makeStory),
+                libraryActionTile(
+                    context,
+                    'stageSetMakeStory',
+                    widget.addToStory ? Icons.playlist_add : Icons.auto_stories,
+                    widget.addToStory ? l10n.tripAddToStory : l10n.makeStory),
               libraryActionTile(
                   context, 'stageSetEdit', Icons.edit, l10n.layoutEdit),
               libraryActionTile(context, 'stageSetDescribe', Icons.auto_awesome,

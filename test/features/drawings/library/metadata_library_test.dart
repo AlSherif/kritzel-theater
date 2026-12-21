@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/drawings/library/data/metadata_codec.da
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 
 Uint8List _jpeg(int tag) => Uint8List.fromList([0xFF, 0xD8, 0xFF, tag]);
 
@@ -187,6 +188,33 @@ void main() {
       expect(
           (await library.drawingMetadata(drawing.id))!.measured, _drawing(0.3));
     });
+  });
+
+  test('figureEntries: every cut-out with its and its drawing\'s metadata',
+      () async {
+    final a = await library.addDrawing(_jpeg(1));
+    final b = await library.addDrawing(_jpeg(2));
+    final [fox, owl] = await library.saveFigures(a.id, [draft(), draft(x: 60)]);
+    final [cat] = await library.saveFigures(b.id, [draft()]);
+    await describe(fox.id, 'fox');
+    await library.setDrawingDescription(
+        a.id,
+        DrawingDescription(
+            title: 'Forest',
+            tags: TagSet({
+              TagCategory.technique: ['pencil']
+            }),
+            source: DescriptionSource.ai),
+        byFamily: false);
+    final entries = await library.figureEntries();
+    expect([for (final e in entries) e.figure.id], [fox.id, owl.id, cat.id]);
+    expect(entries[0].metadata!.description!.what, 'fox');
+    expect(entries[0].drawing!.description!.title, 'Forest');
+    expect(entries[1].metadata, isNull);
+    expect(entries[1].drawing!.description!.tags.words[TagCategory.technique],
+        ['pencil']);
+    expect(entries[2].metadata, isNull);
+    expect(entries[2].drawing, isNull);
   });
 
   test('a figure re-cut since it was measured keeps no old look', () async {

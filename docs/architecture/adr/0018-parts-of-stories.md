@@ -114,3 +114,14 @@ references, `placedStartScale`) through their entries and `drawings` through `Fi
 figures' facts). It owns no table. Table ownership inside the one database is now checked by a test
 (`test/architecture/stories_tables_test.dart`, review C8): a table's getter, companion and row class appear only in its
 owning part's `data/` and the database's own files.
+
+## Amendment: library candidates (2026-12-21, plan [story-types-b-c](../../plans/m4-one-tap-story-4-story-types-b-c.md))
+`writing` may offer the writer things the family didn't pick: library candidates, text only, pre-selected on the
+device. The pre-selection (`writing/domain/library_candidates.dart`) is pure domain code in the part that owns the
+request; it reads text facts through `drawings`' `FigureCatalog` (one new bulk read, `figureEntries()`), the stage
+sets and their descriptions through `stage_sets`' entry, and the usage counts through `library`'s
+`storiesResourceUsageProvider`; the fixed tag words' labels come in as data. The writer chooses among the candidates;
+the drawings of those it casts or plays on join the story's `sources`, as for the one-tap story. No new module
+dependency, no table, no format change. The builder's trip into the library is a door `writing` defines
+(`VisitLibrary`) and the composition root wires to the library screen, so `stories` and the library tabs stay
+unaware of each other.

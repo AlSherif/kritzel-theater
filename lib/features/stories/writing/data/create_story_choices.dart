@@ -6,7 +6,8 @@ import '../domain/story_making.dart';
 
 /// The way of creating a story the family chose last on this device (`shared_preferences`, key
 /// `stories.createStory.last`; plan one-tap-story, Decision 13): "Create a story" marks it and
-/// gives it the focus. A choice made while creating, never a setting.
+/// gives it the focus; and per way the last state of its library switch (plan
+/// story-types-b-c). Choices made while creating, never settings.
 ///
 /// Reads never fail: a missing or unknown value or an unavailable store means none. Writes fail
 /// quietly.
@@ -32,6 +33,29 @@ class CreateStoryChoices {
       await (await _store()).setString(lastKey, making.name);
     } on Object {
       // Not remembered: the chooser marks nothing next time.
+    }
+  }
+
+  /// The key of [making]'s library switch ("The AI may add more from the library", plan
+  /// story-types-b-c): `stories.createStory.withLibrary.<way>`.
+  static String withLibraryKey(StoryMaking making) =>
+      'stories.createStory.withLibrary.${making.name}';
+
+  /// The last state of [making]'s library switch on this device; on when never set or when
+  /// the store can't be read.
+  Future<bool> withLibrary(StoryMaking making) async {
+    try {
+      return (await _store()).getBool(withLibraryKey(making)) ?? true;
+    } on Object {
+      return true;
+    }
+  }
+
+  Future<void> rememberWithLibrary(StoryMaking making, bool on) async {
+    try {
+      await (await _store()).setBool(withLibraryKey(making), on);
+    } on Object {
+      // Not remembered: the switch starts on next time.
     }
   }
 }

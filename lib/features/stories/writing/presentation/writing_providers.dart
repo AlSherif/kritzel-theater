@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
+import '../../../../core/l10n/app_localizations.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../../library/library.dart';
 import '../data/create_story_choices.dart';
@@ -16,9 +18,29 @@ import '../domain/script_author.dart';
 final scriptAuthorProvider = Provider<ScriptAuthor>(
     (ref) => OpenRouterScriptAuthor(ref.watch(aiGatewayProvider)));
 
-/// What a story brief names, read from the libraries into a story request.
+/// What a story brief names, read from the libraries into a story request; with the library,
+/// the candidates scored by their text and how often stories use them (plan story-types-b-c).
 final storyMaterialProvider = Provider<StoryMaterial>((ref) => StoryMaterial(
-    ref.watch(figureCatalogProvider), ref.watch(stageSetLibraryProvider)));
+      ref.watch(figureCatalogProvider),
+      ref.watch(stageSetLibraryProvider),
+      usage: ref.watch(storiesResourceUsageProvider),
+      tagLabels: fixedTagLabelsIn,
+    ));
+
+/// The labels of the fixed tag words (`TagCategory.fixedWords`) in [language] (`de`, `en`),
+/// by word id: the pre-selection's language bridge (plan story-types-b-c, Decision 3).
+Map<String, String> fixedTagLabelsIn(String language) {
+  final AppLocalizations l10n;
+  try {
+    l10n = lookupAppLocalizations(Locale(language));
+  } on Object {
+    return const {};
+  }
+  return {
+    for (final MapEntry(:key, :value) in fixedTagWordLabels.entries)
+      key: value(l10n),
+  };
+}
 
 /// The way of creating a story chosen last on this device.
 final createStoryChoicesProvider =

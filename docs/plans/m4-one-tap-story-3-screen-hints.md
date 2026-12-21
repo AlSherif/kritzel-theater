@@ -237,3 +237,9 @@ Approved by the owner 2026-12-20 with the answers above (revision 1).
   passed), `check_boundaries` 0 violations, `check_spdx` 0, `check_licenses.sh` passed, `fetch_assets.py --check`
   20 verified; `screen_hints_test` again on both emulators after the review fixes: passed. Emulator clones deleted.
   Intent: push `feat/screen-hints` (upstream `origin`) and open the PR; no merge (the coordinator merges after CI).
+- Pushed `feat/screen-hints` (head 3f7134d); PR #154 https://github.com/AlSherif/kritzel-theater/pull/154 (body from
+  `pr-summary` with head-commit links and every hint text in both languages). Runs on 3f7134d: CI 50705782521,
+  Platform 50705782467, CLA 50705782470 (passed). Not merged: the coordinator watches CI and resumes for the merge and
+  the close-out (next branch `feat/story-types-b-c`). This notes commit stays local.
+- Done: PR #154 merged into main as 79d7521 (head 3f7134d, CI green); branch deleted locally and on GitHub, `main`
+  pulled; the next plan's branch `feat/story-types-b-c` carries these notes. Not to be resumed.

@@ -250,3 +250,52 @@ question 8: "One idea, one tap" as a one-tap flow reusing plan 2's screen, sessi
 first two ways remembered per way, the marks it sets (plan 1's open marks), the trip from the builder into the
 library and back (a door the builder defines,
 the library's trip form; no new arrow), size M → L. Approved by the owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/story-types-b-c` from `origin/main` 79d7521 (plan 3 merged as PR #154) plus plan 3's
+  two notes commits; baseline fe5f95c (since then plans 1–3: the chooser, `OneTapStory`, `StoryMarks`, hints; nothing
+  the plan relies on changed against it); worktree clean before the first edit.
+- T1 done (e200f67): `FigureCatalog.figureEntries()` (every cut-out with its and its drawing's metadata, two reads);
+  `flutter test test/features/drawings/library` passed.
+- T2 done (1032a82): `writing/domain/library_candidates.dart` (pure scoring, field weights 5/3/1, stems and compounds,
+  4 per drawing, 24 figures, 3 stage sets), the budget in `buildStoryRequest` (candidates whole while within 14000;
+  own material over the limit stays TooMuch), optional places and figures in the request, `usedOptional` for the
+  sources. Decisions: the language bridge is the fixed tag words only (open tags like `kind:knight` need the German
+  `what`/summary a German scan writes; no dictionary); the recorded answers live beside their tests, not in
+  `test/fixtures/` (two small maps); review and change rounds count the script's own figures and stage sets as own.
+- T3 done (80a7bcf): the idea way (`StoryMaking.idea`, `OneTapSession.idea`, `OneTapStory.runIdea`/`writeIdea`, an empty
+  idea takes a random story idea), the chooser's third way (disabled with "Scan a picture first" without figures),
+  the switch per way (default on; the maker opened from a library door reads the builder's), marks `made-from-idea`
+  and `with-library-things` (`keptBy` drops the latter). Existing tests: the one-tap screen's photo buttons sit lower
+  on a phone in landscape (scrolled to); `app_test` gives the chooser an in-memory drawing library.
+- T4 done (e9198b9): `VisitLibrary` door (`visitLibraryProvider`, null = no button), the library's trip form
+  (`LibraryTripCollector`, bar, "Add to my story" on the Figures pick bar and the stage set sheet, no "Create a story"
+  or "Make a story" doors on the trip), the maker's merge and "New" marks; the Figures pick bar's button wraps (it
+  overflowed a phone with the longer label). Integration tests still to write (with T3's).
+- Tests (f81ad83): unit tests for the switch per way, its mark and the door's wiring; widget tests at four sizes in
+  both languages (`story_types_screen_test.dart`, the trip form in `library_home_screen_test.dart`); device tests
+  `one_tap_idea_test.dart`, `story_trip_test.dart` (shared `support/library_story.dart`), the switch in
+  `make_story_test.dart`. Full `flutter test`: 3158 passed, 12 skipped.
+- T5 done (7ab6b2d): `KRITZEL_STORY_LIBRARY=1` in `story_eval_test.dart`, a dry-run test for the eight library
+  requests. Live 2026-12-21: 16 stories (4 prompts × b/c × Muse Ember 1.1 and Claude Haiku 5.5 at `low`), all valid
+  (2 repaired), input 10,690–13,069 characters, at most 5 of 29–31 figures and 3 of 3 stage sets used, 0.0267 USD; no
+  tightening needed. Deviation: type c built like `StoryMaterial` (`libraryCandidates` + `buildStoryRequest`), not
+  through `OneTapStory` with fakes (the use case adds only rows and storage, covered by unit tests; the check is about
+  the writer's input). Decision 6's `"optional": true` is a heading in the writer's input text ("Optional … from the
+  family's library"), as the input is text.
+- T6 docs (this commit's predecessor): ADR-0018 amendment, `stories.md`, `drawings.md`, architecture §6 with the
+  trip's sequence, glossary, FIRST_DRAFT.md (question 8), TASKS.md (type b and c ticked), `docs/log.md`, the
+  evaluation's "Story types b and c". OKF validator: conformant (2 old warnings).
+- Gates: format, analyze, full `flutter test` (3158 passed, 12 skipped), `check_boundaries` (0 violations),
+  `check_spdx`, `check_licenses.sh`, `fetch_assets.py --check`; no drift change (no build_runner).
+- `/code-review` medium: 3 findings, all confirmed and fixed: a change round with the switch on now adds the drawings of
+  candidates it casts (560c248, test in `story_maker_controller_test`); the trip's Stories tab has no draft review
+  and no "Make a new story from this" (4592497); the one-tap screen starts with the switch on and a late stored value no
+  longer overrides the family's toggle (38329e2).
+- Device tests on own Android 34 emulator clones (Pixel 7, Pixel Tablet): the first `one_tap_idea_test` run hung in
+  `pumpAndSettle` after "Play" (the theater never settles); fixed by tapping play without settling.
+- Device tests passed on both own clones (Pixel 7 phone, Pixel Tablet, Android 34): `one_tap_idea_test`,
+  `story_trip_test` (after 7e4098c: a story built from picked figures counts the stage set's picture as its source, as
+  before this plan; the test asked for the figures' drawings too), `make_story_test`, `one_tap_story_test`. Clones
+  stopped and deleted.
+- Intent: push `feat/story-types-b-c` and open the PR (title `feat(stories): story types b and c`).

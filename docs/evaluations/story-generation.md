@@ -328,6 +328,37 @@ The repair round fixed all of these but one: a GLM answer stayed invalid.
 - **Reasoning effort:** `low` is enough. Muse at `high` doubled the time and had one more output-cap loop; Haiku at
   `medium` took 65 % longer without better validity.
 
+## Story types b and c
+Measured 2026-12-21 with plan [story-types-b-c](../plans/m4-one-tap-story-4-story-types-b-c.md) (Decision 7), on the
+owner's key, text only: 16 stories for **0.0267 USD** (cap 0.10). The library is the six real photos: one stage set per
+photo (its live figures placed) and every photo's figures with their recorded scan metadata (German). The requests are
+built the way the app's `StoryMaterial` builds them (`libraryCandidates`, then `buildStoryRequest` with the candidates
+as optional); type b is "One picture, one tap" with the switch on, on the photo `cat-by-tree-sideways` as its own stage
+set; type c is "One idea, one tap" with nothing of its own. Four prompts each: German ("Ein Ritter sucht seinen Hund im
+Wald"), English ("The owl and the cat have a picnic"), style-led ("Bleistift-Ritter und eine dunkle Burg") and none.
+Run: `KRITZEL_STORY_LIBRARY=1 KRITZEL_EVAL_MODELS=meta/muse-ember-1.1@low,anthropic/claude-haiku-5.5@low
+flutter test test/eval/story_eval_test.dart` (results in `build/eval/story-types-b-c/`, not committed).
+
+| Model | Type | Valid (repaired) | Input characters | Offered figures / stage sets | Used figures / stage sets | Scenes | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Muse Ember 1.1 `low` | b | 4/4 (0) | 12,540–13,069 | 29–31 / 3 | 0–2 / 0–1 | 2–3 | 0.0042 |
+| Muse Ember 1.1 `low` | c | 4/4 (2) | 10,690–11,139 | 29–31 / 3 | 2–5 / 1–3 | 3 | 0.0066 |
+| Claude Haiku 5.5 `low` | b | 4/4 (0) | 12,540–13,069 | 29–31 / 3 | 0–3 / 0 | 1–2 | 0.0081 |
+| Claude Haiku 5.5 `low` | c | 4/4 (0) | 10,690–11,139 | 29–31 / 3 | 1–3 / 0–1 | 1 | 0.0077 |
+
+(Offered figures count the loose candidates, at most 24, and the figures standing on the 3 candidate stage sets.)
+
+- **Every story valid**, two after the one repair round (Muse, type c). Every input stays within the 14,000
+  characters of the writer's input; the request with the instructions within the gateway's 20,000.
+- **Candidates are chosen, not all used:** at most 5 of 29–31 figures and 3 of 3 stage sets, usually 1–3 figures. In
+  type b the family's own stage set is joined by a candidate stage set only in two of Muse's stories, never in
+  Haiku's; the style-led prompt about knights, which the library doesn't have, took no candidate in type b. No
+  tightening of the instruction was needed (Decision 7: only if candidates are ignored or overused).
+- **Type c without a stage set:** Haiku played two of its four idea stories on paper, using figures only; the
+  writer may, and the theater plays it. A later tuning could ask the idea way to prefer a candidate stage set.
+- **Haiku writes one scene** in seven of eight stories here (Muse two or three). Not specific to the library; noted for
+  the story modifiers' round 2 (plan [modifiers-round-2](../plans/m4-one-tap-story-8-modifiers-round-2.md)).
+
 ## Further findings
 - **No text slot in `ai_access`.** Only `AiModelSlot.vision` exists. The eval sent text-only requests on it with the
   model set per run. The app needs a story slot (`AiModelSlot.story`) with its own model setting and default

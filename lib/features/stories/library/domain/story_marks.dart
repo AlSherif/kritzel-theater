@@ -26,12 +26,13 @@ abstract final class StoryMarks {
 
   /// What a story derived from one with [marks] ("Write again", "Make a new story from this")
   /// keeps of them: every mark except `draft` (it follows the new story's state), `sample` (a
-  /// derived story is the family's) and the way's (set by the way that makes the new one).
-  /// Marks this version doesn't know stay (ADR-0026).
+  /// derived story is the family's), the way's and `with-library-things` (both set by the way
+  /// and the switch that make the new one). Marks this version doesn't know stay (ADR-0026).
   static List<SystemMark> keptBy(Iterable<SystemMark> marks) => [
         for (final m in marks)
           if (m != SystemMark.draft &&
               m != SystemMark.sample &&
+              m != withLibraryThings &&
               !ways.contains(m))
             m,
       ];

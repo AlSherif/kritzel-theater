@@ -215,6 +215,29 @@ sequenceDiagram
   S->>S: open the story's review
 ```
 
+**More from the library** (plan [story-types-b-c](../plans/m4-one-tap-story-4-story-types-b-c.md)): "One idea, one tap"
+and the switch "The AI may add more from the library" let the writer take things the family didn't pick. `stories/writing`
+pre-selects candidates on the device (`libraryCandidates` over `drawings`' `FigureCatalog.figureEntries()` and the stage
+sets' descriptions, text only) and lists them as optional in the one text request; the writer uses those that fit.
+
+**Build with a trip into the library**: the builder's "Get more from the library" goes through a door it defines
+(`VisitLibrary`); the app shell wires it to the library screen in its trip form, so `stories` knows no library screen
+and the library tabs know no builder (no new module dependency).
+
+```mermaid
+sequenceDiagram
+  participant M as StoryMakerScreen (stories/writing)
+  participant A as App shell (visitLibrary)
+  participant L as LibraryHomeScreen, trip form (app) with the tabs of drawings and stories
+  M->>A: visitLibraryProvider(context)
+  A->>L: push the library with a trip collector
+  L->>L: scan, cut, make stage sets as always
+  L->>L: "Add to my story" collects figure and stage set ids
+  L-->>A: "Back to my story": LibraryTrip(stageSets, figures)
+  A-->>M: the trip
+  M->>M: re-read the library, pick what was added, mark what is new
+```
+
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
   Network access to AI providers exists only in `ai_access/data` (ADR-0005). Text-to-speech uses only on-device voices,

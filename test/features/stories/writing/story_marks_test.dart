@@ -105,4 +105,34 @@ void main() {
     expect(
         story.marks, containsAll([SystemMark.draft, StoryMarks.madeFromPicks]));
   });
+
+  test(
+      'the library switch: its mark on the draft, read back by "Write again", '
+      'not kept as an unknown mark', () async {
+    final story = draftOf(await FakeScriptAuthor().write(meadowRequest()),
+        id: const StoryId('s2'),
+        brief: meadowBrief(),
+        sources: const [],
+        now: now,
+        withLibrary: true);
+    expect(story.marks,
+        containsAll([StoryMarks.madeFromPicks, StoryMarks.withLibraryThings]));
+    final again =
+        MakerInputs.ofBrief(meadowBrief(), language: 'de', marks: story.marks);
+    expect(again.withLibrary, isTrue);
+    expect(again.keptMarks, isEmpty);
+    expect(again.copyWith(prompt: 'x').withLibrary, isTrue);
+    expect(
+        MakerInputs.ofBrief(meadowBrief(),
+            language: 'de',
+            marks: const [StoryMarks.madeFromPicks]).withLibrary,
+        isFalse);
+    // A story from an idea is always made with the library.
+    final idea = MakerInputs.ofBrief(meadowBrief(),
+        language: 'de', marks: const [StoryMarks.madeFromIdea]);
+    expect(idea.making, StoryMaking.idea);
+    expect(idea.withLibrary, isTrue);
+    expect(StoryMaking.idea.hasLibrarySwitch, isFalse);
+    expect(StoryMaking.picture.hasLibrarySwitch, isTrue);
+  });
 }

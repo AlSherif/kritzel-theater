@@ -129,6 +129,19 @@ void main() {
         ]);
   }
 
+  /// Scrolls the screen's list until [key] is built: on a phone in landscape the photo buttons
+  /// sit below the prompt, the language and the library switch.
+  Future<void> scrollTo(WidgetTester tester, String key) async {
+    await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 100,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapBelow(WidgetTester tester, String key) async {
+    await scrollTo(tester, key);
+    await h.tapKey(tester, key);
+  }
+
   Future<void> openOneTap(WidgetTester tester) async {
     await h.tapKey(tester, 'openCreate');
     await h.tapKey(tester, 'createFromPicture');
@@ -201,7 +214,7 @@ void main() {
         _Photo(Uint8List.fromList([1, 2, 3])),
         _Photo(Uint8List.fromList([4, 5, 6])),
       ];
-      await h.tapKey(tester, 'oneTapPickPhotos');
+      await tapBelow(tester, 'oneTapPickPhotos');
       await h.settle(tester);
       expect(source.limit, StageSetLimits.maxScreens);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
@@ -224,7 +237,7 @@ void main() {
       source.next = [
         _Photo(Uint8List.fromList([1, 2, 3]))
       ];
-      await h.tapKey(tester, 'oneTapTakePhoto');
+      await tapBelow(tester, 'oneTapTakePhoto');
       expect(find.byKey(const ValueKey('cropCornerEditor')), findsOneWidget);
       expect(find.text(l10n.scanAdjustHint), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-scan.adjust')), findsOneWidget);
@@ -244,7 +257,7 @@ void main() {
     source.next = [
       _Photo(Uint8List.fromList([1, 2, 3]))
     ];
-    await h.tapKey(tester, 'oneTapTakePhoto');
+    await tapBelow(tester, 'oneTapTakePhoto');
     await h.tapKey(tester, 'scanSkip');
     await h.settle(tester);
     expect(find.byKey(const ValueKey('oneTapChoosing')), findsOneWidget);
@@ -261,7 +274,7 @@ void main() {
     source.next = [
       _Photo(Uint8List.fromList([1, 2, 3]))
     ];
-    await h.tapKey(tester, 'oneTapPickPhotos');
+    await tapBelow(tester, 'oneTapPickPhotos');
     await h.settle(tester);
     expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
     for (final key in [
@@ -290,7 +303,7 @@ void main() {
     source.next = [
       _Photo(Uint8List.fromList([1, 2, 3]))
     ];
-    await h.tapKey(tester, 'oneTapPickPhotos');
+    await tapBelow(tester, 'oneTapPickPhotos');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     await h.tapKey(tester, 'parentGateCancel');
     expect(find.byKey(const ValueKey('oneTapPictures')), findsOneWidget);
@@ -327,7 +340,7 @@ void main() {
     source.next = [
       _Photo(Uint8List.fromList([1, 2, 3]))
     ];
-    await h.tapKey(tester, 'oneTapPickPhotos');
+    await tapBelow(tester, 'oneTapPickPhotos');
     await h.settle(tester);
     expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
     author.hold();
@@ -362,6 +375,7 @@ void main() {
       _Photo(Uint8List.fromList([1, 2, 3]))
     ];
     // Not settled: the writing row's spinner runs until the writer answers.
+    await scrollTo(tester, 'oneTapPickPhotos');
     await tester.tap(find.byKey(const ValueKey('oneTapPickPhotos')));
     for (var i = 0; i < 500 && author.requests.isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));

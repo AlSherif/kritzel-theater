@@ -29,7 +29,7 @@ export 'library/domain/background_plates.dart'
 export 'library/domain/description_vocabulary.dart' show SizeClass;
 export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
-export 'library/domain/figure_catalog.dart' show FigureCatalog;
+export 'library/domain/figure_catalog.dart' show FigureCatalog, FigureEntry;
 export 'rendering/domain/contact_sheets.dart' show ContactSheets;
 export 'rendering/domain/flat_images.dart' show FlatImageItem, FlatImages;
 export 'library/domain/figure.dart'
@@ -104,6 +104,7 @@ export 'rendering/presentation/rendering_providers.dart'
 export 'review/presentation/drawing_figure_chooser.dart'
     show DrawingFigureChooser;
 export 'library/presentation/drawing_thumbnail.dart' show DrawingThumbnail;
+export 'ai_scan/presentation/ai_labels.dart' show fixedTagWordLabels;
 export 'ai_scan/presentation/figure_fields.dart' show AiTagChips;
 export 'library/presentation/figure_sprite.dart' show FigureSprite;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab;

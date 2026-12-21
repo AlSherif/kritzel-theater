@@ -89,7 +89,8 @@ void main() {
     ];
   });
 
-  OneTapStory useCase({StoryLibrary? library}) => OneTapStory(
+  OneTapStory useCase({StoryLibrary? library, StoryRequestSource? material}) =>
+      OneTapStory(
         findFigures: chain,
         figures: h.library,
         stageSets: StageSetFromPictures(
@@ -97,11 +98,12 @@ void main() {
             plates: BackgroundPlates(h.library, h.remover),
             stageSets: h.stageSets,
             flats: StageSetFlats(h.stageSets, _Painter())),
-        material: StoryMaterial(h.library, h.stageSets),
+        material: material ?? StoryMaterial(h.library, h.stageSets),
         author: author,
         library: library ?? h.stories,
         clock: () => DateTime.utc(2026, 12, 20, 9),
         newId: () => 's-one-tap',
+        pick: (count) => 0,
       );
 
   Future<Story> stored(StoryId id) async => (await h.stories.story(id))!;
@@ -157,7 +159,7 @@ void main() {
     final end = await run.done;
     expect(end, isA<OneTapDone>());
     final (:story, :stageSet) = switch (end) {
-      OneTapDone(:final story, :final stageSet) => (
+      OneTapDone(:final story, stageSet: final stageSet?) => (
           story: story,
           stageSet: stageSet
         ),
@@ -206,7 +208,7 @@ void main() {
         run.session.rowOf(OneTapStep.looking, 0)!.state, OneTapState.failedOn);
     expect(run.session.rowOf(OneTapStep.cutting, 0)!.state, OneTapState.done);
     // The picture the AI didn't see: its actor is taken out all the same.
-    final stageSet = (end as OneTapDone).stageSet;
+    final stageSet = (end as OneTapDone).stageSet!;
     expect(stageSet.screens.first.figures.map((f) => f.name), ['Mimi']);
     expect(author.requests.single.brief.prompt, isNull);
   });
@@ -266,9 +268,9 @@ void main() {
     final failed = end as OneTapWriteFailed;
     expect(failed.failure, OneTapWriteFailure.author);
     expect(failed.problem, isA<AuthorAiFailed>());
-    expect(await h.stageSets.stageSet(failed.stageSet.id), isNotNull);
+    expect(await h.stageSets.stageSet(failed.stageSet!.id), isNotNull);
     final again =
-        await u.write(failed.stageSet, pictures, prompt: 'p', language: 'en');
+        await u.write(failed.stageSet!, pictures, prompt: 'p', language: 'en');
     expect(again, isA<OneTapDone>());
     expect(author.requests, hasLength(2));
   });
@@ -322,4 +324,118 @@ void main() {
     author.maxCost = null;
     expect(await u.estimateUsd(pictures, prompt: 'p', language: 'de'), isNull);
   });
+
+  group('one idea, one tap', () {
+    Future<void> libraryWithFigures() async {
+      await h.library.saveFigures(pictures.first.id, [
+        h.draft(DefaultRole.actor, 'Ritter', height: 120),
+        h.draft(DefaultRole.actor, 'Katze', height: 100, x: 80),
+      ]);
+    }
+
+    test(
+        'the idea: candidates chosen on the device, the story written from '
+        'them, stored as made from an idea with library things', () async {
+      await libraryWithFigures();
+      final u = useCase();
+      final brief = u.briefOfIdea('eine Rittergeschichte', language: 'de');
+      final run = u.runIdea(brief, language: 'de');
+      expect([for (final r in run.session.rows) r.step],
+          [OneTapStep.choosing, OneTapStep.writing]);
+      final end = await run.done;
+      expect(end, isA<OneTapDone>());
+      expect((end as OneTapDone).stageSet, isNull);
+      expect(
+          run.session.rows.every((r) => r.state == OneTapState.done), isTrue);
+      final request = author.requests.single;
+      expect(request.figures.first.facts!.name, 'Ritter');
+      expect(request.figures.every((f) => f.optional), isTrue);
+      expect(request.brief.figures, isEmpty);
+      final saved = await stored(end.story.id);
+      expect(
+          saved.marks,
+          containsAll([
+            SystemMark.draft,
+            StoryMarks.madeFromIdea,
+            StoryMarks.withLibraryThings
+          ]));
+      // The fake writer casts the first figure: its drawing is a source.
+      expect(saved.sources.map((s) => s.id), [pictures.first.id.value]);
+      expect(saved.brief!.prompt, 'eine Rittergeschichte');
+    });
+
+    test('an empty idea takes a story idea from the writer\'s list', () async {
+      await libraryWithFigures();
+      final u = useCase();
+      final brief = u.briefOfIdea('  ', language: 'en');
+      expect(brief.prompt, isNull);
+      expect(brief.seed, storySeeds.first.id);
+      expect(await u.runIdea(brief, language: 'en').done, isA<OneTapDone>());
+      expect(author.requests.single.brief.seed, storySeeds.first.id);
+    });
+
+    test('the estimate is the writer\'s request as the library offers it',
+        () async {
+      await libraryWithFigures();
+      final u = useCase();
+      final (:build, :costUsd) = await u
+          .ideaRequest(u.briefOfIdea('x', language: 'de'), language: 'de');
+      expect(build, isA<StoryRequestReady>());
+      expect(costUsd, 0.004);
+    });
+
+    test('stop while choosing: no story; a failed write can be tried again',
+        () async {
+      await libraryWithFigures();
+      final u = useCase();
+      final run = u.runIdea(u.briefOfIdea('x', language: 'de'), language: 'de');
+      run.stop();
+      expect(await run.done, isA<OneTapStopped>());
+      expect(author.requests, isEmpty);
+      expect(run.session.rowOf(OneTapStep.writing)!.state, OneTapState.stopped);
+
+      author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+      final brief = u.briefOfIdea('x', language: 'de');
+      final failed = await u.runIdea(brief, language: 'de').done;
+      expect(failed, isA<OneTapWriteFailed>());
+      expect((failed as OneTapWriteFailed).stageSet, isNull);
+      expect(await u.writeIdea(brief, language: 'de'), isA<OneTapDone>());
+    });
+
+    test('the libraries can\'t be read: the run fails at choosing', () async {
+      final u = useCase(material: _FailingMaterial());
+      final run = u.runIdea(u.briefOfIdea('x', language: 'de'), language: 'de');
+      final end = await run.done;
+      expect(end, isA<OneTapWriteFailed>());
+      expect((end as OneTapWriteFailed).failure, OneTapWriteFailure.failed);
+      expect(run.session.rowOf(OneTapStep.choosing)!.state, OneTapState.failed);
+    });
+  });
+
+  test('a picture with the library switch: candidates and the mark', () async {
+    final u = useCase();
+    final end = await u
+        .run(pictures.take(1).toList(),
+            prompt: '', language: 'en', withLibrary: true)
+        .done;
+    expect(end, isA<OneTapDone>());
+    expect(
+        (await stored((end as OneTapDone).story.id)).marks,
+        containsAll(
+            [StoryMarks.madeFromPicture, StoryMarks.withLibraryThings]));
+  });
+}
+
+final class _FailingMaterial implements StoryRequestSource {
+  @override
+  Future<StoryRequestBuild> build(StoryBrief brief,
+          {required String language,
+          bool withLibrary = false,
+          StoryScript? script}) =>
+      Future.error(StateError('unreadable'));
+
+  @override
+  Future<List<DrawingRef>> drawingsOf(List<StageSetId> stageSets,
+          {List<FigureRef> figures = const []}) async =>
+      const [];
 }

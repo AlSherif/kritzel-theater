@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import 'ai_scan_eval.dart' show RecordingClient, evalModels;
+import 'package:kritzel_theater/features/stories/writing/presentation/writing_providers.dart'
+    show fixedTagLabelsIn;
+
 import 'story_eval.dart';
 import 'story_inputs.dart';
 import 'story_modifiers.dart' show modifierPrompts, modifierRunsFrom;
@@ -31,7 +34,9 @@ import 'story_modifiers.dart' show modifierPrompts, modifierRunsFrom;
 /// `Lina: Hallo!|Erzähler: Es war einmal.`) gives the family's own lines.
 /// `KRITZEL_STORY_FLOWS` (`write`, `change`; default `write`), `KRITZEL_EVAL_BUDGET_USD` (this
 /// run's cap, default 0.20), `KRITZEL_EVAL_CONCURRENCY` (default 4), `KRITZEL_STORY_SHARDS`
-/// (workers per model, default 1). Writes to `build/eval/script-author/` (`KRITZEL_WRITER_OUT`).
+/// (workers per model, default 1). `KRITZEL_STORY_LIBRARY=1` runs the story types that take from
+/// the library instead (plan story-types-b-c: `libraryPrompts`, types b and c; filtered by
+/// `KRITZEL_STORY_PROMPTS`). Writes to `build/eval/script-author/` (`KRITZEL_WRITER_OUT`).
 void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
@@ -50,25 +55,30 @@ void main() {
     final only = list(env['KRITZEL_STORY_PROMPTS']).toSet();
     final runs = modifierRunsFrom(env);
     final modifiers = list(env['KRITZEL_WRITER_MODIFIERS']);
+    final library = env['KRITZEL_STORY_LIBRARY'] == '1';
     var prompts = [
-      if (modifiers.isNotEmpty)
-        ...modifierCheckPrompts(() {
-          final base = WriterPrompt.of(storyPrompts.firstWhere(
-              (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'room-box')));
-          return env['KRITZEL_WRITER_BLANK'] == '1'
-              ? base.copyWith(id: '${base.id}-blank', text: '')
-              : base;
-        }(), modifiers)
-      else if (runs.isNotEmpty)
-        for (final p in modifierPrompts(runs,
-            toneIds: ids('KRITZEL_STORY_TONES'),
-            genreIds: ids('KRITZEL_STORY_GENRES'),
-            seedIds: ids('KRITZEL_STORY_SEEDS'),
-            inputIds: ids('KRITZEL_STORY_INPUTS')))
-          WriterPrompt.of(p)
-      else
-        for (final p in storyPrompts)
-          if (only.isEmpty || only.contains(p.id)) WriterPrompt.of(p),
+      if (library)
+        for (final p in libraryPrompts())
+          if (only.isEmpty || only.contains(p.id))
+            p
+          else if (modifiers.isNotEmpty)
+            ...modifierCheckPrompts(() {
+              final base = WriterPrompt.of(storyPrompts.firstWhere(
+                  (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'room-box')));
+              return env['KRITZEL_WRITER_BLANK'] == '1'
+                  ? base.copyWith(id: '${base.id}-blank', text: '')
+                  : base;
+            }(), modifiers)
+          else if (runs.isNotEmpty)
+            for (final p in modifierPrompts(runs,
+                toneIds: ids('KRITZEL_STORY_TONES'),
+                genreIds: ids('KRITZEL_STORY_GENRES'),
+                seedIds: ids('KRITZEL_STORY_SEEDS'),
+                inputIds: ids('KRITZEL_STORY_INPUTS')))
+              WriterPrompt.of(p)
+          else
+            for (final p in storyPrompts)
+              if (only.isEmpty || only.contains(p.id)) WriterPrompt.of(p),
     ];
     if (env['KRITZEL_WRITER_LANGUAGE'] case final language?) {
       prompts = [
@@ -83,6 +93,7 @@ void main() {
           p.copyWith(id: '${p.id}__own-lines', ownLines: own),
       ];
     }
+    final inputs = buildInputs(loadInputPhotos());
     final jobs = await runStoryEvaluation(
       StoryEvalConfig(
         apiKey: key!,
@@ -98,8 +109,12 @@ void main() {
         concurrency: int.parse(env['KRITZEL_EVAL_CONCURRENCY'] ?? '4'),
         promptShards: int.parse(env['KRITZEL_STORY_SHARDS'] ?? '1'),
         out: env['KRITZEL_WRITER_OUT'] ?? writerOut,
+        request: library
+            ? (input, prompt) => libraryRequestOf(input, prompt, inputs,
+                tagLabels: fixedTagLabelsIn)
+            : null,
       ),
-      inputs: buildInputs(loadInputPhotos()),
+      inputs: inputs,
       http: () => RecordingClient(http.Client(), key),
       progress: stdout.writeln,
     );

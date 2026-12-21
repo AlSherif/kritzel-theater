@@ -88,6 +88,16 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key,
       {bool settled = true}) async {
     final finder = find.byKey(ValueKey(key));
+    // The photo buttons sit below the prompt, the language and the library switch: on a short
+    // screen the list hasn't built them yet.
+    if ((key == 'oneTapPickPhotos' || key == 'oneTapTakePhoto') &&
+        !shows(finder)) {
+      final list = find.descendant(
+          of: find.byType(OneTapScreen), matching: find.byType(Scrollable));
+      if (shows(list)) {
+        await tester.scrollUntilVisible(finder, 200, scrollable: list.first);
+      }
+    }
     await waitFor(tester, finder);
     await tester.ensureVisible(finder.first);
     await tester.pumpAndSettle();
