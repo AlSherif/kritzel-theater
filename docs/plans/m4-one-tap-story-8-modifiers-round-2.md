@@ -162,3 +162,8 @@ close-out (T5), since the tablet measurement became a single plan after "Lightin
   `invention`, `bigShow`, `upsideDownDay`), `Round2Run`/`round2Prompts`, the runner's rewrites and `variant`, the
   signals' round-2 reader (`flattenParts`, `readRound2Answers`, `roundDistances`, scenes per model), the blind reading
   and the rubric's record; dry run and signals tests pass.
+- T2 pilot: base, again, blank, blank again (16 stories, all valid, 3 repaired) for 0.0290 USD by the runner: 0.0018
+  USD a story on the app's writer (Muse 0.0014, Haiku 0.0022), more than round 1's 0.0017 estimate. Deviation from
+  Decision 2: the 21 list ideas run each on one of the two inputs in turn (both models, both rounds: 84 stories, not
+  168); tones (64), new ideas on both inputs (24) and combinations (8) as planned. Why: 180 stories ≈ 0.32 USD leaves
+  ≈ 0.05 USD for one tightening round within the cap.
