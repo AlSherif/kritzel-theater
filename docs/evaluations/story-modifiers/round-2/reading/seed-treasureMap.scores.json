@@ -1,0 +1,34 @@
+{
+ "FVEG": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the owl drew the map long ago, the treasure is a memory"
+ },
+ "HWSF": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a riddle, a box of stars"
+ },
+ "WYYL": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "hurry before the wind, the owl made the map, a picnic treasure"
+ },
+ "MRAM": {
+  "twist": 1,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a riddle, friendship as treasure, thin"
+ }
+}

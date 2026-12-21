@@ -1,0 +1,498 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 4,
+ "story": {
+  "id": "meta-muse-ember-1.1-low-cat-by-tree-sideways__tone-dreamy-r2t-write",
+  "title": "Die kleine Katze und ihre Herzen",
+  "language": "de",
+  "createdAt": "2026-12-19T00:00:00.000Z",
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "tags": [
+   "model:meta/muse-ember-1.1@low",
+   "flow:write",
+   "prompt:cat-by-tree-sideways__tone-dreamy-r2t",
+   "tone:dreamy"
+  ],
+  "marks": [],
+  "sources": [],
+  "origin": "madeHere",
+  "basedOn": null,
+  "brief": null,
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "cat-by-tree-sideways/0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzoben",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzlinks",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herzrechts",
+      "name": "das kleine Herz",
+      "figure": "cat-by-tree-sideways/3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.62,
+         "y": 0.2
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzlinks",
+        "at": {
+         "x": 0.53,
+         "y": 0.31
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "herzrechts",
+        "at": {
+         "x": 0.74,
+         "y": 0.31
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Katze sitzt ruhig da. Drei kleine Herzen schweben über ihrem Kopf.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich bin ganz zufrieden, wenn ihr bei mir seid.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "herzoben",
+          "to": {
+           "x": 0.66,
+           "y": 0.1
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "herzlinks",
+          "to": {
+           "x": 0.3,
+           "y": 0.12
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "herzrechts",
+          "to": {
+           "x": 0.95,
+           "y": 0.12
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Leise lösen sich die Herzen und schweben immer höher.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh! Wartet! Wo wollt ihr denn hin?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.5,
+         "y": 0.63
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich suche euch überall. Bleibt bitte stehen!",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.3,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 1.4589142857142856,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Katze sucht links, rechts und hinter dem grauen Bodenstrich.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.8,
+         "y": 0.63
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Hier ist nur ein weicher Schatten. Und da?",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "katze",
+        "durationMs": 300
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.35,
+         "y": 0.7
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "katze",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich habe euch fast! Kommt her, ihr kleinen Herzen!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "herzoben",
+        "to": {
+         "x": 0.5,
+         "y": 0.25
+        },
+        "from": "up",
+        "scale": 0.1085714285714286,
+        "durationMs": 1500
+       },
+       {
+        "type": "move",
+        "role": "herzoben",
+        "to": {
+         "x": 0.85,
+         "y": 0.15
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Aber je schneller sie jagt, desto weiter hüpfen die Herzen weg.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "cat-by-tree-sideways/s1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.5,
+         "y": 0.63
+        },
+        "facing": "left",
+        "scale": 1.4589142857142856,
+        "figure": null
+       },
+       {
+        "role": "herzoben",
+        "at": {
+         "x": 0.85,
+         "y": 0.15
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Dann setzt sich die Katze still hin und hört mit ihrem Herzen zu.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Vielleicht spielen wir leiser. Ich warte hier bei euch.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "katze",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "enter",
+        "role": "herzlinks",
+        "to": {
+         "x": 0.35,
+         "y": 0.25
+        },
+        "from": "left",
+        "scale": 0.1,
+        "durationMs": 1500
+       },
+       {
+        "type": "enter",
+        "role": "herzrechts",
+        "to": {
+         "x": 0.65,
+         "y": 0.25
+        },
+        "from": "right",
+        "scale": 0.10285714285714277,
+        "durationMs": 1500
+       },
+       {
+        "type": "move",
+        "role": "herzoben",
+        "to": {
+         "x": 0.5,
+         "y": 0.18
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "herzoben",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herzlinks",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "herzrechts",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Da seid ihr! Ihr glänzt, wenn ich ruhig bei euch bleibe.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Herzen bleiben nah über der Katze und hinterlassen ein kleines Glitzern.",
+        "recording": null
+       }
+      ],
+      "stageWish": null
+     }
+    ]
+   }
+  }
+ }
+}

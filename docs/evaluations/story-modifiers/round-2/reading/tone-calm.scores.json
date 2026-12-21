@@ -1,0 +1,66 @@
+{
+ "YFVH": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the moon whispers, a snoring friend"
+ },
+ "FUUZ": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "plain"
+ },
+ "EUML": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the owl only resting her eyes"
+ },
+ "WXKS": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "sleeps at the owl, home tomorrow"
+ },
+ "ZDCG": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the moon answers, a lullaby line, the wish fulfilled"
+ },
+ "EYTC": {
+  "twist": 0,
+  "stakes": 0,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "plain"
+ },
+ "SSAE": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "step by step as a refrain, the sound is the cat purring"
+ },
+ "GDYY": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "plain"
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "QLNG": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "Hoppel where are you as a refrain, behind the box all along"
+ },
+ "LTEY": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "cosy in the little house"
+ },
+ "BBHM": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a tiny chirp leads them, behind the leaves"
+ },
+ "VFRA": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "back where they started, fell asleep in the hiding place"
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "SLBQ": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "very short, wind and catch"
+ },
+ "MBDA": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "a gust takes the found heart again"
+ },
+ "AYER": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "stuck in the fence, the leaf flies home"
+ },
+ "LJRG": {
+  "twist": 1,
+  "stakes": 2,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the gate closes at sunset, through just in time"
+ },
+ "NGMN": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "nearly gives up, a kind call"
+ },
+ "CDTJ": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the call repeated, the wind lays them back"
+ },
+ "NMKT": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 2,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "Help help as a refrain, the smallest voice calls him home"
+ },
+ "VLLA": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "wrong ways, then leaves"
+ }
+}

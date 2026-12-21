@@ -2096,6 +2096,41 @@
   "markerGain": 2.948,
   "markerUpShare": 0.667
  },
+ "tone-dreamy-r2t": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 3,
+  "costUsd": 0.00231,
+  "writingMs": 13794,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 2
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 12.0,
+  "narrationShare": 0.355,
+  "words": 107.75,
+  "exclamationsPerLine": 0.351,
+  "questionsPerLine": 0.141,
+  "rhymeShare": 0.054,
+  "moves": 1.0,
+  "effects": 5.5,
+  "effectKinds": {
+   "sparkle": 10,
+   "night": 8,
+   "clouds": 4
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.803,
+  "pairs": 4,
+  "rhymeGain": 0.054
+ },
  "tone-exciting-r1": {
   "answers": 4,
   "valid": 4,
@@ -2492,6 +2527,43 @@
   "markerGain": -0.269,
   "markerUpShare": 0.0
  },
+ "tone-serious-r2t": {
+  "answers": 4,
+  "valid": 4,
+  "validFirst": 2,
+  "costUsd": 0.00253,
+  "writingMs": 14634,
+  "scenes": 3.0,
+  "scenesByModel": {
+   "anthropic/claude-haiku-5.5@low": {
+    "3": 2
+   },
+   "meta/muse-ember-1.1@low": {
+    "3": 2
+   }
+  },
+  "lines": 10.25,
+  "narrationShare": 0.156,
+  "words": 112.0,
+  "exclamationsPerLine": 0.056,
+  "questionsPerLine": 0.135,
+  "rhymeShare": 0.139,
+  "moves": 0.0,
+  "effects": 3.5,
+  "effectKinds": {
+   "clouds": 9,
+   "night": 2,
+   "light": 1,
+   "wind": 1,
+   "rest": 1
+  },
+  "moods": {
+   "calm": 4
+  },
+  "distanceToReference": 0.756,
+  "pairs": 4,
+  "rhymeGain": 0.139
+ },
  "tone-spooky-r1": {
   "answers": 4,
   "valid": 4,
@@ -2673,8 +2745,8 @@
   "rhyme": 0.0,
   "unbearablyBoring": 0.658
  },
- "spentUsd": 0.3637,
- "answers": 184,
+ "spentUsd": 0.383,
+ "answers": 192,
  "roundDistances": {
   "tone-calm-r2": {
    "distance": 0.735,
@@ -2799,6 +2871,656 @@
   "tone-exciting-r2-genre-rhyme": {
    "distance": 0.787,
    "pairs": 1
+  }
+ },
+ "rubric": {
+  "base": {
+   "stories": 4,
+   "twist": 0.0,
+   "stakes": 0.5,
+   "memorable": 0.0,
+   "fit": 1.75,
+   "childFriendly": 2.0,
+   "sum": 4.25
+  },
+  "blank": {
+   "stories": 4,
+   "twist": 0.5,
+   "stakes": 0.0,
+   "memorable": 0.0,
+   "fit": 1.25,
+   "childFriendly": 2.0,
+   "sum": 3.75
+  },
+  "seed-attack-r1": {
+   "stories": 2,
+   "twist": 0.5,
+   "stakes": 0.0,
+   "memorable": 0.5,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 4.5
+  },
+  "seed-attack-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 0.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-bigSecret-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-bigSecret-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.5
+  },
+  "seed-bigShow-new": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "seed-birthdaySurprise-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 5.5
+  },
+  "seed-birthdaySurprise-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 1.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.5
+  },
+  "seed-brave-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 5.5
+  },
+  "seed-brave-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 9.0
+  },
+  "seed-defense-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 1.0,
+   "memorable": 0.0,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 4.5
+  },
+  "seed-defense-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "seed-fightTheDragon-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 6.0
+  },
+  "seed-fightTheDragon-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "seed-helpingHand-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 1.0,
+   "memorable": 0.0,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 4.5
+  },
+  "seed-helpingHand-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.0
+  },
+  "seed-hideAndSeek-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-hideAndSeek-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "seed-invention-new": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-lostAndFound-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 0.5,
+   "memorable": 0.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 4.5
+  },
+  "seed-lostAndFound-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-misunderstoodMonster-new": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-newFriend-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 0.0,
+   "memorable": 0.0,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 3.5
+  },
+  "seed-newFriend-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-race-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.0
+  },
+  "seed-race-r2": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-raceAgainstTime-new": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 2.0,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 9.0
+  },
+  "seed-rescue-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-rescue-r2": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.5,
+   "memorable": 0.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-sharing-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 0.5,
+   "memorable": 0.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 4.5
+  },
+  "seed-sharing-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-somethingEscapes-r1": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-somethingEscapes-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 0.5,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-spellGoesWrong-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-spellGoesWrong-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 9.0
+  },
+  "seed-swapped-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 1.0,
+   "memorable": 0.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 5.0
+  },
+  "seed-swapped-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-thatsMine-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 1.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-thatsMine-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 9.0
+  },
+  "seed-treasureMap-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 0.5,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-treasureMap-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "seed-unexpectedVisitor-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.5
+  },
+  "seed-unexpectedVisitor-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 0.5,
+   "memorable": 1.5,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 7.0
+  },
+  "seed-upsideDownDay-new": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 0.5,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.5
+  },
+  "seed-weather-r1": {
+   "stories": 2,
+   "twist": 0.0,
+   "stakes": 0.5,
+   "memorable": 0.0,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 4.0
+  },
+  "seed-weather-r2": {
+   "stories": 2,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "seed-whoIsWho-new": {
+   "stories": 2,
+   "twist": 0.5,
+   "stakes": 0.0,
+   "memorable": 1.0,
+   "fit": 1.0,
+   "childFriendly": 2.0,
+   "sum": 4.5
+  },
+  "seed-wish-r1": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 0.5,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.0
+  },
+  "seed-wish-r2": {
+   "stories": 2,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "tone-calm-r1": {
+   "stories": 4,
+   "twist": 0.25,
+   "stakes": 0.5,
+   "memorable": 0.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 5.25
+  },
+  "tone-calm-r1-genre-fairyTale": {
+   "stories": 1,
+   "twist": 0.0,
+   "stakes": 0.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 5.0
+  },
+  "tone-calm-r2": {
+   "stories": 4,
+   "twist": 1.25,
+   "stakes": 1.0,
+   "memorable": 1.25,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "tone-calm-r2-genre-fairyTale": {
+   "stories": 1,
+   "twist": 2.0,
+   "stakes": 1.0,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 9.0
+  },
+  "tone-dreamy-r1": {
+   "stories": 4,
+   "twist": 0.25,
+   "stakes": 0.5,
+   "memorable": 0.25,
+   "fit": 1.25,
+   "childFriendly": 2.0,
+   "sum": 4.25
+  },
+  "tone-dreamy-r2": {
+   "stories": 3,
+   "twist": 1.33,
+   "stakes": 0.67,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.0
+  },
+  "tone-dreamy-r2t": {
+   "stories": 4,
+   "twist": 1.5,
+   "stakes": 0.75,
+   "memorable": 1.25,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "tone-exciting-r1": {
+   "stories": 4,
+   "twist": 0.5,
+   "stakes": 1.25,
+   "memorable": 0.5,
+   "fit": 1.75,
+   "childFriendly": 2.0,
+   "sum": 6.0
+  },
+  "tone-exciting-r1-genre-rhyme": {
+   "stories": 2,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.0
+  },
+  "tone-exciting-r2": {
+   "stories": 4,
+   "twist": 1.25,
+   "stakes": 1.0,
+   "memorable": 1.5,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.75
+  },
+  "tone-exciting-r2-genre-rhyme": {
+   "stories": 1,
+   "twist": 1.0,
+   "stakes": 1.0,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "tone-funny-r1": {
+   "stories": 4,
+   "twist": 0.5,
+   "stakes": 0.5,
+   "memorable": 0.5,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 5.0
+  },
+  "tone-funny-r2": {
+   "stories": 4,
+   "twist": 1.25,
+   "stakes": 0.5,
+   "memorable": 2.0,
+   "fit": 1.75,
+   "childFriendly": 2.0,
+   "sum": 7.5
+  },
+  "tone-sadHopeful-r1": {
+   "stories": 4,
+   "twist": 0.0,
+   "stakes": 0.75,
+   "memorable": 0.0,
+   "fit": 1.5,
+   "childFriendly": 2.0,
+   "sum": 4.25
+  },
+  "tone-sadHopeful-r2": {
+   "stories": 4,
+   "twist": 1.25,
+   "stakes": 1.0,
+   "memorable": 1.75,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.0
+  },
+  "tone-serious-r1": {
+   "stories": 4,
+   "twist": 0.0,
+   "stakes": 1.0,
+   "memorable": 0.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 5.0
+  },
+  "tone-serious-r2": {
+   "stories": 3,
+   "twist": 1.0,
+   "stakes": 1.67,
+   "memorable": 1.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 7.67
+  },
+  "tone-serious-r2t": {
+   "stories": 4,
+   "twist": 0.25,
+   "stakes": 1.25,
+   "memorable": 0.75,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.25
+  },
+  "tone-spooky-r1": {
+   "stories": 4,
+   "twist": 0.0,
+   "stakes": 1.0,
+   "memorable": 0.0,
+   "fit": 1.25,
+   "childFriendly": 2.0,
+   "sum": 4.25
+  },
+  "tone-spooky-r2": {
+   "stories": 4,
+   "twist": 1.5,
+   "stakes": 1.0,
+   "memorable": 1.75,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.25
+  },
+  "tone-unbearablyBoring-r1": {
+   "stories": 3,
+   "twist": 0.33,
+   "stakes": 0.0,
+   "memorable": 1.67,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 6.0
+  },
+  "tone-unbearablyBoring-r2": {
+   "stories": 3,
+   "twist": 2.0,
+   "stakes": 0.33,
+   "memorable": 2.0,
+   "fit": 2.0,
+   "childFriendly": 2.0,
+   "sum": 8.33
   }
  }
 }

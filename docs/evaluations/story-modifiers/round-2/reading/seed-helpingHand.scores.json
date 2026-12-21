@@ -1,0 +1,34 @@
+{
+ "BABX": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "plain tries"
+ },
+ "UCAY": {
+  "twist": 2,
+  "stakes": 1,
+  "memorable": 1,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "three funny fails, the smallest fits under the box"
+ },
+ "DTAQ": {
+  "twist": 0,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 1,
+  "childFriendly": 2,
+  "note": "together, plain"
+ },
+ "QAKZ": {
+  "twist": 1,
+  "stakes": 1,
+  "memorable": 0,
+  "fit": 2,
+  "childFriendly": 2,
+  "note": "the small beak frees the owl"
+ }
+}
