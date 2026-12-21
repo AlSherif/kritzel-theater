@@ -37,7 +37,13 @@
 # attempt starts only if it fits, and a retry only if it fits together with a reset (a file that doesn't fit is
 # reported as skipped and fails), so a step limit above the budget never cuts a run off before the summary. Every
 # hang, retry and skipped retry is written to results.txt (shown in the job summary) and as a workflow warning or
-# error. Self-test: .github/scripts/test_run_integration_tests.sh (fake `flutter`, runs in the `checks` job).
+# error.
+# Settle: with $DEVICE_SETTLE (a shell command, optional) the script runs it once before the first file, for at most
+# $SETTLE_TIMEOUT seconds (default 300), and writes its last output line and exit status to results.txt; its failure
+# fails nothing. Android: .github/scripts/android_settle.sh waits until the cold-booted emulator's own start-up work
+# has calmed down, because a file that starts during it can miss the app's own time limits (the cut-out model's 30 s:
+# cut_out_model_test failed twice when it ran about two minutes after the boot; plan ask-the-ai-again).
+# Self-test: .github/scripts/test_run_integration_tests.sh (fake `flutter`, runs in the `checks` job).
 # Runs under macOS bash 3.2 and Linux bash 5: no associative arrays, no mapfile.
 # Usage: run_integration_tests.sh <device-id> <screenshot-dir>
 set -euo pipefail
@@ -53,6 +59,7 @@ time_budget="${TIME_BUDGET:-}"
 app_binary="${APP_BINARY:-}"
 test_entry="${TEST_ENTRY:-integration_test/suite_entry.dart}"
 reset_timeout=300
+settle_timeout="${SETTLE_TIMEOUT:-300}"
 mkdir -p "$SCREENSHOT_DIR" "$log_dir"
 results="$SCREENSHOT_DIR/results.txt"
 : > "$results"
@@ -230,6 +237,13 @@ count_shots() {
   local shots=("$SCREENSHOT_DIR"/*.png)
   echo "${#shots[@]}"
 }
+
+if [ -n "${DEVICE_SETTLE:-}" ]; then
+  settle_log="$log_dir/device-settle.log"
+  settle_rc=0
+  run_bounded "$settle_timeout" "$settle_log" bash -c "$DEVICE_SETTLE" || settle_rc=$?
+  echo "device settle (exit $settle_rc, ${SECONDS}s): $(grep -v '^===' "$settle_log" | tail -n 1)" >> "$results"
+fi
 
 status=0
 for file in "${files[@]}"; do

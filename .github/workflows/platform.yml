@@ -361,6 +361,9 @@ jobs:
             until [ "$(adb -s "$EMULATOR_SERIAL" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done &&
             { adb -s "$EMULATOR_SERIAL" shell am force-stop app.kritzeltheater.kritzel_theater || true; } &&
             { adb -s "$EMULATOR_SERIAL" uninstall app.kritzeltheater.kritzel_theater || true; }
+          # Before the first file: wait until the cold-booted emulator's start-up work has calmed down (at most 240 s;
+          # plan ask-the-ai-again: cut_out_model_test missed the model's 30 s limit two minutes after the boot).
+          DEVICE_SETTLE: .github/scripts/android_settle.sh "$EMULATOR_SERIAL"
           SHARD: ${{ matrix.shard }}
           LOG_DIR: build/drive-logs/android-${{ matrix.slug }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
