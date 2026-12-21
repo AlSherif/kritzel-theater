@@ -43,8 +43,9 @@ Option 1.
 - **Storage (drift schema v6):** tables `figure_metadata(figure_id PK → figures on delete cascade, measured_json,
   measured_version, description_json, description_source, updated_at)` and `drawing_metadata(drawing_id PK →
   drawings on delete cascade, …)`; every section column is nullable. A row exists once a section is written. Rows are
-  written with an upsert; `saveFigures` (which deletes and re-inserts a drawing's figures) re-inserts the kept
-  figures' descriptions and writes the new measurement of each cut. Migration 5 → 6 only creates the tables.
+  written with an upsert; `saveFigures` (which deleted and re-inserted a drawing's figures) re-inserted the kept
+  figures' descriptions and writes the new measurement of each cut (since schema 13 it updates kept figures in place,
+  so their metadata rows stay; plan [review-fixes-one-tap-story](../../plans/m4-single-review-fixes-one-tap-story.md)). Migration 5 → 6 only creates the tables.
 - **Codec (`drawings/data`):** each section is a JSON object mapped to typed domain classes, like the story storage
   format: every key written, unknown keys and missing required keys rejected, a version per section (`measured`:
   the `measured_version` column; `description`: a `version` key), migrations in the codec. A section the codec can't

@@ -222,7 +222,9 @@ sets' descriptions, text only) and lists them as optional in the one text reques
 
 **Build with a trip into the library**: the builder's "Get more from the library" goes through a door it defines
 (`VisitLibrary`); the app shell wires it to the library screen in its trip form, so `stories` knows no library screen
-and the library tabs know no builder (no new module dependency).
+and the library tabs know no builder (no new module dependency). What the trip collects and which doors it hides are
+`writing`'s rules (`LibraryStoryDoors`, `LibraryTripCollector`, review E6); the shell's screen composes the tabs with
+them.
 
 ```mermaid
 sequenceDiagram
@@ -230,7 +232,7 @@ sequenceDiagram
   participant A as App shell (visitLibrary)
   participant L as LibraryHomeScreen, trip form (app) with the tabs of drawings and stories
   M->>A: visitLibraryProvider(context)
-  A->>L: push the library with a trip collector
+  A->>L: push the library with LibraryStoryDoors.trip (stories/writing)
   L->>L: scan, cut, make stage sets as always
   L->>L: "Add to my story" collects figure and stage set ids
   L-->>A: "Back to my story": LibraryTrip(stageSets, figures)
@@ -331,7 +333,9 @@ sequenceDiagram
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated
   entry that imports every test file, and runs each file of its shard on that binary, the host driver selecting the
   file at run time ([plan](../plans/m4-single-device-tests-build-once.md)); an app restart after the selection (an
-  Android activity recreated on a cold emulator) ends the attempt, which is retried in a new process. Tests outside
+  Android activity recreated on a cold emulator) ends the attempt, which is retried in a new process. Every
+  integration test starts the app through `integration_test/support/start_app.dart`, which applies `appOverrides()`,
+  so it runs the wired app (review E5; `test/architecture/integration_app_guard_test.dart`). Tests outside
   `theater` observe the stage only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or

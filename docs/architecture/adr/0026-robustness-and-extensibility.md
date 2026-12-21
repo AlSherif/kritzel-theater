@@ -79,6 +79,10 @@ use (ADR-0017 keeps them).
      metadata codec. Already so: the AI scan's kept extras and unknown tag categories (ADR-0017), with plan 2's note;
      look ids (the batch "Lighting & looks").
    - The extensibility spike keeps a table of the known closed lists.
+   - Built 2026-12-21 (plan [review-fixes-one-tap-story](../../plans/m4-single-review-fixes-one-tap-story.md), review
+     E3): a review save of a drawing's figures updates kept figures in place (`drawings.sqlite` schema 13, an explicit
+     save order), so no row linked to a kept figure is lost, a newer version's included; a guard test checks every
+     table with a foreign key to `figures`.
 
 ## Consequences
 - More fixtures (unknown values, fields and steps that round-trip; newer documents) and slightly larger readers.
