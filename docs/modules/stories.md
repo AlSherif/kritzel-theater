@@ -193,7 +193,8 @@ The wish names the prompt (or asks the writer to make one up), the own lines, th
 whatever the inputs' language). An input over `maxStoryInputCharacters` (14,000) is `StoryRequestTooMuch`: the family
 picks fewer. `suggestedLook` hints crayon when most chosen drawings are drawn with crayons, pencils or felt pens.
 
-**Modifiers (Decision 16):** 8 tones, 7 genres and 21 story ideas, each with English and German labels and its own
+**Modifiers (Decision 16):** 8 tones, 7 genres and 25 story ideas (round 2's texts and four new ideas, plan
+modifiers-round-2, [evaluation](../evaluations/story-modifiers.md#round-2)), each with English and German labels and its own
 English instruction (`storyTones`, `storyGenres`, `storySeeds`; ids stored in the brief, unknown ids left out of the
 request); a tone sets the story mood (`toneMoods`: funny → cheerful, exciting → exciting, spooky → spookyButKind, the
 rest → calm). The list stays open.
