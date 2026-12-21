@@ -29,4 +29,19 @@ void main() {
     expect(await choices.last(), isNull);
     await choices.remember(StoryMaking.picture);
   });
+
+  test('the library switch: on at first, remembered per way', () async {
+    SharedPreferences.setMockInitialValues({});
+    final choices = CreateStoryChoices();
+    expect(await choices.withLibrary(StoryMaking.picture), isTrue);
+    expect(await choices.withLibrary(StoryMaking.picks), isTrue);
+    await choices.rememberWithLibrary(StoryMaking.picture, false);
+    expect(
+        await CreateStoryChoices().withLibrary(StoryMaking.picture), isFalse);
+    expect(await CreateStoryChoices().withLibrary(StoryMaking.picks), isTrue);
+    final failing =
+        CreateStoryChoices(() async => throw StateError('no store'));
+    expect(await failing.withLibrary(StoryMaking.picks), isTrue);
+    await failing.rememberWithLibrary(StoryMaking.picks, false);
+  });
 }
