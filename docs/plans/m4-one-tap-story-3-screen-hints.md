@@ -205,3 +205,14 @@ Approved by the owner 2026-12-20 with the answers above (revision 1).
   Tests moved to the section (`voicesPage` helper), `test/app/sound_and_speech_screen_test.dart` (four sizes, en/de),
   integration `voice_settings_test` and `dictation_test` use the new tile. `flutter test test/app test/features/audio`
   451 passed; `check_boundaries` 0 violations.
+- T3 done (832b6de): `ScreenHint` on every family screen (ids: `home`, `createStory`, `oneTap`, `scan.pick`/`scan.adjust`/
+  `scan.done` by the scan's phase, `scan.adjust` also on the one-tap crop and `scan.done` on "Find the figures",
+  `review`, `aiResults`, `findParts`, `library` as the lead of `library.<tab>` in `lib/app`'s library screen,
+  `stageSetFromImage`, `stageSetEditor`, `maker`, `storyReview`, `storyEditor`, `tryOnStage`, `record`); the arrow
+  `drawings → audio` in `architecture-rules.json`, the level-1 diagram and `CLAUDE.md`. Decisions: (6) the tab hints
+  live in the shell's library screen, which owns the tabs, not in the tab bodies; (7) on the review, the stage set
+  editor and "stage set from an image" the button follows the title (`roomyTitle(trailing:)`, `lib/core`; the row
+  ends without its padding, 56 high at least): their actions already filled a phone's bar (an overflow of 2.9 dp and a
+  title shrunk below the 2.0-text-scale check otherwise); (8) integration tests stay quiet through
+  `integration_test/support/quiet_hints.dart`. Widget tests per screen check the button; `test/core/widgets/roomy_title_test.dart`.
+  Affected tests (review, stage sets, core, ai_scan) passed.
