@@ -138,7 +138,7 @@ session lines) and append a line to the execution notes.
 
 ### T2 — E3: the guard test and the follow-up line
 - Behavior: Decision 6. `TASKS.md`: tick "Keep a figure's parts record across a review save" with "done by plan
-  [review-fixes-one-tap-story](docs/plans/m4-single-review-fixes-one-tap-story.md): a review save updates kept figures in
+  review-fixes-one-tap-story (linked): a review save updates kept figures in
   place (schema 13), guard test".
 - Paths: `test/architecture/figure_links_guard_test.dart` (new), `TASKS.md`.
 - Check: `flutter test test/architecture` → pass. Also once by hand: with `saveCutOuts` temporarily reverted to the
