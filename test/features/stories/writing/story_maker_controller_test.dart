@@ -18,6 +18,7 @@ import 'package:kritzel_theater/features/stories/library/data/drift_story_librar
 import 'package:kritzel_theater/features/stories/library/domain/story.dart'
     show newStoryId;
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
@@ -41,8 +42,21 @@ final class _Catalog implements FigureCatalog {
             plate:
                 id.value == 'plate-meadow' ? const AllCutOutsRemoved() : null,
           ),
+        'fox' => Figure(
+            id: id,
+            drawing: const DrawingId('forest'),
+            defaultRole: DefaultRole.actor,
+            name: 'Fuchs',
+            box: PixelBox(x: 0, y: 0, width: 10, height: 10),
+            createdAt: created,
+          ),
         _ => null,
       };
+
+  /// The library: the fox from another drawing, a candidate when the switch is on.
+  @override
+  Future<List<FigureEntry>> figureEntries() async =>
+      [FigureEntry((await figure(const FigureId('fox')))!)];
 
   @override
   Future<FigureMetadata?> figureMetadata(FigureId id) async => null;
@@ -62,6 +76,12 @@ final class _Sets implements StageSetLibrary {
 
   @override
   Future<StageSet> save(StageSet set) async => sets[set.id.value] = set;
+
+  @override
+  Future<List<StageSet>> stageSets() async => [...sets.values];
+
+  @override
+  Future<StoredStageSetDescription?> description(StageSetId id) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -85,7 +105,8 @@ void main() {
 
   StoryMakerController controller(
           {List<StageSetId> stageSets = const [StageSetId('set1')],
-          String prompt = 'Hoppel sucht seinen Ball.'}) =>
+          String prompt = 'Hoppel sucht seinen Ball.',
+          bool withLibrary = false}) =>
       StoryMakerController(
         author: author,
         material: StoryMaterial(_Catalog(), sets),
@@ -96,7 +117,8 @@ void main() {
             pictures: const [DrawingRef('picked')],
             prompt: prompt,
             tone: 'funny',
-            language: 'de'),
+            language: 'de',
+            withLibrary: withLibrary),
         clock: () => DateTime.utc(2026, 12, 20),
         newId: () => 'story-${ids++}',
       );
@@ -210,6 +232,22 @@ void main() {
             .single
             .text,
         'Changed: The owl finds it.');
+  });
+
+  test(
+      'with the library switch: a change round that casts a candidate adds '
+      'its drawing to the sources', () async {
+    final c = controller(withLibrary: true);
+    await c.write();
+    expect(author.requests.single.figures.where((f) => f.optional), isNotEmpty);
+    expect(c.story!.marks, contains(StoryMarks.withLibraryThings));
+    expect(c.story!.sources, isNot(contains(const DrawingRef('forest'))));
+    author.castOptionalInChange = true;
+    c.setSceneChange('s2', 'Der Fuchs kommt dazu.');
+    expect(await c.sendChanges(), isTrue);
+    expect(c.story!.sources, contains(const DrawingRef('forest')));
+    expect((await library.story(c.story!.id))!.sources,
+        contains(const DrawingRef('forest')));
   });
 
   test(
