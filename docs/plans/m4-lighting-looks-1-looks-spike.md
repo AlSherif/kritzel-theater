@@ -230,3 +230,9 @@ revision 2 covered by that approval and the owner's decisions named above.
   (12). Decisions: weather `neutral` and a family setting "Looks: off" drop the season, weather and mood grades but keep
   the time of day (night is a story event); the toolkit's reach range widened to 40..2400 (a stream from an edge must
   cross the 1920-unit stage). The tour on the simulator follows with T6's measurements.
+- T5 (code): `test/eval/looks/toolkit_eval.dart` (12 scenes: 8 read from the stored story-spike and modifiers-spike
+  scripts, 4 written; one request per scene and model through `PolicyGateway` + `OpenRouterClient`, portable schema
+  with the draft's ids as enums; automatic scoring; answers + the lab's `LOOKS_ANSWER` files), the live test
+  `toolkit_eval_test.dart` (key from the environment only, skipped in CI) and `toolkit_eval_dry_test.dart` (6 tests,
+  no key). Decision: the answer names variants per renderer with "auto" and the toolkit as `washes`/`particles` arrays
+  (the portable subset has no `oneOf`), roles by name, which the lab maps to its three figures in order.
