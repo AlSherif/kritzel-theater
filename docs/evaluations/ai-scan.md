@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "AI scan: vision models on the six real photos"
-description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the one-tap chain on the six photos (plan one-tap-story, a prompt naming a figure reached the scan and the story 6 of 6, 6 stories, 0.021 USD for both runs), the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18) and the parts request again on the cut-out figures on white as the app sends them (plan figure-parts, 17 of 17 valid for both recommended models, 0.017 USD, the 200 px threshold stays).
+description: The AI scan request (one straightened drawing in; per figure a rough box, name, default role, orientation, size class, description and tags) and the parts request (one cut-out figure in; its movable parts with attach points and links) run on the six real photos for several paid and free vision models through OpenRouter with data_collection deny; boxes measured against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost and time per model. Plus the mouth in the parts answer, per figure against per drawing (plan mouths, 20 of 20 drawn mouths found both ways, per drawing chosen for the one-tap chain, 0.022 USD), the one-tap chain on the six photos (plan one-tap-story, a prompt naming a figure reached the scan and the story 6 of 6, 6 stories, 0.021 USD for both runs), the cut assist measured offline with the recorded answers (actors acceptable without a tap 2 → 15 of 18) and the parts request again on the cut-out figures on white as the app sends them (plan figure-parts, 17 of 17 valid for both recommended models, 0.017 USD, the 200 px threshold stays).
 tags: [evaluation, drawings, ai, openrouter, vision, ai-scan, m3]
 generated: { by: test/eval/ai_scan_eval_test.dart, at: 2026-12-16T01:14:33Z }
 ---
@@ -14,6 +14,39 @@ Written 2026-12-16 from round 2 (the tables below this section; owner's decision
 six photos and the same 18 parts crops, each at the reasoning effort picked by the sweep). Judgements of names,
 tags and parts are marked *(judgement)*. Round 1 (2026-12-15, five models at their default effort) is summarised at
 the end of this section; its raw answers are in the git history (commit `b81fc3a`).
+
+### Parts: the mouth (plan mouths, 2026-12-21)
+Plan [mouths](../plans/m4-one-tap-story-6-mouths.md) adds the mouth to the parts answer (parts format 2: one box around
+the drawn mouth, a beak or a snout's mouth, `[]` when none is drawn) and asks the one-tap chain for every actor's parts.
+Run with `test/eval/mouths_eval_test.dart` (`meta/muse-ember-1.1`, reasoning `minimal`, German, through the app's
+gateway and client with `data_collection: deny`): the 13 actors of the six photos the app asks (cut out as the app cuts
+them, at least 200 px on the long side; `pencil-princesses-sideways` #2 has no cut), each **per figure** (the sprite on
+white, as "Find parts of figures" sends it) and **per drawing** (the straightened picture as the scan sends it, with
+the actors' boxes, names and "what" as text; the answers mapped into each figure's box on the device), two rounds
+each, against a new truth file `test/fixtures/drawings/real/mouths.json` (made by looking at the cut-outs: 10 actors
+with a drawn mouth, 1 without (the princess with the star turns her head away), 2 too faint to tell). Then the
+one-tap chain's parts step per photo (the scan with the one-tap prompt, the cut assist with its boxes, the parts of
+every actor the scan names, with the chosen request). Spent **0.022 USD** by the harness's count (the key's usage
+rose by 0.019 USD; cap 0.10).
+
+| Request | Sends | Valid answers | Mouths found (drawn) | Missed | Found where none | Box inside the figure | Parts per figure | Time mean | Cost |
+|---|---|---|---|---|---|---|---|---|---|
+| per figure | 26 | 26/26 | 20 of 20 | 0 | 0 | 24 of 24 | 6.2 | 2.2 s | 0.0086 USD |
+| per drawing | 12 | 26/26 | 20 of 20 | 0 | 2 | 26 of 26 | 6.2 | 3.0 s per request | 0.0064 USD |
+
+- **Choice: per drawing for the one-tap chain** (Decision 10's rule: mouths found and missed within one actor of per
+  figure, parts per figure within about 20 %, no more invalid answers; all hold: 20 vs 20 found, 0 vs 0 missed, 6.2 vs
+  6.2 parts, 0 vs 0 invalid). It needs one request per picture instead of one per actor (12 instead of 26), costs about
+  a quarter less and makes the gate's bound exact; "Find parts of figures" keeps its per-figure request. The chain asks
+  at most eight actors per request (`drawingPartsActors`), so an answer stays well under its token cap.
+- **Where per drawing is weaker** *(judgement)*: both rounds put a mouth on the princess whose head is turned away
+  (where a mouth would be; per figure left it out both times, as the instructions ask), and its boxes sit a little off
+  the per-figure ones on the small faces (about a tenth of the figure's width on two princesses). Two figures of
+  per figure's 24 mouths reached past the sprite and were clamped (kept as written in the extras), none per drawing.
+  Within the rule; worth a look on the device (the owner's check of a one-tap story's actors talking).
+- **The chain step:** 14 actors asked on the six photos (the scan names them actors), 14 valid answers, 13 mouths
+  (one faint `family-on-meadow-sideways` figure without), 6.4 parts per figure, one request per photo (5 to 12 s,
+  0.0008 to 0.0017 USD each, the scan included).
 
 ### Parts on the cut-out figures (plan figure-parts, 2026-12-17)
 The owner's condition for plan 7: measure the parts request again on the figure as the app sends it. Run with
