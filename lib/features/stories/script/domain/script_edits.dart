@@ -169,6 +169,9 @@ enum EditRefusal {
 
   /// A start size outside [ScriptLimits.minScale]..[ScriptLimits.maxScale].
   scaleOutOfRange,
+
+  /// An id `storyTexts` doesn't list for the script.
+  noSuchText,
 }
 
 /// Sets the text of the line at [path] to [text] (trimmed), keeping its speaker and recording
@@ -270,7 +273,7 @@ EditResult swapRoleFigure(StoryScript script, RoleId role, FigureRef figure) {
   final cast = script.cast.where((c) => c.id == role).firstOrNull;
   if (cast == null) return EditRefused(EditRefusal.noSuchRole);
   if (cast.figure == figure) return Unchanged(script);
-  return _checked(
+  return checkedEdit(
       script,
       StoryScript(
         cast: [
@@ -311,7 +314,7 @@ EditResult swapBackdrop(StoryScript script, String scene, Backdrop backdrop) {
   final found = script.scenes.where((s) => s.id == scene).firstOrNull;
   if (found == null) return EditRefused(EditRefusal.noSuchScene);
   if (found.backdrop == backdrop) return Unchanged(script);
-  return _checked(
+  return checkedEdit(
       script,
       _withScenes(script, [
         for (final s in script.scenes)
@@ -334,7 +337,7 @@ EditResult _replacePlacement(StoryScript script, String sceneId, RoleId role,
   final onStage = [
     for (final p in scene.onStage) p.role == role ? change(p) : p,
   ];
-  return _checked(
+  return checkedEdit(
       script,
       _withScenes(script, [
         for (final s in script.scenes)
@@ -368,7 +371,8 @@ Scene _scene(Scene scene, {Backdrop? backdrop, List<Placement>? onStage}) =>
     );
 
 /// [after] as the edit's result, unless it brings in a blocking issue [before] didn't have.
-EditResult _checked(StoryScript before, StoryScript after) {
+/// For the part's other edit operations (`script_texts.dart`); not exported.
+EditResult checkedEdit(StoryScript before, StoryScript after) {
   final brought = _newBlockingIssues(before, after);
   if (brought.isNotEmpty) return EditRefused(EditRefusal.breaksRule, brought);
   return Edited(after);
@@ -420,7 +424,7 @@ EditResult _replaceLine(
           extras: scene.extras,
         ),
   ];
-  return _checked(script, _withScenes(script, scenes));
+  return checkedEdit(script, _withScenes(script, scenes));
 }
 
 StoryScript _withScenes(StoryScript script, List<Scene> scenes) => StoryScript(

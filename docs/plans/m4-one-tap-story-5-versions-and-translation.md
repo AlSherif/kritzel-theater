@@ -185,3 +185,15 @@ the contract in `stories/script` (ADR-0023: every rule of a valid story in `stor
 format change). Revised the same day after the owner's answers (revision 1, before the approval): both open
 decisions settled as recommended; a translation keeps its original's marks (plan 1's open marks), and its unknown fields. Approved by the
 owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/versions-and-translation` from `origin/main` e5ffbc9 (plan 4 merged as PR #155) plus
+  plan 4's two notes commits; baseline fe5f95c (since then plans 1–4: format v4 with open marks and extras,
+  `StoryMarks`, the chooser, hints, story types b and c; nothing the plan relies on changed against it, the writer's
+  retry/repair pattern is as described); worktree clean before the first edit.
+- T1 done (c77a84a): `Unchanged(script)` beside `Edited`/`EditRefused`; value equality (with extras) for `StagePoint`,
+  `Placement`, every `Backdrop` and `Fill`, and `BackdropItem` (a canvas compares its items); every operation returns
+  `Unchanged` for a no-op (refusals first); the controller only applies results (`attach` still notifies on
+  `Unchanged`, so a re-trimmed clip reloads). Decision: `moveStart` with a point without unknown fields keeps those of
+  the place it replaces (ADR-0026), so the same place is `Unchanged` and a move keeps them. `flutter test
+  test/features/stories/script test/features/editor` 120 passed.
