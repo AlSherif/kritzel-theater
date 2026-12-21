@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Easy AI access & content safety · 2/9 · The AI audience setting and every story's audience"
+title: "M5 · Easy AI access & content safety · 2/8 · The AI audience setting and every story's audience"
 description: "Second plan of the batch: a parent-gated AI audience setting in ai_access (child by default, teen, adult, plus an optional custom text added after the fixed rules, never replacing them), one preamble per audience in a new pure part ai_access/safety, the audience used returned with every AI result; every story records its intended audience (a story-level field carried by format v5, which the batch 'Lighting & looks' plan 3 adds in its revision; an additive bump only if v5 shipped without it), set by every writer, kept by edits and imports, shown on the story cards and in the review; the child audience caps the stage's scary effect variants; the parent gate becomes a maths question. Live check up to 0.15 USD."
 tags: [plan, ai_access, stories, theater, audience, safety, parent-gate, format, m5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
@@ -8,11 +8,11 @@ contract_version: 3
 plan_id: audience-setting
 milestone: M5
 batch: "Easy AI access & content safety"
-revision: 1
+revision: 2
 mode: detailed
 baseline: e2b967d
 ---
-# M5 · Easy AI access & content safety · 2/9 · The AI audience setting and every story's audience
+# M5 · Easy AI access & content safety · 2/8 · The AI audience setting and every story's audience
 
 Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 2. It replaces the M5 lines "AI audience
 setting" and "Parent gate as a code or a maths question". Inputs:
@@ -21,7 +21,7 @@ setting" and "Parent gate as a code or a maths question". Inputs:
 - the owner, 2026-12-20: "not all stories need to be soft, we don'T have only tiny kids"; effect limits "only for the
   smallest audience";
 - the owner, 2026-12-21: "All stories must be marked with their intended audience. Plan that in where appropriate.";
-- the coordinator's Q1 (recommended, **the owner's confirmation pending**): FIRST_DRAFT.md, "Easy AI access: the
+- the coordinator's Q1 (recommended, **decided 2026-12-21**: "The rest as recommended"): FIRST_DRAFT.md, "Easy AI access: the
   owner's decisions".
 
 Mode **detailed**: a persisted format field, the gateway's preamble and a new parent gate.
@@ -53,7 +53,7 @@ Mode **detailed**: a persisted format field, the gateway's preamble and a new pa
   - the parent gate test passes with the right answer only.
 - **Non-goals:**
   - no word check (plan 3);
-  - no image check (plan 8);
+  - no image check (it runs only on export or upload, planned after the image check spike);
   - no import gate by audience (the `.story` import plan; Decision 6);
   - no filter of the Stories tab by audience;
   - no epilepsy setting (its own line).
@@ -108,15 +108,15 @@ flowchart LR
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. Levels | `child` (default), `teen`, `adult`, plus optional extra rules added after the fixed rules | The planned setting (2026-12-15), Q1 recommended; the extra rules never replace the privacy rules | owner, Q1 (pending) |
+| 1. Levels | `child` (default), `teen`, `adult`, plus optional extra rules added after the fixed rules | The planned setting (2026-12-15), Q1 recommended; the extra rules never replace the privacy rules | owner, Q1 (decided 2026-12-21) |
 | 2. Preambles | `child` = today's preamble unchanged; `teen`: suspense and conflict allowed, no gore, no sexual content, no slurs, mild words only where a story needs them; `adult`: creative freedom within the provider's policies, still no personal data and no identifying real people; written in English like every instruction | "not all stories need to be soft"; the live check (Decision 7) reads the difference | owner |
 | 3. Where the field lives | A story-level `audience` in the storage format, added by "Lighting & looks" plan 3's bump to **v5** (its revision before it runs adds it, `TASKS.md`), the v4 → v5 migration writing `child`. If v5 shipped without it: an additive v5 → v6 bump here (schema, fixtures, a migration that only adds `child` and the version, as One-tap plan 1's v3 → v4 did) | One bump instead of two; ADR-0026 keeps the value in an older app's extras either way. A mark (`audience-child`) was rejected: marks say how a story was made, and the audience must be read, migrated and validated | coordinator, isaqb |
 | 4. Old stories | Migrate to `child` | Every story so far was written under the child preamble or by the family in a child-only app | repo |
 | 5. Translation and new versions | A new version records the audience it was made under (`AiResult.audience`), not the original's | The record must say which rules made the text | isaqb |
-| 6. Imports above the device's audience | Not here: the `.story` import opens a story whose audience is above the device's setting only behind the parent gate (Q4, recommended, pending; a note on that line) | The import doesn't exist yet | Q4 |
+| 6. Imports above the device's audience | Not here: the `.story` import opens a story whose audience is above the device's setting only behind the parent gate (Q4, decided 2026-12-21; a note on that line) | The import doesn't exist yet | Q4 |
 | 7. Live check | The writer (flow c) on three prompts (a dragon, a lost cat, a ghost ship) × three audiences on the default model = 9 stories, read for the difference; up to **0.15 USD** on the owner's eval key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed), usage noted before and after | The preambles must make a readable difference without breaking validity | budget |
-| 8. Parent gate | A maths question in words, typed answer; press-and-hold goes | "Parent gate as a code or a maths question" (owner, 2026-12-17); recommended over a parent-set code (no code to forget or reset); **the owner's confirmation pending** (if a code is wanted: a 4-digit code set on first use, reset by the maths question) | owner line, recommended |
-| 9. Labels | "Young children" / "Kleine Kinder", "Older children and teens" / "Größere Kinder und Jugendliche", "Grown-ups" / "Erwachsene", each with one sentence on whom it is for (plan 9 reuses them in the store texts) | The owner: "mention the audience settings and who they are for" | owner |
+| 8. Parent gate | A maths question in words, typed answer; press-and-hold goes | "Parent gate as a code or a maths question" (owner, 2026-12-17); recommended over a parent-set code (no code to forget or reset); decided 2026-12-21 ("The rest as recommended") | owner line, recommended |
+| 9. Labels | "Young children" / "Kleine Kinder", "Older children and teens" / "Größere Kinder und Jugendliche", "Grown-ups" / "Erwachsene", each with one sentence on whom it is for (plan 8 reuses them in the store texts) | The owner: "mention the audience settings and who they are for" | owner |
 
 ## Tasks
 ### T1 — The part `safety` and the setting
@@ -170,3 +170,23 @@ before the batch starts).
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21: the audience owned by
 `ai_access` as a setting and by `stories` as a story fact, the field in v5 rather than a mark). Submitted with the
 batch for the owner's approval.
+
+Revision 2 (2026-12-21): **approved by the owner** with the batch on PR #163, in these words:
+
+> "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+> audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the see
+> the effort and barriers etc.
+> Language check: the check should first run on the prompt or rather on the data package that is sent to AI before it
+> is sent (block the request and propose a solution based on where the bad language was found). only after that we
+> send and check the response
+> scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+> have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+> check if ios and android offer anything in that regard.
+> The rest as recommended."
+
+"The rest as recommended" settles the open points: the licence exception for Google's Play Integrity and
+Play Billing libraries in the `play` flavour only; decision 11 (free models only with an own key, through the
+setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
+only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
+This revision: Q1, Q4 and the parent gate marked as decided; the image check's non-goal points at its new place; the store texts' plan is plan 8. No change of scope.

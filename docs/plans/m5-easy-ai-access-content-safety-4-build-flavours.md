@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Easy AI access & content safety · 4/9 · Build flavours: Play and F-Droid"
+title: "M5 · Easy AI access & content safety · 4/8 · Build flavours: Play and F-Droid"
 description: "Fourth plan of the batch (decision 10, ADR-0027 decision 6): Android gets the product flavours play and fdroid; two Dart entry points (lib/main.dart for Play and iOS, lib/main_fdroid.dart) choose the store build's wiring, so Play-only Dart packages and native libraries (Play Integrity, Play Billing; added by plans 6 and 7) never reach the F-Droid build; a prepare script removes the Play-only packages from the F-Droid build tree; a CI job builds the F-Droid APK and fails when it holds Google proprietary classes; a guard test keeps Play-only imports out of what main_fdroid.dart reaches. iOS keeps one build. No feature change, 0 USD."
 tags: [plan, build, flavours, android, fdroid, play, ci, m5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
@@ -8,11 +8,11 @@ contract_version: 3
 plan_id: build-flavours
 milestone: M5
 batch: "Easy AI access & content safety"
-revision: 1
+revision: 2
 mode: detailed
 baseline: e2b967d
 ---
-# M5 · Easy AI access & content safety · 4/9 · Build flavours: Play and F-Droid
+# M5 · Easy AI access & content safety · 4/8 · Build flavours: Play and F-Droid
 
 Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 4. Inputs: decision 10 (owner, 2026-12-21:
 "10. okay": a Play and an F-Droid flavour, F-Droid keeps the own key and the own endpoint without Kritzel AI, purchases
@@ -50,7 +50,7 @@ plan 6 (Play Integrity) and plan 7 (Play Billing), which put Play-only code into
   - all gates.
 - **Non-goals:**
   - no Play Integrity or billing code (plans 6, 7);
-  - no F-Droid metadata texts (plan 9);
+  - no F-Droid metadata texts (plan 8);
   - no per-flavour asset sets (D4's delivery line; this plan leaves room: `assets` stay shared, a per-flavour list is
     a later change of `StoreBuild`'s wiring);
   - no submission to F-Droid (after the beta, owner).
@@ -133,3 +133,23 @@ is needed. Blocking questions: none.
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21: two entry points and a
 closure guard instead of a forked pubspec; Play-only code only in the composition root's store wiring and in flavour
 source sets). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-21): **approved by the owner** with the batch on PR #163, in these words:
+
+> "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+> audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the see
+> the effort and barriers etc.
+> Language check: the check should first run on the prompt or rather on the data package that is sent to AI before it
+> is sent (block the request and propose a solution based on where the bad language was found). only after that we
+> send and check the response
+> scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+> have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+> check if ios and android offer anything in that regard.
+> The rest as recommended."
+
+"The rest as recommended" settles the open points: the licence exception for Google's Play Integrity and
+Play Billing libraries in the `play` flavour only; decision 11 (free models only with an own key, through the
+setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
+only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
+This revision: the F-Droid texts' plan is plan 8; the numbering. No change of scope.
