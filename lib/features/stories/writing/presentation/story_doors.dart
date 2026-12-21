@@ -13,7 +13,6 @@ import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../domain/story_making.dart';
 import '../domain/story_session.dart';
-import 'story_maker_controller.dart';
 import 'story_maker_screen.dart';
 import 'story_review_screen.dart';
 import 'writing_providers.dart';
@@ -150,14 +149,13 @@ Future<void> openStoryDraft(BuildContext context, StoryId id) async {
 /// "Make a new story from this" on story [id] (Decision 12): a new draft based on it, opened in
 /// the review; the original stays as it is.
 Future<void> makeNewStoryFrom(BuildContext context, StoryId id) async {
-  final library = ProviderScope.containerOf(context, listen: false)
-      .read(storyLibraryProvider);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final library = container.read(storyLibraryProvider);
   Story? copy;
   try {
     final story = await library.story(id);
     if (story == null) return;
-    copy = await makeNewVersion(library, story,
-        id: StoryId(newStoryId()), now: DateTime.now());
+    copy = await container.read(writeStoryProvider).newVersion(story);
   } on Object {
     copy = null;
   }

@@ -279,3 +279,6 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
   same place in the tree, and the app's scope now carries `appOverrides()`. Fix (99b86f1): the harness scopes get a
   `UniqueKey()`. Rebuilt and reran both files: passed (7 and 3 tests). Emulator stopped, AVD deleted.
 - Before push: intent to push `feat/review-fixes-one-tap-story` and open the PR.
+- Pushed 395a898 to `feat/review-fixes-one-tap-story`; PR https://github.com/AlSherif/kritzel-theater/pull/164 opened;
+  CI run 50848744763, Platform run 50848744622 (CLA 50848744787 passed). Merge and the `Done` line follow once CI is green.
+- Done: merged as PR #164 (af769ad), CI and Platform green on 395a898. Not to be resumed.

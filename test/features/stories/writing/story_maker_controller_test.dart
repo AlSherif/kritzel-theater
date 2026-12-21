@@ -108,8 +108,13 @@ void main() {
           String prompt = 'Hoppel sucht seinen Ball.',
           bool withLibrary = false}) =>
       StoryMakerController(
-        author: author,
-        material: StoryMaterial(_Catalog(), sets),
+        writer: WriteStory(
+          material: StoryMaterial(_Catalog(), sets),
+          author: author,
+          library: library,
+          clock: () => DateTime.utc(2026, 12, 20),
+          newId: () => 'story-${ids++}',
+        ),
         library: library,
         stageSets: sets,
         inputs: MakerInputs(
@@ -119,8 +124,6 @@ void main() {
             tone: 'funny',
             language: 'de',
             withLibrary: withLibrary),
-        clock: () => DateTime.utc(2026, 12, 20),
-        newId: () => 'story-${ids++}',
       );
 
   test('writing stores the story at once as a draft with its brief', () async {

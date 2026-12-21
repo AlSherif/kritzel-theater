@@ -12,10 +12,10 @@ import '../data/create_story_choices.dart';
 import '../data/openrouter_script_author.dart';
 import '../data/openrouter_story_translator.dart';
 import '../data/story_material.dart';
-import '../domain/one_tap_story_use_case.dart';
 import '../domain/script_author.dart';
 import '../domain/story_translator.dart';
 import '../domain/translate_story_use_case.dart';
+import '../domain/write_story_use_case.dart';
 
 /// The writer (plan script-author): on `ai_access`'s gateway, the story slot.
 final scriptAuthorProvider = Provider<ScriptAuthor>(
@@ -28,6 +28,14 @@ final storyMaterialProvider = Provider<StoryMaterial>((ref) => StoryMaterial(
       ref.watch(stageSetLibraryProvider),
       usage: ref.watch(storiesResourceUsageProvider),
       tagLabels: fixedTagLabelsIn,
+    ));
+
+/// "Write a story" as a use case (review E2): the request from the libraries, the writer and
+/// the story store; the maker and the one-tap ways share it.
+final writeStoryProvider = Provider<WriteStory>((ref) => WriteStory(
+      material: ref.watch(storyMaterialProvider),
+      author: ref.watch(scriptAuthorProvider),
+      library: ref.watch(storyLibraryProvider),
     ));
 
 /// The labels of the fixed tag words (`TagCategory.fixedWords`) in [language] (`de`, `en`),
@@ -45,20 +53,10 @@ Map<String, String> fixedTagLabelsIn(String language) {
   };
 }
 
-/// The way of creating a story chosen last on this device.
+/// The way of creating a story chosen last on this device, and each way's library switch (the
+/// maker's included).
 final createStoryChoicesProvider =
     Provider<CreateStoryChoices>((ref) => CreateStoryChoices());
-
-/// "One picture, one tap" as a use case (plan one-tap-story): `drawings`' chain, the stage set
-/// core, the writer and the story store.
-final oneTapStoryProvider = Provider<OneTapStory>((ref) => OneTapStory(
-      findFigures: ref.watch(findFiguresProvider),
-      figures: ref.watch(figureCatalogProvider),
-      stageSets: ref.watch(stageSetFromPicturesProvider),
-      material: ref.watch(storyMaterialProvider),
-      author: ref.watch(scriptAuthorProvider),
-      library: ref.watch(storyLibraryProvider),
-    ));
 
 /// The translator (plan versions-and-translation): on `ai_access`'s gateway, the story slot.
 final storyTranslatorProvider = Provider<StoryTranslator>(

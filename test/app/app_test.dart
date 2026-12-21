@@ -21,7 +21,7 @@ import 'package:kritzel_theater/features/stories/library/data/drift_story_librar
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
     show StoriesTab, storyLibraryProvider;
-import 'package:kritzel_theater/features/stories/writing/writing.dart'
+import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart'
     show CreateStoryScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';

@@ -28,6 +28,10 @@ class FakeScriptAuthor implements ScriptAuthor {
   /// candidates, plan story-types-b-c) as "guest" in the scenes it changes.
   bool castOptionalInChange = false;
 
+  /// A story casts the request's first optional figure as its hero (the library's candidate
+  /// the writer chose; review E2's sources rule).
+  bool castOptionalInWrite = false;
+
   /// Calls wait until [release].
   void hold() => _hold = Completer<void>();
   void release() {
@@ -49,7 +53,9 @@ class FakeScriptAuthor implements ScriptAuthor {
   Future<AuthoredStory> write(StoryRequest request) async {
     requests.add(request);
     await _wait();
-    final hero = request.figures.firstOrNull;
+    final hero = castOptionalInWrite
+        ? request.figures.where((f) => f.optional).firstOrNull
+        : request.figures.firstOrNull;
     Backdrop placeOf(int i) => i < request.places.length
         ? ScreenBackdrop(request.places[i].ref)
         : Backdrop.paper;

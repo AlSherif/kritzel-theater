@@ -160,7 +160,7 @@ it uses no module.
 | [`editor`](../modules/editor.md) | The story editor: a stored story's scenes and lines, edit a line's text, record a line in place, play from a scene, a scene's stage (drag a role's start place, pinch its size, swap the figure for the story or one scene, swap the background), undo and redo; composed of `stories`, `audio`, the theater's `SceneStartView` and `drawings`' figure chooser; owns no stories, holds only the session (ADR-0023). | none (the session) | `editor.dart`: `StoryEditorScreen`, `EditorStoryEditing` (behind `stories`' `StoryEditing`, wired by the shell) |
 | [`audio`](../modules/audio.md) | The family's sounds and voices: plays clips as they are and speaks lines with the own voices, the device's text-to-speech or the Personal Voice (ADR-0019). Turns speech into text on the device (ADR-0024). Keeps the family's recordings (record sheet, Sounds tab). Speaks the screens' hints under one sound focus (plan screen-hints). Level 2: enforced parts (`playback`, `voices`, `dictation`, `recordings`, `hints`), [structure](../modules/audio.md#structure-level-2). | voice choices (preferred and narrator voice per language, tempo; legacy keys `theater.*`), the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021); the dictation setting `audio.dictation.allowDeviceService`; the hints' memory `audio.hints.on`, `audio.hints.heard`; the recordings (`audio.sqlite`, AAC `.m4a` files in `<app documents>/audio/`, ADR-0019 amendment) | `audio.dart`: the `VoiceSource` port with `SpokenLine`, `VoiceShape`, `VoiceLimits` (no script types), `deviceVoiceProvider`, `voicePacksProvider` (the one wiring point of the voice packs), `registerVoiceLicences`, `VoiceSettingsSection`, `DictationSettingCard`, `HintSettingCard` (composed by the shell's "Sound and speech" page), `ScreenHint` with `HintLine`, `SoundFocus` with `soundFocusProvider`, `AudioPlayback` with `Clip`, `DevicePlayback`; the `Dictation` port with `dictationRoute`, `dictationProvider`, `ensureDictation`, `DictationButton`; `Recording`, the `RecordingCatalog` read port, `Recorder`, `showRecordSheet`, `SoundsTab`, `RecordingTidier` |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images. Level 2: six enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records, parts records and assessment records (`drawings.sqlite`), the cut-out model (bundled; a checked copy on Android) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`SizeClass`, `AiTagChips`; `TagSet` comes from `resources`), `MakeStageSetDrafts`, the `SampleDrawings` port (installs the sample pack's drawings with fixed ids, plan sample-stories), `resourceUsageProvider` ("Used in", "By story", delete dialogs; wired by the shell), figure import (M5) |
-| [`stories`](../modules/stories.md) | Writes, keeps and shares stories and keeps their formats (the script model and its validation, `Story`, the storage and LLM formats) and the stage sets. Level 2: enforced parts (`script`, `stage_sets`, `library`, `writing`: the writer, `ScriptAuthor` on `ai_access`, "Make a story" and the review; later `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v4, ADR-0022, ADR-0026: unknown parts kept, newer stories read as far as understood) with what each uses, their marks and "based on" (schema v4, plan prompt-screen), attachments (M4) | `stories.dart`: the script model whole (`StoryScript`, `validateScript` → `ValidScript`, limits; format v4, ADR-0022); Story model (`Story`, sealed `StoryContent`, `ScriptedStory`, `StoryBrief`); the `StoryStage` port (`storyStageOverrides`, wired by the shell), what the theater reads (`playableStoriesProvider`, `StageSetCatalog`, `stageSetCasting`, `ShowFigure`, the stage set canvas); the library's `StageSetsTab` and `StoriesTab` (the stored stories: make, filter, play in their language, open a draft, make a new story from one, delete), the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` (passed by the shell to the tabs), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); the script's pure edit operations (`LinePath`, `setLineText`, `attachRecording`, `removeRecording`), `StoryLibrary` and the `StoryEditing` port (`storyEditingOverrides`, wired by the shell); the `SampleStories` and `SampleStageSets` ports (install the sample pack's stories and stage sets, plan sample-stories) |
+| [`stories`](../modules/stories.md) | Writes, keeps and shares stories and keeps their formats (the script model and its validation, `Story`, the storage and LLM formats) and the stage sets. Level 2: enforced parts (`script`, `stage_sets`, `library`, `writing`: the writer, `ScriptAuthor` on `ai_access`, the one write path `WriteStory`, "Make a story" and the review, translation; `one_tap`: the "Create a story" chooser, the one-tap ways and the library tabs' story doors; later `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v4, ADR-0022, ADR-0026: unknown parts kept, newer stories read as far as understood) with what each uses, their marks and "based on" (schema v4, plan prompt-screen), attachments (M4) | `stories.dart`: the script model whole (`StoryScript`, `validateScript` → `ValidScript`, limits; format v4, ADR-0022); Story model (`Story`, sealed `StoryContent`, `ScriptedStory`, `StoryBrief`); the `StoryStage` port (`storyStageOverrides`, wired by the shell), what the theater reads (`playableStoriesProvider`, `StageSetCatalog`, `stageSetCasting`, `ShowFigure`, the stage set canvas); the library's `StageSetsTab` and `StoriesTab` (the stored stories: make, filter, play in their language, open a draft, make a new story from one, delete), the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` (passed by the shell to the tabs), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); the script's pure edit operations (`LinePath`, `setLineText`, `attachRecording`, `removeRecording`), `StoryLibrary` and the `StoryEditing` port (`storyEditingOverrides`, wired by the shell); the `SampleStories` and `SampleStageSets` ports (install the sample pack's stories and stage sets, plan sample-stories) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request. | API key (secure storage), consent, model per slot (ADR-0016), the cost gate's setting and today's spend (`shared_preferences`) | `ai_access.dart`: `AiGateway` (structured completion per model slot, cost estimate), request, result and failure types, `AiProblem` with its messages, `PortableSchema` and `checkPortableSchema`, `AnswerReader`, `AiSettingsScreen` (connect, consent, model per slot, daily limit), `ensureAiConsent`, `ensureAiSend`, `AiSendNotice`, providers |
 | [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references and the tag rules (ADR-0020). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`, `SampleFiles` (how an owner reads its part of the sample pack), the `ResourceUsage` port with `ResourceUse` and `NoResourceUsage` ("where used", answered by the using module); later `ResourceInfo`, `ResourceSearch` |
 | `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Stage, Sound and speech, AI, Licences; behind the parent gate; `SoundAndSpeechScreen` composes `audio`'s voices section, dictation card and hint card), the home's and the library's spoken hints (`audio`'s `ScreenHint`), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`; `stage_wiring.dart`: the theater as `stories`' `StoryStage`; `editor_wiring.dart`: the editor as `stories`' `StoryEditing`; the answer into `audio`'s recordings), the sample install (`sample_install.dart`: after the first frame each owner installs its part of the sample pack once, the home plays its sample story); planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory), the installed sample ids and pack version (`shared_preferences`) | none |
@@ -191,16 +191,17 @@ draft; the review plays it through the `StoryStage` port (the theater), sends ch
 the draft mark on "Done". The sequence is in [stories, Make a story](../modules/stories.md#make-a-story-and-the-review).
 
 **One-tap story** (plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md)): "Create a story" → "One picture,
-one tap" takes or picks 1 to 6 photos and an optional prompt; `stories/writing`'s `OneTapStory` use case runs
-`drawings`' chain per picture, then the stage set core and the writer; one consent and cost question covers every send.
+one tap" takes or picks 1 to 6 photos and an optional prompt; `stories/one_tap`'s `OneTapStory` use case runs
+`drawings`' chain per picture, then the stage set core and the writer through `writing`'s `WriteStory`, the one write
+path the maker uses too (review E2); one consent and cost question covers every send.
 
 ```mermaid
 sequenceDiagram
-  participant S as OneTapScreen and controller (stories/writing)
-  participant U as OneTapStory (stories/writing/domain)
+  participant S as OneTapScreen and controller (stories/one_tap)
+  participant U as OneTapStory (stories/one_tap/domain)
   participant F as FindFigures chain (drawings/scanning)
   participant P as StageSetFromPictures (stories/stage_sets)
-  participant W as ScriptAuthor (stories/writing)
+  participant W as WriteStory over ScriptAuthor (stories/writing)
   S->>F: straighten each photo (crop step only if the paper isn't found)
   S->>S: ensureAiSend(vision + story, scan estimates + writer bound)
   S->>U: run(pictures, prompt, language)
@@ -210,8 +211,8 @@ sequenceDiagram
   end
   U->>P: choose plates (non-fixed taken out), draft, save
   U->>W: write(request from the brief)
-  W-->>U: story
-  U-->>S: draft stored (made-from-picture), progress done
+  W-->>U: draft stored (made-from-picture)
+  U-->>S: progress done
   S->>S: open the story's review
 ```
 
@@ -223,7 +224,7 @@ sets' descriptions, text only) and lists them as optional in the one text reques
 **Build with a trip into the library**: the builder's "Get more from the library" goes through a door it defines
 (`VisitLibrary`); the app shell wires it to the library screen in its trip form, so `stories` knows no library screen
 and the library tabs know no builder (no new module dependency). What the trip collects and which doors it hides are
-`writing`'s rules (`LibraryStoryDoors`, `LibraryTripCollector`, review E6); the shell's screen composes the tabs with
+`stories`' rules (`writing`'s `LibraryTripCollector`, `one_tap`'s `LibraryStoryDoors`, review E6 and E1); the shell's screen composes the tabs with
 them.
 
 ```mermaid
@@ -232,7 +233,7 @@ sequenceDiagram
   participant A as App shell (visitLibrary)
   participant L as LibraryHomeScreen, trip form (app) with the tabs of drawings and stories
   M->>A: visitLibraryProvider(context)
-  A->>L: push the library with LibraryStoryDoors.trip (stories/writing)
+  A->>L: push the library with LibraryStoryDoors.trip (stories/one_tap)
   L->>L: scan, cut, make stage sets as always
   L->>L: "Add to my story" collects figure and stage set ids
   L-->>A: "Back to my story": LibraryTrip(stageSets, figures)
@@ -467,7 +468,9 @@ sequenceDiagram
   when `writing` passes about 8,000 lines (review D9). After the batch "One-tap story" `writing` holds about 9,270 lines and
   `stories` about 23,580 (`stage_sets` 8,300, `library` 3,490, `script` 2,410; 2026-12-21), past that mark: the owner
   decided the part `one_tap` above `writing` and one `WriteStory` use case (review E1, E2), before "Lighting & looks"
-  plan 6. The stage set editor screen was split into its panels
+  plan 6. Built by plan [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md) (2026-12-21):
+  `writing` about 7,810 lines (below the mark), `one_tap` about 1,890, `stories` about 24,020 (hand-written, no
+  generated drift code); the next mark for `writing` stays about 8,000 lines. The stage set editor screen was split into its panels
   (`stage_sets/presentation/editor/`, 1,545 → about 1,070 lines of screen state).
 - **`theater` holds the performance** (ADR-0023): about 10,650 lines in three enforced parts (`effects` 4,770, `stage`
   4,590, `performance` 1,260; measured 2026-12-20), depending on `stories`, `drawings` and `audio`. The `editor` (plan
@@ -564,8 +567,8 @@ sequenceDiagram
 | Draft | A written story the family hasn't finished: stored at once with the system mark `draft`, listed under "Drafts", opened in the review; "Done" removes the mark (`stories`). |
 | Review | The screen after writing: title, who plays, what happens, the scenes with a change field each, play, change, done, write again, make a new story from this, throw away (`StoryReviewScreen`, `stories`' part `writing`). |
 | Change round | The family asks for changes to a written story (per scene or for the whole story); the writer answers only the changed and new scenes with the new outline, and the app keeps every untouched scene as it was (`stories`' part `writing`). |
-| One-tap story | "Create a story" → "One picture, one tap": 1 to 6 photos and an optional prompt become figures, one stage set and a written story draft without a stop in between; one consent and cost question covers every send; the prompt is also the scan's hint for names and roles; the story carries the mark `made-from-picture` (`stories`' part `writing`, `drawings`' chain `FindFigures`). |
-| Create a story | The one chooser for every way to make a story (one picture, one tap; from the library), reached from the home and the Stories tab; it remembers the way chosen last (`stories`' part `writing`). |
+| One-tap story | "Create a story" → "One picture, one tap": 1 to 6 photos and an optional prompt become figures, one stage set and a written story draft without a stop in between; one consent and cost question covers every send; the prompt is also the scan's hint for names and roles; the story carries the mark `made-from-picture` (`stories`' part `one_tap`, `drawings`' chain `FindFigures`). |
+| Create a story | The one chooser for every way to make a story (one picture, one tap; from the library), reached from the home and the Stories tab; it remembers the way chosen last (`stories`' part `one_tap`). |
 | Effects look | A stage setting: effects as each story says (the writer's paper or crayon from the drawings), or always paper, or always crayon (`theater`). |
 
 [^first-draft]: FIRST_DRAFT.md (product decisions and research)

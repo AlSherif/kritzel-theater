@@ -11,16 +11,28 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
+import '../../writing/writing.dart'
+    show
+        MakerFailed,
+        MakerNotSaved,
+        MakerTooMuch,
+        StoryMaking,
+        WritingProblemCard,
+        createStoryChoicesProvider,
+        makerProblemOf,
+        maxMakerPromptLength,
+        openStoryMaker,
+        openWritingAiSettings,
+        scriptAuthorProvider,
+        storyReviewRoute,
+        withLibrarySwitch,
+        writingButtonHeight,
+        writingColumn,
+        writingHeading;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
-import '../domain/story_making.dart';
-import '../domain/story_session.dart' show maxMakerPromptLength;
 import 'one_tap_controller.dart';
-import 'story_doors.dart' show openStoryMaker;
-import 'story_maker_controller.dart';
-import 'story_review_screen.dart';
-import 'writing_providers.dart';
-import 'writing_widgets.dart';
+import 'one_tap_providers.dart';
 
 /// "One picture, one tap" (plan one-tap-story): an optional prompt (typed or said; it may name
 /// the figures and their roles), the story's language, and "Take a photo" / "Choose photos"
