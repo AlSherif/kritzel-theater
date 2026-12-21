@@ -398,7 +398,7 @@ class _LooksLabState extends State<LooksLab> {
             (1 + (_graded ? mood.style.nightDarken : 0)))
         .clamp(0.0, maxNightDarkness);
     _game.grade
-      ..nightColour = _nightColour
+      ..nightColour = nightTone(_nightColour, _night)
       ..darknessTarget = darkness
       ..curve = 0.7
       ..hatch = _style == EffectStyle.crayon ? 1 : 0
@@ -414,6 +414,7 @@ class _LooksLabState extends State<LooksLab> {
     final glowScale = _glowScale;
     final weatherGlow = _graded ? weather.glow : 1.0;
     final sources = _sources;
+    final bodiesNow = _bodies;
     ui.Offset? drawnSun, drawnMoon;
     if (_glowsOn) {
       for (final (i, s) in sources.indexed) {
@@ -422,10 +423,13 @@ class _LooksLabState extends State<LooksLab> {
         if (s.kind == LightSourceKind.moon) drawnMoon = box.center;
         final base = glowFor(s.kind!,
             strength: _strength, mood: mood.motion, time: _sky);
-        final look = scaledGlow(
+        var look = scaledGlow(
             base,
             glowScale.then(GlowScale(
                 strength: timeGlow(time, s.kind!) * math.min(1, weatherGlow))));
+        // A drawn sun takes the sun variant's rays, droop and glow too (the lame sun's five
+        // drooping rays are the joke on a drawn sun as much as on the corner one).
+        if (s.kind == LightSourceKind.sun) look = _sunGlow(look, bodiesNow);
         final glow = LightGlow(
             look: look,
             box: box,
@@ -433,7 +437,11 @@ class _LooksLabState extends State<LooksLab> {
             reduceMotion: _reduceMotion,
             seed: i);
         _add(_game.glows, glow);
-        if (look.kind != LightSourceKind.star && look.strength > 0.05) {
+        // A drawn sun at night glows a little but lights no pool (it would keep the night's
+        // brightest corner lit).
+        if (look.kind != LightSourceKind.star &&
+            !(_isNight && look.kind == LightSourceKind.sun) &&
+            look.strength > 0.05) {
           pools.add((
             at: box.center,
             radius:
@@ -451,7 +459,7 @@ class _LooksLabState extends State<LooksLab> {
                 x: drawnSun.dx / StageGeometry.width,
                 y: drawnSun.dy / StageGeometry.height
               ));
-    final bodies = _bodies;
+    final bodies = bodiesNow;
     final wantsCorner = _isNight ? time.cornerMoon : time.cornerSun;
     CornerSky? corner;
     if (wantsCorner) {
@@ -508,8 +516,11 @@ class _LooksLabState extends State<LooksLab> {
                 low.x * StageGeometry.width, low.y * StageGeometry.height);
         // Onto the figure the writer named, else across the stage onto the one farthest
         // from the sun.
-        target = _game
-            .figureBoxes[_sunOn ?? (light.side == TimeLightSide.left ? 2 : 0)];
+        final boxes = _game.figureBoxes;
+        final far = from == null || from.dx < StageGeometry.width / 2
+            ? boxes.length - 1
+            : 0;
+        target = boxes[_sunOn ?? far];
       }
       if (from != null &&
           (light.side != TimeLightSide.moon || _moonOn != null)) {
@@ -578,7 +589,9 @@ class _LooksLabState extends State<LooksLab> {
       _add(
           _game.glows,
           GoldenShimmer(
-              amount: weather.shimmer * (0.6 + 0.5 * _strength.value),
+              amount: weather.shimmer *
+                  (0.6 + 0.5 * _strength.value) *
+                  math.min(1, _particleFactor),
               style: _style,
               reduceMotion: _reduceMotion));
     }
@@ -591,6 +604,17 @@ class _LooksLabState extends State<LooksLab> {
               look: _lib.rainbowOf(_variantDef('rainbow'))));
     }
     if (_magicOn case final i? when i < _game.figureBoxes.length) {
+      // A magic glow is a light: at night it keeps its figure lit (a pool), so its colour
+      // shows (the first tour found it invisible in the dark).
+      if (_isNight) {
+        final box = _game.figureBoxes[i];
+        pools.insert(0, (
+          at: box.center,
+          radius: box.height * 0.75,
+          strength: 0.8,
+        ));
+        _game.grade.pools = pools.take(3).toList();
+      }
       _add(
           _game.extras,
           MagicGlow(
@@ -611,6 +635,20 @@ class _LooksLabState extends State<LooksLab> {
           ColourWash(spec: w, reduceMotion: _reduceMotion, priority: -10));
     }
   }
+
+  /// [look] with the sun variant's rays, droop and glow.
+  static GlowLook _sunGlow(GlowLook look, SkyBodiesLook b) => GlowLook(
+        kind: look.kind,
+        colour: look.colour,
+        reach: look.reach,
+        core: look.core,
+        strength: (look.strength * b.glow).clamp(0.0, 1.0),
+        twinkleHz: look.twinkleHz,
+        flickerHz: look.flickerHz,
+        rays: look.rays && b.rays > 0,
+        rayCount: b.rays,
+        droop: b.droop,
+      );
 
   ColourWashSpec _resolveWash(ColourWashSpec w, int? at) {
     if (w.region != WashRegion.target) return w;
@@ -1042,8 +1080,10 @@ class _LooksLabState extends State<LooksLab> {
         _mood = 'none';
       }, backdrop: backdrop);
       if (wanted('night-old-$backdrop')) {
-        // The lighting spike's normal night: 0.59.
-        _game.grade.darknessTarget = 0.59;
+        // The lighting spike's normal night: 0.59 with the night colour as it was.
+        _game.grade
+          ..darknessTarget = 0.59
+          ..nightColour = _nightColour;
         await _wait(1.6);
         await _hold('night-old-$backdrop');
       }
@@ -1177,7 +1217,9 @@ class _LooksLabState extends State<LooksLab> {
       }, backdrop: 'Paper');
     }
     for (final id in _lib.variantIds('sun')) {
-      await show('variant-$id', () => _variants['sun'] = id, backdrop: 'Paper');
+      await show('variant-$id', () => _variants['sun'] = id);
+      await show('variant-$id-corner', () => _variants['sun'] = id,
+          backdrop: 'Paper');
     }
     for (final id in _lib.variantIds('rainbow')) {
       await show('variant-$id', () {

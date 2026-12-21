@@ -49,7 +49,7 @@
       "night": 1,
       "grade": { "saturation": 0.92 },
       "sky": {},
-      "glows": { "sun": 1, "moon": 1, "stars": 1, "lamps": 1 },
+      "glows": { "sun": 0.45, "moon": 1, "stars": 1, "lamps": 1 },
       "corner": { "sun": false, "moon": true },
       "light": { "side": "none" }
     },
@@ -62,7 +62,7 @@
       "nightColour": "#22335F",
       "grade": { "saturation": 0.86, "tint": "#B4C8FF", "tintAmount": 0.12, "cool": 1.15, "warm": 0.9 },
       "sky": { "colour": "#7186C4", "amount": 0.14, "height": 0.42, "softness": 0.7, "keep": 0.7 },
-      "glows": { "sun": 1, "moon": 1.8, "stars": 0.6, "lamps": 0.9 },
+      "glows": { "sun": 0.4, "moon": 1.8, "stars": 0.6, "lamps": 0.9 },
       "bodies": { "moonScale": 1.4, "moonFull": true, "starSize": 0.8, "twinkle": 0.5 },
       "corner": { "sun": false, "moon": true },
       "light": { "side": "moon", "colour": "#D2E2FF", "strength": 0.45, "spreadDeg": 30, "pool": 0.55 }

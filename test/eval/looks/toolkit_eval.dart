@@ -264,7 +264,7 @@ in "target"); motion still, drift, pulse or cycle; blend tint, glow or shade; st
 Particles: shape star, dot, scrap, heart, leaf, drop, flake, spark or sprite (little copies of
 the role in "from"); colours 0–5 hex colours; source role, point, edgeTop, edgeLeft, edgeRight,
 edgeBottom; from: the role they start at ("" for an edge); to: the role they fly to ("" for none);
-speed 10–900 stage units a second (the stage is 1920 wide); directionDeg 0–360 (0 right, 90
+speed 10–900 stage units a second (the stage is 1600 wide, 900 high); directionDeg 0–360 (0 right, 90
 down, 270 up; -1 when they fly to "to" or from an edge); rate 1–60 a second; reach 40–2400;
 spread 0–360 degrees; gravity -600 to 1200 (negative rises); size 10–140 (sprite at most 90);
 burst true for one burst, false for a stream of a few seconds.

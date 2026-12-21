@@ -33,13 +33,28 @@ enum SceneTime {
 /// well below it, `normal` about where the old `strong` ended. The curve (0.7) and the light pools
 /// stay, so lamps, the moon and the figures' outlines still read in the strong night.
 enum NightStrength {
-  soft(0.66),
-  normal(0.78),
-  strong(0.88);
+  soft(0.66, 0.85),
+  normal(0.78, 0.62),
+  strong(0.88, 0.45);
 
-  const NightStrength(this.darkness);
+  const NightStrength(this.darkness, this.depth);
 
+  /// The share of the night colour a white paper takes (the grade's darkness).
   final double darkness;
+
+  /// How much of the night colour's own brightness stays: the darkness alone can only bring a
+  /// colour down to the night colour (the drawing's darkest blue, often a mid blue), so a
+  /// darker night deepens that colour too (measured in the lab: with the colour alone the
+  /// strong night read barely darker than the lighting spike's normal one).
+  final double depth;
+}
+
+/// The night colour [argb] deepened for a night of [strength] (its rgb times
+/// [NightStrength.depth]; alpha kept).
+int nightTone(int argb, NightStrength strength) {
+  int ch(int shift) =>
+      (((argb >> shift) & 0xFF) * strength.depth).round().clamp(0, 255);
+  return (argb & 0xFF000000) | (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
 /// The cap on any night's darkness: above it the six real sheets' pencil lines vanish (measured
