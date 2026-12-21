@@ -1551,6 +1551,54 @@ Decisions:
 - **The demo exploration** of "Free and local models" is subsumed: its free model through an account the project
   provides is option 1 of this spike, and its conflicts are the spike's questions.
 
+### Easy AI access: the owner's answers (owner, 2026-12-21): **PARTLY DECIDED; a research spike for 3, 6 and 8**
+The owner's answers to the twelve decisions of the [easy AI access](docs/evaluations/easy-ai-access.md) report,
+verbatim:
+
+> "ai access:
+> 2. okay, sounds fine
+> 3. can you start a spike to research that?
+> 4. okay.
+> 6. we should always make sure to clean the images we send from any extra metadata, related to device, location etc.
+> then i don't think sending drawings would count as personally identifiable information would it? unless sending
+> images based on photos in general is not valid
+> 8. research please what the rules are in germany. Do i have to register a business, is the "ich-AG" thing enough?
+> What do i need to do to be able to offer subscription or credit purchases? "A bit more work" how much do the
+> platforms cover and how much do we need to do?
+> 9.ok
+> 12. fine"
+
+What each means:
+- **2 (decided):** ADR-0001 gets the exception for a minimal key service that stores only the install id, the key
+  hash, the attestation key id and a purchase ledger, never drawings, prompts or stories; "no accounts" reads "no
+  personal accounts" (an anonymous install id is allowed). CLAUDE.md's hard rules change with the batch's ADR.
+- **3 (researched):** a desk-research spike answers the vendor questions V1–V7 (plus V8: can app users get keys or pay
+  through OpenRouter without our service) as far as public sources allow and drafts the messages for the rest
+  ([plan](docs/plans/m4-single-easy-ai-access-rules-spike.md), [result](docs/evaluations/easy-ai-access-rules.md)).
+  The owner sends the messages.
+- **4 (decided):** invite codes with a project-funded monthly allowance of about 1 USD a beta family, an account
+  balance of about 20 USD without auto top-up, a starter of 10 credits for later public installs.
+- **6 (researched, the owner's condition kept):** every image sent is cleaned of device and location metadata (the
+  app re-encodes them already; a test is to pin it). Whether a drawing then still counts as personal information and
+  whether the Kids Category fits: the spike's answer is that Apple's 5.1.4 lists drawings as children's personal
+  information, so no Kids Category; the owner decides with that answer.
+- **8 (researched):** the German rules (registration, "Ich-AG", subscriptions and credit purchases, what the stores
+  cover and what is left) are in the spike's result; the steps are the owner's.
+- **9 (decided):** the key service lives in this repository under AGPL (a new top-level folder `services/`) and runs
+  on Cloudflare Workers with D1 (about 5 USD a month at most; the free tier likely suffices for the beta). GitHub Pages
+  can't host it (static only).
+- **12 (decided):** the draft ADR "Kritzel AI: per-install OpenRouter keys from a minimal key service" is accepted. It
+  implies the architecture of decision 1 (keep the own key and the own endpoint, add Kritzel AI through per-install
+  keys), so decision 1 waits only for the owner's confirmation; the ADR gets its number when the implementation batch
+  is planned.
+- **Still open:** 1 (confirmation, see 12), 5 (purchases; the spike now recommends the subscription first, e.g. about
+  200 credits a month for 2.99 EUR: Google's fee is 15 % on subscriptions and 25 % on one-time products (V6, answered);
+  a lapsing monthly allowance is Apple's to confirm (V7)), 7 (lawyer), 10 (F-Droid and flavours), 11 (free models).
+  The implementation batch is planned once they are decided.
+- **Earlier on 8 (in the same conversation):** the owner asked whether selling subscriptions only is looser. The
+  answer: not legally (still a trader with the same steps), but the fees are lower and a lapsing monthly allowance is
+  likely fine, so subscriptions first, pending V6 and V7.
+
 ### The home: play a story, create a story (owner, 2026-12-20): **DECIDED, built in plan one-tap-story**
 The owner's answer to question 5 of the batch "One-tap story" (2026-12-20, verbatim): "play example should be at the
 bottom. top should be a) "play a story", b) "create a story". a) can open the story tab, click on a story, should show
