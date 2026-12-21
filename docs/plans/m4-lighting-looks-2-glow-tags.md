@@ -196,3 +196,18 @@ delivered code, so the revision is covered by those approvals. It changes no pro
 
 Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
 revision 2 covered by that approval and the owner's decisions named above.
+
+## Execution notes (nonbinding)
+- Start 2026-12-22 on `feat/glow-tags` (from `origin/main` 3a30b55 plus the looks spike's closing notes); baseline
+  0cfd10e → 3a30b55 changed nothing in `drawings`, `resources` or l10n. No pending changes before the first edit.
+  Inputs checked: the glow list of Decision 1 is the looks spike's ten colour hints (looks.md, "Parameters for format
+  v5", step `glow`), unchanged.
+- T1 done: `TagCategory.light` and `glow` (fixed words, at the end of the enum so stored and shown orders stay),
+  `lightCategories`, `TagSet.withCategoriesFrom` / `sameIn`; labels in en/de; `light_fields.dart` (two `FieldRow`s,
+  `light` and `glow`; the glow row shows once there is a light word or a glow word) placed by `FigureFields` after
+  the tags row, which no longer lists the light and glow words. Decisions: light is one word (a tap replaces it),
+  glow is `optional` plus one colour hint (a hint replaces the other); a word the AI wrote outside the lists shows
+  as written and can be cleared (never dropped). Each row has its own undo/redo of only its words
+  (`AppliedFigure.canUndoTags` …, same rule as the tags field; reason: an undo on the light row should not take the
+  other tags back); the tags row's undo still takes the whole tags field back (unchanged). Check: resources,
+  ai_scan, library_tabs, library tests 661 passed; analyze clean.

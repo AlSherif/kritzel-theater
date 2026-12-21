@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
+
 import 'description_vocabulary.dart';
 import 'drawing_analysis.dart';
 import 'finding_match.dart' show boxCentre;
@@ -116,6 +119,57 @@ final class AppliedFigure {
   FigureDescription redoneDescription(
           FigureDescription current, FigureDescriptionField field) =>
       current.withFieldFrom(field, description?.after);
+
+  /// Whether the words of [categories] in the figure's [current] tags can be put back to the
+  /// words they had before the AI (plan glow-tags: the light and glow fields, a part of the
+  /// tags field), by the rule of [canUndoDescription]: the AI changed them, [current] still
+  /// holds the AI's words there and the family hasn't edited the tags since ([afterRedo]: the
+  /// last change was a [redoneTags]).
+  bool canUndoTags(FigureDescription? current, List<TagCategory> categories,
+      {bool afterRedo = false}) {
+    final after = description?.after?.tags;
+    if (after == null ||
+        current == null ||
+        after.sameIn(_tagsBefore, categories) ||
+        (!afterRedo &&
+            current.editedByFamily.contains(FigureDescriptionField.tags))) {
+      return false;
+    }
+    return current.tags.sameIn(after, categories);
+  }
+
+  /// [current] with the words of [categories] put back to those before the AI (to be stored as
+  /// the family's).
+  FigureDescription undoneTags(
+          FigureDescription current, List<TagCategory> categories) =>
+      _withTags(
+          current, current.tags.withCategoriesFrom(_tagsBefore, categories));
+
+  /// Whether the AI's words of [categories] can be put back into the figure's [current] tags,
+  /// by the rule of [canRedoDescription].
+  bool canRedoTags(FigureDescription? current, List<TagCategory> categories) {
+    final after = description?.after?.tags;
+    if (after == null ||
+        current == null ||
+        after.sameIn(_tagsBefore, categories)) {
+      return false;
+    }
+    return current.tags.sameIn(_tagsBefore, categories);
+  }
+
+  /// [current] with the AI's words of [categories] put back (to be stored as the family's).
+  FigureDescription redoneTags(
+          FigureDescription current, List<TagCategory> categories) =>
+      _withTags(
+          current,
+          current.tags.withCategoriesFrom(
+              description?.after?.tags ?? TagSet.empty, categories));
+
+  TagSet get _tagsBefore => description?.before?.tags ?? TagSet.empty;
+
+  static FigureDescription _withTags(FigureDescription current, TagSet tags) =>
+      current.withFieldFrom(FigureDescriptionField.tags,
+          FigureDescription(tags: tags, source: current.source));
 
   /// The value "before" a new analysis records for [field] of [current]: while [current] still
   /// holds this analysis's value ([canUndo]), the value from before this analysis, so an undo
