@@ -118,6 +118,8 @@ void main() {
       const night = TimeLook(night: 1);
       const dusk = TimeLook(night: 0.2);
       expect(sceneDarkness(night, NightStrength.normal), 0.78);
+      expect(nightTone(0xFF28345E, NightStrength.soft), 0xFF222C50);
+      expect(nightTone(0xFF28345E, NightStrength.strong), 0xFF12172A);
       expect(sceneDarkness(dusk, NightStrength.normal), closeTo(0.156, 1e-9));
       expect(sceneDarkness(night, NightStrength.strong, moodDarken: 1),
           maxNightDarkness);
