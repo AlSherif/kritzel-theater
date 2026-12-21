@@ -176,3 +176,25 @@ part of `audio` (`hints → voices, playback`), the sound focus sits in the bott
 the arrow `drawings → audio` is the owner's approved one, the settings page is composed in `lib/app`. Revised the same
 day after the owner's answers: the home's hint and the chooser's hint; the robustness rule for the hints' memory.
 Approved by the owner 2026-12-20 with the answers above (revision 1).
+
+## Execution notes (nonbinding)
+- Start 2026-12-21: branch `feat/screen-hints` from `origin/main` 59e6c18 (plan 2 merged as PR #153) plus plan 2's two
+  notes commits; baseline fe5f95c (since then plans 1 and 2; nothing the plan relies on changed); worktree clean.
+- T1 done (ee707eb): `SoundFocus`/`SoundClaim`/`SoundUse` (`playback/domain/sound_focus.dart`, last claim wins, a
+  sync broadcast of changes) and `soundFocusProvider`; part `hints`: `HintMemory` + `InMemoryHintMemory` (`.allHeard`),
+  `PrefsHintMemory` (`audio.hints.on`, absent = on; `audio.hints.heard`, a string list kept with unknown ids; reads
+  never fail: off and heard), `ScreenHints` (`hints/domain/screen_hints_use_case.dart`: `playFirstTime` waits while
+  another hint holds the focus, skips while dictation/recording/show holds it, marks heard when it starts; `play`;
+  `stop`; `canSpeak` false after `VoiceUnavailable`), `hintVoiceProvider` (a fresh `deviceVoiceProvider` voice per
+  hint: each device voice takes over the TTS callbacks), `ScreenHint` (48 dp, `hint-<id>` key, stops when its route
+  is no longer current or it is disposed), `HintSettingCard`. Dictation (tap → end), the record sheet (recording and
+  listening, not opening: its own hint `record` plays) and the theater (while open) claim the focus.
+  Decisions: (1) `ScreenHint` takes an optional `lead` line (the library's overview before the tab's hint) instead
+  of two buttons on one screen; (2) parts `dictation → playback` and `recordings → playback, hints` (the record
+  sheet's hint), diagram updated; (3) the family's tempo applies to hints as to the narrator in a show (forcing
+  "normal" would need a change in every voice; the plan's "normal tempo" read as the narrator's normal shape);
+  (4) the tests' quiet default is a `@visibleForTesting` seam `defaultHintMemory` set by the new
+  `test/flutter_test_config.dart` (Riverpod has no global override; hundreds of scopes otherwise); (5) the button is
+  disabled with "Hints can't be spoken on this device" after the voice failed once (no probe before). Tests:
+  `flutter test test/features/audio test/features/theater/stage/theater_screen_test.dart` 361 passed;
+  `check_boundaries` 0 violations.
