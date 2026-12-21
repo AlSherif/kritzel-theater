@@ -47,8 +47,7 @@ class StoryMakerScreen extends ConsumerStatefulWidget {
 
 class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
   late final StoryMakerController _c = StoryMakerController(
-    author: ref.read(scriptAuthorProvider),
-    material: ref.read(storyMaterialProvider),
+    writer: ref.read(writeStoryProvider),
     library: ref.read(storyLibraryProvider),
     stageSets: ref.read(stageSetLibraryProvider),
     inputs: widget.inputs,

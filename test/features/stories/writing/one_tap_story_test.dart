@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_fla
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
+import 'package:kritzel_theater/features/stories/writing/presentation/story_maker_controller.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
@@ -98,11 +99,14 @@ void main() {
             plates: BackgroundPlates(h.library, h.remover),
             stageSets: h.stageSets,
             flats: StageSetFlats(h.stageSets, _Painter())),
-        material: material ?? StoryMaterial(h.library, h.stageSets),
-        author: author,
-        library: library ?? h.stories,
+        writer: WriteStory(
+          material: material ?? StoryMaterial(h.library, h.stageSets),
+          author: author,
+          library: library ?? h.stories,
+          clock: () => DateTime.utc(2026, 12, 20, 9),
+          newId: () => 's-one-tap',
+        ),
         clock: () => DateTime.utc(2026, 12, 20, 9),
-        newId: () => 's-one-tap',
         pick: (count) => 0,
       );
 
@@ -468,6 +472,83 @@ void main() {
       expect(end, isA<OneTapWriteFailed>());
       expect((end as OneTapWriteFailed).failure, OneTapWriteFailure.failed);
       expect(run.session.rowOf(OneTapStep.choosing)!.state, OneTapState.failed);
+    });
+  });
+
+  group('one write path (review E2)', () {
+    // The library's figures are on the first picture; the stories are made from the second.
+    var made = 0;
+    setUp(() async {
+      await h.library.saveFigures(pictures.first.id, [
+        h.draft(DefaultRole.actor, 'Ritter', height: 120),
+        h.draft(DefaultRole.actor, 'Katze', height: 100, x: 80),
+      ]);
+      made = 0;
+    });
+
+    StoryMakerController maker(MakerInputs inputs) => StoryMakerController(
+          writer: WriteStory(
+            material: StoryMaterial(h.library, h.stageSets),
+            author: author,
+            library: h.stories,
+            newId: () => 's-maker-${made++}',
+          ),
+          library: h.stories,
+          stageSets: h.stageSets,
+          inputs: inputs,
+        );
+
+    test(
+        'a picture: the one-tap way, its "Try again" and the maker store the '
+        'same sources; a change round that casts a candidate too', () async {
+      author.castOptionalInWrite = true;
+      final done = await useCase().run([pictures[1]],
+          prompt: 'Ritter',
+          language: 'de',
+          withLibrary: true).done as OneTapDone;
+      final oneTap = (await stored(done.story.id)).sources;
+      final fromLibrary = DrawingRef(pictures.first.id.value);
+      expect(oneTap, [DrawingRef(pictures[1].id.value), fromLibrary]);
+
+      final again = await useCase().write(done.stageSet!, [pictures[1]],
+          prompt: 'Ritter', language: 'de', withLibrary: true) as OneTapDone;
+      expect(again.story.sources, oneTap);
+
+      final inputs = MakerInputs(
+        stageSets: [done.stageSet!.id],
+        pictures: [DrawingRef(pictures[1].id.value)],
+        prompt: 'Ritter',
+        language: 'de',
+        making: StoryMaking.picture,
+        withLibrary: true,
+      );
+      final written = maker(inputs);
+      expect(await written.write(), isTrue);
+      expect(written.story!.sources, oneTap);
+
+      // The maker's change round: written without the candidate, changed to cast it.
+      author.castOptionalInWrite = false;
+      final changing = maker(inputs);
+      expect(await changing.write(), isTrue);
+      expect(changing.story!.sources, isNot(contains(fromLibrary)));
+      author.castOptionalInChange = true;
+      changing.setSceneChange('s2', 'Der Ritter kommt.');
+      expect(await changing.sendChanges(), isTrue);
+      expect(changing.story!.sources, oneTap);
+      expect((await stored(changing.story!.id)).sources, oneTap);
+    });
+
+    test('an idea: the one-tap way and the maker store the same sources',
+        () async {
+      final u = useCase();
+      final brief = u.briefOfIdea('eine Rittergeschichte', language: 'de');
+      final done = await u.writeIdea(brief, language: 'de') as OneTapDone;
+      expect(done.story.sources, [DrawingRef(pictures.first.id.value)]);
+      final m = maker(MakerInputs.ofBrief(brief,
+          language: 'de', marks: const [StoryMarks.madeFromIdea]));
+      expect(await m.write(), isTrue);
+      expect(m.story!.sources, done.story.sources);
+      expect(m.story!.marks, containsAll(done.story.marks));
     });
   });
 

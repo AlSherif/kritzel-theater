@@ -50,8 +50,7 @@ Future<void> openStoryInReview(BuildContext context, Story story) =>
 Route<void> storyReviewRoute(BuildContext context, Story story) {
   final container = ProviderScope.containerOf(context, listen: false);
   final controller = StoryMakerController(
-    author: container.read(scriptAuthorProvider),
-    material: container.read(storyMaterialProvider),
+    writer: container.read(writeStoryProvider),
     library: container.read(storyLibraryProvider),
     stageSets: container.read(stageSetLibraryProvider),
     inputs: MakerInputs.ofBrief(story.brief ?? StoryBrief(),
@@ -237,8 +236,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     if (copy == null || !mounted) return;
     final container = ProviderScope.containerOf(context, listen: false);
     final controller = StoryMakerController(
-      author: container.read(scriptAuthorProvider),
-      material: container.read(storyMaterialProvider),
+      writer: container.read(writeStoryProvider),
       library: container.read(storyLibraryProvider),
       stageSets: container.read(stageSetLibraryProvider),
       inputs: _c.inputs,

@@ -227,3 +227,9 @@ Revision 1 — self-review done (stranger test); approved by the owner's message
 - T1 done: `WriteStory` (`writing/domain/write_story_use_case.dart`), `StoryToWrite`, the end types,
   `writeStoryProvider`; `write_story_test.dart` 18 tests pass; `FakeScriptAuthor.castOptionalInWrite` added for the
   sources rule.
+- T2 done: `StoryMakerController` (647 → 542 lines) and `OneTapStory` (577 → 512) call `WriteStory`;
+  `makeNewVersion` and `_writeBuilt` gone, `story_doors.dart` uses `writeStoryProvider`'s `newVersion`; constructors
+  of the two tests adapted; parity group "one write path (review E2)" in `one_tap_story_test.dart` (one-tap run, its
+  "Try again", the maker's write and change round, the idea: same sources). `flutter test test/features/stories`:
+  941 passed before the parity group, the three changed files 60 passed after it. Decision: the maker passes its cached
+  request as `Future.sync(request)` so a synchronous throw still ends as `failed`.

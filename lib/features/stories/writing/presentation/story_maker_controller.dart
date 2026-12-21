@@ -9,11 +9,11 @@ import 'package:flutter/foundation.dart' show ChangeNotifier;
 import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
-import '../data/story_material.dart';
 import '../domain/own_lines.dart';
 import '../domain/script_author.dart';
 import '../domain/story_request.dart';
 import '../domain/story_session.dart';
+import '../domain/write_story_use_case.dart';
 
 /// Why the session can't go on as asked (shown with a friendly message, Decision 7).
 sealed class MakerProblem {
@@ -61,31 +61,24 @@ final class MakerFailed extends MakerProblem {
 /// [inputs], the [story] the writer wrote (stored at once as a draft, Decision 5), its
 /// [outline], the painted figures it casts that still wait for the family's answer
 /// ([toAsk]), the change requests typed so far, whether the writer is [busy] and the last
-/// [problem]. The pure rules are `writing/domain`'s (`story_session.dart`); the screens ask
-/// for consent and the cost gate before calling [write] or [sendChanges].
+/// [problem]. It keeps only the screen state: the process (the request, the writer, the
+/// story's drawings, the draft and its store, the change round) is [WriteStory]'s (review E2),
+/// the pure rules are `writing/domain`'s (`story_session.dart`); the screens ask for consent
+/// and the cost gate before calling [write] or [sendChanges].
 class StoryMakerController extends ChangeNotifier {
   StoryMakerController({
-    required ScriptAuthor author,
-    required StoryMaterial material,
+    required WriteStory writer,
     required StoryLibrary library,
     required StageSetLibrary stageSets,
     required MakerInputs inputs,
-    DateTime Function() clock = DateTime.now,
-    String Function() newId = newStoryId,
-  })  : _author = author,
-        _material = material,
+  })  : _writer = writer,
         _library = library,
         _stageSets = stageSets,
-        _inputs = inputs,
-        _clock = clock,
-        _newId = newId;
+        _inputs = inputs;
 
-  final ScriptAuthor _author;
-  final StoryMaterial _material;
+  final WriteStory _writer;
   final StoryLibrary _library;
   final StageSetLibrary _stageSets;
-  final DateTime Function() _clock;
-  final String Function() _newId;
 
   MakerInputs _inputs;
   MakerInputs get inputs => _inputs;
@@ -168,7 +161,7 @@ class StoryMakerController extends ChangeNotifier {
     ].join('\u0003');
     final cached = _request;
     if (cached != null && cached.key == key) return cached.build;
-    final build = _material.build(brief,
+    final build = _writer.request(brief,
         language: language, withLibrary: withLibrary, script: script);
     _request = (key: key, build: build);
     // A failed build is built again next time.
@@ -198,29 +191,11 @@ class StoryMakerController extends ChangeNotifier {
     ].join(',');
   }
 
-  /// [sources] with the drawings of the library's candidates [authored] uses (plan
-  /// story-types-b-c); [sources] alone when they can't be read.
-  Future<List<DrawingRef>> _withUsed(List<DrawingRef> sources,
-      AuthoredStory authored, StoryRequest? request) async {
-    if (request == null || !request.hasOptional) return sources;
-    final used = usedOptional(authored.script, request);
-    if (used.stageSets.isEmpty && used.figures.isEmpty) return sources;
-    try {
-      return {
-        ...sources,
-        ...await _material.drawingsOf(used.stageSets, figures: used.figures),
-      }.toList();
-    } on Object {
-      return sources;
-    }
-  }
-
   /// What one tap on "Write" may cost at most; null when unknown (or too much material).
   Future<double?> estimateWrite() async {
     try {
       return switch (await request()) {
-        StoryRequestReady(:final request) =>
-          await _author.estimateCostUsd(request),
+        StoryRequestReady(:final request) => await _writer.estimateUsd(request),
         StoryRequestTooMuch() => null,
       };
     } on Object {
@@ -234,10 +209,8 @@ class StoryMakerController extends ChangeNotifier {
     if (story == null) return null;
     try {
       return switch (await request()) {
-        StoryRequestReady(:final request) => await _author.estimateCostUsd(
-            request,
-            changing: _scriptOf(story),
-            changes: _changes(story)),
+        StoryRequestReady(:final request) => await _writer.estimateUsd(request,
+            changing: _scriptOf(story), changes: _changes(story)),
         StoryRequestTooMuch() => null,
       };
     } on Object {
@@ -262,49 +235,24 @@ class StoryMakerController extends ChangeNotifier {
     return fits;
   }
 
-  /// Writes the story (Decision 3): the request, the writer, then the draft stored at once
-  /// (Decision 5). True when a story was written (also when only storing it failed: it stays in
-  /// the session, and [problem] says so).
+  /// Writes the story (Decision 3) through [WriteStory]: the request, the writer, then the
+  /// draft stored at once (Decision 5). True when a story was written (also when only storing
+  /// it failed: it stays in the session, and [problem] says so).
   Future<bool> write() async {
     if (_busy) return false;
     final generation = ++_generation;
     _problem = null;
     _busy = true;
     _notify();
-    final brief = briefOf(_inputs);
-    final StoryRequest request;
-    final List<DrawingRef> sources;
-    try {
-      switch (await this.request()) {
-        case StoryRequestReady(request: final ready):
-          request = ready;
-        case StoryRequestTooMuch():
-          return _fail(generation, const MakerTooMuch());
-      }
-      sources = {
-        ..._inputs.pictures,
-        ...await _material.drawingsOf(_inputs.stageSets),
-      }.toList();
-    } on Object {
-      return _fail(generation, const MakerFailed());
-    }
-    AuthoredStory authored;
-    try {
-      authored = await _author.write(request);
-    } on AuthorProblem catch (problem) {
-      if (generation != _generation &&
-          problem is AuthorOwnLinesLost &&
-          problem.story != null) {
-        // Stopped waiting: the paid story (without the lost line) is kept quietly as a draft.
-        return _keep(generation, problem.story!, brief,
-            await _withUsed(sources, problem.story!, request));
-      }
-      return _fail(generation, _problemOf(problem));
-    } on Object {
-      return _fail(generation, const MakerFailed());
-    }
-    return _keep(generation, authored, brief,
-        await _withUsed(sources, authored, request));
+    final end = await _writer.write(StoryToWrite.of(_inputs),
+        request: Future.sync(request),
+        waiting: () => generation == _generation);
+    return switch (end) {
+      Written() => _show(end),
+      WrittenLate() => false,
+      WriteFailed(:final failure, :final problem) =>
+        _fail(generation, _problemOf(failure, problem)),
+    };
   }
 
   /// Keeps the story without the family's lost lines (they were told which): a written story
@@ -328,51 +276,23 @@ class StoryMakerController extends ChangeNotifier {
     }
     final current = _story;
     if (current != null) {
-      return _applyChange(current, authored, request);
+      return _applied(await _writer.applyChange(current, authored, request));
     }
-    final sources = {
-      ..._inputs.pictures,
-      ...await _safeDrawings(),
-    }.toList();
-    return _keep(++_generation, authored, briefOf(_inputs),
-        await _withUsed(sources, authored, request));
+    ++_generation;
+    return _show(
+        await _writer.keep(authored, StoryToWrite.of(_inputs), request));
   }
 
-  Future<List<DrawingRef>> _safeDrawings() async {
-    try {
-      return await _material.drawingsOf(_inputs.stageSets);
-    } on Object {
-      return const [];
-    }
-  }
-
-  Future<bool> _keep(int generation, AuthoredStory authored, StoryBrief brief,
-      List<DrawingRef> sources) async {
-    final now = _clock().toUtc();
-    final draft = draftOf(authored,
-        id: StoryId(_newId()),
-        brief: brief,
-        sources: sources,
-        now: now,
-        making: _inputs.making,
-        withLibrary: _inputs.withLibrary,
-        kept: _inputs.keptMarks);
-    if (generation != _generation) {
-      // The family stopped waiting: the paid story is kept quietly under "Drafts".
-      try {
-        await _library.save(draft);
-      } on Object {
-        // Nothing else to do: the family has moved on.
-      }
-      return false;
-    }
-    _story = draft;
-    _outline = authored.outline;
-    _toAsk = authored.takenFromBackground;
+  /// [written] (stored as a draft, or not stored: [problem] says so) becomes the session's
+  /// story.
+  bool _show(Written written) {
+    _story = written.story;
+    _outline = written.authored.outline;
+    _toAsk = written.authored.takenFromBackground;
     _keepInBackground.clear();
     _sceneChanges.clear();
     _wholeChange = '';
-    await _save(draft);
+    _saved(written.saved);
     _busy = false;
     _notify();
     return true;
@@ -386,8 +306,13 @@ class StoryMakerController extends ChangeNotifier {
     return false;
   }
 
-  static MakerProblem _problemOf(AuthorProblem problem) =>
-      makerProblemOf(problem);
+  static MakerProblem _problemOf(
+          WriteFailure failure, AuthorProblem? problem) =>
+      switch (failure) {
+        WriteFailure.tooMuch => const MakerTooMuch(),
+        WriteFailure.author => makerProblemOf(problem!),
+        WriteFailure.failed => const MakerFailed(),
+      };
 
   /// Stops waiting for the writer: the session goes back to the inputs. A story that still
   /// arrives is stored as a draft (it is paid for; owner: never drop AI output).
@@ -454,8 +379,9 @@ class StoryMakerController extends ChangeNotifier {
         ScriptedStory(:final script) => script,
       };
 
-  /// The change round (Decision 4): every change typed, sent as one round; the untouched scenes
-  /// stay as they are. The draft is stored again. True when the story changed.
+  /// The change round (Decision 4) through [WriteStory]: every change typed, sent as one round;
+  /// the untouched scenes stay as they are. The draft is stored again. True when the story
+  /// changed.
   Future<bool> sendChanges() async {
     final story = _story;
     if (_busy || story == null) return false;
@@ -465,35 +391,16 @@ class StoryMakerController extends ChangeNotifier {
     _problem = null;
     _busy = true;
     _notify();
-    final StoryRequest request;
-    try {
-      switch (await this.request()) {
-        case StoryRequestReady(request: final ready):
-          request = ready;
-        case StoryRequestTooMuch():
-          return _fail(generation, const MakerTooMuch());
-      }
-    } on Object {
-      return _fail(generation, const MakerFailed());
-    }
-    AuthoredStory authored;
-    try {
-      authored = await _author.change(request, _scriptOf(story), changes,
-          title: story.title);
-    } on AuthorProblem catch (problem) {
-      if (generation != _generation &&
-          problem is AuthorOwnLinesLost &&
-          problem.story != null) {
-        return _changedWhileAway(story, problem.story!, request);
-      }
-      return _fail(generation, _problemOf(problem));
-    } on Object {
-      return _fail(generation, const MakerFailed());
-    }
-    if (generation != _generation) {
-      return _changedWhileAway(story, authored, request);
-    }
-    return _applyChange(story, authored, request);
+    final end = await _writer.change(story, changes,
+        request: Future.sync(request),
+        waiting: () => generation == _generation);
+    return switch (end) {
+      Changed() => _applied(end),
+      ChangedLate(:final authored, :final request) =>
+        _changedWhileAway(story, authored, request),
+      ChangeFailed(:final failure, :final problem) =>
+        _fail(generation, _problemOf(failure, problem)),
+    };
   }
 
   /// A change round the family stopped waiting for still arrived (it was paid for): it
@@ -504,37 +411,26 @@ class StoryMakerController extends ChangeNotifier {
     final current = _story;
     if (current != null && current.id == asked.id && !_busy) {
       final renamed = current.title != asked.title;
-      return _applyChange(current, authored, request, keepTitle: renamed);
+      return _applied(await _writer.applyChange(current, authored, request,
+          keepTitle: renamed));
     }
-    try {
-      await _library.save(
-          storyWith(asked, title: authored.title, script: authored.script)
-              .copyWith(
-                  sources: await _withUsed(asked.sources, authored, request)));
-    } on Object {
-      // The family has moved on.
-    }
+    // The family has moved on: stored quietly (a failed store is ignored).
+    await _writer.applyChange(asked, authored, request);
     return false;
   }
 
-  /// [authored] (a change round's answer) replaces [story]'s title and script; the drawings of
-  /// library candidates it now uses join the sources; the typed changes are done; stored at
-  /// once.
-  Future<bool> _applyChange(
-      Story story, AuthoredStory authored, StoryRequest? request,
-      {bool keepTitle = false}) async {
-    final sources = await _withUsed(story.sources, authored, request);
-    final changed = storyWith(story,
-            title: keepTitle ? story.title : authored.title,
-            script: authored.script)
-        .copyWith(sources: sources);
-    _story = changed;
-    if (authored.outline.isNotEmpty) _outline = authored.outline;
-    _toAsk = authored.takenFromBackground;
+  /// [changed] (a change round's answer applied and stored, or not stored: [problem] says so)
+  /// replaces the reviewed story; the typed changes are done.
+  bool _applied(Changed changed) {
+    _story = changed.story;
+    if (changed.authored.outline.isNotEmpty) {
+      _outline = changed.authored.outline;
+    }
+    _toAsk = changed.authored.takenFromBackground;
     _keepInBackground.clear();
     _sceneChanges.clear();
     _wholeChange = '';
-    await _save(changed);
+    _saved(changed.saved);
     _busy = false;
     _notify();
     return true;
@@ -609,30 +505,29 @@ class StoryMakerController extends ChangeNotifier {
   Future<Story?> newVersion() async {
     final story = _story;
     if (story == null) return null;
-    return makeNewVersion(_library, story,
-        id: StoryId(_newId()), now: _clock());
+    return _writer.newVersion(story);
   }
 
   Future<bool> _save(Story story) async {
     try {
       final stored = await _library.save(story);
       if (identical(_story, story)) _story = stored;
-      if (_problem is MakerNotSaved) _problem = null;
+      _saved(true);
       return true;
     } on Object {
-      _problem = const MakerNotSaved();
+      _saved(false);
       return false;
     }
   }
-}
 
-/// A new draft based on [story] (Decision 12) under [id], stored; null when it couldn't be.
-Future<Story?> makeNewVersion(StoryLibrary library, Story story,
-    {required StoryId id, required DateTime now}) async {
-  try {
-    return await library.save(newVersionOf(story, id: id, now: now.toUtc()));
-  } on Object {
-    return null;
+  /// Whether the session's story is stored: a failed store is the problem until the next
+  /// store succeeds.
+  void _saved(bool saved) {
+    if (!saved) {
+      _problem = const MakerNotSaved();
+    } else if (_problem is MakerNotSaved) {
+      _problem = null;
+    }
   }
 }
 
