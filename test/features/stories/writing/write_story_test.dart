@@ -1,0 +1,370 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The one write path (review E2): WriteStory builds the request, asks the writer, collects the
+// story's drawings by one rule, stores the draft, keeps a late story, runs the change round and
+// stores a new version. Synthetic figures only.
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryMarks;
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
+
+import 'fake_script_author.dart';
+import 'writing_fixtures.dart';
+
+Figure _figure(String id, String drawing, DefaultRole role, String? name) =>
+    Figure(
+      id: FigureId(id),
+      drawing: DrawingId(drawing),
+      defaultRole: role,
+      name: name,
+      box: PixelBox(x: 0, y: 0, width: 10, height: 10),
+      createdAt: created,
+      plate: id == 'plate-meadow' ? const AllCutOutsRemoved() : null,
+    );
+
+final class _Catalog implements FigureCatalog {
+  @override
+  Future<Figure?> figure(FigureId id) async => switch (id.value) {
+        'plate-meadow' ||
+        'tree' =>
+          _figure(id.value, 'meadow', DefaultRole.fixed, null),
+        'rabbit' => _figure('rabbit', 'meadow', DefaultRole.fixed, 'Hoppel'),
+        'fox' => _figure('fox', 'forest', DefaultRole.actor, 'Fuchs'),
+        _ => null,
+      };
+
+  /// The library: the fox from another drawing, a candidate when the switch is on.
+  @override
+  Future<List<FigureEntry>> figureEntries() async =>
+      [FigureEntry((await figure(const FigureId('fox')))!)];
+
+  @override
+  Future<FigureMetadata?> figureMetadata(FigureId id) async => null;
+
+  @override
+  Future<DrawingMetadata?> drawingMetadata(DrawingId id) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _Sets implements StageSetLibrary {
+  final sets = {'set1': meadowSet()};
+
+  @override
+  Future<StageSet?> stageSet(StageSetId id) async => sets[id.value];
+
+  @override
+  Future<StageSet> save(StageSet set) async => sets[set.id.value] = set;
+
+  @override
+  Future<List<StageSet>> stageSets() async => [...sets.values];
+
+  @override
+  Future<StoredStageSetDescription?> description(StageSetId id) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// [StoryMaterial] that counts its drawing reads and can fail them.
+final class _Material implements StoryRequestSource {
+  _Material(this._inner);
+
+  final StoryMaterial _inner;
+  var drawingReads = 0;
+  var failDrawings = false;
+
+  /// Fails the reads after the first [n] (null: never).
+  int? failAfter;
+
+  @override
+  Future<StoryRequestBuild> build(StoryBrief brief,
+          {required String language,
+          bool withLibrary = false,
+          StoryScript? script}) =>
+      _inner.build(brief,
+          language: language, withLibrary: withLibrary, script: script);
+
+  @override
+  Future<List<DrawingRef>> drawingsOf(List<StageSetId> stageSets,
+      {List<FigureRef> figures = const []}) async {
+    drawingReads++;
+    if (failDrawings || (failAfter != null && drawingReads > failAfter!)) {
+      throw StateError('unreadable');
+    }
+    return _inner.drawingsOf(stageSets, figures: figures);
+  }
+}
+
+/// A store whose saves fail while [failing].
+final class _Library implements StoryLibrary {
+  _Library(this._inner);
+
+  final DriftStoryLibrary _inner;
+  var failing = false;
+
+  @override
+  Future<Story> save(Story story) =>
+      failing ? Future.error(StateError('full')) : _inner.save(story);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  late DriftStoryLibrary stories;
+  late _Library library;
+  late FakeScriptAuthor author;
+  late _Material material;
+  var ids = 0;
+
+  setUp(() {
+    stories = DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+    library = _Library(stories);
+    author = FakeScriptAuthor();
+    material = _Material(StoryMaterial(_Catalog(), _Sets()));
+    ids = 0;
+  });
+  tearDown(() => stories.close());
+
+  WriteStory writer() => WriteStory(
+        material: material,
+        author: author,
+        library: library,
+        clock: () => DateTime.utc(2026, 12, 21),
+        newId: () => 'story-${ids++}',
+      );
+
+  StoryToWrite onMeadow({bool withLibrary = false}) => StoryToWrite.of(
+        MakerInputs(
+          stageSets: const [StageSetId('set1')],
+          pictures: const [DrawingRef('picked')],
+          prompt: 'Hoppel sucht seinen Ball.',
+          language: 'de',
+          making: StoryMaking.picture,
+          withLibrary: withLibrary,
+        ),
+      );
+
+  test('a written story is stored at once as a draft with its brief and marks',
+      () async {
+    final end = await writer().write(onMeadow());
+    expect(end, isA<Written>());
+    final written = end as Written;
+    expect(written.saved, isTrue);
+    final saved = (await stories.story(written.story.id))!;
+    expect(saved.marks, contains(SystemMark.draft));
+    expect(saved.marks, contains(StoryMarks.madeFromPicture));
+    expect(saved.marks, isNot(contains(StoryMarks.withLibraryThings)));
+    expect(saved.brief!.prompt, 'Hoppel sucht seinen Ball.');
+    expect(saved.createdAt, DateTime.utc(2026, 12, 21));
+    expect(saved.id, const StoryId('story-0'));
+  });
+
+  group('the sources rule', () {
+    test('the pictures, then the stage sets\' drawings, each once', () async {
+      final end = await writer().write(onMeadow()) as Written;
+      expect(end.story.sources,
+          const [DrawingRef('picked'), DrawingRef('meadow')]);
+      // Nothing optional: one read only.
+      expect(material.drawingReads, 1);
+    });
+
+    test('a library candidate the story casts adds its drawing', () async {
+      author.castOptionalInWrite = true;
+      final end = await writer().write(onMeadow(withLibrary: true)) as Written;
+      expect(end.story.sources, const [
+        DrawingRef('picked'),
+        DrawingRef('meadow'),
+        DrawingRef('forest'),
+      ]);
+      expect(end.story.marks, contains(StoryMarks.withLibraryThings));
+    });
+
+    test('candidates offered but not cast add nothing', () async {
+      final end = await writer().write(onMeadow(withLibrary: true)) as Written;
+      expect(
+          author.requests.single.figures.where((f) => f.optional), isNotEmpty);
+      expect(end.story.sources,
+          const [DrawingRef('picked'), DrawingRef('meadow')]);
+    });
+
+    test('a failing read of the candidates\' drawings keeps the base',
+        () async {
+      author.castOptionalInWrite = true;
+      material.failAfter = 1;
+      final end = await writer().write(onMeadow(withLibrary: true)) as Written;
+      expect(end.story.sources,
+          const [DrawingRef('picked'), DrawingRef('meadow')]);
+    });
+  });
+
+  test('too much material: nothing is sent', () async {
+    final end = await writer().write(onMeadow(),
+        request: Future.value(const StoryRequestTooMuch(9000, 8000)));
+    expect((end as WriteFailed).failure, WriteFailure.tooMuch);
+    expect(author.requests, isEmpty);
+  });
+
+  test('a writer problem is the author failure', () async {
+    author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+    final end = await writer().write(onMeadow()) as WriteFailed;
+    expect(end.failure, WriteFailure.author);
+    expect(end.problem, isA<AuthorAiFailed>());
+  });
+
+  test('unreadable libraries fail before anything is sent', () async {
+    material.failDrawings = true;
+    final end = await writer().write(onMeadow()) as WriteFailed;
+    expect(end.failure, WriteFailure.failed);
+    expect(author.requests, isEmpty);
+  });
+
+  test('a failing store keeps the draft for the caller', () async {
+    library.failing = true;
+    final end = await writer().write(onMeadow()) as Written;
+    expect(end.saved, isFalse);
+    expect(end.story.marks, contains(SystemMark.draft));
+    library.failing = false;
+    final stored = await writer().saveAgain(end.story);
+    expect(stored!.id, end.story.id);
+    expect(await stories.story(end.story.id), isNotNull);
+  });
+
+  test('stopped waiting: the story is stored quietly', () async {
+    author.hold();
+    var waiting = true;
+    final writing = writer().write(onMeadow(), waiting: () => waiting);
+    await pumpEventQueue();
+    waiting = false;
+    author.release();
+    expect(await writing, isA<WrittenLate>());
+    expect((await stories.stories()).single.marks, contains(SystemMark.draft));
+  });
+
+  test('stopped waiting while own lines were lost: that story is kept',
+      () async {
+    final written = await FakeScriptAuthor().write(meadowRequest());
+    author.failNext = AuthorOwnLinesLost(
+        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        story: written);
+    expect(await writer().write(onMeadow(), waiting: () => false),
+        isA<WrittenLate>());
+    expect((await stories.stories()).single.marks, contains(SystemMark.draft));
+  });
+
+  test('own lines lost while waiting: the problem carries the story', () async {
+    final written = await FakeScriptAuthor().write(meadowRequest());
+    author.failNext = AuthorOwnLinesLost(
+        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        story: written);
+    final end = await writer().write(onMeadow()) as WriteFailed;
+    expect(end.problem, isA<AuthorOwnLinesLost>());
+    expect(await stories.stories(), isEmpty);
+    final kept = await writer().keep(written, onMeadow(), null);
+    expect(kept.saved, isTrue);
+    expect(
+        kept.story.sources, const [DrawingRef('picked'), DrawingRef('meadow')]);
+  });
+
+  test('keep: unreadable libraries keep the pictures alone', () async {
+    material.failDrawings = true;
+    final written = await FakeScriptAuthor().write(meadowRequest());
+    final kept = await writer().keep(written, onMeadow(), null);
+    expect(kept.story.sources, const [DrawingRef('picked')]);
+  });
+
+  group('the change round', () {
+    Future<(WriteStory, Story)> written({bool withLibrary = true}) async {
+      final w = writer();
+      final end = await w.write(onMeadow(withLibrary: withLibrary)) as Written;
+      return (w, end.story);
+    }
+
+    Future<StoryRequestBuild> requestOf(WriteStory w, Story story) =>
+        w.request(story.brief!,
+            language: story.language,
+            withLibrary: true,
+            script: (story.content as ScriptedStory).script);
+
+    test('changes the scenes asked for, joins the cast candidate\'s drawing',
+        () async {
+      final (w, story) = await written();
+      author.castOptionalInChange = true;
+      final end = await w.change(
+          story, const [ChangeRequest('s2', 'Der Fuchs kommt.')],
+          request: requestOf(w, story)) as Changed;
+      expect(end.saved, isTrue);
+      expect(end.story.id, story.id);
+      expect(end.story.sources, contains(const DrawingRef('forest')));
+      expect((await stories.story(story.id))!.sources,
+          contains(const DrawingRef('forest')));
+    });
+
+    test('stopped waiting: the answer goes back to the caller', () async {
+      final (w, story) = await written();
+      final end = await w.change(story, const [ChangeRequest('s2', 'pond')],
+          request: requestOf(w, story), waiting: () => false);
+      expect(end, isA<ChangedLate>());
+      final late = end as ChangedLate;
+      final applied = await w.applyChange(
+          story.copyWith(title: 'Renamed'), late.authored, late.request,
+          keepTitle: true);
+      expect(applied.story.title, 'Renamed');
+    });
+
+    test('too much, a writer problem, unreadable', () async {
+      final (w, story) = await written();
+      expect(
+          (await w.change(story, const [ChangeRequest(null, 'x')],
+                      request:
+                          Future.value(const StoryRequestTooMuch(9000, 8000)))
+                  as ChangeFailed)
+              .failure,
+          WriteFailure.tooMuch);
+      author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+      expect(
+          (await w.change(story, const [ChangeRequest(null, 'x')],
+                  request: requestOf(w, story)) as ChangeFailed)
+              .failure,
+          WriteFailure.author);
+      expect(
+          (await w.change(story, const [ChangeRequest(null, 'x')],
+                  request: Future.error(StateError('x'))) as ChangeFailed)
+              .failure,
+          WriteFailure.failed);
+    });
+  });
+
+  test('a new version is a stored draft based on the story', () async {
+    final w = writer();
+    final story = (await w.write(onMeadow()) as Written).story;
+    final copy = await w.newVersion(story);
+    expect(copy!.basedOn, story.id);
+    expect(copy.id, isNot(story.id));
+    expect(copy.marks, contains(SystemMark.draft));
+    library.failing = true;
+    expect(await w.newVersion(story), isNull);
+  });
+
+  test('estimates go to the writer', () async {
+    final w = writer();
+    final build = await w.request(onMeadow().brief, language: 'de');
+    expect(await w.estimateUsd((build as StoryRequestReady).request), 0.004);
+    expect(await w.maxCostUsd('de'), 0.012);
+  });
+}
