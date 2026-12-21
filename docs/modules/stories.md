@@ -327,8 +327,8 @@ things from the family's library that the family didn't pick:
 - **The trip from the builder** ("Get more from the library"): a door the builder defines (`VisitLibrary`,
   `visitLibraryProvider`, null = no button) and the app shell wires (`lib/app/library_trip_wiring.dart`) to the
   library screen in its trip form (`LibraryHomeScreen(trip:)`): a bar "Back to my story", "Add to my story" on the
-  Figures tab's pick bar and the stage set sheet (collected, a short note, the library stays open), no "Create a story"
-  or "Make a story" doors. Everything else in the library works as always, scanning a new picture and making a stage
+  Figures tab's pick bar and the stage set sheet (collected, a short note, the library stays open), no "Create a story",
+  "Make a story" or "Make a new story from this" doors (a draft plays instead of opening its review). Everything else in the library works as always, scanning a new picture and making a stage
   set included. Back in the builder (still on the stack below, its inputs alive), the collected stage sets and figures
   are picked, and what is new in the library since the trip began comes first in the choosers, marked "New".
 

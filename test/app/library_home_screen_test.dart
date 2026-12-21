@@ -314,6 +314,8 @@ void main() {
       // No door that would start a second story.
       await h.tapKey(tester, 'libraryTab-stories');
       expect(find.byKey(const ValueKey('storiesMakeStory')), findsNothing);
+      final stories = tester.widget<StoriesTab>(find.byType(StoriesTab));
+      expect((stories.onOpenDraft, stories.onMakeNewFrom), (null, null));
 
       await h.tapKey(tester, 'tripBack');
       expect(find.byType(LibraryHomeScreen), findsNothing);
