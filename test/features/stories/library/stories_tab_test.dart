@@ -315,6 +315,7 @@ void main() {
           findsOneWidget);
       await h.tapKey(tester, 'playStory-draft');
       expect(opened, ['draft']);
+      await h.tapKey(tester, 'storyMenu-de');
       await h.tapKey(tester, 'makeNewFromStory-de');
       expect(madeFrom, ['de']);
 
@@ -342,7 +343,8 @@ void main() {
       await h.pump(tester, size,
           StoriesTab(onMakeStory: (_) {}, onOpenDraft: (_, id) async {}),
           locale: locale, extra: storyStageOverrides(stage));
-      for (final id in ['de', 'en', 'sample']) {
+      // "en" is an older version of the draft: it plays from the versions sheet.
+      for (final id in ['de', 'sample']) {
         final button = find.byKey(ValueKey('playStoryButton-$id'));
         await tester.ensureVisible(button);
         await tester.pump();
@@ -354,6 +356,12 @@ void main() {
         expect(card.contains(tester.getCenter(button)), isTrue, reason: id);
       }
       expect(find.byKey(const ValueKey('playStoryButton-draft')), findsNothing);
+      expect(find.byKey(const ValueKey('playStoryButton-en')), findsNothing);
+      expect(
+          tester
+              .getSize(find.byKey(const ValueKey('storyVersions-draft')))
+              .height,
+          greaterThanOrEqualTo(48));
       expect(
           find.bySemanticsLabel(locale == 'en'
               ? 'Play "Drachenreise"'
@@ -409,7 +417,9 @@ void main() {
     await seedMarks(tester);
     await h.pump(tester, const Size(1024, 1366), const StoriesTab(),
         locale: 'en');
-    await h.tapKey(tester, 'deleteStory-en');
+    // "en" is an older version of the draft: deleted from the versions sheet.
+    await h.tapKey(tester, 'storyVersions-draft');
+    await h.tapKey(tester, 'storyVersionDelete-en');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     expect(
         find.textContaining('1 story was made from this one'), findsOneWidget);
@@ -439,13 +449,13 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('playStory-draft')));
     await tester.pump();
-    final copy = find.byKey(const ValueKey('makeNewFromStory-de'));
-    await tester.ensureVisible(copy);
-    await tester.tap(copy);
+    await h.tapKey(tester, 'storyMenu-de');
+    await tester.tap(find.byKey(const ValueKey('makeNewFromStory-de')));
     await tester.pump();
     expect((opened, made), (1, 0), reason: 'the review is still open');
     open.complete();
     await h.settle(tester);
+    await h.tapKey(tester, 'storyMenu-de');
     await h.tapKey(tester, 'makeNewFromStory-de');
     expect(made, 1);
   });

@@ -216,3 +216,19 @@ owner 2026-12-20 with the answers above (revision 1).
   included; a translated script that breaks a rule (too long to play) is `TranslationInvalid` (no second repair: the
   adapter doesn't know the script); no `appOverrides()` change, the translator is a port inside `stories` like the
   writer, built from the wired gateway. `flutter test test/features/stories/writing` 198 passed.
+- T4 done: `storyChains` + `StoryChain`/`StoryVersion` (`library/domain/story_versions.dart`: union of "based on"
+  links to stories the library holds, chains in the order of their first story, versions newest first by update time
+  then number); the Stories tab under "All" shows one card per chain (the newest version, a "Version n" chip
+  `storyVersions-<id>` that opens the versions sheet, a languages badge `storyLanguages-<id>` instead of the language
+  chip when the chain has several), "Drafts"/"Samples" list singly; the versions sheet (`storyVersionsSheet`) lists
+  every version with its number, language, date and marks and the card's actions (open/play, edit, new from, translate,
+  delete), each done after the sheet closes; `TranslateStoryScreen` (`translateStoryFrom`, `openTranslateStory`; the
+  explanation, the send notice, one 64 dp button, the writer's busy cover and problem card with "Try again"; a stored
+  failure retries without a new send; the new draft replaces the screen with its review), its hint `translate`
+  (en/de); the review's "Translate into …" (`reviewTranslate`); the shell wires `onTranslate: translateStoryFrom`.
+  Decisions: (1) "Make a new story from this" moved with "Translate into …" into a menu (`storyMenu-<id>`): a fourth
+  48 dp button left no room for the title on a phone card; tests and `make_story_test` open the menu first; (2) the
+  versions control is a chip in the card's top row, not a button over the picture (a tap on the card's centre hit it);
+  (3) `translationTargetOf` lives in `library/domain/story.dart` (the tab and `writing` both need it; `library`
+  can't use `writing`); (4) `WritingProblemCard.message` for the translate screen's own words (invalid, too long).
+  `flutter test test/features/stories test/app test/features/editor` 1,050 passed.

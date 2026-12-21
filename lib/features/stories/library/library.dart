@@ -16,11 +16,13 @@ export 'domain/story.dart'
         StoryBriefLimits,
         StoryContent,
         StoryId,
-        newStoryId;
+        newStoryId,
+        translationTargetOf;
 export 'domain/story_marks.dart' show StoryMarks;
 export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;
-export 'domain/story_versions.dart' show rebaseAfterDelete, versionOf;
+export 'domain/story_versions.dart'
+    show StoryChain, StoryVersion, rebaseAfterDelete, storyChains, versionOf;
 export 'presentation/stories_tab.dart' show StoriesTab;
 export 'presentation/story_editing.dart'
     show StoryEditing, storyEditingProvider;

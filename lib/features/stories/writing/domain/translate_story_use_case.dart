@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../library/library.dart'
-    show ScriptedStory, Story, StoryId, StoryLibrary, newStoryId;
+    show
+        ScriptedStory,
+        Story,
+        StoryId,
+        StoryLibrary,
+        newStoryId,
+        translationTargetOf;
 import '../../script/script.dart';
 import 'story_session.dart' show newVersionOf;
 import 'story_translator.dart';
-
-/// The language a story in [language] is translated into: English for a German story (and any
-/// other), German for an English one (plan versions-and-translation: German and English only).
-String translationTargetOf(String language) => language == 'en' ? 'de' : 'en';
 
 /// "Translate this story" (plan versions-and-translation, Decisions 2–4): the story's texts
 /// ([storyTexts]: the title, every narration and line, the cast's names and stage wishes) go to

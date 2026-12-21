@@ -92,11 +92,7 @@ export 'domain/story_translator.dart'
         TranslationProblem,
         TranslationTooLong;
 export 'domain/translate_story_use_case.dart'
-    show
-        TranslateStory,
-        TranslationNotStored,
-        translationTargetOf,
-        withoutRecordings;
+    show TranslateStory, TranslationNotStored, withoutRecordings;
 export 'presentation/create_story_screen.dart'
     show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
 export 'presentation/library_trip.dart'
@@ -106,6 +102,12 @@ export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'presentation/story_maker_screen.dart' show StoryMakerScreen;
 export 'presentation/story_review_screen.dart' show StoryReviewScreen;
+export 'presentation/translate_story_screen.dart'
+    show
+        TranslateStoryScreen,
+        openTranslateStory,
+        translateLabel,
+        translateStoryFrom;
 export 'presentation/writing_providers.dart'
     show
         createStoryChoicesProvider,
