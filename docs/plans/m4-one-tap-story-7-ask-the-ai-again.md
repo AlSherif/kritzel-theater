@@ -196,3 +196,12 @@ parts record, the process is a use case in `ai_scan/domain`, the screens are the
   `integration_test/ask_the_ai_again_test.dart` passed on my own Android phone emulator clone (`AskAgain_Phone_Agent`,
   API 34, animations off): 2 passed (its "what sent" expectation changed after that run with the rule; CI runs it);
   the clone deleted afterwards.
+- T4 done (5cb2f35): harness `test/eval/assessment_eval.dart` (runner `assessment_eval_test.dart`,
+  skipped without a key; dry run `assessment_eval_dry_run_test.dart` in every `flutter test`). Live on
+  `meta/muse-ember-1.1` (minimal, German), the 13 actors the app asks (the other 5 of the 18 are under 200 px, so the
+  app doesn't offer the action there; deviation from "18 actors": the app's own rule), three passes (after the scan,
+  the family's names = expected.json's names, the family's names without "what"; the third pass added after the first
+  run showed the "what" repeated): 39 of 39 valid, every name sent kept, every actor an actor, a sent "what" repeated
+  26 of 26 (hence T3's "what" rule). Spent 0.0086 USD by the harness's count over both runs (0.0037 + 0.0049); the
+  key's usage 3.1296 → 3.1369 USD (+0.0073; cap 0.05). Results in `docs/evaluations/ai-scan.md`, "Asking again for one
+  figure".
