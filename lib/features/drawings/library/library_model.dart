@@ -16,6 +16,7 @@ export 'domain/drawing_analysis.dart'
         AnswerExtras,
         DrawingAnalysis,
         DrawingFindings,
+        FigureAssessment,
         FigureFinding,
         FigureParts,
         PartFinding,

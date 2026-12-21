@@ -137,8 +137,9 @@ class _FilePhoto implements PickedPhoto {
 /// A fake AI for drawings (as in integration_test/ai_scan_test.dart and
 /// figure_parts_test.dart): it "sees" what the on-device segmenter finds and
 /// names each figure ("Figure 1", …; the first an actor facing left, the
-/// others scenery), proposes a stage set title, and finds a head and a tail
-/// in every figure. Nothing leaves the device.
+/// others scenery), proposes a stage set title, finds a head and a tail in
+/// every figure, and assesses a figure again with a new description. Nothing
+/// leaves the device.
 class _FakeDrawingAnalyzer implements DrawingAnalyzer {
   @override
   Future<DrawingAnalysis> analyze(AnalysisInput input) async {
@@ -218,6 +219,29 @@ class _FakeDrawingAnalyzer implements DrawingAnalyzer {
           {required PartsAsking asking,
           required String language,
           int figures = 1}) async =>
+      const AnalysisCost(minUsd: 0.0005, maxUsd: 0.001);
+
+  @override
+  Future<FigureAssessment> assessFigure(FigureInput input) async {
+    final de = input.language.startsWith('de');
+    return FigureAssessment(
+      formatVersion: 1,
+      model: 'review/fake',
+      language: input.language,
+      finding: FigureFinding(
+        name: input.name ?? (de ? 'Neue Figur' : 'New figure'),
+        role: DefaultRole.actor,
+        makesSounds: true,
+        what: input.what ?? (de ? 'ein Tier' : 'an animal'),
+        summary: de
+            ? 'Frisch angesehen: eine bunte Figur.'
+            : 'Looked at again: a colourful figure.',
+      ),
+    );
+  }
+
+  @override
+  Future<AnalysisCost?> estimateFigure(FigureInput input) async =>
       const AnalysisCost(minUsd: 0.0005, maxUsd: 0.001);
 }
 

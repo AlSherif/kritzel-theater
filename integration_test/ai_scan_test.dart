@@ -583,6 +583,13 @@ class _SeeingAnalyzer implements DrawingAnalyzer {
           required String language,
           int figures = 1}) async =>
       null;
+
+  @override
+  Future<FigureAssessment> assessFigure(FigureInput input) =>
+      throw UnimplementedError('no assessment in this test');
+
+  @override
+  Future<AnalysisCost?> estimateFigure(FigureInput input) async => null;
 }
 
 class _Photo implements PickedPhoto {

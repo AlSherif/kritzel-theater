@@ -8,8 +8,9 @@ import '../../library/library_model.dart';
 /// The AI scan of a drawing (ADR-0017): one request per straightened drawing returns a rough box
 /// and descriptive findings per figure; a separate request lists the parts (and the mouth, plan
 /// mouths) of one cut-out figure, or of every actor of one drawing at once ([findDrawingParts],
-/// the one-tap chain's choice by [oneTapPartsAsking]). The cut itself stays on the device: no
-/// mask ever comes from the AI.
+/// the one-tap chain's choice by [oneTapPartsAsking]); another assesses one cut-out figure again
+/// ([assessFigure], plan ask-the-ai-again). The cut itself stays on the device: no mask ever
+/// comes from the AI.
 ///
 /// Implemented in `data/ai/` on `ai_access`'s gateway; this file stays pure Dart.
 abstract interface class DrawingAnalyzer {
@@ -38,6 +39,14 @@ abstract interface class DrawingAnalyzer {
   /// can't be estimated now.
   Future<AnalysisCost?> estimatePartsBound(
       {required PartsAsking asking, required String language, int figures = 1});
+
+  /// Assesses the one figure in [input] again ("Ask the AI again", plan ask-the-ai-again): its
+  /// name, default role, "makes sounds", view, size class, what it is, description and tags.
+  /// Throws an [AnalysisFailure].
+  Future<FigureAssessment> assessFigure(FigureInput input);
+
+  /// What [assessFigure] would cost; null when it can't be estimated now.
+  Future<AnalysisCost?> estimateFigure(FigureInput input);
 }
 
 /// How the parts of a drawing's actors are asked for (plan mouths, Decision 10).
@@ -133,6 +142,35 @@ final class AnalysisInput {
 /// [what] it is.
 final class PartsInput {
   PartsInput({
+    required this.image,
+    required this.width,
+    required this.height,
+    required this.language,
+    this.name,
+    this.what,
+  }) {
+    _checkImage(image, width, height, language);
+  }
+
+  final Uint8List image;
+  final int width;
+  final int height;
+  final String language;
+  final String? name;
+  final String? what;
+}
+
+/// Whether [figure] may be assessed again ("Ask the AI again", plan ask-the-ai-again): by the
+/// rule of [canFindParts] (a cut-out, not a plate, at least [AnalysisLimits.minPartsLongSide]
+/// on its long side: a smaller figure's assessment would be guesswork, as its parts were).
+bool canAssessFigure(Figure figure) => canFindParts(figure);
+
+/// What the per-figure assessment gets (plan ask-the-ai-again): one figure as it is cut now
+/// ([image]: its sprite, PNG with transparency or an opaque JPEG, [width] × [height] pixels;
+/// transparent pixels are sent as white, as for [PartsInput]), the app's language and, when
+/// known, the figure's current [name] and [what] it is (the family's or the AI's, sent as text).
+final class FigureInput {
+  FigureInput({
     required this.image,
     required this.width,
     required this.height,

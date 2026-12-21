@@ -1,0 +1,17 @@
+{
+  "what": "Drache",
+  "name": "",
+  "role": "villain",
+  "makesSounds": "loud",
+  "view": "top",
+  "heading": 45,
+  "sizeClass": "unknown",
+  "summary": "Ein grüner Drache.",
+  "tags": {
+    "kind": ["creature", "dragon"],
+    "sparkle": ["glitter"]
+  },
+  "box": [0.1, 0.1, 0.9, 0.9],
+  "colours": ["green"],
+  "light": "glows"
+}

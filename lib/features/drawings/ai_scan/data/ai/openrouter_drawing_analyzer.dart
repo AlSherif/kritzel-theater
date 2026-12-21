@@ -9,6 +9,7 @@ import '../../domain/drawing_analyzer.dart';
 import '../imaging/opencv_ai_image.dart';
 import 'drawing_parts_request.dart';
 import 'drawing_parts_response.dart';
+import 'figure_assessment_request.dart';
 import 'parts_request.dart';
 import 'parts_response.dart';
 import 'scan_request.dart';
@@ -19,11 +20,12 @@ import 'scan_response.dart';
 typedef AiImagePreparer = Future<Uint8List> Function(Uint8List image,
     {required int maxLongSide, bool onWhite});
 
-/// The AI scan on `ai_access`'s gateway (ADR-0017), both requests on the `vision` slot. The
+/// The AI scan on `ai_access`'s gateway (ADR-0017), every request on the `vision` slot. The
 /// gateway checks consent, the key and the limits, adds the kid-safe preamble and sends with
 /// `data_collection: deny`; its failures map one to one to [AnalysisFailure]s. Only the
 /// straightened drawing (scaled to a long side of [scanMaxLongSide]) or one figure cut from it
-/// (laid on white, [partsMaxLongSide]) is ever sent.
+/// (laid on white, [partsMaxLongSide] for its parts, [figureAssessmentMaxLongSide] for its
+/// assessment) is ever sent.
 final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
   OpenRouterDrawingAnalyzer(this._gateway, {AiImagePreparer? prepare})
       : _prepare = prepare ?? aiImage;
@@ -130,6 +132,30 @@ final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
       return null;
     }
   }
+
+  Future<AiRequest> _assessmentRequest(FigureInput input) async =>
+      figureAssessmentRequest(
+        await _image(
+            input,
+            () => _prepare(input.image,
+                maxLongSide: figureAssessmentMaxLongSide, onWhite: true)),
+        input.language,
+        name: input.name,
+        what: input.what,
+      );
+
+  @override
+  Future<FigureAssessment> assessFigure(FigureInput input) async {
+    final result = await _complete(await _assessmentRequest(input));
+    return parseFigureAssessment(result.json,
+        model: result.model,
+        costUsd: result.usage.costUsd,
+        language: input.language);
+  }
+
+  @override
+  Future<AnalysisCost?> estimateFigure(FigureInput input) async =>
+      _cost(await _gateway.estimate(await _assessmentRequest(input)));
 
   Future<AiResult> _complete(AiRequest request) async {
     try {

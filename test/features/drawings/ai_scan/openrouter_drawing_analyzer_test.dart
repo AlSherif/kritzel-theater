@@ -319,6 +319,91 @@ void main() {
     });
   });
 
+  group('assessFigure (plan ask-the-ai-again)', () {
+    test('sends the figure on white, at most 768 px, with name and what',
+        () async {
+      gateway.json = {
+        'what': 'Hase',
+        'name': 'Hoppel',
+        'role': 'actor',
+        'makesSounds': true,
+        'view': 'front',
+        'heading': 0,
+        'sizeClass': 'small',
+        'summary': 'Ein Hase.',
+        'tags': {
+          'kind': ['animal'],
+        },
+        'wings': 2,
+      };
+      final sprite = _image(1200, 800, channels: 4, ext: '.png');
+      final assessment = await analyzer.assessFigure(FigureInput(
+          image: sprite,
+          width: 1200,
+          height: 800,
+          language: 'de',
+          name: 'Hoppel',
+          what: 'Hase'));
+      final request = gateway.requests.single;
+      expect(request.slot, AiModelSlot.vision);
+      expect(request.schemaName, 'figure_assessment');
+      final jpeg = _sentImage(request);
+      expect(_size(jpeg), (width: 768, height: 512));
+      // The transparent frame is white.
+      expect(_mean(jpeg, cv.Rect(0, 0, 100, 60)),
+          everyElement(greaterThan(245)));
+      expect(request.parts.whereType<AiText>().single.text,
+          'The figure is called "Hoppel". It is: Hase.');
+      expect(assessment.finding.name, 'Hoppel');
+      expect(assessment.finding.summary, 'Ein Hase.');
+      expect(assessment.extras, {'wings': 2}, reason: 'kept, never dropped');
+      expect(assessment.model, 'google/answering-model');
+      expect(assessment.costUsd, 0.002);
+      expect(assessment.language, 'de');
+    });
+
+    test('a cut or unreadable answer is invalid output; failures map',
+        () async {
+      final input = FigureInput(
+          image: _image(300, 300), width: 300, height: 300, language: 'en');
+      // A cut answer (`finish_reason: length`) reaches the analyzer as the gateway's invalid
+      // output.
+      gateway.failure = const AiInvalidOutput();
+      await expectLater(analyzer.assessFigure(input),
+          throwsA(isA<AnalysisInvalidOutput>()));
+      gateway.failure = const AiNoCredit();
+      await expectLater(
+          analyzer.assessFigure(input), throwsA(isA<AnalysisNoCredit>()));
+      gateway
+        ..failure = null
+        ..json = const {'figures': []};
+      await expectLater(analyzer.assessFigure(input),
+          throwsA(isA<AnalysisInvalidOutput>()));
+    });
+
+    test('an estimate and the request that follows prepare the image once',
+        () async {
+      var prepared = 0;
+      final counting = OpenRouterDrawingAnalyzer(gateway,
+          prepare: (image, {required maxLongSide, onWhite = false}) async {
+        prepared++;
+        expect(maxLongSide, 768);
+        expect(onWhite, isTrue);
+        return image;
+      });
+      gateway
+        ..cost = const CostEstimate(minUsd: 0.0001, maxUsd: 0.004)
+        ..json = const {'what': 'Hase'};
+      final input = FigureInput(
+          image: _image(300, 300), width: 300, height: 300, language: 'en');
+      final cost = await counting.estimateFigure(input);
+      expect((cost!.minUsd, cost.maxUsd), (0.0001, 0.004));
+      expect(gateway.estimates.single.schemaName, 'figure_assessment');
+      await counting.assessFigure(input);
+      expect(prepared, 1);
+    });
+  });
+
   test('the provider builds the analyzer on the AI gateway', () {
     final container = ProviderContainer(
         overrides: [aiGatewayProvider.overrideWithValue(_FakeGateway())]);
