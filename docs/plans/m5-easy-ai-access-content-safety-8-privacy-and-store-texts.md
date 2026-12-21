@@ -1,40 +1,50 @@
 ---
 type: Plan
-title: "M5 · Easy AI access & content safety · 9/9 · Privacy, legal pages, store texts and the website"
-description: "Last plan of the batch, with its close-out. It pins what the texts promise: a test that every picture sent carries no EXIF, GPS or XMP. Then the texts: an 'About and legal' page in the settings hub (Impressum, privacy summary, the allowance terms, support, source link); the static website stage 1 on GitHub Pages in German and English (what the app does, for families and parents; the privacy policy for the app and the key service; the Impressum; the terms for the monthly allowance; support), with no trackers, cookies or outside fonts; the store texts for families and parents with the audience settings explained, in the layout fastlane and F-Droid read; the drafted App Store privacy labels and Play data-safety answers; the record of processing; the consent texts finalised. Owner steps: the postal address, Pages and DNS. No lawyer (the owner accepted the risk). 0 USD."
+title: "M5 · Easy AI access & content safety · 8/8 · Privacy, legal pages, store texts and the website"
+description: "Last plan of the batch, with its close-out. It pins what the texts promise: a test that every picture sent carries no EXIF, GPS or XMP. The target countries are the UK, Germany, Austria, Switzerland and Ireland (beta in Germany): T0 first checks the open UK and Swiss points of the rules research. Then the texts: an 'About and legal' page in the settings hub (Impressum, privacy summary, the allowance terms, support, source link); the static website stage 1 on GitHub Pages in German and English (what the app does, for families and parents; the privacy policy for the app and the key service; the Impressum; the terms for the monthly allowance; support), with no trackers, cookies or outside fonts; the store texts for families and parents with the audience settings explained, in the layout fastlane and F-Droid read; the drafted App Store privacy labels and Play data-safety answers; the record of processing; the consent texts finalised. Owner steps: the postal address, Pages and DNS. No lawyer (the owner accepted the risk). 0 USD."
 tags: [plan, privacy, legal, impressum, website, store, texts, metadata, close-out, m5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T18:00:00Z }
 contract_version: 3
 plan_id: privacy-and-store-texts
 milestone: M5
 batch: "Easy AI access & content safety"
-revision: 1
+revision: 2
 mode: detailed
 baseline: e2b967d
 ---
-# M5 · Easy AI access & content safety · 9/9 · Privacy, legal pages, store texts and the website
+# M5 · Easy AI access & content safety · 8/8 · Privacy, legal pages, store texts and the website
 
-Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 9. It replaces the lines "Website, stage 1"
+Ticket: none. `TASKS.md`, M5, batch "Easy AI access & content safety", line 8. It replaces the lines "Website, stage 1"
 and the metadata test ("Before the beta, small, no plan needed"), and the report's plan line 6. Inputs:
 - the owner, 2026-12-21:
   - "we should write for families and parents to watch with their kids or something similar. Also mention the
     audience settings and who they are for";
   - "we should always make sure to clean the images we send from any extra metadata";
   - decision 7 (no lawyer, the risks accepted);
-  - "We will do beta in germany. release: all german and english speaking countries in the eu";
+  - "We will do beta in germany", and, with the batch's approval: "Target countries: UK, germany, austria, switzerland,
+    ireland. … Anyway let's aim for those and the see the effort and barriers etc.";
 - the [rules research](../evaluations/easy-ai-access-rules.md): § 5 DDG Impressum, DSA trader details, Apple 2.3.8 and
-  5.1.2(i), Art. 13 and 30 GDPR, § 356 BGB, "What Apple and Google cover";
+  5.1.2(i), Art. 13 and 30 GDPR, § 356 BGB, "What Apple and Google cover", and "The target countries UK and
+  Switzerland" (a first pass, its open points marked *unverified*);
 - Q6 (a static site with the Impressum, privacy policy and credit terms; **the owner provides the address**) and Q7
-  (the USt-IdNr), recommended, the owner's confirmation pending.
+  (the USt-IdNr), decided 2026-12-21 ("The rest as recommended").
 
 Mode **detailed**: public legal texts, a new public website and the privacy claims a test must hold.
 
-**When and where:** after plan 8 is merged (the texts describe everything the batch built); worktree
+**When and where:** after plan 7 is merged (the texts describe everything the batch built); worktree
 `../kritzel-theater-next`, branch `feat/privacy-and-store-texts`; the batch close-out follows on `docs/close-easy-ai-access`
 (CLAUDE.md).
 
 ## Outcome and scope
 - **Outcome:**
+  0. **The UK and Switzerland checked (T0):** every *unverified* point of the rules research's section "The target
+     countries UK and Switzerland" read in its primary source (UK GDPR Art. 27 and the ICO's guidance on
+     representatives; the ICO Children's Code and its 15 standards; the Online Safety Act's scope (sections 3–4,
+     Schedule 1) and Ofcom's guidance; the revFADP Art. 19 and the FDPIC's guidance; Swiss VAT liability of foreign
+     suppliers of electronic services; Apple's Schedule 2 exhibits for the UK and Switzerland; the UK Electronic
+     Commerce Regulations 2002 reg. 6, the Consumer Contracts Regulations 2013 and Switzerland's UWG Art. 3(1)(s)),
+     each marked *verified* or left *unverified* with the reason, in that section; what needs the owner (a
+     representative, Swiss VAT on Play) listed as owner steps.
   1. **Metadata test:** a unit test feeds a JPEG with EXIF (GPS, device model) and XMP through `straightenSync`
      (`drawings/scanning`), `aiImageSync` (`drawings/ai_scan`) and the contact sheet (`drawings/rendering`) and asserts
      the outputs carry no APP1 (EXIF) segment and no XMP packet. A gateway test asserts every `AiImage` sent comes from
@@ -57,8 +67,8 @@ Mode **detailed**: public legal texts, a new public website and the privacy clai
        labels).
   5. **Drafts for the owner's forms:** `docs/legal/store-privacy-answers.md` (App Store privacy labels and the Play
      data-safety form, each answer with its reason), `docs/legal/record-of-processing.md` (Art. 30: the app, Kritzel
-     AI, the key service, the stores, OpenRouter, Cloudflare), `docs/legal/dsa-trader-details.md` (what both stores ask
-     and where).
+     AI, the key service, the stores, OpenRouter, Cloudflare), `docs/legal/childrens-code.md` (the ICO's standards and
+     how the app meets each), `docs/legal/dsa-trader-details.md` (what both stores ask and where).
   6. **Consent texts** for the own key and Kritzel AI, finalised against the policy (a new consent version only if
      their meaning changes).
 - **Acceptance:**
@@ -78,8 +88,9 @@ Mode **detailed**: public legal texts, a new public website and the privacy clai
   - no screenshots or graphics (the design lines);
   - no website stage 2;
   - no DNS or Pages setting (owner steps);
-  - no translation beyond German and English (the release countries' languages: Germany, Austria, Luxembourg, Belgium,
-    Ireland, Malta).
+  - no translation beyond German and English (the target countries' languages: German for Germany, Austria and
+    Switzerland, English for the UK and Ireland);
+  - no UK or Swiss representative appointed, no Swiss VAT registration (owner steps, if T0 finds them needed).
 
 ## Repository and architecture
 - `drawings`' encoders named above (Question 6 of the rules research confirms they re-encode without metadata; this
@@ -97,12 +108,16 @@ Mode **detailed**: public legal texts, a new public website and the privacy clai
   - the platform speech recognition only by a parent's choice (ADR-0024);
   - no analytics, no accounts;
   - retention, the family's rights, the supervisory authority;
-  - children: the parent consents, Art. 8 GDPR.
+  - children: the parent consents, Art. 8 GDPR;
+  - the UK: the UK GDPR, UK residents' rights, the ICO; the Children's Code's standards as a short table in
+    `docs/legal/childrens-code.md` (draft, not public), the public policy saying how the app meets them in plain words;
+  - Switzerland: the revFADP's information duties, the FDPIC; a representative only if T0 finds one needed.
 - **The allowance terms:**
   - what the monthly allowance is (about 150 stories, no cash value, it lapses at the period's end);
   - what happens when the AI service changes;
   - refunds through the store;
-  - the withdrawal right for digital content (the § 356 BGB wording for digital content, drafted);
+  - the withdrawal right for digital content (the § 356 BGB wording for digital content, drafted), and the UK's
+    cancellation wording for digital content (Consumer Contracts Regulations 2013) beside it;
   - cancelling in the store.
 
 ```mermaid
@@ -124,9 +139,16 @@ flowchart LR
 | 4. Address | Placeholders the owner fills (the owner's own address or a business-address service); the release check blocks a store release while a placeholder is left | § 5 DDG and the DSA need a postal address; the owner provides it (Q6) | Q6 |
 | 5. USt-IdNr | The Impressum shows it once the owner has it (Q7: get it when opening the accounts, for the reverse charge on OpenRouter and Cloudflare) | § 5 DDG names it if one exists | Q7 |
 | 6. No lawyer | The texts are drafted from the research, marked "drafted without legal review" in `docs/legal/` (not on the public pages) | The owner accepted the risk (decision 7) | owner |
-| 7. Countries | Beta: Germany; release: DE, AT, LU, BE, IE, MT; texts in German and English; US out of scope (no COPPA section) | The owner, 2026-12-21 | owner |
+| 7. Countries | Beta: Germany; target countries the UK, Germany, Austria, Switzerland and Ireland: German texts for DE, AT and CH, English for the UK and IE; more English-speaking countries possible later; US out of scope (no COPPA section) | The owner, 2026-12-21 (replaces DE, AT, LU, BE, IE, MT) | owner |
+| 8. UK and Swiss research | A first pass done in planning (the rules research's new section); T0 verifies the open points before any text is written | The owner: "see the effort and barriers"; the texts must rest on checked sources | owner |
 
 ## Tasks
+### T0 — The UK and Switzerland checked
+- Outcome item 0, in `docs/evaluations/easy-ai-access-rules.md` (the section's table updated, sources listed); a note
+  in the execution notes of what changes the texts; owner steps (a representative, Swiss VAT on Play, the store
+  countries) into `TASKS.md`'s "Owner steps before the beta" line.
+- Check: every row of the section marked *verified* or *unverified* with a reason; OKF validator.
+
 ### T1 — The metadata test
 - `test/features/drawings/metadata_stripping_test.dart` (a JPEG fixture with EXIF GPS, device model and XMP made in the
   test), the gateway guard.
@@ -172,3 +194,23 @@ pipeline and the close-out describe. Blocking questions: none.
 ## Review
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-21: published texts as
 folders outside the modules; the privacy claims pinned by a test). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-21): **approved by the owner** with the batch on PR #163, in these words:
+
+> "Target countries: UK, germany, austria, switzerland, ireland. I think the other countries don'T have a big enough
+> audience in those languages, although we could push neglish to more countries. Anyway let's aim for those and the see
+> the effort and barriers etc.
+> Language check: the check should first run on the prompt or rather on the data package that is sent to AI before it
+> is sent (block the request and propose a solution based on where the bad language was found). only after that we
+> send and check the response
+> scanning pictures: I think we can postpone it and only execute it when trying to upload or export. But it'S okay to
+> have a spike to assess the option to use a local model and the effectiveness and decide afterwards.
+> check if ios and android offer anything in that regard.
+> The rest as recommended."
+
+"The rest as recommended" settles the open points: the licence exception for Google's Play Integrity and
+Play Billing libraries in the `play` flavour only; decision 11 (free models only with an own key, through the
+setting; none on Kritzel AI keys); the parent gate as a maths question in words; the allowance shown as "about 150
+stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
+only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
+This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, English for the UK and IE) replace the EU list; a new first task T0 verifies the UK and Swiss points of the rules research's new section (the first pass was done in planning); the policy and the allowance terms gain UK and Swiss parts; a Children's Code table; it now follows plan 7.
