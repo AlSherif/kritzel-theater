@@ -1,0 +1,71 @@
+{
+  "format": "kritzel-theater.looks",
+  "version": 1,
+  "description": "The times of day (plan looks-spike, items 1 and 2; draft, read by the developer player's looks lab). 'night' is the share of the night's darkness the time takes (the writer's night strength soft, normal or strong gives the darkness itself, 0.66 / 0.78 / 0.88); 'light' is the time's directed light (the low sun from its side, or the moonlight onto a target the writer names).",
+  "definitions": [
+    {
+      "id": "day",
+      "axis": "time",
+      "labels": { "de": "Tag", "en": "Day" },
+      "writerHint": "Ordinary daylight; the default for every scene that has no reason to be another time.",
+      "night": 0,
+      "grade": {},
+      "sky": {},
+      "glows": { "sun": 1, "moon": 1, "stars": 1, "lamps": 1 },
+      "corner": { "sun": true, "moon": false },
+      "light": { "side": "none" }
+    },
+    {
+      "id": "sunrise",
+      "axis": "time",
+      "labels": { "de": "Sonnenaufgang", "en": "Sunrise" },
+      "writerHint": "Early morning: a soft peach and pink sky, low golden light from the left; for waking up, a new start or a journey setting off.",
+      "night": 0.16,
+      "nightColour": "#3A2C5C",
+      "grade": { "saturation": 1.04, "level": 0.97, "tint": "#FFD2B0", "tintAmount": 0.1, "warm": 1.12, "highlights": "#FFE2C8", "shadows": "#5A4A7A", "split": 0.08 },
+      "sky": { "colour": "#FFA58C", "amount": 0.42, "height": 0.52, "softness": 0.7, "keep": 0.55 },
+      "glows": { "sun": 1.1, "moon": 0.4, "stars": 0.2, "lamps": 0.9 },
+      "corner": { "sun": true, "moon": false },
+      "light": { "side": "left", "colour": "#FFB878", "strength": 0.5, "spreadDeg": 40, "height": 0.42, "pool": 0.5 }
+    },
+    {
+      "id": "sunset",
+      "axis": "time",
+      "labels": { "de": "Sonnenuntergang", "en": "Sunset" },
+      "writerHint": "Evening: an orange and pink sky, warm low light from the right and the first lamps; for the end of a day, coming home or a goodbye.",
+      "night": 0.24,
+      "nightColour": "#3B2350",
+      "grade": { "saturation": 1.1, "contrast": 1.04, "level": 0.93, "tint": "#FF9E5E", "tintAmount": 0.14, "warm": 1.25, "cool": 0.9, "highlights": "#FFD09A", "shadows": "#4A2E5E", "split": 0.12 },
+      "sky": { "colour": "#FF7E52", "amount": 0.5, "height": 0.56, "softness": 0.7, "keep": 0.5 },
+      "glows": { "sun": 1.15, "moon": 0.5, "stars": 0.3, "lamps": 1.1 },
+      "corner": { "sun": true, "moon": false },
+      "light": { "side": "right", "colour": "#FF9A4D", "strength": 0.6, "spreadDeg": 42, "height": 0.44, "pool": 0.55 }
+    },
+    {
+      "id": "night",
+      "axis": "time",
+      "labels": { "de": "Nacht", "en": "Night" },
+      "writerHint": "Night: dark, lamps, candles, fire, windows and the moon glow; pick the night's strength (soft, normal, strong); strong for a deep, quiet or spooky night.",
+      "night": 1,
+      "grade": { "saturation": 0.92 },
+      "sky": {},
+      "glows": { "sun": 1, "moon": 1, "stars": 1, "lamps": 1 },
+      "corner": { "sun": false, "moon": true },
+      "light": { "side": "none" }
+    },
+    {
+      "id": "moonlitNight",
+      "axis": "time",
+      "labels": { "de": "Mondnacht", "en": "Moonlit night" },
+      "writerHint": "A night with a big bright moon and soft stars, cool blue light; you may let the moonlight fall on one character or place (name the target).",
+      "night": 0.9,
+      "nightColour": "#22335F",
+      "grade": { "saturation": 0.86, "tint": "#B4C8FF", "tintAmount": 0.12, "cool": 1.15, "warm": 0.9 },
+      "sky": { "colour": "#7186C4", "amount": 0.14, "height": 0.42, "softness": 0.7, "keep": 0.7 },
+      "glows": { "sun": 1, "moon": 1.8, "stars": 0.6, "lamps": 0.9 },
+      "bodies": { "moonScale": 1.4, "moonFull": true, "starSize": 0.8, "twinkle": 0.5 },
+      "corner": { "sun": false, "moon": true },
+      "light": { "side": "moon", "colour": "#D2E2FF", "strength": 0.45, "spreadDeg": 30, "pool": 0.55 }
+    }
+  ]
+}
