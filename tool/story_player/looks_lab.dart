@@ -123,6 +123,7 @@ class _LooksLabState extends State<LooksLab> {
   String _magicHint = 'glow.golden';
   bool _optionalLights = false;
   int? _moonOn = 1; // where the moonlight falls (a figure index)
+  int? _sunOn; // where the low evening sun falls (null: across the stage)
   String? _washPreset;
   final List<_ToolUse> _tools = [];
   String _particlesPreset = 'particles.hearts';
@@ -505,10 +506,10 @@ class _LooksLabState extends State<LooksLab> {
             ? null
             : ui.Offset(
                 low.x * StageGeometry.width, low.y * StageGeometry.height);
-        // Across the stage: onto the figure farthest from the sun.
-        target = light.side == TimeLightSide.left
-            ? _game.figureBoxes[2]
-            : _game.figureBoxes[0];
+        // Onto the figure the writer named, else across the stage onto the one farthest
+        // from the sun.
+        target = _game
+            .figureBoxes[_sunOn ?? (light.side == TimeLightSide.left ? 2 : 0)];
       }
       if (from != null &&
           (light.side != TimeLightSide.moon || _moonOn != null)) {
@@ -822,6 +823,7 @@ class _LooksLabState extends State<LooksLab> {
     _magicOn = null;
     _optionalLights = false;
     _moonOn = 1;
+    _sunOn = null;
     _washPreset = null;
     _tools.clear();
     _applyWeather();
@@ -1293,6 +1295,10 @@ class _LooksLabState extends State<LooksLab> {
       return i < 0 ? null : i.clamp(0, 2);
     }
 
+    if (look.containsKey('lightOn')) {
+      _moonOn = who(look['lightOn']);
+      _sunOn = _moonOn;
+    }
     final glow = look['magicGlow'] as Map<String, Object?>?;
     if (glow != null && glow['hint'] is String) {
       _magicHint = 'glow.${glow['hint']}';

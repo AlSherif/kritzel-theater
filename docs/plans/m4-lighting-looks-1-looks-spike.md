@@ -236,3 +236,8 @@ revision 2 covered by that approval and the owner's decisions named above.
   `toolkit_eval_test.dart` (key from the environment only, skipped in CI) and `toolkit_eval_dry_test.dart` (6 tests,
   no key). Decision: the answer names variants per renderer with "auto" and the toolkit as `washes`/`particles` arrays
   (the portable subset has no `oneOf`), roles by name, which the lab maps to its three figures in order.
+- T5 (runs): key usage before 3.5278 USD (limit 6); round 1 (both models, 12 scenes each) 0.0172 USD, round 2 (the one
+  tightening: "neutral" only when asked, storms are "stormy", no toolkit use repeating a look, and a new `lightOn`
+  field for the moonlight's or evening sun's target) 0.0175 USD; usage after 3.5624 USD (+0.0346, cap 0.50). All 48
+  answers valid, ids known and within the ranges; toolkit uses 11/7 (r1) → 6/5 (r2); answers in
+  `docs/evaluations/looks/raw/`. Decision: the lab plays `lightOn` for the moonlight and the evening sun.

@@ -273,21 +273,24 @@ Use the toolkit only where the text shows something the looks above can't (a spe
 joy, leaves blowing in); most scenes need none. washes and particles together: at most two.
 ${tightened ? '''
 Rules learned from the first round:
-- Keep the weather the scene's text names; with no weather in the text, use the tone's usual one
-  (funny: sunny, exciting: clear, calm: clear, spooky: foggy, sadHopeful: cloudy, serious: clear,
-  dreamy: foggy, unbearablyBoring: cloudy) unless the time of day speaks against it.
-- The mood look follows the story tone (funny: cheerful, exciting: exciting, calm: calm, spooky:
-  spooky, sadHopeful: sadHopeful, serious: serious, dreamy: dreamy, unbearablyBoring: boring).
-- Night or evening in the text means the time night, moonlitNight or sunset; otherwise day.
+- "neutral" weather switches off every look, the mood's colours too: use it only when the text
+  asks for the drawing exactly as it is. Indoors or in fair weather use "clear".
+- A storm or thunder in the text is "stormy"; rain without thunder is "rainy".
+- Don't repeat with the toolkit what the looks already do: sunrise and sunset already colour the
+  sky (no sky wash), a season already colours the stage, a magic glow already lights its
+  character (no wash on the same character).
+- lightOn: the role the moonlight (moonlitNight) or the low evening sun (sunset) falls on, ""
+  for none.
 - Name a variant only when the text asks for it; otherwise "auto".
-- Particles from a role fly up (directionDeg 270) or to a role, never across the whole stage; a
-  wash stays at strength 0.4 or below.
+- Particles from a role fly up (directionDeg 270) or to a role; a wash stays at strength 0.4 or
+  below.
 ''' : ''}
 Answer with the JSON object only; "why" in one short English sentence.''';
 }
 
 /// The answer's JSON Schema (the portable subset: closed objects, every field required).
-Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles) {
+Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles,
+    {bool tightened = false}) {
   Map<String, Object?> str([List<String>? values]) =>
       {'type': 'string', if (values != null) 'enum': values};
   const num = {'type': 'number'};
@@ -309,6 +312,7 @@ Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles) {
       for (final r in variantRenderers) r: str(['auto', ...lib.variantIds(r)]),
     }),
     'rainbow': {'type': 'boolean'},
+    if (tightened) 'lightOn': str(who),
     'magicGlow': obj({
       'target': str(who),
       'hint': str(['none', for (final h in _hints) h]),
@@ -387,7 +391,7 @@ AiRequest toolkitRequest(LookLibrary lib, LookScene scene,
             'Scene:\n${scene.text}'),
       ],
       schemaName: 'scene_look',
-      jsonSchema: toolkitSchema(lib, scene.roles),
+      jsonSchema: toolkitSchema(lib, scene.roles, tightened: tightened),
       maxOutputTokens: 1200,
     );
 
@@ -546,6 +550,8 @@ Map<String, Object?> labLook(LookScene scene, Map<String, Object?> answer) => {
           if (value != 'auto') key: value,
       },
       'rainbow': answer['rainbow'],
+      if (answer['lightOn'] case final String on when on.isNotEmpty)
+        'lightOn': on,
       'roles': scene.roles,
       if ((answer['magicGlow']! as Map)['hint'] != 'none')
         'magicGlow': answer['magicGlow'],
