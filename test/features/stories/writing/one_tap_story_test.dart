@@ -116,8 +116,10 @@ void main() {
       ], [
         (OneTapStep.looking, 0),
         (OneTapStep.cutting, 0),
+        (OneTapStep.parts, 0),
         (OneTapStep.looking, 1),
         (OneTapStep.cutting, 1),
+        (OneTapStep.parts, 1),
         (OneTapStep.stageSet, null),
         (OneTapStep.writing, null),
       ]);
@@ -125,6 +127,8 @@ void main() {
       expect(s.canStop, isTrue);
       final local = OneTapSession.start(1, analyze: false);
       expect(local.rowOf(OneTapStep.looking, 0), isNull);
+      expect(local.rowOf(OneTapStep.parts, 0), isNull,
+          reason: 'no parts without the AI');
       expect(local.rows, hasLength(3));
       expect(() => OneTapSession.start(0, analyze: true), throwsArgumentError);
     });
@@ -145,7 +149,62 @@ void main() {
         OneTapState.stopped,
         OneTapState.stopped,
         OneTapState.stopped,
+        OneTapState.stopped,
       ]);
+    });
+  });
+
+  group('the parts and mouths (plan mouths)', () {
+    test('a row per picture after the cut; the budget is the gate\'s bound',
+        () async {
+      chain
+        ..parts = true
+        ..partsFor[0] = const PartsFound(found: 1, spentUsd: 0.001);
+      final u = useCase();
+      expect(await u.estimateUsd(pictures, prompt: 'p', language: 'de'),
+          closeTo(2 * (0.004 + 0.006) + 0.012, 1e-12),
+          reason: 'the parts bound per picture is in the estimate');
+      final run = u.run(pictures, prompt: 'p', language: 'de');
+      final seen = <OneTapSession>[];
+      run.updates.listen(seen.add);
+      expect(await run.done, isA<OneTapDone>());
+      expect(run.session.rowOf(OneTapStep.parts, 0)!.state, OneTapState.done);
+      expect(run.session.rowOf(OneTapStep.parts, 1)!.state, OneTapState.done);
+      expect(
+          seen.any((s) =>
+              s.current?.step == OneTapStep.parts &&
+              s.rowOf(OneTapStep.cutting, s.current!.picture)!.state ==
+                  OneTapState.done),
+          isTrue,
+          reason: 'the parts run after the cut');
+      // What the first picture didn't use goes to the second.
+      expect(chain.partsBudgets[0], closeTo(0.012, 1e-12));
+      expect(chain.partsBudgets[1], closeTo(0.011, 1e-12));
+    });
+
+    test('some actors without parts: the row says so, the story is written',
+        () async {
+      chain
+        ..parts = true
+        ..partsFor[1] = const PartsFound(found: 1, failed: 1);
+      final run = useCase().run(pictures, prompt: 'p', language: 'de');
+      expect(await run.done, isA<OneTapDone>());
+      expect(run.session.rowOf(OneTapStep.parts, 1)!.state, OneTapState.partly);
+    });
+
+    test('an unknown bound: no limit; without the AI no parts', () async {
+      chain
+        ..parts = true
+        ..partsBound = null;
+      await useCase().run(pictures, prompt: 'p', language: 'de').done;
+      expect(chain.partsBudgets, [null, null]);
+      chain.partsBudgets.clear();
+      chain.partsBound = 0.006;
+      final local =
+          useCase().run(pictures, prompt: 'p', language: 'de', analyze: false);
+      await local.done;
+      expect(chain.partsBudgets, [null, null]);
+      expect(local.session.rowOf(OneTapStep.parts, 0), isNull);
     });
   });
 

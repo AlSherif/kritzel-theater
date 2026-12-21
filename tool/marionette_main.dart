@@ -176,9 +176,10 @@ class _FakeDrawingAnalyzer implements DrawingAnalyzer {
   Future<FigureParts> findParts(PartsInput input) async {
     final de = input.language.startsWith('de');
     return FigureParts(
-      formatVersion: 1,
+      formatVersion: 2,
       model: 'review/fake',
       language: input.language,
+      mouth: NormRect(0.42, 0.25, 0.58, 0.33),
       parts: [
         PartFinding(
           label: de ? 'Kopf' : 'head',
@@ -200,6 +201,23 @@ class _FakeDrawingAnalyzer implements DrawingAnalyzer {
 
   @override
   Future<AnalysisCost?> estimateParts(PartsInput input) async =>
+      const AnalysisCost(minUsd: 0.0005, maxUsd: 0.001);
+
+  @override
+  Future<List<FigureParts?>> findDrawingParts(DrawingPartsInput input) async =>
+      [for (final _ in input.actors) await findParts(_placeholder(input))];
+
+  PartsInput _placeholder(DrawingPartsInput input) => PartsInput(
+      image: input.jpeg,
+      width: input.width,
+      height: input.height,
+      language: input.language);
+
+  @override
+  Future<AnalysisCost?> estimatePartsBound(
+          {required PartsAsking asking,
+          required String language,
+          int figures = 1}) async =>
       const AnalysisCost(minUsd: 0.0005, maxUsd: 0.001);
 }
 
