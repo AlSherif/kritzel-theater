@@ -233,3 +233,7 @@ Approved by the owner 2026-12-20 with the answers above (revision 1).
   generation and stop signal) synchronously in the theater's claim, and the playback's stop goes down the same
   platform channel before any later play, so it can't land after the show's first line; with (a) no hint starts
   during a show.
+- Local gates on f96c614 (2026-12-21): `dart format` clean, `flutter analyze` clean, `flutter test` +3108 ~12 (all
+  passed), `check_boundaries` 0 violations, `check_spdx` 0, `check_licenses.sh` passed, `fetch_assets.py --check`
+  20 verified; `screen_hints_test` again on both emulators after the review fixes: passed. Emulator clones deleted.
+  Intent: push `feat/screen-hints` (upstream `origin`) and open the PR; no merge (the coordinator merges after CI).
