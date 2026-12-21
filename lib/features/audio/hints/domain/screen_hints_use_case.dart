@@ -32,10 +32,12 @@ final class HintLine {
 /// [playFirstTime] plays a screen's hint by itself: only while hints are on, only the lines not
 /// heard yet on this device, only while no dictation, recording or show holds the [SoundFocus]
 /// (while another hint holds it, it waits for that one to end) and only while the screen is
-/// still [shown]; the lines count as heard as soon as they start. [play] plays a hint again
-/// whenever asked (the speaker button). Every hint claims the focus; it stops at once when
-/// anything else claims it, or on [stop]. A voice that can't speak ([VoiceUnavailable]) makes
-/// [canSpeak] false for the rest of the run: no error, the button is shown disabled.
+/// still [shown]; the lines count as heard once they were spoken or stopped (not when the voice
+/// failed). [play] plays a hint again when asked (the speaker button), but not into a dictation,
+/// recording or show. Every hint claims the focus; it stops at once when anything else claims it,
+/// or on [stop]. A voice that can't speak ([VoiceUnavailable]) makes [canSpeak] false: no error,
+/// no hint by itself, and the button says so; a tap tries again, and a hint spoken makes it true
+/// again (a cold engine may only be late).
 ///
 /// Each hint gets a fresh voice from [voice] (one per show, like the theater's: a device voice
 /// takes over the engine's callbacks when it is made).
@@ -54,7 +56,7 @@ final class ScreenHints {
   _Run? _current;
   var _canSpeak = true;
 
-  /// The voice could speak so far (false after it reported that it can't).
+  /// The voice could speak the last time (false after it reported that it can't).
   bool get canSpeak => _canSpeak;
 
   /// [lines] are being spoken now.
@@ -83,7 +85,7 @@ final class ScreenHints {
       await Future<void>.microtask(() {});
     }
     if (!_canSpeak) return false;
-    final spoken = _speak(unheard, language);
+    if (!await _speak(unheard, language)) return true;
     for (final line in unheard) {
       try {
         await _memory.markHeard(line.id);
@@ -91,13 +93,18 @@ final class ScreenHints {
         // Not remembered: it plays once more next time.
       }
     }
-    await spoken;
     return true;
   }
 
-  /// Plays [lines] now (the speaker button), in place of any hint playing.
-  Future<void> play(List<HintLine> lines, String language) =>
-      lines.isEmpty || !_canSpeak ? Future.value() : _speak(lines, language);
+  /// Plays [lines] now (the speaker button), in place of any hint playing; not while a
+  /// dictation, a recording or a show holds the focus (it would speak into the microphone or
+  /// over the show).
+  Future<void> play(List<HintLine> lines, String language) async {
+    if (lines.isEmpty) return;
+    final holder = _focus.holder;
+    if (holder != null && holder.use != SoundUse.hint) return;
+    await _speak(lines, language);
+  }
 
   /// Stops the hint playing; with [lines], only when it is those.
   Future<void> stop([List<HintLine>? lines]) async {
@@ -108,7 +115,8 @@ final class ScreenHints {
   }
 
   /// Claims the focus at once (before its first await), so a hint asked for later takes over.
-  Future<void> _speak(List<HintLine> lines, String language) async {
+  /// Completes with false when the voice failed, true when the lines were spoken or stopped.
+  Future<bool> _speak(List<HintLine> lines, String language) async {
     final claim = _focus.claim(SoundUse.hint);
     final run = _Run(lines, _voice(), claim);
     _current = run;
@@ -123,10 +131,14 @@ final class ScreenHints {
             language: language,
             speaker: const NarratorSpeaker()));
       }
+      _canSpeak = true;
+      return true;
     } on VoiceUnavailable {
       _canSpeak = false;
+      return false;
     } on Object {
       // A hint never fails loudly; the button stays to try again.
+      return false;
     } finally {
       // Not awaited: a broadcast subscription's cancel completes in the root zone.
       unawaited(lost.cancel());

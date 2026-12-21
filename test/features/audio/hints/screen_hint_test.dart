@@ -168,14 +168,19 @@ void main() {
     addTearDown(tester.view.reset);
   });
 
-  testWidgets('a voice that cannot speak disables the button, no error',
-      (tester) async {
+  testWidgets(
+      'a voice that cannot speak says so on the button, no error, '
+      'and a tap tries again', (tester) async {
     voice = FakeVoice(log, failing: true);
     await pump(tester);
     await tester.pumpAndSettle();
     final l10n = lookupAppLocalizations(const Locale('en'));
-    expect(tester.widget<IconButton>(button).onPressed, isNull);
     expect(find.byTooltip(l10n.hintUnavailable), findsOneWidget);
+    expect(find.byIcon(Icons.volume_off_rounded), findsOneWidget);
     expect(tester.takeException(), isNull);
+    final tries = log.calls.length;
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(log.calls.length, greaterThan(tries), reason: 'tried again');
   });
 }

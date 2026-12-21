@@ -157,6 +157,43 @@ void main() {
     expect(await hints.playFirstTime([home], 'en-US', shown: shown), isFalse);
   });
 
+  test('a tap tries again, and a hint spoken makes canSpeak true again',
+      () async {
+    failing = true;
+    await hints.play([home], 'en-US');
+    expect(hints.canSpeak, isFalse);
+    failing = false;
+    await hints.play([home], 'en-US');
+    expect(hints.canSpeak, isTrue);
+    expect(log.calls, ['speak Play a story.', 'speak Play a story.']);
+  });
+
+  test('a hint whose voice failed stays unheard', () async {
+    failing = true;
+    await hints.playFirstTime([library, home], 'en-US', shown: shown);
+    expect(memory.heardIds, isEmpty, reason: 'it plays by itself next time');
+  });
+
+  test('a hint stopped before its end counts as heard', () async {
+    manual = true;
+    final playing = hints.playFirstTime([home], 'en-US', shown: shown);
+    await pumpEventQueue();
+    await hints.stop();
+    await playing;
+    expect(memory.heardIds, {'home'});
+  });
+
+  test('the button plays nothing into a dictation, a recording or a show',
+      () async {
+    for (final use in [SoundUse.dictation, SoundUse.recording, SoundUse.show]) {
+      final claim = focus.claim(use);
+      await hints.play([home], 'en-US');
+      expect(focus.holder, same(claim), reason: '$use keeps the focus');
+      claim.release();
+    }
+    expect(log.calls, isEmpty);
+  });
+
   test('the all-heard memory of the tests never plays by itself', () async {
     final quiet = ScreenHints(
         memory: InMemoryHintMemory.allHeard(),

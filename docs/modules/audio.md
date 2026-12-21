@@ -126,11 +126,13 @@ one or two sentences (ARB `hint…` keys the screen passes) in the narrator's vo
 `en-US`):
 - **By itself, once:** after the screen's first frame, while "Spoken hints" is on, only the lines whose ids weren't
   heard on this device, only while the route is the top one and no dictation, recording or show holds the sound focus;
-  while another hint holds it, it waits for that one to end. A line counts as heard when it starts. A `lead` line (the
+  while another hint holds it, it waits for that one to end. A line counts as heard once it was spoken or stopped, not when the voice failed. A `lead` line (the
   library's overview before its tab's hint) has its own id.
-- **Again:** the button plays the lead and the text whenever tapped, in place of any hint playing.
+- **Again:** the button plays the lead and the text whenever tapped, in place of any hint playing, but never while
+  dictation, a recording or a show holds the focus (it would speak into the microphone or over the show).
 - **Stops** when its route is covered (another screen, a dialog, a sheet), when the widget goes away and when anything
-  else claims the focus. After a `VoiceUnavailable` the button is disabled ("Hints can't be spoken on this device").
+  else claims the focus. After a `VoiceUnavailable` no hint plays by itself and the button shows a muted speaker ("Hints can't be spoken on
+  this device"); a tap tries again, and a hint spoken clears it (a cold engine may only have been late).
 - **Voice:** a fresh `deviceVoiceProvider` voice per hint (`hintVoiceProvider`): the family's narrator voice and tempo
   (own voice or the device's), like a show's narrator.
 - **Memory:** `HintMemory` (domain port), `PrefsHintMemory` (`audio.hints.on`, absent = on; `audio.hints.heard`, a string
