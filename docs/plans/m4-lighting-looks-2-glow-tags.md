@@ -211,3 +211,12 @@ revision 2 covered by that approval and the owner's decisions named above.
   (`AppliedFigure.canUndoTags` …, same rule as the tags field; reason: an undo on the light row should not take the
   other tags back); the tags row's undo still takes the whole tags field back (unchanged). Check: resources,
   ai_scan, library_tabs, library tests 661 passed; analyze clean.
+- T2 done: scan request format 3 (the `light` and `glow` lists in the figure's tags line, so the assessment asks
+  them word for word; a `LIGHTS:` paragraph right before "THE FAMILY'S WORDS": every drawn sun, moon and star a
+  figure of its own with the role `fixed`, every light marked even when the family's words don't mention it);
+  assessment format 2. The schema needed no own change (`tagsSchema(TagCategory.figureCategories)` takes the new
+  enums), nor the reader (`FieldReader.tags`, no stored limit for tag words, as for the other lists), nor
+  `scan_unknowns.dart` (known categories land in `TagSet.words`, so the note no longer lists them; tested). Fixtures
+  `test/fixtures/ai_scan/scan_lights.json` (sun, rainbow, magic wand, optional window, a girl without light) and
+  `assessment_light.json`. Check: parsing, assessment, adapter and unknowns tests pass; the integration tests' fake
+  answers have no light words and still read (the words are optional when reading).
