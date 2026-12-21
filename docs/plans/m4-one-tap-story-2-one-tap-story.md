@@ -383,3 +383,5 @@ with the answers above (revision 1).
 - Pushed `feat/one-tap-story` at 2e43a92; PR #153 (https://github.com/AlSherif/kritzel-theater/pull/153); runs: CI
   50695213052, Platform 50695213109, CLA 50695213162 (completed). Not merged: the orchestrator watches CI and merges.
   This notes commit stays local (no notes-only push).
+- Done: PR #153 merged into main as 59e6c18 (head 2e43a92, CI green); branch deleted locally and on GitHub, `main`
+  pulled; the next plan's branch `feat/screen-hints` carries these notes. Not to be resumed.
