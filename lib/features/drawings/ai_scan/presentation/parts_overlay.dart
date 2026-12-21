@@ -7,6 +7,12 @@ import '../../library/library.dart';
 /// The colour of part [index] (its box, its attach point and the dot on its chip).
 Color partColour(int index) => _partColours[index % _partColours.length];
 
+/// The colour of the mouth's box and the dot on its chip (plan mouths).
+const mouthColour = Color(0xFF263238);
+
+/// The `highlighted` value of [PartsOverlay] and [PartsPainter] for the mouth.
+const mouthHighlighted = -1;
+
 const _partColours = [
   Color(0xFFD81B60),
   Color(0xFF1E88E5),
@@ -20,15 +26,21 @@ const _partColours = [
 
 /// A figure's sprite with its [parts] drawn over it (plan figure-parts, Decision 7): each
 /// part's box, its attach point and a line from the attach point to the part it is attached to
-/// (none for the body), in the part's colour. The [highlighted] part is drawn strong, the others
-/// faint. Boxes and points are in 0..1 of the sprite, so the sprite is shown at its own aspect
-/// ratio, as large as fits.
+/// (none for the body), in the part's colour, and the [mouth]'s box (plan mouths) with rounded
+/// corners in [mouthColour]. The [highlighted] part ([mouthHighlighted]: the mouth) is drawn
+/// strong, the others faint. Boxes and points are in 0..1 of the sprite, so the sprite is shown
+/// at its own aspect ratio, as large as fits.
 class PartsOverlay extends StatelessWidget {
   const PartsOverlay(
-      {super.key, required this.figure, required this.parts, this.highlighted});
+      {super.key,
+      required this.figure,
+      required this.parts,
+      this.mouth,
+      this.highlighted});
 
   final Figure figure;
   final List<PartFinding> parts;
+  final NormRect? mouth;
   final int? highlighted;
 
   @override
@@ -41,7 +53,8 @@ class PartsOverlay extends StatelessWidget {
           FigureSprite(figure: figure.id, fit: BoxFit.fill),
           ExcludeSemantics(
             child: CustomPaint(
-                painter: PartsPainter(parts: parts, highlighted: highlighted)),
+                painter: PartsPainter(
+                    parts: parts, mouth: mouth, highlighted: highlighted)),
           ),
         ]),
       ),
@@ -49,11 +62,12 @@ class PartsOverlay extends StatelessWidget {
   }
 }
 
-/// Paints [parts] over a sprite that fills the canvas.
+/// Paints [parts] and the [mouth] over a sprite that fills the canvas.
 class PartsPainter extends CustomPainter {
-  PartsPainter({required this.parts, this.highlighted});
+  PartsPainter({required this.parts, this.mouth, this.highlighted});
 
   final List<PartFinding> parts;
+  final NormRect? mouth;
   final int? highlighted;
 
   Rect _rect(NormRect box, Size size) => Rect.fromLTRB(box.x0 * size.width,
@@ -97,9 +111,30 @@ class PartsPainter extends CustomPainter {
               ..color = Colors.white.withValues(alpha: strong ? 1 : 0.5));
       }
     }
+    if (mouth case final box?) {
+      final strong = highlighted == null || highlighted == mouthHighlighted;
+      final rect =
+          RRect.fromRectAndRadius(_rect(box, size), const Radius.circular(6));
+      // A white rim under the box, so it shows on dark ink too.
+      canvas
+        ..drawRRect(
+            rect,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = highlighted == mouthHighlighted ? 7 : 5
+              ..color = Colors.white.withValues(alpha: strong ? 0.9 : 0.4))
+        ..drawRRect(
+            rect,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = highlighted == mouthHighlighted ? 4 : 2.5
+              ..color = mouthColour.withValues(alpha: strong ? 1 : 0.35));
+    }
   }
 
   @override
   bool shouldRepaint(PartsPainter old) =>
-      !identical(old.parts, parts) || old.highlighted != highlighted;
+      !identical(old.parts, parts) ||
+      old.mouth != mouth ||
+      old.highlighted != highlighted;
 }
