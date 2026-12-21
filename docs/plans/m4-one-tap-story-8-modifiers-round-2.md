@@ -173,3 +173,12 @@ close-out (T5), since the tablet measurement became a single plan after "Lightin
   Blind reading done for every tone, the combinations and the new ideas (scores outside the repository until resolved).
   Round 2's `serious` and `dreamy` each wrote one story too long for 90 s on the path (after the repair), so the one
   tightening round adds "Keep it short: a few lines per scene." to both (`-r2t`, 8 stories, cap 0.025).
+- T2 done: the tightening run (8 stories, all valid, 0.0194). Spend: runner 0.3896 USD in all (0.0290 + 0.1491 +
+  0.0144 + 0.0216 + 0.1561 + 0.0194); key usage 3.1381 → 3.5145 USD (0.3764), within the 0.40 cap; no paid request
+  after this. 192 jobs, 185 valid (3 Haiku combinations skipped by a run's budget; 4 too long for 90 s after the
+  repair). The session read and scored all 177 valid stories with a modifier, base or blank (blind to the round within
+  each modifier: codes, shuffled; keys and scores in `round-2/reading/`, resolved into `round-2/rubric.json`).
+- Decision (the bar of Decision 4, made concrete): a round-2 text is applied when its rubric mean (0–10) is at least
+  1.0 above round 1's on the same stories' inputs and models, and its stories stay valid as often as round 1's, keep
+  the tone's mood and stay above the noise floor's word distance (0.665 with a prompt, 0.766 without). Why: "clearly
+  better" needs a number; one point of ten is one criterion moving a full step on half the stories.
