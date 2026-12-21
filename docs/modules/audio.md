@@ -1,7 +1,7 @@
 ---
 type: Module
 title: audio
-description: The family's sounds and voices - plays clips as they are, speaks lines with the app's own voices, the device's text-to-speech or the parent's Personal Voice, with the family's voice choices and the Voices settings (ADR-0019), turns speech into text on the device (ADR-0024) and keeps the family's recordings (record a line in place, the Sounds tab); parts playback, voices, dictation and recordings.
+description: The family's sounds and voices - plays clips as they are, speaks lines with the app's own voices, the device's text-to-speech or the parent's Personal Voice, with the family's voice choices and the Voices section (ADR-0019), turns speech into text on the device (ADR-0024), keeps the family's recordings (record a line in place, the Sounds tab) and speaks the screens' hints under one sound focus; parts playback, voices, dictation, recordings and hints.
 tags: [module, generic, audio, voices, speech-synthesis, dictation, speech-to-text, recordings]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T12:00:00Z }
@@ -10,7 +10,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T12:00:00Z }
 # audio
 **Responsibility:** the family's sounds and voices: plays a sound file as it is (a rendered line, later a recorded one)
 and speaks a line with the app's own voices, the device's text-to-speech or the parent's Personal Voice, as the family
-chose; keeps those choices and hosts the Voices settings
+chose; keeps those choices and provides the Voices section of the settings
 ([ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)); turns speech into text on the device, the
 device's recognition service only by a parent's choice
 ([ADR-0024](../architecture/adr/0024-speech-recognized-on-the-device.md)); records, keeps and plays the family's
@@ -33,8 +33,11 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
   constructs `BundledVoicePacks`, review C3; a store or F-Droid flavour changes only this line) with the `VoicePacks`
   port type; `registerVoiceLicences(VoicePacks)` (the packs' credits and licence texts on the licence page, called once
   by `main` with `container.read(voicePacksProvider)`).
-- `VoiceSettingsScreen()` ("Voices": tempo, voice per language, narrator voice, Personal Voice, "Listen"; for tests
-  only `catalog`, `preferences`, `preview` and `personalVoice`; the packs come from `voicePacksProvider`).
+- `VoiceSettingsSection()` ("Voices": tempo, voice per language, narrator voice, Personal Voice, "Listen"; a section
+  without a Scaffold for the shell's "Sound and speech" page; for tests only `catalog`, `preferences`, `preview` and
+  `personalVoice`; the packs come from `voicePacksProvider`), `DictationSettingCard()`, `HintSettingCard()`.
+- `ScreenHint(id:, text:, lead:)` with `HintLine` (a screen's spoken hint, part `hints`); `SoundFocus`, `SoundClaim`,
+  `SoundUse`, `soundFocusProvider` (who holds the speaker and the microphone).
 - `AudioPlayback` (port: `play(Clip)`, `stop`) with `Clip` (`path`, `ClipFormat` `wav`/`m4a`, `duration`, the trim
   points `start` and `end`, `playedLength`) and
   `PlaybackUnavailable`; `DevicePlayback` (the player of this device, one per show, `dispose` frees it).
@@ -79,7 +82,7 @@ logged; a recording is at most 60 s; its file is never re-encoded (trim points a
   `NeuralVoice` (the own voices, `NeuralVoice.device`), `neural/` (normalizers, G2P, Piper config and ids, PCM and WAV,
   `OnnxVoice` over `flutter_onnxruntime`), `BundledVoicePacks`, `ClipCache`, `FlutterTtsVoice`, `VoiceCatalog`,
   `PersonalVoiceChannel` (`devicePersonalVoice()`), `VoicePreferences`; `presentation/` `voice_providers.dart`
-  (`voicePacksProvider`, `ownVoiceProvider`, `deviceVoiceProvider`), `VoiceSettingsScreen` with `PersonalVoiceCard`,
+  (`voicePacksProvider`, `ownVoiceProvider`, `deviceVoiceProvider`), `VoiceSettingsSection` with `PersonalVoiceCard`,
   `voice_licences.dart`; entry `voices/voices.dart`.
 - `dictation/`: `domain/dictation.dart` (`Dictation`, `DictationAvailability`, `DictationRoute`, `dictationRoute`,
   `DictationText`, `DictationProblem`, `DictationFailure`, `NoDictation`); `data/` `DictationChannel`
@@ -94,14 +97,16 @@ logged; a recording is at most 60 s; its file is never re-encoded (trim points a
 Refines the `audio` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
 Each part is a folder `lib/features/audio/<part>/` with its own layers and an entry `<part>/<part>.dart`; `audio.dart`
 exports from the parts' files directly. `python3 scripts/check_boundaries.py` enforces the parts (config `parts.audio`
-in `architecture-rules.json`). `voices` uses `dictation` only to show its `DictationSettingCard` in the Voices settings.
+in `architecture-rules.json`). No part hosts another's settings: the shell's "Sound and speech" page composes the
+voices section, the dictation card and the hint card (plan screen-hints). `playback` is the bottom part and holds the
+sound focus every part that speaks or listens claims.
 
 ```mermaid
 %% arch:level-2 audio
 flowchart LR
   subgraph audio_["audio (level-1 block; public entry audio.dart)"]
     playback["playback<br/>AudioPlayback, Clip, DevicePlayback, SoundFocus"]
-    voices["voices<br/>VoiceSource, SpokenLine, RoutingVoice, own Piper voices, packs, clip cache,<br/>system voices, Personal Voice, voice preferences, Voices settings"]
+    voices["voices<br/>VoiceSource, SpokenLine, RoutingVoice, own Piper voices, packs, clip cache,<br/>system voices, Personal Voice, voice preferences, Voices section"]
     recordings["recordings<br/>Recording, RecordingCatalog, Recorder, audio.sqlite, record sheet, Sounds tab"]
     dictation["dictation<br/>Dictation, dictationRoute, channels, setting, ensureDictation, DictationButton"]
     hints["hints<br/>ScreenHint, ScreenHints, HintMemory, hint setting"]
@@ -113,6 +118,37 @@ flowchart LR
   hints -- "the narrator's voice" --> voices
   hints -- "the sound focus" --> playback
 ```
+
+## Spoken hints (part `hints`)
+Plan [screen-hints](../plans/m4-one-tap-story-3-screen-hints.md) (ADR-0019 amendment). Every screen the family uses has
+a speaker button (`ScreenHint(id:, text:, lead:)`, 48 dp, key `hint-<id>`, tooltip "Hear the hint again") that speaks
+one or two sentences (ARB `hint…` keys the screen passes) in the narrator's voice and the app's language (`de-DE`,
+`en-US`):
+- **By itself, once:** after the screen's first frame, while "Spoken hints" is on, only the lines whose ids weren't
+  heard on this device, only while the route is the top one and no dictation, recording or show holds the sound focus;
+  while another hint holds it, it waits for that one to end. A line counts as heard when it starts. A `lead` line (the
+  library's overview before its tab's hint) has its own id.
+- **Again:** the button plays the lead and the text whenever tapped, in place of any hint playing.
+- **Stops** when its route is covered (another screen, a dialog, a sheet), when the widget goes away and when anything
+  else claims the focus. After a `VoiceUnavailable` the button is disabled ("Hints can't be spoken on this device").
+- **Voice:** a fresh `deviceVoiceProvider` voice per hint (`hintVoiceProvider`): the family's narrator voice and tempo
+  (own voice or the device's), like a show's narrator.
+- **Memory:** `HintMemory` (domain port), `PrefsHintMemory` (`audio.hints.on`, absent = on; `audio.hints.heard`, a string
+  list of ids, unknown ids kept, ADR-0026); reads never fail (an unavailable store answers off and heard).
+  `InMemoryHintMemory` for tests; `test/flutter_test_config.dart` sets `defaultHintMemory` to the all-heard one so no
+  widget test speaks, and `integration_test/support/quiet_hints.dart` does the same in the device tests.
+- **Setting:** `HintSettingCard` on the "Sound and speech" page: "Spoken hints" (on by default) and "Play all hints
+  again".
+- **Screens and ids:** `home`, `createStory`, `oneTap`, `scan.pick`, `scan.adjust` (also the one-tap crop step),
+  `scan.done` (also "Find the figures"), `review`, `aiResults`, `findParts`, `library` (lead) with `library.stories`,
+  `library.figures`, `library.stageSets`, `library.images`, `library.sounds`, `stageSetFromImage`, `stageSetEditor`,
+  `maker`, `storyReview`, `storyEditor`, `tryOnStage`, `record`. None on the settings, the parent gate, the consent or
+  a running show.
+
+**Sound focus** (`playback/domain/sound_focus.dart`, `soundFocusProvider`): `SoundFocus.claim(SoundUse)` returns a
+`SoundClaim`; the last claim wins, `changes` tells the previous holder at once, `release` gives it back only while the
+claim holds it. Claimed by a hint while it speaks, by `DictationButton` from the tap until listening ends, by the record
+sheet while it records or plays a take, and by the theater's `TheaterScreen` while it is open.
 
 ## Voices (part `voices`)
 **Spoken lines** ([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)). A voice gets a
@@ -174,8 +210,8 @@ or the `networkTts` feature mark a network voice, the `notInstalled` feature a v
 the store is unavailable. The keys keep their legacy `theater.` names from when the voices were the theater's (owner,
 2026-12-19: the family's stored choices survive the move; no migration).
 
-`VoiceSettingsScreen` (titled "Voices"; the settings hub's entry "Voices", next to the theater's "Stage", behind the
-parent gate) shows the tempo choice, an always-shown one-line hint
+`VoiceSettingsSection` (headed "Voices", first on the settings hub's "Sound and speech" page, next to the theater's
+"Stage", behind the parent gate) shows the tempo choice, an always-shown one-line hint
 that premium and enhanced system voices are free ("How?" expands the platform's install steps) and, per app language with the app's own first, the local voices: "Automatic: best voice" (with the
 voice it picks now) and every voice with its quality label and locale. A choice is saved at once; "Listen" speaks a
 sample sentence in that language with the saved choice (through `RoutingVoice`, so the app voice speaks when chosen).
@@ -197,7 +233,7 @@ other platforms and tests get `NoPersonalVoice`. `VoiceCatalog` marks a voice of
 (`VoiceOption.personal`) and adds one `getVoices` misses; `localVoicesFor` lists Personal Voices first in their
 language. Speaking sets the voice by its identifier (flutter_tts: `AVSpeechSynthesisVoice(identifier:)`).
 
-In `VoiceSettingsScreen` the `PersonalVoiceCard` shows, below the voice hint: nothing when unsupported; "Use my
+In `VoiceSettingsSection` the `PersonalVoiceCard` shows, below the voice hint: nothing when unsupported; "Use my
 Personal Voice" when not asked yet (asks iOS only when tapped, the system's own one-time prompt); how to allow it in
 the iOS Settings when denied; "No Personal Voice on this device" with how to create one; or a note that it is listed.
 The screen checks the access again when the app returns to the foreground (e.g. from the iOS Settings). A Personal
@@ -210,7 +246,7 @@ checks that the runner's channel answers, and the real voice is checked on the o
 
 ```mermaid
 flowchart LR
-  hub["lib/app settings hub: Voices"] --> screen["VoiceSettingsScreen"]
+  hub["lib/app settings hub: Sound and speech"] --> screen["VoiceSettingsSection"]
   screen --> prefs["VoicePreferences (shared_preferences)"]
   screen --> catalog["VoiceCatalog (flutter_tts getVoices)"]
   screen --> personal["PersonalVoicePort (domain)"]
@@ -262,8 +298,8 @@ integration test's native check), `start {language, onDeviceOnly, session}` (err
 - Neither logs text nor opens a connection itself (`native_dictation_guard_test.dart` reads both sources).
 
 **The setting.** `DictationPreferences` (`data/`) stores `audio.dictation.allowDeviceService` (absent = off; reads
-never fail). `DictationSettingCard` ("Speaking instead of typing") sits at the end of `VoiceSettingsScreen`, behind the
-settings hub's parent gate: the switch with "May send the voice to Apple or Google" (no gate of its own) and per app
+never fail). `DictationSettingCard` ("Speaking instead of typing") sits after the voices on the "Sound and speech" page, behind
+the settings hub's parent gate: the switch with "May send the voice to Apple or Google" (no gate of its own) and per app
 language what can listen on this device ("recognized on this device", "only with the device's speech service", "not
 available").
 
@@ -297,7 +333,7 @@ stateDiagram-v2
 Tests: the route table, the preferences, the channel adapter over a mock channel, the native source guard, the
 button and the setting at phone and tablet sizes with a fake `Dictation`, and `integration_test/dictation_test.dart`
 (the real channel's availability and route per language in the job summary; the explain → gate → setting flow and the
-switch in the Voices settings with a fake). Real speech is checked on the owner's devices (iPhone in flight mode,
+switch on the "Sound and speech" page with a fake). Real speech is checked on the owner's devices (iPhone in flight mode,
 an Android phone).
 
 ## Recordings (part `recordings`)

@@ -82,3 +82,22 @@ only performs. The engine was about 4,000 lines of `theater`, built behind ports
 - Recordings never leave the device and are never logged; the microphone permission text names recording lines.
 - "Delete all data" doesn't exist yet; when it comes it asks `audio` too.
 
+## Amendment: spoken screen hints and the sound focus (2026-12-21, plan [screen-hints](../../plans/m4-one-tap-story-3-screen-hints.md))
+- **A part `hints`** (`hints → voices, playback`): every screen the family uses speaks one or two sentences in the
+  narrator's voice and the app's language, once by itself the first time it opens on the device, again on its speaker
+  button (`ScreenHint`, 48 dp). When a hint plays is the use case `ScreenHints` (`hints/domain`): only while hints are
+  on, only lines not heard yet, never while dictation, a recording or a show holds the sound focus (it waits while
+  another hint plays), marked heard when it starts; a voice that can't speak disables the button. The texts are ARB
+  strings each screen passes; the memory (`HintMemory`, `shared_preferences` keys `audio.hints.on` and
+  `audio.hints.heard`) is a plain set of screen ids per device, unknown ids kept (ADR-0026). Not on the settings, the
+  parent gate, the consent or a running show.
+- **A sound focus in `playback`** (`SoundFocus`, the bottom part, pure domain): who holds the speaker and the
+  microphone (hint, dictation, recording, show); the last claim wins and a hint stops at once on any other claim. The
+  dictation button (from the tap until listening ends, new arrow `dictation → playback`), the record sheet (while it
+  records or plays a take; `recordings → hints` for its own hint) and the theater (while a show's screen is open,
+  through `audio.dart`) claim it.
+- **The arrow `drawings → audio`** (ADR-0002 amendment) carries the hints of the scan, the review, the AI results and
+  "Find parts"; `stories`, `editor`, `theater` and the shell use the same widget.
+- **Settings composed by the shell**: `voices` no longer hosts the dictation card (`voices → playback` only). The
+  settings hub's "Sound and speech" page (`lib/app`) puts the voices section (`VoiceSettingsSection`), the dictation
+  card and the hint card (`HintSettingCard`: "Spoken hints", "Play all hints again") on one page (review D2).
