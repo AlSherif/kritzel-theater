@@ -161,3 +161,20 @@ parts record, the process is a use case in `ai_scan/domain`, the screens are the
   invalid output. Every analyzer fake (unit, three integration tests, `tool/marionette_main.dart`) gained the two
   methods. Adapter and parser tests on recorded answers (`assessment_valid.json`, `assessment_extras.json`).
   `flutter test test/features/drawings/ai_scan`: 198 passed.
+- T2 done (7395932): table `figure_assessments` (one row per figure: `result_json` = the record's fields and the
+  finding's side by side, `applied_json` = the figure's changes as the scan record stores them), `drawings.sqlite`
+  schema 12 (additive, `from11To12` creates the table; schema dump and helpers regenerated, the stray
+  `test/features/stories/migration_test.dart` that `make-migrations` generated deleted); `FigureAssessmentAccess`
+  (its own accessor, the table test counts 10 tables) and `figure_assessment_codec.dart` (record version 1, unknown
+  fields kept in `StoredAssessment.unknown`/`appliedUnknown` and written back, a newer record read as far as understood
+  and never replaced, a broken one reads as none); `analysis_codec.dart` exposes `findingToJson`/`findingFromJson` and
+  `appliedFigureToJson`/`appliedFigureFromJson` (the scan record's JSON unchanged). `DrawingLibrary.assessmentRecord`,
+  `applyFigureAssessment`, `canStoreAssessment`; `applyAssessment` = the scan's `applyFinding` (finding index 0).
+  Decision: the undo and the next apply follow `latestApplied` (the newer of the drawing's scan entry and the figure's
+  assessment), and the scan's apply uses it too, so an undo after any order of scans and assessments goes back to the
+  value from before the AI first changed it (the established "first before" rule of PR #86), not to an earlier AI value;
+  reason: one undo rule for both records. Decision: a newer description is left as it is (as the scan does), only a newer
+  assessment record blocks the send. Tests: library (apply, family wins, undo/before, second assessment, scan after it,
+  plate refused, cascade, unknown/newer/broken record), migration v11 → v12 (`migration_test.dart`; the plan's
+  `drawings_tables_test.dart` is the table-ownership test, updated). `flutter test test/features/drawings/library
+  test/architecture`: 336 passed; migration test 88 passed.
