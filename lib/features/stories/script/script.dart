@@ -52,6 +52,8 @@ export 'domain/script_edits.dart'
         swapSceneFigure,
         Unchanged;
 export 'domain/json_extras.dart' show JsonExtras;
+export 'domain/script_texts.dart'
+    show ScriptText, ScriptTextKind, storyTexts, withTexts;
 export 'domain/script_length.dart' show estimateLength;
 export 'domain/script_limits.dart' show ScriptLimits, TimingDefaults;
 export 'domain/script_validation.dart'
