@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
+
 import '../../../library/library.dart';
 import '../../domain/drawing_analyzer.dart';
 import 'answer_reading.dart';
@@ -62,7 +64,10 @@ List<FigureParts?> parseDrawingParts(
                 model: model,
                 costUsd: share,
                 language: language,
-                convention: boxes),
+                convention: boxes,
+                // The smallest box is measured in the figure, not in the whole picture.
+                minBoxSide: AnalysisLimits.minBoxSide *
+                    math.min(actors[i].box.width, actors[i].box.height)),
             actors[i].box,
             others)
       else

@@ -23,11 +23,13 @@ FigureParts parseParts(
   double? costUsd,
   required String language,
   BoxConvention? convention,
+  double minBoxSide = AnalysisLimits.minBoxSide,
 }) {
   final answer = json['parts'];
   if (answer is! List) throw const AnalysisInvalidOutput();
   final boxes = convention ?? boxConventionOf(model);
-  final top = FieldReader(json, boxes)..markRead('parts');
+  final top = FieldReader(json, boxes, minBoxSide: minBoxSide)
+    ..markRead('parts');
   final mouth = readMouth(top);
   final notObjects = [
     for (final part in answer)
@@ -40,7 +42,7 @@ FigureParts parseParts(
   for (final (index, part) in answer.indexed) {
     if (part is! Map) continue;
     newIndex[index] = readers.length;
-    readers.add(FieldReader(part, boxes));
+    readers.add(FieldReader(part, boxes, minBoxSide: minBoxSide));
   }
 
   final parents = <int?>[
