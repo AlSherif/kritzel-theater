@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kritzel_theater/features/audio/audio.dart' show VoiceSource;
+import 'package:kritzel_theater/features/audio/audio.dart'
+    show ScreenHint, VoiceSource;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
@@ -192,7 +193,9 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     // Paper or an image with nobody chosen would be an empty show (usability review U15).
     final ready = !busy && !_nobody;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tryOnStage)),
+      appBar: AppBar(
+          title: Text(l10n.tryOnStage),
+          actions: [ScreenHint(id: 'tryOnStage', text: l10n.hintTryOnStage)]),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('tryPlay'),
         // A FAB doesn't look disabled by itself.

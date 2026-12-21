@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/owl_photo.dart';
+import 'support/quiet_hints.dart';
 
 /// The scan flow on a real device with the real OpenCV: a fake photo source hands over a
 /// synthetic photo and the real owl photo; both are cropped (the first twice, after going back
@@ -27,6 +28,7 @@ import 'fixtures/owl_photo.dart';
 /// Screenshots `scan-corners-<locale>` and `scan-library-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   Future<void> takeScreenshot(WidgetTester tester, String name) async {

@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
 /// "Make a story" on a real device (plan prompt-screen): a fake gateway behind the real writer
@@ -40,6 +41,7 @@ import 'support/typing.dart';
 /// app playing with German voices. Screenshots `make-story-maker`, `make-story-review`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

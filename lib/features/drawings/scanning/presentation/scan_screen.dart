@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -97,7 +98,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Widget _scaffold(AppLocalizations l10n, ScanPhase phase, String title) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: [
+        // Each step has its own hint (plan screen-hints); none while working.
+        if (switch (phase) {
+          ScanPhase.pick => ('scan.pick', l10n.hintScanPick),
+          ScanPhase.adjust => ('scan.adjust', l10n.hintScanAdjust),
+          ScanPhase.done => ('scan.done', l10n.hintScanDone),
+          ScanPhase.finding || ScanPhase.saving => null,
+        }
+            case (final id, final text))
+          ScreenHint(id: id, text: text),
+      ]),
       body: SafeArea(
         child: switch (phase) {
           ScanPhase.pick => _choose(l10n),

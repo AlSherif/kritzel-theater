@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/dictation.dart';
 import 'dictation_providers.dart';
 
-/// The parent's dictation setting in the Voices settings (ADR-0024): the switch "Allow the
-/// device's speech recognition" (off by default; "May send the voice to Apple or Google") and,
-/// per app language, what can listen on this device. The Voices settings sit behind the settings
-/// hub's parent gate, so the switch needs no gate of its own; off takes effect at the next
+/// The parent's dictation setting on the settings hub's "Sound and speech" page (ADR-0024; plan
+/// screen-hints): the switch "Allow the device's speech recognition" (off by default; "May send
+/// the voice to Apple or Google") and, per app language, what can listen on this device. The
+/// page sits behind the settings hub's parent gate, so the switch needs no gate of its own; off takes effect at the next
 /// microphone tap.
 class DictationSettingCard extends ConsumerStatefulWidget {
   const DictationSettingCard({super.key});

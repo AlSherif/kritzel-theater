@@ -131,6 +131,7 @@ void main() {
     testWidgets('writes a story from the inputs and reviews it ($label)',
         (tester) async {
       await pumpMaker(tester, size);
+      expect(find.byKey(const ValueKey('hint-maker')), findsOneWidget);
       expect(
           find.byKey(const ValueKey('makerStageSet-garden')), findsOneWidget);
       expect(find.text('Garden'), findsOneWidget);
@@ -159,6 +160,7 @@ void main() {
               .text,
           'The lost ball');
       expect(find.byKey(const ValueKey('reviewScene-s1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-storyReview')), findsOneWidget);
       await tester.scrollUntilVisible(
           find.byKey(const ValueKey('reviewScene-s2')), 200,
           scrollable: find

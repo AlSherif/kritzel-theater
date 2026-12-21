@@ -327,6 +327,7 @@ void main() {
           expect(find.text(l10n.drawingFindParts), findsOneWidget);
           await h.tapKey(tester, 'drawingFindParts');
           expect(find.text(l10n.findPartsTitle), findsOneWidget);
+          expect(find.byKey(const ValueKey('hint-findParts')), findsOneWidget);
           expect(find.text(l10n.findPartsButton(1)), findsOneWidget,
               reason: 'the knight; Mia is too small');
           expect(

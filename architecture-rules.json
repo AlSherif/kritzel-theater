@@ -11,7 +11,7 @@
     "ai_access": [],
     "resources": [],
     "audio": ["resources"],
-    "drawings": ["ai_access", "resources"],
+    "drawings": ["ai_access", "audio", "resources"],
     "stories": ["drawings", "audio", "ai_access", "resources"],
     "theater": ["stories", "drawings", "audio", "resources"],
     "editor": ["theater", "stories", "drawings", "audio", "resources"]
@@ -27,9 +27,10 @@
     },
     "audio": {
       "playback": [],
-      "voices": ["playback", "dictation"],
-      "recordings": ["playback"],
-      "dictation": []
+      "voices": ["playback"],
+      "recordings": ["playback", "hints"],
+      "dictation": ["playback"],
+      "hints": ["voices", "playback"]
     },
     "stories": {
       "script": [],

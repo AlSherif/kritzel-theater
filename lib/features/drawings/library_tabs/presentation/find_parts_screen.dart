@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -105,7 +106,9 @@ class _FindPartsScreenState extends ConsumerState<FindPartsScreen> {
     final figures = _figures;
     final anyAllowed = figures?.any(canFindParts) ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.findPartsTitle)),
+      appBar: AppBar(title: Text(l10n.findPartsTitle), actions: [
+        ScreenHint(id: 'findParts', text: l10n.hintFindParts),
+      ]),
       body: SafeArea(
         child: _failed || (figures != null && !anyAllowed)
             ? Center(

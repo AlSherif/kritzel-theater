@@ -13,6 +13,8 @@ import 'package:kritzel_theater/features/audio/dictation/data/dictation_preferen
 import 'package:kritzel_theater/features/audio/dictation/dictation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
+
 /// Dictation on a real device (iOS simulator, Android emulator; ADR-0024).
 ///
 /// 1. The runner's channel `kritzel/audio/dictation` answers: what can listen in German and
@@ -26,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 ///    explains again.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
 
   final summary = <String>[];
   void report(String line) {
@@ -127,10 +130,10 @@ void main() {
     await tester.tap(key('settings'));
     await tester.pumpAndSettle();
     await holdGate();
-    await waitFor('settings hub', key('settingsVoices'));
-    await tester.ensureVisible(key('settingsVoices'));
+    await waitFor('settings hub', key('settingsSoundAndSpeech'));
+    await tester.ensureVisible(key('settingsSoundAndSpeech'));
     await tester.pumpAndSettle();
-    await tester.tap(key('settingsVoices'));
+    await tester.tap(key('settingsSoundAndSpeech'));
     await waitFor('voice settings', key('dictationAllowDeviceService'),
         limit: const Duration(minutes: 1));
     await tester.ensureVisible(key('dictationAllowDeviceService'));

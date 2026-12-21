@@ -224,12 +224,16 @@ void main() {
       final photos = [_FakePhoto(_jpeg), _FakePhoto(_jpeg)];
       await pump(tester, const ScanScreen(), size: size, photos: photos);
 
+      // Each step's spoken hint (plan screen-hints).
+      expect(find.byKey(const ValueKey('hint-scan.pick')), findsOneWidget);
       expect(
           tester.getSize(find.byKey(const ValueKey('scanPickPhotos'))).height,
           greaterThanOrEqualTo(48));
       await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
       expect(find.text('Picture 1 of 2'), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-scan.adjust')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-scan.pick')), findsNothing);
       for (final key in ['scanReset', 'scanRotate', 'scanSkip', 'scanSave']) {
         final button = find.byKey(ValueKey(key));
         expect(button, findsOneWidget);
@@ -248,6 +252,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('scanSkip')));
       await settle(tester);
       expect(find.text('1 picture saved'), findsOneWidget);
+      expect(find.byKey(const ValueKey('hint-scan.done')), findsOneWidget);
       expect([for (final p in photos) p.discarded], [1, 1]);
       expect(scanner.straightened, hasLength(1));
       expect(await tester.runAsync(library.drawings), hasLength(1));

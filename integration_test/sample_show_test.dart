@@ -8,6 +8,8 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
+
 /// The sample show on a real device (iOS simulator, Android emulator), in English: open it from
 /// the start screen, watch it to the end with the device voice (or timed captions when the
 /// device has none), replay, close. Screenshots `sample-start-en`, `sample-caption-en`,
@@ -19,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// and the orientation go into the job summary.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   // The Flame stage animates continuously: show every frame, not only pumped ones.
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 

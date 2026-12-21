@@ -25,6 +25,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/quiet_hints.dart';
 
 /// The library's tabs, tags and views on a real device, in English and German: two drawings
 /// with figures (crayon demo art) are in the library; "Library" on the home opens it on
@@ -35,6 +36,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 /// `figure-sheet-<locale>`, `library-by-drawing-<locale>`, `library-by-tag-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -81,7 +82,9 @@ class _PaperCropScreenState extends State<_PaperCropScreen> {
       child: Text(l10n.scanAdjustHint, textAlign: TextAlign.center),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(widget.progress ?? l10n.scanDrawing)),
+      appBar: AppBar(
+          title: Text(widget.progress ?? l10n.scanDrawing),
+          actions: [ScreenHint(id: 'scan.adjust', text: l10n.hintScanAdjust)]),
       body: SafeArea(
         child: CropStepLayout(hint: hint, editor: editor, buttons: buttons),
       ),

@@ -37,6 +37,7 @@ import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
+import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
 /// Stage set drafts from the AI scan (plan stage-set-drafts) on a real device with the real
@@ -52,6 +53,7 @@ import 'support/typing.dart';
 /// its size class.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;

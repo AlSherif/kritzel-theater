@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -236,7 +237,8 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
             : widget.drawings.length > 1
                 ? l10n.reviewStep(_index + 1, widget.drawings.length)
                 : l10n.reviewTitle;
-        final bar = roomyTitle(context, Text(title));
+        final bar = roomyTitle(context, Text(title),
+            trailing: ScreenHint(id: 'review', text: l10n.hintReview));
         return PopScope<Object?>(
           // While saving, refining or finding figures, back waits: the work's end may close
           // the screen or change the figures.

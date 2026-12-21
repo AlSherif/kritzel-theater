@@ -183,6 +183,7 @@ void main() {
         };
       });
       await pump(tester, size);
+      expect(find.byKey(const ValueKey('hint-tryOnStage')), findsOneWidget);
       expect(find.text('Background'), findsOneWidget);
       expect(find.text('Backdrop'), findsNothing);
       FloatingActionButton play() => tester

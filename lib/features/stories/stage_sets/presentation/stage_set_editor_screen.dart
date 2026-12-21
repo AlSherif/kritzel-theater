@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
@@ -764,7 +765,9 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final data = _data;
     final bar = roomyTitle(
-        context, Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew));
+        context, Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
+        trailing:
+            ScreenHint(id: 'stageSetEditor', text: l10n.hintStageSetEditor));
     return PopScope<Object?>(
       canPop: !_changed,
       onPopInvokedWithResult: (didPop, _) {
@@ -774,14 +777,16 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         appBar: AppBar(
           title: bar.title,
           bottom: bar.bottom,
-          actions: editorActions(
-            context,
-            onPlayThrough:
-                data == null || _saving || _playing ? null : _playThrough,
-            playing: _playing,
-            onSave: data == null || _saving ? null : _save,
-            saving: _saving && !_asking,
-          ),
+          actions: [
+            ...editorActions(
+              context,
+              onPlayThrough:
+                  data == null || _saving || _playing ? null : _playThrough,
+              playing: _playing,
+              onSave: data == null || _saving ? null : _save,
+              saving: _saving && !_asking,
+            ),
+          ],
         ),
         body: SafeArea(
           child: data == null

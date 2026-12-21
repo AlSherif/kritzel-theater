@@ -2,6 +2,8 @@
 
 import 'dart:async';
 
+import 'package:material_ui/material_ui.dart';
+
 import 'package:kritzel_theater/features/audio/voices/domain/spoken_line.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/voice_packs.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/voice_source.dart';
@@ -115,3 +117,8 @@ const coriPack = VoicePack(
   credits: 'Cori Samuel, Hi-Fi TTS (NVIDIA, CC BY 4.0) · Piper',
   version: 1,
 );
+
+/// The voices section on a scrolling page, as the app's "Sound and speech" page shows it.
+Widget voicesPage(Widget section) => Scaffold(
+    body: SingleChildScrollView(
+        key: const ValueKey('voiceSettingsScroll'), child: section));

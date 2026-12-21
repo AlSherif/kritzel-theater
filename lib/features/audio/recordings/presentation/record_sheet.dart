@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
+import '../../hints/hints.dart';
 import '../../playback/playback.dart';
 import '../domain/recorder.dart';
 import '../domain/recording.dart';
@@ -87,6 +88,11 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
   late final RecordingLibrary _library = ref.read(recordingLibraryProvider);
   late final Recorder _recorder = ref.read(recorderProvider)();
   late final AudioPlayback _playback = ref.read(recordingPlaybackProvider)();
+  late final SoundFocus _focus = ref.read(soundFocusProvider);
+
+  /// Held while a take records or plays, so no spoken hint talks into the microphone or over
+  /// the recording (plan screen-hints).
+  SoundClaim? _claim;
 
   var _loading = true;
   var _busy = false;
@@ -113,6 +119,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _focus; // Read now: `ref` can't be used in dispose.
     _load();
   }
 
@@ -154,6 +161,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     _ticker?.cancel();
     _levels?.cancel();
     _interruptions?.cancel().ignore();
+    _claim?.release();
     final recording = _recordingTo != null;
     final take = _sound is _Take ? (_sound as _Take).path : null;
     // A take that wasn't kept goes (a kept one has moved out of the takes folder already).
@@ -178,10 +186,12 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
       _busy = true;
       _problem = null;
     });
+    _claim = _focus.claim(SoundUse.recording);
     final path = await _library.newTakePath();
     try {
       await _recorder.start(path);
     } on RecorderFailure catch (failure) {
+      _claim?.release();
       if (mounted) {
         setState(() {
           _busy = false;
@@ -233,6 +243,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
         ? RecordingLimits.maxLength
         : _clock.elapsed;
     await _recorder.stop();
+    _claim?.release();
     if (!mounted) return;
     final previous = _sound;
     setState(() {
@@ -265,6 +276,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
       end: trim.end,
     );
     setState(() => _listening = true);
+    final claim = _claim = _focus.claim(SoundUse.recording);
     try {
       await _playback.play(clip);
     } catch (_) {
@@ -273,6 +285,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
             content: Text(AppLocalizations.of(context).recordCannotPlay)));
       }
     } finally {
+      claim.release();
       if (mounted) setState(() => _listening = false);
     }
   }
@@ -363,7 +376,15 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.recordTitle, style: theme.textTheme.titleMedium),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.recordTitle,
+                        style: theme.textTheme.titleMedium),
+                  ),
+                  ScreenHint(id: 'record', text: l10n.hintRecord),
+                ],
+              ),
               const SizedBox(height: 8),
               if (speaker != null)
                 Text(speaker,

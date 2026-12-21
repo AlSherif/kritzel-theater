@@ -19,6 +19,8 @@ import 'package:kritzel_theater/features/audio/voices/domain/voice_choice.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/quiet_hints.dart';
+
 /// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
 /// German and back in the hub, see the voice lists with the app's own voices first, pick the slower
@@ -30,6 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// one; on Android there is no card. (It never asks iOS: the system prompt would stop the test.)
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
   // The Flame stage animates continuously: show every frame, not only pumped ones.
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
@@ -97,9 +100,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await hold.up();
-    // The settings hub, then the voice settings.
+    // The settings hub, then the voice settings (on "Sound and speech").
     await waitFor('settings hub',
-        () => shows(find.byKey(const ValueKey('settingsVoices'))),
+        () => shows(find.byKey(const ValueKey('settingsSoundAndSpeech'))),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
     // The app language switches the app at once and back.
@@ -112,13 +115,15 @@ void main() {
     expect(find.text(l10n.settingsLanguage), findsOneWidget);
     report('app language: German and back to the device language');
     expect(find.byKey(const ValueKey('settingsStage')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('settingsVoices')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settingsVoices')));
+    await tester.tap(find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await waitFor('voice settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
     await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(l10n.settingsSoundAndSpeech), findsOneWidget);
     expect(find.text(l10n.settingsVoices), findsOneWidget);
     expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
 

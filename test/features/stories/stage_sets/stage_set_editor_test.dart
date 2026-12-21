@@ -42,6 +42,7 @@ void main() {
         '($label)', (tester) async {
       await h.fill(tester);
       await open(tester, size, const StageSetEditorScreen());
+      expect(find.byKey(const ValueKey('hint-stageSetEditor')), findsOneWidget);
       // Mia (actor, makes sounds), Ball (movable), Tree (fixed).
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Tree']!.id.value}');
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Ball']!.id.value}');
