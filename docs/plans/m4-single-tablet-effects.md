@@ -81,3 +81,20 @@ Revision 1 — self-review (2026-12-20); no structural change, so the `isaqb-sof
 decide. Moved out of the batch "One-tap story" the same day (was its plan 9 with the batch close-out; the close-out
 moved to plan 8, [modifiers-round-2](m4-one-tap-story-8-modifiers-round-2.md)). Approved by the owner 2026-12-20 with the
 answers above ("Measurements later as suggested."; "otherwise let's continue as proposed"), revision 1.
+
+## Execution notes (nonbinding)
+- Start 2026-12-22 on `feat/tablet-effects` from `origin/main` `d3f60e1` (baseline was `fe5f95c`); clean tree, no
+  pre-existing changes. Adjustments to what "Lighting & looks" delivered: there are four benches, not two: the effects
+  lab, the lighting lab, the looks lab (`tool/story_player/looks_lab.dart`, plan looks-spike/scene-looks) and the lights
+  on the built stage (`tool/story_player/lights_bench.dart`, plan lights-and-toolkit); "Measure all" runs all four.
+- The owner's iPad is not connected (`xcrun devicectl list devices`: only the owner's iPhone 12 Pro Max, paired over
+  Wi-Fi, and simulators). Not measured on the iPhone either: the developer player has the app's bundle id, so a run
+  would replace the owner's installed test build on that phone. The real-iPad run is pending with the owner's steps.
+- T1 done: "Measure all" (`tool/story_player/measure_all.dart`, the gauge in the app bar,
+  `--dart-define=KRITZEL_LAB=bench-all`), the summary (`tool/story_player/bench_summary.dart`: Markdown table, copy
+  button, one `EFFECTS_BENCH` block in the log), each lab's bench returns its cases (prints unchanged), the player
+  runs in profile builds (it refused every non-debug build; now only release). Decisions: "frames over 16.7 ms" =
+  frames whose build or raster took longer (the two run in parallel; DevTools' jank rule); the device name comes from
+  `--dart-define=BENCH_DEVICE`, else the simulator's name or Android's `getprop` model (no device-info dependency);
+  the summary's test is a unit test of the pure formatter (`test/tool/bench_summary_test.dart`) rather than a widget
+  test: the page itself runs the real labs with shaders for minutes.
