@@ -34,8 +34,8 @@ class FakeLookup implements LightLookup {
 void main() {
   group('flat recipe with light figures (plan lights-and-toolkit)', () {
     test('leaves the light figures out, and its key changes', () {
-      final screen = screenOf(
-          [fig('tree', StageRole.fixed), fig('sun', StageRole.fixed)]);
+      final screen =
+          screenOf([fig('tree', StageRole.fixed), fig('sun', StageRole.fixed)]);
       final all = screenRecipe(screen);
       final lit = screenRecipe(screen, lights: {const FigureRef('lib-sun')});
       expect([for (final f in lit.figures) f.id.value], ['tree']);
@@ -98,8 +98,8 @@ void main() {
       final lookup = FakeLookup()
         ..words['lib-sun'] = (kind: 'sun', glow: const []);
       final flats = StageSetFlats(library, painter, lights: lookup);
-      final screen = screenOf(
-          [fig('tree', StageRole.fixed), fig('sun', StageRole.fixed)]);
+      final screen =
+          screenOf([fig('tree', StageRole.fixed), fig('sun', StageRole.fixed)]);
       final set = await library.save(setOf(screen));
       final first = await flats.flatOf(set.id, screen);
       expect([for (final f in painter.recipes.single.figures) f.id.value],

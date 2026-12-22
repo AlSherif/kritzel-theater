@@ -73,8 +73,7 @@ final class LibraryStageSetCatalog implements StageSetCatalog {
     final owner = await _library.flatOwner(FlatId(drawing.id));
     if (owner == null || owner.slot != FlatSlot.screen) return const [];
     final set = await _library.stageSet(owner.set);
-    final screen =
-        set?.screens.where((s) => s.id == owner.screen).firstOrNull;
+    final screen = set?.screens.where((s) => s.id == owner.screen).firstOrNull;
     return screen == null ? const [] : _flats.lightsOf(screen);
   }
 }

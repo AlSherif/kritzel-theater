@@ -29,7 +29,12 @@ export 'domain/picture_stage_sets.dart' show stageSetsShowing;
 export 'domain/sample_stage_sets.dart' show SampleStageSets;
 export 'domain/stage_set_drafts.dart' show DraftCutOut, DraftHint, draftHintOf;
 export 'domain/screen_lights.dart'
-    show LightLookup, LightWords, PlacedScreenLight, PlateScreenLight, ScreenLight;
+    show
+        LightLookup,
+        LightWords,
+        PlacedScreenLight,
+        PlateScreenLight,
+        ScreenLight;
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
 export 'domain/stage_set_flats.dart' show StageSetFlats;
 export 'domain/stage_set_from_pictures_use_case.dart'

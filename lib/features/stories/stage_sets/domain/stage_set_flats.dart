@@ -107,9 +107,11 @@ final class StageSetFlats {
 
   /// The flat image of [screen] of [set], painted now if there is none for its recipe; null if
   /// the stage set is gone.
-  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) async =>
-      _flat(set, screen.id, FlatSlot.screen,
-          screenRecipe(screen, lights: await _lightFigures(screen)));
+  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) async => _flat(
+      set,
+      screen.id,
+      FlatSlot.screen,
+      screenRecipe(screen, lights: await _lightFigures(screen)));
 
   /// The light sources [screen] shows (its plate's, its light layers); none without a
   /// [LightLookup].

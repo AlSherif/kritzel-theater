@@ -72,8 +72,8 @@ class DemoImages implements TheaterImages {
   Future<List<StageLightSource>> lights(DrawingRef drawing) async =>
       drawing.id == 'demo-meadow'
           ? [
-              PlateLight(const SpriteBox(0.737, 0.01, 0.95, 0.39),
-                  LightWords('sun'))
+              PlateLight(
+                  const SpriteBox(0.737, 0.01, 0.95, 0.39), LightWords('sun'))
             ]
           : const [];
 
