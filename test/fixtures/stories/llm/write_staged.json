@@ -4,20 +4,8 @@
  "look": "crayon",
  "moodLook": "cheerful",
  "season": "summer",
- "opening": {
-  "kind": "paperDissolve",
-  "pace": "normal",
-  "colour": "night",
-  "edge": "soft",
-  "toward": "none"
- },
- "closing": {
-  "kind": "fade",
-  "pace": "slow",
-  "colour": "night",
-  "edge": "soft",
-  "toward": "none"
- },
+ "opening": "paperDissolve normal night soft",
+ "closing": "fade slow night soft",
  "outline": [
   {
    "scene": 1,
@@ -51,48 +39,14 @@
    "scene": 1,
    "id": "",
    "place": "p1",
-   "transition": {
-    "kind": "fade",
-    "pace": "normal",
-    "colour": "paper",
-    "edge": "soft",
-    "toward": "none"
-   },
-   "look": {
-    "weather": "sunny",
-    "time": "day",
-    "timeStrength": "normal",
-    "mood": "",
-    "season": "",
-    "lightOn": "",
-    "lightSources": "auto",
-    "skyBodies": "auto",
-    "variants": [
-     "clouds.fluffy"
-    ]
-   },
+   "transition": "fade normal paper soft",
+   "look": "sunny day clouds.fluffy",
    "washes": [],
    "particles": [
     {
      "name": "joy",
      "preset": "particles.hearts",
-     "shape": "heart",
-     "colours": [
-      "#FF6699",
-      "#FFCC00"
-     ],
-     "source": "target",
-     "speed": 180,
-     "directionDeg": 270,
-     "rate": 12,
-     "reach": 500,
-     "lifetime": 0,
-     "spread": 40,
-     "gravity": -40,
-     "size": 40,
-     "spin": 1,
-     "burst": true,
-     "seconds": 0
+     "settings": "shape heart; colours #FF6699 #FFCC00; source target; speed 180; direction 270; rate 12; reach 500; lifetime 0; spread 40; gravity -40; size 40; spin 1; burst yes; seconds 0"
     }
    ],
    "journey": false,
@@ -231,38 +185,13 @@
    "scene": 2,
    "id": "",
    "place": "p2",
-   "transition": {
-    "kind": "iris",
-    "pace": "slow",
-    "colour": "night",
-    "edge": "dreamy",
-    "toward": "none"
-   },
-   "look": {
-    "weather": "clear",
-    "time": "moonlitNight",
-    "timeStrength": "soft",
-    "mood": "",
-    "season": "",
-    "lightOn": "mimi",
-    "lightSources": "auto",
-    "skyBodies": "auto",
-    "variants": []
-   },
+   "transition": "iris slow night dreamy",
+   "look": "clear moonlitNight soft lightOn:mimi",
    "washes": [
     {
      "name": "dream",
      "preset": "",
-     "colours": [
-      "#FFD1F0",
-      "#C9B8FF",
-      "#B8F0FF"
-     ],
-     "region": "stage",
-     "motion": "cycle",
-     "blend": "tint",
-     "speed": 2,
-     "angleDeg": 30
+     "settings": "colours #FFD1F0 #C9B8FF #B8F0FF; region stage; motion cycle; blend tint; speed 2; angle 30"
     }
    ],
    "particles": [],

@@ -26,12 +26,13 @@ const changeTask = 'The family reviewed the story below and asks for the '
     'outline is removed.';
 
 /// The task of a repair round after a first answer.
-const repairTask = 'The story below breaks some rules of the stage. Fix '
-    'exactly the problems listed after it and keep everything else; answer with '
-    'the whole story in the same shape.';
+const repairTask = 'The story below (fields at their unused value left out) '
+    'breaks some rules of the stage. Fix exactly the problems listed after it '
+    'and keep everything else; answer with the whole story in the same shape.';
 
 /// The task of a repair round after a change round's answer.
-const repairChangeTask = 'Your answer below, a change of the story, breaks '
+const repairChangeTask = 'Your answer below (fields at their unused value '
+    'left out), a change of the story, breaks '
     'some rules of the stage. Fix exactly the problems listed after it and keep '
     'everything else; answer again in the same shape: the title, mood, look, '
     'mood look, season, opening, closing, cast, the whole outline and only the '
@@ -55,7 +56,7 @@ The stage:
   transform: who turns into another figure (text = the new figure's id).
   effect: who (a role, or "stage" for the whole stage) shows the effect named in text: on the stage ${stageEffectWords.join(', ')}; on a role ${figureEffectWords.join(', ')}, or sparkle around it. Day, night, light, the weather (clouds, rain, wind, snow) and a rainbow last until an "end" step for them, the next light, or the scene's end; fall over, tilt, grow and shrink keep their pose until "rest". Anything else goes into the stageWish.
   end: (who "stage") the lasting effect named in text stops here. Whenever a line says that weather or a light stops in the middle of a scene ("the rain stops", "der Regen hört auf", "the lamp goes out"), write an "end" step for it right at that line: a new "day" or "light" does not stop rain, snow, wind or clouds.
-  together: the steps in "parts" start at the same time (each by a different role, at most one "say" among them); the group ends when all of them have ended. Only here "parts" is not empty.
+  together: the steps in "parts" start at the same time (each by a different role, at most one "say" among them); the group ends when all of them have ended. Only here "parts" is not empty; a part has no "to" or "strength".
   seconds: how long a move, enter, exit, wait or look change takes (0 = the default, at most 10).
 - A scene's weather and time of day are its "look", not effect steps; the effects day, night and the weather change them within a scene.
 $stagingInstructions

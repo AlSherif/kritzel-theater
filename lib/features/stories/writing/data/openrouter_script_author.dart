@@ -339,7 +339,7 @@ AiRequest repairRequestOf(StoryRequest request, Map<String, Object?> answer,
     storyAiRequest(
         storyInstructions(task: repairTask),
         '${request.describe(only: idsUsedIn(answer))}\n'
-        'The story:\n${jsonEncode(answer)}\n\n'
+        'The story:\n${jsonEncode(compactAnswer(answer))}\n\n'
         'Problems:\n${problems.map((p) => '- $p').join('\n')}\n');
 
 /// The repair round after a change round's [answer] with [problems]: the story as it was, the
@@ -361,8 +361,41 @@ AiRequest repairChangeRequestOf(
           ))}\n'
       'The story before the change:\n${jsonEncode(story)}\n\n'
       'Change requests:\n${_changesText(current, changes)}\n\n'
-      'Your answer:\n${jsonEncode(answer)}\n\n'
+      'Your answer:\n${jsonEncode(compactAnswer(answer))}\n\n'
       'Problems:\n${problems.map((p) => '- $p').join('\n')}\n');
+}
+
+/// [answer] as a repair round sends it back: every step's, part's and scene's field at its
+/// unused value left out ("" text, 0, "none", "normal", [], false), as the change round's
+/// story is sent (`scriptAsAnswer`). Since the staging fields, a long story's answer with every
+/// field would take the repair request past the gateway's limit (plan writer-looks, T3).
+Map<String, Object?> compactAnswer(Map<String, Object?> answer) {
+  bool unused(Object? value) => switch (value) {
+        '' || 'none' || 'normal' || false => true,
+        final num n => n == 0,
+        final List<Object?> l => l.isEmpty,
+        _ => false,
+      };
+  const kept = {'scene', 'id', 'action', 'place'};
+  Map<String, Object?> compact(Map<Object?, Object?> m) => {
+        for (final MapEntry(:key, :value) in m.entries)
+          if (kept.contains(key) || !unused(value))
+            '$key': switch ((key, value)) {
+              ('steps' || 'parts', final List<Object?> list) => [
+                  for (final s in list)
+                    if (s is Map) compact(s) else s,
+                ],
+              _ => value,
+            },
+      };
+  return {
+    ...answer,
+    if (answer['scenes'] case final List<Object?> scenes)
+      'scenes': [
+        for (final scene in scenes)
+          if (scene is Map) compact(scene) else scene,
+      ],
+  };
 }
 
 /// The repair round's problem list: the mapping's [problems], the script's blocking [issues]
