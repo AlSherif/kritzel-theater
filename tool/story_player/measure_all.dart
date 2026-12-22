@@ -166,10 +166,10 @@ Future<BenchDevice> benchDevice() async {
   final screen = '${size.width.round()} × ${size.height.round()} px, '
       '${view.devicePixelRatio} px/pt, ${view.display.refreshRate.round()} Hz';
   final os = '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
-  // An app on the iOS simulator lives under the host's CoreSimulator folder (the simulator's
-  // own SIMULATOR_* variables don't reach the app).
+  // An app on the iOS simulator runs from the host's CoreSimulator folder (neither the
+  // simulator's SIMULATOR_* variables nor HOME reach the app's environment).
   if (Platform.isIOS &&
-      (Platform.environment['HOME'] ?? '').contains('/CoreSimulator/')) {
+      Platform.resolvedExecutable.contains('/CoreSimulator/')) {
     return (
       device: '${_deviceDefine.isNotEmpty ? _deviceDefine : 'unnamed'} '
           '(iOS simulator; reference only)',
