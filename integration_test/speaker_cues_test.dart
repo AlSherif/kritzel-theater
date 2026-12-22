@@ -17,7 +17,9 @@ import 'support/start_app.dart';
 /// on a role line (screenshot `cue-glow-bubble-en`) and on a narrator line (`cue-narrator-en`);
 /// then pick spotlight + band and freeze the next show on a role line with two figures on stage
 /// (`cue-spotlight-en`), with the effects look "Crayon" over the sample show's paper style (plan
-/// script-author, Decision 14). The settings are reset to the defaults afterwards.
+/// script-author, Decision 14) and "Weather looks: off" (plan scene-looks, Decision 6: the
+/// stage still plays its scene looks, untinted). The settings are reset to the defaults
+/// afterwards.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -43,6 +45,8 @@ void main() {
           .setCaptionStyle(StagePreferences.defaultCaptionStyle);
       await StagePreferences()
           .setEffectsLook(StagePreferences.defaultEffectsLook);
+      await StagePreferences()
+          .setWeatherLooks(StagePreferences.defaultWeatherLooks);
     });
 
     // Android can only capture the Flutter surface after converting it to an image; once per
@@ -87,11 +91,12 @@ void main() {
     }
 
     Future<void> pick(SpeakerCueStyle cue, CaptionStyle caption,
-        {EffectsLook? look}) async {
+        {EffectsLook? look, WeatherLooks? weatherLooks}) async {
       for (final key in [
         'cue-${cue.name}',
         'caption-${caption.name}',
         if (look != null) 'effectsLook-${look.name}',
+        if (weatherLooks != null) 'weatherLooks-${weatherLooks.name}',
       ]) {
         final tile = find.byKey(ValueKey(key));
         await tester.ensureVisible(tile);
@@ -104,8 +109,12 @@ void main() {
       expect(await StagePreferences().cueStyle(), cue);
       expect(await StagePreferences().captionStyle(), caption);
       if (look != null) expect(await StagePreferences().effectsLook(), look);
+      if (weatherLooks != null) {
+        expect(await StagePreferences().weatherLooks(), weatherLooks);
+      }
       report('picked ${cue.name} + ${caption.name}'
-          '${look == null ? '' : ' + ${look.name}'}');
+          '${look == null ? '' : ' + ${look.name}'}'
+          '${weatherLooks == null ? '' : ' + weather looks ${weatherLooks.name}'}');
     }
 
     Future<void> backToStart() async {
@@ -180,6 +189,10 @@ void main() {
     await pick(SpeakerCueStyle.glow, CaptionStyle.bubble);
     await backToStart();
     var game = await playSampleShow();
+    // The show plays the theater's scene looks (the bundled definitions).
+    final firstGame = game;
+    await waitFor('scene looks', () => firstGame.look.active,
+        limit: const Duration(seconds: 10));
     final glow = await freezeOn(
         game,
         'cue-glow-bubble',
@@ -197,13 +210,17 @@ void main() {
     // Spotlight + band: the fox's invitation, with the hedgehog on the meadow.
     await openSettings();
     await pick(SpeakerCueStyle.spotlight, CaptionStyle.band,
-        look: EffectsLook.crayon);
+        look: EffectsLook.crayon, weatherLooks: WeatherLooks.off);
     await backToStart();
     game = await playSampleShow();
     final shownGame = game;
     await waitFor(
         'crayon effects', () => shownGame.effectsStyle == StoryStyle.crayon,
         limit: const Duration(seconds: 10));
+    await waitFor('scene looks', () => shownGame.look.active,
+        limit: const Duration(seconds: 10));
+    expect(shownGame.look.graded, isFalse);
+    report('weather looks off: ${shownGame.look}');
     final spotlight = await freezeOn(
         game,
         'cue-spotlight',
