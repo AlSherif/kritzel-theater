@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// pictures from `KRITZEL_LOOKS_SHOTS` (default `build/eval/looks/shots`) and writes PNG
 /// montages to `KRITZEL_LOOKS_MONTAGES` (default `build/eval/looks/montages`); the labels need
 /// the Roboto of Flutter's cache. Turn them into small JPEGs with `sips`.
+/// `KRITZEL_LOOKS_COLUMNS` sets the columns (e.g. 3: one written story's scenes a row).
 void main() {
   final env = Platform.environment;
   final list = env['KRITZEL_LOOKS_MONTAGE'];
@@ -63,7 +64,8 @@ Future<void> _montage(
   }
   if (images.isEmpty) return;
   final columns =
-      images.length <= 4 ? images.length : (images.length <= 6 ? 3 : 4);
+      int.tryParse(Platform.environment['KRITZEL_LOOKS_COLUMNS'] ?? '') ??
+          (images.length <= 4 ? images.length : (images.length <= 6 ? 3 : 4));
   final rows = (images.length / columns).ceil();
   final cellHeight = images.first.$2.height.toDouble();
   final size = Size(columns * _cellWidth, rows * (cellHeight + _label));
