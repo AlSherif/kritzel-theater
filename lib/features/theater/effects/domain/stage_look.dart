@@ -18,7 +18,9 @@ import 'scene_time.dart';
 ///   the whole scene (null: none; counts already scaled by [particles]), [cloudTint] the
 ///   clouds' stage tint, [thunder] now and then with its [lightning];
 /// - for the steps and for the lights (plan lights-and-toolkit): the [rainbow] a rainbow step
-///   plays, the [variants] chosen per renderer, the glows' scale ([glow], [weatherGlow]), the
+///   plays, the [variants] chosen per renderer, the glows' scale ([glow], [weatherGlow], and
+///   [weatherSunGlow] on a drawn sun's glow: the looks spike's K15, a sun doesn't glow through
+///   snow and storm), the
 ///   sky bodies ([bodies], [stars]), the time ([time], [timeLook]), the effects' [motion] and
 ///   the mood's transition [pace];
 /// - [graded]: false when the weather is `neutral` or the family switched "Weather looks" off
@@ -37,6 +39,7 @@ final class StageLook {
     this.graded = false,
     this.glow = GlowScale.none,
     this.weatherGlow = 1,
+    this.weatherSunGlow = 1,
     this.particles = 1,
     this.motion = EffectMood.cheerful,
     this.pace,
@@ -71,6 +74,7 @@ final class StageLook {
   final bool graded;
   final GlowScale glow;
   final double weatherGlow;
+  final double weatherSunGlow;
   final double particles;
   final EffectMood motion;
   final TransitionPace? pace;

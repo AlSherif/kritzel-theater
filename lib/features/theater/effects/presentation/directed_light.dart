@@ -35,7 +35,8 @@ class DirectedLight extends PositionComponent with Fading {
   final ui.Offset origin;
 
   /// Where the light lands (stage units); its pool is an ellipse over the rect's lower part.
-  final ui.Rect target;
+  /// The host may move it (the light follows a walking figure).
+  ui.Rect target;
   final int colour;
   final double spreadDeg;
   final LightStrength strength;

@@ -11,7 +11,9 @@
 // flask in the app bar) plays every effect on a demo drawing, paper or a bundle plate; the
 // lighting lab (the bulb; plan lighting-spike, docs/evaluations/lighting.md) plays the lighting
 // prototypes on the demo meadow, paper or the six real sheets; the looks lab (the palette; plan
-// looks-spike, docs/evaluations/looks.md) plays round 2's looks from the draft look definitions.
+// looks-spike, docs/evaluations/looks.md) plays round 2's looks from the draft look definitions;
+// `--dart-define=STORY_PLAYER_LIGHTS_BENCH=1` runs the lights' benchmark on the built stage (plan
+// lights-and-toolkit). Stories in format v5 play their lighting steps on the stage.
 //
 // Build the bundle first (local only; real photo derivatives are never committed):
 //
@@ -49,6 +51,7 @@ import 'package:material_ui/material_ui.dart';
 import 'story_player/bundle.dart';
 import 'story_player/effects_lab.dart';
 import 'story_player/lighting_lab.dart';
+import 'story_player/lights_bench.dart';
 import 'story_player/looks_lab.dart';
 import 'story_player/story_overlay.dart';
 
@@ -67,6 +70,9 @@ const _lightingAutoDefine = String.fromEnvironment('LIGHTING_LAB_AUTO');
 /// Opens the looks lab at once (`1`; also with LOOKS_LAB_AUTO=bench, tour or answers).
 const _looksDefine = String.fromEnvironment('STORY_PLAYER_LOOKS');
 const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
+
+/// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit).
+const _lightsBenchDefine = String.fromEnvironment('STORY_PLAYER_LIGHTS_BENCH');
 
 /// The story format version from which the stage plays a story's effects itself (format v2,
 /// plan script-format-change).
@@ -145,7 +151,11 @@ class _StoryListState extends State<_StoryList> {
   }
 
   Future<void> _load() async {
-    if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
+    if (_lightsBenchDefine.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(
+          Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const LightsBench()))));
+    } else if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLighting());

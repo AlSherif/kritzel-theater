@@ -1,0 +1,475 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flame_test/flame_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
+import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
+import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
+import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/figure_light_glow.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
+
+import 'scene_looks_test.dart' show catalog;
+import 'theater_game_test.dart' show advance, pngBytes;
+
+/// The drawn lights on the stage (plan lights-and-toolkit, T3 and T4): light layers of a
+/// stage set screen, their glows, the sky bodies by the time of day, the corner sky, the
+/// speaker's light and the lighting steps of format v5.
+
+const fox = RoleId('fox');
+const wizard = RoleId('wizard');
+const screen = DrawingRef('screen');
+
+/// Images with light words and drawing light sources.
+class LightImages implements TheaterImages {
+  LightImages(this.png, {this.words = const {}, this.sources = const {}});
+
+  final Uint8List png;
+  final Map<String, LightWords> words;
+  final Map<DrawingRef, List<StageLightSource>> sources;
+
+  @override
+  Future<FigureImage?> figure(FigureRef figure) async =>
+      FigureImage(png, light: words[figure.id]);
+
+  @override
+  Future<Uint8List?> drawing(DrawingRef drawing) async => png;
+
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async =>
+      sources[drawing] ?? const [];
+}
+
+/// A stage set screen with a sun, a moon and a star cut as figures (layers), a lamp and an
+/// optional window painted on its plate, and a rainbow.
+final screenLights = <StageLightSource>[
+  LayerLight(const FigureRef('sun'), LightWords('sun'),
+      x: 0.85, y: 0.3, scale: 0.5),
+  LayerLight(const FigureRef('moon'), LightWords('moon'),
+      x: 0.15, y: 0.3, scale: 0.5),
+  LayerLight(const FigureRef('star'), LightWords('star'),
+      x: 0.5, y: 0.15, scale: 0.2),
+  PlateLight(const SpriteBox(0.6, 0.5, 0.65, 0.6), LightWords('lamp')),
+  PlateLight(const SpriteBox(0.3, 0.4, 0.38, 0.5),
+      LightWords('window', glow: const ['optional'])),
+  PlateLight(const SpriteBox(0.4, 0.05, 0.6, 0.25), LightWords('rainbow')),
+];
+
+Scene lightScene(String id, SceneLook look,
+        {Backdrop backdrop = const ImageBackdrop(screen),
+        List<TimelineStep> timeline = const []}) =>
+    Scene(
+      id: id,
+      transition: const Cut(),
+      backdrop: backdrop,
+      look: look,
+      onStage: const [
+        Placement(role: fox, at: StagePoint(0.25, 0.85)),
+        Placement(role: wizard, at: StagePoint(0.75, 0.85)),
+      ],
+      timeline: timeline,
+    );
+
+final castWithWand = [
+  const CastMember(id: fox, name: 'Fox', figure: FigureRef('fig-fox')),
+  const CastMember(id: wizard, name: 'Wand', figure: FigureRef('fig-wand')),
+];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Uint8List png;
+  setUpAll(() async => png = await pngBytes(40, 40));
+
+  Future<TheaterGame> stage(List<Scene> scenes,
+      {Map<String, LightWords> words = const {},
+      List<StageLightSource>? sources,
+      bool looks = true}) async {
+    final game = await initializeGame(() {
+      final game = TheaterGame(
+        cast: castWithWand,
+        scenes: scenes,
+        images: LightImages(png, words: {
+          'fig-wand': LightWords('magic', glow: const ['changing']),
+          ...words,
+        }, sources: {
+          screen: sources ?? screenLights
+        }),
+      );
+      if (looks) game.useLooks(catalog);
+      return game;
+    });
+    return game;
+  }
+
+  Future<void> play(TheaterGame game, int index, Scene scene) async {
+    await game.beginScene(index, scene);
+    await advance(game, const Duration(milliseconds: 1500));
+  }
+
+  ({double shown, bool glows}) source(TheaterGame game, String word,
+          [int index = 0]) =>
+      game.lights.sources
+          .where((s) => s.light.kind == word)
+          .map((s) => (shown: s.shown, glows: s.glows))
+          .elementAt(index);
+
+  group('lights by default (Decisions 4–6)', () {
+    test('a sun by day, the moon and stars at night, both as drawn', () async {
+      final scenes = [
+        lightScene('day', SceneLook()),
+        lightScene('night', SceneLook(time: LookIds.night)),
+        lightScene('both',
+            SceneLook(time: LookIds.night, skyBodies: SkyBodies.asDrawn)),
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      // The layers stand over the drawing, the sun shows and glows, the moon and star hide.
+      expect(game.views.single.lightItems, hasLength(3));
+      expect(source(game, 'sun'), (shown: 1.0, glows: true));
+      expect(source(game, 'moon'), (shown: 0.0, glows: false));
+      expect(source(game, 'star'), (shown: 0.0, glows: false));
+      // A drawn sun: no corner sun.
+      expect(game.lights.corner, isNull);
+
+      await play(game, 1, scenes[1]);
+      expect(source(game, 'sun'), (shown: 0.0, glows: false));
+      expect(source(game, 'moon'), (shown: 1.0, glows: true));
+      expect(source(game, 'star'), (shown: 1.0, glows: true));
+      // A drawn moon: no corner moon (stars only, a few).
+      expect(game.lights.corner?.sky.moon ?? false, isFalse);
+
+      await play(game, 2, scenes[2]);
+      expect(source(game, 'sun').shown, 1);
+      expect(source(game, 'moon').shown, 1);
+    });
+
+    test('a night step fades the sun out and the moon in', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      game.effect(LookStep(time: LookIds.night)).ignore();
+      await advance(game, const Duration(milliseconds: 300));
+      final sun = source(game, 'sun').shown;
+      expect(sun, inExclusiveRange(0, 1), reason: 'fading');
+      await advance(game, const Duration(seconds: 4));
+      expect(source(game, 'sun').shown, 0);
+      expect(source(game, 'moon').shown, 1);
+    });
+
+    test('a lamp glows at night; an optional window only after a glow step',
+        () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'lamp').glows, isTrue);
+      expect(source(game, 'window').glows, isFalse);
+      await game.effect(GlowStep(const LightSourceTarget(LookId('window'))));
+      game.update(0.1);
+      expect(source(game, 'window').glows, isTrue);
+      await game.effect(const LightingEnd(kind: LightingKind.glow));
+      game.update(0.1);
+      expect(source(game, 'window').glows, isFalse);
+      // A lit window keeps a pool of light in the night grade.
+      expect(game.grade.pools, isNotEmpty);
+    });
+
+    test(
+        'lightSources: off silences every default glow; a glow step still lights',
+        () async {
+      final scenes = [
+        lightScene('off',
+            SceneLook(time: LookIds.night, lightSources: LightSources.off))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.sources.where((s) => s.glows), isEmpty);
+      expect(game.figures[wizard]!.lightGlow.glow, isNull);
+      await game.effect(GlowStep(const LightSourceTarget(LookId('lamp'))));
+      await game.effect(const GlowStep(RoleTarget(fox),
+          colour: LookId('blue'), strength: LookStrength.strong));
+      await advance(game, const Duration(milliseconds: 900));
+      expect(source(game, 'lamp').glows, isTrue);
+      expect(game.figures[fox]!.lightGlow.glow?.magic, isNotNull);
+      expect(game.figures[fox]!.lightGlow.level, 1);
+    });
+
+    test('a rainbow glows; a magic wand glows in changing colours', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'rainbow').glows, isTrue);
+      final wand = game.figures[wizard]!.lightGlow;
+      expect(wand.glow?.magic?.colours.length, greaterThan(1));
+      final before = wand.colourNow;
+      await advance(game, const Duration(seconds: 2));
+      expect(wand.colourNow, isNot(before));
+      expect(game.figures[fox]!.lightGlow.glow, isNull);
+      // The glow sits behind the art, under the mouth layer (One-tap plan 6).
+      final turn = wand.parent!;
+      expect(turn.children.first, isA<FigureLightGlow>());
+    });
+
+    test('the boring mood glows small and centre-only', () async {
+      final scenes = [
+        // The mood's glow scale plays with the weather looks (plan scene-looks).
+        lightScene(
+            'plain', SceneLook(time: LookIds.night, weather: LookIds.clear)),
+        lightScene(
+            'boring',
+            SceneLook(
+                time: LookIds.night,
+                weather: LookIds.clear,
+                mood: const LookId('boring'))),
+      ];
+      final game = await stage(scenes);
+      GlowLook lamp() => game.lights.sourceGlows
+          .whereType<LightGlow>()
+          .firstWhere((g) => g.look.kind == LightSourceKind.lamp)
+          .look;
+      await play(game, 0, scenes[0]);
+      final plain = lamp();
+      await play(game, 1, scenes[1]);
+      final boring = lamp();
+      expect(boring.reach, lessThan(plain.reach * 0.6));
+      expect(boring.core, greaterThanOrEqualTo(plain.core));
+    });
+
+    test(
+        'the corner sky: a bigger sun when none is drawn (K9), none in a storm '
+        'or snow (K15), the moon at night', () async {
+      final scenes = [
+        lightScene('day', SceneLook()),
+        lightScene('snow', SceneLook(weather: LookIds.snowy)),
+        lightScene('night', SceneLook(time: LookIds.night)),
+      ];
+      final game = await stage(scenes, sources: const []);
+      await play(game, 0, scenes[0]);
+      final sun = game.lights.corner!;
+      expect(sun.sky.sun, isTrue);
+      expect(sun.bodyDrawn,
+          CornerSky.sunSize * game.stageLook.bodies.clamped().sunScale);
+      expect(sun.bodyDrawn, greaterThan(CornerSky.bodySize));
+      await play(game, 1, scenes[1]);
+      expect(game.lights.corner, isNull);
+      await play(game, 2, scenes[2]);
+      expect(game.lights.corner!.sky.moon, isTrue);
+    });
+
+    test('a drawn sun glows less in snow (K15)', () async {
+      final scenes = [
+        lightScene('clear', SceneLook(weather: LookIds.clear)),
+        lightScene('snow', SceneLook(weather: LookIds.snowy)),
+      ];
+      final game = await stage(scenes);
+      double sun() => game.lights.sourceGlows
+          .whereType<LightGlow>()
+          .firstWhere((g) => g.look.kind == LightSourceKind.sun)
+          .look
+          .strength;
+      await play(game, 0, scenes[0]);
+      final clear = sun();
+      await play(game, 1, scenes[1]);
+      expect(sun(), lessThan(clear * 0.5));
+    });
+
+    test('without the scene looks the layers show but nothing glows', () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes, looks: false);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.active, isFalse);
+      expect(source(game, 'sun').shown, 1);
+      expect(game.lights.sources.where((s) => s.glows), isEmpty);
+      expect(game.lights.corner, isNull);
+    });
+
+    test('the speaker\'s light darkens light sources outside it (Decision 8)',
+        () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes);
+      game.cueStyle = SpeakerCueStyle.spotlight;
+      await play(game, 0, scenes[0]);
+      double lamp() => game.lights.sourceGlows
+          .whereType<LightGlow>()
+          .firstWhere((g) => g.look.kind == LightSourceKind.lamp)
+          .look
+          .strength;
+      final before = lamp();
+      game.showCaption(
+          const Caption(speakerName: 'Fox', text: 'Hi', role: fox));
+      await advance(game, const Duration(milliseconds: 600));
+      expect(game.grade.shadeDarkness, greaterThan(0.4));
+      expect(lamp(), lessThan(before));
+      game.clearCaption();
+      await advance(game, const Duration(milliseconds: 600));
+      expect(lamp(), closeTo(before, 1e-9));
+    });
+
+    test('a moonlit night lights its lightOn role from the moon', () async {
+      final scenes = [
+        lightScene('moonlit',
+            SceneLook(time: const LookId('moonlitNight'), lightOn: wizard)),
+      ];
+      final game = await stage(scenes, sources: const []);
+      await play(game, 0, scenes[0]);
+      final light = game.lights.timeLight!;
+      expect(light.target, game.figures[wizard]!.stageBounds);
+      expect(light.origin, game.lights.corner!.bodyAt);
+      expect(
+          game.grade.pools.any((p) =>
+              (p.at - game.figures[wizard]!.stageBounds.center).distance < 1),
+          isTrue);
+    });
+  });
+
+  group('the lighting steps (Decision 7)', () {
+    test('a focus spotlight darkens around its target for one line', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await game.effect(
+          const FocusStep(RoleTarget(wizard), hint: FocusKind.spotlight));
+      await advance(game, const Duration(milliseconds: 600));
+      expect(game.lightingSteps.focus?.hint, FocusHint.spotlight);
+      final shade = game.grade.shadeTarget!;
+      expect(shade.contains(game.figures[wizard]!.stageBounds.center), isTrue);
+      expect(shade.contains(game.figures[fox]!.stageBounds.center), isFalse);
+      // The line it is for: the focus wins over the speaker's light, then ends with the line.
+      game.showCaption(
+          const Caption(speakerName: 'Fox', text: 'Look!', role: fox));
+      game.update(0.1);
+      expect(game.grade.shadeTarget, shade);
+      game.clearCaption();
+      game.update(0.1);
+      expect(game.lightingSteps.focus, isNull);
+      await advance(game, const Duration(milliseconds: 600));
+      expect(game.grade.shadeDarkness, 0);
+    });
+
+    test('the other focus hints mark their target', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      for (final hint in [
+        FocusKind.glow,
+        FocusKind.shimmer,
+        FocusKind.pointer
+      ]) {
+        await game.effect(FocusStep(const RoleTarget(fox), hint: hint));
+        await advance(game, const Duration(milliseconds: 300));
+        expect(game.lightingSteps.focus?.hint.name, hint.name);
+        expect(
+            game.lightingSteps.focus!.target, game.figures[fox]!.stageBounds);
+      }
+      await game.effect(const LightingEnd(kind: LightingKind.focus));
+      expect(game.lightingSteps.focus, isNull);
+    });
+
+    test(
+        'a directed light lands on its target with a pool, ends on LightingEnd',
+        () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await game.effect(LightStep(
+          const LightSourceTarget(LookId('moon')), const RoleTarget(fox),
+          colour: const LookId('silver')));
+      await advance(game, const Duration(milliseconds: 300));
+      final light = game.lightingSteps.light!;
+      expect(light.target, game.figures[fox]!.stageBounds);
+      expect(game.grade.pools.first.at.dx,
+          closeTo(game.figures[fox]!.stageBounds.center.dx, 1));
+      await game.effect(const LightingEnd(kind: LightingKind.light));
+      expect(game.lightingSteps.light, isNull);
+    });
+
+    test(
+        'built-in particles and custom ones with a figure\'s sprite stay in budget',
+        () async {
+      final scenes = [
+        lightScene('day', SceneLook(), timeline: [
+          ParticlesStep(ParticlesKind.custom,
+              from: const RoleTarget(wizard),
+              spec: ParticleSpec(
+                  shape: ParticleShape.sprite,
+                  sprite: const FigureRef('sun'),
+                  rate: 60,
+                  lifetime: 10,
+                  duration: const Duration(seconds: 10))),
+        ]),
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await game.effect(ParticlesStep(ParticlesKind.magic,
+          from: const RoleTarget(wizard), to: const RoleTarget(fox)));
+      await game.effect(
+          const ParticlesStep(ParticlesKind.impact, from: RoleTarget(fox)));
+      await game.effect(
+          const ParticlesStep(ParticlesKind.smoke, from: RoleTarget(fox)));
+      for (var i = 0; i < 3; i++) {
+        await game.effect(scenes[0].timeline.single);
+      }
+      final custom = game.lightingSteps.particles.whereType<PaperParticles>();
+      expect(custom, hasLength(3));
+      expect(custom.first.sprite, isNotNull);
+      for (var i = 0; i < 30; i++) {
+        await advance(game, const Duration(milliseconds: 200));
+        expect(game.effects.budget.used,
+            lessThanOrEqualTo(game.effects.budget.total));
+      }
+      expect(game.effects.budget.used, greaterThan(100));
+      await game.effect(const LightingEnd(kind: LightingKind.particles));
+      await advance(game, const Duration(seconds: 11));
+      expect(game.effects.budget.used, 0);
+    });
+
+    test('a colour wash over the sky plays and ends on LightingEnd', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await game
+          .effect(WashStep(WashSpec(region: WashRegion.sky), strength: 0.3));
+      game.update(0.1);
+      final wash = game.lightingSteps.wash!;
+      expect(wash.spec.strength, 0.3);
+      expect(wash.spec.region.name, 'sky');
+      await game.effect(const LightingEnd(kind: LightingKind.wash));
+      expect(game.lightingSteps.wash, isNull);
+      // A scene's end takes every lighting step's look with it.
+      await game.effect(WashStep(WashSpec(), strength: 0.2));
+      await game.effect(GlowStep(const LightSourceTarget(LookId('window'))));
+      await play(game, 0, scenes[0]);
+      expect(game.lightingSteps.wash, isNull);
+      expect(source(game, 'window').glows, isFalse);
+    });
+
+    test('reduced motion plays the still versions', () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes);
+      game.reduceMotion = true;
+      await play(game, 0, scenes[0]);
+      await game.effect(WashStep(
+          WashSpec(motion: WashMotion.drift, region: WashRegion.ground)));
+      await game
+          .effect(const FocusStep(RoleTarget(fox), hint: FocusKind.pointer));
+      game.update(0.1);
+      expect(game.lightingSteps.wash!.reduceMotion, isTrue);
+      expect(game.lightingSteps.focus!.reduceMotion, isTrue);
+      final wand = game.figures[wizard]!.lightGlow;
+      final colour = wand.colourNow;
+      await advance(game, const Duration(seconds: 2));
+      expect(wand.colourNow, colour);
+      // Every step renders.
+      final recorder = ui.PictureRecorder();
+      game.render(ui.Canvas(recorder));
+      recorder.endRecording().dispose();
+    });
+  });
+}

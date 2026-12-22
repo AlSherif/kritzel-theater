@@ -12,7 +12,8 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
-import '../../effects/effects.dart';
+import '../../effects/effects.dart'
+    hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import '../../looks/looks.dart' show LookCatalog;
 import '../domain/sprite_turn.dart';
 import '../domain/stage_port.dart';
@@ -23,7 +24,9 @@ import 'figure_component.dart';
 import 'placeholder_sprite.dart';
 import 'scene_change.dart';
 import 'scene_drawings.dart';
+import 'lighting_steps.dart';
 import 'scene_look_layer.dart';
+import 'stage_lights.dart';
 import 'stage_tween.dart';
 import 'stage_vignette.dart';
 
@@ -111,6 +114,31 @@ class TheaterGame extends FlameGame implements StagePort {
     mood: _storyMood,
   );
 
+  /// The drawn lights (plan lights-and-toolkit): the scene drawings' light sources glow, sky
+  /// bodies follow the time, the corner sky, the time's light and the speaker's light.
+  late final StageLights _lights = StageLights(
+    grade: _grade,
+    lightsOf: (drawing) => _sceneLights[drawing] ?? const [],
+    figureLight: (figure) => _lightWords[figure],
+    figures: () => _onStage,
+    roleLight: (role) => _lightWords[_figureRefOf(role)],
+    lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
+  );
+
+  /// The lighting steps of format v5 (plan lights-and-toolkit, Decision 7).
+  late final LightingSteps _steps = LightingSteps(
+    lights: _lights,
+    budget: effects.budget,
+    sprite: (figure) => _sprites[figure]?.image,
+    palette: () => [for (final c in _drawingColours(_scene)) c.argb],
+    mood: _mood,
+  );
+
+  /// The light sources of each scene drawing and the light words of each figure, read once
+  /// before the show.
+  final Map<DrawingRef, List<StageLightSource>> _sceneLights = {};
+  final Map<FigureRef, LightWords?> _lightWords = {};
+
   /// The main colours of the scene drawings (ARGB), read once before the show; absent or null =
   /// a paper scene's fallback colours.
   final Map<DrawingRef, List<int>?> _palettes = {};
@@ -148,6 +176,8 @@ class TheaterGame extends FlameGame implements StagePort {
     effects.reduceMotion = reduce;
     _change.reduceMotion = reduce;
     _looks.reduceMotion = reduce;
+    _lights.reduceMotion = reduce;
+    _steps.reduceMotion = reduce;
     for (final figure in _onStage.values) {
       figure.reduceMotion = reduce;
     }
@@ -227,6 +257,8 @@ class TheaterGame extends FlameGame implements StagePort {
     if (next == _style) return;
     _style = next;
     _looks.style = next;
+    _lights.style = next;
+    _steps.style = next;
     if (next == EffectStyle.crayon) {
       await _loadCrayonLight();
     } else {
@@ -241,8 +273,11 @@ class TheaterGame extends FlameGame implements StagePort {
   /// changes to its look): each scene's weather, season, time of day and mood look (plan
   /// scene-looks); [weatherLooks] false is the family's stage setting "Weather looks: off".
   /// Without it the stage plays no looks (the editor's views, tests).
-  void useLooks(LookCatalog catalog, {bool weatherLooks = true}) =>
-      _looks.use(catalog, weatherLooks: weatherLooks);
+  void useLooks(LookCatalog catalog, {bool weatherLooks = true}) {
+    _looks.use(catalog, weatherLooks: weatherLooks);
+    _lights.use(catalog);
+    _steps.catalog = catalog;
+  }
 
   /// The scene look playing now (tests and the probe).
   StageLook get stageLook => _looks.look;
@@ -258,6 +293,12 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The scene look layer (tests).
   @visibleForTesting
   SceneLookLayer get looks => _looks;
+
+  /// The drawn lights (for tests and the probe).
+  StageLights get lights => _lights;
+
+  /// The lighting steps (for tests and the probe).
+  LightingSteps get lightingSteps => _steps;
 
   /// The thunder's shake: the whole stage moves sideways by [dx] stage units.
   void _shake(double dx) => camera.viewfinder.position = Vector2(-dx, 0);
@@ -280,11 +321,27 @@ class TheaterGame extends FlameGame implements StagePort {
     _looks
       ..reduceMotion = _reduceMotion
       ..style = _style;
+    _lights
+      ..reduceMotion = _reduceMotion
+      ..style = _style
+      ..stepPools = (() => _steps.pools)
+      ..stepShade = (() => _steps.shade);
+    _steps
+      ..reduceMotion = _reduceMotion
+      ..style = _style;
     // The grade holds what the looks colour: the scenery (a letterboxed drawing's paper
     // included), the looks' back layer (rainbow, fog), the effects behind the figures and the
     // figures; the glows, the front fog, the shimmer and the flashes stay over it.
     _grade.addAll([_scenery, _looks.back, effects.back]);
-    world.addAll([_grade, _looks.front, effects.front, vignette, _change]);
+    world.addAll([
+      _grade,
+      _lights,
+      _steps,
+      _looks.front,
+      effects.front,
+      vignette,
+      _change
+    ]);
     // Without the shader (or until it has loaded) every change plays as the even fade.
     loadTransitionShader().then((program) => _change.program = program);
     // Without the grade shader (the widget tests) the grade falls back to a flat multiply.
@@ -307,6 +364,7 @@ class TheaterGame extends FlameGame implements StagePort {
         _images.palette(drawing).then((colours) => _palettes[drawing] = colours,
             onError: (Object _) => _palettes[drawing] = null),
       _drawings.ready(first),
+      _loadLights(),
     ]);
     if (_scenes.isNotEmpty) _drawings.request(_sceneryOf(_sceneAfter(0)));
     _setViews([_view(Backdrop.paper)]);
@@ -345,6 +403,9 @@ class TheaterGame extends FlameGame implements StagePort {
         switch (step) {
           case TransformStep(:final to):
             found.add(to);
+          // A custom particle's cut-out (plan lights-and-toolkit).
+          case ParticlesStep(spec: ParticleSpec(:final sprite?)):
+            found.add(sprite);
           case TogetherStep(:final steps):
             walk(steps);
           default:
@@ -360,6 +421,34 @@ class TheaterGame extends FlameGame implements StagePort {
       walk([...?scene.travel?.during, ...scene.timeline]);
     }
     return found;
+  }
+
+  /// The scene drawings' light sources (their tiles' included) and the sprites of their light
+  /// layers (small; kept for the stage's lifetime like the cast's).
+  Future<void> _loadLights() async {
+    final drawings = {
+      for (final scene in _scenes)
+        for (final backdrop in [
+          scene.backdrop,
+          if (scene.travel case final travel?) travel.tile,
+        ])
+          if (backdrop case ImageBackdrop(:final drawing)) drawing,
+    };
+    await Future.wait([
+      for (final drawing in drawings)
+        _images.lights(drawing).then((lights) => _sceneLights[drawing] = lights,
+            onError: (Object _) => _sceneLights[drawing] = const []),
+    ]);
+    final layers = {
+      for (final lights in _sceneLights.values)
+        for (final light in lights)
+          if (light case LayerLight(:final figure)) figure,
+    }..removeAll(_sprites.keys);
+    await Future.wait([
+      for (final figure in layers)
+        _loadSprite(() => _figureBytes(figure))
+            .then((sprite) => _keep(sprite, () => _sprites[figure] = sprite)),
+    ]);
   }
 
   /// The drawings the scenes stand on (their colours colour the effects).
@@ -382,6 +471,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final image = await _images.figure(figure);
     if (image != null) {
       _orientations[figure] = image.orientation;
+      _lightWords[figure] = image.light;
       if (image.mouth case final mouth?) _mouths[figure] = mouth;
     }
     return image?.bytes;
@@ -587,6 +677,8 @@ class TheaterGame extends FlameGame implements StagePort {
   void _newScene(Scene scene, {double lookSeconds = 0}) {
     effects.stopAll();
     _looks.begin(scene, _drawingColours(scene), fadeSeconds: lookSeconds);
+    _lights.begin();
+    _steps.endScene();
     for (final arrival in _arriving.values) {
       arrival.figure.removeFromParent();
     }
@@ -655,6 +747,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final newView = _view(_opening(scene))..position.setFrom(offset);
     _views.add(newView);
     _scenery.add(newView);
+    _lights.attach(newView);
 
     final placements = {
       for (final placement in _startingOn(scene)) placement.role: placement
@@ -803,6 +896,7 @@ class TheaterGame extends FlameGame implements StagePort {
       if (t >= 1) {
         _views.single.position.setZero();
         _scenery.position.setZero();
+        _lights.attach(_views.single);
         arriving.forEach((role, arrival) {
           if (!identical(_arriving[role]?.figure, arrival.figure)) return;
           _arriving.remove(role);
@@ -878,6 +972,11 @@ class TheaterGame extends FlameGame implements StagePort {
     _scenery
       ..position.setZero()
       ..addAll(views);
+    if (views.length == 1) {
+      _lights.attach(views.single);
+    } else {
+      _lights.detach();
+    }
   }
 
   BackdropComponent _view(Backdrop backdrop) => BackdropComponent(
@@ -887,6 +986,12 @@ class TheaterGame extends FlameGame implements StagePort {
         figureOrientation: (figure) =>
             _orientations[figure] ?? SpriteOrientation.sideRight,
         drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
+        layers: switch (backdrop) {
+          ImageBackdrop(:final drawing) => [
+              ...?_sceneLights[drawing]?.whereType<LayerLight>(),
+            ],
+          _ => const [],
+        },
       );
 
   @override
@@ -1020,14 +1125,14 @@ class TheaterGame extends FlameGame implements StagePort {
             wait: wait,
             effectLook: _look,
             boundsOf: (role) => _onStage[role]?.stageBounds);
-      // The lighting steps of format v5 aren't drawn yet (plan lights-and-toolkit): the stage
-      // completes them at once.
+      // The lighting steps of format v5 (plan lights-and-toolkit): they take no time.
       case GlowStep() ||
             FocusStep() ||
             LightStep() ||
             ParticlesStep() ||
             WashStep() ||
             LightingEnd():
+        _steps.play(step);
         return Future.value();
       case StageEffectStep(:final target, :final stepDuration):
         final around = target == null ? null : _onStage[target];
@@ -1097,6 +1202,7 @@ class TheaterGame extends FlameGame implements StagePort {
   @override
   void showCaption(Caption caption) {
     this.caption.value = caption;
+    _steps.lineShown();
     _restartCue();
   }
 
@@ -1104,6 +1210,7 @@ class TheaterGame extends FlameGame implements StagePort {
   void clearCaption() {
     caption.value = null;
     _endCue();
+    _steps.lineCleared();
   }
 
   /// Ends any cue and starts the one for the caption on screen, if any.
@@ -1115,6 +1222,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final role = current.role;
     if (role == null) {
       vignette.show(style.narratorVignette);
+      _lights.speaker((role: null, style: style));
       return;
     }
     // A role that is not on stage gets no figure cue (and no spotlight).
@@ -1123,11 +1231,8 @@ class TheaterGame extends FlameGame implements StagePort {
     speaker
       ..startCue(style)
       ..startTalking(cueMoves: style.moves);
-    if (style == SpeakerCueStyle.spotlight) {
-      for (final figure in _onStage.values) {
-        if (!identical(figure, speaker)) figure.setDimmed(true);
-      }
-    }
+    // The speaker's light (Decision 8): the stage darkens outside it, the others with it.
+    _lights.speaker((role: role, style: style));
   }
 
   void _endCue() {
@@ -1138,6 +1243,7 @@ class TheaterGame extends FlameGame implements StagePort {
         ..setDimmed(false);
     }
     vignette.show(false);
+    _lights.speaker(null);
   }
 
   /// After a role left the stage: if it is the one speaking, its cue ends (a spotlight no longer
@@ -1153,14 +1259,9 @@ class TheaterGame extends FlameGame implements StagePort {
     final current = caption.value;
     final speaker = current?.role;
     if (current == null || speaker == null) return;
-    final style = shownCueStyle;
-    if (role == speaker) {
-      // The whole cue now has a figure: the speaker's own part and the spotlight on the others.
-      _restartCue();
-    } else if (style == SpeakerCueStyle.spotlight &&
-        _onStage.containsKey(speaker)) {
-      figure.setDimmed(true);
-    }
+    // The whole cue now has a figure: the speaker's own part and its light (a figure entering
+    // under the spotlight darkens with the stage).
+    if (role == speaker) _restartCue();
   }
 
   /// The figure [role] plays with in this scene.

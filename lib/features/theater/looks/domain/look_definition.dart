@@ -59,6 +59,7 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'nightShimmer',
     'glow',
     'nightGlow',
+    'sunGlow',
     'stars',
     'streams',
     'clouds',

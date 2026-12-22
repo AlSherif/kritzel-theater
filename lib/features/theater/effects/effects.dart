@@ -13,26 +13,68 @@ library;
 export 'domain/effect_look.dart'
     show EffectKind, EffectLook, EffectMood, EffectStyle;
 export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
-export 'domain/effect_variants.dart' show LightningLook, RainbowLook;
+export 'domain/effect_variants.dart'
+    show LightningLook, MagicGlowLook, RainbowLook, SkyBodiesLook;
 export 'domain/light_rules.dart'
     show
+        GlowLook,
+        LightSourceKind,
         LightStrength,
+        FocusHint,
+        ShadeCue,
+        SkyTime,
         TransitionColour,
         TransitionKind,
         TransitionLook,
         TransitionPace,
-        TransitionSoftness;
-export 'domain/look_grade.dart' show LookGrade, SkyGrade, lerpArgb;
-export 'domain/scene_time.dart' show nightTone;
+        TransitionSoftness,
+        cornerSky,
+        glowFor,
+        shadedGlow,
+        speakerShade;
+export 'domain/light_sources.dart'
+    show
+        LightWordKind,
+        glowVariantOf,
+        keepsPool,
+        lightKindOf,
+        lightStrengthOf,
+        lightWordKind,
+        rainbowGlow,
+        skyBodyShown,
+        skyTimeOf,
+        stageGlow;
+export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade, lerpArgb;
+export 'domain/look_style.dart' show scaledGlow;
+export 'domain/scene_time.dart' show TimeLightSide, lowSunAt, nightTone;
 export 'domain/stage_look.dart' show StageLook;
+export 'domain/effect_rules.dart' show ParticleBudget;
+export 'domain/toolkit.dart'
+    show
+        ColourWashSpec,
+        ParticleSource,
+        ParticleSpec,
+        ToolkitShape,
+        WashBlend,
+        WashMotion,
+        WashRegion;
+export 'presentation/colour_wash.dart' show ColourWash;
+export 'presentation/directed_particles.dart'
+    show DirectedKind, DirectedParticles;
+export 'presentation/focus_marker.dart' show FocusMarker;
+export 'presentation/paper_particles.dart' show PaperParticles;
+export 'presentation/directed_light.dart' show DirectedLight;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
+export 'presentation/light_glow.dart' show CornerSky, LightGlow;
+export 'presentation/magic_glow.dart' show MagicGlow;
 export 'presentation/stage_effects.dart' show StageEffects, loadLightShader;
 export 'presentation/stage_geometry.dart' show StageGeometry;
-export 'presentation/stage_grade.dart' show StageGrade, loadGradeShader;
+export 'presentation/stage_grade.dart'
+    show LightPool, StageGrade, loadGradeShader;
 export 'presentation/stage_light.dart' show Fading;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
 export 'presentation/variant_recipes.dart'
-    show cloudArea, cloudRecipe, streamRecipe;
+    show cloudArea, cloudRecipe, customParticles, streamRecipe;
 export 'presentation/weather_extras.dart'
     show GoldenShimmer, PaperFog, PaperRainbow, ThunderFlash;

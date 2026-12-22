@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+
+import 'effect_variants.dart';
+import 'light_rules.dart';
+import 'look_grade.dart';
+import 'look_style.dart';
+import 'scene_time.dart';
+import 'stage_look.dart';
+
+// The rules of the drawn light sources on the stage (plan lights-and-toolkit, Decisions 4–6):
+// what kind of light a light word is, which sky bodies show at which time of day, and how a
+// light source glows under a scene's look. Pure Dart; the stage's light layer applies them.
+
+/// What a light word lights as: a light source kind, a [rainbow] (it glows along its bands) or
+/// [magic] (it glows in its colour hint, or in changing colours).
+enum LightWordKind { source, rainbow, magic }
+
+/// The kind of light the light word [word] gives (`sun`, `moon`, …; `other_light` and words
+/// outside the list glow as [LightSourceKind.otherLight]).
+LightSourceKind lightKindOf(String word) => switch (word) {
+      'sun' => LightSourceKind.sun,
+      'moon' => LightSourceKind.moon,
+      'star' => LightSourceKind.star,
+      'lamp' => LightSourceKind.lamp,
+      'candle' => LightSourceKind.candle,
+      'fire' => LightSourceKind.fire,
+      'window' => LightSourceKind.window,
+      _ => LightSourceKind.otherLight,
+    };
+
+/// How the light word [word] lights.
+LightWordKind lightWordKind(String word) => switch (word) {
+      'rainbow' => LightWordKind.rainbow,
+      'magic' => LightWordKind.magic,
+      _ => LightWordKind.source,
+    };
+
+/// The light word of a light source kind, as stories name it in a light source target
+/// (`otherLight` there, `other_light` in a figure's words).
+String lightWordOf(LightSourceKind kind) => switch (kind) {
+      LightSourceKind.otherLight => 'other_light',
+      _ => kind.name,
+    };
+
+/// Whether a sky body of the light word [word] shows at [time] (Decision 5, the owner: "if a
+/// moon and stars are found and tagged they should be removed during daytime, the same for a
+/// tagged sun during nighttime"): a sun hides at a night and a moonlit night, a moon and stars
+/// by day; at sunrise and sunset both show; [asDrawn] (the scene keeps them as drawn) and a time
+/// without rules ([time] null) show everything; other lights always show.
+bool skyBodyShown(String word, SceneTime? time, {bool asDrawn = false}) {
+  if (asDrawn || time == null) return true;
+  return switch (word) {
+    'sun' => time != SceneTime.night && time != SceneTime.moonlitNight,
+    'moon' || 'star' => time != SceneTime.day,
+    _ => true,
+  };
+}
+
+/// The day or the night of [look] for the glow rules ([glowFor]).
+SkyTime skyTimeOf(StageLook look) => look.night ? SkyTime.night : SkyTime.day;
+
+/// How a light source of [kind] glows under [look] by default (Decision 4; the looks spike's
+/// lab): its kind's glow ([glowFor]) at [strength] for the time of day and the mood, scaled by
+/// the scene looks' glow scale (the boring look's tiny centre-only glows), the time's factor on
+/// its kind and the weather's dimming; a sun takes the sun variant's rays, droop and glow (K5)
+/// and the weather's own factor on a sun (K15: no sun glowing through snow and storm). A
+/// window glows only at night.
+GlowLook stageGlow(LightSourceKind kind, StageLook look,
+    {LightStrength strength = LightStrength.normal}) {
+  final base = glowFor(kind,
+      strength: strength, mood: look.motion, time: skyTimeOf(look));
+  var glow = scaledGlow(
+      base,
+      look.glow.then(GlowScale(
+          strength: timeGlow(look.timeLook, kind) *
+              math.min(1.0, look.weatherGlow))));
+  if (kind == LightSourceKind.sun) {
+    final b = look.bodies.clamped();
+    glow = GlowLook(
+      kind: glow.kind,
+      colour: glow.colour,
+      reach: glow.reach,
+      core: glow.core,
+      strength: (glow.strength * b.glowOf(sun: true) * look.weatherSunGlow)
+          .clamp(0.0, 1.0),
+      twinkleHz: glow.twinkleHz,
+      flickerHz: glow.flickerHz,
+      rays: glow.rays && b.rays > 0,
+      rayCount: b.rays,
+      droop: b.droop,
+    );
+  } else if (kind == LightSourceKind.moon) {
+    final b = look.bodies.clamped();
+    glow = withStrength(glow, glow.strength * b.glowOf(sun: false));
+  }
+  return glow;
+}
+
+/// [look] at [strength] (0..1), everything else kept.
+GlowLook withStrength(GlowLook look, double strength) => GlowLook(
+      kind: look.kind,
+      colour: look.colour,
+      reach: look.reach,
+      core: look.core,
+      strength: strength.clamp(0.0, 1.0),
+      twinkleHz: look.twinkleHz,
+      flickerHz: look.flickerHz,
+      rays: look.rays,
+      rayCount: look.rayCount,
+      droop: look.droop,
+    );
+
+/// Whether a light source glowing as [look] keeps a pool of light in the night grade (the
+/// looks spike's K2: a drawn sun at night lights none; stars never do).
+bool keepsPool(GlowLook look, {required bool night}) =>
+    look.kind != LightSourceKind.star &&
+    !(night && look.kind == LightSourceKind.sun) &&
+    look.strength > 0.05;
+
+/// The colour hint ids a glow step or a light's glow words may name (the looks spike's list):
+/// the glow variant `glow.<hint>` gives its colours.
+const glowHints = {
+  'warm',
+  'golden',
+  'white',
+  'silver',
+  'blue',
+  'green',
+  'pink',
+  'purple',
+  'red',
+  'changing',
+};
+
+/// The glow variant id of the colour [hint] (`glow.warm` …); null for no or an unknown hint.
+String? glowVariantOf(String? hint) =>
+    hint != null && glowHints.contains(hint) ? 'glow.$hint' : null;
+
+/// The light strength of a lighting step's strength name (`soft`, `normal`, `strong`); null
+/// for `off`.
+LightStrength? lightStrengthOf(String name) => switch (name) {
+      'soft' => LightStrength.soft,
+      'normal' => LightStrength.normal,
+      'strong' => LightStrength.strong,
+      _ => null,
+    };
+
+/// The magic glow of a rainbow light source: its bands' colours, cycling slowly (Decision 4:
+/// "the rainbow glows along its bands").
+const MagicGlowLook rainbowGlow = MagicGlowLook(
+  colours: [
+    0xFFFF7A7A,
+    0xFFFFC85A,
+    0xFFFFF07A,
+    0xFF8BE08B,
+    0xFF7FC8FF,
+    0xFFB98CFF
+  ],
+  cycleHz: 0.15,
+  strength: 0.55,
+  reach: 0.35,
+  pulseHz: 0.3,
+);
