@@ -16,7 +16,7 @@ import 'lights_bench.dart';
 import 'looks_lab.dart';
 
 /// The device's name for the summary (e.g. `--dart-define=BENCH_DEVICE="iPad Air (2020)"`);
-/// without it the simulator's name or Android's model is used.
+/// without it Android's model is used.
 const _deviceDefine = String.fromEnvironment('BENCH_DEVICE');
 
 /// "Measure all" (plan tablet-effects): runs every lab's benchmark in turn on the demo meadow
@@ -129,19 +129,21 @@ String get benchBuildMode => kReleaseMode
         : 'debug';
 
 /// The device, OS, build mode and screen for the summary. The name comes from the
-/// `BENCH_DEVICE` define, else the iOS simulator's name or Android's model (`getprop`); a
-/// simulator or emulator is marked as one, since its numbers come from this machine's GPU.
+/// `BENCH_DEVICE` define, else Android's model (`getprop`); a simulator or emulator is marked
+/// as one, since its numbers come from this machine's GPU.
 Future<BenchDevice> benchDevice() async {
   final view = ui.PlatformDispatcher.instance.views.first;
   final size = view.physicalSize;
   final screen = '${size.width.round()} × ${size.height.round()} px, '
       '${view.devicePixelRatio} px/pt, ${view.display.refreshRate.round()} Hz';
   final os = '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
-  final simulator = Platform.environment['SIMULATOR_DEVICE_NAME'];
-  if (simulator != null) {
+  // An app on the iOS simulator lives under the host's CoreSimulator folder (the simulator's
+  // own SIMULATOR_* variables don't reach the app).
+  if (Platform.isIOS &&
+      (Platform.environment['HOME'] ?? '').contains('/CoreSimulator/')) {
     return (
-      device: '${_deviceDefine.isNotEmpty ? _deviceDefine : simulator} '
-          '(iOS simulator, ${Platform.environment['SIMULATOR_MODEL_IDENTIFIER'] ?? '?'}; reference only)',
+      device: '${_deviceDefine.isNotEmpty ? _deviceDefine : 'unnamed'} '
+          '(iOS simulator; reference only)',
       os: os,
       mode: benchBuildMode,
       screen: screen,
