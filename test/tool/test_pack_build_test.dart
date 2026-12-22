@@ -58,9 +58,50 @@ void main() {
           'stories/test-muse-cat-hearts.story.json');
       expect(built.runs['formatVersion'], isA<int>());
 
+      // A story kept earlier whose answer this run lacks stays (never deleted).
       final kept = Directory('${temp.path}/kept');
+      File('${kept.path}/stories/test-muse-owl-night.story.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{}');
+      File('${kept.path}/runs.json').writeAsStringSync(jsonEncode({
+        'formatVersion': 5,
+        'totalCostUsd': 0.002,
+        'stories': [
+          {
+            'file': 'stories/test-muse-owl-night.story.json',
+            'story': 'test-muse-owl-night',
+            'costUsd': 0.002,
+          },
+          {
+            'file': 'stories/test-muse-cat-hearts.story.json',
+            'story': 'test-muse-cat-hearts',
+            'costUsd': 1.0,
+          },
+        ],
+      }));
       keepTestStories(kept,
           stories: built.stories, pathSet: sets.single, runs: built.runs);
+      expect(
+          File('${kept.path}/stories/test-muse-owl-night.story.json')
+              .existsSync(),
+          isTrue);
+      final keptRuns =
+          jsonDecode(File('${kept.path}/runs.json').readAsStringSync())
+              as Map<String, Object?>;
+      expect([
+        for (final r in keptRuns['stories']! as List) (r as Map)['story']
+      ], [
+        'test-muse-owl-night',
+        'test-muse-cat-hearts',
+        'test-haiku-cat-hearts',
+      ]);
+      final costs = [
+        for (final r in keptRuns['stories']! as List)
+          ((r as Map)['costUsd'] as num).toDouble()
+      ];
+      expect(keptRuns['totalCostUsd'],
+          closeTo(costs.fold<double>(0, (a, b) => a + b), 1e-6));
+      expect(costs[1], isNot(1.0)); // the rebuilt entry replaced the old one
       expect(
           decodeStory(jsonDecode(
                   File('${kept.path}/stories/test-haiku-cat-hearts.story.json')

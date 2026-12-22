@@ -14,7 +14,7 @@
 // KRITZEL_TEST_PACK_BUDGET_USD (default 0.10; the key only inside the command, never printed;
 // every request with `data_collection: deny`, checked). With answers there, the stories are
 // built from them and KEPT in the repository: test/fixtures/test_stories/ (stories, the extra
-// stage set, runs.json), to be committed (owner, 2026-12-22: "make sure the stories are kept
+// stage set, runs.json; merged into what is kept there, never deleting a story), to be committed (owner, 2026-12-22: "make sure the stories are kept
 // this time"). Every later live check that writes stories for the pack keeps them the same way.
 //
 // Build (always, 0 USD, no key): the pushable pack from the kept stories into
@@ -89,8 +89,8 @@ void main() {
               pathSet: sets.singleWhere((s) => s.id.value == testSetPath.id),
               runs: built.runs);
           stdout.writeln('Kept ${built.stories.length} stories in '
-              '${fixtures.path} (commit them), total '
-              '\$${built.runs['totalCostUsd']}');
+              '${fixtures.path}, merged with those kept before (commit them); '
+              'this run\'s answers \$${built.runs['totalCostUsd']}');
         }
       } finally {
         await libs.close();

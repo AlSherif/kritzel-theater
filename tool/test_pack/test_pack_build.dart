@@ -149,13 +149,15 @@ Future<({List<Story> stories, Map<String, Object?> runs})> buildTestStories(
   );
 }
 
-/// Writes the kept test stories into [fixtures] (replacing what was there): the [stories],
-/// the extra stage set [pathSet] and [runs].
+/// Keeps the test stories [stories] in [fixtures], merged into what is kept there already (a
+/// kept story whose answer is missing in this run stays, never deleted; owner: "make sure the
+/// stories are kept this time"): writes each story's file and the extra stage set [pathSet],
+/// and merges [runs] into `runs.json` by story (a rebuilt story's entry replaces its old one;
+/// the total is summed again).
 void keepTestStories(Directory fixtures,
     {required List<Story> stories,
     required StageSet pathSet,
     required Map<String, Object?> runs}) {
-  if (fixtures.existsSync()) fixtures.deleteSync(recursive: true);
   void write(String path, Object? json) => File('${fixtures.path}/$path')
     ..createSync(recursive: true)
     ..writeAsBytesSync(_json(json));
@@ -163,7 +165,25 @@ void keepTestStories(Directory fixtures,
     write(keptStoryFile(s.id.value), encodeStory(s));
   }
   write(keptStageSetFile(pathSet.id.value), encodeSampleStageSet(pathSet));
-  write('runs.json', runs);
+  final old = File('${fixtures.path}/runs.json');
+  final entries = <String, Map<String, Object?>>{
+    if (old.existsSync())
+      for (final r in (jsonDecode(old.readAsStringSync())
+          as Map<String, Object?>)['stories']! as List<Object?>)
+        (r! as Map<String, Object?>)['story']! as String:
+            r as Map<String, Object?>,
+  };
+  for (final r in runs['stories']! as List<Object?>) {
+    final entry = r! as Map<String, Object?>;
+    entries[entry['story']! as String] = entry;
+  }
+  final total = entries.values
+      .fold<double>(0, (sum, r) => sum + ((r['costUsd'] as num?) ?? 0));
+  write('runs.json', <String, Object?>{
+    'formatVersion': runs['formatVersion'],
+    'totalCostUsd': double.parse(total.toStringAsFixed(6)),
+    'stories': entries.values.toList(),
+  });
 }
 
 /// The test pack made from the kept stories in [fixtures], written into [out] (replacing
