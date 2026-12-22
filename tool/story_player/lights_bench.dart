@@ -66,66 +66,47 @@ class _LitDemoImages implements TheaterImages {
       ];
 }
 
-/// The cases: a name and the scene's look and steps.
+/// The cases: a name and the scene's look and steps (at most six scenes and two toolkit uses a
+/// scene, the script's limits).
 final _cases = <(String, SceneLook, List<TimelineStep>)>[
   ('idle (no look)', SceneLook(), const []),
-  ('day: drawn sun, rainbow-free', SceneLook(weather: LookIds.clear), const []),
   (
-    'night strong: lamp, moon layer, stars, glowing owl',
-    SceneLook(
-        time: LookIds.night,
-        nightStrength: TimeStrength.strong,
-        weather: LookIds.clear),
-    const [GlowStep(LightSourceTarget(LookId('window')))]
-  ),
-  (
-    'moonlit night: moonlight on the fox',
-    SceneLook(
-        time: const LookId('moonlitNight'),
-        weather: LookIds.clear,
-        lightOn: _fox),
-    const []
-  ),
-  (
-    'sunset: low sun light',
+    'sunset: drawn sun, low sun light',
     SceneLook(time: const LookId('sunset'), weather: LookIds.clear),
     const []
   ),
   (
-    'focus spotlight and directed light',
-    SceneLook(time: LookIds.night, weather: LookIds.clear),
+    'night strong: lamp, window, moon layer, stars, magic glows on every role',
+    SceneLook(
+        time: LookIds.night,
+        nightStrength: TimeStrength.strong,
+        weather: LookIds.clear),
     const [
-      FocusStep(RoleTarget(_owl), hint: FocusKind.spotlight),
-      LightStep(LightSourceTarget(LookId('lamp')), RoleTarget(_hedgehog)),
-    ]
-  ),
-  (
-    'glows: magic on every role',
-    SceneLook(time: LookIds.night, weather: LookIds.clear),
-    const [
+      GlowStep(LightSourceTarget(LookId('window'))),
       GlowStep(RoleTarget(_fox),
           colour: LookId('changing'), strength: LookStrength.strong),
       GlowStep(RoleTarget(_hedgehog), colour: LookId('blue')),
     ]
   ),
   (
-    'wash dream cycle',
-    SceneLook(weather: LookIds.clear),
-    [
-      WashStep(WashSpec(preset: const LookId('wash.dreamCycle')),
-          strength: 0.35)
+    'moonlit night: moonlight, focus spotlight, directed light',
+    SceneLook(
+        time: const LookId('moonlitNight'),
+        weather: LookIds.clear,
+        lightOn: _fox),
+    const [
+      FocusStep(RoleTarget(_owl), hint: FocusKind.spotlight),
+      LightStep(LightSourceTarget(LookId('lamp')), RoleTarget(_hedgehog)),
     ]
   ),
   (
-    'particles: figure confetti and magic (repeated)',
+    'wash dream cycle, figure confetti, magic particles',
     SceneLook(weather: LookIds.clear),
     [
+      WashStep(WashSpec(preset: const LookId('wash.dreamCycle')),
+          strength: 0.35),
+      _confetti,
       for (var i = 0; i < 3; i++) ...[
-        ParticlesStep(ParticlesKind.custom,
-            from: const RoleTarget(_owl),
-            spec: ParticleSpec(
-                preset: const LookId('particles.spriteConfetti'),
-                sprite: const FigureRef('demo-fox'))),
         const ParticlesStep(ParticlesKind.magic,
             from: RoleTarget(_owl), to: RoleTarget(_fox)),
         const WaitStep(Duration(milliseconds: 1500)),
@@ -148,20 +129,35 @@ final _cases = <(String, SceneLook, List<TimelineStep>)>[
       const LightStep(LightSourceTarget(LookId('lamp')), RoleTarget(_hedgehog)),
       WashStep(WashSpec(preset: const LookId('wash.dreamCycle')),
           strength: 0.35),
+      _confetti,
       for (var i = 0; i < 3; i++) ...[
-        ParticlesStep(ParticlesKind.custom,
-            from: const RoleTarget(_owl),
-            spec: ParticleSpec(
-                preset: const LookId('particles.spriteConfetti'),
-                sprite: const FigureRef('demo-fox'))),
         const ParticlesStep(ParticlesKind.smoke, from: RoleTarget(_hedgehog)),
+        const ParticlesStep(ParticlesKind.magic,
+            from: RoleTarget(_owl), to: RoleTarget(_fox)),
         const WaitStep(Duration(milliseconds: 1500)),
       ],
     ]
   ),
 ];
 
-ValidScript _show() {
+/// The fox's cut-out as confetti from the owl: a stream over the whole measurement (the preset
+/// `particles.spriteConfetti` is one burst).
+final _confetti = ParticlesStep(ParticlesKind.custom,
+    from: const RoleTarget(_owl),
+    spec: ParticleSpec(
+        shape: ParticleShape.sprite,
+        sprite: const FigureRef('demo-fox'),
+        speed: 260,
+        directionDeg: 270,
+        rate: 30,
+        lifetime: 3,
+        spread: 120,
+        gravity: 380,
+        size: 56,
+        spin: 3,
+        duration: const Duration(seconds: 7)));
+
+ValidScript benchShow() {
   final script = StoryScript(
     cast: const [
       CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
@@ -194,7 +190,10 @@ ValidScript _show() {
   );
   return switch (validateScript(script)) {
     ValidScript() && final valid => valid,
-    InvalidScript(:final issues) => throw StateError('$issues'),
+    InvalidScript(:final issues) => throw StateError([
+        for (final i in issues)
+          '${i.kind.name} scene ${i.scene} index ${i.index}'
+      ].join(', ')),
   };
 }
 
@@ -295,7 +294,7 @@ class _LightsBenchState extends State<LightsBench> {
   Widget build(BuildContext context) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: false),
         child: TheaterScreen(
-          script: _show(),
+          script: benchShow(),
           language: 'en-US',
           images: const _LitDemoImages(),
           // ignore: invalid_use_of_visible_for_testing_member
