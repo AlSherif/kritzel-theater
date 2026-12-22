@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../ai_wishes/ai_wishes_model.dart' show AiWish;
 import '../../script/script.dart';
 import 'own_lines.dart';
 import 'story_request.dart';
@@ -56,7 +57,8 @@ final class OutlineEntry {
 /// [outline], the painted figures it casts ([takenFromBackground], Decision 8), the answer as
 /// the model wrote it ([answer]: never cut or dropped, also what the script can't hold, e.g. a
 /// mood other than the tone's or an unknown look), the format's gaps the mapping played the
-/// nearest valid way ([needs]), who answered and what the sends cost.
+/// nearest valid way ([needs]), what the AI asked for that the app lacks ([asked], filtered:
+/// plan ai-wishes-and-test-stories), who answered and what the sends cost.
 final class AuthoredStory {
   AuthoredStory({
     required this.script,
@@ -66,12 +68,14 @@ final class AuthoredStory {
     List<BackgroundFigure> takenFromBackground = const [],
     required this.answer,
     Map<String, int> needs = const {},
+    List<AiWish> asked = const [],
     this.model,
     this.costUsd,
     this.sends = 1,
   })  : outline = List.unmodifiable(outline),
         takenFromBackground = List.unmodifiable(takenFromBackground),
-        needs = Map.unmodifiable(needs);
+        needs = Map.unmodifiable(needs),
+        asked = List.unmodifiable(asked);
 
   final StoryScript script;
   final String title;
@@ -80,6 +84,11 @@ final class AuthoredStory {
   final List<BackgroundFigure> takenFromBackground;
   final Map<String, Object?> answer;
   final Map<String, int> needs;
+
+  /// What the AI asked for that the app doesn't have, each distinct, from the first answer and
+  /// the one kept together; a word only where the privacy filter (`wishOf`) lets it through.
+  /// What `WriteStory` counts on the device.
+  final List<AiWish> asked;
   final String? model;
 
   /// What the sends cost as the provider reported it; null when it didn't say.

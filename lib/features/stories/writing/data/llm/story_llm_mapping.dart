@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../../ai_wishes/ai_wishes_model.dart' show AiWishKind;
 import '../../../script/script.dart';
 import '../../domain/script_author.dart';
 import '../../domain/story_request.dart';
@@ -30,11 +31,13 @@ final class MappedAnswer {
     required this.outline,
     required this.needs,
     required this.problems,
+    List<(AiWishKind, String?)>? asked,
     this.look = StoryLook.plain,
     this.opening = Change.opening,
     this.closing = Change.closing,
     List<String>? hints,
-  }) : hints = hints ?? [];
+  })  : hints = hints ?? [],
+        asked = asked ?? [];
 
   final String title;
 
@@ -53,6 +56,11 @@ final class MappedAnswer {
 
   /// The answer's own mistakes beyond the script's rules: blocking, for the repair round.
   final List<String> problems;
+
+  /// What the answer asked for that the app lacks, each a kind and the word as the model wrote
+  /// it (null for a free text), in answer order, before the writer's privacy filter (plan
+  /// ai-wishes-and-test-stories). Look ids the vocabulary lacks are added by the writer.
+  final List<(AiWishKind, String?)> asked;
 
   /// The story's mood look and season, its opening and closing (format v5).
   final StoryLook look;
@@ -153,8 +161,10 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
   final needs = <String, int>{};
   final problems = <String>[];
   final hints = <String>[];
+  final asked = <(AiWishKind, String?)>[];
   void need(String what) => needs[what] = (needs[what] ?? 0) + 1;
-  final report = StagingReport(need, hints.add);
+  final report =
+      StagingReport(need, hints.add, (kind, word) => asked.add((kind, word)));
 
   FigureRef figureOfAlias(String alias) {
     final figure = request.figure(alias.trim());
@@ -303,9 +313,17 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
 
   final answeredMood =
       StoryMood.values.where((m) => m.name == story.mood).firstOrNull;
-  if (story.mood != null && answeredMood == null) need('an unknown mood');
+  if (story.mood != null && answeredMood == null) {
+    need('an unknown mood');
+    report.wish(AiWishKind.storyMood, story.mood);
+  }
   final look = StoryStyle.values.where((s) => s.name == story.look).firstOrNull;
-  if (look == null) need('no look (paper played)');
+  if (look == null) {
+    need('no look (paper played)');
+    if (story.look case final word? when word.trim().isNotEmpty) {
+      report.wish(AiWishKind.storyLook, word);
+    }
+  }
   final mood =
       request.mood ?? answeredMood ?? current?.mood ?? StoryMood.cheerful;
   // An older answer (format 1) has no staging: a change round keeps the story's. A staged
@@ -337,6 +355,7 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
     outline: outline,
     needs: needs,
     problems: problems,
+    asked: asked,
     look: !staged && current != null ? current.look : lookOf(),
     opening: !staged && current != null
         ? current.opening
@@ -552,6 +571,7 @@ Scene _mapScene(
           final kind = stageEffectOf(rest);
           if (kind == null && rest.trim().isNotEmpty) {
             need('a stage effect the stage has no kind for');
+            report.wish(AiWishKind.effect, null);
             wishes.add(step.text.trim());
           }
           return [...ends, if (kind != null) StageEffectStep(kind)];
@@ -563,6 +583,7 @@ Scene _mapScene(
           return [StageEffectStep(StageEffectKind.sparkle, target: id)];
         }
         need('an effect on a figure the stage has no kind for');
+        report.wish(AiWishKind.effect, null);
         wishes.add(step.text.trim());
         return [WiggleStep(id)];
       case 'together':
@@ -571,7 +592,10 @@ Scene _mapScene(
         return parts;
       default:
         // A role over the cap, or an action this format doesn't know: nothing on stage.
-        if (!dropped) need('an unknown action "${step.action}"');
+        if (!dropped) {
+          need('an unknown action "${step.action}"');
+          report.wish(AiWishKind.action, step.action);
+        }
         return const [];
     }
   }
@@ -587,6 +611,7 @@ Scene _mapScene(
             'curtain' => writtenCurtain,
             final word => () {
                 need('a transition "$word" (a fade played)');
+                report.wish(AiWishKind.transition, word);
                 return writtenFade;
               }(),
           });
