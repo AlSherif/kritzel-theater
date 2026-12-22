@@ -256,7 +256,10 @@ TimelineStep? sentPart(TimelineStep step) => switch (step) {
 /// they stood among the sent steps, and its look when the answer has none (an older answer).
 /// [replaced] itself when nothing is taken over.
 Scene keptThroughChange(Scene old, Scene replaced) {
-  final look = replaced.look == SceneLook.plain ? old.look : replaced.look;
+  // Only an answer without a look (an older one) maps to the shared `SceneLook.plain`; a
+  // written "neutral day" is a look of its own, equal to it but not the same object.
+  final look =
+      identical(replaced.look, SceneLook.plain) ? old.look : replaced.look;
   final oldDuring = old.travel?.during ?? const <TimelineStep>[];
   final travel = replaced.travel;
   // Without a travel in the answer, the old travel's held steps start the timeline.

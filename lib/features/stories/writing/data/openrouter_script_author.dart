@@ -139,20 +139,36 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     }
     var checked = _check(request, answer, map, current);
     if (checked.problems.isNotEmpty) {
+      // Only hints and unknown look ids (never blocking): the story is kept as written when
+      // the repair can't be sent, fails or comes back worse (Decision 4; paid for, never
+      // dropped).
+      final first = (answer: answer, checked: checked);
+      final soft = checked.blockingFree;
       try {
         answer = last = await send(repair(answer, checked.problems));
+        checked = _check(request, answer, map, current);
+        if (soft && !checked.blockingFree) {
+          (answer: answer, checked: checked) = first;
+          checked.mapped.needs['a repair answer not taken (it broke a rule)'] =
+              1;
+        }
       } on ArgumentError {
-        throw AuthorInvalid(
-            checked.issues,
-            [
-              ...checked.mapped.problems,
-              'the story is too long for a repair round',
-            ],
-            answer: answer,
-            costUsd: cost,
-            sends: sends);
+        if (!soft) {
+          throw AuthorInvalid(
+              checked.issues,
+              [
+                ...checked.mapped.problems,
+                'the story is too long for a repair round',
+              ],
+              answer: answer,
+              costUsd: cost,
+              sends: sends);
+        }
+        checked.mapped.needs['no repair round (the story is too long)'] = 1;
+      } on AuthorAiFailed {
+        if (!soft) rethrow;
+        checked.mapped.needs['no repair answer (the AI failed)'] = 1;
       }
-      checked = _check(request, answer, map, current);
     }
     if (checked.issues.isNotEmpty || checked.mapped.problems.isNotEmpty) {
       throw AuthorInvalid(checked.issues, checked.mapped.problems,
@@ -236,6 +252,11 @@ final class _Checked {
   final List<OwnLine> lost;
   final List<UnknownLookId> unknownLooks;
   final List<String> problems;
+
+  /// No blocking issue, mapping problem or lost own line: what's left are hints and unknown
+  /// look ids, which never stop a story.
+  bool get blockingFree =>
+      issues.isEmpty && mapped.problems.isEmpty && lost.isEmpty;
 }
 
 /// The repair round's line for a look id the vocabulary doesn't hold.

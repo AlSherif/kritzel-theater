@@ -86,10 +86,18 @@ final class DraftParticles {
 /// The story's staging as written: its mood look, season, opening and closing.
 final class DraftStaging {
   const DraftStaging(
-      {this.moodLook = '', this.season = '', this.opening, this.closing});
+      {this.moodLook = '',
+      this.season = '',
+      this.opening,
+      this.closing,
+      this.staged = false});
 
   final String moodLook, season;
   final DraftTransition? opening, closing;
+
+  /// Whether the answer has the staging fields at all (format 2), even blank: an older
+  /// answer has none, and a change round then keeps the story's.
+  final bool staged;
 }
 
 String _str(Object? v) => v is String ? v.trim() : '';
@@ -268,6 +276,8 @@ DraftStaging readStaging(Map<String, Object?> json) => DraftStaging(
       season: _str(json['season']),
       opening: readTransition(json['opening']),
       closing: readTransition(json['closing']),
+      staged: const ['moodLook', 'season', 'opening', 'closing']
+          .any(json.containsKey),
     );
 
 // ---------------------------------------------------------------------------------------------
@@ -379,9 +389,12 @@ SceneTransition sceneTransitionOf(DraftTransition? t, StagingReport report,
   };
 }
 
-/// A scene's look from [look]; [roleOf] names the role the light falls on.
+/// A scene's look from [look]; [roleOf] names the role the light falls on, [isRole] says
+/// whether a word is one of the cast's roles (a `lightOn` that names none is a hint and left
+/// out: an unknown role would block the story).
 SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
-    RoleId? Function(String) roleOf, StagingReport report) {
+    RoleId? Function(String) roleOf, StagingReport report,
+    {required bool Function(String) isRole}) {
   if (look == null) return SceneLook.plain;
   // Words without an axis: the request's looks say which one; an unknown first word is the
   // weather (kept; `unknownLookIds` names it for the repair round).
@@ -430,7 +443,14 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
     time: lookIdOf(timeWord, 'time', report) ?? LookIds.day,
     nightStrength: _named(TimeStrength.values, look.timeStrength,
         TimeStrength.normal, 'time strength', report),
-    lightOn: look.lightOn.isEmpty ? null : roleOf(look.lightOn),
+    lightOn: switch (look.lightOn) {
+      '' => null,
+      final who when isRole(who) => roleOf(who),
+      final who => () {
+          report.hint('look: "lightOn:$who" names no role of the cast');
+          return null;
+        }(),
+    },
     lightSources:
         look.lightSources == 'off' ? LightSources.off : LightSources.auto,
     skyBodies: look.skyBodies == 'asDrawn' ? SkyBodies.asDrawn : SkyBodies.auto,
@@ -479,6 +499,18 @@ final class StagingScene {
   };
 }
 
+/// A light kind as the answer writes it, in lower camel case (`other light`, `Window` →
+/// `otherLight`, `window`); a word outside the theater's kinds stays as written, so it is
+/// named in a hint.
+String _lightWordOfAnswer(String word) {
+  final parts = word.trim().split(RegExp(r'[_\s]+'));
+  return [
+    for (final (i, p) in parts.indexed)
+      if (p.isNotEmpty)
+        i == 0 ? p.toLowerCase() : '${p[0].toUpperCase()}${p.substring(1)}',
+  ].join();
+}
+
 final _numbered = RegExp(r'^([A-Za-z_ ]*[A-Za-z_])\s*(\d+)?$');
 final _point = RegExp(r'^point(?:\s+(-?[\d.]+)\s*,?\s+(-?[\d.]+))?$');
 
@@ -501,7 +533,7 @@ LightTarget? targetOf(String who, double x, double y, StagingScene scene,
         px.clamp(0.0, 1.0).toDouble(), py.clamp(0.0, 1.0).toDouble()));
   }
   if (_numbered.firstMatch(text) case final m?) {
-    final kind = lightKindWord(m.group(1)!.trim());
+    final kind = _lightWordOfAnswer(m.group(1)!);
     final n = int.tryParse(m.group(2) ?? '') ?? 1;
     if (LookId.isWellFormed(kind)) {
       if (!lightKindWords.contains(kind) && !scene.lightKinds.contains(kind)) {
@@ -637,9 +669,19 @@ double _clamped(
 }
 
 /// The wash of a scene's toolkit entry [w] (its preset id or its values).
+/// A toolkit entry with a [preset] plays the preset's values (`WashSpec`, `ParticleSpec`):
+/// settings beside it are kept in the spec but don't show, counted as a need.
+void _presetSettings(
+    Map<Object?, Object?> json, LookId? preset, StagingReport report) {
+  if (preset != null && _str(json['settings']).isNotEmpty) {
+    report.need('toolkit settings beside a preset (the preset plays)');
+  }
+}
+
 WashSpec washSpecOf(DraftWash w, LightTarget? target, StagingReport report) {
   final json = w.json;
   final preset = lookIdOf(_str(json['preset']), 'wash preset', report);
+  _presetSettings(json, preset, report);
   var colours = _colours(json['colours'], report);
   if (colours.length > 5) {
     report.need('a wash with more than 5 colours');
@@ -673,6 +715,8 @@ WashSpec washSpecOf(DraftWash w, LightTarget? target, StagingReport report) {
 ParticleSpec particleSpecOf(
     DraftParticles p, FigureRef? sprite, StagingReport report) {
   final json = p.json;
+  final preset = lookIdOf(_str(json['preset']), 'particle preset', report);
+  _presetSettings(json, preset, report);
   var shape = _named(ParticleShape.values, _str(json['shape']),
       ParticleShape.star, 'particle shape', report);
   if (shape == ParticleShape.sprite && sprite == null) {
@@ -689,7 +733,7 @@ ParticleSpec particleSpecOf(
   final seconds = _num(json, 'seconds', 0);
   final maxSize = shape == ParticleShape.sprite ? 90.0 : 140.0;
   return ParticleSpec(
-    preset: lookIdOf(_str(json['preset']), 'particle preset', report),
+    preset: preset,
     shape: shape,
     sprite: shape == ParticleShape.sprite ? sprite : null,
     colours: colours,
