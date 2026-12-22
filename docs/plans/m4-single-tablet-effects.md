@@ -119,3 +119,11 @@ answers above ("Measurements later as suggested."; "otherwise let's continue as 
   numbers above were taken before these fixes (the simulator stayed portrait either way, the emulator tablet is
   landscape). Rebased on `origin/main` `d98f9a5` (PRs #183, #184 merged; `docs/log.md` conflict: both kept).
 - Intent: push `feat/tablet-effects` and open the PR (pr-summary).
+- Pushed `7c74f9f`, PR #185 (https://github.com/AlSherif/kritzel-theater/pull/185); runs CI 51164457454, Platform
+  51164457189 (superseded by the next push).
+- Check of the review fixes on the iPad simulator (debug, `BENCH_DEVICE="iPad Air 11-inch (M4)"`): all four labs ran in
+  turn, 62 cases, summary printed, "none" over budget (raster p90 at most 9.4 ms). The simulator mark was still missing:
+  `HOME` is not in the app's environment either (a probe build showed `HOME=null` and no `SIMULATOR_*`); fixed by the
+  executable's path (`Platform.resolvedExecutable` contains `/CoreSimulator/`, shown by the same probe). The probe
+  file was deleted, never committed.
+- Intent: push the simulator fix and these notes.
