@@ -2,6 +2,7 @@
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
+import '../../../ai_wishes/ai_wishes_model.dart' show AiWishKind;
 import '../../../script/script.dart';
 import '../../../stage_sets/stage_sets.dart' show LightWords;
 import '../../domain/story_modifiers.dart' show moodLooks;
@@ -284,12 +285,17 @@ DraftStaging readStaging(Map<String, Object?> json) => DraftStaging(
 // Mapping.
 
 /// What the staging mapping reports: format needs (played the nearest valid way) and hints for
-/// the repair round (a target the scene doesn't have, a malformed id), neither blocking.
+/// the repair round (a target the scene doesn't have, a malformed id), neither blocking; and
+/// what the AI asked for that the app lacks ([wish]: a kind and the word as written, filtered
+/// later by the writer; plan ai-wishes-and-test-stories).
 final class StagingReport {
-  StagingReport(this.need, this.hint);
+  StagingReport(this.need, this.hint, [this.wish = _noWish]);
 
   final void Function(String) need;
   final void Function(String) hint;
+  final void Function(AiWishKind kind, String? word) wish;
+
+  static void _noWish(AiWishKind kind, String? word) {}
 }
 
 /// A look id as written, tidied (`Sunny` → `sunny`, `moonlit night` → `moonlitNight`); null
@@ -339,12 +345,13 @@ StageDirection? _side(String? word) => switch (word) {
     };
 
 T _named<T extends Enum>(List<T> values, String? word, T fallback, String what,
-    StagingReport report) {
+    StagingReport report, AiWishKind wish) {
   if (word == null || word.isEmpty) return fallback;
   for (final v in values) {
     if (v.name == word) return v;
   }
   report.need('a $what "$word"');
+  report.wish(wish, word);
   return fallback;
 }
 
@@ -355,10 +362,12 @@ Change changeOf(DraftTransition? t, Change fallback, StagingReport report,
   if (t == null) return fallback;
   for (final word in t.unknown) {
     report.need('a transition word "$word"');
+    report.wish(AiWishKind.transition, word);
   }
   final kind = switch (t.kind) {
     'cut' || 'pan' => null,
-    final k => _named(ChangeKind.values, k, fallback.kind, 'change', report),
+    final k => _named(ChangeKind.values, k, fallback.kind, 'change', report,
+        AiWishKind.transition),
   };
   if (kind == null) {
     report.need('a ${t.kind} as the opening or closing');
@@ -369,10 +378,12 @@ Change changeOf(DraftTransition? t, Change fallback, StagingReport report,
   }
   return Change(
     kind: kind == ChangeKind.crossFade && !between ? fallback.kind : kind,
-    pace: _named(ChangePace.values, t.pace, fallback.pace, 'pace', report),
-    colour: _named(
-        ChangeColour.values, t.colour, fallback.colour, 'colour', report),
-    edge: _named(ChangeEdge.values, t.edge, fallback.edge, 'edge', report),
+    pace: _named(ChangePace.values, t.pace, fallback.pace, 'pace', report,
+        AiWishKind.transition),
+    colour: _named(ChangeColour.values, t.colour, fallback.colour, 'colour',
+        report, AiWishKind.transition),
+    edge: _named(ChangeEdge.values, t.edge, fallback.edge, 'edge', report,
+        AiWishKind.transition),
     toward: kind == ChangeKind.paperWipe ? _side(t.toward) : null,
   );
 }
@@ -442,7 +453,7 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
     weather: weather ?? request.startLooks?.weather ?? LookIds.clear,
     time: lookIdOf(timeWord, 'time', report) ?? LookIds.day,
     nightStrength: _named(TimeStrength.values, look.timeStrength,
-        TimeStrength.normal, 'time strength', report),
+        TimeStrength.normal, 'time strength', report, AiWishKind.time),
     lightOn: switch (look.lightOn) {
       '' => null,
       final who when isRole(who) => roleOf(who),
@@ -621,7 +632,7 @@ LookStep? lookStepOf(
     }
   }
   final strong = _named(TimeStrength.values, strength, TimeStrength.normal,
-      'time strength', scene.report);
+      'time strength', scene.report, AiWishKind.time);
   final step = LookStep(
     weather: weather,
     time: time,
@@ -692,7 +703,7 @@ WashSpec washSpecOf(DraftWash w, LightTarget? target, StagingReport report) {
     colours = WashSpec().colours;
   }
   var region = _named(WashRegion.values, _str(json['region']), WashRegion.stage,
-      'wash region', report);
+      'wash region', report, AiWishKind.wash);
   if (region == WashRegion.target && target == null) {
     report.need('a wash around no target');
     region = WashRegion.stage;
@@ -703,9 +714,9 @@ WashSpec washSpecOf(DraftWash w, LightTarget? target, StagingReport report) {
     region: target != null ? WashRegion.target : region,
     target: target,
     motion: _named(WashMotion.values, _str(json['motion']), WashMotion.still,
-        'wash motion', report),
-    blend: _named(
-        WashBlend.values, _str(json['blend']), WashBlend.tint, 'blend', report),
+        'wash motion', report, AiWishKind.wash),
+    blend: _named(WashBlend.values, _str(json['blend']), WashBlend.tint,
+        'blend', report, AiWishKind.wash),
     speed: _clamped(_num(json, 'speed', 3), 0, 12, 'a wash speed', report),
     angleDeg: _num(json, 'angleDeg', 0),
   );
@@ -718,7 +729,7 @@ ParticleSpec particleSpecOf(
   final preset = lookIdOf(_str(json['preset']), 'particle preset', report);
   _presetSettings(json, preset, report);
   var shape = _named(ParticleShape.values, _str(json['shape']),
-      ParticleShape.star, 'particle shape', report);
+      ParticleShape.star, 'particle shape', report, AiWishKind.particles);
   if (shape == ParticleShape.sprite && sprite == null) {
     report.need('sprite particles without a figure');
     shape = ParticleShape.star;
@@ -738,7 +749,7 @@ ParticleSpec particleSpecOf(
     sprite: shape == ParticleShape.sprite ? sprite : null,
     colours: colours,
     source: _named(ParticleSource.values, _str(json['source']),
-        ParticleSource.target, 'particle source', report),
+        ParticleSource.target, 'particle source', report, AiWishKind.particles),
     speed:
         _clamped(_num(json, 'speed', 160), 10, 900, 'a particle speed', report),
     directionDeg: direction < 0 ? null : direction % 360,

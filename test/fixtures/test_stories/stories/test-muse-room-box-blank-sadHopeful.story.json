@@ -1,0 +1,440 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-room-box-blank-sadHopeful",
+  "title": "[Muse] Das Mädchen und die kleine Kiste",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-room"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [],
+   "tone": "sadHopeful",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-room"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "sample-room-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "sample-room-8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.51,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es regnet leise an den Fenstern. Das Mädchen steht bei ihrer kleinen Kiste.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oma, ich vermisse dich so sehr.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.58,
+         "y": 0.66
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Sei nicht traurig, sagt mein Kopf. Ich schüttle die Kiste, dann wird alles gut.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "kiste",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "wait",
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Es klappt nicht. Die Kiste bleibt still und meine Traurigkeit bleibt auch.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "rainy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "clouds": "clouds.rain",
+        "rain": "rain.drizzle"
+       },
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.58,
+         "y": 0.66
+        },
+        "facing": "left",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Warte. Ich schüttle nicht mehr. Ich höre zu.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "focus",
+        "target": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "hint": "shimmer",
+        "strength": "normal"
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "strength": "soft",
+        "colour": "warm"
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ganz leise hört sie das kleine Lied, das Oma immer für sie summte.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Das Lied ist noch da. Oma ist nah, auch wenn sie weit weg wohnt.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 0.65
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Sonne kommt heraus und ein Regenbogen leuchtet am Fenster.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rainbow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": "rainbow.glowing"
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "to": null,
+        "directionDeg": null,
+        "strength": "soft",
+        "spec": {
+         "preset": "particles.hearts",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Wir bleiben verbunden, mit dem Lied und der Kiste. Danke, Oma.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Traurig und warm zugleich geht das Mädchen in den Abend und summt weiter.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "rainbow": "rainbow.glowing"
+       },
+       "mood": "sadHopeful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "sadHopeful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

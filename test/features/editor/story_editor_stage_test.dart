@@ -22,7 +22,6 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_pro
 import 'package:kritzel_theater/features/editor/editor.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';

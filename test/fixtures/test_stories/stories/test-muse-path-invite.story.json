@@ -1,0 +1,526 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-path-invite",
+  "title": "[Muse] Hoppel lädt zum Fest ein",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-animals",
+   "sample-cat",
+   "sample-owl"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Hoppel wandert von seinem Gehege zur Katze und dann zur Eule, um alle zu seinem Fest einzuladen.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "test-set-path"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "hoppel",
+      "name": "Hoppel",
+      "figure": "sample-animals-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "brauni",
+      "name": "Brauni",
+      "figure": "sample-animals-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "quaki",
+      "name": "Quaki",
+      "figure": "sample-animals-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die kleine Katze",
+      "figure": "sample-cat-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "eule",
+      "name": "die Eule",
+      "figure": "sample-owl-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "test-set-path/test-set-path-0"
+      },
+      "onStage": [
+       {
+        "role": "brauni",
+        "at": {
+         "x": 0.55,
+         "y": 0.45
+        },
+        "facing": "right",
+        "scale": 0.37459599224305107,
+        "figure": null
+       },
+       {
+        "role": "quaki",
+        "at": {
+         "x": 0.42,
+         "y": 0.44
+        },
+        "facing": "right",
+        "scale": 0.28093083387201034,
+        "figure": null
+       },
+       {
+        "role": "hoppel",
+        "at": {
+         "x": 0.31,
+         "y": 0.43
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Hoppel möchte ein kleines Fest machen und alle Freunde einladen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Ich wandere jetzt zur kleinen Katze und dann zur Eule.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "brauni"
+        },
+        "text": "Viel Spaß unterwegs, Hoppel. Bring uns gern Neuigkeiten mit!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "quaki"
+        },
+        "text": "Ja, komm bald wieder. Wir freuen uns auf dein Fest!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.85,
+         "y": 0.55
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "exit",
+        "role": "hoppel",
+        "toward": "right",
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "test-set-path/test-set-path-1"
+      },
+      "onStage": [
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.66,
+         "y": 0.65
+        },
+        "facing": "left",
+        "scale": 1.562315066871819,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "test-set-path/test-set-path-1"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "katze"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "hoppel",
+        "to": {
+         "x": 0.35,
+         "y": 0.65
+        },
+        "from": "left",
+        "scale": 0.2171945701357466,
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hallo, kleine Katze! Willst du zu meinem Fest kommen?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh, wie schön! Ich bringe ein kleines Herz mit. Gern komme ich mit.",
+        "recording": null
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": {
+         "type": "role",
+         "role": "katze"
+        },
+        "to": null,
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.hearts",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "wiggle",
+        "role": "katze",
+        "durationMs": 1000
+       },
+       {
+        "type": "lightingEnd",
+        "kind": "particles",
+        "target": {
+         "type": "role",
+         "role": "katze"
+        }
+       },
+       {
+        "type": "move",
+        "role": "hoppel",
+        "to": {
+         "x": 0.8,
+         "y": 0.65
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "exit",
+        "role": "hoppel",
+        "toward": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "exit",
+        "role": "katze",
+        "toward": "right",
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "test-set-path/test-set-path-2"
+      },
+      "onStage": [
+       {
+        "role": "eule",
+        "at": {
+         "x": 0.5,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "test-set-path/test-set-path-2"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "eule"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "hoppel",
+        "to": {
+         "x": 0.25,
+         "y": 0.85
+        },
+        "from": "left",
+        "scale": 0.2792501616031028,
+        "durationMs": 3000
+       },
+       {
+        "type": "enter",
+        "role": "katze",
+        "to": {
+         "x": 0.38,
+         "y": 0.85
+        },
+        "from": "left",
+        "scale": 1.2498520534974553,
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hoppel"
+        },
+        "text": "Hallo, Eule! Willst du zu meinem Fest kommen?",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "eule",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "eule"
+        },
+        "text": "Oho, ich habe dich gehört, Hoppel. Ja, ich komme sehr gern zu deinem Fest.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Das wird ein schönes Fest mit all unseren Freunden.",
+        "recording": null
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": null,
+        "to": null,
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.fallingLeaves",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "bounce",
+        "role": "hoppel",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und so gehen Hoppel, die kleine Katze und die Eule gemeinsam zum Fest.",
+        "recording": null
+       },
+       {
+        "type": "lightingEnd",
+        "kind": "particles",
+        "target": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": "autumn"
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "autumn"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "dreamy",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -800,3 +800,70 @@ check in planning mode (2026-12-22) on the developer switch and the push paths. 
   no native or build-config change.
 
 Approved by the owner on 2026-12-22 (revision 2 applies the answers).
+
+## Execution notes (nonbinding)
+- Start 2026-12-22: branch `feat/ai-wishes-and-test-stories` from `origin/main` `fd9325d` (baseline `e1e194b`; the
+  commits since touch only docs, `integration_test/support/start_app.dart` and `speaker_cues_test.dart`, nothing the
+  plan relies on). Worktree clean before the first edit.
+- T1 done: the part `ai_wishes` (model, filter, `PreferencesAiWishLog`), `parts.stories` and the level-2 diagram
+  (moved forward from T7 so the boundary check stays at 0). The part's entry exports the screen, so the screen file
+  and its l10n (T4) came in the same commit. `wishOf` also blocks a dotted word when one of its parts is a text word
+  (a stricter reading of the filter). When the list is full and a kind has no unnamed row yet, that row is added
+  (unnamed rows are bounded by the kinds).
+- T2 done: `StagingReport.wish` (optional third callback), `MappedAnswer.asked`, `AuthoredStory.asked`; the author's
+  filter is a private `_askedOf`. Beyond the plan's table, `_named` for a wash region, motion or blend reports
+  `wash` and for a particle shape or source `particles` (the same "missing option" signal; one-line reason: every
+  `_named` fallback is a word the format lacks). The blocked words also include the first answer's texts (a word
+  the repair took away is still story text) and the figures' facts (what, summary, drawing title, tags) and stage
+  set tags, a superset of the plan's list. Tests in `staging_test.dart` (group "what the AI asked for").
+- T3 done: `WriteStory(wishes:)` records in `write`/`change` (also the own-lines-lost story and late ones) through
+  `_recordWishes`, which swallows a throwing or failing log; tests in `write_story_test.dart`.
+- T4 done: `AiWishesScreen` (Copy, Clear with confirmation, empty state), the stories barrel export, the hub entry
+  `settingsAiWishes` after the AI settings; widget tests at the four sizes in EN and DE; the hub test also checks
+  that no developer entry shows without the define.
+- T5 done (code in `0fdb31a`): `lib/app/developer/` (`kritzelDev`, `installTestPack`/`loadTestPack`,
+  `DeveloperScreen`/`DeveloperEntry`), the hub's one line, the guard test, `scripts/check_release_bundle.py`,
+  `scripts/dev_build.py`. Adjustments: the loader also refuses a pack with drawings or with an id not starting with
+  `test-` (so a pack can't shadow a real sample), and serves only the files it verified (read once, from memory);
+  the guard's "no file in lib/ names test/fixtures…" rule skips comment lines (two existing comments point at
+  `test/fixtures/drawings/real`); `developer_build.dart`'s doc comment avoids writing the define as `NAME=value` so the
+  file passes the switch scan without an allowlist entry. Local checks: `check_release_bundle.py --self-test`
+  passed (6 cases); `flutter build apk --release` → "554 files, 173 Flutter assets, 3 AOT binaries, 54 fixture
+  hashes … OK"; `dev_build.py apk --mode release` → FAIL on the marker in all three `libapp.so` (exit 1), as expected.
+- T6 live run (2026-12-22): 30 of 30 test stories written (15 jobs × Muse Ember 1.1 and Haiku 5.5, effort low), every
+  one valid, 29 on the first answer and 1 repaired (Haiku owl-night, 2 sends); privacy violations 0; spend
+  **0.0584 USD** of 0.10 (the key's usage 3.7213 → 3.7797 USD; two of them, the cat-hearts pair, in a first probe run
+  of 0.0043). Kept and committed at once: `test/fixtures/test_stories/` (328 KB; commit "test(stories): keep the
+  written test stories"); the format test passes (33). Answers and raw responses outside the repository in
+  `../kritzel-theater-evaldata/test-pack/`.
+- T6 done (`fe73985`, push fix `5677bd4`): `tool/test_pack/` (recipes, build, the opt-in tool), `answerRecord`'s
+  `asked`, `scripts/push_test_pack.py`, the format test (33) and the dry tests. Adjustments: `adb push` can't create
+  folders below `Android/data` on API 34 ("secure_mkdirs failed"), so the script pushes to `/data/local/tmp` and copies
+  with the shell (still no `run-as`, every build mode); the build-only switch `KRITZEL_TEST_PACK_BUILD_ONLY=1` for the
+  push script. Device check on the emulator (Pixel 7, API 34): a **profile** developer build, push, "Load test
+  stories" → "30 test stories loaded, 0 removed before; 0 can't play"; the meadow storm and the room by night played.
+  A **release** build closes at start in `flutter_onnxruntime` (JNI `java_class == null`, most likely R8), the store
+  release APK without the define too, so it is not this plan's; recorded as a `TASKS.md` follow-up (a Gradle build
+  type change, out of this plan's scope). T5's iOS check: `flutter build ios --release --no-codesign` → bundle check
+  OK; with the define → FAIL on the marker in `App.framework/App`; `Generated.xcconfig` reset with
+  `flutter build ios --config-only` (no define).
+- T7 done (`21ba13c`, `f845071`): the evals record `asked` and write `wishes.md`; ADR-0029 and its index;
+  architecture §5 and §8 (privacy, developer builds); `stories.md` (the part, the diagram, Writing); `looks.md`
+  ("What the AI asked for", "Test stories on a device", "On a test phone"); FIRST_DRAFT, CLAUDE.md, TASKS.md (both
+  lines ticked, the writer-looks player follow-up ticked as covered, follow-ups: scan wishes, the bundle check with
+  the build-flavours APK job, the beta's store-build rule, the release crash), `docs/log.md`. OKF validator
+  conformant (2 known warnings); boundaries 0 violations.
+- T8 done (`411c47d`): `integration_test/ai_wishes_test.dart` (the fake writer's scene look "aurora night"; one-tap
+  idea, then settings → "What the AI asked for": weather `aurora` in 1 story, Copy, Clear); passed on the Android
+  emulator (phone, `flutter drive`).
+- Gates (2026-12-22): `dart format` 0 changed; `flutter analyze` no issues; `flutter test` 3844 passed, 20 skipped;
+  `check_boundaries.py` 0; `check_spdx.py` 0; `check_licenses.sh` passed (no new dependency); OKF validator
+  conformant; `check_release_bundle.py --self-test` passed. `/code-review` (medium) running.
+- `/code-review` (medium, `origin/main...feat/ai-wishes-and-test-stories`): 5 findings, all confirmed and fixed:
+  the filter now also blocks camel-case words of a compound (`lenaNight`), placed figures' names, descriptions and
+  tags, the plates' facts (`StoryRequest.familyTexts`, beside `describe`) and a change round's change texts
+  (`4f95e4e`); `keepTestStories` merges into the kept folder instead of replacing it (`b389c96`); "Load test stories"
+  also replaces the stored `test-` stage sets (`6b2ff49`; `stories.dart` now exports `StageSetLibrary` and
+  `stageSetLibraryProvider` for the composition root, an additive interface change, and 17 now-redundant imports
+  went with `dart fix`). Affected tests 756 passed; analyze clean.
+- Intent: push `feat/ai-wishes-and-test-stories` and open the PR (not merged by this session).

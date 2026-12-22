@@ -236,6 +236,43 @@ final class StoryRequest {
   bool get hasOptional =>
       places.any((p) => p.optional) || figures.any((f) => f.optional);
 
+  /// Every text of the family's this request carries to the writer (the privacy filter's
+  /// blocked words, ADR-0029): the prompt, the own lines, each figure's facts, each stage set's
+  /// title, setting and tags, each placed figure's name, description and tags, and the facts
+  /// of the screens' plates. Kept beside [describe], which sends them.
+  Iterable<String> get familyTexts sync* {
+    Iterable<String> factsTexts(FigureFacts facts) => [
+          facts.name,
+          facts.what,
+          facts.summary,
+          facts.drawingTitle,
+          facts.looks,
+          facts.light,
+          ...facts.tags,
+          ...facts.glow,
+        ].nonNulls;
+    if (brief.prompt case final prompt?) yield prompt;
+    for (final line in ownLines) {
+      if (line.speaker case final speaker?) yield speaker;
+      yield line.text;
+    }
+    for (final figure in figures) {
+      if (figure.facts case final facts?) yield* factsTexts(facts);
+    }
+    for (final place in places) {
+      final set = place.stageSet;
+      yield* [set.title, set.setting].nonNulls;
+      yield* set.tags;
+      for (final placed in place.screen.figures) {
+        yield* [placed.name, placed.description].nonNulls;
+        yield* placed.tags;
+      }
+    }
+    for (final facts in _plates.values) {
+      yield* factsTexts(facts);
+    }
+  }
+
   /// The request's input as text (the writer's user message): the places, the figures, the
   /// drawings' look and the family's wish. With [only] (a follow-up on a story: a change round,
   /// a repair), the places and figures the story uses in full and the others by id and name, so

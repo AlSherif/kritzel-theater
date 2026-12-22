@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:kritzel_theater/features/resources/resources.dart'
     show SystemMark;
 
+import '../../ai_wishes/ai_wishes_model.dart' show AiWishLog;
 import '../../library/library.dart'
     show
         ScriptedStory,
@@ -131,7 +134,9 @@ final class ChangeFailed extends ChangeEnd {
 /// behind the brief's stage sets, and those of the library's candidates the story uses), makes
 /// the draft ([draftOf]) and stores it at once; a story that arrives after the caller stopped
 /// waiting is kept as a draft (it is paid for; owner: never drop AI output). Callers ask for
-/// consent and the cost gate before a send.
+/// consent and the cost gate before a send. Each story the writer returns ([write], [change],
+/// also one without the family's lost lines or one that arrives late) has what its AI asked for
+/// counted in [AiWishLog] (plan ai-wishes-and-test-stories); a failing log never fails a write.
 final class WriteStory {
   WriteStory({
     required StoryRequestSource material,
@@ -139,17 +144,27 @@ final class WriteStory {
     required StoryLibrary library,
     DateTime Function() clock = DateTime.now,
     String Function() newId = newStoryId,
+    AiWishLog wishes = AiWishLog.none,
   })  : _material = material,
         _author = author,
         _library = library,
         _clock = clock,
-        _newId = newId;
+        _newId = newId,
+        _wishes = wishes;
 
   final StoryRequestSource _material;
   final ScriptAuthor _author;
   final StoryLibrary _library;
   final DateTime Function() _clock;
   final String Function() _newId;
+  final AiWishLog _wishes;
+
+  /// Counts what [authored]'s AI asked for, in the background; never fails.
+  void _recordWishes(AuthoredStory authored) {
+    if (authored.asked.isEmpty) return;
+    unawaited(Future.sync(() => _wishes.record(authored.asked))
+        .then<void>((_) {}, onError: (Object _) {}));
+  }
 
   /// The writer's request for [brief] in [language]; [withLibrary] adds the library's
   /// candidates; with [script], what that story uses joins the brief's.
@@ -192,7 +207,11 @@ final class WriteStory {
     final AuthoredStory authored;
     try {
       authored = await _author.write(ready);
+      _recordWishes(authored);
     } on AuthorProblem catch (problem) {
+      if (problem case AuthorOwnLinesLost(story: final lost?)) {
+        _recordWishes(lost);
+      }
       if (!(waiting?.call() ?? true) &&
           problem is AuthorOwnLinesLost &&
           problem.story != null) {
@@ -255,7 +274,11 @@ final class WriteStory {
     try {
       authored = await _author.change(ready, _scriptOf(story), changes,
           title: story.title);
+      _recordWishes(authored);
     } on AuthorProblem catch (problem) {
+      if (problem case AuthorOwnLinesLost(story: final lost?)) {
+        _recordWishes(lost);
+      }
       if (!(waiting?.call() ?? true) &&
           problem is AuthorOwnLinesLost &&
           problem.story != null) {

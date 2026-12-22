@@ -21,6 +21,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../support/real_photos.dart';
 import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
+import 'ai_wishes_report.dart' show askedJson, wishesTable;
 import 'cut_out/cut_out_paths.dart';
 
 // The one-tap chain's live check (plan one-tap-story, T6): per real photo the scan with a
@@ -313,7 +314,8 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
               'cast': [
                 for (final c in run.story!.script.cast)
                   {'name': c.name, 'figure': c.figure?.id},
-              ]
+              ],
+              'asked': askedJson(run.story!.asked),
             });
           } on AuthorProblem catch (problem) {
             run.storyFailure = problem.runtimeType.toString();
@@ -336,6 +338,12 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
   File(config.reportPath)
     ..createSync(recursive: true)
     ..writeAsStringSync(oneTapReport(config, runs));
+  // What the AI asked for (plan ai-wishes-and-test-stories): beside the report.
+  File('${File(config.reportPath).parent.path}/wishes.md')
+      .writeAsStringSync(wishesTable({
+    for (final r in runs)
+      if (r.story case final story?) r.photo: story.asked,
+  }, modelOf: (_) => config.storyModel));
   return runs;
 }
 

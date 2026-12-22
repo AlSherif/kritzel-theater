@@ -1,0 +1,649 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-meadow-storm",
+  "title": "[Muse] Picknick, Donner und Sonnenschein",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-meadow"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Ein Picknick auf der Wiese, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-meadow"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "sonne",
+      "name": "die große Sonne",
+      "figure": "sample-meadow-5",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "grosse",
+      "name": "die große Schwester",
+      "figure": "sample-meadow-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kindblau",
+      "name": "das Kind in Blau",
+      "figure": "sample-meadow-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "Mädchen mit Zopf",
+      "figure": "sample-meadow-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "die kleine Schwester",
+      "figure": "sample-meadow-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ganzkleine",
+      "name": "ganz kleine Schwester",
+      "figure": "sample-meadow-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.42
+        },
+        "facing": "left",
+        "scale": 1.4185013876040704,
+        "figure": null
+       },
+       {
+        "role": "grosse",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "kindblau",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "ganzkleine",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ein sonniger Tag! Fünf Freundinnen machen ein Picknick auf der Wiese.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "grosse"
+        },
+        "text": "Kommt, wir legen uns in die Sonne und teilen unser Essen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kindblau"
+        },
+        "text": "Ja! Ich habe Brot und Erdbeeren mitgebracht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Und ich habe Saft in der Flasche. Das wird lecker!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleine",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Hoch die Hände, wir sind alle zusammen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ganzkleine"
+        },
+        "text": "Die Sonne lacht, und ich lache mit.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "sonne",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Sonne scheint warm. Doch am Himmel werden die Wolken dunkler.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Auf der Wiese liegt eine bunte Picknickdecke mit Brot, Erdbeeren und einer Saftflasche.",
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.42
+        },
+        "facing": "left",
+        "scale": 1.4185013876040704,
+        "figure": null
+       },
+       {
+        "role": "grosse",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "kindblau",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "ganzkleine",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Hört ihr das? Es grollt in der Ferne. Ein Gewitter kommt!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "thunder",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": "lightning.forked"
+       },
+       {
+        "type": "stageEffect",
+        "kind": "thunder",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Oje, es blitzt! Ich rücke ganz nah zu dir.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "kleine",
+        "to": {
+         "x": 0.52,
+         "y": 0.51
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "move",
+        "role": "ganzkleine",
+        "to": {
+         "x": 0.56,
+         "y": 0.52
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "grosse"
+        },
+        "text": "Keine Sorge, wir bleiben zusammen. Bald ist es vorbei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kindblau"
+        },
+        "text": "Wir halten die Decke fest und warten gemeinsam.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "stormy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.79,
+         "y": 0.42
+        },
+        "facing": "left",
+        "scale": 1.4185013876040704,
+        "figure": null
+       },
+       {
+        "role": "grosse",
+        "at": {
+         "x": 0.24,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "kindblau",
+        "at": {
+         "x": 0.36,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "ganzkleine",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Donner wird leiser. Der Regen hört auf, und die Sonne kommt wieder.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "sonne",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ganzkleine"
+        },
+        "text": "Sieh nur! Die Sonne ist wieder da!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rainbow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": "rainbow.bright"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kindblau"
+        },
+        "text": "Ein Regenbogen! Rot, Gelb, Grün und Blau.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "zopf",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Wir haben es geschafft, zusammen im Gewitter!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "grosse"
+        },
+        "text": "Jetzt essen wir weiter. Die Wiese glänzt in der Sonne.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Nach dem Gewitter lachen alle wieder unter Sonne und Regenbogen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}
