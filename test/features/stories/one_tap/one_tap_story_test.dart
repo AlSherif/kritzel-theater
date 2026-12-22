@@ -21,6 +21,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
+import '../writing/look_vocabulary_fixture.dart';
 
 // The one-tap story's orchestration (plan one-tap-story, T3): a fake chain that "cuts" two
 // figures per picture into the harness's real drawing library, the real stage set core and
@@ -101,7 +102,8 @@ void main() {
             stageSets: h.stageSets,
             flats: StageSetFlats(h.stageSets, _Painter())),
         writer: WriteStory(
-          material: material ?? StoryMaterial(h.library, h.stageSets),
+          material: material ??
+              StoryMaterial(h.library, h.stageSets, looks: shippedVocabulary),
           author: author,
           library: library ?? h.stories,
           clock: () => DateTime.utc(2026, 12, 20, 9),
@@ -489,7 +491,8 @@ void main() {
 
     StoryMakerController maker(MakerInputs inputs) => StoryMakerController(
           writer: WriteStory(
-            material: StoryMaterial(h.library, h.stageSets),
+            material:
+                StoryMaterial(h.library, h.stageSets, looks: shippedVocabulary),
             author: author,
             library: h.stories,
             newId: () => 's-maker-${made++}',

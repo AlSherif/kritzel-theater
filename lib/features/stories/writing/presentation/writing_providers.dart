@@ -16,6 +16,7 @@ import '../domain/script_author.dart';
 import '../domain/story_translator.dart';
 import '../domain/translate_story_use_case.dart';
 import '../domain/write_story_use_case.dart';
+import 'look_vocabulary_provider.dart';
 
 /// The writer (plan script-author): on `ai_access`'s gateway, the story slot.
 final scriptAuthorProvider = Provider<ScriptAuthor>(
@@ -26,6 +27,8 @@ final scriptAuthorProvider = Provider<ScriptAuthor>(
 final storyMaterialProvider = Provider<StoryMaterial>((ref) => StoryMaterial(
       ref.watch(figureCatalogProvider),
       ref.watch(stageSetLibraryProvider),
+      looks: ref.watch(lookVocabularyProvider),
+      lights: ref.watch(lightLookupProvider),
       usage: ref.watch(storiesResourceUsageProvider),
       tagLabels: fixedTagLabelsIn,
     ));

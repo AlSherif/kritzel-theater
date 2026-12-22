@@ -2,11 +2,16 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show screenRefOf;
+import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart'
+    show lightKindWord;
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'writing_fixtures.dart';
 
 void main() {
+  _looksTests();
   test('places are the screens in path order, figures the chosen then placed',
       () {
     final request = meadowRequest();
@@ -168,5 +173,65 @@ void main() {
       const BackgroundFigure(StageSetId('set1'), ScreenId('a'),
           PlacedFigureId('pt'), FigureRef('tree')),
     ]);
+  });
+}
+
+void _looksTests() {
+  test(
+      'a place lists its lights by kind and number, a figure its light words '
+      '(plan writer-looks, Decision 1)', () {
+    final facts = {
+      ...meadowFacts,
+      const FigureRef('cat'): FigureFacts(
+          name: 'Mimi', what: 'Laterne', light: 'lamp', glow: const ['golden']),
+    };
+    final request = (buildStoryRequest(meadowBrief(),
+            language: 'de',
+            stageSets: [meadowSet()],
+            facts: facts,
+            lights: {
+              screenRefOf(const StageSetId('set1'), const ScreenId('a')): [
+                (kind: 'window', glow: const ['optional']),
+                (kind: 'other_light', glow: const <String>[]),
+                (kind: 'window', glow: const <String>[]),
+              ],
+            }) as StoryRequestReady)
+        .request;
+    expect(
+        request.inputText,
+        contains('window 1 (optional: glows only with a glow step); '
+            'otherLight; window 2.'));
+    expect(request.inputText, contains('a light: lamp (golden)'));
+    expect(lightKindWord('other_light'), 'otherLight');
+  });
+
+  test(
+      'the tone\'s start looks and, for one picture without a prompt, more '
+      'scenes (Decision 9)', () {
+    final boring = meadowRequest(
+        brief: meadowBrief(prompt: null, tone: 'unbearablyBoring'),
+        language: 'en');
+    expect(
+        boring.inputText,
+        contains('mood look boring; weather cloudy; time day (cloudy all '
+            'through); the look picks the variants lightning.lame'));
+    // The meadow set has two screens: no sentence.
+    expect(boring.inputText, isNot(contains('two or three scenes')));
+    final meadow = meadowSet();
+    final one = StageSet(
+        id: const StageSetId('one'),
+        title: meadow.title,
+        screens: [meadow.screens.first],
+        createdAt: meadow.createdAt,
+        updatedAt: meadow.updatedAt);
+    StoryRequest onOne(String? prompt) => (buildStoryRequest(
+            StoryBrief(prompt: prompt, stageSets: const [StageSetId('one')]),
+            language: 'en',
+            stageSets: [one],
+            facts: meadowFacts) as StoryRequestReady)
+        .request;
+    expect(
+        onOne(null).inputText, contains('two or three scenes on this place'));
+    expect(onOne('A ball').inputText, isNot(contains('two or three scenes')));
   });
 }

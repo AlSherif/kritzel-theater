@@ -37,7 +37,8 @@ void main() {
     expect(merged.cast.map((c) => c.id), [a.id, b.id]);
   });
 
-  test('a changed scene keeps the look the writer doesn\'t stage yet', () {
+  test('an answer without a look (an older answer) keeps the scene\'s look',
+      () {
     final looked = s2.copyWith(look: SceneLook(weather: LookIds.rainy));
     final changed = scene('s2', b.id, 'two, louder');
     final merged =
@@ -111,7 +112,9 @@ void main() {
     expect(merged.cast.map((c) => c.id), [a.id, b.id]);
   });
 
-  group('what the writer can\'t stage yet survives a change round', () {
+  group(
+      'what the writer isn\'t sent survives a change round (plan writer-looks)',
+      () {
     StoryScript merge(Scene old, Scene changed) =>
         mergeChangedScenes(StoryScript(cast: [a, b], scenes: [s1, old]),
             order: const [SceneEntry.existing('s1'), SceneEntry.existing('s2')],
@@ -120,89 +123,73 @@ void main() {
             mood: StoryMood.cheerful,
             style: StoryStyle.paper);
 
-    test('the scene change: the answer\'s plain fade keeps the old change', () {
-      const iris = Change(
-          kind: ChangeKind.iris,
-          pace: ChangePace.slow,
-          colour: ChangeColour.black,
-          at: StagePoint(0.3, 0.4));
-      final old = s2.copyWith(transition: iris);
-      final faded = scene('s2', b.id, 'two, louder')
-          .copyWith(transition: const Change(colour: ChangeColour.paper));
-      expect(merge(old, faded).scenes[1].transition, iris);
-      // A cut or a pan the writer picked stays.
-      final cut = scene('s2', b.id, 'two').copyWith(transition: const Cut());
-      expect(merge(old, cut).scenes[1].transition, const Cut());
-    });
-
-    test('lighting steps, thunder and the rainbow go back where they stood',
-        () {
-      final glow = GlowStep(RoleTarget(b.id));
-      const thunder = StageEffectStep(StageEffectKind.thunder);
-      const end = LightingEnd();
-      final old = Scene(id: 's2', timeline: [
-        glow,
-        SayStep(RoleSpeaker(b.id), 'two'),
-        TogetherStep([SayStep(RoleSpeaker(b.id), 'and'), thunder]),
-        end,
-      ]);
-      final answer = Scene(id: 's2', timeline: [
-        SayStep(RoleSpeaker(b.id), 'two, louder'),
-        SayStep(RoleSpeaker(b.id), 'and'),
-      ]);
-      final steps = merge(old, answer).scenes[1].timeline;
-      expect(steps.map((s) => s.runtimeType), [
-        GlowStep,
-        SayStep,
-        StageEffectStep,
-        SayStep,
-        LightingEnd,
-      ]);
-      expect(identical(steps[0], glow), isTrue);
-      expect(identical(steps[2], thunder), isTrue);
-      expect(identical(steps[4], end), isTrue);
-    });
-
-    test('a stage effect keeps its variant by kind and order', () {
-      final old = Scene(id: 's2', timeline: [
+    test('the answer\'s scene change and variants are the writer\'s now', () {
+      const iris = Change(kind: ChangeKind.iris, pace: ChangePace.slow);
+      final old = s2.copyWith(transition: iris, timeline: [
         const StageEffectStep(StageEffectKind.rain,
             variant: LookId('rain.drizzle')),
         SayStep(RoleSpeaker(b.id), 'two'),
       ]);
-      final answer = Scene(id: 's2', timeline: [
-        const StageEffectStep(StageEffectKind.rain, intensity: 0.9),
-        SayStep(RoleSpeaker(b.id), 'two, wetter'),
-      ]);
-      final rain =
-          merge(old, answer).scenes[1].timeline.first as StageEffectStep;
-      expect(rain.variant, const LookId('rain.drizzle'));
-      expect(rain.intensity, 0.9);
+      final answer = scene('s2', b.id, 'two, louder').copyWith(
+          transition: const Change(colour: ChangeColour.paper),
+          timeline: [
+            const StageEffectStep(StageEffectKind.rain, intensity: 0.9),
+            SayStep(RoleSpeaker(b.id), 'two, wetter'),
+          ]);
+      final merged = merge(old, answer).scenes[1];
+      expect(merged.transition, const Change(colour: ChangeColour.paper));
+      expect((merged.timeline.first as StageEffectStep).variant, isNull);
     });
 
-    test('a scene without held steps or variants is the answer itself', () {
+    test('a step this app can\'t show goes back where it stood', () {
+      final opaque = OpaqueStep(JsonExtras({'type': 'hologram', 'who': 'b'}));
+      final glow = GlowStep(RoleTarget(b.id));
+      final old = Scene(id: 's2', timeline: [
+        opaque,
+        SayStep(RoleSpeaker(b.id), 'two'),
+        TogetherStep([SayStep(RoleSpeaker(b.id), 'and'), opaque]),
+      ]);
+      final answer = Scene(id: 's2', timeline: [
+        SayStep(RoleSpeaker(b.id), 'two, louder'),
+        SayStep(RoleSpeaker(b.id), 'and'),
+        glow,
+      ]);
+      final steps = merge(old, answer).scenes[1].timeline;
+      expect(steps.map((s) => s.runtimeType), [
+        OpaqueStep,
+        SayStep,
+        OpaqueStep,
+        SayStep,
+        GlowStep,
+      ]);
+      expect(identical(steps[4], glow), isTrue);
+    });
+
+    test('a scene without held steps is the answer itself', () {
       final answer = scene('s2', b.id, 'two, louder');
       expect(identical(merge(s2, answer).scenes[1], answer), isTrue);
     });
   });
 
   test(
-      'a change round sends no together of one and holds back what it can\'t stage',
-      () {
+      'a change round sends every staged step, no together of one, and holds '
+      'back only what it can\'t show', () {
+    final opaque = OpaqueStep(JsonExtras({'type': 'hologram'}));
     final line = SayStep(RoleSpeaker(b.id), 'and');
-    expect(sentPart(TogetherStep([line, GlowStep(RoleTarget(b.id))])), line);
-    expect(sentPart(TogetherStep([const LightingEnd(), const LightingEnd()])),
-        isNull);
-    final both = TogetherStep([line, const BounceStep(RoleId('b'))]);
+    expect(sentPart(TogetherStep([line, opaque])), line);
+    expect(sentPart(TogetherStep([opaque, opaque])), isNull);
+    final both = TogetherStep([line, GlowStep(RoleTarget(b.id))]);
     expect(identical(sentPart(both), both), isTrue);
-    final three = sentPart(TogetherStep([
-      line,
-      const BounceStep(RoleId('b')),
+    for (final step in [
+      const StageEffectStep(StageEffectKind.thunder),
       const StageEffectStep(StageEffectKind.rainbow),
-    ]));
-    expect((three as TogetherStep).steps, hasLength(2));
-    expect(
-        sentToWriter(const StageEffectEnd(StageEffectKind.thunder)), isFalse);
-    expect(sentToWriter(const StageEffectStep(StageEffectKind.rain)), isTrue);
+      const LightingEnd(),
+      const LookStep(weather: LookId('rainy')),
+      WashStep(WashSpec()),
+    ]) {
+      expect(sentToWriter(step), isTrue, reason: '$step');
+    }
+    expect(sentToWriter(opaque), isFalse);
   });
 
   test('rolesOf finds every role a scene uses', () {

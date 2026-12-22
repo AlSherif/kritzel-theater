@@ -203,12 +203,15 @@ void main() {
   });
 
   test(
-      'the instructions ask for the end step and a weather step, and fit the '
-      'limits with the longest input', () {
+      'the instructions ask for the end step, a look per scene and the '
+      'staging rules, and fit the limits with the longest input', () {
     final instructions = storyInstructions(task: writeTask);
     expect(instructions, contains('write an "end" step'));
     expect(instructions,
-        contains('the first step of every scene is one effect step'));
+        contains('A scene\'s weather and time of day are its "look"'));
+    expect(instructions, contains('the story is king'));
+    expect(instructions, contains('an optional one only with a glow step'));
+    expect(instructions, contains('"neutral" weather switches every look off'));
     expect(instructions, isNot(contains('curtain')));
     for (final task in [writeTask, changeTask, repairTask, repairChangeTask]) {
       expect(storyInstructions(task: task).length + maxStoryInputCharacters,

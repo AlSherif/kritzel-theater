@@ -17,6 +17,7 @@ import '../data/library_plate_store.dart';
 import '../data/pack_sample_stage_sets.dart';
 import '../data/stories_database.dart';
 import '../domain/sample_stage_sets.dart';
+import '../domain/screen_lights.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_flats.dart';
 import '../domain/stage_set_analysis.dart';
@@ -57,12 +58,18 @@ final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
 final sampleStageSetsProvider = Provider<SampleStageSets>(
     (ref) => PackSampleStageSets(ref.watch(stageSetLibraryProvider)));
 
+/// The light words of figures and the light sources of plates, read from `drawings`' figure
+/// catalog (plan lights-and-toolkit); the writer lists a place's lights with it (plan
+/// writer-looks).
+final lightLookupProvider = Provider<LightLookup>(
+    (ref) => LibraryLightLookup(ref.watch(figureCatalogProvider)));
+
 /// Flat images of the stage sets' screens, painted with the drawings module's flat images; the
 /// screens' light figures stay out of them and play as layers (plan lights-and-toolkit).
 final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
     ref.watch(stageSetLibraryProvider),
     LibraryFlatPainter(ref.watch(flatImagesProvider)),
-    lights: LibraryLightLookup(ref.watch(figureCatalogProvider))));
+    lights: ref.watch(lightLookupProvider)));
 
 /// The core of "Make a stage set from pictures" as a use case: plates, drafts, the save with
 /// its flat images.

@@ -1,0 +1,352 @@
+{
+ "title": "Hoppel und der Ball",
+ "mood": "cheerful",
+ "look": "crayon",
+ "moodLook": "grumpy",
+ "season": "summer",
+ "opening": "paperDissolve normal night soft",
+ "closing": "fade slow night soft",
+ "outline": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "p1",
+   "summary": "Hoppel sucht auf der Wiese seinen Ball und freut sich."
+  },
+  {
+   "scene": 2,
+   "id": "",
+   "place": "p2",
+   "summary": "Bei Mondlicht finden sie den Ball bei der Eule."
+  }
+ ],
+ "cast": [
+  {
+   "role": "hoppel",
+   "name": "Hoppel",
+   "figure": "f2",
+   "voice": "high"
+  },
+  {
+   "role": "mimi",
+   "name": "Mimi",
+   "figure": "f1",
+   "voice": "normal"
+  }
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "p1",
+   "transition": "fade normal paper soft",
+   "look": "sunnyish day clouds.fluffy",
+   "washes": [],
+   "particles": [
+    {
+     "name": "joy",
+     "preset": "",
+     "settings": "shape heart; colours #FF6699 #FFCC00; source target; speed 180; direction 270; rate 12; reach 500; lifetime 0; spread 40; gravity -40; size 40; spin 1; burst yes; seconds 0"
+    }
+   ],
+   "journey": false,
+   "start": [
+    {
+     "role": "hoppel",
+     "figure": "f2",
+     "x": 0.3,
+     "y": 0.8,
+     "size": 1,
+     "looks": "right"
+    }
+   ],
+   "steps": [
+    {
+     "action": "say",
+     "who": "narrator",
+     "text": "Hoppel sucht seinen Ball.",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "enter",
+     "who": "mimi",
+     "text": "",
+     "x": 0.6,
+     "y": 0.85,
+     "side": "left",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "focus",
+     "who": "hoppel",
+     "text": "spotlight",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "hoppel",
+     "text": "Wo ist nur mein Ball?",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "glow",
+     "who": "hoppel",
+     "text": "golden",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "soft",
+     "parts": []
+    },
+    {
+     "action": "particles",
+     "who": "hoppel",
+     "text": "joy",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "lightning.sheet",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "mimi",
+     "text": "Vielleicht bei der Eule!",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "end",
+     "who": "hoppel",
+     "text": "glow",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    }
+   ],
+   "stageWish": ""
+  },
+  {
+   "scene": 2,
+   "id": "",
+   "place": "p2",
+   "transition": "iris slow night dreamy",
+   "look": "clear moonlitNight soft lightOn:mimi",
+   "washes": [
+    {
+     "name": "dream",
+     "preset": "",
+     "settings": "colours #FFD1F0 #C9B8FF #B8F0FF; region stage; motion cycle; blend tint; speed 2; angle 30"
+    }
+   ],
+   "particles": [],
+   "journey": false,
+   "start": [
+    {
+     "role": "hoppel",
+     "figure": "f2",
+     "x": 0.3,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    },
+    {
+     "role": "mimi",
+     "figure": "f1",
+     "x": 0.6,
+     "y": 0.85,
+     "size": 1,
+     "looks": "left"
+    }
+   ],
+   "steps": [
+    {
+     "action": "light",
+     "who": "moon",
+     "text": "silver",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "mimi",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "narrator",
+     "text": "Der Mond scheint auf Mimi.",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "wash",
+     "who": "",
+     "text": "wash.rainbowSky",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0.3,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "glow",
+     "who": "window",
+     "text": "warm",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "mimi",
+     "text": "Da ist der Ball!",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "particles",
+     "who": "mimi",
+     "text": "magic",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "hoppel",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "look",
+     "who": "",
+     "text": "sunrise",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 2,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "rainbow",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "hoppel",
+     "text": "Danke, Mimi!",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    },
+    {
+     "action": "end",
+     "who": "stage",
+     "text": "lighting",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "to": "",
+     "strength": "normal",
+     "parts": []
+    }
+   ],
+   "stageWish": ""
+  }
+ ]
+}

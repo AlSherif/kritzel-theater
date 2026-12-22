@@ -76,6 +76,8 @@ export 'domain/lighting.dart'
         WashMotion,
         WashRegion,
         WashSpec;
+export 'domain/look_choices.dart'
+    show LookChoices, UnknownLookId, unknownLookIds;
 export 'domain/look_id.dart' show LookId, LookIds;
 export 'domain/look_vocabulary.dart' show LookAxis, LookEntry, LookVocabulary;
 export 'domain/scene_look.dart'
