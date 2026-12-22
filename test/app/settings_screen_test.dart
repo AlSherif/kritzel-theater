@@ -11,6 +11,8 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
 import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show AiWishesScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,6 +73,17 @@ void main() {
         expect(top('settingsLanguage'), lessThan(top('settingsStage')));
         expect(top('settingsStage'), lessThan(top('settingsSoundAndSpeech')));
         expect(top('settingsSoundAndSpeech'), lessThan(top('settingsAi')));
+        expect(top('settingsAi'), lessThan(top('settingsAiWishes')));
+        // Without KRITZEL_DEV (as `flutter test` runs) the hub has no developer entry.
+        expect(find.byKey(const ValueKey('settingsDeveloper')), findsNothing);
+        await tester
+            .ensureVisible(find.byKey(const ValueKey('settingsAiWishes')));
+        await tester.tap(find.byKey(const ValueKey('settingsAiWishes')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AiWishesScreen), findsOneWidget);
+        expect(find.text(l10n.aiWishesEmpty), findsOneWidget);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
         await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
         await tester.tap(find.byKey(const ValueKey('settingsAi')));
         await tester.pumpAndSettle();

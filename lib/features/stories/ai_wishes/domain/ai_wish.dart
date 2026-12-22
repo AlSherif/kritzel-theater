@@ -68,8 +68,7 @@ final class AiWish {
   String toString() => 'AiWish(${kind.name}, ${word ?? '-'})';
 }
 
-final _idShape =
-    RegExp(r'^[a-z][A-Za-z0-9]{0,31}(\.[a-z][A-Za-z0-9]{0,31})?$');
+final _idShape = RegExp(r'^[a-z][A-Za-z0-9]{0,31}(\.[a-z][A-Za-z0-9]{0,31})?$');
 
 /// The privacy filter (ADR-0029): [word] is kept by name only when it is shaped like an id
 /// (`^[a-z][A-Za-z0-9]{0,31}(\.[a-z][A-Za-z0-9]{0,31})?$`) and, compared case-insensitively,

@@ -92,16 +92,18 @@ class PreferencesAiWishLog implements AiWishLog {
           .where((r) => r['kind'] == kind.name && r['word'] == word)
           .firstOrNull;
 
-  static String _date(DateTime utc) =>
-      '${utc.year.toString().padLeft(4, '0')}-'
+  static String _date(DateTime utc) => '${utc.year.toString().padLeft(4, '0')}-'
       '${utc.month.toString().padLeft(2, '0')}-'
       '${utc.day.toString().padLeft(2, '0')}';
 
   /// The stored list: its whole JSON (unknown keys kept), its well-formed rows (rows with an
   /// unknown kind or unknown keys kept as they are; broken rows left out) and whether it is of a
   /// newer version than this app writes.
-  static ({Map<String, Object?> json, List<Map<String, Object?>> rows, bool newer})
-      _decode(String? text) {
+  static ({
+    Map<String, Object?> json,
+    List<Map<String, Object?>> rows,
+    bool newer
+  }) _decode(String? text) {
     Map<String, Object?> json;
     try {
       final decoded = text == null ? null : jsonDecode(text);
