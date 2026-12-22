@@ -35,6 +35,8 @@ import 'package:kritzel_theater/features/stories/writing/domain/story_request.da
 
 import '../../test/eval/cut_out/cut_out_paths.dart';
 import '../../test/eval/cut_out/recorded_model.dart';
+import '../../test/features/stories/writing/look_vocabulary_fixture.dart'
+    show shippedVocabulary;
 import '../../test/support/real_photos.dart';
 import 'sample_polish.dart';
 import 'sample_recipe.dart';
@@ -77,7 +79,8 @@ final class SampleLibraries {
   final DriftStageSetLibrary stageSets;
   final DriftStoryLibrary stories;
 
-  late final material = StoryMaterial(drawings, stageSets);
+  late final material =
+      StoryMaterial(drawings, stageSets, looks: shippedVocabulary);
 
   Future<void> close() async {
     await drawings.close();

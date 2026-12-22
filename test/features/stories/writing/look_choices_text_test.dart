@@ -20,7 +20,7 @@ void main() {
     expect(text.length, lessThanOrEqualTo(lookChoicesCap));
     for (final e in all(shipped)) {
       final name = e.effectKind == 'glow' ? e.id.id.split('.').last : e.id.id;
-      expect(text, contains(name), reason: '$name');
+      expect(text, contains(name), reason: name);
     }
     // The first axes keep their hints.
     expect(text, contains('stormy (A storm'));

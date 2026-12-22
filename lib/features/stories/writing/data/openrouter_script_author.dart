@@ -19,7 +19,10 @@ import 'llm/story_llm_mapping.dart';
 /// text is sent (the request's input, never an image). Flow c: one answer, one retry when it is
 /// cut off at the token cap or unreadable (the gateway reports both as `AiInvalidOutput`), one
 /// repair round when the mapped script breaks a rule or loses an own line; at most three sends
-/// per tap, which [estimateCostUsd] covers (review B7).
+/// per tap, which [estimateCostUsd] covers (review B7). The repair round also gets the look ids
+/// the request's vocabulary doesn't hold (`unknownLookIds`, plan writer-looks, Decision 4) and
+/// the staging hints (a target the scene doesn't have); neither blocks: after the round such an
+/// id is kept (it plays as its axis's neutral look) and counted in the story's needs.
 final class OpenRouterScriptAuthor implements ScriptAuthor {
   OpenRouterScriptAuthor(this._gateway);
 
@@ -47,6 +50,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
           request, current, changes, answer, problems,
           title: title),
       title: title,
+      current: current,
     );
   }
 
@@ -91,6 +95,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     required AiRequest Function(Map<String, Object?> answer, List<String>)
         repair,
     String? title,
+    StoryScript? current,
   }) async {
     var sends = 0;
     double? cost;
@@ -132,7 +137,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       // A change round on a long story beyond the gateway's limits: nothing was sent.
       throw AuthorInvalid(const [], const ['the story is too long to change']);
     }
-    var checked = _check(request, answer, map);
+    var checked = _check(request, answer, map, current);
     if (checked.problems.isNotEmpty) {
       try {
         answer = last = await send(repair(answer, checked.problems));
@@ -147,11 +152,20 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
             costUsd: cost,
             sends: sends);
       }
-      checked = _check(request, answer, map);
+      checked = _check(request, answer, map, current);
     }
     if (checked.issues.isNotEmpty || checked.mapped.problems.isNotEmpty) {
       throw AuthorInvalid(checked.issues, checked.mapped.problems,
           answer: answer, costUsd: cost, sends: sends);
+    }
+    // Kept as written (never dropped), counted in the answer record.
+    if (checked.unknownLooks.isNotEmpty) {
+      checked.mapped.needs['an unknown look id (kept)'] =
+          checked.unknownLooks.length;
+    }
+    if (checked.mapped.hints.isNotEmpty) {
+      checked.mapped.needs['a staging hint left after the repair'] =
+          checked.mapped.hints.length;
     }
     final script = checked.script;
     final story = AuthoredStory(
@@ -174,10 +188,15 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     return story;
   }
 
-  /// [answer] read, mapped and checked: the script's blocking issues, the mapping's problems
-  /// and the lost own lines, as the repair round's problem list.
-  _Checked _check(StoryRequest request, Map<String, Object?> answer,
-      ({StoryScript script, MappedAnswer mapped}) Function(DraftStory) map) {
+  /// [answer] read, mapped and checked: the script's blocking issues, the mapping's problems,
+  /// the lost own lines and the unknown look ids, as the repair round's problem list. In a
+  /// change round ([current]) only the answer's own look ids count: a scene kept as it was and
+  /// the story's unchanged look are not the writer's to repair.
+  _Checked _check(
+      StoryRequest request,
+      Map<String, Object?> answer,
+      ({StoryScript script, MappedAnswer mapped}) Function(DraftStory) map,
+      StoryScript? current) {
     final (:script, :mapped) = map(readStory(answer));
     final issues = switch (validateScript(script)) {
       InvalidScript(:final issues) => [
@@ -187,20 +206,43 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       ValidScript() => const <ScriptIssue>[],
     };
     final lost = lostOwnLines(script, request.ownLines);
-    return _Checked(script, mapped, issues, lost,
-        describeProblems(issues, mapped.problems, script, lost));
+    bool answered(UnknownLookId unknown) => switch ((current, unknown.scene)) {
+          (null, _) => true,
+          (final current?, null) => script.look != current.look ||
+              script.opening != current.opening ||
+              script.closing != current.closing,
+          (final current?, final scene?) =>
+            !current.scenes.any((s) => identical(s, script.scenes[scene])),
+        };
+    final unknownLooks = [
+      for (final u in unknownLookIds(script, request.looks))
+        if (answered(u)) u
+    ];
+    return _Checked(script, mapped, issues, lost, unknownLooks, [
+      ...describeProblems(issues, mapped.problems, script, lost),
+      ...mapped.hints,
+      for (final u in unknownLooks) describeUnknownLook(u),
+    ]);
   }
 }
 
 final class _Checked {
-  _Checked(this.script, this.mapped, this.issues, this.lost, this.problems);
+  _Checked(this.script, this.mapped, this.issues, this.lost, this.unknownLooks,
+      this.problems);
 
   final StoryScript script;
   final MappedAnswer mapped;
   final List<ScriptIssue> issues;
   final List<OwnLine> lost;
+  final List<UnknownLookId> unknownLooks;
   final List<String> problems;
 }
+
+/// The repair round's line for a look id the vocabulary doesn't hold.
+String describeUnknownLook(UnknownLookId unknown) =>
+    '${unknown.scene == null ? '' : 'scene ${unknown.scene! + 1}, '}'
+    '${unknown.where}: "${unknown.id.id}" is no ${unknown.what} of the '
+    'looks list; use one of its ids';
 
 /// The [AuthorAiFailed] for an [AiFailure], one to one.
 AuthorAiFailed authorFailureOf(AiFailure failure) => switch (failure) {
