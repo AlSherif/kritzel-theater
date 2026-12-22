@@ -361,7 +361,10 @@ The drawn lights and the lighting steps of format v5 (plan
 - **The speaker's light** (Decision 8; always, looks or not): the grade's shade darkens the stage outside a soft
   ellipse around the speaker (spotlight 0.25 + 0.4 · 0.6, glow 0.1 + 0.25 · 0.6, the motion cues none) or evenly for
   the narrator (0.1 + 0.15 · 0.6, with the vignette); the other figures darken with the stage and light sources
-  outside the ellipse with it (`shadedGlow`). A focus spotlight wins over it.
+  outside the ellipse with it (`shadedGlow`). A focus spotlight wins over it. When nothing else is graded the shade
+  is not a shader layer but a dark overlay (plain rectangles and the ellipse's edge, an image drawn once per
+  softness), and a light glow's halo and core are images drawn once per colour, then only faded: a full-stage shader
+  layer and per-frame gradients made every line several times slower under software rendering (the emulators).
 - **The steps** (`LightingSteps`, each takes no time): `glow` lights, dims or puts out its target (a role's magic glow
   in its colour, a light source by kind and index, a scenery figure, a point) until a lighting end, a new glow on it
   or the scene's end; `focus` marks its target for the next line (one at a time: glow, shimmer, pointer, or a
