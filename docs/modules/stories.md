@@ -117,7 +117,7 @@ fields included; refusals come first.
 **Depends on:** nothing (the bottom part of `stories`; pure Dart).
 **Invariants:**
 - **Gate type:** only `validateScript` can create a `ValidScript` (private constructor), and the theater takes a `ValidScript`, so every script from any source (LLM, editor, `.story` import, older storage version) is validated here first. The model is deeply immutable: constructors copy their lists into unmodifiable lists.
-- **Caps** (Q8 and `ScriptLimits`): 1–6 scenes (Q8 changed by the owner on 2026-12-10, from 1–3, for wide stage sets), up to 6 characters plus narrator (decision 4 after the story spike); an estimate above 90 s blocks, below 30 s only warns. Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
+- **Caps** (Q8 and `ScriptLimits`): 1–6 scenes (Q8 changed by the owner on 2026-12-10, from 1–3, for wide stage sets), up to 6 characters plus narrator (decision 4 after the story spike); an estimate above 90 s blocks (without the opening and the closing, `lengthForLimits`, so the frame format v5 added never makes a story that played before too long), below 30 s only warns. Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
 - **Scene order:** transition → travel (if any) → timeline. The show opens with the script's `opening` over the first scene (whose own transition isn't played; a `Pan` is not allowed there) and ends with its `closing`.
 - **Pan carry-over:** the camera moves toward a direction (left, right, up or down); roles on stage at the end of the previous scene that are also in the new scene's `onStage` stay visible and glide to their new placement; other old roles leave with the old view, other new roles arrive with the new one. A pan into a travel scene pans to the travel's tile.
 - **Travel:** the scene opens on the tile, which scrolls toward its direction for `screens` repeats and stops on the scene's backdrop; the `travellers` (placed roles) stay mid-stage and walk in place, the scene's other placements arrive with the backdrop. `during` steps start with the scroll; the travel ends when both have ended.
@@ -242,8 +242,11 @@ summary 200, narration 160, dialogue 120, stage wish 160) in the instructions, s
 instructions ask for an `end` step wherever weather or a light stops mid-scene (Decision 15) and for a weather or light
 step at the start of every scene, its default from the mood (Decision 17); no curtain transitions (an answer's
 `fade` maps to a paper fade, `curtain` to the night fade, as the v4 → v5 migration does; the first scene cuts; thunder
-and rainbow stay free text until plan writer-looks; lighting steps are not sent in a change round, and a changed scene
-keeps its look). The mapping plays
+and rainbow stay free text until plan writer-looks). A change round doesn't send what the writer can't stage yet
+(`sentToWriter`, `sentPart`: steps this app can't show, the lighting steps, thunder and the rainbow and their ends; a
+together without them, its one part alone when one is left), and `keptThroughChange` gives a changed scene back its
+look, its scene change (the answer only says "fade"), the held steps where they stood among the sent ones and its stage
+effects' variants (by kind, in order). The mapping plays
 what the format can't hold the nearest valid way (counted as needs; an unknown effect becomes a stage wish), maps sizes
 over the figure's usual size (its placement, else its start size), a missing look to paper, and lets the tone's mood
 win; an unknown place or figure is a problem. Flow: one answer, one retry on `AiInvalidOutput` (cut off at the token
