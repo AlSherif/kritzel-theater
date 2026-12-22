@@ -224,7 +224,7 @@ screens in path order, with the way in, what stands on them and what is painted 
 The wish names the prompt (or asks the writer to make one up), the own lines, the modifiers as label plus instruction
 (`Tone (how the story feels): <label>. <instruction>` …), the tone's mood and the story's language (`de` or `en`,
 whatever the inputs' language). An input over `maxStoryInputCharacters` (11,000 since plan writer-looks; the
-instructions grew to 8,905 characters, and both share the gateway's 20,000) is `StoryRequestTooMuch`: the family
+instructions grew to 8,995 characters, and both share the gateway's 20,000) is `StoryRequestTooMuch`: the family
 picks fewer. `suggestedLook` hints crayon when most chosen drawings are drawn with crayons, pencils or felt pens.
 
 **Looks in the request (plan [writer-looks](../plans/m4-lighting-looks-6-writer-looks.md), Decision 1):** `StoryMaterial`
@@ -235,7 +235,8 @@ theater's `TheaterLookVocabulary` by `appOverrides()`; unwired it throws, so a w
 the wash and particle presets, the glow colours, the variants per effect; every id always, the definitions' writer
 hints while the text stays within `lookChoicesCap` (2,400; the shipped ids alone take 1,164, so the later hints drop).
 Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
-(optional: glows only with a glow step); window 2"), each figure its light and glow words (`FigureFacts.light`,
+(optional: glows only with a glow step); window 2"; a word outside the theater's kinds as `otherLight`, numbered as the
+stage numbers it), each figure its light and glow words (`FigureFacts.light`,
 `glow`, out of its tag list). The tone's start looks (`ToneLooks` beside each tone in `story_modifiers.dart`: weather,
 time, mood look, variants; `moodLooks` for a mood without a tone) go into the wish; for one own place and no prompt
 the wish asks for two or three scenes there (Decision 9, the owner 2026-12-22).
@@ -272,7 +273,11 @@ the vocabulary doesn't hold (a variant also of its effect kind; colours against 
 mapping's staging hints (a light the place doesn't have) go into the one repair round and never block: left after it,
 an id is kept (it plays as its axis's neutral look) and counted in the needs; in a change round only the answer's own
 ids count. A repair round sends the answer without its unused fields (`compactAnswer`), so a long story still fits
-the gateway's limit. The mapping plays
+the gateway's limit; a story whose only problems are hints and unknown ids is kept as written when its repair can't be
+sent, fails or comes back worse (counted in the needs). A change round keeps the stored opening, closing, story look
+and a changed scene's transition and look when the answer's words read the same (an iris point and unknown fields
+stay, ADR-0026); a together's part carries no `to` or `strength`, so a change round sends such a lighting part as a
+step of its own before the group. A toolkit entry is a preset or its own settings (a preset's values play). The mapping plays
 what the format can't hold the nearest valid way (counted as needs; an unknown effect becomes a stage wish), maps sizes
 over the figure's usual size (its placement, else its start size), a missing look to paper, and lets the tone's mood
 win; an unknown place or figure is a problem. Flow: one answer, one retry on `AiInvalidOutput` (cut off at the token

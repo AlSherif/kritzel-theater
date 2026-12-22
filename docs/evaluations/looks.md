@@ -376,7 +376,7 @@ soft lightOn:mimi"`), a toolkit entry as a preset and a settings text, and a tog
   the first and the last scene, so no scene stayed untouched; the unit tests cover untouched scenes).
 - **The cost estimate** (`maxCostUsd`: three sends with the full output cap) stays well above the real cost: the
   dearest send of a round cost 37 % (Haiku) and 30 % (Muse) of its estimate. The writer's longest instructions are
-  8,905 characters; with them the input is at most 11,000 (was 14,000), the looks at most 2,400 (planned about 3,000).
+  8,995 characters; with them the input is at most 11,000 (was 14,000), the looks at most 2,400 (planned about 3,000).
 
 ![Muse Ember 1.1's stories, each row one story's scenes](looks/written-muse.jpg)
 
