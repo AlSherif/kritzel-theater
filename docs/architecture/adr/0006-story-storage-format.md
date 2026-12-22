@@ -83,3 +83,9 @@ an unknown key in its object's extras and writes it back ([ADR-0026](0026-robust
 [ADR-0022](0022-story-script-format-v2.md) amendment "v4"). The other rules stand: explicit fields, structural decoding,
 the raw script in `ScriptedStory`, rules checked at save and play. The store reads a newer row as far as it understands
 it and never rewrites it; an edit of it is stored as a new story based on it.
+
+## Note: format v5, open look ids and audiences (2026-12-22, plan [script-format-v5](../../plans/m4-lighting-looks-3-script-format-v5.md))
+A new look (weather, season, time of day, mood look, effect variant, wash, particle preset, light colour) or a new
+audience is a value, not a format change: both are open ids, kept and stored as read ([ADR-0028](0028-looks-are-data.md),
+[ADR-0026](0026-robustness-and-extensibility.md)). A new step kind, a new key or a new closed value still is a version
+bump with schema, fixtures and migration ([ADR-0022](0022-story-script-format-v2.md) amendment "v5").
