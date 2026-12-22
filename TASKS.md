@@ -435,6 +435,9 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
 - [ ] **Before the beta; costs money, owner** (moved 2026-12-13): Lawyer review of the CLA (outbound "no commitment" + statement of intent in `CONTRIBUTING.md`)
 
 - [ ] "Made by" (owner, 2026-12-18: "owner can come later, made by can also come later, might be a cute feature"): a resource can say which family member made it (a local name on the device, never sent to the AI or exported); see the [resources and audio spike](docs/evaluations/architecture-spike-resources-audio.md), decision 4
+- [ ] **Before the beta** (owner, 2026-12-22; FIRST_DRAFT.md, "Scan privacy, sideways photos and a paper-puppet guide"): a "Cover the name" step before every AI scan: the parent covers a written name with stickers or blur boxes, only the covered copy is sent, the drawing and its cut-outs stay unchanged; skip with one tap, "Don't ask again", and a parent setting to turn it back on; no on-device text detection at first
+- [ ] **Before the beta** (owner, 2026-12-22, same section): suggest turning a photo that was taken sideways upright before the scan
+- [ ] **Later, not for the beta** (owner, 2026-12-22, same section): a paper-puppet guide for parents: printing and cutting the family's figures for a real paper stage
 - [ ] **Order before the beta** (recommended 2026-12-21 with the owner's answers, decided with the batch's approval: "The rest as recommended"; FIRST_DRAFT.md, "Easy AI access: the owner's decisions"):
   1. the review fixes of "One-tap story" (2 plans);
   2. the batch "Lighting & looks", the single plan tablet-effects and that batch's architecture review;
