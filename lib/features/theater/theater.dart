@@ -18,7 +18,16 @@ export 'looks/presentation/theater_look_vocabulary.dart'
     show TheaterLookVocabulary;
 export 'stage/domain/theater_clips.dart' show TheaterClips;
 export 'stage/domain/theater_images.dart'
-    show FigureImage, SpriteBox, SpriteOrientation, SpriteView, TheaterImages;
+    show
+        FigureImage,
+        LayerLight,
+        LightWords,
+        PlateLight,
+        SpriteBox,
+        SpriteOrientation,
+        SpriteView,
+        StageLightSource,
+        TheaterImages;
 export 'stage/presentation/scene_start_view.dart' show SceneStartView;
 export 'stage/presentation/stage_settings_screen.dart' show StageSettingsScreen;
 export 'stage/presentation/figure_component.dart' show TalkMotion;

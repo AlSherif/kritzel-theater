@@ -154,4 +154,7 @@ final class _BundleImages implements TheaterImages {
             in ((_index['palettes'] as Map?)?[drawing.id] as List?) ?? const [])
           ((c as Map)['argb'] as num).toInt(),
       ];
+
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async => const [];
 }

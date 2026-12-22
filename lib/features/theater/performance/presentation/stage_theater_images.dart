@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../stage/stage.dart';
@@ -19,17 +21,26 @@ import '../../stage/stage.dart';
 /// A drawing's main colours ([palette], for the stage effects) are those given in [palettes]
 /// (a resolved screen's flat image: its plate's drawing's colours), else the colours the
 /// drawings library measured for the drawing; none for a paper screen or an unmeasured drawing.
+///
+/// Light sources (plan lights-and-toolkit, Decision 3): a figure's light and glow words come
+/// from its description's tags; a drawing's [lights] are those given in [lights] (an in-memory
+/// preview's), else a stored stage set screen image's ([StageSetCatalog.flatLights]: its plate
+/// lights and light layers), else the light sources the AI scan found on a whole drawing's plate
+/// ([FigureCatalog.lights]).
 final class StageTheaterImages implements TheaterImages {
   const StageTheaterImages(this._library, this._stageSets,
       {Map<String, Uint8List> previews = const {},
-      Map<DrawingRef, List<int>> palettes = const {}})
+      Map<DrawingRef, List<int>> palettes = const {},
+      Map<DrawingRef, List<ScreenLight>> lights = const {}})
       : _previews = previews,
-        _palettes = palettes;
+        _palettes = palettes,
+        _lights = lights;
 
   final FigureCatalog _library;
   final StageSetCatalog _stageSets;
   final Map<String, Uint8List> _previews;
   final Map<DrawingRef, List<int>> _palettes;
+  final Map<DrawingRef, List<ScreenLight>> _lights;
 
   @override
   Future<FigureImage?> figure(FigureRef figure) async {
@@ -37,14 +48,16 @@ final class StageTheaterImages implements TheaterImages {
     final bytes = await _library.spriteBytes(id);
     if (bytes == null) return null;
     final found = await _library.figure(id);
-    final mouth = (await _library.figureMetadata(id))?.description?.mouth;
+    final description = (await _library.figureMetadata(id))?.description;
+    final mouth = description?.mouth;
     return FigureImage(bytes,
         orientation: found == null
             ? SpriteOrientation.sideRight
             : spriteOrientation(found.orientation),
         mouth: mouth == null
             ? null
-            : SpriteBox(mouth.x0, mouth.y0, mouth.x1, mouth.y1));
+            : SpriteBox(mouth.x0, mouth.y0, mouth.x1, mouth.y1),
+        light: lightWordsOf(description?.tags));
   }
 
   @override
@@ -57,6 +70,42 @@ final class StageTheaterImages implements TheaterImages {
   Future<List<int>?> palette(DrawingRef drawing) async =>
       _palettes[drawing] ??
       await drawingColours(_library, DrawingId(drawing.id));
+
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async {
+    final screen = _lights[drawing] ??
+        (_previews.containsKey(drawing.id)
+            ? const <ScreenLight>[]
+            : await _stageSets.flatLights(drawing));
+    if (screen.isNotEmpty || _lights.containsKey(drawing)) {
+      return [for (final light in screen) stageLightOf(light)];
+    }
+    return [
+      for (final light in await _library.lights(DrawingId(drawing.id)))
+        PlateLight(
+            SpriteBox(light.box.x0, light.box.y0, light.box.x1, light.box.y1),
+            LightWords(light.kind, glow: light.glow)),
+    ];
+  }
+}
+
+/// A stage set screen's light source as the stage's.
+StageLightSource stageLightOf(ScreenLight light) => switch (light) {
+      PlacedScreenLight(:final figure, :final x, :final y, :final scale) =>
+        LayerLight(figure, LightWords(light.kind, glow: light.glow),
+            x: x, y: y, scale: scale, facing: light.facing),
+      PlateScreenLight(:final left, :final top, :final right, :final bottom) =>
+        PlateLight(SpriteBox(left, top, right, bottom),
+            LightWords(light.kind, glow: light.glow)),
+    };
+
+/// A figure's light words from its description's [tags] (plan glow-tags): its first light word
+/// and its glow words; null without a light word.
+LightWords? lightWordsOf(TagSet? tags) {
+  final light = tags?.words[TagCategory.light];
+  if (light == null || light.isEmpty) return null;
+  return LightWords(light.first,
+      glow: tags!.words[TagCategory.glow] ?? const []);
 }
 
 /// The stage's images from the family's library ([StageTheaterImages] on `drawings`' figure
