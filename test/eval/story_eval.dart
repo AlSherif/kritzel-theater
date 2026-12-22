@@ -596,8 +596,11 @@ Map<String, Object?> stagingCounts(StoryScript script, StoryRequest request,
     'scenesWithTransition': answered
         .where((s) =>
             s is Map &&
-            s['transition'] is Map &&
-            ((s['transition'] as Map)['kind'] as String? ?? '').isNotEmpty)
+            switch (s['transition']) {
+              final String words => words.trim().isNotEmpty,
+              final Map<Object?, Object?> m => '${m['kind'] ?? ''}'.isNotEmpty,
+              _ => false,
+            })
         .length,
     'transitions': [for (final s in script.scenes) _changeText(s.transition)],
     'weathers': weathers.toList()..sort(),

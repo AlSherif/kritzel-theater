@@ -94,18 +94,7 @@ Map<String, Object?> _story(
         'transition': n == 1 ? 'fade' : 'cut',
         // Scene 2 is staged in the writer's format 2 (plan writer-looks): a sunset look and
         // the optional window lit by a glow step.
-        if (n == 2)
-          'look': {
-            'weather': 'clear',
-            'time': 'sunset',
-            'timeStrength': 'normal',
-            'mood': '',
-            'season': '',
-            'lightOn': '',
-            'lightSources': 'auto',
-            'skyBodies': 'auto',
-            'variants': const [],
-          },
+        if (n == 2) 'look': 'clear sunset',
         'journey': false,
         'start': [
           {
