@@ -82,7 +82,7 @@ export 'domain/scene_look.dart'
     show LightSources, SceneLook, SkyBodies, StoryLook, TimeStrength;
 export 'domain/script_texts.dart'
     show ScriptText, ScriptTextKind, storyTexts, withTexts;
-export 'domain/script_length.dart' show estimateLength;
+export 'domain/script_length.dart' show estimateLength, lengthForLimits;
 export 'domain/script_limits.dart' show ScriptLimits, TimingDefaults;
 export 'domain/script_validation.dart'
     show

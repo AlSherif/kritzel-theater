@@ -391,7 +391,7 @@ void main() {
       // Greetings on later screens only: they turn into wiggles.
       final later = wideSet([
         wideScreen('s0', const []),
-        for (var k = 1; k < 5; k++)
+        for (var k = 1; k < 6; k++)
           wideScreen('s$k', [fig('a$k', StageRole.actor, name: long)],
               toward: ScreenDirection.right,
               tile: const PaperScreenBase(),
@@ -413,7 +413,7 @@ void main() {
           flatSteps(
                   laterScript.scenes.skip(1).expand((s) => s.timeline).toList())
               .whereType<WiggleStep>(),
-          hasLength(4));
+          hasLength(5));
 
       // Six screens with the longest tiles and four long greetings at the start: the travels
       // shorten to fit.
@@ -430,8 +430,9 @@ void main() {
       final script = playThrough(widest, withTexts: longTexts());
       final result = validateScript(script);
       expect(result, isA<ValidScript>());
-      expect((result as ValidScript).estimatedLength,
-          lessThanOrEqualTo(ScriptLimits.maxLength));
+      // The limit leaves the opening and the closing out (format v5).
+      expect(
+          lengthForLimits(script), lessThanOrEqualTo(ScriptLimits.maxLength));
       for (final scene in script.scenes.skip(1)) {
         expect(scene.travel!.duration, lessThan(const Duration(seconds: 24)));
         expect(scene.travel!.screens, StageSetLimits.maxLoopScreens);

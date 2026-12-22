@@ -297,8 +297,20 @@ void main() {
       // 60 a second for 10 s: 600 alive, over the budget of 150.
       expect(
           of(ParticlesStep(ParticlesKind.custom,
-              spec: ParticleSpec(rate: 60, lifetime: 10))),
+              spec: ParticleSpec(
+                  source: ParticleSource.edgeTop, rate: 60, lifetime: 10))),
           out);
+      // Custom particles from the step's target need one; a preset brings its own source.
+      expect(
+          of(ParticlesStep(ParticlesKind.custom, spec: ParticleSpec())), out);
+      expect(
+          of(ParticlesStep(ParticlesKind.custom,
+              from: const RoleTarget(fox), spec: ParticleSpec())),
+          isEmpty);
+      expect(
+          of(ParticlesStep(ParticlesKind.custom,
+              spec: ParticleSpec(preset: const LookId('particles.hearts')))),
+          isEmpty);
       expect(
           of(ParticlesStep(ParticlesKind.custom,
               spec: ParticleSpec(shape: ParticleShape.sprite))),
