@@ -308,3 +308,7 @@ is approved by that answer and the approvals above.
   under their own name, which the stage never matches: they are `otherLight`, numbered as the stage numbers them;
   (8) settings beside a preset don't play (the preset's values do): the instructions ask for a preset or settings,
   a mix is counted, and the fixtures' particle entry has no preset. The instructions are now 8,995 characters at most.
+- After the review fixes: format, analyze, boundaries, SPDX and the docs validator pass; the full `flutter test` passed
+  (3,732, 20 skipped). Own emulator clone `kt_writer_looks` deleted, its APK and `build/app` removed, the eval outputs
+  under `build/eval/writer-looks*` removed (the results are in `docs/evaluations/looks/written/`). Next: push
+  `feat/writer-looks` and open the PR (intent noted before the remote write).
