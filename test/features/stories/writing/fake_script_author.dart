@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
@@ -20,6 +21,9 @@ class FakeScriptAuthor implements ScriptAuthor {
   final changes = <List<ChangeRequest>>[];
   AuthorProblem? failNext;
   Completer<void>? _hold;
+
+  /// What every story's AI asked for (plan ai-wishes-and-test-stories).
+  List<AiWish> asked = const [];
 
   /// The painted figures the next story casts.
   List<BackgroundFigure> takeFromBackground = const [];
@@ -98,6 +102,7 @@ class FakeScriptAuthor implements ScriptAuthor {
         OutlineEntry('s2', 'The ball is found.'),
       ],
       takenFromBackground: takeFromBackground,
+      asked: asked,
       answer: const {'fake': true},
       model: 'fake/writer',
       costUsd: 0.002,
@@ -154,6 +159,7 @@ class FakeScriptAuthor implements ScriptAuthor {
       title: whole.isEmpty ? (title ?? this.title) : '${title ?? this.title}!',
       language: request.language,
       outline: const [],
+      asked: this.asked,
       answer: const {'fake': true},
       costUsd: 0.001,
     );
