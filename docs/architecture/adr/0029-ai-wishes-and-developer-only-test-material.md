@@ -26,8 +26,10 @@ lived only in `build/`.
 1. **AI wishes, the filter:** a wish is a kind (an open id, `AiWishKind`: weather, time, mood, season, variant,
    colour, wash, particles, transition, action, effect, story mood, story look) and a word, kept only when `wishOf`
    passes it: shaped like an id (`^[a-z][A-Za-z0-9]{0,31}` with at most one dotted part) and not a word (case
-   ignored, each dotted part too) of the story's title, prompt, own lines, figure facts, stage set texts, outline or
-   script texts. Otherwise the kind alone is counted. Never `needs` strings, stage wishes or effect texts.
+   ignored; each dotted part and each camel-case word too) of the family's texts the request carries
+   (`StoryRequest.familyTexts`: prompt, own lines, figure facts, stage set texts, placed figures' names,
+   descriptions and tags, plate facts), of a change round's change texts, or of the story's title, outline or script
+   texts. Otherwise the kind alone is counted. Never `needs` strings, stage wishes or effect texts.
 2. **AI wishes, the owner and the store:** the part `stories/ai_wishes` (the bottom part beside `script`, no
    dependencies; `writing → ai_wishes`) owns the model, the filter, the `AiWishLog` port, its store
    (`PreferencesAiWishLog`, `shared_preferences` key `stories.aiWishes`, version 1, at most 200 rows, read under
@@ -47,7 +49,8 @@ lived only in `build/`.
    folder (read in every build mode; no `run-as`; `--run-as` as the fallback for debug and profile); iOS: the app's Documents through
    `simctl` (simulator) or `devicectl` (development-signed installs). No `UIFileSharingEnabled`, no manifest or build
    type change. "Load test stories" checks every file's size and SHA-256 before anything changes, accepts only
-   `test-` ids and no drawings, replaces the stories with the `test` mark and reinstalls with a forgetful memory.
+   `test-` ids and no drawings, replaces the stories with the `test` mark and the stage sets with `test-` ids, and
+   reinstalls with a forgetful memory.
 6. **Three guard layers:** nothing to ship (no asset of test material; CI's `developer_build_guard_test.dart`),
    nothing reachable without the define (the constant drops the code; the guard checks the one switch read, the one
    hub line, the developer marker and test paths only in `lib/app/developer/`), and no tracked file sets the define
