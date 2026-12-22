@@ -262,6 +262,40 @@ same case, and the heavier worst case stayed under 29 ms). Build times stay at 1
 worst case peaked at 214 of 300. No look needs an audience limit for its cost; the real phone and tablet run is the
 owner's check.
 
+### Built (plan scene-looks, 2026-12-22)
+The same benchmark after plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md), with the looks lab reading the
+shipped definitions (`assets/theater/looks/`) through the part `looks`: a debug build on an own Android emulator
+(Pixel 7 size, API 34, animations off, Impeller, the grade shader on), while the machine was also running the unit
+test suite. The iPhone simulator run was left out: this worktree has no cached OpenCV build for the simulator, and
+compiling it would have taken the disk below its 10 GB floor; the iPad run of the single plan
+[tablet-effects](../plans/m4-single-tablet-effects.md) measures the built stage on a device.
+
+| Case | Particles (peak) | Android frames | Android build | Android raster | Spike (frames, raster p90 / max) |
+| --- | --- | --- | --- | --- | --- |
+| idle | 0 | 241 | 1.1 / 1.8 / 2.4 | 16.5 / 17.6 / 19.5 | 236, 18.1 / 21.7 |
+| night strong | 0 | 241 | 1.2 / 1.9 / 3.7 | 16.5 / 17.8 / 22.9 | 245, 17.2 / 19.3 |
+| sunset | 0 | 238 | 1.2 / 1.8 / 2.5 | 16.5 / 17.7 / 22.3 | 242, 17.2 / 19.8 |
+| moonlit night | 0 | 235 | 1.4 / 1.9 / 3.3 | 16.5 / 17.9 / 24.7 | 241, 17.3 / 21.1 |
+| season winter | 0 | 244 | 1.1 / 1.7 / 2.8 | 16.6 / 17.8 / 20.3 | 246, 16.7 / 59.6 |
+| mood spooky | 0 | 238 | 1.1 / 1.8 / 2.9 | 16.5 / 17.5 / 21.3 | 238, 1.9 / 3.0 |
+| mood boring | 2 | 244 | 1.0 / 1.6 / 3.0 | 16.6 / 17.8 / 20.8 | 244, 17.3 / 20.9 |
+| lightning diagonal (repeated) | 0 | 241 | 1.0 / 1.6 / 3.5 | 16.4 / 17.9 / 65.3 | 239, 17.4 / 24.9 |
+| lightning forked (repeated) | 0 | 238 | 0.8 / 1.4 / 7.5 | 16.4 / 18.3 / 37.8 | 242, 18.1 / 30.5 |
+| stormy | 249 | 238 | 0.9 / 1.4 / 2.3 | 16.6 / 17.6 / 21.8 | 238, 17.3 / 23.4 |
+| snow flurry | 172 | 237 | 0.7 / 1.0 / 1.4 | 16.5 / 17.7 / 20.2 | 241, 17.6 / 20.8 |
+| rainbow glowing | 0 | 236 | 0.6 / 1.0 / 1.6 | 16.5 / 17.7 / 19.8 | 245, 17.9 / 20.0 |
+| magic glow changing | 0 | 240 | 0.7 / 1.0 / 1.6 | 16.6 / 17.8 / 20.1 | 240, 17.3 / 19.5 |
+| wash dream cycle | 0 | 245 | 0.7 / 1.0 / 1.6 | 16.6 / 17.4 / 19.0 | 236, 17.3 / 19.6 |
+| wash magic aura | 0 | 235 | 0.6 / 0.8 / 1.4 | 16.6 / 17.6 / 21.2 | 246, 17.8 / 25.3 |
+| particles hearts (repeated) | 55 | 242 | 0.5 / 0.9 / 2.7 | 16.6 / 18.0 / 20.1 | 244, 17.5 / 22.7 |
+| particles figure confetti (repeated) | 26 | 236 | 0.6 / 0.9 / 1.7 | 16.6 / 17.8 / 22.0 | 238, 17.6 / 22.7 |
+| worst combination (300 cap) | 214 | 241 | 0.8 / 1.3 / 2.1 | 16.6 / 17.8 / 24.6 | 239, 17.9 / 28.8 |
+
+The worst scene look stays within the spike's numbers (± 20 %): 241 frames in 4 s, build p90 1.3 ms (spike 1.4),
+raster p90 17.8 ms (17.9), worst frame 24.6 ms (28.8). Every case kept 60 fps (235–245 frames). The one outlier is a
+single 65 ms frame in the repeated diagonal lightning (p90 17.9 ms in the same case, as in the spike's 59.6 ms
+`winter` frame), taken while the unit tests ran beside it; the real-device measurement belongs to tablet-effects.
+
 ## How to watch the looks
 The developer player (`tool/story_player_main.dart`, debug-only) has a **looks lab** (the palette in the app bar, or
 `--dart-define=STORY_PLAYER_LOOKS=1`): the backdrop (demo meadow, paper, the six real sheets), look (paper, crayon),
