@@ -247,3 +247,16 @@ revision 2 covered by that approval and the owner's decisions named above.
   Assessment 3 of 4 (the window crop read as a house). Deviation: the assessment eval sends the figure's box cut from
   the straightened sheet, not the masked sprite on white (no cut-outs of these figures in the fixtures). Cost 0.0077
   USD by the per-call costs (key usage 3.562393 → 3.567962 USD), cap 0.10.
+- T5 done: docs (ADR-0017 amendment "Lights and glows", ADR-0020 and ADR-0026 notes, `drawings.md`,
+  `resources.md`, glossary, `lighting.md`, `TASKS.md`, `log.md`). `/code-review` at medium found 3 issues, all
+  confirmed and fixed (55c4b1f): (1) "back to the background" under a newer record threw (`putBack` refused it) where
+  it used to delete the figure: it now only deletes the figure and leaves the record; (2) an unknown role, size class,
+  view or colour was kept only in `extras`, so a rewrite put `null` in its own key: it is now kept in the finding's
+  `unknown` under its key and written back there (`extras` unchanged); (3) `plateLights` counted a light cut as part
+  of a bigger figure (a cut-assist merge) as still on the plate: a light with 80 % of its box inside a cut figure's box
+  now counts as cut (decision: box containment rather than the apply record's merges, because the plate paints the
+  figure's whole area away; one-line rule, tested). Coordinator's request: the owner's answer to plan 6's Q1 recorded
+  as its own commit (3f9e6a2; plan 6 at revision 3, FIRST_DRAFT.md, TASKS.md, CLAUDE.md). Gates: format 0 changed,
+  analyze clean, build_runner no change, `flutter test` (see below), boundaries 0, SPDX 0, licences permissive,
+  assets verified, OKF validator conformant (2 known warnings). Integration tests not run locally (disk ~16 GB free;
+  left to CI Android). Intent: push `feat/glow-tags` and open the PR.
