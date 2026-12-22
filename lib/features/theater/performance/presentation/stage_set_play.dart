@@ -75,8 +75,7 @@ void openShow(
           language: languageCode == 'de' ? 'de-DE' : 'en-US',
           images: StageTheaterImages(providers.read(figureCatalogProvider),
               providers.read(stageSetCatalogProvider),
-              previews: previews,
-              lights: lights),
+              previews: previews, lights: lights),
           voice: voice,
         ),
       ));
