@@ -296,6 +296,30 @@ raster p90 17.8 ms (17.9), worst frame 24.6 ms (28.8). Every case kept 60 fps (2
 single 65 ms frame in the repeated diagonal lightning (p90 17.9 ms in the same case, as in the spike's 59.6 ms
 `winter` frame), taken while the unit tests ran beside it; the real-device measurement belongs to tablet-effects.
 
+### Built: lights (plan lights-and-toolkit, 2026-12-22)
+The lights and the lighting steps measured on the built stage, not in the lab: the developer player's lights
+benchmark (`--dart-define=STORY_PLAYER_LIGHTS_BENCH=1`, `tool/story_player/lights_bench.dart`) plays a show on the demo
+meadow through the real `TheaterScreen` (its drawn sun, a lamp, an optional window, the oak cut as a moon layer, the owl
+as a magic light; six scenes, the script's limit), each scene measured for 4 s after 1.5 s; a debug build on an own
+Android emulator (fresh AVD, Pixel 7, API 34, animations off with the bench's motion forced on, Impeller, the grade
+shader on; deleted afterwards). Frame times p50 / p90 / max (ms).
+
+| Case | Particles (peak) | Frames | Build | Raster |
+| --- | --- | --- | --- | --- |
+| idle (no look) | 0 | 238 | 1.4 / 2.0 / 8.1 | 16.3 / 17.4 / 22.9 |
+| sunset: drawn sun, low sun light | 0 | 243 | 1.4 / 1.9 / 3.4 | 16.3 / 17.5 / 22.2 |
+| strong night: lamp, window, moon layer, stars, magic glows on every role | 0 | 233 | 1.2 / 1.7 / 2.5 | 16.4 / 17.4 / 22.7 |
+| moonlit night: moonlight, focus spotlight, directed light | 0 | 241 | 1.1 / 1.6 / 2.1 | 16.4 / 18.0 / 21.9 |
+| wash dream cycle, figure confetti, magic particles | 182 | 236 | 1.1 / 1.7 / 23.1 | 16.4 / 18.4 / 22.2 |
+| worst: strong night, winter, spooky, storm, every step (300 cap) | 300 | 229 | 1.1 / 1.9 / 74.3 | 16.5 / 18.0 / 29.1 |
+
+The worst case stays within the spike's raster times (± 20 %): p90 18.0 ms (spike 17.9), worst frame 29.1 ms (28.8),
+229 frames in 4 s; the particle budget held at its cap of 300. Its build p90 is 1.9 ms (spike 1.4, plan 4's 1.3), a
+small absolute cost of the glows' and the steps' per-frame bookkeeping; its one 74 ms build frame falls when the
+storm's streams, the confetti and the smoke start together. The iPhone simulator run was left out as in plan 4 (no
+cached OpenCV build for the simulator in this worktree, the disk floor); the owner's iPad run in plan
+[tablet-effects](../plans/m4-single-tablet-effects.md) measures the built stage on a device.
+
 ## How to watch the looks
 The developer player (`tool/story_player_main.dart`, debug-only) has a **looks lab** (the palette in the app bar, or
 `--dart-define=STORY_PLAYER_LOOKS=1`): the backdrop (demo meadow, paper, the six real sheets), look (paper, crayon),
@@ -384,7 +408,7 @@ a look without a format bump. Colours are `#RRGGBB`.
 | --- | --- |
 | `time` | `night` (the night's share 0..1: 0 day, 0.16 sunrise, 0.24 sunset, 1 night, 0.9 moonlit), `nightColour` (overrides the drawing's darkest blue), `grade`, `sky` (`colour`, `amount`, `height`, `softness`, `keep`: the sky-region grade), `glows` (factors `sun`, `moon`, `stars`, `lamps`), `bodies` (sky bodies, below), `corner` (`sun`, `moon`: whether the corner sky shows them), `light` (`side` `none`, `left`, `right` or `moon`; `colour`, `strength`, `spreadDeg`, `height`, `pool`) |
 | `season`, `mood` | `grade`, `glow` (a glow scale: `strength`, `reach`, `core`, `colour`, `rays`, `twinkle`), `particles` (a factor), `pace` (`quick`, `normal`, `slow`), `nightDarken`, `bodies`, `variants` (renderer → variant id), `motion` (the effects' `EffectMood`: `cheerful`, `exciting`, `calm`, `spookyButKind`; moods only), `tones` (the story tones it is the default of; moods only) |
-| `weather` | `neutral` (true: nothing of the looks plays), `grade`, `nightGrade`, `fog`, `nightFog`, `shimmer`, `nightShimmer`, `glow`, `nightGlow` (factors), `stars` (a factor), `streams` (`rain` or `snow` for the whole scene), `clouds`, `thunder` (booleans), `variants` |
+| `weather` | `neutral` (true: nothing of the looks plays), `grade`, `nightGrade`, `fog`, `nightFog`, `shimmer`, `nightShimmer`, `glow`, `nightGlow` (factors), `sunGlow` (a factor on a drawn sun's glow, plan lights-and-toolkit: no sun glows through snow and storm), `stars` (a factor), `streams` (`rain` or `snow` for the whole scene), `clouds`, `thunder` (booleans), `variants` |
 | `variant` | `renderer` (required: `lightning`, `clouds`, `rain`, `snow`, `stars`, `sun`, `moon`, `rainbow`, `glow`), `default`, `scary`, `gentle` (the id of its gentle counterpart), and the renderer's parameters under its name (`lightning`, `clouds`, `rain`, `snow`, `rainbow`, `glow`) or `bodies` (stars, sun, moon) |
 | `toolkit` | `wash` or `particles`: a preset's parameters ([Parameters for format v5](#parameters-for-format-v5)) |
 

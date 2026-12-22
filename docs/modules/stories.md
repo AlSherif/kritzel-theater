@@ -676,6 +676,17 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   paints a screen with extra live figures painted in, without storing it. A way's plate tile has its own flat image
   in slot `tile-0` of the screen the way leads into (`tileFlatOf`; recipe `tileRecipe`: the plate, no figures;
   `previewTile` paints it unstored); a paper tile needs none.
+- **Light layers** (plan [lights-and-toolkit](../plans/m4-lighting-looks-5-lights-and-toolkit.md), Decision 1):
+  a fixed silent figure whose description has a `light` word (a sun, a moon, a lamp cut as a figure; the one-tap flow's
+  sky bodies too) is left out of the flat image (`screenRecipe(screen, lights:)`; `StageSetFlats` asks its
+  `LightLookup` port, `LibraryLightLookup` on `FigureCatalog`, so every path paints the same key), so the theater can
+  hide it by the time of day. A removed light word paints it back in. `StageSetFlats.lightsOf(screen)` gives the
+  screen's lights (`screen_lights.dart`, sealed `ScreenLight`: `PlacedScreenLight` as placed, with its light and glow
+  words; `PlateScreenLight`, a light painted on the screen's plate, its box mapped into the screen), never stored. The
+  theater reads them by flat image (`StageSetCatalog.flatLights`: the flat's owner screen through
+  `StageSetLibrary.flatOwner`) and, for Play through's unstored previews, from `StageSetShowImages.lights`. Deviation
+  from the plan's Decision 2 (carried by `ResolvedScreen` and `PlayableStory`): one lookup by flat image serves Play,
+  Play through, Try on stage and the editor's scene start view alike.
 - **On stage** (`stage_set_show.dart`, plan [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md)):
   a stage set plays *through*, one scene per screen (see "Path of screens"). The cast (`stageSetCasting`) is the live
   figures over all screens as roles: the k-th live placement of a library figure on a screen plays that figure's k-th
@@ -843,8 +854,8 @@ screens open shows through ports that the theater implements and the app shell w
   tab's tap). It sits in `library` because `StoryId` does; `storyStageOverrides(stage)` gives both providers the same
   instance. Unwired, every call throws `StateError('StoryStage not wired')` (`UnwiredStoryStage`, `UnwiredShowStage`).
 - What the theater reads, in `stories`' own terms: `PlayableStories` (the story, its play-time script, palettes and
-  voice language), `StageSetCatalog` (the stage sets, a stored flat image's bytes, a play-through's images painted or
-  looked up by `stageSetShowImages`) and `stageSetCasting` with `ShowFigure` (who plays: rules the stage set editor
+  voice language), `StageSetCatalog` (the stage sets, a stored flat image's bytes and its light layers
+  (`flatLights`), a play-through's images and lights painted or looked up by `stageSetShowImages`) and `stageSetCasting` with `ShowFigure` (who plays: rules the stage set editor
   uses too). Try on stage, Play and Play through themselves are the theater's ([theater](theater.md#performance)).
 
 ## Editing through the editor
