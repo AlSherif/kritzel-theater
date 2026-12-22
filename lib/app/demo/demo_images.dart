@@ -66,6 +66,17 @@ class DemoImages implements TheaterImages {
           ? const [0xFF6DBE45, 0xFF5DA9DD, 0xFFFFD23F, 0xFF3E8E2A, 0xFFF29D1A]
           : null;
 
+  /// The demo meadow's drawn sun (plan lights-and-toolkit): it glows by day, and the stage
+  /// adds no corner sun beside it.
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async =>
+      drawing.id == 'demo-meadow'
+          ? [
+              PlateLight(
+                  const SpriteBox(0.737, 0.01, 0.95, 0.39), LightWords('sun'))
+            ]
+          : const [];
+
   static Future<Uint8List> _cached(
       String key, Future<Uint8List> Function() render) async {
     final cached = _cache[key];

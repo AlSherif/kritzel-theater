@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:kritzel_theater/core/crayon.dart';
 
 import '../domain/effect_look.dart';
@@ -15,15 +16,17 @@ import 'paper_shapes.dart';
 import 'stage_geometry.dart';
 import 'stage_light.dart' show Fading;
 
-/// The glow of one light source (plan lighting-spike, item 1, Decision 3; a prototype, not
-/// mounted by the stage), drawn over the graded stage, undimmed by the night.
+/// The glow of one light source (plan lighting-spike, item 1, Decision 3; mounted by the stage's
+/// light layer since plan lights-and-toolkit), drawn over the graded stage, undimmed by the
+/// night.
 ///
 /// Two shapes are tried:
 /// - around the source's [box] (stage units; a light source painted on the plate, or any
 ///   figure): a soft disc reaching [GlowLook.reach] times the box's half size beyond it;
 /// - from a [mask] (the cut-out's art, or the plate cut at the box with its ink kept): the
-///   silhouette widened, tinted and blurred, so the glow follows the drawn shape. The glow owns
-///   the [mask] and disposes it when removed.
+///   silhouette widened, tinted and blurred, so the glow follows the drawn shape (drawn
+///   [mirrored] for a figure looking left). The glow owns the [mask] and disposes it when
+///   removed, unless [ownsMask] is false (a sprite the stage holds).
 ///
 /// [EffectStyle.paper]: a smooth glow (the sun with soft paper rays); [EffectStyle.crayon]: the
 /// a soft glow under short diagonal crayon strokes near the source. Stars twinkle slowly (0.3 Hz), flames breathe
@@ -33,6 +36,8 @@ class LightGlow extends PositionComponent with Fading {
     required GlowLook look,
     required this.box,
     this.mask,
+    this.ownsMask = true,
+    this.mirrored = false,
     this.style = EffectStyle.paper,
     this.reduceMotion = false,
     this.fadeSeconds = 1.2,
@@ -43,8 +48,12 @@ class LightGlow extends PositionComponent with Fading {
         super(size: Vector2(StageGeometry.width, StageGeometry.height));
 
   GlowLook _look;
-  final ui.Rect box;
+
+  /// The source's box (stage units); the host may move it.
+  ui.Rect box;
   final ui.Image? mask;
+  final bool ownsMask;
+  final bool mirrored;
   final EffectStyle style;
   final bool reduceMotion;
   @override
@@ -52,6 +61,11 @@ class LightGlow extends PositionComponent with Fading {
   final int _seed;
 
   ui.Image? _crayon;
+
+  /// The soft glow's halo and core, drawn once per colour and shape (at full strength) and
+  /// then only scaled and faded: a gradient drawn anew each frame costs too much on a slow
+  /// GPU (the emulators' software rendering, plan lights-and-toolkit).
+  ({String key, ui.Image halo, ui.Image core})? _soft;
   double _clock = 0;
   double _shownClock = 0;
   double _strength = -1;
@@ -106,7 +120,8 @@ class LightGlow extends PositionComponent with Fading {
   @override
   void onRemove() {
     _crayon?.dispose();
-    mask?.dispose();
+    _disposeSoft();
+    if (ownsMask) mask?.dispose();
     super.onRemove();
   }
 
@@ -130,33 +145,80 @@ class LightGlow extends PositionComponent with Fading {
   void _softGlow(ui.Canvas canvas, ui.Color colour, double s) {
     final c = box.center;
     final r0 = sourceRadius, r = outerRadius;
+    if (r <= 0) return;
     final inner = (r0 * _look.core / r).clamp(0.0, 0.9);
+    final ring = math.max(inner, r0 / r);
+    final key = '${colour.toARGB32()}/${ring.toStringAsFixed(3)}';
+    final soft = _soft?.key == key ? _soft! : _paintSoft(key, colour, ring);
     // A coloured halo over the paper (shows by day), then light added in its middle (shows at
-    // night).
-    canvas.drawCircle(
-        c,
-        r,
-        ui.Paint()
-          ..shader = ui.Gradient.radial(c, r, [
-            colour.withValues(alpha: 0.45 * s),
-            colour.withValues(alpha: 0.22 * s),
-            colour.withValues(alpha: 0.06 * s),
-            colour.withValues(alpha: 0),
-          ], [
-            0,
-            math.max(inner, r0 / r),
-            0.7,
-            1
-          ]));
-    canvas.drawCircle(
-        c,
-        r * 0.6,
-        ui.Paint()
-          ..shader = ui.Gradient.radial(c, r * 0.6, [
-            colour.withValues(alpha: 0.32 * s),
-            colour.withValues(alpha: 0),
-          ])
-          ..blendMode = ui.BlendMode.plus);
+    // night); both at full strength in their images, faded to [s] here.
+    final paint = ui.Paint()
+      ..color = ui.Color.fromRGBO(0, 0, 0, s.clamp(0.0, 1.0))
+      ..filterQuality = ui.FilterQuality.low;
+    canvas
+      ..drawImageRect(soft.halo, _softSource,
+          ui.Rect.fromCircle(center: c, radius: r), paint)
+      ..drawImageRect(
+          soft.core,
+          _softSource,
+          ui.Rect.fromCircle(center: c, radius: r * 0.6),
+          paint..blendMode = ui.BlendMode.plus);
+  }
+
+  /// The soft glow's halo image now (null before the first frame or with a mask).
+  @visibleForTesting
+  ui.Image? get softHalo => _soft?.halo;
+
+  static const double _softSize = 128;
+  static const ui.Rect _softSource =
+      ui.Rect.fromLTWH(0, 0, _softSize, _softSize);
+
+  ({String key, ui.Image halo, ui.Image core}) _paintSoft(
+      String key, ui.Color colour, double ring) {
+    _disposeSoft();
+    ui.Image circle(List<ui.Color> colours, List<double>? stops) {
+      const half = _softSize / 2;
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder).drawCircle(
+          const ui.Offset(half, half),
+          half,
+          ui.Paint()
+            ..shader = ui.Gradient.radial(
+                const ui.Offset(half, half), half, colours, stops));
+      final picture = recorder.endRecording();
+      try {
+        return picture.toImageSync(_softSize.toInt(), _softSize.toInt());
+      } finally {
+        picture.dispose();
+      }
+    }
+
+    final soft = (
+      key: key,
+      halo: circle([
+        colour.withValues(alpha: 0.45),
+        colour.withValues(alpha: 0.22),
+        colour.withValues(alpha: 0.06),
+        colour.withValues(alpha: 0),
+      ], [
+        0,
+        ring,
+        0.7,
+        1
+      ]),
+      core: circle([
+        colour.withValues(alpha: 0.32),
+        colour.withValues(alpha: 0),
+      ], null),
+    );
+    _soft = soft;
+    return soft;
+  }
+
+  void _disposeSoft() {
+    _soft?.halo.dispose();
+    _soft?.core.dispose();
+    _soft = null;
   }
 
   void _crayonGlow(ui.Canvas canvas, double s) {
@@ -231,10 +293,18 @@ class LightGlow extends PositionComponent with Fading {
       canvas.restore();
     }
 
+    if (mirrored) {
+      canvas
+        ..save()
+        ..translate(box.center.dx, 0)
+        ..scale(-1, 1)
+        ..translate(-box.center.dx, 0);
+    }
     // Line art has little ink to grow from: the halo is drawn three times over.
     layer(reach, 0.9 * s, ui.BlendMode.srcOver);
     layer(reach * 0.6, 0.8 * s, ui.BlendMode.srcOver);
     layer(reach * 0.25, 0.8 * s, ui.BlendMode.plus);
+    if (mirrored) canvas.restore();
   }
 
   /// The sun's rays: soft wedges turning slowly (paper), or crayon strokes (crayon).
@@ -330,23 +400,32 @@ class CornerSky extends PositionComponent with Fading {
   @override
   double get fadeSeconds => 1.6;
 
-  /// The corner body's size (stage units): about 7 % of the stage height.
+  /// The corner moon's size (stage units): about 7 % of the stage height.
   static const double bodySize = 64;
 
-  /// Its centre's distance from the stage's edges.
-  static const double inset = 58;
+  /// The corner sun's size (stage units; plan lights-and-toolkit, the looks spike's K9: at the
+  /// moon's size the sun variants looked alike): about 11 % of the stage height.
+  static const double sunSize = 96;
+
+  /// The least distance of the body's edge from the stage's edges.
+  static const double margin = 26;
+
+  /// The centre's distance from the stage's edges of a corner moon at its plain size.
+  static const double inset = margin + bodySize / 2;
 
   ui.Image? _body;
 
-  /// Where the corner body stands (stage units).
-  ui.Offset get bodyAt =>
-      bodyPosition ??
-      ui.Offset(sky.right ? StageGeometry.width - inset : inset, inset);
+  /// Where the corner body stands (stage units): its edge [margin] from the corner's edges.
+  ui.Offset get bodyAt {
+    if (bodyPosition case final at?) return at;
+    final c = margin + bodyDrawn / 2;
+    return ui.Offset(sky.right ? StageGeometry.width - c : c, c);
+  }
 
   /// The body's drawn size (stage units).
-  double get bodyDrawn =>
-      bodySize *
-      (sky.sun ? bodies.clamped().sunScale : bodies.clamped().moonScale);
+  double get bodyDrawn => sky.sun
+      ? sunSize * bodies.clamped().sunScale
+      : bodySize * bodies.clamped().moonScale;
 
   GlowLook _scaled(GlowLook look, {double factor = 1}) {
     final b = bodies.clamped();

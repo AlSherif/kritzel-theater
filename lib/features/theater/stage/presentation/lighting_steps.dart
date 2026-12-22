@@ -1,0 +1,415 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flame/components.dart';
+import 'package:kritzel_theater/features/stories/stories.dart' as script
+    show ParticleSource, ParticleSpec, WashSpec;
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show
+        FigureRef,
+        FocusStep,
+        GlowStep,
+        LightStep,
+        LightTarget,
+        LightingEnd,
+        LightingKind,
+        ParticlesKind,
+        ParticlesStep,
+        TimelineStep,
+        WashStep;
+
+import '../../effects/effects.dart';
+import '../../looks/looks.dart' show LookCatalog;
+import 'stage_lights.dart';
+
+/// The lighting steps of format v5 on the stage (plan lights-and-toolkit, Decision 7);
+/// `TheaterGame` only hands them over. The component holds what the steps draw over the stage:
+///
+/// - `glow`: handed to [StageLights] (a role's magic glow, a light source lit, dimmed or put
+///   out), lasting until a lighting end, a new glow on the target or the scene's end;
+/// - `focus`: one at a time, for the next line ([lineShown], [lineCleared]): a soft glow, a
+///   shimmer, a pointer, or a `spotlight` that darkens the stage around it as the speaker's
+///   light does (it wins over the speaker's);
+/// - `light`: one directed light at a time from a target to a target, lighting a pool where it
+///   lands, until a lighting end or the scene's end (a new one replaces it);
+/// - `particles`: the built-in magic, impact and smoke, or custom ones by their spec (a toolkit
+///   preset or the step's own values; a figure's cut-out as the particle), all from the stage's
+///   shared [ParticleBudget];
+/// - `wash`: one colour wash at a time over its region, until a lighting end or the scene's
+///   end;
+/// - reduced motion: the still versions of each (the effects decide).
+class LightingSteps extends PositionComponent {
+  LightingSteps({
+    required this.lights,
+    required this.budget,
+    required this.sprite,
+    required this.palette,
+    required this.mood,
+  }) : super(
+            size: Vector2(StageGeometry.width, StageGeometry.height),
+            priority: 12);
+
+  final StageLights lights;
+
+  /// The particles' shared budget (the stage effects').
+  final ParticleBudget budget;
+
+  /// The decoded cut-out of a figure (for sprite particles); null when it isn't loaded.
+  final ui.Image? Function(FigureRef figure) sprite;
+
+  /// The scene drawing's main colours (the built-in particles' palette).
+  final List<int> Function() palette;
+  final EffectMood mood;
+
+  LookCatalog? catalog;
+  EffectStyle style = EffectStyle.paper;
+  bool reduceMotion = false;
+
+  FocusMarker? _focus;
+  LightTarget? _focusTarget;
+  ({double darkness, double softness, double reach})? _focusShade;
+  int _focusLines = 0;
+  DirectedLight? _light;
+  LightTarget? _lightTo;
+  ColourWash? _wash;
+  LightTarget? _washTarget;
+  final List<Component> _particles = [];
+
+  /// The targets each particle effect plays from and to (a lighting end on one ends it).
+  final Map<Component, Set<LightTarget>> _particleTargets = {};
+
+  /// The shade a focus spotlight asks for now (StageLights reads it).
+  ({ui.Rect at, double darkness, double softness})? get shade {
+    final s = _focusShade, target = _focusTarget;
+    if (s == null || target == null) return null;
+    final box = lights.boundsOf(target);
+    if (box == null) return null;
+    return (
+      at: StageLights.ellipseAround(box, s.reach),
+      darkness: s.darkness,
+      softness: s.softness
+    );
+  }
+
+  /// The pools of light the steps keep in a night (the looks spike's K12: the focus target
+  /// first, then the directed light's landing).
+  List<LightPool> get pools => [
+        if (_focus case final focus? when !focus.stopping)
+          (
+            at: focus.target.center,
+            radius: focus.target.longestSide * 0.7,
+            strength: 0.8
+          ),
+        if (_light case final light? when !light.stopping)
+          (
+            at: ui.Offset(light.target.center.dx,
+                light.target.bottom - light.target.height * 0.15),
+            radius: light.target.height * 0.8,
+            strength: 0.3 + 0.6 * light.strength.value,
+          ),
+      ];
+
+  /// Plays [step] (each takes no time in the timeline).
+  void play(TimelineStep step) {
+    switch (step) {
+      case GlowStep():
+        lights.glow(step);
+      case FocusStep():
+        _playFocus(step);
+      case LightStep():
+        _playLight(step);
+      case ParticlesStep():
+        _playParticles(step);
+      case WashStep():
+        _playWash(step);
+      case LightingEnd(:final kind, :final target):
+        end(kind, target);
+      default:
+        throw ArgumentError.value(step, 'step', 'not a lighting step');
+    }
+  }
+
+  /// Ends every [kind] (null: every kind) on [target] (null: every target).
+  void end(LightingKind? kind, [LightTarget? target]) {
+    bool on(LightTarget? of) => target == null || of == target;
+    if (kind == null || kind == LightingKind.glow) lights.endGlows(target);
+    if ((kind == null || kind == LightingKind.focus) && on(_focusTarget)) {
+      _endFocus();
+    }
+    if ((kind == null || kind == LightingKind.light) && on(_lightTo)) {
+      _light?.stop();
+      _light = null;
+      _lightTo = null;
+    }
+    if ((kind == null || kind == LightingKind.wash) && on(_washTarget)) {
+      _wash?.stop();
+      _wash = null;
+      _washTarget = null;
+    }
+    if (kind == null || kind == LightingKind.particles) {
+      final ending = [
+        for (final particles in _particles)
+          if (target == null ||
+              (_particleTargets[particles]?.contains(target) ?? false))
+            particles,
+      ];
+      for (final particles in ending) {
+        switch (particles) {
+          case PaperParticles():
+            particles.stop();
+          default:
+            particles.removeFromParent();
+        }
+        _particles.remove(particles);
+        _particleTargets.remove(particles);
+      }
+    }
+  }
+
+  /// The scene ends: every lighting step's look goes with it.
+  void endScene() => end(null);
+
+  /// A line is shown: a focus placed before it lasts for it.
+  void lineShown() {
+    if (_focus != null) _focusLines++;
+  }
+
+  /// The line on screen is cleared: a focus whose line has been shown ends.
+  void lineCleared() {
+    if (_focus != null && _focusLines > 0) _endFocus();
+  }
+
+  void _endFocus() {
+    _focus?.stop();
+    _focus = null;
+    _focusTarget = null;
+    _focusShade = null;
+    _focusLines = 0;
+  }
+
+  void _playFocus(FocusStep step) {
+    _endFocus();
+    final strength = lightStrengthOf(step.strength.name);
+    final box = lights.boundsOf(step.target);
+    if (strength == null || box == null) return;
+    final hint = FocusHint.values.byName(step.hint.name);
+    _focusTarget = step.target;
+    if (hint == FocusHint.spotlight) {
+      final s = speakerShade(ShadeCue.spotlight, strength);
+      _focusShade =
+          (darkness: s.darkness, softness: s.softness, reach: s.reach);
+    }
+    _focus = FocusMarker(
+      target: box,
+      hint: hint,
+      strength: strength,
+      style: style,
+      reduceMotion: reduceMotion,
+    );
+    add(_focus!);
+  }
+
+  void _playLight(LightStep step) {
+    _light?.stop();
+    _light = null;
+    _lightTo = null;
+    final strength = lightStrengthOf(step.strength.name);
+    final from = lights.boundsOf(step.from);
+    final to = lights.boundsOf(step.to);
+    if (strength == null || from == null || to == null) return;
+    _lightTo = step.to;
+    _light = DirectedLight(
+      origin: from.center,
+      target: to,
+      colour: _colourOf(step.colour.id),
+      strength: strength,
+      style: style,
+      reduceMotion: reduceMotion,
+      priority: -1,
+    );
+    add(_light!);
+  }
+
+  /// The first colour of the glow variant of the colour id [id] (`warm` without a catalog).
+  int _colourOf(String id) {
+    final catalog = this.catalog;
+    if (catalog == null) return 0xFFFFC46B;
+    final colours = catalog
+        .glowOf(catalog.variant('glow', glowVariantOf(id) ?? 'glow.warm'))
+        .colours;
+    return colours.isEmpty ? 0xFFFFC46B : colours.first;
+  }
+
+  void _playParticles(ParticlesStep step) {
+    final strength = lightStrengthOf(step.strength.name);
+    if (strength == null) return;
+    final from = step.from == null ? null : lights.boundsOf(step.from!);
+    final to = step.to == null ? null : lights.boundsOf(step.to!);
+    final Component particles;
+    if (step.kind == ParticlesKind.custom) {
+      final spec = step.spec;
+      if (spec == null) return;
+      final custom = _custom(spec, from: from?.center, to: to?.center);
+      final image = spec.sprite == null ? null : sprite(spec.sprite!);
+      particles = customParticles(
+        custom,
+        budget: budget,
+        style: style,
+        sprite: image == null
+            ? null
+            : (
+                image: image,
+                source: ui.Rect.fromLTWH(
+                    0, 0, image.width.toDouble(), image.height.toDouble())
+              ),
+        reduceMotion: reduceMotion,
+        seed: _particles.length,
+      );
+    } else {
+      final at = from?.center ??
+          const ui.Offset(StageGeometry.width / 2, StageGeometry.height / 2);
+      particles = DirectedParticles(
+        kind: DirectedKind.values.byName(step.kind.name),
+        from: at,
+        to: to?.center,
+        directionDeg: step.directionDeg ??
+            switch (step.kind) {
+              ParticlesKind.smoke => 0,
+              _ => to == null ? 0 : _degrees(at, to.center),
+            },
+        palette: palette(),
+        strength: strength,
+        style: style,
+        mood: mood,
+        budget: budget,
+        reduceMotion: reduceMotion,
+        seed: _particles.length,
+      );
+    }
+    _particles.add(particles);
+    _particleTargets[particles] = {
+      if (step.from case final from?) from,
+      if (step.to case final to?) to,
+    };
+    add(particles);
+  }
+
+  static double _degrees(ui.Offset from, ui.Offset to) =>
+      math.atan2(to.dy - from.dy, to.dx - from.dx) * 180 / math.pi;
+
+  /// The theater's particle spec of [spec]: its toolkit preset's (with the step's places), or
+  /// its own values; a stream without a duration runs 4 seconds.
+  ParticleSpec _custom(script.ParticleSpec spec,
+      {ui.Offset? from, ui.Offset? to}) {
+    ({double x, double y})? norm(ui.Offset? p) => p == null
+        ? null
+        : (x: p.dx / StageGeometry.width, y: p.dy / StageGeometry.height);
+    final at = norm(from) ?? (x: 0.5, y: 0.5);
+    final toward = norm(to);
+    final preset =
+        spec.preset == null ? null : catalog?.particles(spec.preset!.id);
+    final source = spec.source == script.ParticleSource.target
+        ? ParticleSource.point
+        : ParticleSource.values.byName(spec.source.name);
+    if (preset != null) {
+      return ParticleSpec(
+        shape: preset.shape,
+        colours: preset.colours,
+        source: preset.source == ParticleSource.point ||
+                preset.source == ParticleSource.role ||
+                preset.source == ParticleSource.light
+            ? source
+            : preset.source,
+        at: at,
+        toward: toward,
+        speed: preset.speed,
+        directionDeg: preset.directionDeg,
+        rate: preset.rate,
+        reach: preset.reach,
+        lifetime: preset.lifetime,
+        spread: preset.spread,
+        gravity: preset.gravity,
+        size: preset.size,
+        spin: preset.spin,
+        burst: preset.burst,
+        duration: preset.duration ?? (preset.burst ? null : 4),
+      );
+    }
+    return ParticleSpec(
+      shape: ToolkitShape.values.byName(spec.shape.name),
+      colours: spec.colours.isEmpty ? palette() : spec.colours,
+      source: source,
+      at: at,
+      toward: toward,
+      speed: spec.speed,
+      directionDeg: spec.directionDeg,
+      rate: spec.rate,
+      reach: spec.reach,
+      lifetime: spec.lifetime,
+      spread: spec.spread,
+      gravity: spec.gravity,
+      size: spec.size,
+      spin: spec.spin,
+      burst: spec.burst,
+      duration:
+          spec.burst ? null : (spec.duration?.inMilliseconds ?? 4000) / 1000,
+    );
+  }
+
+  void _playWash(WashStep step) {
+    _wash?.stop();
+    _wash = null;
+    _washTarget = step.spec.target;
+    final spec = _washOf(step.spec, step.strength);
+    if (spec == null) return;
+    _wash = ColourWash(spec: spec, reduceMotion: reduceMotion, priority: -2);
+    add(_wash!);
+  }
+
+  ColourWashSpec? _washOf(script.WashSpec spec, double strength) {
+    final preset = spec.preset == null ? null : catalog?.wash(spec.preset!.id);
+    final box = spec.target == null ? null : lights.boundsOf(spec.target!);
+    final target = box == null
+        ? null
+        : (
+            x: box.center.dx / StageGeometry.width,
+            y: box.center.dy / StageGeometry.height
+          );
+    if (spec.region.name == 'target' && target == null) return null;
+    return ColourWashSpec(
+      colours: preset?.colours ?? spec.colours,
+      region: preset?.region ?? WashRegion.values.byName(spec.region.name),
+      motion: preset?.motion ?? WashMotion.values.byName(spec.motion.name),
+      blend: preset?.blend ?? WashBlend.values.byName(spec.blend.name),
+      strength: strength,
+      speed: preset?.speed ?? spec.speed,
+      angleDeg: preset?.angleDeg ?? spec.angleDeg,
+      target: target,
+      radius: box == null
+          ? 0.3
+          : (box.longestSide / StageGeometry.height * 0.8).clamp(0.08, 0.8),
+    );
+  }
+
+  @override
+  void update(double dt) {
+    // The focus and the light follow their targets (a role walking, a pan).
+    if (_focus case final focus? when !focus.stopping) {
+      if (lights.boundsOf(_focusTarget!) case final box?) focus.target = box;
+    }
+    if (_light case final light? when !light.stopping) {
+      if (lights.boundsOf(_lightTo!) case final box?) light.target = box;
+    }
+    _particles.removeWhere((p) => p.isRemoved);
+    _particleTargets.removeWhere((p, _) => p.isRemoved);
+  }
+
+  // --- For tests and the probe ----------------------------------------------------------------
+
+  FocusMarker? get focus => _focus;
+  DirectedLight? get light => _light;
+  ColourWash? get wash => _wash;
+  List<Component> get particles => List.unmodifiable(_particles);
+}

@@ -13,6 +13,7 @@ import '../../effects/effects.dart';
 import '../domain/sprite_turn.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
+import 'figure_light_glow.dart';
 
 /// A role on stage: a paper puppet standing on its foot line.
 ///
@@ -58,12 +59,13 @@ class FigureComponent extends PositionComponent {
       ..size = artSize;
     _art = artComponent;
     _glow = _Glow(artComponent, artSize);
+    lightGlow = FigureLightGlow(artComponent, artSize);
     _mouth = _MouthLayer.of(artComponent, artSize, mouth);
     final pose = spritePose(orientation, facing);
     _mirrored = pose.mirrored;
     _turn = _TurnLayer(
       scale: Vector2(pose.mirrored ? -1 : 1, 1),
-      children: [_glow, artComponent, if (_mouth case final m?) m],
+      children: [lightGlow, _glow, artComponent, if (_mouth case final m?) m],
     );
     _heading = PositionComponent(
       position: Vector2(0, -artSize.y / 2),
@@ -95,6 +97,15 @@ class FigureComponent extends PositionComponent {
   late final _Glow _glow;
   late final PositionComponent _art;
 
+  /// The figure's light glow behind its art (plan lights-and-toolkit): driven by the stage's
+  /// light layer.
+  late final FigureLightGlow lightGlow;
+
+  /// How much of the figure shows (1 = all; a sky body the time of day hides fades to 0; plan
+  /// lights-and-toolkit, Decision 5).
+  double get visibility => _turn.visibility;
+  set visibility(double value) => _turn.visibility = value.clamp(0.0, 1.0);
+
   Facing _facing;
   bool _mirrored = false;
 
@@ -115,6 +126,7 @@ class FigureComponent extends PositionComponent {
   /// Whether figure effects run without motion (reduced motion); talking then moves nothing.
   set reduceMotion(bool reduce) {
     _effect.reduceMotion = reduce;
+    lightGlow.reduceMotion = reduce;
     _reduceMotion = reduce;
     if (reduce) _restTalk();
   }
@@ -734,17 +746,22 @@ class _MouthLayer extends SpriteComponent {
   }
 }
 
-/// The turn layer; dims everything it draws while [brightness] is below 1.
+/// The turn layer; dims everything it draws while [brightness] is below 1 and fades it while
+/// [visibility] is below 1.
 class _TurnLayer extends PositionComponent {
   _TurnLayer({super.scale, super.children});
 
   /// 1 = normal; below 1 the art is darkened by this factor (a colour filter).
   double brightness = 1;
 
+  /// 1 = shown; 0 = hidden.
+  double visibility = 1;
+
   @override
   void renderTree(Canvas canvas) {
-    final b = brightness;
-    if (b >= 1) {
+    final b = brightness, v = visibility;
+    if (v <= 0) return;
+    if (b >= 1 && v >= 1) {
       super.renderTree(canvas);
       return;
     }
@@ -755,7 +772,7 @@ class _TurnLayer extends PositionComponent {
           b, 0, 0, 0, 0, //
           0, b, 0, 0, 0, //
           0, 0, b, 0, 0, //
-          0, 0, 0, 1, 0, //
+          0, 0, 0, v, 0, //
         ]),
     );
     super.renderTree(canvas);

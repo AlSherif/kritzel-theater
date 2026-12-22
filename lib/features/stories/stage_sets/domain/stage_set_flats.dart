@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
+import 'screen_lights.dart';
 import 'stage_set.dart';
 import 'stage_set_library.dart';
 
@@ -24,12 +25,17 @@ abstract interface class FlatPainter {
 }
 
 /// The flat recipe of [screen]: its base and its fixed silent figures in list order (the live
-/// ones are played as layers of their own).
-FlatRecipe screenRecipe(StageScreen screen) => (
+/// ones are played as layers of their own), without the figures in [lights] (light sources
+/// played as layers so the stage can hide a sun at night; plan lights-and-toolkit, Decision 1).
+/// Leaving one out changes the recipe's key, so such a screen's stored flat image is painted
+/// once again.
+FlatRecipe screenRecipe(StageScreen screen,
+        {Set<FigureRef> lights = const {}}) =>
+    (
       base: screen.base,
       figures: [
         for (final f in screen.figures)
-          if (!f.isLive) f
+          if (!f.isLive && !lights.contains(f.figure)) f
       ],
     );
 
@@ -87,18 +93,39 @@ Object? _sorted(Object? value) => switch (value) {
     };
 
 /// The flat images of stage sets' screens (ADR-0015): a stored one is used while its recipe is
-/// unchanged, else one is painted and stored.
+/// unchanged, else one is painted and stored. With a [LightLookup] the screens' light figures
+/// stay out of the flat images and are played as layers ([lightsOf]; plan lights-and-toolkit);
+/// without one (tests, older callers) every fixed silent figure is painted in.
 final class StageSetFlats {
-  StageSetFlats(this._library, this._painter);
+  StageSetFlats(this._library, this._painter, {LightLookup? lights})
+      : _lights = lights;
 
   final StageSetLibrary _library;
   final FlatPainter _painter;
+  final LightLookup? _lights;
   final _pending = <String, Future<FlatId?>>{};
 
   /// The flat image of [screen] of [set], painted now if there is none for its recipe; null if
   /// the stage set is gone.
-  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) =>
-      _flat(set, screen.id, FlatSlot.screen, screenRecipe(screen));
+  Future<FlatId?> flatOf(StageSetId set, StageScreen screen) async => _flat(
+      set,
+      screen.id,
+      FlatSlot.screen,
+      screenRecipe(screen, lights: await _lightFigures(screen)));
+
+  /// The light sources [screen] shows (its plate's, its light layers); none without a
+  /// [LightLookup].
+  Future<List<ScreenLight>> lightsOf(StageScreen screen) async =>
+      switch (_lights) {
+        final lookup? => screenLights(screen, lookup),
+        null => const [],
+      };
+
+  Future<Set<FigureRef>> _lightFigures(StageScreen screen) async =>
+      switch (_lights) {
+        final lookup? => lightFigures(screen, lookup),
+        null => const {},
+      };
 
   /// The flat image of the repeating tile of the way into [screen] of [set] (slot `tile-0`: a
   /// plate shown contained and centred on paper, no figures), painted now if there is none for
@@ -138,15 +165,17 @@ final class StageSetFlats {
   }
 
   /// A flat image of [screen] with [alsoFlatten] painted in too (live figures the show can't
-  /// cast), in screen order; not stored.
+  /// cast), in screen order, without its light figures (they play as layers); not stored.
   Future<Uint8List> previewFlat(
-      StageScreen screen, Iterable<PlacedFigure> alsoFlatten) {
+      StageScreen screen, Iterable<PlacedFigure> alsoFlatten) async {
     final extra = {for (final f in alsoFlatten) f.id};
+    final lights = await _lightFigures(screen);
     return _painter.paint((
       base: screen.base,
       figures: [
         for (final f in screen.figures)
-          if (!f.isLive || extra.contains(f.id)) f
+          if ((!f.isLive && !lights.contains(f.figure)) || extra.contains(f.id))
+            f
       ],
     ));
   }

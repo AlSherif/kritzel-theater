@@ -3,7 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show DrawingRef, FigureRef;
+    show DrawingRef, Facing, FigureRef;
 
 /// How a sprite is drawn (ADR-0012): the theater's own mirror of the figure orientation that
 /// the drawings library keeps.
@@ -83,15 +83,82 @@ final class SpriteBox {
   String toString() => 'SpriteBox($left, $top, $right, $bottom)';
 }
 
-/// A figure's sprite PNG (cut out, transparent background), how it is drawn and where its
-/// [mouth] is (plan mouths; null: none found, the figure wobbles a little when it speaks).
+/// What kind of light something is (plan lights-and-toolkit, Decision 3): its light word
+/// [kind] (`sun`, `moon`, `star`, `lamp`, `candle`, `fire`, `window`, `rainbow`, `magic`,
+/// `other_light`, or a word outside the list) and its [glow] words (`optional`: it glows only
+/// when the story says so; a colour hint: `warm`, `golden`, …, `changing`). The theater's own
+/// copy of the light and glow words the drawings library keeps (plan glow-tags).
+final class LightWords {
+  LightWords(this.kind, {List<String> glow = const []})
+      : glow = List.unmodifiable(glow);
+
+  final String kind;
+  final List<String> glow;
+
+  /// Whether it glows only when the story says so.
+  bool get optional => glow.contains('optional');
+
+  /// Its colour hint (the first glow word that isn't `optional`); null for none.
+  String? get colour => glow.where((w) => w != 'optional').firstOrNull;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LightWords &&
+      other.kind == kind &&
+      other.glow.join('\n') == glow.join('\n');
+
+  @override
+  int get hashCode => Object.hash(kind, Object.hashAll(glow));
+
+  @override
+  String toString() => 'LightWords($kind $glow)';
+}
+
+/// A light source of a drawing the stage stands on (plan lights-and-toolkit, Decision 3).
+sealed class StageLightSource {
+  const StageLightSource(this.light);
+
+  final LightWords light;
+}
+
+/// A light source painted on the drawing (a lamp on a background plate): its [box] as
+/// fractions of the drawing's width and height. The stage lights it where the drawing shows.
+final class PlateLight extends StageLightSource {
+  const PlateLight(this.box, super.light);
+
+  final SpriteBox box;
+}
+
+/// A light source cut as a figure and played as a layer over the drawing (a sun the stage
+/// hides at night): the [figure] standing with its centre at [x] and its feet at [y] (0..1 of
+/// the drawing), [scale] × the base figure height, looking to [facing], as a canvas item
+/// stands.
+final class LayerLight extends StageLightSource {
+  const LayerLight(
+    this.figure,
+    super.light, {
+    required this.x,
+    required this.y,
+    this.scale = 1,
+    this.facing = Facing.right,
+  });
+
+  final FigureRef figure;
+  final double x, y, scale;
+  final Facing facing;
+}
+
+/// A figure's sprite PNG (cut out, transparent background), how it is drawn, where its
+/// [mouth] is (plan mouths; null: none found, the figure wobbles a little when it speaks) and
+/// what kind of [light] it is (plan lights-and-toolkit; null: none, it doesn't glow by itself).
 final class FigureImage {
   const FigureImage(this.bytes,
-      {this.orientation = SpriteOrientation.sideRight, this.mouth});
+      {this.orientation = SpriteOrientation.sideRight, this.mouth, this.light});
 
   final Uint8List bytes;
   final SpriteOrientation orientation;
   final SpriteBox? mouth;
+  final LightWords? light;
 }
 
 /// Images for the stage (port; the drawings library provides them, the sample show its own).
@@ -109,4 +176,9 @@ abstract interface class TheaterImages {
   /// The main colours of [drawing] as ARGB, most important first (the stage effects take theirs
   /// from it, ADR-0022); null or empty = unknown (the effects' fallback colours).
   Future<List<int>?> palette(DrawingRef drawing);
+
+  /// The light sources of [drawing] (plan lights-and-toolkit, Decision 3): a stage set screen's
+  /// plate lights and light layers, or a whole drawing's lights the AI scan found on its plate;
+  /// empty when it has none (or is unknown).
+  Future<List<StageLightSource>> lights(DrawingRef drawing);
 }
