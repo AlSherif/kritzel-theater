@@ -194,3 +194,4 @@ revision 2 covered by that approval and the owner's decisions named above.
   - An end of a stream that only the weather plays stops it (the writer's end wins); ending everything brings the weather's streams back (reason: the weather is the scene's state, the steps are the writer's).
 - Push intent: `git push -u origin feat/scene-looks`, then the PR "feat(theater): play scene looks from look definitions on the stage" against `main` (after the rerun of the affected test folders: 637 passed, 2 skipped).
 - Pushed b1eba1f; PR #175 https://github.com/AlSherif/kritzel-theater/pull/175 opened; CI run 50976788914, Platform run 50976788839 (CLA passed). Not merged: the orchestrator watches CI.
+- Done: merged as PR #175 (7fad76b); CI and Platform green on b1eba1f. Not to be resumed.
