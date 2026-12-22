@@ -111,3 +111,11 @@ answers above ("Measurements later as suggested."; "otherwise let's continue as 
   (the plan line and the effects follow-ups line marked "real iPad pending", the scene-looks follow-up "looks benchmark
   on the iPhone simulator" ticked as covered by the iPad simulator, the Android gap as a line before the beta),
   `docs/log.md`. The plan line stays open until the iPad's numbers are in.
+- `/code-review` medium on the branch: 4 findings, all confirmed and fixed (`7e574fd`): a lab whose setup failed left
+  "Measure all" waiting forever (the labs now complete a `Completer` with their cases or the error; the summary names
+  a lab not measured); going back on a lab's page hung the run (it stops now); one lab's end unlocked landscape after
+  the next one locked it (Measure all holds landscape, the labs leave it while measured); the slow-case list looked at
+  raster p90 only (now build or raster p90, a stricter reading of the acceptance's "raster p90"). The reference
+  numbers above were taken before these fixes (the simulator stayed portrait either way, the emulator tablet is
+  landscape). Rebased on `origin/main` `d98f9a5` (PRs #183, #184 merged; `docs/log.md` conflict: both kept).
+- Intent: push `feat/tablet-effects` and open the PR (pr-summary).
