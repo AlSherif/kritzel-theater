@@ -70,16 +70,25 @@ final class AiWish {
 
 final _idShape = RegExp(r'^[a-z][A-Za-z0-9]{0,31}(\.[a-z][A-Za-z0-9]{0,31})?$');
 
+final _hump = RegExp(r'(?<=[a-z0-9])(?=[A-Z])');
+
 /// The privacy filter (ADR-0029): [word] is kept by name only when it is shaped like an id
 /// (`^[a-z][A-Za-z0-9]{0,31}(\.[a-z][A-Za-z0-9]{0,31})?$`) and, compared case-insensitively,
-/// neither it nor any of its dot-separated parts is one of [blocked] (every word of the story's
-/// and the family's texts, from [wordsOf]); otherwise the wish keeps only its kind.
+/// neither it nor any of its dot-separated parts nor any camel-case word of them (`lenaNight`:
+/// `lena`, `night`; the writer joins "Lena night" that way) is one of [blocked] (every word of
+/// the story's and the family's texts, from [wordsOf]); otherwise the wish keeps only its kind.
+/// A compound with a common story word loses its name too: privacy first.
 AiWish wishOf(AiWishKind kind, String? word, {required Set<String> blocked}) {
   if (word == null || !_idShape.hasMatch(word)) return AiWish(kind, null);
-  final lower = word.toLowerCase();
-  if (blocked.contains(lower) || lower.split('.').any(blocked.contains)) {
-    return AiWish(kind, null);
-  }
+  final parts = word.split('.');
+  final pieces = [
+    word.toLowerCase(),
+    for (final part in parts) ...[
+      part.toLowerCase(),
+      for (final piece in part.split(_hump)) piece.toLowerCase(),
+    ],
+  ];
+  if (pieces.any(blocked.contains)) return AiWish(kind, null);
   return AiWish(kind, word);
 }
 

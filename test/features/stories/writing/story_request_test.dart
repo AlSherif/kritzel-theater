@@ -33,6 +33,34 @@ void main() {
     expect(request.placeOf(const ScreenRef('set1/b'))!.alias, 'p2');
   });
 
+  test('the family\'s texts include placed figures and plates (ADR-0029)', () {
+    final set = meadowSet();
+    final first = set.screens.first;
+    final renamed = set.withChanges(screens: [
+      first.withChanges(figures: [
+        for (final p in first.figures)
+          p.id.value == 'pt'
+              ? p.withChanges(
+                  name: 'Gustav',
+                  description: 'der knorrige Riese',
+                  tags: ['uralt'])
+              : p,
+      ]),
+      ...set.screens.skip(1),
+    ]);
+    final request = switch (buildStoryRequest(meadowBrief(prompt: 'Ein Fest.'),
+        language: 'de', stageSets: [renamed], facts: meadowFacts)) {
+      StoryRequestReady(:final request) => request,
+      StoryRequestTooMuch() => throw StateError('too much'),
+    };
+    final texts = request.familyTexts.toList();
+    expect(texts,
+        containsAll(['Ein Fest.', 'Gustav', 'der knorrige Riese', 'uralt']));
+    expect(texts, containsAll(['Die Wiese', 'eine Wiese im Sommer', 'sommer']));
+    expect(texts, contains('Wiese')); // the plate's drawing title
+    expect(texts, containsAll(['Mimi', 'Katze'])); // a chosen figure's facts
+  });
+
   test('the input is text only: names, roles, tags and the wish, no ids', () {
     final text = meadowRequest(
             brief: meadowBrief(

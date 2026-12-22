@@ -52,6 +52,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
           title: title),
       title: title,
       current: current,
+      changes: changes,
     );
   }
 
@@ -97,6 +98,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         repair,
     String? title,
     StoryScript? current,
+    List<ChangeRequest> changes = const [],
   }) async {
     var sends = 0;
     double? cost;
@@ -196,7 +198,8 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       takenFromBackground: figuresTakenFromBackground(script, request),
       answer: answer,
       needs: checked.mapped.needs,
-      asked: _askedOf(request, [firstChecked, checked], title: title),
+      asked: _askedOf(request, [firstChecked, checked],
+          title: title, changes: changes),
       model: model,
       costUsd: cost,
       sends: sends,
@@ -247,27 +250,14 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
 
 /// What the AI asked for in [checks] (the first answer and the one kept), each distinct, through
 /// the privacy filter (ADR-0029): a word is kept only when no text of the story (both answers'
-/// names, lines, stage wishes, titles and outlines, and [title]) or of the family's request
-/// (prompt, own lines, figure names and facts, stage set titles, settings and tags) holds it.
+/// names, lines, stage wishes, titles and outlines, and [title]), of the family's request
+/// ([StoryRequest.familyTexts]) or of a change round's [changes] holds it.
 List<AiWish> _askedOf(StoryRequest request, List<_Checked> checks,
-    {String? title}) {
+    {String? title, List<ChangeRequest> changes = const []}) {
   final blocked = wordsOf(<String?>[
     title,
-    request.brief.prompt,
-    for (final line in request.ownLines) ...[line.speaker, line.text],
-    for (final figure in request.figures)
-      if (figure.facts case final facts?) ...[
-        facts.name,
-        facts.what,
-        facts.summary,
-        facts.drawingTitle,
-        ...facts.tags,
-      ],
-    for (final place in request.places) ...[
-      place.stageSet.title,
-      place.stageSet.setting,
-      ...place.stageSet.tags,
-    ],
+    ...request.familyTexts,
+    for (final change in changes) change.text,
     for (final check in checks) ...[
       check.mapped.title,
       for (final o in check.mapped.outline) o.summary,

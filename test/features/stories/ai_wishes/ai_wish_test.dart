@@ -28,6 +28,16 @@ void main() {
           const AiWish(AiWishKind.variant, null));
     });
 
+    test('blocks a camel-case compound one of whose words is a text word', () {
+      final blocked = wordsOf(['Lena schläft']);
+      expect(wishOf(AiWishKind.weather, 'lenaNight', blocked: blocked),
+          const AiWish(AiWishKind.weather, null));
+      expect(wishOf(AiWishKind.variant, 'glow.softLena', blocked: blocked),
+          const AiWish(AiWishKind.variant, null));
+      expect(wishOf(AiWishKind.weather, 'auroraNight', blocked: blocked),
+          const AiWish(AiWishKind.weather, 'auroraNight'));
+    });
+
     test('keeps only the kind of a word not shaped like an id', () {
       for (final word in [
         'Kiste',
