@@ -315,9 +315,10 @@ void main() {
       expect(catalog.notes.single, contains('not replaced'));
     });
 
-    test('a failing source adds nothing', () async {
+    test('a failing source adds nothing but a note', () async {
       final catalog = await loadLookCatalog([_Failing()]);
       expect(catalog.all, isEmpty);
+      expect(catalog.notes.single, contains('the source failed'));
       expect(catalog.time('night').look.night, 0); // the built-in neutral day
     });
   });

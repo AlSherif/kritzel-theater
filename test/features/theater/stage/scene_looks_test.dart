@@ -240,4 +240,48 @@ void main() {
     game.update(0.016);
     expect(game.effects.playing, {EffectKind.rain});
   });
+
+  testWithGame<TheaterGame>(
+      'a step\'s rain gives way to the weather\'s again at its end; ending everything brings the weather back',
+      lookGame, (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
+    game.update(0.1);
+    expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
+    game.effect(const StageEffectStep(StageEffectKind.rain,
+        variant: LookId('rain.drizzle')));
+    game.update(0.016);
+    await game.effect(const StageEffectEnd(StageEffectKind.rain));
+    expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
+    await game.effect(const StageEffectEnd());
+    expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
+    // Ending a stream only the weather plays stops it.
+    await game.effect(const StageEffectEnd(StageEffectKind.rain));
+    expect(game.effects.playing, {EffectKind.clouds});
+  });
+
+  testWithGame<TheaterGame>(
+      'a mood change keeps a step\'s rain playing', lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    game.effect(const StageEffectStep(StageEffectKind.rain,
+        variant: LookId('rain.drizzle')));
+    game.update(0.016);
+    game.effect(const LookStep(mood: LookIds.spooky));
+    await advance(game, const Duration(milliseconds: 100));
+    expect(game.effects.playing, {EffectKind.rain});
+  });
+
+  testWithGame<TheaterGame>(
+      'a time a look step set stays past the night effect\'s end', lookGame,
+      (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    game.effect(const StageEffectStep(StageEffectKind.night));
+    await advance(game, const Duration(milliseconds: 1200));
+    game.effect(const LookStep(time: LookId('sunrise')));
+    await advance(game, const Duration(milliseconds: 1200));
+    await game.effect(const StageEffectEnd(StageEffectKind.night));
+    expect(game.looks.sceneLook.time, const LookId('sunrise'));
+  });
 }

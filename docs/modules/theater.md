@@ -288,7 +288,7 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   moon, rainbow, glow) and one per renderer is the `default`. The codec reads them under ADR-0026: an unknown key stays
   with its definition and is ignored, a newer file is read as far as understood, a broken definition (a wrong type, a
   grade, sky, time, weather or style value out of the schema's range, an unknown renderer) is skipped and the rest
-  load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note is a debug-only print.
+  load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note stays on the catalog (`LookCatalog.notes`, for the tests and the labs), nothing is logged.
 - **Sources.** `LookSource` (`files()`) is the port; `LookCatalog.merge` reads the sources in order, the bundled one
   (`BundledLookSource`, the asset files) first and authoritative: a later source may add ids, never replace a built-in.
   Only the bundled source exists; uploads come with the extensibility spike. `bundledLookCatalog()` reads it once per

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../domain/look_catalog.dart';
@@ -47,25 +46,24 @@ final class BundledLookSource implements LookSource {
 }
 
 /// The catalog of [sources] in order (the bundled one first; Decision 3). A source that fails
-/// adds nothing. Its notes are printed in debug builds only (no logging of family data: the
-/// definitions are the app's own).
+/// adds nothing but a note. The notes stay on the catalog (`LookCatalog.notes`) for the tests
+/// and the developer labs; nothing is logged (architecture §8).
 Future<LookCatalog> loadLookCatalog(List<LookSource> sources) async {
   final read = <List<LookFile>>[];
   for (final source in sources) {
     try {
       read.add(await source.files());
     } on Object catch (e) {
-      debugPrint('looks: a source failed ($e)');
-      read.add(const []);
+      read.add([
+        LookFile(
+            name: '${source.runtimeType}',
+            version: lookVersion,
+            definitions: const [],
+            notes: ['the source failed ($e)']),
+      ]);
     }
   }
-  final catalog = LookCatalog.merge(read);
-  if (kDebugMode) {
-    for (final note in catalog.notes) {
-      debugPrint('looks: $note');
-    }
-  }
-  return catalog;
+  return LookCatalog.merge(read);
 }
 
 /// The catalog of the definition files' [texts] (name → contents), read at once: for tests and

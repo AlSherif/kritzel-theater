@@ -58,7 +58,7 @@ accepted decision: how the theater keeps its definitions.
   `looks/data/schema/looks.v1.schema.json` (no `additionalProperties: false`). The codec follows ADR-0026: an unknown
   key stays with its definition and is ignored, a newer file is read as far as understood, a broken definition (a wrong
   type, a grade, sky, time, weather or style value out of range, an unknown renderer) is skipped and the rest load, and
-  an unknown closed value takes its fallback; each note is a debug-only print. The shipped files load whole, without
+  an unknown closed value takes its fallback; each note stays on the catalog (`LookCatalog.notes`), nothing is logged. The shipped files load whole, without
   notes (test). Ids are unique per axis.
 - **Sources.** `LookSource.files()`; `LookCatalog.merge` reads the sources in order, the bundled one first and
   authoritative: a later source may add ids, never replace a built-in. Only `BundledLookSource` exists; uploaded
