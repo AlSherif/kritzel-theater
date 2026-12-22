@@ -16,7 +16,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
 **Internal layout:** five parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
 - `script/`: `domain/` only, the script model and its validation ([Script (part)](#script-part)).
 - `stage_sets/`: `domain/` the stage set model (`stage_set.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), who plays in a stage set's show (`stage_set_show.dart`: `stageSetCasting`, `StageSetCasting`, `ShowFigure`), what the theater reads (`stage_set_catalog.dart`: the `StageSetCatalog` port with `LibraryStageSetCatalog`, `stageSetShowImages`), start sizes (`start_size.dart`: `StartSize`, `startSizeOf`, `startScale`, `placedStartScale`), the draft rules (`stage_set_drafts.dart`: `DraftHint`, `draftHintOf`, `draftRun`, `draftTitleAndSetting`), the use case `StageSetFromPictures` (`stage_set_from_pictures_use_case.dart`: `choose` a plate per picture with `PlateChoice`, `takenOutFigures` and `startingRole`, `draft`, `save` with the flat images; ADR-0015 note of 2026-12-20), which stage sets show a picture (`picture_stage_sets.dart`: `stageSetsShowing`), the stage set analysis (`stage_set_analysis.dart`: `StageSetAnalyzer` port, `StageSetAnalysis`, `StageSetDescription`, `applyStageSetAnalysis`, `undoStageSetField`, `redoStageSetField`); `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart` and `stories_database.steps.dart`, schema dump in `drift_schemas/stories/`; exported to other parts' `data/` only by `stage_sets_data.dart`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore` (on `FigureCatalog` and `BackgroundPlates`), `BackdropImport` (the handover), `stage_set_description_codec.dart`, `ai/` (`OpenRouterStageSetAnalyzer`, which lays the scenes out with `drawings`' `ContactSheets`, `stage_set_request.dart` with its schema from `ai_access`' `PortableSchema`, its stored field limits and its parser on `AnswerReader` and `TagSet.fromAnswer`, `stage_set_input.dart`); `presentation/` the providers (`stage_sets_providers.dart`: `storiesDatabaseProvider` (the one shared database), `stageSetLibraryProvider`, `stageSetUsageProvider` (unwired: fails, so a delete doesn't go ahead), `stageSetFlatsProvider`, `stageSetFromPicturesProvider`, `stageSetCatalogProvider`, `plateTidierProvider`, `stageSetAnalyzerProvider`, `stageSetAnalysisInputProvider`), `StageSetsTab`, `StageSetEditorScreen` (the screen state; its panels in `editor/`: the layout, the toolbar, the figure tools and panel, the figure and base pickers, the stage set fields, the dialogs, `PaperPreset`) with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), the `ShowStage` port (`show_stage.dart`: `ShowStage`, `UnwiredShowStage`, `showStageProvider`), `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts` and `draftHints` (`stage_set_from_images.dart`; the screens call `StageSetFromPictures`), `describeStageSetWithAi` (`stage_set_ai.dart`).
-- `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`), `PlayableStories` with `PlayableStory` (`playable_story.dart`); `data/` the story storage codec (`story_storage_codec.dart`) with its JSON Schemas (`schema/story.v1.schema.json`, `story.v2.schema.json`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, the `StoryStage` port (`story_stage.dart`: `StoryStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`), the `StoryEditing` port (`story_editing.dart`), the providers (`story_providers.dart`: `storyLibraryProvider`, `playableStoriesProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
+- `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`), `PlayableStories` with `PlayableStory` (`playable_story.dart`); `data/` the story storage codec (`story_storage_codec.dart`, the entry, with `story_format_json.dart`, `story_format_reader.dart`, `story_format_writer.dart`, `story_format_lighting_reader.dart`, `story_format_lighting_writer.dart` and `story_format_migrations.dart`) with its JSON Schemas (`schema/story.v1.schema.json` to `story.v5.schema.json`), the story's audience (`domain/story_audience.dart`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, the `StoryStage` port (`story_stage.dart`: `StoryStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`), the `StoryEditing` port (`story_editing.dart`), the providers (`story_providers.dart`: `storyLibraryProvider`, `playableStoriesProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
 - `writing/` ([Writing (part)](#writing-part)): `domain/` the `ScriptAuthor` port with `AuthoredStory`, `ChangeRequest`, `OutlineEntry`, `AuthorProblem` and the change round's `mergeChangedScenes` (`script_author.dart`), `StoryRequest` and `buildStoryRequest` with `FigureFacts`, `StoryPlace`, `StoryFigure` (optional ones from the library), `suggestedLook`, `figuresTakenFromBackground`, `usedOptional`, `scriptUses` (`story_request.dart`), the library's candidates (`library_candidates.dart`: `libraryCandidates`, `FigureCandidate`, `StageSetCandidate`, `LibraryChoice`), the modifier list (`story_modifiers.dart`), own lines (`own_lines.dart`); `data/` `OpenRouterScriptAuthor`, `StoryMaterial` (a brief → its request, from `FigureCatalog` and the `StageSetLibrary`), `llm/` (the writer's format: schema, instructions, reader, mapping to format v3 and back); the maker's session (`story_session.dart`: `MakerInputs`, `briefOf`, `draftOf`, `finishedOf`, `newVersionOf`, `changeRequestsOf`, `takenOutOfBackground`, `surpriseSeed`; `newStoryId` moved to `library/domain/story.dart`, which the store uses for the copy of a newer story); `presentation/` `scriptAuthorProvider`, `storyMaterialProvider`, `writeStoryProvider` for the one write path `WriteStory` (`domain/write_story_use_case.dart`, review E2: the request, the writer, the story's drawings, the draft and its store, the change round, a new version), `StoryMakerController` (`story_maker_controller.dart`, the screen state only), `StoryMakerScreen`, `StoryReviewScreen` with `openStoryInReview`, the shared cover and problem card (`writing_widgets.dart`) and the doors (`story_doors.dart`: `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom`; `library_trip.dart`: the trip into the library, `VisitLibrary`, `LibraryTrip`, `visitLibraryProvider`, the trip's
 `LibraryTripCollector` and `LibraryTripBar`, review E6), the remembered choices (`data/create_story_choices.dart`,
 `createStoryChoicesProvider`: the last way and each way's library switch, the maker's included), translation.
@@ -88,19 +88,20 @@ only the owning part's store queries a table: a table's getter, companion and ro
 The part `script` holds the story script model and its validation, the contract between the writer, the editor and
 the theater ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
 
-**Responsibility:** defines the story script model (cast, scenes with backdrops, transitions and scrolling travel, sealed timeline steps, clip and screen references; since format v2 also effects, transformations, journeys with travellers, mood and style, since v3 entrances up, down and at a size, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md)) and validates scripts. Pure Dart; knows no JSON and no format versions ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
+**Responsibility:** defines the story script model (cast, scenes with backdrops, transitions and scrolling travel, sealed timeline steps, clip and screen references; since format v2 also effects, transformations, journeys with travellers, mood and style, since v3 entrances up, down and at a size, since v5 looks by open ids, scene changes, the story's opening and closing and the lighting steps, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md), [ADR-0028](../architecture/adr/0028-looks-are-data.md)) and validates scripts. Pure Dart; knows no JSON and no format versions ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
 **Owns data:** none (the persisted format belongs to the part `library`).
 **Entry:** `lib/features/stories/script/script.dart`, re-exported whole by `stories.dart` (implementation plan: [script-model](../plans/m1-single-script-model.md); a module of its own, `story_script`, until plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md), [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)):
 - Script: `StoryScript` (cast, scenes, `StoryMood` and `StoryStyle`, defaults cheerful and paper), `CastMember` (`RoleId`, display name, `FigureRef`, `Voice` pitch/speed), `Scene` (id, `SceneTransition`, `Backdrop`, `Placement`s on stage, optional `Travel`, timeline, optional `stageWish`: free text, kept, never played), `Placement` (role, `StagePoint`, `Facing`, `scale` 0.1–3, optional `figure`: the role's figure in this scene), `Facing` (the look on stage, "looks left/right", however the sprite is drawn; the theater turns the sprite by its orientation, [ADR-0012](../architecture/adr/0012-figure-orientation.md); `asDrawn`: unturned until the figure first moves), `StageSide` (a figure effect's side), `StageDirection` (left, right, up, down: pans, travels, and since format v3 the way a role enters from and exits toward).
 - Backdrops: sealed `Backdrop` = `ImageBackdrop(DrawingRef)` (a whole scanned drawing or a flat image) | `CanvasBackdrop(Fill, BackdropItem[])` | `ScreenBackdrop(ScreenRef)` (a stage set screen; the opaque reference is resolved by `stories` before playing, an unresolved one plays paper); `Backdrop.paper` is the empty paper canvas. Sealed `Fill` = `SolidFill` | `GradientFill` (ARGB ints).
-- Transitions: sealed `SceneTransition` = `Cut` | `Fade` | `Curtain` (default) | `Pan`.
-- Timeline: sealed `TimelineStep` = `SayStep` (`Narrator` or `RoleSpeaker`, text, optional `ClipRef` recording) | `EnterStep` (`from` a direction, at its `scale` 0.1–3, default 1.0; format v3) | `ExitStep` (`toward` a direction) | `MoveStep` | `WaitStep` | sealed `GestureStep` (`BounceStep`, `WiggleStep`, `SpinStep`, `FlipStep`, `ScaleStep`, `FigureEffectStep` with `FigureEffectKind`, `TransformStep` with `TransformLook`) | `StageEffectStep` (`StageEffectKind`: sparkle, night, day, light, rain, wind, clouds, snow; a sparkle may target a role) | `StageEffectEnd` | `TogetherStep` | `OpaqueStep` (a step this version can't play, its JSON kept as `JsonExtras`;
+- Transitions: sealed `SceneTransition` = `Cut` | `Change` (default `Change.between`: a night fade at the normal pace) | `Pan`. A `Change` (format v5) has a `ChangeKind` (fade, crossFade, paperDissolve, iris, paperWipe), a `ChangePace` (quick 0.6 s, normal 1.1 s, slow 1.8 s), a `ChangeColour` (black, night, paper), a `ChangeEdge` (crisp, soft, dreamy), the iris's `at` and the wipe's `toward`. The script's `opening` (default a paper dissolve) and `closing` (default a slow fade) are `Change`s too; a cross-fade only goes between scenes.
+- Looks (format v5, [ADR-0028](../architecture/adr/0028-looks-are-data.md)): `LookId` (an open id, checked by form; `LookIds` the built-in ones), the script's `StoryLook` (mood look, season) and each scene's `SceneLook` (weather, time, `TimeStrength`, the role the light falls on, `LightSources`, `SkyBodies`, renderer variants, a mood look and season of its own). The pure port `LookVocabulary` (`LookAxis`, `LookEntry`) is how the writer learns the theater's looks.
+- Timeline: sealed `TimelineStep` = `SayStep` (`Narrator` or `RoleSpeaker`, text, optional `ClipRef` recording) | `EnterStep` (`from` a direction, at its `scale` 0.1–3, default 1.0; format v3) | `ExitStep` (`toward` a direction) | `MoveStep` | `WaitStep` | sealed `GestureStep` (`BounceStep`, `WiggleStep`, `SpinStep`, `FlipStep`, `ScaleStep`, `FigureEffectStep` with `FigureEffectKind`, `TransformStep` with `TransformLook`) | `StageEffectStep` (`StageEffectKind`: sparkle, night, day, light, rain, wind, clouds, snow, since v5 thunder and rainbow; a sparkle may target a role; a `variant` look id) | `StageEffectEnd` | the lighting steps of format v5 (`lighting.dart`, each on a sealed `LightTarget`: `RoleTarget`, `PointTarget`, `LightSourceTarget`, `FigureTarget`): `LookStep` (changes the scene's look at its pace), `GlowStep`, `FocusStep` (`FocusKind`), `LightStep` (from, to, a colour id), `ParticlesStep` (`ParticlesKind` magic, impact, smoke or custom with a `ParticleSpec`), `WashStep` (a `WashSpec`), `LightingEnd`, with a `LookStrength` | `TogetherStep` | `OpaqueStep` (a step this version can't play, its JSON kept as `JsonExtras`;
 valid, kept by the edits, skipped by the theater; what it may name counts in `storyUses` and `rolesOf`; format v4,
 ADR-0026). Every object of the model carries `extras`
 (`JsonExtras`, `json_extras.dart`: unknown keys with value equality); `unknownStepsIn(scene)` counts a scene's
 opaque steps for the story editor.
 - References into other modules' data are opaque ids: `FigureRef`, `DrawingRef` (drawings), `ClipRef` (a recorded line: the id of a recording in `audio`, resolved by the theater's `TheaterClips` port), `ScreenRef` (a stage set screen, owned and resolved by `stories`).
-- Edit operations (`script_edits.dart`, plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md)): `LinePath(scene id, step index path, travel:)` addresses a line (into `TogetherStep`s and a travel's `during`); `linesWithPaths(scene)`, `lineAt(script, path)`; `setLineText` (trimmed; keeps the recording), `attachRecording`, `removeRecording` return `Edited(script)` or `EditRefused(EditRefusal: noSuchLine, emptyText, textTooLong, noRecording, breaksRule)`; an edit that brings in a blocking issue kind the script didn't have is refused (`breaksRule`). `scriptFromScene(script, index)` is the script from a scene on ("Play from this scene"; a first `Pan` becomes a `Curtain`). Plan [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md) adds, by scene id: `moveStart(script, scene, role, StagePoint)` and `scaleStart(…, size)` (a role's start place and size: its `Placement`), `swapRoleFigure(script, role, FigureRef)` (the cast figure, for the whole story; name and voice stay; two roles may share a figure), `swapSceneFigure(script, scene, role, FigureRef?)` (the placement's figure; null or the cast figure = the cast figure) and `swapBackdrop(script, scene, Backdrop)` (a travel's tile stays), refused with `noSuchScene`, `noSuchRole`, `notPlaced` (a role that enters later has no start), `offStage` (outside 0..1) or `scaleOutOfRange` (outside 0.1–3), and `breaksRule` as above. A no-op (the same text, clip, place, size, figure, screen or fill) returns
+- Edit operations (`script_edits.dart`, plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md)): `LinePath(scene id, step index path, travel:)` addresses a line (into `TogetherStep`s and a travel's `during`); `linesWithPaths(scene)`, `lineAt(script, path)`; `setLineText` (trimmed; keeps the recording), `attachRecording`, `removeRecording` return `Edited(script)` or `EditRefused(EditRefusal: noSuchLine, emptyText, textTooLong, noRecording, breaksRule)`; an edit that brings in a blocking issue kind the script didn't have is refused (`breaksRule`). `scriptFromScene(script, index)` is the script from a scene on ("Play from this scene"; a first `Pan` becomes a `Cut`: the opening covers it). Plan [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md) adds, by scene id: `moveStart(script, scene, role, StagePoint)` and `scaleStart(…, size)` (a role's start place and size: its `Placement`), `swapRoleFigure(script, role, FigureRef)` (the cast figure, for the whole story; name and voice stay; two roles may share a figure), `swapSceneFigure(script, scene, role, FigureRef?)` (the placement's figure; null or the cast figure = the cast figure) and `swapBackdrop(script, scene, Backdrop)` (a travel's tile stays), refused with `noSuchScene`, `noSuchRole`, `notPlaced` (a role that enters later has no start), `offStage` (outside 0..1) or `scaleOutOfRange` (outside 0.1–3), and `breaksRule` as above. A no-op (the same text, clip, place, size, figure, screen or fill) returns
 `Unchanged(script)` instead (plan [versions-and-translation](../plans/m4-one-tap-story-5-versions-and-translation.md),
 review D5): `StagePoint`, `Placement`, every `Backdrop` and `Fill` and `BackdropItem` have value equality, unknown
 fields included; refusals come first.
@@ -117,17 +118,18 @@ fields included; refusals come first.
 **Invariants:**
 - **Gate type:** only `validateScript` can create a `ValidScript` (private constructor), and the theater takes a `ValidScript`, so every script from any source (LLM, editor, `.story` import, older storage version) is validated here first. The model is deeply immutable: constructors copy their lists into unmodifiable lists.
 - **Caps** (Q8 and `ScriptLimits`): 1–6 scenes (Q8 changed by the owner on 2026-12-10, from 1–3, for wide stage sets), up to 6 characters plus narrator (decision 4 after the story spike); an estimate above 90 s blocks, below 30 s only warns. Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
-- **Scene order:** transition → travel (if any) → timeline. The first scene's transition is how the show opens; a `Pan` is not allowed there.
+- **Scene order:** transition → travel (if any) → timeline. The show opens with the script's `opening` over the first scene (whose own transition isn't played; a `Pan` is not allowed there) and ends with its `closing`.
 - **Pan carry-over:** the camera moves toward a direction (left, right, up or down); roles on stage at the end of the previous scene that are also in the new scene's `onStage` stay visible and glide to their new placement; other old roles leave with the old view, other new roles arrive with the new one. A pan into a travel scene pans to the travel's tile.
 - **Travel:** the scene opens on the tile, which scrolls toward its direction for `screens` repeats and stops on the scene's backdrop; the `travellers` (placed roles) stay mid-stage and walk in place, the scene's other placements arrive with the backdrop. `during` steps start with the scroll; the travel ends when both have ended.
 - **Stage state:** each scene starts from its `onStage` placements; `during` steps, then timeline steps change it (`EnterStep` adds, `ExitStep` removes). During a travel only the travellers are on stage. Entering a role on stage or acting with a role off stage is an error; a role speaking from offstage is a warning. Children of a `TogetherStep` are checked against the state before the group and their enters/exits apply after it; a group has 2+ children, no nested group, at most one line and one child per role. Every role reference must be in the cast; an unknown role reports only `unknownRole`.
 - **Issue order:** script-level issues (in `ScriptIssueKind` order), then per scene: scene-level issues, then parts in `ScenePart` order, items and steps by index, children in order.
-- **Length estimate:** per scene, transition duration + travel phase (the longer of the scroll and its `during` steps) + timeline steps. A line takes its word count at 150 words per minute times the speaker's voice speed; a together group takes its longest child; every other step takes its duration.
+- **Lights (v5):** at most 24 lighting steps and 2 toolkit uses (washes, custom particles) a scene, 12 renderer variants (`tooManyLightingSteps`); the toolkit's ranges and a budget of 150 particles alive (`parameterOutOfRange`); look ids by form (`malformedLookId`); a light on a role not in the cast is `unknownRole`, on a role off stage the warning `lightTargetNotOnStage`; a cross-fade as the opening or closing is `crossFadeNotBetween`.
+- **Length estimate:** the opening and closing by their pace, plus per scene transition duration (not the first scene's) + travel phase (the longer of the scroll and its `during` steps) + timeline steps. A line takes its word count at 150 words per minute times the speaker's voice speed; a together group takes its longest child; a look step its pace, the other lighting steps none; every other step takes its duration.
 - **Effects:** a lasting stage effect (every kind but sparkle) holds until a `StageEffectEnd`, a replacing step or the scene end; a step takes its fade-in (1 s), a sparkle its burst, an end no time. A figure effect lasts its kind's length unless given one; a kept pose lasts until `rest`, the next figure effect of the role or the scene end. A stage effect may target a role only as a sparkle (`effectTargetNotAllowed`).
 - **Texts:** stored limits in code points: a role name 1,000, a line 2,000, a stage wish 2,000 (`textTooLong`).
 - Whether a referenced figure or drawing exists is checked by the other parts of `stories` against the library, not here. Rendering details (image fit, tile seams, sprite sizing) belong to the theater.
 
-**Internal layout:** `domain/` only, runs under plain tests (`test/features/stories/script/`): `story_script.dart` (script, cast, scenes, ids), `backdrop.dart` (backdrops, transitions, travel), `timeline_step.dart`, `script_limits.dart` (limits, timing defaults), `script_length.dart`, `script_validation.dart`, `script_edits.dart`, `script_texts.dart`.
+**Internal layout:** `domain/` only, runs under plain tests (`test/features/stories/script/`): `story_script.dart` (script, cast, scenes, ids), `backdrop.dart` (backdrops, transitions, travel), `scene_look.dart`, `look_id.dart`, `look_vocabulary.dart`, `lighting.dart` (targets, the toolkit's specs), `timeline_step.dart`, `script_limits.dart` (limits, timing defaults), `script_length.dart`, `script_validation.dart`, `script_edits.dart`, `script_texts.dart`.
 
 ### Model
 Scene structure:
@@ -136,6 +138,10 @@ classDiagram
   direction LR
   StoryScript "1" *-- "0..6" CastMember : cast
   StoryScript "1" *-- "1..6" Scene : scenes
+  StoryScript --> StoryLook : look
+  StoryScript --> Change : opening, closing
+  Scene --> SceneLook : look
+  SceneLook --> LookId
   CastMember --> Voice
   CastMember --> FigureRef
   Scene --> SceneTransition : transition
@@ -146,8 +152,7 @@ classDiagram
   Travel --> Backdrop : tile
   Travel *-- TimelineStep : during
   SceneTransition <|-- Cut
-  SceneTransition <|-- Fade
-  SceneTransition <|-- Curtain
+  SceneTransition <|-- Change
   SceneTransition <|-- Pan
   Backdrop <|-- ImageBackdrop
   Backdrop <|-- CanvasBackdrop
@@ -183,6 +188,21 @@ classDiagram
   GestureStep <|-- TransformStep
   TimelineStep <|-- StageEffectStep
   TimelineStep <|-- StageEffectEnd
+  TimelineStep <|-- LookStep
+  TimelineStep <|-- GlowStep
+  TimelineStep <|-- FocusStep
+  TimelineStep <|-- LightStep
+  TimelineStep <|-- ParticlesStep
+  TimelineStep <|-- WashStep
+  TimelineStep <|-- LightingEnd
+  GlowStep --> LightTarget
+  LightStep --> LightTarget : from, to
+  ParticlesStep --> "0..1" ParticleSpec : spec
+  WashStep --> WashSpec
+  LightTarget <|-- RoleTarget
+  LightTarget <|-- PointTarget
+  LightTarget <|-- LightSourceTarget
+  LightTarget <|-- FigureTarget
   TransformStep --> FigureRef : to
   SayStep --> Speaker
   Speaker <|-- Narrator
@@ -220,7 +240,10 @@ format version 1): title, mood, look (paper or crayon, Decision 13), outline, ca
 by their request ids, steps including `together` groups and `end` steps; asked limits (title 40, role name 30, outline
 summary 200, narration 160, dialogue 120, stage wish 160) in the instructions, stored limits as `fieldLimits`. The
 instructions ask for an `end` step wherever weather or a light stops mid-scene (Decision 15) and for a weather or light
-step at the start of every scene, its default from the mood (Decision 17); no curtain transitions. The mapping plays
+step at the start of every scene, its default from the mood (Decision 17); no curtain transitions (an answer's
+`fade` maps to a paper fade, `curtain` to the night fade, as the v4 → v5 migration does; the first scene cuts; thunder
+and rainbow stay free text until plan writer-looks; lighting steps are not sent in a change round, and a changed scene
+keeps its look). The mapping plays
 what the format can't hold the nearest valid way (counted as needs; an unknown effect becomes a stage wish), maps sizes
 over the figure's usual size (its placement, else its start size), a missing look to paper, and lets the tone's mood
 win; an unknown place or figure is a problem. Flow: one answer, one retry on `AiInvalidOutput` (cut off at the token
@@ -414,12 +437,12 @@ stored as a draft); what was made stays.
 `marks` (the app's system marks, `SystemMark` from `resources`: open words, the app acting on `draft` and `sample`;
 kept apart from the tags, by name, each once), `sources` (the drawings it came from, `DrawingRef`s, for the story card), `origin` (`ResourceOrigin`: made
 here, imported or a demo), `basedOn` (the `StoryId` it was made from, null for a first version), `brief` and a sealed
-`StoryContent`. v1 has one kind, `ScriptedStory`, holding a raw `StoryScript` (not a `ValidScript`, see
+`StoryContent`, and since format v5 its `audience` (`StoryAudience`, `library/domain/story_audience.dart`: child, teen, adult or another well-formed word, `^[a-z][a-z0-9-]{0,31}$`, kept as read; default child; kept by `copyWith` and every copy; no drift column). v1 has one kind, `ScriptedStory`, holding a raw `StoryScript` (not a `ValidScript`, see
 ADR-0006). Since format v4 the story, its brief, its content and every script object carry `extras` (what this version
 doesn't read, written back unchanged), the story also `documentExtras` and `newerFormatVersion` (`madeByNewerVersion`);
 `Story.copyWith` and `StoryContent.withScript` keep them (ADR-0026). `Story.figures` is derived from the content: cast figures in cast order, then per scene the placements'
-own figures, the transformations' figures and the canvas items of its backdrop and of its travel tile, each figure
-once.
+own figures, the transformations' figures, the figures the lighting steps aim at or fly as particles, and the canvas
+items of its backdrop and of its travel tile, each figure once.
 
 - **Brief** (`StoryBrief`, format v3): what the family asked the writer for, kept so a later change round or a new
   version works from it: `prompt`, `ownLines` (word for word, in order), `tone`, `genre` and `seed` (ids of the
@@ -432,22 +455,34 @@ once.
   new `basedOn` of every story based on a deleted one: the deleted story's own base, so the chain persists. The store
   applies it in the delete's transaction (plan [prompt-screen](../plans/m4-story-writing-7-prompt-screen.md)).
 
-## Storage format v4
+## Storage format v5
 Codec: `library/data/story_storage_codec.dart` (`encodeStory`, `decodeStory`, `StoryFormatException`,
-`storyFormatVersion = 4`). Schemas:
-[`story.v4.schema.json`](../../lib/features/stories/library/data/schema/story.v4.schema.json) (current),
+`storyFormatVersion = 5`), split by direction (review E8): `story_format_json.dart` (constants, paths, the object view
+with extras, the read primitives), `story_format_reader.dart` and `story_format_writer.dart` with the lighting objects
+in `story_format_lighting_reader.dart` and `story_format_lighting_writer.dart`, and `story_format_migrations.dart`
+(v1 → v2 → v3 → v4 → v5, each on a copy). Schemas:
+[`story.v5.schema.json`](../../lib/features/stories/library/data/schema/story.v5.schema.json) (current),
+[`story.v4.schema.json`](../../lib/features/stories/library/data/schema/story.v4.schema.json),
 [`story.v3.schema.json`](../../lib/features/stories/library/data/schema/story.v3.schema.json),
 [`story.v2.schema.json`](../../lib/features/stories/library/data/schema/story.v2.schema.json) and
 [`story.v1.schema.json`](../../lib/features/stories/library/data/schema/story.v1.schema.json) (kept); fixtures in
-`test/fixtures/stories/v1/` to `v4/` (good and bad). Rules ([ADR-0006](../architecture/adr/0006-story-storage-format.md),
-[ADR-0022](../architecture/adr/0022-story-script-format-v2.md) with its amendments "v3" and "v4",
+`test/fixtures/stories/v1/` to `v5/` (good and bad; `v5/newer_for_v4/` a v5 document a v4 app must open). Rules ([ADR-0006](../architecture/adr/0006-story-storage-format.md),
+[ADR-0022](../architecture/adr/0022-story-script-format-v2.md) with its amendments "v3", "v4" and "v5",
+[ADR-0028](../architecture/adr/0028-looks-are-data.md),
 [ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md)):
-- Envelope `{"format": "kritzel-theater.story", "version": 4, "story": {…}}`; the story has `id`, `title`,
+- Envelope `{"format": "kritzel-theater.story", "version": 5, "story": {…}}`; the story has `id`, `title`,
   `language`, `createdAt`, `updatedAt`, `tags`, `marks` (open words such as `"draft"` and `"sample"`, sorted, each
   once, at most 16), `sources`, `origin`
   (`"madeHere" | "imported" | "demo"`), `basedOn` (a story id or `null`), `brief` (`null` or `{"prompt", "ownLines",
-  "tone", "genre", "seed", "stageSets", "figures"}`), `content` (`{"type": "scripted", "script": {"cast", "scenes",
-  "mood", "style"}}`).
+  "tone", "genre", "seed", "stageSets", "figures"}`), `content` (`{"type": "scripted", "script": {"mood", "style", "cast", "scenes", "look", "opening", "closing"}}`),
+  `audience` (v5). A scene has `look` after `stageWish`; a stage effect `variant` after `durationMs`.
+- **Scene changes (v5, Decision 11):** a `Change` is written as `{"type": "fade", "durationMs": <the pace's length>,
+  "change": {"kind", "pace", "colour", "edge", "at", "toward"}}`, so an app of format v4 plays a fade of that length and
+  keeps `change` as an unknown key; the new keys come after v4's, so its round trip is byte-equal (tested with the v4
+  rules frozen in `test/features/stories/library/v4_reader.dart`). The opening and closing are the plain change object.
+- **Fallbacks (v5):** an unknown change kind, pace, colour or edge plays as fade, normal, paper or soft, a scene look's
+  night strength, light sources and sky bodies as normal, auto and auto, a particle shape as a dot; each is written back
+  as read. Inside a step an unknown value is invalid (in a newer document the step becomes opaque).
 - Every key is written and required, nullable ones as `null` (`basedOn`, `brief` and its `prompt`, `tone`, `genre`,
   `seed`, `scene.travel`, `scene.stageWish`, `placement.figure`, `say.recording`, an effect's optional fields);
   no defaults are filled in on read.
@@ -473,6 +508,12 @@ Codec: `library/data/story_storage_codec.dart` (`encodeStory`, `decodeStory`, `S
   only v2 knows (a v2 key, step or backdrop type, `up`, `down`, `asDrawn`) is rejected at its path. Every v1 fixture
   migrates to its v2 counterpart.
 - **Migration v3 → v4:** only the version changes (every v3 fixture migrates to its v4 counterpart, tested).
+- **Migration v4 → v5:** `audience: "child"`; the script's look from its mood and season `none`; the default opening
+  and closing; the first scene's transition a cut; a curtain a night fade (normal), a fade a paper fade at the nearest
+  pace; each scene's look from the stage effects before its first line (else the mood's weather); every stage effect
+  `variant: null`. A key a v4 document already had under a new v5 name moves aside to `<key>V4` (kept). Documents of
+  versions 1 to 3 holding a v5 key, step or effect kind are rejected at its path. Every v1 to v4 fixture migrates to
+  its v5 counterpart (tested).
 - **Migration v2 → v3** (on a copy, after v1 → v2): `marks: []`, `basedOn: null`, `brief: null`; each enter gets the
   size the v2 stage gave the role as it entered (its scene's placement scale or its last scale step in the scene
   before, else 1.0), so stored stories play as before; `"left"`/`"right"` stay as directions. A v2 document holding
@@ -489,9 +530,9 @@ Codec: `library/data/story_storage_codec.dart` (`encodeStory`, `decodeStory`, `S
 
 ```mermaid
 flowchart LR
-  json[("storage JSON v1 / v2 / v3 / v4 (newer: as far as understood)")] -->|decodeStory, v1 to v3 migrated| codec["stories/library/data story_storage_codec"]
-  codec -->|encodeStory, v4 (a newer story: its own version)| json
-  schema["story.v4.schema.json (+ v1, v2, v3)"] -. documents, checked in tests .- json
+  json[("storage JSON v1 to v5 (newer: as far as understood)")] -->|decodeStory, v1 to v4 migrated| codec["stories/library/data story_storage_codec"]
+  codec -->|encodeStory, v5 (a newer story: its own version)| json
+  schema["story.v5.schema.json (+ v1 to v4)"] -. documents, checked in tests .- json
   codec --> story["Story + ScriptedStory (stories/library/domain)"]
   story --> script["StoryScript (stories/script)"]
   script -->|resolveScreens, play-time copy| playable["script + palettes"]
