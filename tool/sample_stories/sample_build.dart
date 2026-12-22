@@ -33,6 +33,7 @@ import 'package:kritzel_theater/features/stories/writing/data/story_material.dar
 import 'package:kritzel_theater/features/stories/writing/domain/script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart';
 
+import '../../test/eval/ai_wishes_report.dart' show askedJson;
 import '../../test/eval/cut_out/cut_out_paths.dart';
 import '../../test/eval/cut_out/recorded_model.dart';
 import '../../test/features/stories/writing/look_vocabulary_fixture.dart'
@@ -284,6 +285,7 @@ Map<String, Object?> answerRecord(StoryRecipe recipe, String language,
       ],
       'takenFromBackground': story.takenFromBackground.length,
       'needs': story.needs,
+      'asked': askedJson(story.asked),
       'model': story.model,
       'costUsd': story.costUsd,
       'sends': story.sends,
