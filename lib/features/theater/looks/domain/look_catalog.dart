@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import '../../effects/effects_model.dart';
+import 'look_definition.dart';
+import 'look_source.dart';
+import 'look_values.dart' as v;
+import 'look_values.dart' show StyleValues, TimeValues, WeatherValues;
+
+/// Every look definition the theater knows, by axis and id (plan scene-looks, Decisions 2–3),
+/// with the fallbacks of ADR-0028: an unknown id of an axis plays its neutral entry
+/// ([neutralIds]), an unknown variant its renderer's default.
+///
+/// Built from the files of its sources in order ([LookCatalog.merge]): the first source (the
+/// bundled files) is authoritative; a later source may add ids, never replace one (its
+/// definition is left out with a note).
+final class LookCatalog {
+  LookCatalog._(this._byAxis, List<String> notes)
+      : notes = List.unmodifiable(notes);
+
+  /// A catalog without definitions: every axis plays its built-in neutral look.
+  factory LookCatalog.empty() => LookCatalog.merge(const []);
+
+  /// The catalog of [sources]' files, in order (each source's files in their order).
+  factory LookCatalog.merge(List<List<LookFile>> sources) {
+    final byAxis = {
+      for (final a in DefinitionAxis.values) a: <String, LookDefinition>{}
+    };
+    final notes = <String>[];
+    for (final (index, files) in sources.indexed) {
+      for (final file in files) {
+        notes.addAll(file.notes);
+        for (final d in file.definitions) {
+          final known = byAxis[d.axis]!;
+          if (known.containsKey(d.id)) {
+            notes.add(index == 0
+                ? '${file.name}: ${d.id} defined twice, the first one kept'
+                : '${file.name}: ${d.id} is built in, not replaced');
+            continue;
+          }
+          known[d.id] = d;
+        }
+      }
+    }
+    return LookCatalog._(byAxis, notes);
+  }
+
+  final Map<DefinitionAxis, Map<String, LookDefinition>> _byAxis;
+
+  /// What the readers noticed: unknown keys, newer files, skipped or duplicate definitions.
+  final List<String> notes;
+
+  /// The ids of [axis], in file order.
+  List<String> ids(DefinitionAxis axis) => [..._byAxis[axis]!.keys];
+
+  /// The definitions of [axis], in file order.
+  List<LookDefinition> definitions(DefinitionAxis axis) =>
+      [..._byAxis[axis]!.values];
+
+  /// Every definition of every axis.
+  Iterable<LookDefinition> get all => _byAxis.values.expand((m) => m.values);
+
+  /// The definition of [id] on [axis], if there is one.
+  LookDefinition? find(DefinitionAxis axis, String id) => _byAxis[axis]![id];
+
+  /// The definition of [id] on [axis], else the axis's neutral entry (null when that is missing
+  /// too: the built-in neutral values play).
+  LookDefinition? resolve(DefinitionAxis axis, String id) =>
+      find(axis, id) ??
+      switch (neutralIds[axis]) {
+        final neutral? => find(axis, neutral),
+        null => null,
+      };
+
+  /// The variant ids of [renderer], in file order.
+  List<String> variantIds(String renderer) => [
+        for (final d in _byAxis[DefinitionAxis.variant]!.values)
+          if (d.renderer == renderer) d.id
+      ];
+
+  /// The default variant of [renderer] (the one marked `default`, else the first; a made-up
+  /// `<renderer>.none` when it has none).
+  String defaultVariant(String renderer) {
+    final list = [
+      for (final d in _byAxis[DefinitionAxis.variant]!.values)
+        if (d.renderer == renderer) d
+    ];
+    return (list.where((d) => d.isDefault).firstOrNull ?? list.firstOrNull)
+            ?.id ??
+        '$renderer.none';
+  }
+
+  /// The variant of [renderer] named [id], else the renderer's default.
+  LookDefinition? variant(String renderer, String? id) {
+    final d = id == null ? null : find(DefinitionAxis.variant, id);
+    if (d != null && d.renderer == renderer) return d;
+    return find(DefinitionAxis.variant, defaultVariant(renderer));
+  }
+
+  /// The time of day [id] (an unknown one: the neutral day).
+  TimeValues time(String id) => v.timeValues(resolve(DefinitionAxis.time, id));
+
+  /// The season [id] (an unknown one: none).
+  StyleValues season(String id) =>
+      v.styleValues(resolve(DefinitionAxis.season, id));
+
+  /// The mood look [id] (an unknown one: none).
+  StyleValues mood(String id) =>
+      v.styleValues(resolve(DefinitionAxis.mood, id));
+
+  /// The weather [id] at day or [night] (an unknown one: the neutral weather).
+  WeatherValues weather(String id, {required bool night}) =>
+      v.weatherValues(resolve(DefinitionAxis.weather, id), night: night);
+
+  /// The lightning, clouds, stream and rainbow of a variant (null: the renderer's default).
+  LightningLook lightningOf(LookDefinition? d) => v.lightningOf(d);
+  CloudLook cloudsOf(LookDefinition? d) => v.cloudsOf(d);
+  StreamLook streamOf(LookDefinition? d) => v.streamOf(d);
+  RainbowLook rainbowOf(LookDefinition? d) => v.rainbowOf(d);
+  MagicGlowLook glowOf(LookDefinition? d) => v.glowOf(d);
+
+  /// The colour wash preset [id]; null when it is unknown or no wash.
+  ColourWashSpec? wash(String id) {
+    final j = find(DefinitionAxis.toolkit, id)?.json['wash'];
+    return j is Map<String, Object?> ? v.washFrom(j) : null;
+  }
+
+  /// The particle preset [id]; null when it is unknown or no particles.
+  ParticleSpec? particles(String id) {
+    final j = find(DefinitionAxis.toolkit, id)?.json['particles'];
+    return j is Map<String, Object?> ? v.particlesFrom(j) : null;
+  }
+}

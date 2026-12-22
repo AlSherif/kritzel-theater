@@ -24,6 +24,18 @@ abstract interface class TheaterProbe {
   /// The style the effects play in: the story's, or the stage setting "Effects look"'s.
   StoryStyle get effectsStyle;
 
+  /// The scene look playing now (plan scene-looks): whether the stage plays looks at all, how
+  /// dark the night is (0..1), whether the weather, season and mood tints play ("Weather looks"),
+  /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play.
+  ({
+    bool active,
+    double darkness,
+    bool graded,
+    Map<String, String> variants,
+    bool thunder,
+    bool rainbow,
+  }) get look;
+
   /// How [role]'s figure talks (plan mouths): whether it has a mouth, whether it talks now, how
   /// it moves ([TalkMotion]; null: it doesn't move) and how far its mouth is open (0 closed);
   /// null when the role is not on stage.
@@ -63,6 +75,27 @@ class _GameProbe implements TheaterProbe {
 
   @override
   StoryStyle get effectsStyle => _game.style;
+
+  @override
+  ({
+    bool active,
+    double darkness,
+    bool graded,
+    Map<String, String> variants,
+    bool thunder,
+    bool rainbow,
+  }) get look {
+    final look = _game.stageLook;
+    final state = _game.lookState;
+    return (
+      active: state.active,
+      darkness: look.darkness,
+      graded: look.graded,
+      variants: look.variants,
+      thunder: look.thunder,
+      rainbow: state.rainbow,
+    );
+  }
 
   @override
   ({bool hasMouth, bool talking, TalkMotion? motion, double mouthOpen})? talkOf(

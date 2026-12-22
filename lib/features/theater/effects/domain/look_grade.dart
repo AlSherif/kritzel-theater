@@ -180,6 +180,37 @@ final class LookGrade {
   }
 
   static double _ch(int argb, int shift) => ((argb >> shift) & 0xFF).toDouble();
+
+  /// The grade [t] of the way from [a] to [b] (a look change within a scene, plan scene-looks):
+  /// every factor, amount and colour in between.
+  static LookGrade lerp(LookGrade a, LookGrade b, double t) {
+    double l(double x, double y) => x + (y - x) * t;
+    return LookGrade(
+      saturation: l(a.saturation, b.saturation),
+      contrast: l(a.contrast, b.contrast),
+      level: l(a.level, b.level),
+      tint: lerpArgb(a.tint, b.tint, t),
+      tintAmount: l(a.tintAmount, b.tintAmount),
+      warm: l(a.warm, b.warm),
+      green: l(a.green, b.green),
+      cool: l(a.cool, b.cool),
+      shadows: lerpArgb(a.shadows, b.shadows, t),
+      highlights: lerpArgb(a.highlights, b.highlights, t),
+      split: l(a.split, b.split),
+      vignette: l(a.vignette, b.vignette),
+      vignetteColour: lerpArgb(a.vignetteColour, b.vignetteColour, t),
+    );
+  }
+}
+
+/// The colour [t] of the way from [a] to [b] (ARGB, channel by channel).
+int lerpArgb(int a, int b, double t) {
+  int ch(int shift) {
+    final x = (a >> shift) & 0xFF, y = (b >> shift) & 0xFF;
+    return (x + (y - x) * t).round().clamp(0, 255);
+  }
+
+  return ch(24) << 24 | ch(16) << 16 | ch(8) << 8 | ch(0);
 }
 
 /// A grade of the sky region only (times of day: "color shaders especially for the sky
@@ -205,6 +236,28 @@ final class SkyGrade {
   final double keep;
 
   bool get grades => amount > 0.001;
+
+  /// The sky grade [t] of the way from [a] to [b].
+  static SkyGrade lerp(SkyGrade a, SkyGrade b, double t) {
+    double l(double x, double y) => x + (y - x) * t;
+    double shape(double x, double y) => a.amount <= 0
+        ? y
+        : b.amount <= 0
+            ? x
+            : l(x, y);
+    return SkyGrade(
+      // From or to no sky grade only the amount changes (the colour would flash white).
+      colour: a.amount <= 0
+          ? b.colour
+          : b.amount <= 0
+              ? a.colour
+              : lerpArgb(a.colour, b.colour, t),
+      amount: l(a.amount, b.amount),
+      height: shape(a.height, b.height),
+      softness: shape(a.softness, b.softness),
+      keep: shape(a.keep, b.keep),
+    );
+  }
 
   /// The share of [colour] at [y] (0 = top, 1 = bottom of the stage).
   double weightAt(double y) {

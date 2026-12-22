@@ -8,6 +8,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../looks/looks.dart' show LookCatalog, bundledLookCatalog;
 import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
@@ -15,18 +16,27 @@ import 'caption_overlay.dart';
 import 'theater_game.dart';
 
 /// A small live stage for the theater settings: two placeholder figures take turns "speaking" a
-/// short line every 2.5 s with the chosen speaker cue and caption style (no voice). A change of
-/// [cueStyle] or [captionStyle] shows at once.
+/// short line every 2.5 s with the chosen speaker cue and caption style (no voice), in a rainy
+/// autumn scene look ([previewLook]) as the chosen [weatherLooks] plays it. A change of
+/// [cueStyle], [captionStyle] or [weatherLooks] shows at once.
 class StagePreview extends StatefulWidget {
   const StagePreview({
     super.key,
     required this.cueStyle,
     required this.captionStyle,
+    this.weatherLooks = WeatherLooks.automatic,
+    this.looks = bundledLookCatalog,
     this.animate = true,
   });
 
   final SpeakerCueStyle cueStyle;
   final CaptionStyle captionStyle;
+
+  /// Whether the scene looks colour the stage (plan scene-looks, Decision 6).
+  final WeatherLooks weatherLooks;
+
+  /// The look definitions (default: the bundled files).
+  final Future<LookCatalog> Function() looks;
 
   /// Whether the stage runs; false keeps it still (widget tests that settle).
   final bool animate;
@@ -42,6 +52,11 @@ const _second = RoleId('second');
 const _lineTime = Duration(milliseconds: 2200);
 const _pauseTime = Duration(milliseconds: 300);
 
+/// The preview's scene look: rain in autumn shows what "Weather looks" changes (the tints go,
+/// the rain stays).
+final previewLook =
+    SceneLook(weather: LookIds.rainy, season: const LookId('autumn'));
+
 class _StagePreviewState extends State<StagePreview> {
   TheaterGame? _game;
   var _disposed = false;
@@ -52,6 +67,7 @@ class _StagePreviewState extends State<StagePreview> {
   final _scene = Scene(
     id: 'preview',
     transition: const Cut(),
+    look: previewLook,
     onStage: const [
       Placement(role: _first, at: StagePoint(0.3, 0.88)),
       Placement(role: _second, at: StagePoint(0.7, 0.88), facing: Facing.left),
@@ -76,9 +92,30 @@ class _StagePreviewState extends State<StagePreview> {
           cueStyle: widget.cueStyle,
         );
         if (!widget.animate) game.paused = true;
+        unawaited(game.loaded.then((_) => _useLooks(game)));
         unawaited(game.loaded.then((_) => _play(game)));
         return game;
       }();
+
+  /// Reads the definitions and plays the preview's look with the chosen setting; without them
+  /// the preview plays as drawn.
+  Future<void> _useLooks(TheaterGame game) async {
+    try {
+      final looks = await widget.looks();
+      if (_disposed) return;
+      _looks = looks;
+      game.useLooks(looks, weatherLooks: widget.weatherLooks.on);
+    } on Object catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'theater',
+        context: ErrorDescription('while reading the look definitions'),
+      ));
+    }
+  }
+
+  LookCatalog? _looks;
 
   Future<void> _play(TheaterGame game) async {
     await game.beginScene(0, _scene);
@@ -107,6 +144,10 @@ class _StagePreviewState extends State<StagePreview> {
   void didUpdateWidget(StagePreview oldWidget) {
     super.didUpdateWidget(oldWidget);
     _game?.cueStyle = widget.cueStyle;
+    final looks = _looks;
+    if (looks != null && widget.weatherLooks != oldWidget.weatherLooks) {
+      _game?.useLooks(looks, weatherLooks: widget.weatherLooks.on);
+    }
   }
 
   @override

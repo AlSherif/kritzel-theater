@@ -1,7 +1,7 @@
 {
   "format": "kritzel-theater.looks",
   "version": 1,
-  "description": "The times of day (plan looks-spike, items 1 and 2; draft, read by the developer player's looks lab). 'night' is the share of the night's darkness the time takes (the writer's night strength soft, normal or strong gives the darkness itself, 0.66 / 0.78 / 0.88); 'light' is the time's directed light (the low sun from its side, or the moonlight onto a target the writer names).",
+  "description": "The times of day (plan looks-spike, items 1 and 2; shipped since plan scene-looks). 'night' is the share of the night's darkness the time takes (the writer's night strength soft, normal or strong gives the darkness itself, 0.66 / 0.78 / 0.88); 'light' is the time's directed light (the low sun from its side, or the moonlight onto a target the writer names).",
   "definitions": [
     {
       "id": "day",

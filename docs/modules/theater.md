@@ -30,18 +30,23 @@ flowchart LR
   subgraph theater_["theater (level-1 block; public entry theater.dart)"]
     performance["performance<br/>Play, Try on stage, Play through<br/>TheaterStoryStage, StageTheaterImages<br/>show builders (domain)"]
     stage["stage<br/>TimelineRunner, StagePort, TheaterImages, TheaterClips<br/>TheaterGame, figures, captions, TheaterScreen<br/>stage settings"]
-    effects["effects<br/>looks, palettes, replacedBy, ParticleBudget (domain)<br/>stage and figure effects, StageGeometry"]
+    looks["looks<br/>LookCatalog, LookSource, resolveSceneLook (domain)<br/>BundledLookSource, the definitions' codec (data)<br/>lookCatalogProvider, TheaterLookVocabulary"]
+    effects["effects<br/>looks, palettes, replacedBy, ParticleBudget, StageLook (domain)<br/>stage and figure effects, StageGeometry"]
   end
   performance --> stage
   performance --> effects
+  performance --> looks
   stage --> effects
+  stage --> looks
+  looks --> effects
 ```
 
 | Part | Holds | Uses |
 | --- | --- | --- |
-| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022); `presentation/`: `StageEffects`, `StageLight`, `PaperParticles`, `PaperShapes`, `FigureEffectLayer`, `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
-| `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages`, `TheaterClips`, sprite turn, stage style, role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, the components, `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `effects` |
-| `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`), `RecordedClips` (`recorded_clips.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `effects` |
+| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `scene_time.dart`, `look_style.dart`, `effect_variants.dart`, `toolkit.dart`; the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `PaperParticles` with the variants' recipes, `PaperShapes`, `ThunderFlash`, `PaperRainbow`, `PaperFog`, `GoldenShimmer`, `FigureEffectLayer`, `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
+| `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v1.schema.json`; `presentation/`: `bundledLookCatalog`, `lookCatalogProvider`, `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
+| `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages`, `TheaterClips`, sprite turn, stage style (`WeatherLooks` among them), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `SceneLookLayer`, the components, `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `effects`, `looks` |
+| `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`), `RecordedClips` (`recorded_clips.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `effects`, `looks` |
 
 ## Performance
 The part `performance` holds the shows the family starts ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
@@ -250,14 +255,17 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   weather, `cornerSky` (no corner sun or moon when the drawing has its own), `nightFactor` (lighter colours darken
   more), `speakerShade` per `ShadeCue`, `FocusHint`, the transitions (`TransitionKind`, `TransitionPace`,
   `TransitionColour`, `TransitionSoftness`, `coverAt`, the defaults) and `ThunderRules`), `effects/domain/scene_weather.dart` (pure: `SceneWeather` with `neutral`, `airFor` per weather, time of day and mood, the setting "Weather looks", `moodLook` per story mood) and, in
-  `effects/presentation/` (not exported by `effects.dart`): `StageGrade` (the image-filter shader
+  `effects/presentation/` (`StageGrade`, `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer` on the stage
+  and exported by `effects.dart` since plan scene-looks, the rest not yet): `StageGrade` (the image-filter shader
   `shaders/stage_grade.frag` over the scenery and the figures: night by brightness, light pools, crayon hatching, the
   stage darkened around the speaker or a focus, the scene weather's saturation, contrast and tint; a multiply and colour-matrix fallback without Impeller), `LightGlow` and
   `CornerSky`, `DirectedLight`, `DirectedParticles` (magic, impact, smoke, from the shared `ParticleBudget`),
   `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
   cross-fade, paper dissolve, iris, paper wipe). The developer player's lighting lab (`tool/story_player/lighting_lab.dart`)
   shows them on the demo meadow, paper or the six real sheets.
-- **Looks prototypes (not wired in yet)** from the looks spike ([evaluation](../evaluations/looks.md), plan
+- **Looks** from the looks spike, on the stage since plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)
+  (the grade, the weather streams with their variants, fog, shimmer, thunder and the rainbow; see "Looks" below; the
+  magic glows, the toolkit and the corner sky bodies follow with plan lights-and-toolkit). The prototypes ([evaluation](../evaluations/looks.md), plan
   [looks-spike](../plans/m4-lighting-looks-1-looks-spike.md), 2026-12-21), for format v5: in `effects/domain/` (pure)
   `look_grade.dart` (`LookGrade` with hue bands, split tone and vignette, `LookGrade.combine` in the order time →
   season → weather → mood, `SkyGrade`, `GlowScale`), `scene_time.dart` (`SceneTime`, `NightStrength` with `nightTone`,
@@ -267,8 +275,49 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `ColourWash`, `MagicGlow` and `variant_recipes.dart` (clouds, rain, snow and the toolkit's particles as
   `PaperParticles` recipes, a figure or a backdrop box as sprite), and variant parameters on `StageGrade` (the shader's
   new uniforms), `ThunderFlash` (bolt shapes), `PaperRainbow` (its glow), `CornerSky` (sky bodies) and `LightGlow`
-  (ray count and droop). The developer player's looks lab (`tool/story_player/looks_lab.dart`) reads the draft look
-  definitions (`tool/story_player/looks/*.json` with `looks.v1.schema.json`) through `look_definitions.dart`.
+  (ray count and droop). The developer player's looks lab (`tool/story_player/looks_lab.dart`) reads the shipped
+  definitions (`assets/theater/looks/`) through the part `looks`.
+
+## Looks
+Each scene's look comes from data, the theater's look definitions ([ADR-0028](../architecture/adr/0028-looks-are-data.md),
+plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers stay code in `effects`.
+- **Definitions.** `assets/theater/looks/{times,seasons,weathers,moods,variants,toolkit}.json`, each an envelope
+  `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}` with the schema
+  `looks/data/schema/looks.v1.schema.json`. A definition has an `id` (unique per axis), an `axis`, `labels` (`de`, `en`),
+  a `writerHint` and its axis's parameters; a variant names its `renderer` (lightning, clouds, rain, snow, stars, sun,
+  moon, rainbow, glow) and one per renderer is the `default`. The codec reads them under ADR-0026: an unknown key stays
+  with its definition and is ignored, a newer file is read as far as understood, a broken definition (a wrong type, a
+  grade, sky, time, weather or style value out of the schema's range, an unknown renderer) is skipped and the rest
+  load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note stays on the catalog (`LookCatalog.notes`, for the tests and the labs), nothing is logged.
+- **Sources.** `LookSource` (`files()`) is the port; `LookCatalog.merge` reads the sources in order, the bundled one
+  (`BundledLookSource`, the asset files) first and authoritative: a later source may add ids, never replace a built-in.
+  Only the bundled source exists; uploads come with the extensibility spike. `bundledLookCatalog()` reads it once per
+  app run; `lookCatalogProvider` hands it to the theater screen.
+- **Resolution.** `resolveSceneLook` (pure) turns a scene's `SceneLook` (with the story's `StoryLook` for the mood and
+  season the scene doesn't name) into the effects' `StageLook`: the night's darkness by its strength (soft 0.66, normal
+  0.78, strong 0.88, a time's own `night` factor, a spooky look's extra darkening under the cap), the grade combined in
+  the order time → season → weather → mood and eased for the night, the time's sky region and low sun, the weather's
+  clouds, rain and snow with their variants (counts scaled by the mood's particle factor), fog, shimmer and thunder, and
+  per renderer the variant: the scene's pick, else the mood's, the season's, the weather's, else the default (the
+  diagonal lightning; the lame one for "unbearably boring"). An unknown or missing id plays its axis's neutral entry
+  (`neutral` weather, `none` season and mood, `day`). A `neutral` weather or "Weather looks: off" makes the look
+  ungraded: only the time of day grades, the rain, snow, clouds and thunder stay without their tints, no fog, shimmer or
+  glow scaling.
+- **On the stage.** `SceneLookLayer` (`stage/presentation/scene_look_layer.dart`) plays it; `TheaterGame` only calls it.
+  The grade (`StageGrade`) holds the scenery (the paper under a letterboxed drawing included), the looks' back layer
+  (the rainbow, the back fog), the effects behind the figures and the figures; the front fog, the shimmer and the
+  flashes go over it. A scene starts its look at once under its cover (over the pan for a pan); a `LookStep` changes the
+  axes it names and crossfades the grade over its pace (600, 1100 or 1800 ms) on the stage clock, at once under reduced
+  motion, and restarts the streams only when the weather, mood or season changes; a stormy look flashes after 2 s and
+  then every 11 s. The `thunder` and `rainbow` steps play their variant (the step's, else the scene's pick, else the
+  default); `rain`, `snow` and `clouds` steps play theirs; the `night` and `day` steps change the time of day (the grade
+  darkens, the effect keeps only its sky cut-outs) and their end brings the earlier time back. Without definitions
+  (`useLooks` not called: the editor's views, the tests) the stage plays as before.
+- **The setting.** "Weather looks" (`theater.weatherLooks`: as the story says, or off) in the stage settings, with the
+  live preview in a rainy autumn look; read when a show starts.
+- **For the writer.** `TheaterLookVocabulary` implements `stories`' `LookVocabulary` from the catalog (labels, writer
+  hint, axis; a variant names its stage effect kind: lightning is `thunder`); `lib/app/stage_wiring.dart` wires it in
+  `appOverrides()`.
 
 ## Speaker cues
 While a line plays, the stage shows who speaks (plan [speaker-cues](../plans/m2.5-figure-model-library-1-speaker-cues.md)). The runner puts the

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kritzel-theater.example/looks.v1.schema.json",
-  "title": "Kritzel-Theater look definitions, version 1 (draft)",
-  "description": "The draft format of the look definitions (plan looks-spike, Decision 3; docs/evaluations/looks.md, 'Definitions'). One file per axis; ADR-0026: no additionalProperties false anywhere (an unknown key is kept and ignored), a file of a newer version is read as far as understood, a broken definition is skipped and the rest load.",
+  "title": "Kritzel-Theater look definitions, version 1",
+  "description": "The format of the theater's look definitions (plan looks-spike, Decision 3; plan scene-looks, Decision 2; docs/evaluations/looks.md, 'Definitions'). One file per axis; ADR-0026: no additionalProperties false anywhere (an unknown key is kept and ignored), a file of a newer version is read as far as understood, a broken definition is skipped and the rest load.",
   "type": "object",
   "required": ["format", "version", "definitions"],
   "properties": {
