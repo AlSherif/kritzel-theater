@@ -274,10 +274,10 @@ wash preset, a particle preset ("Particles"), a piece of the backdrop as particl
    test/eval/lighting/light_tags_test.dart` writes `build/eval/lighting/`.
 2. iPhone or iPad simulator: `flutter run -t tool/story_player_main.dart -d <simulator>
    --dart-define=STORY_PLAYER_LOOKS=1 --dart-define=LIGHTING_DIR=$PWD/build/eval/lighting`.
-3. The definitions: the lab reads its embedded copy (`tool/story_player/looks/looks_embedded.dart`, so it works on an
-   Android device too); `--dart-define=LOOKS_DIR=$PWD/tool/story_player/looks` reads the files themselves on a
-   simulator (edit, restart the lab). After an edit: `UPDATE_LOOKS=1 flutter test test/tool/look_definitions_test.dart`
-   rewrites the embedded copy (the test fails while it is stale).
+3. The definitions: since plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md) the lab reads the shipped
+   files (`assets/theater/looks/`) through the theater's part `looks`, as the stage does;
+   `--dart-define=LOOKS_DIR=$PWD/assets/theater/looks` reads them from the disk on a simulator instead (edit, restart
+   the lab). `flutter test test/features/theater/looks` checks them against the schema.
 4. `--dart-define=LOOKS_LAB_AUTO=tour` with `LOOKS_SHOTS=<folder>` writes every picture of this page
    (`LOOKS_TOUR_ONLY=<prefixes>` for a part); `bench` prints the frame times; `answers` with
    `LOOKS_ANSWER=<…lab.json>` plays an AI answer scene by scene.
