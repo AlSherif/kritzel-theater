@@ -195,13 +195,9 @@ StoryScript mergeChangedScenes(
       if (entry.written case final written?)
         written
       else if (changed[entry.id] case final replaced?)
-        // The writer doesn't stage looks yet (plan writer-looks): a changed scene keeps its look.
-        switch (byId[entry.id]?.look) {
-          final look?
-              when replaced.look == SceneLook.plain &&
-                  look != SceneLook.plain =>
-            replaced.copyWith(look: look),
-          _ => replaced,
+        switch (byId[entry.id]) {
+          final old? => keptThroughChange(old, replaced),
+          null => replaced,
         }
       else if (byId[entry.id] case final kept?)
         kept,
@@ -220,6 +216,185 @@ StoryScript mergeChangedScenes(
     mood: mood,
     style: style,
   );
+}
+
+/// Whether a change round sends [step] to the writer: not a step this app can't show
+/// ([OpaqueStep], ADR-0026), nor what the writer can't stage before plan writer-looks (format
+/// v5): the lighting steps, thunder and the rainbow (and their ends); a together only if one of
+/// its parts is sent.
+bool sentToWriter(TimelineStep step) => switch (step) {
+      OpaqueStep() ||
+      LookStep() ||
+      GlowStep() ||
+      FocusStep() ||
+      LightStep() ||
+      ParticlesStep() ||
+      WashStep() ||
+      LightingEnd() ||
+      StageEffectStep(
+        kind: StageEffectKind.thunder || StageEffectKind.rainbow
+      ) ||
+      StageEffectEnd(
+        kind: StageEffectKind.thunder || StageEffectKind.rainbow
+      ) =>
+        false,
+      TogetherStep(:final steps) => steps.any(sentToWriter),
+      _ => true,
+    };
+
+/// What a change round sends of [step]: the step, a together without the parts it doesn't send
+/// (its one part alone when only one is left, so the answer never holds a together of one), or
+/// null.
+TimelineStep? sentPart(TimelineStep step) => switch (step) {
+      _ when !sentToWriter(step) => null,
+      TogetherStep(:final steps) => switch ([
+          for (final s in steps)
+            if (sentToWriter(s)) s,
+        ]) {
+          [final one] => one,
+          final parts when parts.length == steps.length => step,
+          final parts => TogetherStep(parts),
+        },
+      _ => step,
+    };
+
+/// [replaced], the writer's answer for the changed scene [old], with what the writer can't
+/// stage yet (format v5, until plan writer-looks) taken over from [old]: its look, its scene
+/// change (the answer only says "fade"), the steps it wasn't sent ([sentToWriter]), put back
+/// where they stood among the sent steps, and its stage effects' variants (by kind, in order).
+/// [replaced] itself when nothing is taken over.
+Scene keptThroughChange(Scene old, Scene replaced) {
+  final look = replaced.look == SceneLook.plain ? old.look : replaced.look;
+  final transition = switch ((old.transition, replaced.transition)) {
+    (final Change kept, Change()) => kept,
+    (_, final answer) => answer,
+  };
+  final oldDuring = old.travel?.during ?? const <TimelineStep>[];
+  final travel = replaced.travel;
+  // Without a travel in the answer, the old travel's held steps start the timeline.
+  final heldDuring = _held(oldDuring);
+  final during = travel == null ? null : _putBack(travel.during, heldDuring);
+  var timeline = _putBack(replaced.timeline, _held(old.timeline));
+  if (travel == null && heldDuring.isNotEmpty) {
+    timeline = [
+      for (final at in heldDuring.keys) ...heldDuring[at]!,
+      ...timeline
+    ];
+  }
+  final variants = _variants([...oldDuring, ...old.timeline]);
+  final seen = <StageEffectKind, int>{};
+  List<TimelineStep> withVariants(List<TimelineStep> steps) =>
+      variants.isEmpty ? steps : _withVariants(steps, variants, seen);
+  final newDuring = during == null ? null : withVariants(during);
+  final newTimeline = withVariants(timeline);
+  if (identical(look, replaced.look) &&
+      identical(transition, replaced.transition) &&
+      identical(newDuring, travel?.during) &&
+      identical(newTimeline, replaced.timeline)) {
+    return replaced;
+  }
+  return replaced.copyWith(
+    look: look,
+    transition: transition,
+    travel: () => switch (travel) {
+      final travel? when !identical(newDuring, travel.during) => Travel(
+          tile: travel.tile,
+          screens: travel.screens,
+          toward: travel.toward,
+          duration: travel.duration,
+          during: newDuring!,
+          travellers: travel.travellers,
+          extras: travel.extras,
+        ),
+      final travel => travel,
+    },
+    timeline: newTimeline,
+  );
+}
+
+/// The steps of [old] a change round didn't send ([sentToWriter]; a together's parts it didn't
+/// send), keyed by how many sent steps stood before them.
+Map<int, List<TimelineStep>> _held(List<TimelineStep> old) {
+  final held = <int, List<TimelineStep>>{};
+  var sent = 0;
+  for (final step in old) {
+    if (!sentToWriter(step)) {
+      held.putIfAbsent(sent, () => []).add(step);
+      continue;
+    }
+    if (step case TogetherStep(:final steps)) {
+      final parts = [
+        for (final s in steps)
+          if (!sentToWriter(s)) s
+      ];
+      if (parts.isNotEmpty) held.putIfAbsent(sent, () => []).addAll(parts);
+    }
+    sent++;
+  }
+  return held;
+}
+
+/// [answer] with the [held] steps put back, each group before the answer's step at its key (a
+/// together's held parts before the together), the rest at the end; [answer] itself when none
+/// is held.
+List<TimelineStep> _putBack(
+    List<TimelineStep> answer, Map<int, List<TimelineStep>> held) {
+  if (held.isEmpty) return answer;
+  return [
+    for (final (i, step) in answer.indexed) ...[...?held[i], step],
+    for (final at in held.keys.toList()..sort())
+      if (at >= answer.length) ...held[at]!,
+  ];
+}
+
+/// The variants of the stage effects in [steps] (nested ones included), per kind in order.
+Map<StageEffectKind, List<LookId?>> _variants(List<TimelineStep> steps) {
+  final variants = <StageEffectKind, List<LookId?>>{};
+  void walk(TimelineStep step) {
+    switch (step) {
+      case StageEffectStep(:final kind, :final variant):
+        variants.putIfAbsent(kind, () => []).add(variant);
+      case TogetherStep(:final steps):
+        steps.forEach(walk);
+      default:
+    }
+  }
+
+  steps.forEach(walk);
+  variants.removeWhere((_, list) => list.every((v) => v == null));
+  return variants;
+}
+
+/// [steps] with each stage effect of a kind in [variants] given the variant of the effect of
+/// that kind at the same place in order (the writer's answer carries none); [seen] counts the
+/// effects of each kind across calls (a travel's steps, then the timeline).
+List<TimelineStep> _withVariants(
+    List<TimelineStep> steps,
+    Map<StageEffectKind, List<LookId?>> variants,
+    Map<StageEffectKind, int> seen) {
+  TimelineStep give(TimelineStep step) => switch (step) {
+        StageEffectStep(:final kind, variant: null)
+            when variants.containsKey(kind) =>
+          switch (variants[kind]!.elementAtOrNull(
+              seen.update(kind, (n) => n + 1, ifAbsent: () => 0))) {
+            final variant? => StageEffectStep(
+                step.kind,
+                target: step.target,
+                intensity: step.intensity,
+                colour: step.colour,
+                at: step.at,
+                direction: step.direction,
+                duration: step.duration,
+                variant: variant,
+                extras: step.extras,
+              ),
+            null => step,
+          },
+        TogetherStep(:final steps, :final extras) =>
+          TogetherStep([for (final s in steps) give(s)], extras: extras),
+        _ => step,
+      };
+  return [for (final step in steps) give(step)];
 }
 
 /// Every role [scene] places, lets travel or names in a step. A step this version can't read

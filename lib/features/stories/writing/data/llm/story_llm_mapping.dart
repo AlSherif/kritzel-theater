@@ -641,8 +641,7 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
       TogetherStep(:final steps) => {
           'action': togetherAction,
           'parts': [
-            for (final s in steps)
-              if (sentToWriter(s)) stepOf(s, place, figureIn),
+            for (final s in steps) stepOf(s, place, figureIn),
           ],
         },
     };
@@ -710,7 +709,7 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
               // (format v5; the writer stages them from plan writer-looks on); an unchanged
               // scene keeps them (mergeChangedScenes).
               for (final s in [...?scene.travel?.during, ...scene.timeline])
-                if (sentToWriter(s)) stepOf(s, place, figureIn),
+                if (sentPart(s) case final part?) stepOf(part, place, figureIn),
             ],
             if (scene.stageWish case final wish?) 'stageWish': wish,
           };
@@ -718,19 +717,3 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
     ],
   };
 }
-
-/// Whether a change round sends [step] to the writer: not a step this app can't show
-/// ([OpaqueStep], ADR-0026), nor a lighting step of format v5 (the writer doesn't stage them
-/// before plan writer-looks).
-bool sentToWriter(TimelineStep step) => switch (step) {
-      OpaqueStep() ||
-      LookStep() ||
-      GlowStep() ||
-      FocusStep() ||
-      LightStep() ||
-      ParticlesStep() ||
-      WashStep() ||
-      LightingEnd() =>
-        false,
-      _ => true,
-    };
