@@ -91,6 +91,13 @@ void main() {
     expect(withTransition(const Pan()), ms(2000));
   });
 
+  test('the length limits leave the opening and the closing out', () {
+    final script = sampleScript();
+    expect(lengthForLimits(script), estimateLength(script) - frame);
+    expect(lengthForLimits(StoryScript(cast: const [], scenes: const [])),
+        Duration.zero);
+  });
+
   test('the opening and the closing count by their pace, once per story', () {
     final one = oneScene(transition: const Cut(), timeline: const []);
     expect(estimateLength(one), ms(1100 + 1800));

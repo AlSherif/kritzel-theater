@@ -89,7 +89,7 @@ enum ScriptIssueKind {
   /// More than [ScriptLimits.maxCharacters] cast members.
   tooManyCharacters,
 
-  /// [estimateLength] above [ScriptLimits.maxLength].
+  /// [lengthForLimits] above [ScriptLimits.maxLength].
   tooLong,
 
   /// [estimateLength] below [ScriptLimits.minLength] (warning).
@@ -244,7 +244,9 @@ class _Validator {
     if (cast.length > ScriptLimits.maxCharacters) {
       add(ScriptIssueKind.tooManyCharacters);
     }
-    if (length > ScriptLimits.maxLength) add(ScriptIssueKind.tooLong);
+    if (lengthForLimits(script) > ScriptLimits.maxLength) {
+      add(ScriptIssueKind.tooLong);
+    }
     if (length < ScriptLimits.minLength) add(ScriptIssueKind.tooShort);
 
     final seen = <String>{};
@@ -611,6 +613,11 @@ class _Validator {
             (directionDeg != null && !directionDeg.isFinite) ||
             custom != (spec != null) ||
             (kind != ParticlesKind.custom && from == null) ||
+            // Custom particles from the step's target need one (a preset brings its own source).
+            (spec != null &&
+                spec.preset == null &&
+                spec.source == ParticleSource.target &&
+                from == null) ||
             (kind == ParticlesKind.magic && to == null) ||
             (spec != null && !_particlesInRange(spec))) {
           report(ScriptIssueKind.parameterOutOfRange);

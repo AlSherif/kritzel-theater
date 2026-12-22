@@ -38,7 +38,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         TogetherStep,
         Travel,
         WiggleStep,
-        estimateLength;
+        lengthForLimits;
 
 import 'stage_preview.dart';
 
@@ -110,10 +110,10 @@ StoryScript buildStageSetShow(
   final builder =
       _ShowBuilder(set, casting, flats, tiles, extras, texts, onwards: onwards);
   var script = builder.build();
-  if (estimateLength(script) <= ScriptLimits.maxLength) return script;
+  if (lengthForLimits(script) <= ScriptLimits.maxLength) return script;
   builder.greetLater = false;
   script = builder.build();
-  final length = estimateLength(script);
+  final length = lengthForLimits(script);
   if (length <= ScriptLimits.maxLength) return script;
   final travelTime = script.scenes.fold(Duration.zero,
       (sum, scene) => sum + (scene.travel?.duration ?? Duration.zero));
@@ -122,7 +122,7 @@ StoryScript buildStageSetShow(
     builder.travelShare =
         (room.inMicroseconds / travelTime.inMicroseconds).clamp(0.0, 1.0);
     script = builder.build();
-    if (estimateLength(script) <= ScriptLimits.maxLength) return script;
+    if (lengthForLimits(script) <= ScriptLimits.maxLength) return script;
   }
   builder.greetFirst = false;
   return builder.build();
