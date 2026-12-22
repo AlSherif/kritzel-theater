@@ -26,7 +26,8 @@ import 'metadata_codec.dart';
 // the typed record, on the object it belongs to (`unknown` of the analysis, the drawing's
 // findings, each figure finding, the applied record and each applied figure, and a figure's
 // unknown field changes), and written back unchanged; an unknown word of a closed list in a
-// finding (role, size class, colour, view) reads as unknown and is kept in the finding's extras;
+// finding (role, size class, colour, view) reads as unknown and is kept, as stored, in the
+// finding's `unknown`, which is written back over the empty field;
 // a record of a newer version is read as far as it is understood and never rewritten
 // ([isNewerAnalysisRecord]); only a broken value (a wrong type, a box outside 0..1) is rejected.
 // Value objects (a box, a point, an orientation, a before/after pair) are closed: a new key there
@@ -276,9 +277,11 @@ FigureOrientation? _orientationFromJson(Object? json) {
 
 // The analysis.
 
-/// [f] as stored (every field, extras included, and the keys this version doesn't know).
+/// [f] as stored (every field, extras included, and the keys this version doesn't know). The
+/// unknown entries go last: a closed list's word this version doesn't know (a newer app's role,
+/// size class, view or colour) is kept there under its own key and written back over the
+/// field's empty value.
 Map<String, Object?> findingToJson(FigureFinding f) => {
-      ...f.unknown,
       'box': rectToJson(f.box),
       'name': f.name,
       'role': f.role == null ? null : _roles[f.role],
@@ -291,6 +294,7 @@ Map<String, Object?> findingToJson(FigureFinding f) => {
       'colours': coloursToJson(f.colours),
       'sameAs': f.sameAs,
       'extras': f.extras,
+      ...f.unknown,
     };
 
 /// The keys [findingToJson] writes.
@@ -311,7 +315,8 @@ const findingKeys = {
 
 /// The finding stored as [json]. With [keepUnknown] (the scan record, ADR-0026), a key it
 /// doesn't know is kept in the finding's `unknown`, and an unknown word of a closed list (a
-/// newer app's role, size class, colour or view) reads as unknown and is kept in its extras;
+/// newer app's role, size class, colour or view) reads as unknown and is kept there too, under
+/// its key, with the value as stored (the colours: the whole list);
 /// without (the assessment record, whose finding shares its object with the record's own keys),
 /// keys it doesn't know are left to the caller and an unknown word is a [FormatException].
 FigureFinding findingFromJson(Object? json, {bool keepUnknown = false}) {
@@ -322,7 +327,8 @@ FigureFinding findingFromJson(Object? json, {bool keepUnknown = false}) {
     try {
       return read(o[key]);
     } on FormatException {
-      // A wrong type stays broken; only an unknown word (a string) is a newer app's value.
+      // A wrong type stays broken; only an unknown word (a string) is a newer app's value. It is
+      // kept under its own key and written back there (code review).
       if (!_isWord(o[key])) rethrow;
       kept[key] = o[key];
       return null;
@@ -363,8 +369,8 @@ FigureFinding findingFromJson(Object? json, {bool keepUnknown = false}) {
     tags: tagsFromJson(o['tags']),
     colours: finding.colours,
     sameAs: _intOrNull(o['sameAs'], 'sameAs'),
-    extras: {..._extrasFromJson(o['extras']), ...kept},
-    unknown: keepUnknown ? _unknown(o, findingKeys) : const {},
+    extras: _extrasFromJson(o['extras']),
+    unknown: keepUnknown ? {..._unknown(o, findingKeys), ...kept} : const {},
   );
 }
 

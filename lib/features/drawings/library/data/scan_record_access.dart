@@ -88,9 +88,10 @@ class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
           .insertOnConflictUpdate(storedAnalysisToRow(drawing, stored));
 
   /// Deletes [figure] (a cut-out matched to a finding) and records its finding as rejected
-  /// ([DrawingLibrary.putBackIntoBackground]).
+  /// ([DrawingLibrary.putBackIntoBackground]). Under a newer version's record the figure is only
+  /// deleted: the record is read but never rewritten (ADR-0026), as when it read as none.
   Future<void> putBack(Figure figure) async {
-    await refuseNewer(figure.drawing);
+    if (await newer(figure.drawing)) return _library.deleteFigure(figure.id);
     final record = await analysis(figure.drawing);
     final rejected = record == null ? null : rejectFinding(record, figure.id);
     if (rejected == null) {
