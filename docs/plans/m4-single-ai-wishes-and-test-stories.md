@@ -830,3 +830,9 @@ Approved by the owner on 2026-12-22 (revision 2 applies the answers).
   file passes the switch scan without an allowlist entry. Local checks: `check_release_bundle.py --self-test`
   passed (6 cases); `flutter build apk --release` → "554 files, 173 Flutter assets, 3 AOT binaries, 54 fixture
   hashes … OK"; `dev_build.py apk --mode release` → FAIL on the marker in all three `libapp.so` (exit 1), as expected.
+- T6 live run (2026-12-22): 30 of 30 test stories written (15 jobs × Muse Ember 1.1 and Haiku 5.5, effort low), every
+  one valid, 29 on the first answer and 1 repaired (Haiku owl-night, 2 sends); privacy violations 0; spend
+  **0.0584 USD** of 0.10 (the key's usage 3.7213 → 3.7797 USD; two of them, the cat-hearts pair, in a first probe run
+  of 0.0043). Kept and committed at once: `test/fixtures/test_stories/` (328 KB; commit "test(stories): keep the
+  written test stories"); the format test passes (33). Answers and raw responses outside the repository in
+  `../kritzel-theater-evaldata/test-pack/`.
