@@ -257,6 +257,6 @@ revision 2 covered by that approval and the owner's decisions named above.
   now counts as cut (decision: box containment rather than the apply record's merges, because the plate paints the
   figure's whole area away; one-line rule, tested). Coordinator's request: the owner's answer to plan 6's Q1 recorded
   as its own commit (3f9e6a2; plan 6 at revision 3, FIRST_DRAFT.md, TASKS.md, CLAUDE.md). Gates: format 0 changed,
-  analyze clean, build_runner no change, `flutter test` (see below), boundaries 0, SPDX 0, licences permissive,
+  analyze clean, build_runner no change, `flutter test` (3449 passed, 20 skipped after one fix: the free models spike's dry run checked its format-2 recordings against the format-3 schema; now only the missing light and glow words are allowed there, and `tagsAsAsked` lets them be missing), boundaries 0, SPDX 0, licences permissive,
   assets verified, OKF validator conformant (2 known warnings). Integration tests not run locally (disk ~16 GB free;
   left to CI Android). Intent: push `feat/glow-tags` and open the PR.

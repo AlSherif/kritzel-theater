@@ -1464,11 +1464,16 @@ List<FreeRecord> loadRecords(String rawRoot) {
 }
 
 /// Whether a figure's tags are as the scan format asks: fixed-list words from their lists, open
-/// words lowercase English-looking (ASCII letters, one or two words; read by eye as well).
+/// words lowercase English-looking (ASCII letters, one or two words; read by eye as well). The
+/// light and glow words may be missing: this spike's answers were recorded with scan format 2,
+/// before they were asked (plan glow-tags).
 bool tagsAsAsked(Object? tags) {
   if (tags is! Map) return false;
   for (final category in TagCategory.figureCategories) {
     final words = tags[category.name];
+    if (words == null && TagCategory.lightCategories.contains(category)) {
+      continue;
+    }
     if (words is! List) return false;
     for (final word in words) {
       if (word is! String) return false;
