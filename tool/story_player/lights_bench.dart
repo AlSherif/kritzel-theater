@@ -12,6 +12,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'bench_summary.dart';
+
 /// The lights' benchmark on the built stage (plan lights-and-toolkit, T4): a show on the demo
 /// meadow whose scenes play the lights and the lighting steps of format v5 through the real
 /// `TheaterScreen`, each scene measured for 4 s after 1.5 s to settle (Flutter's `FrameTiming`:
@@ -19,7 +21,11 @@ import 'package:material_ui/material_ui.dart';
 /// {json}` line per scene and `LIGHTS_BENCH done` at the end. Start it with
 /// `--dart-define=STORY_PLAYER_LIGHTS_BENCH=1`.
 class LightsBench extends StatefulWidget {
-  const LightsBench({super.key});
+  const LightsBench({super.key, this.onMeasured});
+
+  /// Set by "Measure all" (plan tablet-effects): gets the scenes' cases when the show is
+  /// measured.
+  final ValueChanged<List<BenchCase>>? onMeasured;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -205,6 +211,7 @@ class _LightsBenchState extends State<LightsBench> {
   TheaterProbe? _probe;
   Timer? _poll;
   var _reported = -1;
+  final _measured = <BenchCase>[];
 
   @override
   void initState() {
@@ -251,6 +258,7 @@ class _LightsBenchState extends State<LightsBench> {
       if (_reported == scene) {
         debugPrint('LIGHTS_BENCH done');
         _poll?.cancel();
+        widget.onMeasured?.call(List.of(_measured));
       }
     }
   }
@@ -273,6 +281,7 @@ class _LightsBenchState extends State<LightsBench> {
         if (t.scene == scene && t.at >= _settle && t.at <= _settle + _measure)
           t.timing,
     ];
+    _measured.add(benchCaseOfTimings('lights', _cases[scene].$1, measured));
     List<double> rounded(({double p50, double p90, double max}) s) => [
           for (final v in [s.p50, s.p90, s.max])
             double.parse(v.toStringAsFixed(1))

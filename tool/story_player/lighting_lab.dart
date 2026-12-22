@@ -33,6 +33,8 @@ import 'package:kritzel_theater/features/theater/effects/presentation/weather_ex
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'bench_summary.dart';
+
 /// Runs the lighting lab by itself: `bench` measures frame times and prints `LIGHTING_BENCH
 /// {json}` lines; `tour` shows every look, pausing with a `LIGHTING_TOUR` line naming it (for
 /// screenshots); `motion` plays the transitions and the moving looks without pausing (for a
@@ -174,7 +176,11 @@ class LightingLabGame extends FlameGame {
 /// prototypes on the demo meadow, paper or the six real sheets, with three demo figures; frame
 /// times under the stage.
 class LightingLab extends StatefulWidget {
-  const LightingLab({super.key});
+  const LightingLab({super.key, this.onMeasured});
+
+  /// Set by "Measure all" (plan tablet-effects): the lab runs its benchmark at once and hands
+  /// the cases here.
+  final ValueChanged<List<BenchCase>>? onMeasured;
 
   @override
   State<LightingLab> createState() => _LightingLabState();
@@ -242,7 +248,7 @@ class _LightingLabState extends State<LightingLab> {
   final List<ui.FrameTiming> _timings = [];
   String _status = '';
 
-  bool get _auto => _autoDefine.isNotEmpty;
+  bool get _auto => _autoDefine.isNotEmpty || widget.onMeasured != null;
 
   @override
   void initState() {
@@ -267,6 +273,10 @@ class _LightingLabState extends State<LightingLab> {
     _transitionProgram = await loadTransitionShader();
     await _loadSheets();
     await _applyBackdrop();
+    if (widget.onMeasured case final done?) {
+      done(await _bench());
+      return;
+    }
     switch (_autoDefine) {
       case 'bench':
         unawaited(_bench());
@@ -827,7 +837,8 @@ class _LightingLabState extends State<LightingLab> {
   }
 
   /// Measures the looks one by one and the worst combination, 4 s each after 1.5 s to settle.
-  Future<void> _bench() async {
+  Future<List<BenchCase>> _bench() async {
+    final measured = <BenchCase>[];
     await _wait(2);
     final cases = <String, Future<void> Function()>{
       'idle': () async {},
@@ -940,6 +951,7 @@ class _LightingLabState extends State<LightingLab> {
       }
       final build = _stats([for (final t in _timings) _ms(t.buildDuration)]);
       final raster = _stats([for (final t in _timings) _ms(t.rasterDuration)]);
+      measured.add(benchCaseOfTimings('lighting', name, _timings));
       // ignore: avoid_print
       print('LIGHTING_BENCH ${jsonEncode({
             'case': name,
@@ -952,6 +964,7 @@ class _LightingLabState extends State<LightingLab> {
     }
     // ignore: avoid_print
     print('LIGHTING_BENCH done');
+    return measured;
   }
 
   /// Writes the stage as it is now to `<LIGHTING_SHOTS>/<name>.png` (the folder of the

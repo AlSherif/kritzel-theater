@@ -44,6 +44,7 @@ import 'package:kritzel_theater/features/theater/looks/domain/look_values.dart';
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
 
+import 'bench_summary.dart';
 import 'lighting_lab.dart' show LightingLabGame;
 
 /// `bench` measures frame times (`LOOKS_BENCH {json}` lines); `tour` shows every look and
@@ -90,7 +91,11 @@ typedef _ToolUse = ({
 /// the mood look, the effect variants, the glows, the rainbow, a magic glow, optional lights and
 /// the toolkit's colour wash and particles; frame times under the stage.
 class LooksLab extends StatefulWidget {
-  const LooksLab({super.key});
+  const LooksLab({super.key, this.onMeasured});
+
+  /// Set by "Measure all" (plan tablet-effects): the lab runs its benchmark at once and hands
+  /// the cases here.
+  final ValueChanged<List<BenchCase>>? onMeasured;
 
   @override
   State<LooksLab> createState() => _LooksLabState();
@@ -138,7 +143,7 @@ class _LooksLabState extends State<LooksLab> {
   final List<ui.FrameTiming> _timings = [];
   String _status = '';
 
-  bool get _auto => _autoDefine.isNotEmpty;
+  bool get _auto => _autoDefine.isNotEmpty || widget.onMeasured != null;
 
   @override
   void initState() {
@@ -196,6 +201,10 @@ class _LooksLabState extends State<LooksLab> {
     }
     await _loadSheets();
     await _applyBackdrop();
+    if (widget.onMeasured case final done?) {
+      done(await _bench());
+      return;
+    }
     switch (_autoDefine) {
       case 'bench':
         unawaited(_bench());
@@ -895,7 +904,8 @@ class _LooksLabState extends State<LooksLab> {
 
   /// Measures the new looks one by one and the new worst combination (Decision 8): 4 s each
   /// after 1.5 s to settle; one-shots replayed while measured.
-  Future<void> _bench() async {
+  Future<List<BenchCase>> _bench() async {
+    final measured = <BenchCase>[];
     await _wait(2);
     final cases = <String, Future<void> Function()>{
       'idle': () async {},
@@ -1014,6 +1024,7 @@ class _LooksLabState extends State<LooksLab> {
       }
       final build = _stats([for (final t in _timings) _ms(t.buildDuration)]);
       final raster = _stats([for (final t in _timings) _ms(t.rasterDuration)]);
+      measured.add(benchCaseOfTimings('looks', name, _timings));
       // ignore: avoid_print
       print('LOOKS_BENCH ${jsonEncode({
             'case': name,
@@ -1026,6 +1037,7 @@ class _LooksLabState extends State<LooksLab> {
     }
     // ignore: avoid_print
     print('LOOKS_BENCH done');
+    return measured;
   }
 
   final GlobalKey _shotKey = GlobalKey();

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Debug-only developer player of the story spike (plan story-generation-spike, Decision 8;
-// docs/evaluations/story-generation.md, "How to watch the stories") and the effects spike (plan
+// Developer player (debug and profile builds since plan tablet-effects) of the story spike (plan
+// story-generation-spike, Decision 8; docs/evaluations/story-generation.md, "How to watch the stories") and the effects spike (plan
 // effects-spike, T3; docs/evaluations/effects.md, "How to watch the effects"). It lives outside
 // lib/, so lib/main.dart never imports it and no release build contains it; it adds no assets. It
 // lists the generated stories of a bundle folder and plays the chosen one on the real stage
@@ -13,7 +13,13 @@
 // prototypes on the demo meadow, paper or the six real sheets; the looks lab (the palette; plan
 // looks-spike, docs/evaluations/looks.md) plays round 2's looks from the draft look definitions;
 // `--dart-define=STORY_PLAYER_LIGHTS_BENCH=1` runs the lights' benchmark on the built stage (plan
-// lights-and-toolkit). Stories in format v5 play their lighting steps on the stage.
+// lights-and-toolkit). Stories in format v5 play their lighting steps on the stage. "Measure all"
+// (the gauge; `--dart-define=KRITZEL_LAB=bench-all`, plan tablet-effects) runs every lab's
+// benchmark in turn and shows one summary to copy (docs/evaluations/effects.md, "On a tablet");
+// for real numbers run it in a profile build on a device:
+//
+//   flutter run --profile -t tool/story_player_main.dart --dart-define=KRITZEL_LAB=bench-all \
+//     --dart-define=BENCH_DEVICE="<model and year>" -d <device>
 //
 // Build the bundle first (local only; real photo derivatives are never committed):
 //
@@ -53,6 +59,7 @@ import 'story_player/effects_lab.dart';
 import 'story_player/lighting_lab.dart';
 import 'story_player/lights_bench.dart';
 import 'story_player/looks_lab.dart';
+import 'story_player/measure_all.dart';
 import 'story_player/story_overlay.dart';
 
 /// Plays the first story whose file path contains this text at once (for checks without a tap,
@@ -74,13 +81,18 @@ const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 /// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit).
 const _lightsBenchDefine = String.fromEnvironment('STORY_PLAYER_LIGHTS_BENCH');
 
+/// `bench-all` runs "Measure all" at once (plan tablet-effects).
+const _kritzelLabDefine = String.fromEnvironment('KRITZEL_LAB');
+
 /// The story format version from which the stage plays a story's effects itself (format v2,
 /// plan script-format-change).
 const _stagePlaysEffectsFrom = 2;
 
 void main() {
-  if (!kDebugMode) {
-    throw StateError('tool/story_player_main.dart is for debug runs only.');
+  // Profile builds too: "Measure all" needs real frame times (plan tablet-effects).
+  if (kReleaseMode) {
+    throw StateError(
+        'tool/story_player_main.dart is for debug and profile runs only.');
   }
   // The theater reads its voice from `audio`'s providers.
   runApp(const ProviderScope(
@@ -151,7 +163,9 @@ class _StoryListState extends State<_StoryList> {
   }
 
   Future<void> _load() async {
-    if (_lightsBenchDefine.isNotEmpty) {
+    if (_kritzelLabDefine == 'bench-all') {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openMeasureAll());
+    } else if (_lightsBenchDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(
           Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const LightsBench()))));
@@ -197,6 +211,9 @@ class _StoryListState extends State<_StoryList> {
 
   void _openLooks() => unawaited(Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const LooksLab())));
+
+  void _openMeasureAll() => unawaited(Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => MeasureAll(bundle: _bundle))));
 
   void _openLab() => unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => EffectsLab(bundle: _bundle))));
@@ -262,6 +279,12 @@ class _StoryListState extends State<_StoryList> {
             tooltip: 'Looks lab',
             onPressed: _openLooks,
             icon: const Icon(Icons.palette_outlined),
+          ),
+          IconButton(
+            key: const ValueKey('openMeasureAll'),
+            tooltip: 'Measure all',
+            onPressed: _openMeasureAll,
+            icon: const Icon(Icons.speed),
           ),
           PopupMenuButton<OverlayOptions>(
             key: const ValueKey('overlayOptions'),
