@@ -21,6 +21,7 @@ import 'package:kritzel_theater/features/theater/effects/presentation/stage_effe
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'bench_summary.dart';
 import 'bundle.dart';
 
 /// Runs the lab by itself: `bench` measures frame times of every effect and the worst
@@ -128,9 +129,13 @@ typedef _Figure = ({String label, String? demo, String? id});
 /// the particles alive show below the stage. Screenshots for the evaluation come from the demo
 /// drawings or paper only.
 class EffectsLab extends StatefulWidget {
-  const EffectsLab({super.key, this.bundle});
+  const EffectsLab({super.key, this.bundle, this.onMeasured});
 
   final Bundle? bundle;
+
+  /// Set by "Measure all" (plan tablet-effects): the lab runs its benchmark at once and hands
+  /// the cases here.
+  final ValueChanged<List<BenchCase>>? onMeasured;
 
   @override
   State<EffectsLab> createState() => _EffectsLabState();
@@ -169,7 +174,7 @@ class _EffectsLabState extends State<EffectsLab> {
   final List<ui.FrameTiming> _timings = [];
   String _status = '';
 
-  bool get _auto => _autoDefine.isNotEmpty;
+  bool get _auto => _autoDefine.isNotEmpty || widget.onMeasured != null;
 
   @override
   void initState() {
@@ -190,8 +195,13 @@ class _EffectsLabState extends State<EffectsLab> {
           ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
     await _applyBackdrop();
     await _applyFigure();
-    if (_autoDefine == 'bench') unawaited(_bench());
-    if (_autoDefine == 'tour') unawaited(_tour());
+    if (widget.onMeasured case final done?) {
+      done(await _bench());
+    } else if (_autoDefine == 'bench') {
+      unawaited(_bench());
+    } else if (_autoDefine == 'tour') {
+      unawaited(_tour());
+    }
   }
 
   @override
@@ -316,8 +326,10 @@ class _EffectsLabState extends State<EffectsLab> {
       Future<void>.delayed(Duration(milliseconds: (seconds * 1000).round()));
 
   /// Measures every effect alone (intensity 1) and the worst combinations, 4 s each after 1 s
-  /// to settle, and prints one `EFFECTS_BENCH` line per case.
-  Future<void> _bench() async {
+  /// to settle, and prints one `EFFECTS_BENCH` line per case; returns the cases for "Measure
+  /// all".
+  Future<List<BenchCase>> _bench() async {
+    final measured = <BenchCase>[];
     await _wait(2);
     final cases = <String, List<(EffectKind, EffectStyle)>>{
       'idle': [],
@@ -382,6 +394,7 @@ class _EffectsLabState extends State<EffectsLab> {
       final build = _stats([for (final t in _timings) _ms(t.buildDuration)]);
       final raster = _stats([for (final t in _timings) _ms(t.rasterDuration)]);
       final total = _stats([for (final t in _timings) _ms(t.totalSpan)]);
+      measured.add(benchCaseOfTimings('effects', name, _timings));
       // ignore: avoid_print
       print('EFFECTS_BENCH ${jsonEncode({
             'case': name,
@@ -395,6 +408,7 @@ class _EffectsLabState extends State<EffectsLab> {
     }
     // ignore: avoid_print
     print('EFFECTS_BENCH done');
+    return measured;
   }
 
   /// Shows every effect, pausing the stage at a telling moment for a screenshot.
