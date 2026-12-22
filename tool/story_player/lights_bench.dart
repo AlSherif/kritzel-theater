@@ -21,11 +21,11 @@ import 'bench_summary.dart';
 /// {json}` line per scene and `LIGHTS_BENCH done` at the end. Start it with
 /// `--dart-define=STORY_PLAYER_LIGHTS_BENCH=1`.
 class LightsBench extends StatefulWidget {
-  const LightsBench({super.key, this.onMeasured});
+  const LightsBench({super.key, this.measured});
 
-  /// Set by "Measure all" (plan tablet-effects): gets the scenes' cases when the show is
-  /// measured.
-  final ValueChanged<List<BenchCase>>? onMeasured;
+  /// Set by "Measure all" (plan tablet-effects): completed with the scenes' cases when the
+  /// show is measured.
+  final Completer<List<BenchCase>>? measured;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -258,7 +258,9 @@ class _LightsBenchState extends State<LightsBench> {
       if (_reported == scene) {
         debugPrint('LIGHTS_BENCH done');
         _poll?.cancel();
-        widget.onMeasured?.call(List.of(_measured));
+        if (widget.measured case final measured? when !measured.isCompleted) {
+          measured.complete(List.of(_measured));
+        }
       }
     }
   }

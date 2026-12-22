@@ -190,7 +190,8 @@ and the lights on the built stage (6 scenes of a format v5 show through the real
 Each case settles, then is measured for 4 s; build and raster times from Flutter's `FrameTiming` (p50 / p90 / max, ms);
 "over" counts the frames whose build or raster took longer than 16.7 ms (the 60 Hz budget; the two run in parallel, so
 either one alone makes a frame late). The summary (device, OS, build mode, screen, one Markdown row per case, the cases
-whose raster p90 is over 16.7 ms) shows on screen with a copy button and is printed as one `EFFECTS_BENCH summary` block.
+whose build or raster p90 is over 16.7 ms, a lab that failed or was closed) shows on screen with a copy button and is
+printed as one `EFFECTS_BENCH summary` block. Landscape is held for the whole run; going back on a lab's page stops it.
 The labs' own `bench` modes and their log lines are unchanged. The developer player now runs in profile builds too
 (only release builds refuse it); it still lives outside `lib/`.
 
@@ -207,7 +208,7 @@ would have replaced the owner's installed test build there. The owner's steps:
    `flutter run --profile -t tool/story_player_main.dart --dart-define=KRITZEL_LAB=bench-all --dart-define=BENCH_DEVICE="<iPad model and year>" -d <iPad id>`
 5. When the iPad shows "Done", tap the copy icon and paste the summary into a message (or copy the terminal's
    `EFFECTS_BENCH` block). The next session adds it here and a `TASKS.md` line (a lighter variant for slow devices) for
-   every case under "Raster p90 over 16.7 ms".
+   every case under "Build or raster p90 over 16.7 ms".
 6. The player replaced the installed Kritzel-Theater on the iPad (same bundle id; the app's data stays): install the app
    again with `flutter run` from the checkout.
 

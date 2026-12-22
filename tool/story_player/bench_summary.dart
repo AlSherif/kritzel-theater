@@ -71,12 +71,17 @@ String _triple(BenchStats s) => '${_f(s.p50)} / ${_f(s.p90)} / ${_f(s.max)}';
 
 /// The summary of "Measure all" as copyable text: a header with the device, OS, build mode,
 /// screen and time, one Markdown table row per case (build and raster p50 / p90 / max in ms,
-/// frames, frames over the budget) and the cases whose raster p90 is over the budget.
+/// frames, frames over the budget), the cases whose build or raster p90 is over the budget
+/// (each a `TASKS.md` line when measured on a real device) and the labs [notMeasured] names.
 String formatBenchSummary(BenchDevice device, List<BenchCase> cases,
-    {required DateTime at}) {
+    {required DateTime at, List<String> notMeasured = const []}) {
+  String slow(BenchCase c) => [
+        if (c.build.p90 > frameBudgetMs) 'build ${_f(c.build.p90)} ms',
+        if (c.raster.p90 > frameBudgetMs) 'raster ${_f(c.raster.p90)} ms',
+      ].join(', ');
   final over = [
     for (final c in cases)
-      if (c.raster.p90 > frameBudgetMs) c,
+      if (slow(c).isNotEmpty) '- ${c.lab}: ${c.name} (p90 ${slow(c)})',
   ];
   final stamp = at.toUtc().toIso8601String().split('.').first;
   return [
@@ -95,10 +100,15 @@ String formatBenchSummary(BenchDevice device, List<BenchCase> cases,
           '${_triple(c.build)} | ${_triple(c.raster)} | ${c.over} |',
     '',
     if (over.isEmpty)
-      'Raster p90 over $frameBudgetMs ms: none'
+      'Build or raster p90 over $frameBudgetMs ms: none'
     else ...[
-      'Raster p90 over $frameBudgetMs ms (${over.length}):',
-      for (final c in over) '- ${c.lab}: ${c.name} (${_f(c.raster.p90)} ms)',
+      'Build or raster p90 over $frameBudgetMs ms (${over.length}):',
+      ...over,
+    ],
+    if (notMeasured.isNotEmpty) ...[
+      '',
+      'Not measured (${notMeasured.length}):',
+      for (final n in notMeasured) '- $n',
     ],
   ].join('\n');
 }

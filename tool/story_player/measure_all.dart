@@ -35,27 +35,44 @@ class MeasureAll extends StatefulWidget {
   State<MeasureAll> createState() => _MeasureAllState();
 }
 
+/// Thrown into a lab's completer when its page was closed before it finished.
+class _Closed implements Exception {
+  @override
+  String toString() => 'closed before it finished';
+}
+
 class _MeasureAllState extends State<MeasureAll> {
   final List<BenchCase> _cases = [];
+  final List<String> _notMeasured = [];
   String _status = 'Starting …';
   String? _summary;
 
-  /// The benches in the order they run: a name and the page, which hands its cases back.
-  late final List<(String, Widget Function(ValueChanged<List<BenchCase>>))>
+  /// The benches in the order they run: a name and the page, which completes the completer
+  /// with its cases (or the error that stopped it).
+  late final List<(String, Widget Function(Completer<List<BenchCase>>))>
       _benches = [
-    (
-      'Effects lab',
-      (done) => EffectsLab(bundle: widget.bundle, onMeasured: done)
-    ),
-    ('Lighting lab', (done) => LightingLab(onMeasured: done)),
-    ('Looks lab', (done) => LooksLab(onMeasured: done)),
-    ('Lights on the stage', (done) => LightsBench(onMeasured: done)),
+    ('Effects lab', (c) => EffectsLab(bundle: widget.bundle, measured: c)),
+    ('Lighting lab', (c) => LightingLab(measured: c)),
+    ('Looks lab', (c) => LooksLab(measured: c)),
+    ('Lights on the stage', (c) => LightsBench(measured: c)),
   ];
 
   @override
   void initState() {
     super.initState();
+    // Landscape for the whole run, as every lab asks for; the labs leave it locked while
+    // measured, so one lab's end can't unlock the next one's stage.
+    unawaited(SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]));
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_run()));
+  }
+
+  @override
+  void dispose() {
+    unawaited(SystemChrome.setPreferredOrientations(const []));
+    super.dispose();
   }
 
   Future<void> _run() async {
@@ -65,16 +82,25 @@ class _MeasureAllState extends State<MeasureAll> {
       setState(
           () => _status = 'Measuring ${i + 1}/${_benches.length}: $name …');
       final cases = Completer<List<BenchCase>>();
-      final route = MaterialPageRoute<void>(
-          builder: (_) => page((c) {
-                if (!cases.isCompleted) cases.complete(c);
-              }));
+      final route = MaterialPageRoute<void>(builder: (_) => page(cases));
+      // Back on a lab's page stops the run instead of waiting for it forever.
+      unawaited(route.popped.then((_) {
+        if (!cases.isCompleted) cases.completeError(_Closed());
+      }));
       unawaited(navigator.push(route));
-      _cases.addAll(await cases.future);
+      try {
+        _cases.addAll(await cases.future);
+      } on _Closed {
+        _notMeasured.add('$name: closed before it finished; the run stopped');
+        break;
+      } on Object catch (e) {
+        // A lab that fails (a shader, a broken lights.json) is named and skipped.
+        _notMeasured.add('$name: $e');
+      }
       if (route.isActive) navigator.removeRoute(route);
     }
-    final summary =
-        formatBenchSummary(await benchDevice(), _cases, at: DateTime.now());
+    final summary = formatBenchSummary(await benchDevice(), _cases,
+        at: DateTime.now(), notMeasured: _notMeasured);
     for (final line in benchSummaryLog(summary)) {
       // ignore: avoid_print
       print(line);
@@ -82,7 +108,10 @@ class _MeasureAllState extends State<MeasureAll> {
     if (mounted) {
       setState(() {
         _summary = summary;
-        _status = 'Done: ${_cases.length} cases.';
+        _status = _notMeasured.isEmpty
+            ? 'Done: ${_cases.length} cases.'
+            : 'Done: ${_cases.length} cases, ${_notMeasured.length} not '
+                'measured (see the end).';
       });
     }
   }
