@@ -1,0 +1,1837 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kritzel-theater:story-format:v5",
+  "title": "Kritzel-Theater story, storage format v5",
+  "description": "A saved story (ADR-0006, ADR-0022 with its amendments v3, v4 and v5, ADR-0026, ADR-0028). Every known key is required, nullable ones are written as null. Unknown keys are allowed in every object: the app keeps them beside its model and writes them back unchanged (ADR-0026). A step of a type this version doesn't know is kept as it is (the last branch of `step`). System marks are open words. An unknown mood or style plays as cheerful or paper and is written back as read; so does a closed value of a look or a change (it plays as its documented fallback). Look ids are open words (ADR-0028). A scene change is written as a fade with a `change` object, so an app of format v4 plays it as a fade (plan script-format-v5, Decision 11). Structural only: script rules (such as an entering scale of 0.1-3 or the toolkit's ranges) are checked by validateScript, the brief's text limits when it is saved.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "story"
+  ],
+  "properties": {
+    "format": {
+      "const": "kritzel-theater.story"
+    },
+    "version": {
+      "const": 5
+    },
+    "story": {
+      "$ref": "#/$defs/story"
+    }
+  },
+  "$defs": {
+    "story": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "language",
+        "createdAt",
+        "updatedAt",
+        "tags",
+        "marks",
+        "sources",
+        "origin",
+        "basedOn",
+        "brief",
+        "content",
+        "audience"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/date"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/date"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "marks": {
+          "description": "System marks (reserved, apart from the tags), sorted by name, each once.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/systemMark"
+          },
+          "maxItems": 16
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "origin": {
+          "enum": [
+            "madeHere",
+            "imported",
+            "demo"
+          ]
+        },
+        "basedOn": {
+          "description": "The id of the story this one was made from; null for a first version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "brief": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/brief"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "audience": {
+          "description": "Who the story is for: child, teen, adult, or another word kept as read (migration: child).",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        }
+      }
+    },
+    "systemMark": {
+      "description": "A system mark (resources: SystemMark, ADR-0026): an open, well-formed word; the app knows \"draft\" and \"sample\" and keeps the others.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 40
+    },
+    "brief": {
+      "description": "What the family asked the writer for; kept on the device. Tone, genre and seed are ids of the writer's list as plain strings (an unknown id is kept).",
+      "type": "object",
+      "required": [
+        "prompt",
+        "ownLines",
+        "tone",
+        "genre",
+        "seed",
+        "stageSets",
+        "figures"
+      ],
+      "properties": {
+        "prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ownLines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "genre": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stageSets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "figures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "content": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "script"
+          ],
+          "properties": {
+            "type": {
+              "const": "scripted"
+            },
+            "script": {
+              "$ref": "#/$defs/script"
+            }
+          }
+        }
+      ]
+    },
+    "script": {
+      "type": "object",
+      "required": [
+        "mood",
+        "style",
+        "cast",
+        "scenes",
+        "look",
+        "opening",
+        "closing"
+      ],
+      "properties": {
+        "mood": {
+          "description": "Known: calm, cheerful, exciting, spookyButKind; another word plays as cheerful and is kept.",
+          "type": "string"
+        },
+        "style": {
+          "description": "Known: paper, crayon; another word plays as paper and is kept.",
+          "type": "string"
+        },
+        "cast": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/castMember"
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene"
+          }
+        },
+        "look": {
+          "$ref": "#/$defs/storyLook"
+        },
+        "opening": {
+          "$ref": "#/$defs/change"
+        },
+        "closing": {
+          "$ref": "#/$defs/change"
+        }
+      }
+    },
+    "castMember": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "figure",
+        "voice"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "figure": {
+          "type": "string"
+        },
+        "voice": {
+          "$ref": "#/$defs/voice"
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "required": [
+        "pitch",
+        "speed"
+      ],
+      "properties": {
+        "pitch": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "id",
+        "transition",
+        "backdrop",
+        "onStage",
+        "travel",
+        "timeline",
+        "stageWish",
+        "look"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "backdrop": {
+          "$ref": "#/$defs/backdrop"
+        },
+        "onStage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placement"
+          }
+        },
+        "travel": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/travel"
+            }
+          ]
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "stageWish": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "look": {
+          "$ref": "#/$defs/sceneLook"
+        }
+      }
+    },
+    "transition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "cut"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "durationMs",
+            "change"
+          ],
+          "properties": {
+            "type": {
+              "const": "fade"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            },
+            "change": {
+              "$ref": "#/$defs/change"
+            }
+          },
+          "description": "A scene change (format v5): a fade of its pace's length for an app of format v4, the change itself in `change`."
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "toward",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "pan"
+            },
+            "toward": {
+              "$ref": "#/$defs/direction"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        }
+      ]
+    },
+    "backdrop": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "drawing"
+          ],
+          "properties": {
+            "type": {
+              "const": "image"
+            },
+            "drawing": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "screen"
+          ],
+          "properties": {
+            "type": {
+              "const": "screen"
+            },
+            "screen": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "fill",
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "canvas"
+            },
+            "fill": {
+              "$ref": "#/$defs/fill"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/backdropItem"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fill": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "color"
+          ],
+          "properties": {
+            "type": {
+              "const": "solid"
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "top",
+            "bottom"
+          ],
+          "properties": {
+            "type": {
+              "const": "gradient"
+            },
+            "top": {
+              "$ref": "#/$defs/color"
+            },
+            "bottom": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        }
+      ]
+    },
+    "backdropItem": {
+      "type": "object",
+      "required": [
+        "figure",
+        "at",
+        "scale",
+        "facing"
+      ],
+      "properties": {
+        "figure": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/stagePoint"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "facing": {
+          "$ref": "#/$defs/facing"
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "required": [
+        "role",
+        "at",
+        "facing",
+        "scale",
+        "figure"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/stagePoint"
+        },
+        "facing": {
+          "$ref": "#/$defs/facing"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "figure": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "stagePoint": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "travel": {
+      "type": "object",
+      "required": [
+        "tile",
+        "screens",
+        "toward",
+        "durationMs",
+        "travellers",
+        "during"
+      ],
+      "properties": {
+        "tile": {
+          "$ref": "#/$defs/backdrop"
+        },
+        "screens": {
+          "type": "integer"
+        },
+        "toward": {
+          "$ref": "#/$defs/direction"
+        },
+        "durationMs": {
+          "$ref": "#/$defs/durationMs"
+        },
+        "travellers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "during": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "speaker",
+            "text",
+            "recording"
+          ],
+          "properties": {
+            "type": {
+              "const": "say"
+            },
+            "speaker": {
+              "$ref": "#/$defs/speaker"
+            },
+            "text": {
+              "type": "string"
+            },
+            "recording": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "to",
+            "from",
+            "scale",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "enter"
+            },
+            "role": {
+              "type": "string"
+            },
+            "to": {
+              "$ref": "#/$defs/stagePoint"
+            },
+            "from": {
+              "$ref": "#/$defs/direction"
+            },
+            "scale": {
+              "description": "The role's size while it enters and after (rule 0.1-3 in validateScript).",
+              "type": "number"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "toward",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "exit"
+            },
+            "role": {
+              "type": "string"
+            },
+            "toward": {
+              "$ref": "#/$defs/direction"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "to",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "move"
+            },
+            "role": {
+              "type": "string"
+            },
+            "to": {
+              "$ref": "#/$defs/stagePoint"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "wait"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "times",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "bounce"
+            },
+            "role": {
+              "type": "string"
+            },
+            "times": {
+              "type": "integer"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "wiggle"
+            },
+            "role": {
+              "type": "string"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "turns",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "spin"
+            },
+            "role": {
+              "type": "string"
+            },
+            "turns": {
+              "type": "integer"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "flip"
+            },
+            "role": {
+              "type": "string"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "factor",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "scale"
+            },
+            "role": {
+              "type": "string"
+            },
+            "factor": {
+              "type": "number"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "kind",
+            "strength",
+            "direction",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "figureEffect"
+            },
+            "role": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "bow",
+                "stretch",
+                "squash",
+                "tilt",
+                "shake",
+                "wobble",
+                "hop",
+                "fallOver",
+                "grow",
+                "shrink",
+                "rest"
+              ]
+            },
+            "strength": {
+              "type": "number"
+            },
+            "direction": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/side"
+                }
+              ]
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role",
+            "to",
+            "look",
+            "durationMs"
+          ],
+          "properties": {
+            "type": {
+              "const": "transform"
+            },
+            "role": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "look": {
+              "enum": [
+                "sparkle",
+                "spin",
+                "none"
+              ]
+            },
+            "durationMs": {
+              "$ref": "#/$defs/durationMs"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "kind",
+            "target",
+            "intensity",
+            "colour",
+            "at",
+            "direction",
+            "durationMs",
+            "variant"
+          ],
+          "properties": {
+            "type": {
+              "const": "stageEffect"
+            },
+            "kind": {
+              "$ref": "#/$defs/stageEffectKind"
+            },
+            "target": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "intensity": {
+              "type": "number"
+            },
+            "colour": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/color"
+                }
+              ]
+            },
+            "at": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/stagePoint"
+                }
+              ]
+            },
+            "direction": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "durationMs": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/durationMs"
+                }
+              ]
+            },
+            "variant": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lookId"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "kind"
+          ],
+          "properties": {
+            "type": {
+              "const": "stageEffectEnd"
+            },
+            "kind": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/stageEffectKind"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "steps"
+          ],
+          "properties": {
+            "type": {
+              "const": "together"
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/step"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "weather",
+            "time",
+            "nightStrength",
+            "season",
+            "mood",
+            "lightSources",
+            "skyBodies",
+            "pace"
+          ],
+          "properties": {
+            "type": {
+              "const": "look"
+            },
+            "weather": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lookId"
+                }
+              ]
+            },
+            "time": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lookId"
+                }
+              ]
+            },
+            "nightStrength": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "enum": [
+                    "soft",
+                    "normal",
+                    "strong"
+                  ]
+                }
+              ]
+            },
+            "season": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lookId"
+                }
+              ]
+            },
+            "mood": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lookId"
+                }
+              ]
+            },
+            "lightSources": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "enum": [
+                    "auto",
+                    "off"
+                  ]
+                }
+              ]
+            },
+            "skyBodies": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "enum": [
+                    "auto",
+                    "asDrawn"
+                  ]
+                }
+              ]
+            },
+            "pace": {
+              "enum": [
+                "quick",
+                "normal",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "target",
+            "strength",
+            "colour"
+          ],
+          "properties": {
+            "type": {
+              "const": "glow"
+            },
+            "target": {
+              "$ref": "#/$defs/lightTarget"
+            },
+            "strength": {
+              "$ref": "#/$defs/lookStrength"
+            },
+            "colour": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lookId"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "target",
+            "hint",
+            "strength"
+          ],
+          "properties": {
+            "type": {
+              "const": "focus"
+            },
+            "target": {
+              "$ref": "#/$defs/lightTarget"
+            },
+            "hint": {
+              "enum": [
+                "glow",
+                "spotlight",
+                "shimmer",
+                "pointer"
+              ]
+            },
+            "strength": {
+              "$ref": "#/$defs/lookStrength"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "from",
+            "to",
+            "colour",
+            "strength"
+          ],
+          "properties": {
+            "type": {
+              "const": "light"
+            },
+            "from": {
+              "$ref": "#/$defs/lightTarget"
+            },
+            "to": {
+              "$ref": "#/$defs/lightTarget"
+            },
+            "colour": {
+              "$ref": "#/$defs/lookId"
+            },
+            "strength": {
+              "$ref": "#/$defs/lookStrength"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "kind",
+            "from",
+            "to",
+            "directionDeg",
+            "strength",
+            "spec"
+          ],
+          "properties": {
+            "type": {
+              "const": "particles"
+            },
+            "kind": {
+              "enum": [
+                "magic",
+                "impact",
+                "smoke",
+                "custom"
+              ]
+            },
+            "from": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lightTarget"
+                }
+              ]
+            },
+            "to": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lightTarget"
+                }
+              ]
+            },
+            "directionDeg": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "strength": {
+              "$ref": "#/$defs/lookStrength"
+            },
+            "spec": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/particleSpec"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "spec",
+            "strength"
+          ],
+          "properties": {
+            "type": {
+              "const": "wash"
+            },
+            "spec": {
+              "$ref": "#/$defs/washSpec"
+            },
+            "strength": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "kind",
+            "target"
+          ],
+          "properties": {
+            "type": {
+              "const": "lightingEnd"
+            },
+            "kind": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "enum": [
+                    "glow",
+                    "light",
+                    "wash",
+                    "focus",
+                    "particles"
+                  ]
+                }
+              ]
+            },
+            "target": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/lightTarget"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "description": "A step this app version does not know (ADR-0026): kept unchanged, skipped when the story plays.",
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "not": {
+                "enum": [
+                  "say",
+                  "enter",
+                  "exit",
+                  "move",
+                  "wait",
+                  "bounce",
+                  "wiggle",
+                  "spin",
+                  "flip",
+                  "scale",
+                  "figureEffect",
+                  "transform",
+                  "stageEffect",
+                  "stageEffectEnd",
+                  "together",
+                  "look",
+                  "glow",
+                  "focus",
+                  "light",
+                  "particles",
+                  "wash",
+                  "lightingEnd"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "speaker": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "narrator"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role"
+          ],
+          "properties": {
+            "type": {
+              "const": "role"
+            },
+            "role": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "durationMs": {
+      "description": "Milliseconds; may be negative (rules belong to validateScript).",
+      "type": "integer"
+    },
+    "side": {
+      "description": "A stage side (a figure effect's side).",
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "facing": {
+      "description": "How a figure looks on stage.",
+      "enum": [
+        "left",
+        "right",
+        "asDrawn"
+      ]
+    },
+    "direction": {
+      "description": "Where a pan or a travel goes, or the way a role enters from or exits toward.",
+      "enum": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ]
+    },
+    "stageEffectKind": {
+      "enum": [
+        "sparkle",
+        "night",
+        "day",
+        "light",
+        "rain",
+        "wind",
+        "clouds",
+        "snow",
+        "thunder",
+        "rainbow"
+      ]
+    },
+    "color": {
+      "description": "ARGB color #AARRGGBB.",
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{8}$"
+    },
+    "date": {
+      "description": "ISO 8601 UTC date, ending in Z.",
+      "type": "string",
+      "pattern": "^[+-]?[0-9]{4,6}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "lookId": {
+      "description": "An open look id (ADR-0028): a word, or a word with one dotted variant (`lightning.forked`); an unknown id plays as its axis's fallback.",
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]{0,39}(\\.[a-z][A-Za-z0-9]{0,39})?$"
+    },
+    "storyLook": {
+      "description": "The story's look: its mood look and season (scenes may override them).",
+      "type": "object",
+      "required": [
+        "mood",
+        "season"
+      ],
+      "properties": {
+        "mood": {
+          "$ref": "#/$defs/lookId"
+        },
+        "season": {
+          "$ref": "#/$defs/lookId"
+        }
+      }
+    },
+    "sceneLook": {
+      "description": "A scene's look (the looks spike's parameter table).",
+      "type": "object",
+      "required": [
+        "weather",
+        "time",
+        "nightStrength",
+        "lightOn",
+        "lightSources",
+        "skyBodies",
+        "variants",
+        "mood",
+        "season"
+      ],
+      "properties": {
+        "weather": {
+          "$ref": "#/$defs/lookId"
+        },
+        "time": {
+          "$ref": "#/$defs/lookId"
+        },
+        "nightStrength": {
+          "description": "Known: soft, normal, strong; another word plays as normal and is kept.",
+          "type": "string"
+        },
+        "lightOn": {
+          "description": "The role the scene's light falls on; null: none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lightSources": {
+          "description": "Known: auto, off; another word plays as auto and is kept.",
+          "type": "string"
+        },
+        "skyBodies": {
+          "description": "Known: auto, asDrawn; another word plays as auto and is kept.",
+          "type": "string"
+        },
+        "variants": {
+          "description": "Renderer key -> variant look id (at most 12, checked by validateScript).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/lookId"
+          }
+        },
+        "mood": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/lookId"
+            }
+          ]
+        },
+        "season": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/lookId"
+            }
+          ]
+        }
+      }
+    },
+    "change": {
+      "description": "A scene change, the story's opening or its closing (format v5).",
+      "type": "object",
+      "required": [
+        "kind",
+        "pace",
+        "colour",
+        "edge",
+        "at",
+        "toward"
+      ],
+      "properties": {
+        "kind": {
+          "description": "Known: fade, crossFade, paperDissolve, iris, paperWipe; another word plays as fade and is kept.",
+          "type": "string"
+        },
+        "pace": {
+          "description": "Known: quick, normal, slow; another word plays as normal and is kept.",
+          "type": "string"
+        },
+        "colour": {
+          "description": "Known: black, night, paper; another word plays as paper and is kept.",
+          "type": "string"
+        },
+        "edge": {
+          "description": "Known: crisp, soft, dreamy; another word plays as soft and is kept.",
+          "type": "string"
+        },
+        "at": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/stagePoint"
+            }
+          ]
+        },
+        "toward": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/direction"
+            }
+          ]
+        }
+      }
+    },
+    "lightTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "role"
+          ],
+          "properties": {
+            "type": {
+              "const": "role"
+            },
+            "role": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "at"
+          ],
+          "properties": {
+            "type": {
+              "const": "point"
+            },
+            "at": {
+              "$ref": "#/$defs/stagePoint"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "kind",
+            "index"
+          ],
+          "properties": {
+            "type": {
+              "const": "lightSource"
+            },
+            "kind": {
+              "$ref": "#/$defs/lookId"
+            },
+            "index": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "figure"
+          ],
+          "properties": {
+            "type": {
+              "const": "figure"
+            },
+            "figure": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "lookStrength": {
+      "enum": [
+        "off",
+        "soft",
+        "normal",
+        "strong"
+      ]
+    },
+    "washSpec": {
+      "description": "A colour wash of the toolkit (ranges checked by validateScript).",
+      "type": "object",
+      "required": [
+        "preset",
+        "colours",
+        "region",
+        "target",
+        "motion",
+        "blend",
+        "speed",
+        "angleDeg"
+      ],
+      "properties": {
+        "preset": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/lookId"
+            }
+          ]
+        },
+        "colours": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/color"
+          }
+        },
+        "region": {
+          "enum": [
+            "stage",
+            "sky",
+            "ground",
+            "target"
+          ]
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/lightTarget"
+            }
+          ]
+        },
+        "motion": {
+          "enum": [
+            "still",
+            "drift",
+            "pulse",
+            "cycle"
+          ]
+        },
+        "blend": {
+          "enum": [
+            "tint",
+            "glow",
+            "shade"
+          ]
+        },
+        "speed": {
+          "type": "number"
+        },
+        "angleDeg": {
+          "type": "number"
+        }
+      }
+    },
+    "particleSpec": {
+      "description": "Custom particles of the toolkit (ranges and the particle budget checked by validateScript).",
+      "type": "object",
+      "required": [
+        "preset",
+        "shape",
+        "sprite",
+        "colours",
+        "source",
+        "speed",
+        "directionDeg",
+        "rate",
+        "reach",
+        "lifetime",
+        "spread",
+        "gravity",
+        "size",
+        "spin",
+        "burst",
+        "durationMs"
+      ],
+      "properties": {
+        "preset": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/lookId"
+            }
+          ]
+        },
+        "shape": {
+          "description": "Known: star, dot, scrap, heart, leaf, drop, flake, spark, sprite; another word plays as dot and is kept.",
+          "type": "string"
+        },
+        "sprite": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "colours": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/color"
+          }
+        },
+        "source": {
+          "enum": [
+            "target",
+            "edgeTop",
+            "edgeLeft",
+            "edgeRight",
+            "edgeBottom"
+          ]
+        },
+        "speed": {
+          "type": "number"
+        },
+        "directionDeg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rate": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "lifetime": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "spread": {
+          "type": "number"
+        },
+        "gravity": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number"
+        },
+        "spin": {
+          "type": "number"
+        },
+        "burst": {
+          "type": "boolean"
+        },
+        "durationMs": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/durationMs"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

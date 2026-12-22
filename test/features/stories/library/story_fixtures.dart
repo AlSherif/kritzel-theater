@@ -9,16 +9,24 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 
 const _fixtures = 'test/fixtures/stories';
 
-/// Good fixtures of the current version (4): valid storage documents in the encoder's canonical
-/// form. The first five are the version 3 fixtures as the migration writes them (only the
-/// version changes); `every_feature_v3` is [everyTypeStory]; `unknown_parts` holds what this
-/// version doesn't know at every level (ADR-0026: an unknown mark, mood, step and keys).
+/// Good fixtures of the current version (5): valid storage documents in the encoder's canonical
+/// form. The first six are the version 4 fixtures as the migration writes them;
+/// `every_feature_v5` is [everyTypeStory] (every field of format v5, an unknown audience).
 const goodFixtures = [
+  ...v4GoodFixtures,
+  'every_feature_v5.json',
+];
+
+/// Good fixtures of version 4: each migrates to the version 5 fixture of the same name. The
+/// first five are the version 3 fixtures as that migration wrote them (only the version
+/// changed); `unknown_parts` holds what version 4 didn't know at every level (ADR-0026: an
+/// unknown mark, mood, step and keys).
+const v4GoodFixtures = [
   ...v3GoodFixtures,
   'unknown_parts.json',
 ];
 
-/// Good fixtures of version 3: each migrates to the version 4 fixture of the same name.
+/// Good fixtures of version 3: each migrates to the version 4 and 5 fixtures of the same name.
 const v3GoodFixtures = [
   'minimal.json',
   'full.json',
@@ -27,9 +35,14 @@ const v3GoodFixtures = [
   'every_feature_v3.json',
 ];
 
-/// A document of a newer version (5) whose known parts read: unknown keys, a mark, a style, an
-/// unknown step and a known step that doesn't read here (ADR-0026, rule 2).
+/// A document of a newer version (6) whose known parts read: unknown keys, a mark, a style, an
+/// unknown step, a known step that doesn't read here, an unknown change kind and audience
+/// (ADR-0026, rule 2).
 const newerFixture = 'newer_version.json';
+
+/// Version 5 documents an app of format v4 must open (Decision 11 of plan script-format-v5):
+/// every v5 step, look and change, read with the v4 rules (`v4_reader.dart`).
+const newerForV4Fixtures = ['every_lighting.json'];
 
 /// Good fixtures of version 2: each migrates to the version 3 and 4 fixtures of the same name. Its
 /// `every_feature` is [everyTypeStory] as it was in version 2.
@@ -122,16 +135,61 @@ const _sinceV3Bad = <String, (StoryFormatProblem, String)>{
   ),
 };
 
-/// Bad fixtures of the current version (4).
-const badFixtures = <String, (StoryFormatProblem, String)>{
-  ..._sharedBad,
-  ..._sinceV2Bad,
-  ..._sinceV3Bad,
+/// The bad fixtures versions 4 and 5 share.
+const _sinceV4Bad = <String, (StoryFormatProblem, String)>{
   'bad_mark.json': (StoryFormatProblem.invalid, r'$.story.marks[0]'),
   'too_many_marks.json': (StoryFormatProblem.invalid, r'$.story.marks'),
   // A newer document whose known parts don't read (ADR-0026, rule 2).
   'newer_broken.json': (StoryFormatProblem.newerVersion, r'$.story.title'),
 };
+
+/// Bad fixtures of the current version (5): the version 4 ones in version 5 form, and one per
+/// rule of version 5.
+const badFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  ..._sinceV2Bad,
+  ..._sinceV3Bad,
+  ..._sinceV4Bad,
+  'bad_audience.json': (StoryFormatProblem.invalid, r'$.story.audience'),
+  'missing_audience.json': (StoryFormatProblem.invalid, r'$.story.audience'),
+  'curtain_in_v5.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.transition.type'
+  ),
+  'fade_without_change.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.transition.change'
+  ),
+  'missing_scene_look.json': (StoryFormatProblem.invalid, '$_scene0.look'),
+  'missing_opening.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.content.script.opening'
+  ),
+  'unknown_look_pace.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].pace'
+  ),
+  'unknown_target.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].target.type'
+  ),
+  'unknown_wash_blend.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].spec.blend'
+  ),
+  'bad_variants.json': (StoryFormatProblem.invalid, '$_scene0.look.variants'),
+};
+
+/// Bad fixtures of version 4, read through the migration. Its `newer_version.json` (a version 4
+/// story claiming version 5) is now a broken version 5 document; its `unknown_effect_kind.json`
+/// (thunder) opens now: version 5 knows thunder.
+final v4BadFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  ..._sinceV2Bad,
+  ..._sinceV3Bad,
+  'bad_mark.json': (StoryFormatProblem.invalid, r'$.story.marks[0]'),
+  'too_many_marks.json': (StoryFormatProblem.invalid, r'$.story.marks'),
+}..remove('unknown_effect_kind.json');
 
 /// Bad fixtures of version 3. Its `newer_version.json` (a version 3 story claiming version 4)
 /// is now a good version 4 document (tested apart).
@@ -141,6 +199,17 @@ const v3BadFixtures = <String, (StoryFormatProblem, String)>{
   ..._sinceV2Bad,
   ..._sinceV3Bad,
   'unknown_mark.json': (StoryFormatProblem.invalid, r'$.story.marks[0]'),
+  // What only version 5 knows, rejected at its path as the version 3 decoder rejected it.
+  'v5_story_key_in_v3.json': (StoryFormatProblem.invalid, r'$.story.audience'),
+  'v5_scene_key_in_v3.json': (StoryFormatProblem.invalid, '$_scene0.look'),
+  'v5_step_in_v3.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].type'
+  ),
+  'v5_effect_kind_in_v3.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].kind'
+  ),
 };
 
 /// Bad fixtures of version 2, read through the migration. Its `newer_version.json` (a version 2
@@ -188,12 +257,15 @@ const v1BadFixtures = <String, (StoryFormatProblem, String)>{
 };
 
 /// The parsed JSON of a good fixture of [version].
-Object? good(String name, {int version = 4}) =>
+Object? good(String name, {int version = 5}) =>
     _read('$_fixtures/v$version/good/$name');
 
 /// The parsed JSON of a bad fixture of [version].
-Object? bad(String name, {int version = 4}) =>
+Object? bad(String name, {int version = 5}) =>
     _read('$_fixtures/v$version/bad/$name');
+
+/// The parsed JSON of a version 5 fixture a version 4 app must open.
+Object? newerForV4(String name) => _read('$_fixtures/v5/newer_for_v4/$name');
 
 Object? _read(String path) => jsonDecode(File(path).readAsStringSync());
 
@@ -211,6 +283,8 @@ Story everyTypeStory() => Story(
       sources: const [DrawingRef('d-1'), DrawingRef('d-2')],
       origin: ResourceOrigin.imported,
       basedOn: const StoryId('s-first'),
+      // A well-formed audience this version doesn't know: kept and stored.
+      audience: const StoryAudience('family'),
       brief: StoryBrief(
         prompt: 'A cat and a dog find a rainbow.',
         ownLines: const ['Cat: Meow.', 'Narrator: The end.'],
@@ -224,6 +298,20 @@ Story everyTypeStory() => Story(
         StoryScript(
           mood: StoryMood.spookyButKind,
           style: StoryStyle.crayon,
+          look:
+              const StoryLook(mood: LookId('dreamy'), season: LookId('winter')),
+          opening: const Change(
+              kind: ChangeKind.paperWipe,
+              pace: ChangePace.quick,
+              colour: ChangeColour.black,
+              edge: ChangeEdge.dreamy,
+              toward: StageDirection.left),
+          closing: const Change(
+              kind: ChangeKind.iris,
+              pace: ChangePace.slow,
+              colour: ChangeColour.paper,
+              edge: ChangeEdge.crisp,
+              at: StagePoint(0.25, 0.5)),
           cast: const [
             CastMember(
               id: RoleId('cat'),
@@ -238,6 +326,17 @@ Story everyTypeStory() => Story(
             Scene(
               id: 'one',
               transition: const Cut(),
+              look: SceneLook(
+                weather: const LookId('snowy'),
+                time: const LookId('moonlitNight'),
+                nightStrength: TimeStrength.strong,
+                lightOn: const RoleId('cat'),
+                lightSources: LightSources.off,
+                skyBodies: SkyBodies.asDrawn,
+                variants: const {'lightning': LookId('lightning.forked')},
+                mood: const LookId('calm'),
+                season: const LookId('autumn'),
+              ),
               backdrop: const ImageBackdrop(DrawingRef('d-1')),
               stageWish: 'A rainbow over the hill',
               onStage: const [
@@ -292,11 +391,19 @@ Story everyTypeStory() => Story(
                 const StageEffectStep(StageEffectKind.rain),
                 const StageEffectEnd(StageEffectKind.rain),
                 const StageEffectEnd(),
+                const StageEffectStep(StageEffectKind.thunder,
+                    intensity: 0.9, variant: LookId('lightning.forked')),
+                const StageEffectStep(StageEffectKind.rainbow),
+                const StageEffectEnd(StageEffectKind.rainbow),
+                ...everyLightingStep(),
               ],
             ),
             Scene(
               id: 'two',
-              transition: const Fade(duration: Duration(milliseconds: 1500)),
+              transition: const Change(
+                  kind: ChangeKind.crossFade,
+                  pace: ChangePace.slow,
+                  colour: ChangeColour.paper),
               backdrop: CanvasBackdrop(
                 fill: const GradientFill(
                     topArgb: 0x80abcdef, bottomArgb: 0x00000001),
@@ -312,7 +419,11 @@ Story everyTypeStory() => Story(
             ),
             Scene(
               id: 'three',
-              transition: const Curtain(duration: Duration(milliseconds: 2500)),
+              transition: const Change(
+                  kind: ChangeKind.iris,
+                  colour: ChangeColour.black,
+                  edge: ChangeEdge.crisp,
+                  at: StagePoint(0.8, 0.8)),
               backdrop: const ScreenBackdrop(ScreenRef('set-1/screen-2')),
               onStage: const [
                 Placement(role: RoleId('cat'), at: StagePoint(0.5, 0.8)),
@@ -346,3 +457,72 @@ Story everyTypeStory() => Story(
         ),
       ),
     );
+
+/// One step of every lighting kind of format v5 with every target and non-default values, for a
+/// scene where the role `cat` is on stage.
+List<TimelineStep> everyLightingStep() => [
+      const LookStep(
+        weather: LookId('stormy'),
+        time: LookId('sunset'),
+        nightStrength: TimeStrength.soft,
+        season: LookId('summer'),
+        mood: LookId('exciting'),
+        lightSources: LightSources.auto,
+        skyBodies: SkyBodies.auto,
+        pace: ChangePace.slow,
+      ),
+      const LookStep(weather: LookId('clear')),
+      const GlowStep(LightSourceTarget(LookId('moon'), index: 1),
+          strength: LookStrength.off),
+      const GlowStep(RoleTarget(RoleId('cat')),
+          strength: LookStrength.strong, colour: LookId('changing')),
+      const FocusStep(PointTarget(StagePoint(0.4, 0.6)),
+          hint: FocusKind.spotlight, strength: LookStrength.soft),
+      const LightStep(
+          FigureTarget(FigureRef('f-sun')), RoleTarget(RoleId('cat')),
+          colour: LookId('pink'), strength: LookStrength.strong),
+      const ParticlesStep(ParticlesKind.magic,
+          from: RoleTarget(RoleId('cat')),
+          to: PointTarget(StagePoint(0.9, 0.2))),
+      const ParticlesStep(ParticlesKind.impact,
+          from: RoleTarget(RoleId('cat')), directionDeg: 270),
+      ParticlesStep(
+        ParticlesKind.custom,
+        from: const LightSourceTarget(LookId('lamp')),
+        strength: LookStrength.soft,
+        spec: ParticleSpec(
+          preset: const LookId('particles.hearts'),
+          shape: ParticleShape.sprite,
+          sprite: const FigureRef('f-leaf'),
+          colours: const [0xFFFF0000, 0x80FFFFFF],
+          source: ParticleSource.edgeTop,
+          speed: 120,
+          directionDeg: 95.5,
+          rate: 10,
+          reach: 600,
+          lifetime: 4,
+          spread: 45,
+          gravity: -50,
+          size: 60,
+          spin: 2,
+          burst: true,
+          duration: const Duration(milliseconds: 5000),
+        ),
+      ),
+      WashStep(
+        WashSpec(
+          preset: const LookId('wash.sunsetSky'),
+          colours: const [0xFFFF8800, 0xFF8800FF, 0xFF0088FF],
+          region: WashRegion.target,
+          target: const RoleTarget(RoleId('cat')),
+          motion: WashMotion.cycle,
+          blend: WashBlend.glow,
+          speed: 6,
+          angleDeg: 30,
+        ),
+        strength: 0.4,
+      ),
+      const LightingEnd(
+          kind: LightingKind.glow, target: RoleTarget(RoleId('cat'))),
+      const LightingEnd(),
+    ];

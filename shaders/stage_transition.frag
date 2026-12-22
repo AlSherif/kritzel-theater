@@ -4,7 +4,8 @@
 // a cover of one colour over the whole stage, uCover 0 (open) .. 1 (closed), shaped by uMode:
 // 0 an even fade; 1 a paper-grain dissolve (the dark breaks up like soaked paper drying);
 // 2 an iris (a soft circle with a torn-paper edge, opening from uCentre); 3 a wipe (a soft
-// torn edge pulled across from the left). uSoft is the edge's width (share of the stage).
+// torn edge pulled across toward uCentre, a unit direction: (1, 0) from the left to the right).
+// uSoft is the edge's width (share of the stage).
 // Drawn as an image filter (ImageFilter.shader) over a layer the size of the stage, so its
 // coordinates are the stage's; the cover keeps the layer's alpha.
 
@@ -17,7 +18,7 @@ uniform vec4 uColour;   // rgb: the cover's colour
 uniform float uCover;   // 0..1
 uniform float uMode;    // 0 fade, 1 dissolve, 2 iris, 3 wipe
 uniform float uSoft;    // edge width 0..1
-uniform vec2 uCentre;   // the iris's centre (0..1)
+uniform vec2 uCentre;   // the iris's centre (0..1); the wipe's direction
 
 uniform sampler2D uTexture;
 
@@ -65,7 +66,7 @@ void main() {
     a = smoothstep(open - s, open, r);
   } else {
     // A torn edge: paper fibres in both directions, so the edge frays instead of streaking.
-    float w = uv.x + (paper(p * vec2(0.5, 1.0)) - 0.5) * 0.08;
+    float w = dot(uv - 0.5, uCentre) + 0.5 + (paper(p * vec2(0.5, 1.0)) - 0.5) * 0.08;
     float front = c * (1.0 + 2.0 * s) - s;
     a = 1.0 - smoothstep(front - s, front + s, w);
   }

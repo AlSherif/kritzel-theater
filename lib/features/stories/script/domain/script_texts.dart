@@ -122,7 +122,7 @@ EditResult withTexts(StoryScript script, Map<String, String> texts) {
           },
       ];
 
-  final after = StoryScript(
+  final after = script.copyWith(
     cast: [
       for (final (i, member) in script.cast.indexed)
         if (changed['n$i'] case final name?)
@@ -137,12 +137,8 @@ EditResult withTexts(StoryScript script, Map<String, String> texts) {
     ],
     scenes: [
       for (final (i, scene) in script.scenes.indexed)
-        Scene(
-          id: scene.id,
-          transition: scene.transition,
-          backdrop: scene.backdrop,
-          onStage: scene.onStage,
-          travel: switch (scene.travel) {
+        scene.copyWith(
+          travel: () => switch (scene.travel) {
             final travel? => Travel(
                 tile: travel.tile,
                 screens: travel.screens,
@@ -155,17 +151,13 @@ EditResult withTexts(StoryScript script, Map<String, String> texts) {
             null => null,
           },
           timeline: rewritten(scene.timeline, 's$i.t'),
-          stageWish: switch (changed['s$i.w']) {
+          stageWish: () => switch (changed['s$i.w']) {
             null => scene.stageWish,
             '' => null,
             final wish => wish,
           },
-          extras: scene.extras,
         ),
     ],
-    mood: script.mood,
-    style: script.style,
-    extras: script.extras,
   );
   return checkedEdit(script, after);
 }

@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0022: Story script format v2"
-description: Accepted - one storage format bump (v2, with JSON Schema, fixtures and a v1 → v2 migration) for everything the story spike decided; placement scale 0.1–3 and a role's figure per scene, cast cap six, stage effects (eight kinds, lasting ones ended by an end step, a replacement or the scene end) and figure effects with the effects spike's parameters, ways up and down, transformations, journeys with travellers, an "as drawn" facing, a scene's stage set screen as an opaque ScreenRef that stories resolves before playing and never stores resolved, ClipRef with the TheaterClips port, a free-text stage wish, stored text limits, the story's mood and style, its source drawings and origin; the rules for editing and deleting stage sets that stories use. Amended for format v3 (2026-12-19) - entrances up, down and at a size, the story's brief, system marks and "based on", with a v2 → v3 migration that keeps stored stories playing as before.
+description: Accepted - one storage format bump (v2, with JSON Schema, fixtures and a v1 → v2 migration) for everything the story spike decided; placement scale 0.1–3 and a role's figure per scene, cast cap six, stage effects (eight kinds, lasting ones ended by an end step, a replacement or the scene end) and figure effects with the effects spike's parameters, ways up and down, transformations, journeys with travellers, an "as drawn" facing, a scene's stage set screen as an opaque ScreenRef that stories resolves before playing and never stores resolved, ClipRef with the TheaterClips port, a free-text stage wish, stored text limits, the story's mood and style, its source drawings and origin; the rules for editing and deleting stage sets that stories use. Amended for format v3 (2026-12-19) - entrances up, down and at a size, the story's brief, system marks and "based on", with a v2 → v3 migration that keeps stored stories playing as before. Amended for format v4 (2026-12-20, unknown parts kept) and v5 (2026-12-22) - looks by open ids, scene changes instead of fades and curtains (written so a v4 app plays them as fades), the story's opening, closing and audience, and the lighting steps.
 tags: [adr, story_script, stories, theater, format, migration, effects, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:00:00Z }
 ---
@@ -192,3 +192,48 @@ The first implementation of [ADR-0026](0026-robustness-and-extensibility.md) in 
    `type` that is a string not among the known kinds), marks by pattern; fixtures `test/fixtures/stories/v4/` (the v3
    fixtures migrated, `unknown_parts.json` with an unknown mark, mood, step and keys at every level,
    `newer_version.json`, and the bad fixtures `newer_broken.json`, `bad_mark.json`, `too_many_marks.json`).
+
+## Amendment: format v5, looks, lights and scene changes (2026-12-22, plan [script-format-v5](../../plans/m4-lighting-looks-3-script-format-v5.md))
+One additive bump (v4 → v5) for the batch "Lighting & looks", by the looks spike's parameter table and under
+[ADR-0026](0026-robustness-and-extensibility.md) and [ADR-0028](0028-looks-are-data.md):
+1. **Looks.** The script has a `look` (`StoryLook`: a mood look and a season) and each scene a `look` (`SceneLook`:
+   weather, time of day with its `nightStrength`, the role the light falls on, light sources `auto` or `off`, sky
+   bodies `auto` or `asDrawn`, renderer variants, and a mood look and season that override the story's). Weather, time,
+   mood, season and variants are open look ids (`LookId`, `^[a-z][A-Za-z0-9]{0,39}(\.[a-z][A-Za-z0-9]{0,39})?$`);
+   the script checks only their form, the theater plays an unknown id as its axis's neutral look.
+2. **Scene changes.** `Fade` and `Curtain` are gone; a `Change` has a kind (fade, cross-fade, paper dissolve, iris,
+   paper wipe), a pace (quick 0.6 s, normal 1.1 s, slow 1.8 s), a colour (black, night, paper), an edge (crisp, soft,
+   dreamy), the iris's point and the wipe's way. The story has an `opening` (default: a paper dissolve) and a `closing`
+   (default: a slow fade) of the same type; a cross-fade only goes between scenes. The first scene's transition is not
+   played (the opening covers it); the migration, the writer and code-built shows give it a cut.
+3. **A v4 app reads v5 (Decision 11, isaqb F1).** A change is written as `{"type": "fade", "durationMs": <the pace's
+   length>, "change": {kind, pace, colour, edge, at, toward}}`, so a v4 app plays a fade of that length and keeps
+   `change` in its extras; `look`, `opening`, `closing` and `audience` are new keys after v4's, the new steps unknown
+   types, thunder and rainbow make a stage effect step opaque, `variant` is a new key on a known step. A test reads
+   every v5 fixture with the v4 rules (frozen at the JSON level, `test/features/stories/library/v4_reader.dart`) and
+   checks that it opens, plays its changes as fades and is written back byte-equal.
+4. **New steps.** `look` (changes the scene's look at its pace), `glow`, `focus`, `light`, `particles` (magic, impact,
+   smoke, or custom with a `ParticleSpec`), `wash` (a `WashSpec`) and `lightingEnd`, each on a `LightTarget` (a role, a
+   stage point, a light source of the backdrop by kind and index, or a figure). Thunder and rainbow join the stage
+   effect kinds; a stage effect has a `variant` look id. Script rules: at most 24 lighting steps and 2 toolkit uses
+   (washes and custom particles) a scene, 12 renderer variants, the toolkit's ranges and a budget of 150 particles
+   alive; a light on a role not in the cast is rejected, on a role off stage a warning.
+5. **Closed lists outside steps fall back** and keep their value (ADR-0026, rule 2a): a change's kind (fade), pace
+   (normal), colour (paper) and edge (soft), a scene look's `nightStrength` (normal), `lightSources` and `skyBodies`
+   (auto), a particle shape (dot). Inside a step an unknown value is invalid in a v5 document and makes the step opaque
+   in a newer one.
+6. **The story's audience** (`StoryAudience` in `stories/library`, beside `Story`): child, teen, adult or another
+   well-formed word (`^[a-z][a-z0-9-]{0,31}$`), kept and stored; a malformed one rejects the document. No drift column.
+7. **Migration v4 → v5:** `audience: child`; the script's look from its mood (cheerful → cheerful, exciting → exciting,
+   calm → calm, spookyButKind → spooky; season none); the default opening and closing; the first scene's fade, curtain
+   or pan becomes a cut; a curtain a night fade at the normal pace, a fade a paper fade at the nearest pace; each scene's
+   look from the stage effects before its first line (snow, rain, clouds; night or day), else the mood's weather (sunny,
+   clear, clear, foggy); every stage effect gets `variant: null`. A key a v4 document already had under a name v5 now
+   uses (an unknown key then) moves aside to `<key>V4` and is kept. Documents of versions 1 to 3 stay strict: a v4 or
+   v5 key, step or effect kind is rejected at its path. Schema `story.v5.schema.json`; fixtures
+   `test/fixtures/stories/v5/` (`good`: the v4 ones migrated and `every_feature_v5.json`; `bad`: the v4 ones in v5 form
+   and one per new rule; `newer_for_v4/`: the sample show as a v5 document), `v3/bad/v5_*`.
+8. **The codec in five files** (review E8): `story_storage_codec.dart` (the entry), `story_format_json.dart` (shared
+   helpers and the read primitives), `story_format_reader.dart` and `story_format_writer.dart`, with the lighting
+   objects in `story_format_lighting_reader.dart` and `story_format_lighting_writer.dart`, and
+   `story_format_migrations.dart`.

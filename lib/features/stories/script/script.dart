@@ -4,9 +4,12 @@
 /// validation and its edit operations (plans record-in-place and manual-adjustment), shared by story writing, editing and
 /// the theater. A script has a cast and scenes; a
 /// scene has a transition, a backdrop, roles on stage (with size and figure), an optional
-/// scrolling travel with its travellers, a timeline of sealed steps (lines, moves, gestures,
-/// figure and stage effects, transformations) and a free stage wish; the script has a mood and a
-/// style for its effects. `validateScript` is the only way to a `ValidScript`, the type the
+/// scrolling travel with its travellers, a look (weather, time of day, lights; format v5), a
+/// timeline of sealed steps (lines, moves, gestures, figure and stage effects, transformations,
+/// looks, glows, focus, lights, particles, washes) and a free stage wish; the script has a mood
+/// and a style for its effects, a mood look and season, an opening and a closing. Looks are
+/// referred to by open ids (`LookId`) the theater's definitions resolve (ADR-0028); the writer
+/// reads them through the `LookVocabulary` port. `validateScript` is the only way to a `ValidScript`, the type the
 /// theater plays. Pure Dart, no Flutter, no wire format. The bottom part: it uses no other part.
 ///
 /// The entry the other parts of `stories` use; `stories.dart` re-exports it whole, so other
@@ -19,9 +22,12 @@ export 'domain/backdrop.dart'
         Backdrop,
         BackdropItem,
         CanvasBackdrop,
-        Curtain,
+        Change,
+        ChangeColour,
+        ChangeEdge,
+        ChangeKind,
+        ChangePace,
         Cut,
-        Fade,
         Fill,
         GradientFill,
         ImageBackdrop,
@@ -52,9 +58,31 @@ export 'domain/script_edits.dart'
         swapSceneFigure,
         Unchanged;
 export 'domain/json_extras.dart' show JsonExtras;
+export 'domain/lighting.dart'
+    show
+        FigureTarget,
+        FocusKind,
+        LightSourceTarget,
+        LightTarget,
+        LightingKind,
+        LookStrength,
+        ParticleShape,
+        ParticleSource,
+        ParticleSpec,
+        ParticlesKind,
+        PointTarget,
+        RoleTarget,
+        WashBlend,
+        WashMotion,
+        WashRegion,
+        WashSpec;
+export 'domain/look_id.dart' show LookId, LookIds;
+export 'domain/look_vocabulary.dart' show LookAxis, LookEntry, LookVocabulary;
+export 'domain/scene_look.dart'
+    show LightSources, SceneLook, SkyBodies, StoryLook, TimeStrength;
 export 'domain/script_texts.dart'
     show ScriptText, ScriptTextKind, storyTexts, withTexts;
-export 'domain/script_length.dart' show estimateLength;
+export 'domain/script_length.dart' show estimateLength, lengthForLimits;
 export 'domain/script_limits.dart' show ScriptLimits, TimingDefaults;
 export 'domain/script_validation.dart'
     show
@@ -91,10 +119,16 @@ export 'domain/timeline_step.dart'
         FigureEffectKind,
         FigureEffectStep,
         FlipStep,
+        FocusStep,
         GestureStep,
+        GlowStep,
+        LightStep,
+        LightingEnd,
+        LookStep,
         MoveStep,
         Narrator,
         OpaqueStep,
+        ParticlesStep,
         RoleSpeaker,
         SayStep,
         ScaleStep,
@@ -108,4 +142,5 @@ export 'domain/timeline_step.dart'
         TransformLook,
         TransformStep,
         WaitStep,
+        WashStep,
         WiggleStep;

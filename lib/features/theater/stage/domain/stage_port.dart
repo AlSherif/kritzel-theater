@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show RoleId, Scene, TimelineStep, Travel;
+    show Change, RoleId, Scene, TimelineStep, Travel;
 
 /// The visual stage the timeline runner plays on (port; the Flame stage implements it).
 ///
@@ -9,8 +9,17 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 /// through the stage, so the runner needs no timers of its own.
 abstract interface class StagePort {
   /// Performs [scene]'s transition into the scene with the given [index]: shows its backdrop (or
-  /// its travel's tile) and the roles in its `onStage` placements.
+  /// its travel's tile) and the roles in its `onStage` placements. The first scene is shown at
+  /// once, under the cover the [open]ing lifts.
   Future<void> beginScene(int index, Scene scene);
+
+  /// Plays the show's [opening] over the first scene (format v5): the stage is covered before
+  /// it (when it loads, and after a closing) and uncovers.
+  Future<void> open(Change opening);
+
+  /// Plays the show's [closing] after its last scene (format v5): the stage covers and stays
+  /// covered until the next opening.
+  Future<void> close(Change closing);
 
   /// Scrolls the [travel] (the scroll only; the runner plays its `during` steps).
   Future<void> scroll(Travel travel);
@@ -21,7 +30,8 @@ abstract interface class StagePort {
 
   /// Starts or ends a stage effect: a [StageEffectStep] (completes after its
   /// [StageEffectStep.stepDuration]; a lasting effect plays on) or a [StageEffectEnd] (completes
-  /// at once; the effect fades out). A stage effect ends with its scene.
+  /// at once; the effect fades out), or plays a lighting step of format v5 (a look, glow, focus,
+  /// light, particles, wash or their end). A stage effect ends with its scene.
   Future<void> effect(TimelineStep step);
 
   /// Waits [duration] on the stage clock (a [WaitStep], or a line's length when there is no voice).

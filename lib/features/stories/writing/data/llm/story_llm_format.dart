@@ -65,8 +65,16 @@ const togetherAction = 'together';
 const stepSides = ['left', 'right', 'top', 'bottom', 'none'];
 
 /// The scene transitions the writer picks: no curtain (owner, 2026-12-19: "Curtains: gone
-/// everywhere"; the stage keeps playing the curtain of older stories).
+/// everywhere").
 const sceneTransitions = ['fade', 'cut', 'pan'];
+
+/// The writer's `fade` as a scene change (format v5): a fade through paper at the normal pace,
+/// as the v4 → v5 migration turns a stored fade (plan script-format-v5, Decision 7).
+const writtenFade = Change(colour: ChangeColour.paper);
+
+/// The writer's `curtain` (an older answer) as a scene change: a fade through the night colour,
+/// as the migration turns a stored curtain.
+const writtenCurtain = Change();
 const roleVoices = ['deep', 'normal', 'high'];
 const roleLooks = ['left', 'right'];
 
@@ -173,7 +181,9 @@ final storySchema = PortableSchema.object({
 StageEffectKind? stageEffectOf(String effect) {
   final text = effect.trim().toLowerCase();
   for (final kind in StageEffectKind.values) {
-    if (text == kind.name) return kind;
+    // Thunder and the rainbow (format v5) stay free text until the writer stages looks (plan
+    // writer-looks).
+    if (text == kind.name && stageEffectWords.contains(kind.name)) return kind;
   }
   return switch (text) {
     _

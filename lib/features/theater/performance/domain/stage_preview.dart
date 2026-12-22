@@ -4,7 +4,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
     show
         Backdrop,
         CastMember,
-        Curtain,
+        Cut,
         EnterStep,
         ExitStep,
         Narrator,
@@ -110,7 +110,8 @@ StoryScript buildPreviewScript({
   return StoryScript(cast: cast, scenes: [
     Scene(
       id: 'stage-preview',
-      transition: const Curtain(),
+      // The show's opening reveals it.
+      transition: const Cut(),
       backdrop: backdrop,
       onStage: [
         for (final i in placed)

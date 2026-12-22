@@ -16,6 +16,10 @@ const _otherFields = {
   'id', 'figure', 'drawing', 'screen', 'role', 'recording', 'travellers', //
   'type', 'kind', 'look', 'mood', 'style', 'facing', 'from', 'to', 'toward',
   'direction', 'target', 'color', 'colour', 'top', 'bottom',
+  // Format v5: looks and lights (look ids and closed values, never texts).
+  'weather', 'time', 'nightStrength', 'lightOn', 'lightSources', 'skyBodies',
+  'season', 'pace', 'edge', 'hint', 'preset', 'shape', 'sprite', 'source',
+  'region', 'motion', 'blend', 'variant', 'colours', 'strength',
 };
 
 /// The text fields and the kind `storyTexts` gives them.
@@ -78,9 +82,9 @@ void main() {
       expect(storyTexts(script), storyTexts(script), reason: 'stable ids');
     });
 
-    // Every fixture of format v3 and v4 (the migrated ones): every string field of its script
+    // Every fixture of format v3 to v5 (the migrated ones): every string field of its script
     // is either a text storyTexts lists, or a field known to be no text.
-    for (final folder in ['v3', 'v4']) {
+    for (final folder in ['v3', 'v4', 'v5']) {
       for (final file in Directory('test/fixtures/stories/$folder/good')
           .listSync()
           .whereType<File>()
@@ -97,6 +101,9 @@ void main() {
           final found = <(ScriptTextKind, String)>[];
           void walk(Object? value, String key, String path) {
             switch (value) {
+              // A scene look's variants: renderer keys to look ids (v5), no texts.
+              case Map<String, Object?>() when key == 'variants':
+                break;
               case final Map<String, Object?> map:
                 for (final MapEntry(key: k, value: v) in map.entries) {
                   walk(v, k, '$path/$k');
@@ -216,7 +223,7 @@ void main() {
     });
 
     test('unknown fields and opaque steps are copied unchanged', () {
-      final file = File('test/fixtures/stories/v4/good/unknown_parts.json');
+      final file = File('test/fixtures/stories/v5/good/unknown_parts.json');
       final story = decodeStory(jsonDecode(file.readAsStringSync()));
       final script = scriptOf(story);
       final texts = storyTexts(script);

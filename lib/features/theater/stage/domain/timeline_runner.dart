@@ -17,10 +17,16 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         ClipRef,
         EnterStep,
         ExitStep,
+        FocusStep,
         GestureStep,
+        GlowStep,
+        LightStep,
+        LightingEnd,
+        LookStep,
         MoveStep,
         Narrator,
         OpaqueStep,
+        ParticlesStep,
         RoleId,
         RoleSpeaker,
         SayStep,
@@ -33,7 +39,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         TogetherStep,
         ValidScript,
         Voice,
-        WaitStep;
+        WaitStep,
+        WashStep;
 
 import 'role_voices.dart';
 import 'stage_port.dart';
@@ -41,7 +48,9 @@ import 'theater_clips.dart';
 
 /// Plays a [ValidScript] through a [StagePort] and a [VoiceSource].
 ///
-/// Scenes play in order: the transition (`beginScene`), then the travel if any (its scroll and its
+/// The show opens with the script's opening (`open`, after the first scene is shown under its
+/// cover) and ends with its closing (`close`, format v5). Scenes play in order: the transition
+/// (`beginScene`), then the travel if any (its scroll and its
 /// `during` steps start together; the travel ends when both have ended), then the timeline. Steps
 /// play one after another; a [TogetherStep] starts all its children and ends when the last one has
 /// ended. A line shows its caption, is spoken, and only then is the caption cleared and the next
@@ -103,6 +112,10 @@ class TimelineRunner {
       for (final (index, scene) in script.scenes.indexed) {
         _checkCancelled();
         await _guard(_stage.beginScene(index, scene));
+        if (index == 0) {
+          _checkCancelled();
+          await _guard(_stage.open(script.opening));
+        }
         final travel = scene.travel;
         if (travel != null) {
           _checkCancelled();
@@ -112,6 +125,10 @@ class TimelineRunner {
           ]);
         }
         await _steps(scene.timeline);
+      }
+      if (script.scenes.isNotEmpty) {
+        _checkCancelled();
+        await _guard(_stage.close(script.closing));
       }
     } on Object {
       // After cancel, play ends quietly, whatever the pending port calls did.
@@ -146,7 +163,15 @@ class TimelineRunner {
         await Future.wait([for (final child in steps) _step(child)]);
       case EnterStep() || ExitStep() || MoveStep() || GestureStep():
         await _guard(_stage.animate(step));
-      case StageEffectStep() || StageEffectEnd():
+      case StageEffectStep() ||
+            StageEffectEnd() ||
+            LookStep() ||
+            GlowStep() ||
+            FocusStep() ||
+            LightStep() ||
+            ParticlesStep() ||
+            WashStep() ||
+            LightingEnd():
         await _guard(_stage.effect(step));
       case OpaqueStep():
         // A step this app version can't play is skipped (ADR-0026, rule 3).

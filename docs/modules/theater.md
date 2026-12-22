@@ -10,10 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 # theater
 **Responsibility:** the performance ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)): loads what a show needs (the script and the stage sets from `stories`, figures and pictures from `drawings`, voices and recordings from `audio`) and performs it as a paper-puppet show on a Flame stage, with captions and voices kept in sync; owns the screens Play, Try on stage and Play through.
 **Owns data:** the family's stage settings in `shared_preferences` (speaker cue style `theater.cue`, caption style `theater.caption`, effects look `theater.effectsLook`); the per-role voice settings travel inside the script's cast. The voice choices (`theater.voice.*`, `theater.narratorVoice.*`, `theater.tempo`), the own voices' packs and the clip cache moved to [`audio`](audio.md) with their keys and paths unchanged (plan [audio-voices](../plans/m4-story-writing-1-audio-voices.md), [ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)).
-**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?, effectsLook: EffectsLook?, clips: TheaterClips?, playback: AudioPlayback?)` (null playback with clips = the device's player, `DevicePlayback`, freed with the screen) (a Riverpod consumer: it needs a `ProviderScope`; null clips = no recorded lines; null voice = `audio`'s `deviceVoiceProvider`: the own voice or the device's text-to-speech as the family chose; null styles = the stage settings), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `curtainClosed`, `veilOpacity`, `speakerCue`, `talkOf`, `effectsStyle`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` → `FigureImage` (sprite PNG bytes + `SpriteOrientation`: `SpriteView` side/top/front/none and heading, [ADR-0012](../architecture/adr/0012-figure-orientation.md), + the mouth as a `SpriteBox`, null = none, plan [mouths](../plans/m4-one-tap-story-6-mouths.md)), `drawing(DrawingRef)` whole cropped drawing, null = not found; `palette(DrawingRef)` the drawing's main colours as ARGB for the effects, null = none); `TheaterClips` (port: `clip(ClipRef)` → `audio`'s `Clip?`, a recorded line, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md); implemented by `performance`'s `RecordedClips` over `audio`'s `RecordingCatalog`); `SceneStartView(cast, scene, images, selected, onTap, onMove, onScale)` (a scene's start as the show draws it, for the story editor, [Scene start view](#scene-start-view)) with `theaterImagesProvider` (the library's `StageTheaterImages`); `StageSettingsScreen()` ("Stage" in the settings hub: speaker cue, caption style and effects look with a live preview; for tests only `stagePreferences` and `livePreview`); `TryOnStageScreen(choice: ShowChoice?, voice: VoiceSource?)` with `ShowChoice` (`PaperShow`, `ImageShow(DrawingId)`, `StageSetShow(StageSetId)`; opened by the app shell's library); `TheaterStoryStage({VoiceSource? voice, AudioPlayback? playback})`, the theater's side of `stories`' `StoryStage` port (wired by the shell, [Performance](#performance)).
+**Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?, effectsLook: EffectsLook?, clips: TheaterClips?, playback: AudioPlayback?)` (null playback with clips = the device's player, `DevicePlayback`, freed with the screen) (a Riverpod consumer: it needs a `ProviderScope`; null clips = no recorded lines; null voice = `audio`'s `deviceVoiceProvider`: the own voice or the device's text-to-speech as the family chose; null styles = the stage settings), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `activity` (`StageActivity`), `activityProgress`, `transitionCovered`, `speakerCue`, `talkOf`, `effectsStyle`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` → `FigureImage` (sprite PNG bytes + `SpriteOrientation`: `SpriteView` side/top/front/none and heading, [ADR-0012](../architecture/adr/0012-figure-orientation.md), + the mouth as a `SpriteBox`, null = none, plan [mouths](../plans/m4-one-tap-story-6-mouths.md)), `drawing(DrawingRef)` whole cropped drawing, null = not found; `palette(DrawingRef)` the drawing's main colours as ARGB for the effects, null = none); `TheaterClips` (port: `clip(ClipRef)` → `audio`'s `Clip?`, a recorded line, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md); implemented by `performance`'s `RecordedClips` over `audio`'s `RecordingCatalog`); `SceneStartView(cast, scene, images, selected, onTap, onMove, onScale)` (a scene's start as the show draws it, for the story editor, [Scene start view](#scene-start-view)) with `theaterImagesProvider` (the library's `StageTheaterImages`); `StageSettingsScreen()` ("Stage" in the settings hub: speaker cue, caption style and effects look with a live preview; for tests only `stagePreferences` and `livePreview`); `TryOnStageScreen(choice: ShowChoice?, voice: VoiceSource?)` with `ShowChoice` (`PaperShow`, `ImageShow(DrawingId)`, `StageSetShow(StageSetId)`; opened by the app shell's library); `TheaterStoryStage({VoiceSource? voice, AudioPlayback? playback})`, the theater's side of `stories`' `StoryStage` port (wired by the shell, [Performance](#performance)).
 **Depends on:** `stories` (the script model and `validateScript`, the playable story, the `StageSetCatalog`, `stageSetCasting` and `ShowFigure`, the stage set canvas; the `StoryStage` port it implements), `drawings` (`FigureCatalog`: sprites, drawings, orientation, measured colours; the chooser widgets of Try on stage) and `audio` (`VoiceSource` with `SpokenLine`, `deviceVoiceProvider`, `AudioPlayback`, `Clip`, `DevicePlayback`; the show claims the `SoundFocus` while the theater is open; "Try on stage" has a `ScreenHint`); Flame and Riverpod in `presentation/`.
 **Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a speaker cue and the talking (mouth or wobble) live exactly as long as its caption and always leave the figure at rest; a show doesn't change its styles mid-run.
-**Internal layout:** three parts ([Structure (level 2)](#structure-level-2)): `performance/` (`domain/` the show builders `buildPreviewScript` with `ShowTexts`, `buildStageSetShow`, `recorded_clips.dart` (`RecordedClips`); `presentation/` `TryOnStageScreen`, `show_choice.dart` (`ShowChoice`, `resolveBackdrop`, `showFigure`), `stage_set_play.dart` (`showTexts`, `playStageSet`, `openShow`), `story_play.dart` (`playStoredStory`), `StageTheaterImages` (with `spriteOrientation`, `drawingColours`, `scriptFacing`, `theaterImagesProvider`), `TheaterStoryStage`); `effects/` ([Effects](#effects)); `stage/` with `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`; `effect` for stage effects), `theater_clips.dart` (`TheaterClips`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`, `EffectsLook`), `role_voices.dart` (`roleVoices`, `defaultRoleVoices`), `TheaterImages` with `FigureImage` and `SpriteOrientation`, `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`); `timeline_runner.dart` also holds `voiceShapeOf` and `lineLength`; `data/` `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `StageSettingsScreen` with `StageSettingsSection`, `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow, the talk layer and the mouth, `TalkMotion`), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `CurtainComponent`, `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `SceneStartView` (a scene's start for the editor); `StageGeometry` sits in `effects/presentation/` (the effects draw on the same stage).
+**Internal layout:** three parts ([Structure (level 2)](#structure-level-2)): `performance/` (`domain/` the show builders `buildPreviewScript` with `ShowTexts`, `buildStageSetShow`, `recorded_clips.dart` (`RecordedClips`); `presentation/` `TryOnStageScreen`, `show_choice.dart` (`ShowChoice`, `resolveBackdrop`, `showFigure`), `stage_set_play.dart` (`showTexts`, `playStageSet`, `openShow`), `story_play.dart` (`playStoredStory`), `StageTheaterImages` (with `spriteOrientation`, `drawingColours`, `scriptFacing`, `theaterImagesProvider`), `TheaterStoryStage`); `effects/` ([Effects](#effects)); `stage/` with `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`; `effect` for stage effects), `theater_clips.dart` (`TheaterClips`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`, `EffectsLook`), `role_voices.dart` (`roleVoices`, `defaultRoleVoices`), `TheaterImages` with `FigureImage` and `SpriteOrientation`, `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`); `timeline_runner.dart` also holds `voiceShapeOf` and `lineLength`; `data/` `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `StageSettingsScreen` with `StageSettingsSection`, `TheaterGame` (Flame, implements `StagePort`), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow, the talk layer and the mouth, `TalkMotion`), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent`, `SceneChange` (the opening, the scene changes and the closing over `StageTransition`), `StageTween` (a visual's progress on the game clock), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `SceneStartView` (a scene's start for the editor); `StageGeometry` sits in `effects/presentation/` (the effects draw on the same stage).
 
 ## Structure (level 2)
 Refines the `theater` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
@@ -77,7 +77,7 @@ and plays it in `TheaterScreen`. Plans
   figures are numbered ("Figure 1", "Figure 2"); on paper or a drawing "Play" stays off, with the hint "Tap at least one
   figure", until someone is chosen (a stage set plays with its own figures). The backdrop heading says "Background", as
   everywhere else (usability review U15).
-- `buildPreviewScript` (pure): curtain, a narrator line, figures in place start there at their mapped size
+- `buildPreviewScript` (pure): a cut (the show's opening covers it), a narrator line, figures in place start there at their mapped size
   (`Placement.scale`, `placementScale` clamps it to 0.1–3.0), the others enter from alternating sides;
   each cast figure says a localized hello with its name ("Hi, I'm {name}!", a fallback without a name) if it `speaks`,
   otherwise it wiggles; figures in place that don't act only stand; nobody bounces; the narrator ends and every
@@ -90,8 +90,9 @@ and plays it in `TheaterScreen`. Plans
   look (`scriptFacing`; a figure in place: its drawn look).
 
 ## Playing a script
-`TimelineRunner.play(validScript)` plays the scenes in order. Per scene: `StagePort.beginScene` performs the transition
-into the scene; if the scene has a travel, its scroll (`StagePort.scroll`) and its `during` steps start together and
+`TimelineRunner.play(validScript)` plays the scenes in order, the script's opening (`StagePort.open`) after the first
+scene is shown under its cover and its closing (`StagePort.close`) after the last. Per scene: `StagePort.beginScene`
+performs the transition into the scene (the first scene's at once); if the scene has a travel, its scroll (`StagePort.scroll`) and its `during` steps start together and
 the travel ends when both have ended; then the timeline steps play one after another. A `TogetherStep` starts all its
 children and ends when the last one has ended. A line shows its caption (`speakerName` null for the narrator, else the
 cast name), is spoken by `audio`'s `VoiceSource` as a `SpokenLine` with the speaker's voice shape (narrator:
@@ -100,6 +101,9 @@ and only then is the caption cleared and the next step started. `WaitStep` waits
 (`StagePort.wait`); enter, exit, move and gesture steps (figure effects and transformations included) go to
 `StagePort.animate`; `StageEffectStep` and `StageEffectEnd` go to `StagePort.effect`, which completes after the
 step's own time (a lasting kind's 1 s fade-in, a sparkle's burst, an end at once) while a lasting effect plays on.
+The lighting steps of format v5 (`LookStep`, `GlowStep`, `FocusStep`, `LightStep`, `ParticlesStep`, `WashStep`,
+`LightingEnd`) and the stage effects thunder and rainbow go to `StagePort.effect` too; until plans scene-looks and
+lights-and-toolkit draw them, `TheaterGame` completes them at once.
 A figure effect's duration is exact (the mood's pace doesn't stretch it). The domain has no timers: every wait
 completes on the stage clock. A step this app version can't play (`OpaqueStep`, story format v4, ADR-0026) is skipped: it
 takes no time and makes no port call; the script's other steps play as written.
@@ -283,7 +287,7 @@ clock in `FigureComponent.update`, independent of the step effects, so they comp
 - *none:* nothing.
 
 The narrator gets `StageVignette` (edges darkened up to 25 % alpha, pulsing at 0.6 Hz, above the roles and below the
-curtain) for glow and spotlight and nothing for the moving styles. A role that is not on stage gets no cue; a speaker
+cover of a scene change) for glow and spotlight and nothing for the moving styles. A role that is not on stage gets no cue; a speaker
 entering during its own line gets it (and its spotlight) when it appears, a hop only once it has arrived; a speaker
 leaving mid-line ends the cue (the others brighten again); a figure removed mid-cue is reset at once. When the platform
 asks for reduced motion (`MediaQuery.disableAnimationsOf`), wiggle, breathe and hop show as glow.
@@ -343,7 +347,7 @@ flowchart LR
 ## Scenes
 The world's layers, back to front: the scenery (one `BackdropComponent` per stage-sized view; several while a pan
 or a travel moves them), the stage effects behind the figures, the roles, the stage effects in front, the narrator's
-vignette, the curtain (`CurtainComponent`) and the paper veil of a fade. The behaviour follows
+vignette, and the cover of the opening, a scene change and the closing (`SceneChange`). The behaviour follows
 the script part's documentation of `Backdrop`, `SceneTransition` and `Travel` (plan
 [player-scenery](../plans/m1-script-player-4-player-scenery.md)):
 - **Backdrops.** A `ScreenBackdrop` that reaches the theater unresolved plays paper (`stories` resolves screens
@@ -354,9 +358,18 @@ the script part's documentation of `Backdrop`, `SceneTransition` and `Travel` (p
   stays above the foot point), painted in list order back to front. Items never animate.
 - **Opening view.** A scene opens on its travel's tile if it has a travel, else on its backdrop.
 - **Cut:** the new view and the `onStage` roles appear at once.
-- **Fade (d):** the paper veil covers the view in d/2, the scene switches behind it, the veil clears in d/2.
-- **Curtain (d):** two red cloth halves close from the sides in d/2 (ease in-out), the scene switches behind them, they
-  open in d/2. The curtain is drawn above the roles.
+- **Change (format v5; plan [script-format-v5](../plans/m4-lighting-looks-3-script-format-v5.md), Decision 7):**
+  `SceneChange` (`stage/presentation/scene_change.dart`) wraps the lighting spike's `StageTransition`
+  (`shaders/stage_transition.frag`; an even alpha fade where shader filters are missing or the shader hasn't loaded) and
+  runs it on the stage clock (`StageTween`, so `activity` is `change` and the probe's `transitionCovered` its cover). A
+  change covers the stage in its colour in d/2 (eased), switches the scene behind the cover and uncovers in d/2; a
+  paper dissolve, an iris (from its point) and a paper wipe (its way) shape the cover; a cross-fade switches at once
+  and fades a picture of the old scene out over the new one. The colours: black, warm paper, or the night colour of
+  the scene's drawing (its night palette's first colour, darkened). The pace gives d (0.6, 1.1 or 1.8 s). Under
+  reduced motion every change is a plain fade at the quick pace.
+- **Opening and closing:** a show's stage loads covered in its opening's colour; the opening uncovers it over the first
+  scene; the closing covers it and stays covered until a replay opens it again. A preview stage (`StagePreview`,
+  `SceneStartView`) loads uncovered.
 - **Pan (toward s, d):** the old view slides out opposite s while the new view slides in from s (left, right, up or
   down: along x or y), both over d (ease in-out). Roles on stage at the end of the old scene that are also in the new
   `onStage` stay visible and glide from their old screen position to their new placement (facing switched at the start
@@ -377,8 +390,7 @@ stateDiagram-v2
   [*] --> Transition: beginScene(i, scene)
   state Transition {
     [*] --> Cut
-    [*] --> Fade: fade out d/2, switch, fade in d/2
-    [*] --> Curtain: close d/2, switch, open d/2
+    [*] --> Change: cover d/2, switch, uncover d/2 (cross-fade: switch, old picture fades)
     [*] --> Pan: views slide over d, shared roles glide
   }
   Transition --> Travel: scene.travel != null, view shows tile

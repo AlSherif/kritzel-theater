@@ -14,11 +14,8 @@ abstract interface class TheaterProbe {
   StageActivity get activity;
   double get activityProgress;
 
-  /// How far the curtain is closed, 0..1.
-  double get curtainClosed;
-
-  /// Opacity of the paper veil of a fade, 0..1.
-  double get veilOpacity;
+  /// How far the cover of the opening, a scene change or the closing hides the stage, 0..1.
+  double get transitionCovered;
 
   /// The line being spoken: its role (null = narrator) and the speaker cue style shown; null
   /// when no line plays.
@@ -59,10 +56,7 @@ class _GameProbe implements TheaterProbe {
   double get activityProgress => _game.activityProgress;
 
   @override
-  double get curtainClosed => _game.curtainClosed;
-
-  @override
-  double get veilOpacity => _game.veilOpacity;
+  double get transitionCovered => _game.transitionCovered;
 
   @override
   ({RoleId? role, SpeakerCueStyle style})? get speakerCue => _game.speakerCue;

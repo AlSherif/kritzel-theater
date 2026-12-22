@@ -12,7 +12,16 @@ library;
 
 export 'domain/effect_look.dart'
     show EffectKind, EffectLook, EffectMood, EffectStyle;
-export 'domain/effect_palette.dart' show effectPalette;
+export 'domain/effect_palette.dart' show effectPalette, mixArgb;
+export 'domain/light_rules.dart'
+    show
+        TransitionColour,
+        TransitionKind,
+        TransitionLook,
+        TransitionPace,
+        TransitionSoftness;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
 export 'presentation/stage_effects.dart' show StageEffects, loadLightShader;
 export 'presentation/stage_geometry.dart' show StageGeometry;
+export 'presentation/stage_transition.dart'
+    show StageTransition, TransitionPhase, loadTransitionShader;
