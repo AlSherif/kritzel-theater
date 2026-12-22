@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 
 import 'description_vocabulary.dart';
 import 'figure.dart';
@@ -109,7 +110,9 @@ typedef AnswerExtras = Map<String, Object?>;
 /// What the scan found in one drawing. [formatVersion] is the scan format's version, stored
 /// with the result; [model] the model that answered and [costUsd] what it charged, when known.
 /// [extras] holds the answer's top-level fields the parser didn't map (entries of `figures`
-/// that weren't objects under `figures`).
+/// that weren't objects under `figures`). [unknown] holds the fields of a stored record that
+/// this version doesn't know (a newer app's), written back unchanged (ADR-0026, rule 2; plan
+/// glow-tags); the same on [DrawingFindings] and [FigureFinding].
 final class DrawingAnalysis {
   DrawingAnalysis({
     required this.formatVersion,
@@ -119,8 +122,10 @@ final class DrawingAnalysis {
     required this.drawing,
     required List<FigureFinding> figures,
     AnswerExtras extras = const {},
+    UnknownFields unknown = const {},
   })  : figures = List.unmodifiable(figures),
-        extras = Map.unmodifiable(extras);
+        extras = Map.unmodifiable(extras),
+        unknown = Map.unmodifiable(unknown);
 
   final int formatVersion;
   final String model;
@@ -129,6 +134,7 @@ final class DrawingAnalysis {
   final DrawingFindings drawing;
   final List<FigureFinding> figures;
   final AnswerExtras extras;
+  final UnknownFields unknown;
 }
 
 /// What the scan says about the drawing as a whole.
@@ -139,9 +145,11 @@ final class DrawingFindings {
       TagSet? tags,
       this.stageSetTitle,
       this.setting,
-      AnswerExtras extras = const {}})
+      AnswerExtras extras = const {},
+      UnknownFields unknown = const {}})
       : tags = tags ?? TagSet.empty,
-        extras = Map.unmodifiable(extras);
+        extras = Map.unmodifiable(extras),
+        unknown = Map.unmodifiable(unknown);
 
   final String? title;
 
@@ -155,6 +163,7 @@ final class DrawingFindings {
   /// Where it takes place ("a meadow under a rainbow").
   final String? setting;
   final AnswerExtras extras;
+  final UnknownFields unknown;
 }
 
 /// One figure the scan found: its rough [box] (a seed for the local cut) and what it is. Every
@@ -174,9 +183,11 @@ final class FigureFinding {
     List<ColourWord> colours = const [],
     this.sameAs,
     AnswerExtras extras = const {},
+    UnknownFields unknown = const {},
   })  : tags = tags ?? TagSet.empty,
         colours = List.unmodifiable(colours),
-        extras = Map.unmodifiable(extras);
+        extras = Map.unmodifiable(extras),
+        unknown = Map.unmodifiable(unknown);
 
   final NormRect? box;
   final String? name;
@@ -197,6 +208,14 @@ final class FigureFinding {
   /// session (the character link across photos; a spike in M4 decides how characters work).
   final int? sameAs;
   final AnswerExtras extras;
+  final UnknownFields unknown;
+
+  /// The light words of this finding ([TagCategory.light]; plan glow-tags): what kind of light
+  /// it is; empty for most findings.
+  List<String> get lightWords => tags.words[TagCategory.light] ?? const [];
+
+  /// The glow words of this finding ([TagCategory.glow]): `optional` and a colour hint.
+  List<String> get glowWords => tags.words[TagCategory.glow] ?? const [];
 }
 
 /// The AI's new assessment of one figure (plan ask-the-ai-again): its cut-out sent on its own,

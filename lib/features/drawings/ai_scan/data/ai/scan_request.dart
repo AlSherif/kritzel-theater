@@ -14,7 +14,9 @@ import 'answer_reading.dart';
 
 /// The scan format's version, stored with each result (plan 3); sent nowhere. 2: tags in English,
 /// fixed word lists for form, style, mood, character, pose and technique (owner, 2026-12-16).
-const scanFormatVersion = 2;
+/// 3 (plan glow-tags): per figure the `light` and `glow` words, and every drawn sun, moon and
+/// star asked for as a figure of its own with the role `fixed`.
+const scanFormatVersion = 3;
 
 /// The schema's name for the provider.
 const scanSchemaName = 'drawing_analysis';
@@ -87,10 +89,18 @@ DRAWING, as a whole:
 - stageSetTitle: a short title for a puppet theater scene made from this drawing, at most ${AnalysisLimits.askedTitleLength} characters.
 - setting: where a story with this drawing would take place, in a few words, at most ${AnalysisLimits.askedSettingLength} characters ("a meadow under a rainbow").
 
+$scanLightsParagraph
+
 THE FAMILY'S WORDS: a text after the image may say what the family wrote about the drawing. When it clearly gives a name to a figure that is drawn (by what it is, its colour or where it is), use that name for it; when it says what a drawn figure is or does in the story (a hero, a friend who talks, a house where they live), use that for its role. Never add a figure that is not drawn, and ignore what does not fit the drawing.
 
 Write every name, what, title, summary and setting in $name, with its own letters (in German ä, ö, ü and ß, not ae, oe or ue); every tag word in English, once. Describe only what is drawn; when unsure about a text, answer "" (or an empty list).''';
 }
+
+/// What the scan asks about lights (plan glow-tags, Decision 4), next to the family's words:
+/// the sky bodies as figures of their own with the role `fixed` (so the theater can hide them by
+/// day or night), and every light marked with its words.
+const scanLightsParagraph =
+    '''LIGHTS: every drawn sun, moon and star is a figure of its own, even a small one (a group of small stars may be one figure), with the role "fixed". Give every figure that gives light or could glow its light and glow words (see the tags), also when the family's words don't mention it.''';
 
 /// The fields of one figure as the scan's instructions list them, one line each; without [box]
 /// and [colours] for the per-figure assessment (plan ask-the-ai-again: one figure, cut out, its
@@ -123,7 +133,7 @@ final Map<String, String> _figureFieldLines = {
   'summary':
       '''- summary: one or two short sentences about how it looks, at most ${AnalysisLimits.askedSummaryLength} characters.''',
   'tags':
-      '''- tags, in English (whatever the language of the texts), up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits: from the list: form (its outline shape only, not its pose or how it is drawn), mood (the feeling it shows or gives), character (its personality, for characters only; an empty list for things), pose (what its body does; not the view); in your own words, lowercase and singular, one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters: kind (what it is, from general to specific: "animal", "cat"; "person", "princess"; "plant", "tree"; also vehicle, building, food, toy, furniture, …).''',
+      '''- tags, in English (whatever the language of the texts), up to ${AnalysisLimits.askedWordsPerCategory} per category, an empty list where nothing fits: from the list: form (its outline shape only, not its pose or how it is drawn), mood (the feeling it shows or gives), character (its personality, for characters only; an empty list for things), pose (what its body does; not the view); in your own words, lowercase and singular, one or two words each, at most ${AnalysisLimits.askedTagWordLength} characters: kind (what it is, from general to specific: "animal", "cat"; "person", "princess"; "plant", "tree"; also vehicle, building, food, toy, furniture, …); from the list, for a figure that gives light or could glow (an empty list for everything else, which is most figures): light (what kind of light it is: "sun", "moon", "star", "lamp" (any lamp, lantern or torch), "candle", "fire" (a campfire, a fireplace, a flame), "window" (can glow at night), "rainbow", "magic" (something that is obviously magical: a wand, a crystal, a glowing potion, fairy dust), "other_light" (anything else that gives light: a glowing screen, a lighthouse)), glow (how it glows: "optional" when it could glow but needn't, like a window, a TV, a lantern that may be off or a magic thing at rest, and one colour that fits it: "warm", "golden", "white", "silver", "blue", "green", "pink", "purple", "red", or "changing" for changing colours).''',
 };
 
 /// A text field: no length limit in the schema (Anthropic rejects `maxLength`, Gemini ignores

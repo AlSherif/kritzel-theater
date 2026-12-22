@@ -12,11 +12,13 @@ import '../domain/drawing_analyzer.dart' show canAssessFigure, canFindParts;
 import '../domain/reassess_figure_use_case.dart' show Reassessed;
 import 'ai_labels.dart';
 import 'figure_parts_widgets.dart' show partLabel, partTooltip;
+import 'light_fields.dart';
 import 'parts_overlay.dart';
 
 /// The AI's tags by category as chips with the category's localized label and each word shown
 /// localized ([tagWordLabel]); a chip's ✕ removes the word ([onChanged] gets the rest). The
-/// family's own tags are not here (`TagEditor`, never touched by the AI).
+/// family's own tags are not here (`TagEditor`, never touched by the AI), nor the light and
+/// glow words, which have fields of their own (`LightFields`, plan glow-tags).
 class AiTagChips extends StatelessWidget {
   const AiTagChips({super.key, required this.tags, required this.onChanged});
 
@@ -27,7 +29,11 @@ class AiTagChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    if (tags.isEmpty) {
+    final categories = [
+      for (final category in TagCategory.values)
+        if (!TagCategory.lightCategories.contains(category)) category
+    ];
+    if (tags.extra.isEmpty && !categories.any(tags.words.containsKey)) {
       return Text(l10n.aiTagsNone, style: theme.textTheme.bodyMedium);
     }
     Widget line(String category, List<Widget> chips) => Padding(
@@ -54,7 +60,7 @@ class AiTagChips extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final category in TagCategory.values)
+        for (final category in categories)
           if (tags.words[category] case final words?)
             line(tagCategoryLabel(l10n, category), [
               for (final word in words)
@@ -270,10 +276,10 @@ class _FigureFieldsState extends State<FigureFields> {
 
   /// Writes [next] as the family's change of [field] ([redo]: the AI's value put back).
   void _describe(FigureDescriptionField field, FigureDescription next,
-      {bool redo = false}) {
+      {bool redo = false, String? row}) {
     final write = widget.onDescription;
     if (write == null) return;
-    _mark(field.name, redo);
+    _mark(row ?? field.name, redo);
     final previous = _description;
     final serial = ++_descriptionWrites;
     _set(() => _description =
@@ -925,6 +931,20 @@ class _FigureFieldsState extends State<FigureFields> {
                     FigureDescription(
                         tags: tags, source: DescriptionSource.family)),
               ),
+            ),
+            LightFields(
+              tags: description?.tags ?? TagSet.empty,
+              description: description,
+              applied: _applied,
+              redone: _redone,
+              onChanged: (tags, {required row, redo = false}) => _describe(
+                  FigureDescriptionField.tags,
+                  _base.withFieldFrom(
+                      FigureDescriptionField.tags,
+                      FigureDescription(
+                          tags: tags, source: DescriptionSource.family)),
+                  redo: redo,
+                  row: row),
             ),
             FieldRow(
               id: 'parts',

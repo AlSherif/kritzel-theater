@@ -1,8 +1,8 @@
 ---
 type: Decision
 title: "ADR-0017: The AI scan: one request per drawing, a portable strict schema, a parser that keeps everything, English tags"
-description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) once per cut-out figure for its parts, and once per cut-out figure the family asks again about (its own per-figure record, applied under the family-wins rule); the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, six categories with fixed word lists; the default model and its reasoning effort are configuration chosen by the evaluation.
-tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, parts, mouth, assessment, accepted]
+description: Accepted - drawings asks the vision slot once per straightened drawing through its DrawingAnalyzer port (per figure a rough box in 0..1, name, default role, makes sounds, view and heading, size class, what, colours, description and tags; per drawing title, description, tags, stage set title and setting) once per cut-out figure for its parts, and once per cut-out figure the family asks again about (its own per-figure record, applied under the family-wins rule); the JSON schema uses only the subset every candidate provider accepts and asks for limits in the instructions; the parser cuts and drops nothing and keeps what it can't map; tags are stored in English, eight categories with fixed word lists (light and glow since plan glow-tags); the default model and its reasoning effort are configuration chosen by the evaluation.
+tags: [adr, ai, drawings, stories, openrouter, vision, schema, tags, scan-record, cut-assist, results-review, stage-sets, parts, mouth, assessment, lights, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-17T18:00:00Z }
 ---
 
@@ -14,7 +14,7 @@ whose value wins), by plan [ai-cut-assist](../../plans/m3-ai-scan-4-ai-cut-assis
 [ai-results-review](../../plans/m3-ai-scan-5-ai-results-review.md) (checking the results, edit and undo) and by plan
 [stage-set-drafts](../../plans/m3-ai-scan-6-stage-set-drafts.md) (stage sets) and by plan
 [figure-parts](../../plans/m3-ai-scan-7-figure-parts.md) (finding parts), later by the plans named in the amendments
-below (the latest: [ask-the-ai-again](../../plans/m4-one-tap-story-7-ask-the-ai-again.md), asking again for one figure).
+below (the latest: [glow-tags](../../plans/m4-lighting-looks-2-glow-tags.md), lights and glows).
 
 ## Context
 M3 lets the AI help with a scanned drawing: name and describe the figures, suggest their default role, orientation and
@@ -377,3 +377,32 @@ unchanged.
    `FigureFields`: on the AI results' figure page (next to "Put back into the background") and in the figure sheet of
    the library, for every cut-out figure large enough; the review's "saved" note offers it for the saved figures whose
    cut changed and that the AI found.
+
+## Amendment: lights and glows (2026-12-22, plan [glow-tags](../../plans/m4-lighting-looks-2-glow-tags.md))
+1. **Two more tag categories with fixed words** (shared `TagSet` in `resources`, ADR-0020): `light`, what kind of
+   light a figure is (`sun`, `moon`, `star`, `lamp`, `candle`, `fire`, `window`, `rainbow`, `magic`, `other_light`),
+   and `glow`, how it glows (`optional`: only when the story says so, and one colour hint of the looks spike: `warm`,
+   `golden`, `white`, `silver`, `blue`, `green`, `pink`, `purple`, `red`, `changing`). Both are figure categories:
+   the scan (format 3) and the per-figure assessment (format 2) ask them in the figure's tags line, word for word the
+   same; "shining" is not asked (lighting spike). A figure without a light word doesn't glow by itself; the scan marks
+   only what is obviously a light or magical, the rest is the writer's call (plans 3 and 6 of the batch).
+2. **Sky bodies as figures:** a `LIGHTS:` paragraph, right before the family's words, asks that every drawn sun, moon
+   and star (a group of small stars may be one) be a figure of its own, even a small one, with the role `fixed`, so the
+   cut assist and the one-tap chain cut them and the automatic plate paints them out; the theater can then hide them by
+   day or night (plan 5).
+3. **Shown and edited like the other description tags:** in their own fields (`LightFields`, shared by the AI results
+   and the figure sheet through `FigureFields`; the tags row no longer lists them), one light word and `optional` plus
+   one colour hint, with an undo and redo per row of only that row's words; an edit is the family's edit of the tags
+   field, so the AI never overwrites it (rescan, "Ask the AI again").
+4. **The scan record at version 3 under ADR-0026:** unknown keys are kept on every object the codec reads (the record,
+   the drawing's findings, each finding, the applied record, each applied figure and its field changes) and written back;
+   an unknown word of a closed list in a finding (role, size class, colour, view) reads as unknown and is kept as stored
+   under its own key, written back there; a newer record reads as far as understood and is never rewritten (a new scan is refused before it costs
+   anything, `applyAnalysisTo` leaves it alone, "back to the background" only deletes the figure); only a broken value is rejected. A version 2 record reads as one
+   without light words; the version rises when the record is written again. Value objects (a box, a point, an
+   orientation, a before/after pair) stay closed. The description and the assessment record keep their versions: they
+   store tags as `{category id: [words]}`, and an older app keeps an unknown category in `extra`.
+5. **The plate's lights:** `FigureCatalog.lights(drawing)` gives the light findings that no cut figure of the drawing
+   matches (`plateLights`, the scan's own matching) and that doesn't lie mostly (80 % of its box) inside a cut figure's
+   box: box, kind (the first light word) and glow words. A light cut as a figure, or as part of one (joined by the cut
+   assist), leaves the plate; one put back into the background is on it again. No new table or column (schema 13).

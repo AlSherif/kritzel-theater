@@ -1,0 +1,19 @@
+{
+  "what": "Laterne",
+  "name": "Lumi",
+  "role": "movable",
+  "makesSounds": false,
+  "view": "front",
+  "heading": 0,
+  "sizeClass": "small",
+  "summary": "Eine Laterne mit einer Kerze darin.",
+  "tags": {
+    "kind": ["lantern"],
+    "form": ["round"],
+    "mood": ["cosy"],
+    "character": [],
+    "pose": ["held"],
+    "light": ["lamp"],
+    "glow": ["optional", "warm"]
+  }
+}

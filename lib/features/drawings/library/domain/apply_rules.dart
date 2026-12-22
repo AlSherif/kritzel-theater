@@ -166,6 +166,7 @@ StoredAnalysis reopenDeletedFindings(
       }.toList()
         ..sort(),
       rejected: applied.rejected,
+      unknown: applied.unknown,
     ),
   );
 }
@@ -191,6 +192,7 @@ StoredAnalysis? rejectFinding(StoredAnalysis stored, FigureId figure) {
           if (i != match.finding) i
       ],
       rejected: {...applied.rejected, match.finding}.toList(),
+      unknown: applied.unknown,
     ),
   );
 }

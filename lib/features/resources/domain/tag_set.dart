@@ -6,7 +6,8 @@
 /// ids, shown localized); kind, theme and setting are open (English words). Shown as
 /// `category:word`. Fixed from the evaluation of 2026-12-15 (docs/evaluations/ai-scan.md).
 /// Shared by the drawings' and the stage sets' descriptions, so it lives in `resources`
-/// (ADR-0020's admission rule; moved from `drawings` by ADR-0023).
+/// (ADR-0020's admission rule; moved from `drawings` by ADR-0023). Light and glow (fixed lists)
+/// were added by plan glow-tags (2026-12-22): what glows or could glow on a figure.
 enum TagCategory {
   /// What kind of thing a figure is, general to specific (animal, cat; person, princess; …).
   kind,
@@ -34,10 +35,23 @@ enum TagCategory {
   setting,
 
   /// How a drawing was made (pencil, paint, felt pen, …).
-  technique;
+  technique,
+
+  /// What kind of light a figure is (sun, moon, lamp, window, rainbow, magic, …; plan
+  /// glow-tags): a figure without a light word doesn't glow by itself.
+  light,
+
+  /// How a light glows: `optional` (it glows only when the story says so) and a colour hint
+  /// (warm, golden, …, `changing`; the looks spike's list).
+  glow;
 
   /// The categories of a figure's tags.
-  static const figureCategories = [kind, form, mood, character, pose];
+  static const figureCategories = [
+    kind, form, mood, character, pose, light, glow, //
+  ];
+
+  /// The categories of what glows on a figure ([light], [glow]; plan glow-tags).
+  static const lightCategories = [light, glow];
 
   /// The categories of a drawing's tags.
   static const drawingCategories = [theme, setting, style, mood, technique];
@@ -97,6 +111,18 @@ const _tagWords = <TagCategory, List<String>>{
   TagCategory.technique: [
     'pencil', 'coloured_pencil', 'felt_pen', 'crayon', 'watercolour', //
     'paint', 'finger_paint', 'ink', 'ballpoint_pen', 'chalk',
+  ],
+  // Plan glow-tags, Decision 1: the lighting spike's kinds plus rainbow and magic (owner,
+  // 2026-12-20).
+  TagCategory.light: [
+    'sun', 'moon', 'star', 'lamp', 'candle', 'fire', 'window', 'rainbow', //
+    'magic', 'other_light',
+  ],
+  // `optional` (owner, 2026-12-20: "they only glow if the writer says so") and the looks
+  // spike's colour hints (docs/evaluations/looks.md, "Parameters for format v5").
+  TagCategory.glow: [
+    'optional', 'warm', 'golden', 'white', 'silver', 'blue', 'green', 'pink', //
+    'purple', 'red', 'changing',
   ],
 };
 
@@ -191,6 +217,34 @@ final class TagSet {
               if (category != null || key != extraId || w != word) w
           ],
       });
+
+  /// This set with the words of [categories] taken from [other] (a category [other] has no
+  /// words in has none here); the other categories and [extra] stay (plan glow-tags: the light
+  /// and glow fields' undo).
+  TagSet withCategoriesFrom(TagSet other, Iterable<TagCategory> categories) {
+    final replaced = categories.toSet();
+    return TagSet({
+      for (final MapEntry(:key, :value) in words.entries)
+        if (!replaced.contains(key)) key: value,
+      for (final category in replaced)
+        if (other.words[category] case final list?) category: list,
+    }, extra: extra);
+  }
+
+  /// Whether [other] has the same words as this set in [categories], in the same order.
+  bool sameIn(TagSet other, Iterable<TagCategory> categories) {
+    for (final category in categories) {
+      final (a, b) = (
+        words[category] ?? const <String>[],
+        other.words[category] ?? const <String>[]
+      );
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        if (a[i] != b[i]) return false;
+      }
+    }
+    return true;
+  }
 
   static List<String> _tidied(Iterable<String> words) {
     final seen = <String>{};

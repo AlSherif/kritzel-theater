@@ -84,3 +84,8 @@ lower-case letters and digits in words joined by single hyphens, starting with a
 only to the known ones (the Stories tab shows chips for those only). A new mark needs no format change. It stays in
 `resources` as a rule identical for every kind (the review's D7 proposal to move it into `stories` is withdrawn): the
 rule is the shared vocabulary, even while only stories store marks.
+
+## Note: light and glow tags (2026-12-22, plan [glow-tags](../../plans/m4-lighting-looks-2-glow-tags.md))
+`TagCategory` gains `light` and `glow` with fixed words (ADR-0017, amendment "lights and glows"); both are figure
+categories. They stay in `resources`: the categories and words are the shared tag vocabulary of every description that
+carries figure tags. `TagSet.withCategoriesFrom` and `sameIn` are the rule for one row's undo over some categories.

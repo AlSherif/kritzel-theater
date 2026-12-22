@@ -8,7 +8,7 @@ contract_version: 3
 plan_id: writer-looks
 milestone: M4
 batch: "Lighting & looks"
-revision: 2
+revision: 3
 mode: detailed
 baseline: 0cfd10e
 ---
@@ -122,7 +122,7 @@ sequenceDiagram
 | 6. Cost estimate | `estimateCostUsd` counts the larger request (the vocabulary up to its cap and the light words); the eval checks the estimate against the provider's cost per call | Review B7: the gate's `maxCostUsd` must cover every send | review |
 | 7. Docs and close-out | `stories.md` ("Writing (part)": the v5 answer, the vocabulary input, `unknownLookIds`, the measured size); ADR-0028 "Looks are data", consequences (the writer reads the vocabulary); `docs/evaluations/looks.md`; `TASKS.md` (the batch's lines ticked; the next steps: the single plan tablet-effects, then this batch's architecture review); `CLAUDE.md` "Batches" (this batch done; next: tablet-effects, then the architecture review of "Lighting & looks", then the batch "Easy AI access & content safety"); `docs/log.md` | Batch pipeline (owner, 2026-12-15): the last plan closes the batch on a `docs/close-lighting-looks` branch | rule |
 | 8. Where the code goes (D9) | `writing` had 7,812 hand-written lines; this plan adds roughly 700–900. The lighting part of the LLM format gets files of its own: `writing/data/llm/staging_format.dart` (its schema part and instruction text) and `staging_mapping.dart` (answer → v5 looks, transitions, lighting steps, targets, specs); `story_llm_format.dart` and `story_llm_mapping.dart` only call them. `ToneLooks` sits beside the tones (Decision 3). The request's additions stay in `story_request.dart` unless it passes about 750 lines; then they go to `look_choices.dart`. The id rule goes to `script` (Decision 4). Expected end: about 8,500, past the mark. The close-out measures it and records it in `stories.md` and `TASKS.md`. The planned drop is the easy AI access batch's plan 1: the gateway takes over the writer's and the translator's send-retry-repair loops. If `writing` is still above 8,000 after that plan, the next seam is "Translate this story" (port, use case, adapter, format and screen, about 700 lines) as a part of its own. That is a recommendation for this batch's architecture review | D9 asks for a home for new code past the mark. A part split inside this plan would mix a structural move with the writer's contract change, and the translator's loop changes in the easy AI access batch's plan 1 anyway. The lighting files keep the large mapping file from growing | D9, isaqb |
-| 9. More scenes from one picture (owner question Q1) | Only if the owner says yes before this plan runs: one sentence in the instructions for a one-screen input without a prompt. It asks for two or three scenes in the same place where the story allows it, for example as time passes (morning to night), so the scene looks and transitions have something to show. The live check counts scenes per story on those inputs (Decision 5). If the owner says no or doesn't answer, the sentence stays out, the count is still reported, and the `TASKS.md` note stays | Found by One-tap plan 8 (Haiku 5.5: one scene in 6 of 11 one-screen stories without a prompt; [evaluation](../evaluations/story-modifiers.md#scene-counts-plan-4s-note)). It fits this plan, because looks per scene show best across scenes. It changes how long a one-picture story is, which goes beyond the approvals, so it is the owner's call | modifiers-round-2 |
+| 9. More scenes from one picture (owner question Q1, **decided 2026-12-22: yes**) | One sentence in the instructions for a one-screen input without a prompt. It asks for two or three scenes in the same place where the story allows it, for example as time passes (morning to night), so the scene looks and transitions have something to show. The live check still counts scenes per story on those inputs (Decision 5) and reports the count. The owner, 2026-12-22: "let's do as you recommend" (FIRST_DRAFT.md, "Lighting & looks") | Found by One-tap plan 8 (Haiku 5.5: one scene in 6 of 11 one-screen stories without a prompt; [evaluation](../evaluations/story-modifiers.md#scene-counts-plan-4s-note)). It fits this plan, because looks per scene show best across scenes. It changes how long a one-picture story is, which goes beyond the approvals, so it is the owner's call | modifiers-round-2 |
 
 ## Tasks
 ### T1 — Request, vocabulary and the id rule
@@ -169,7 +169,8 @@ tap".
 Repository edits as listed (`stories/script` for the id rule, `stories/writing/**`, tests, fixtures, `test/eval/**`,
 docs, `TASKS.md`, `CLAUDE.md` "Batches"). Agreed extension: paid OpenRouter requests, text only, within 0.40 USD on the
 owner's key. No new dependency. VCS writes as the batch pipeline describes, including the close-out branch and PR.
-Blocking questions: none; Q1 (Decision 9) only decides one instruction sentence, and without an answer it stays out.
+Blocking questions: none; Q1 (Decision 9) was answered yes by the owner on 2026-12-22, so its instruction sentence is in
+scope.
 
 ## Review
 Revision 1 — self-review and an `isaqb-software-architect` check in planning mode (2026-12-20): the writer reads the
@@ -200,3 +201,8 @@ owner question Q1 and takes effect only with a yes.
 
 Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
 revision 2 covered by that approval and the owner's decisions of 2026-12-21 named above, except Q1 (Decision 9).
+
+Revision 3 (2026-12-22): Q1 (Decision 9) decided. The owner, verbatim: "let's do as you recommend" (to "For a story
+from one picture with no prompt, should the AI be asked for two or three scenes in the same place? I recommend yes.").
+The instruction sentence is in scope; the live check still reports the scene count. Nothing else changed; revision 3
+is approved by that answer and the approvals above.

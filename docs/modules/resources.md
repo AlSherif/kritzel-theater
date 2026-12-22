@@ -23,8 +23,9 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   a diacritic next to its base letter, ß as ss, ties by exact spelling), `countTags` with `TagCount` (tags in use and
   how many items carry them, under the spelling that sorts first).
 - The descriptive tags by category (`tag_set.dart`): `TagCategory` (kind, form, style, mood, character, pose, technique,
-  theme, setting; fixed English word lists for the closed ones) and `TagSet` (the words per category, English,
-  `fromAnswer`, `category:word` strings). Written by the AI scan for drawings and figures and by the stage set
+  theme, setting, and since plan [glow-tags](../plans/m4-lighting-looks-2-glow-tags.md) light and glow (`lightCategories`);
+  fixed English word lists for the closed ones) and `TagSet` (the words per category, English, `fromAnswer`,
+  `category:word` strings, `withCategoriesFrom` and `sameIn` for some categories' words). Written by the AI scan for drawings and figures and by the stage set
   description for stage sets, so identical for two kinds; moved from `drawings` by plan
   [theater-performance](../plans/m4-story-writing-2-theater-performance.md)
   ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)).

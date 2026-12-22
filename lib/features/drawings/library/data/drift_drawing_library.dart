@@ -15,10 +15,12 @@ import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
+import '../domain/drawing_lights.dart';
 import '../domain/figure_catalog.dart';
 import '../domain/figure.dart';
 import '../domain/figure_deleter.dart';
 import '../domain/figure_orientation.dart';
+import '../domain/finding_match.dart' show normalizedBox;
 import '../domain/ids.dart';
 import '../domain/metadata.dart';
 import '../domain/sample_drawings.dart';
@@ -566,6 +568,17 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
 
   @override
   Future<StoredAnalysis?> analysis(DrawingId id) => _scan.analysis(id);
+
+  @override
+  Future<List<DrawingLight>> lights(DrawingId id) async {
+    final owner = await _rows.drawingRow(id);
+    final record = owner == null ? null : await _scan.analysis(id);
+    if (owner == null || record == null) return const [];
+    return plateLights(record.analysis, [
+      for (final f in await _rows.readFigures(drawing: id))
+        normalizedBox(f.box, owner.widthPx, owner.heightPx),
+    ]);
+  }
 
   @override
   Future<bool> canStoreAnalysis(DrawingId drawing) async =>

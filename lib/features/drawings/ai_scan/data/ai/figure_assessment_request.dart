@@ -17,8 +17,9 @@ import 'scan_response.dart' show readFigureFinding;
 /// stays local, the colours are measured on the device). The same schema rules and the same
 /// reader as the scan's figures, so nothing the answer says is cut or dropped.
 
-/// The assessment format's version, stored with each result; sent nowhere.
-const figureAssessmentFormatVersion = 1;
+/// The assessment format's version, stored with each result; sent nowhere. 2 (plan glow-tags):
+/// the figure's `light` and `glow` words, as the scan asks them.
+const figureAssessmentFormatVersion = 2;
 
 /// The schema's name for the provider.
 const figureAssessmentSchemaName = 'figure_assessment';

@@ -536,6 +536,10 @@ sequenceDiagram
 | Finding | What the AI scan says about one figure it sees in a drawing: a rough box, name, default role, "makes sounds", orientation, size class, what it is, colours, description and tags; matched to a cut-out figure or left open (`drawings`, ADR-0017). |
 | Open finding | A finding no cut-out figure was matched to; the cut assist offers to cut it out (`drawings`). |
 | Scan record | What `drawings` keeps of an analysis: the whole answer, when and with which model, and what it changed on the drawing and each figure (before and after), so the family can check and undo (`drawings`, ADR-0017). |
+| Light source | A figure or finding that gives light or could glow: its `light` tag word says what kind (sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light), set by the AI scan or the family (`drawings`, `resources`; plan glow-tags). One the family didn't cut stays on the drawing's plate (`FigureCatalog.lights`). |
+| Glow | How a light source glows: its `glow` tag words, `optional` and a colour hint (warm, golden, white, silver, blue, green, pink, purple, red, changing) (`resources`; plan glow-tags). |
+| Optional light | A light source marked `glow:optional` (a window, a TV, a lantern that may be off): it glows only when the story says so (plan glow-tags; the writer's `glow` step, plan script-format-v5). |
+| Sky body | A drawn sun, moon or star: the AI scan asks for each as a figure of its own with the role fixed, so the stage can hide it by day or night (plan glow-tags). |
 | Cut assist | Cutting out a figure the AI found: the cut is made on the device inside the finding's box; the AI never draws a mask (`drawings`, ADR-0017). |
 | Size class | How big a figure is meant to be in its world (tiny, small, medium, large, huge); sets the start size when it is placed (`drawings`, `stories`). |
 | Part | A named piece of a figure (a head, a wing) the AI found on request, with its box and what it is attached to (`drawings`, ADR-0017); not to be confused with the parts of the `drawings` module (folders, architecture §5). |
