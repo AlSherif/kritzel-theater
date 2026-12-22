@@ -859,3 +859,11 @@ Approved by the owner on 2026-12-22 (revision 2 applies the answers).
 - Gates (2026-12-22): `dart format` 0 changed; `flutter analyze` no issues; `flutter test` 3844 passed, 20 skipped;
   `check_boundaries.py` 0; `check_spdx.py` 0; `check_licenses.sh` passed (no new dependency); OKF validator
   conformant; `check_release_bundle.py --self-test` passed. `/code-review` (medium) running.
+- `/code-review` (medium, `origin/main...feat/ai-wishes-and-test-stories`): 5 findings, all confirmed and fixed:
+  the filter now also blocks camel-case words of a compound (`lenaNight`), placed figures' names, descriptions and
+  tags, the plates' facts (`StoryRequest.familyTexts`, beside `describe`) and a change round's change texts
+  (`4f95e4e`); `keepTestStories` merges into the kept folder instead of replacing it (`b389c96`); "Load test stories"
+  also replaces the stored `test-` stage sets (`6b2ff49`; `stories.dart` now exports `StageSetLibrary` and
+  `stageSetLibraryProvider` for the composition root, an additive interface change, and 17 now-redundant imports
+  went with `dart fix`). Affected tests 756 passed; analyze clean.
+- Intent: push `feat/ai-wishes-and-test-stories` and open the PR (not merged by this session).
