@@ -9,8 +9,7 @@ import '../data/preferences_ai_wish_log.dart';
 import '../domain/ai_wish.dart';
 
 /// The wishes list on this device ([PreferencesAiWishLog]); tests override it.
-final aiWishLogProvider =
-    Provider<AiWishLog>((_) => PreferencesAiWishLog());
+final aiWishLogProvider = Provider<AiWishLog>((_) => PreferencesAiWishLog());
 
 /// "What the AI asked for" (plan ai-wishes-and-test-stories): the words the writer's AI used
 /// that the app doesn't know yet, with how many stories asked for each, since when; **Copy**
@@ -74,7 +73,8 @@ class _AiWishesScreenState extends ConsumerState<AiWishesScreen> {
                                   key: ValueKey('aiWish-$i'),
                                   minTileHeight: 56,
                                   title: Text(wishKindLabel(l10n, row.kind)),
-                                  subtitle: Text(row.word ?? l10n.aiWishesNoName,
+                                  subtitle: Text(
+                                      row.word ?? l10n.aiWishesNoName,
                                       style: row.word == null
                                           ? const TextStyle(
                                               fontStyle: FontStyle.italic)
@@ -124,8 +124,8 @@ class _AiWishesScreenState extends ConsumerState<AiWishesScreen> {
   Future<void> _copy(AiWishes wishes) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    await Clipboard.setData(ClipboardData(
-        text: wishesText(l10n, wishes, today: DateTime.now())));
+    await Clipboard.setData(
+        ClipboardData(text: wishesText(l10n, wishes, today: DateTime.now())));
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.aiWishesCopied)));
@@ -157,13 +157,15 @@ class _AiWishesScreenState extends ConsumerState<AiWishesScreen> {
     final log = ref.read(aiWishLogProvider);
     await log.clear();
     if (!mounted) return;
-    setState(() => _wishes = log.read());
+    final wishes = log.read();
+    setState(() {
+      _wishes = wishes;
+    });
   }
 }
 
 /// The label of [kind]; an unknown kind shows its word.
-String wishKindLabel(AppLocalizations l10n, AiWishKind kind) =>
-    switch (kind) {
+String wishKindLabel(AppLocalizations l10n, AiWishKind kind) => switch (kind) {
       AiWishKind.weather => l10n.aiWishKindWeather,
       AiWishKind.time => l10n.aiWishKindTime,
       AiWishKind.mood => l10n.aiWishKindMood,

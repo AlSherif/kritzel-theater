@@ -810,3 +810,14 @@ Approved by the owner on 2026-12-22 (revision 2 applies the answers).
   and its l10n (T4) came in the same commit. `wishOf` also blocks a dotted word when one of its parts is a text word
   (a stricter reading of the filter). When the list is full and a kind has no unnamed row yet, that row is added
   (unnamed rows are bounded by the kinds).
+- T2 done: `StagingReport.wish` (optional third callback), `MappedAnswer.asked`, `AuthoredStory.asked`; the author's
+  filter is a private `_askedOf`. Beyond the plan's table, `_named` for a wash region, motion or blend reports
+  `wash` and for a particle shape or source `particles` (the same "missing option" signal; one-line reason: every
+  `_named` fallback is a word the format lacks). The blocked words also include the first answer's texts (a word
+  the repair took away is still story text) and the figures' facts (what, summary, drawing title, tags) and stage
+  set tags, a superset of the plan's list. Tests in `staging_test.dart` (group "what the AI asked for").
+- T3 done: `WriteStory(wishes:)` records in `write`/`change` (also the own-lines-lost story and late ones) through
+  `_recordWishes`, which swallows a throwing or failing log; tests in `write_story_test.dart`.
+- T4 done: `AiWishesScreen` (Copy, Clear with confirmation, empty state), the stories barrel export, the hub entry
+  `settingsAiWishes` after the AI settings; widget tests at the four sizes in EN and DE; the hub test also checks
+  that no developer entry shows without the define.

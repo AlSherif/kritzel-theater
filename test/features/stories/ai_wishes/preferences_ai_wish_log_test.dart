@@ -107,8 +107,10 @@ void main() {
     });
     SharedPreferences.setMockInitialValues({PreferencesAiWishLog.key: newer});
     await log().record(const [aurora]);
-    expect((await SharedPreferences.getInstance())
-        .getString(PreferencesAiWishLog.key), newer);
+    expect(
+        (await SharedPreferences.getInstance())
+            .getString(PreferencesAiWishLog.key),
+        newer);
     expect((await log().read()).rows,
         const [AiWishCount(AiWishKind.weather, 'fog', 1)]);
   });
