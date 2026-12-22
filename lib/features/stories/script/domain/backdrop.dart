@@ -163,7 +163,7 @@ bool _sameList<T>(List<T> a, List<T> b) {
   return true;
 }
 
-/// How a scene is entered.
+/// How a scene is entered (format v5: [Cut], [Pan] or a [Change]; the curtain is gone).
 sealed class SceneTransition {
   const SceneTransition({this.extras = JsonExtras.empty});
 
@@ -179,23 +179,116 @@ final class Cut extends SceneTransition {
 
   @override
   Duration get duration => Duration.zero;
-}
-
-/// Fades through the paper color.
-final class Fade extends SceneTransition {
-  const Fade({this.duration = TimingDefaults.fade, super.extras});
 
   @override
-  final Duration duration;
-}
-
-/// The stage curtain closes and opens.
-final class Curtain extends SceneTransition {
-  const Curtain({this.duration = TimingDefaults.curtain, super.extras});
+  bool operator ==(Object other) => other is Cut && other.extras == extras;
 
   @override
-  final Duration duration;
+  int get hashCode => Object.hash(Cut, extras);
 }
+
+/// A change through a cover (the lighting spike's transitions, format v5): between scenes (a
+/// scene's transition), and as the story's opening (from dark) and closing (to dark).
+///
+/// [kind] shapes the cover, [pace] sets its length, [colour] what it fades through, [edge] how
+/// soft a dissolve's, iris's or wipe's edge is. An [iris] opens from and closes into [at] (null:
+/// the stage's middle); a [paperWipe] goes [toward] a direction (null: to the right). A
+/// [ChangeKind.crossFade] shows the new scene through the old one and is only allowed between
+/// scenes. Under reduced motion every change plays as a plain fade at the quick pace.
+///
+/// Stored as a `fade` transition with a `change` object, so an app of format v4 plays it as a
+/// fade of [duration] (Decision 11 of plan script-format-v5). [changeExtras] are the unknown keys
+/// of that `change` object (and the raw value of a kind, pace, colour or edge this version
+/// doesn't know, which plays as its fallback).
+final class Change extends SceneTransition {
+  const Change({
+    this.kind = ChangeKind.fade,
+    this.pace = ChangePace.normal,
+    this.colour = ChangeColour.night,
+    this.edge = ChangeEdge.soft,
+    this.at,
+    this.toward,
+    this.changeExtras = JsonExtras.empty,
+    super.extras,
+  });
+
+  /// The show opens from dark with a soft paper dissolve (the lighting spike's default).
+  static const opening = Change(kind: ChangeKind.paperDissolve);
+
+  /// The show ends with a slow fade to dark and stays dark.
+  static const closing = Change(pace: ChangePace.slow);
+
+  /// Scenes change with a fade through the night colour.
+  static const between = Change();
+
+  final ChangeKind kind;
+  final ChangePace pace;
+  final ChangeColour colour;
+  final ChangeEdge edge;
+
+  /// Where an iris opens and closes; null = the stage's middle.
+  final StagePoint? at;
+
+  /// Where a paper wipe goes; null = to the right.
+  final StageDirection? toward;
+
+  /// Unknown keys of the stored `change` object, written back unchanged (ADR-0026).
+  final JsonExtras changeExtras;
+
+  /// The whole change, its pace's length.
+  @override
+  Duration get duration => pace.duration;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Change &&
+      other.kind == kind &&
+      other.pace == pace &&
+      other.colour == colour &&
+      other.edge == edge &&
+      other.at == at &&
+      other.toward == toward &&
+      other.changeExtras == changeExtras &&
+      other.extras == extras;
+
+  @override
+  int get hashCode =>
+      Object.hash(kind, pace, colour, edge, at, toward, changeExtras, extras);
+}
+
+/// The shape of a [Change]'s cover: an even [fade]; a [crossFade] (the new scene shows through
+/// the old one; between scenes only); a [paperDissolve] (the cover breaks up in paper grain); an
+/// [iris] (a soft circle opens from a point); a [paperWipe] (a torn edge wipes across).
+enum ChangeKind { fade, crossFade, paperDissolve, iris, paperWipe }
+
+/// How fast a [Change] plays (the whole change).
+enum ChangePace {
+  quick(Duration(milliseconds: 600)),
+  normal(Duration(milliseconds: 1100)),
+  slow(Duration(milliseconds: 1800));
+
+  const ChangePace(this.duration);
+
+  final Duration duration;
+
+  /// The pace whose length is nearest to [duration] (the migration of a v4 fade).
+  static ChangePace nearest(Duration duration) {
+    var best = normal;
+    for (final pace in values) {
+      if ((pace.duration - duration).abs() < (best.duration - duration).abs()) {
+        best = pace;
+      }
+    }
+    return best;
+  }
+}
+
+/// What a [Change] fades through: [black], the stage's [night] (the drawing's darkest colour,
+/// darkened; else a night blue) or warm [paper].
+enum ChangeColour { black, night, paper }
+
+/// How soft the edge of a dissolve, an iris or a wipe is.
+enum ChangeEdge { crisp, soft, dreamy }
 
 /// The camera moves [toward] the given direction: the old view slides out, the new view slides
 /// in (along x for left and right, along y for up and down).
@@ -214,6 +307,16 @@ final class Pan extends SceneTransition {
 
   @override
   final Duration duration;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Pan &&
+      other.toward == toward &&
+      other.duration == duration &&
+      other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(Pan, toward, duration, extras);
 }
 
 /// A scrolling travel that opens a scene.

@@ -11,8 +11,12 @@ import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import '../domain/story.dart';
 import 'story_format_json.dart';
+import 'story_format_lighting_writer.dart';
 
 class StoryFormatWriter {
+  late final _lighting =
+      LightingWriter(point: point, number: number, color: color);
+
   Map<String, Object?> story(Story story, String path) => withExtras({
         'id': story.id.value,
         'title': story.title,
@@ -29,6 +33,8 @@ class StoryFormatWriter {
           final brief => this.brief(brief),
         },
         'content': content(story.content, '$path.content'),
+        // New keys of format v5 come after v4's, so a v4 app writes the story back unchanged.
+        'audience': story.audience.id,
       }, story.extras);
 
   Map<String, Object?> brief(StoryBrief brief) => withExtras({
@@ -68,6 +74,9 @@ class StoryFormatWriter {
           for (final (i, scene) in script.scenes.indexed)
             this.scene(scene, '$path.scenes[$i]'),
         ],
+        'look': _lighting.storyLook(script.look),
+        'opening': _lighting.change(script.opening, '$path.opening'),
+        'closing': _lighting.change(script.closing, '$path.closing'),
       }, script.extras);
 
   Map<String, Object?> castMember(CastMember member, String path) =>
@@ -85,7 +94,7 @@ class StoryFormatWriter {
     final travel = scene.travel;
     return withExtras({
       'id': scene.id,
-      'transition': transition(scene.transition),
+      'transition': transition(scene.transition, '$path.transition'),
       'backdrop': backdrop(scene.backdrop, '$path.backdrop'),
       'onStage': [
         for (final (i, placement) in scene.onStage.indexed)
@@ -100,22 +109,22 @@ class StoryFormatWriter {
       'travel': travel == null ? null : this.travel(travel, '$path.travel'),
       'timeline': steps(scene.timeline, '$path.timeline'),
       'stageWish': scene.stageWish,
+      'look': _lighting.sceneLook(scene.look),
     }, scene.extras);
   }
 
-  Map<String, Object?> transition(SceneTransition transition) =>
-      withExtras(_transition(transition), transition.extras);
+  Map<String, Object?> transition(SceneTransition transition, String path) =>
+      withExtras(_transition(transition, path), transition.extras);
 
-  Map<String, Object?> _transition(SceneTransition transition) =>
+  /// A change is written as a fade of its pace's length with its `change` object, so an app of
+  /// format v4 plays it as a fade (Decision 11); format v5 never writes `curtain`.
+  Map<String, Object?> _transition(SceneTransition transition, String path) =>
       switch (transition) {
         Cut() => {'type': 'cut'},
-        Fade(:final duration) => {
+        Change(:final duration) => {
             'type': 'fade',
             'durationMs': duration.inMilliseconds,
-          },
-        Curtain(:final duration) => {
-            'type': 'curtain',
-            'durationMs': duration.inMilliseconds,
+            'change': _lighting.change(transition, '$path.change'),
           },
         Pan(:final toward, :final duration) => {
             'type': 'pan',
@@ -183,7 +192,8 @@ class StoryFormatWriter {
   Map<String, Object?> step(TimelineStep step, String path) => switch (step) {
         // Kept as read (ADR-0026, rule 3).
         OpaqueStep(:final json) => {...json.values},
-        _ => withExtras(_step(step, path), step.extras),
+        _ => withExtras(
+            _lighting.step(step, path) ?? _step(step, path), step.extras),
       };
 
   Map<String, Object?> _step(TimelineStep step, String path) => switch (step) {
@@ -301,6 +311,7 @@ class StoryFormatWriter {
             'direction':
                 direction == null ? null : number(direction, '$path.direction'),
             'durationMs': duration?.inMilliseconds,
+            'variant': step.variant?.id,
           },
         StageEffectEnd(:final kind) => {
             'type': 'stageEffectEnd',
@@ -310,7 +321,15 @@ class StoryFormatWriter {
             'type': 'together',
             'steps': this.steps(steps, '$path.steps'),
           },
-        OpaqueStep() => throw StateError('written by step'),
+        OpaqueStep() ||
+        LookStep() ||
+        GlowStep() ||
+        FocusStep() ||
+        LightStep() ||
+        ParticlesStep() ||
+        WashStep() ||
+        LightingEnd() =>
+          throw StateError('written by step'),
       };
 
   Map<String, Object?> point(StagePoint point, String path) => withExtras({

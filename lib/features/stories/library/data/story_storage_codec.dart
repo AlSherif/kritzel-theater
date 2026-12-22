@@ -74,6 +74,9 @@ Story decodeStory(Object? json) {
           'written by a newer app version: ${e.message}');
     }
   }
-  return StoryFormatReader(strict: version < 4, newerVersion: null)
+  return StoryFormatReader(
+          strict: version < 4,
+          newerVersion: null,
+          fromVersion: version < storyFormatVersion ? version : null)
       .document(migrateStory(json, version));
 }

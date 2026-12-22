@@ -8,7 +8,7 @@ import 'package:flame/components.dart';
 import '../../effects/effects.dart';
 
 /// The narrator's speaker cue: the stage edges darken softly (up to 25 % alpha), pulsing slowly
-/// at 0.6 Hz. Drawn above the roles and below the curtain; it never covers the figures' centre.
+/// at 0.6 Hz. Drawn above the roles and below the cover of a scene change; it never covers the figures' centre.
 class StageVignette extends PositionComponent {
   StageVignette({super.priority})
       : super(size: Vector2(StageGeometry.width, StageGeometry.height));

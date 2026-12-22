@@ -5,7 +5,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         Backdrop,
         CanvasBackdrop,
         CastMember,
-        Curtain,
+        Change,
+        Cut,
         DrawingRef,
         EnterStep,
         ExitStep,
@@ -63,7 +64,7 @@ StageDirection stageDirection(ScreenDirection direction) => switch (direction) {
     };
 
 /// The play-through of [set] ("try on stage", "Play through"): one scene per screen in path
-/// order. Scene 1 opens with the curtain, each later scene pans along its way
+/// order. Scene 1 opens with the show's opening, each later scene pans along its way
 /// ([ScreenWay.toward], any of the four directions); a way with a repeating tile opens its
 /// scene with a travel over it for [ScreenWay.loopScreens] screens: the roles that stood on the
 /// previous screen too travel along (they stay and walk while the tiles go by), the ones new on
@@ -244,9 +245,12 @@ final class _ShowBuilder {
       final here = [for (final p in onStage) p.role];
       scenes.add(Scene(
         id: 'screen-${k + 1}',
-        transition: way == null
-            ? const Curtain()
-            : Pan(toward: stageDirection(way.toward)),
+        transition: switch (way) {
+          // The show's opening reveals the first scene.
+          null when k == 0 => const Cut(),
+          null => Change.between,
+          final way => Pan(toward: stageDirection(way.toward)),
+        },
         backdrop: switch (flats[screen.id]) {
           final flat? => ImageBackdrop(flat),
           null => Backdrop.paper,

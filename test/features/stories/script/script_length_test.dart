@@ -7,14 +7,18 @@ import 'sample_script.dart';
 
 Duration ms(int milliseconds) => Duration(milliseconds: milliseconds);
 
-/// One scene entered with a cut, so only the given steps count.
+/// The story's default opening and closing, counted once for a script with scenes.
+final frame = Change.opening.duration + Change.closing.duration;
+
+/// One scene, so only the given steps count (without the opening and the closing).
 Duration lengthOf(List<TimelineStep> timeline, {Travel? travel}) =>
     estimateLength(
-        oneScene(transition: const Cut(), timeline: timeline, travel: travel));
+        oneScene(transition: const Cut(), timeline: timeline, travel: travel)) -
+    frame;
 
 void main() {
   test('the sample adds up transitions, travel and steps', () {
-    expect(estimateLength(sampleScript()), ms(45800));
+    expect(estimateLength(sampleScript()), ms(46800));
   });
 
   test('an empty script has no length', () {
@@ -32,11 +36,13 @@ void main() {
       () {
     const fast = CastMember(
         id: fox, name: 'Fox', figure: FigureRef('f'), voice: Voice(speed: 2.0));
-    Duration line(RoleId role) => estimateLength(oneScene(
+    Duration line(RoleId role) =>
+        estimateLength(oneScene(
           cast: const [fast],
           transition: const Cut(),
           timeline: [SayStep(RoleSpeaker(role), words(10))],
-        ));
+        )) -
+        frame;
     expect(line(fox), ms(2000));
     expect(line(ghost), ms(4000));
   });
@@ -67,15 +73,52 @@ void main() {
   });
 
   test('transitions add their duration; a cut adds none', () {
-    Duration withTransition(SceneTransition transition) =>
-        estimateLength(oneScene(
-            transition: transition, timeline: const [WaitStep(Duration.zero)]));
+    // The second scene's transition counts; the first scene's is covered by the opening.
+    Duration withTransition(SceneTransition transition) {
+      final one = oneScene(timeline: const [WaitStep(Duration.zero)]);
+      final second = one.scenes.single.copyWith(transition: transition);
+      return estimateLength(one.copyWith(scenes: [
+            one.scenes.single.copyWith(transition: const Pan()),
+            second,
+          ])) -
+          frame;
+    }
+
     expect(withTransition(const Cut()), Duration.zero);
-    expect(withTransition(const Fade()), ms(1000));
-    expect(withTransition(const Curtain()), ms(2000));
+    expect(withTransition(Change.between), ms(1100));
+    expect(withTransition(const Change(pace: ChangePace.quick)), ms(600));
+    expect(withTransition(const Change(pace: ChangePace.slow)), ms(1800));
     expect(withTransition(const Pan()), ms(2000));
+  });
+
+  test('the opening and the closing count by their pace, once per story', () {
+    final one = oneScene(transition: const Cut(), timeline: const []);
+    expect(estimateLength(one), ms(1100 + 1800));
     expect(
-        withTransition(const Fade(duration: Duration(seconds: 4))), ms(4000));
+        estimateLength(one.copyWith(
+            opening: const Change(pace: ChangePace.quick),
+            closing: const Change(pace: ChangePace.normal))),
+        ms(600 + 1100));
+    expect(estimateLength(one.copyWith(scenes: const [])), Duration.zero);
+  });
+
+  test('a look takes its pace; the other lighting steps take none', () {
+    expect(
+      lengthOf([
+        const LookStep(weather: LookIds.rainy),
+        const LookStep(time: LookIds.night, pace: ChangePace.quick),
+        const GlowStep(RoleTarget(fox)),
+        const FocusStep(RoleTarget(fox)),
+        const LightStep(LightSourceTarget(LookId('lamp')), RoleTarget(fox)),
+        const ParticlesStep(ParticlesKind.magic, from: RoleTarget(fox)),
+        WashStep(WashSpec()),
+        const LightingEnd(),
+        const StageEffectStep(StageEffectKind.thunder),
+        const StageEffectStep(StageEffectKind.rainbow),
+      ]),
+      // 1.1 + 0.6 + 1 (thunder) + 1 (rainbow fades in)
+      ms(1100 + 600 + 1000 + 1000),
+    );
   });
 
   group('travel', () {
@@ -121,7 +164,7 @@ void main() {
         transition: const Cut(),
         timeline: [SayStep(const RoleSpeaker(fox), words(10))],
       );
-      expect(estimateLength(script), ms(4000), reason: 'speed $speed');
+      expect(estimateLength(script) - frame, ms(4000), reason: 'speed $speed');
     }
   });
 

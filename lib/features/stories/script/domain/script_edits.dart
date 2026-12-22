@@ -212,24 +212,15 @@ EditResult removeRecording(StoryScript script, LinePath path) {
 }
 
 /// [script] from its scene at [index] on, for "Play from this scene": the scenes before are left
-/// out, and a first scene entered with a [Pan] (which needs a scene before it) opens with the
-/// curtain instead. The script itself is unchanged. Throws a [RangeError] for an index outside
+/// out, and a first scene entered with a [Pan] (which needs a scene before it) is cut to
+/// instead (the story's opening covers it). The script itself is unchanged. Throws a [RangeError] for an index outside
 /// the scenes.
 StoryScript scriptFromScene(StoryScript script, int index) {
   RangeError.checkValidIndex(index, script.scenes, 'index');
   final scenes = script.scenes.sublist(index);
   final first = scenes.first;
   if (first.transition is Pan) {
-    scenes[0] = Scene(
-      id: first.id,
-      transition: const Curtain(),
-      backdrop: first.backdrop,
-      onStage: first.onStage,
-      travel: first.travel,
-      timeline: first.timeline,
-      stageWish: first.stageWish,
-      extras: first.extras,
-    );
+    scenes[0] = first.copyWith(transition: const Cut());
   }
   return _withScenes(script, scenes);
 }
@@ -275,24 +266,18 @@ EditResult swapRoleFigure(StoryScript script, RoleId role, FigureRef figure) {
   if (cast.figure == figure) return Unchanged(script);
   return checkedEdit(
       script,
-      StoryScript(
-        cast: [
-          for (final member in script.cast)
-            if (member.id != role)
-              member
-            else
-              CastMember(
-                  id: member.id,
-                  name: member.name,
-                  figure: figure,
-                  voice: member.voice,
-                  extras: member.extras),
-        ],
-        scenes: script.scenes,
-        mood: script.mood,
-        style: script.style,
-        extras: script.extras,
-      ));
+      script.copyWith(cast: [
+        for (final member in script.cast)
+          if (member.id != role)
+            member
+          else
+            CastMember(
+                id: member.id,
+                name: member.name,
+                figure: figure,
+                voice: member.voice,
+                extras: member.extras),
+      ]));
 }
 
 /// Lets [figure] play [role] in the scene [scene] only (its placement's figure); null, or the
@@ -385,16 +370,7 @@ Placement _placement(Placement p,
 
 /// [scene] with a new [backdrop] or [onStage]; the rest as it is.
 Scene _scene(Scene scene, {Backdrop? backdrop, List<Placement>? onStage}) =>
-    Scene(
-      id: scene.id,
-      transition: scene.transition,
-      backdrop: backdrop ?? scene.backdrop,
-      onStage: onStage ?? scene.onStage,
-      travel: scene.travel,
-      timeline: scene.timeline,
-      stageWish: scene.stageWish,
-      extras: scene.extras,
-    );
+    scene.copyWith(backdrop: backdrop, onStage: onStage);
 
 /// [after] as the edit's result, unless it brings in a blocking issue [before] didn't have.
 /// For the part's other edit operations (`script_texts.dart`); not exported.
@@ -428,12 +404,8 @@ EditResult _replaceLine(
       if (scene.id != path.scene)
         scene
       else
-        Scene(
-          id: scene.id,
-          transition: scene.transition,
-          backdrop: scene.backdrop,
-          onStage: scene.onStage,
-          travel: switch (scene.travel) {
+        scene.copyWith(
+          travel: () => switch (scene.travel) {
             final travel? when path.travel => Travel(
                 tile: travel.tile,
                 screens: travel.screens,
@@ -446,19 +418,13 @@ EditResult _replaceLine(
             final travel => travel,
           },
           timeline: path.travel ? scene.timeline : replaced(scene.timeline),
-          stageWish: scene.stageWish,
-          extras: scene.extras,
         ),
   ];
   return checkedEdit(script, _withScenes(script, scenes));
 }
 
-StoryScript _withScenes(StoryScript script, List<Scene> scenes) => StoryScript(
-    cast: script.cast,
-    scenes: scenes,
-    mood: script.mood,
-    style: script.style,
-    extras: script.extras);
+StoryScript _withScenes(StoryScript script, List<Scene> scenes) =>
+    script.copyWith(scenes: scenes);
 
 /// The blocking issues of [after] whose kind [before] didn't have: an edit never makes a story
 /// break a rule it kept (a stored story that already breaks a later, tighter limit stays

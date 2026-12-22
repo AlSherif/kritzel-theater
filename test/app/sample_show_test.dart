@@ -80,8 +80,10 @@ void main() {
                 .whereType<CanvasBackdrop>()
                 .where((canvas) => canvas.items.isNotEmpty),
             isNotEmpty);
+        expect(scenes.first.transition, isA<Cut>(),
+            reason: 'the opening reveals the first scene');
         expect(scenes.map((s) => s.transition.runtimeType),
-            containsAll([Curtain, Fade, Pan]));
+            containsAll([Change, Pan]));
         expect(scenes.where((s) => s.travel != null), hasLength(1));
       });
 

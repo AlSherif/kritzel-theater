@@ -90,7 +90,7 @@ class TheaterScreen extends ConsumerStatefulWidget {
   ConsumerState<TheaterScreen> createState() => _TheaterScreenState();
 }
 
-/// Letterbox color around the stage: a dark theater curtain.
+/// Letterbox color around the stage: a dark theater red.
 const _letterbox = Color(0xFF2A0E14);
 
 class _TheaterScreenState extends ConsumerState<TheaterScreen> {
@@ -100,6 +100,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     images: widget.images,
     mood: widget.script.script.mood,
     style: widget.script.script.style,
+    opening: widget.script.script.opening,
   );
   late final VoiceSource _voice =
       widget.voice ?? ref.read(deviceVoiceProvider)();

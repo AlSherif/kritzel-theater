@@ -9,9 +9,12 @@ import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import '../../stage_sets/stage_sets.dart' show StageSetId;
 import '../domain/story.dart';
+import '../domain/story_audience.dart';
 import 'story_format_json.dart';
+import 'story_format_lighting_reader.dart';
 
-/// The step types this version knows; any other is kept as an [OpaqueStep] (format v4).
+/// The step types this version knows; any other is kept as an [OpaqueStep] (format v4). The
+/// lighting steps of format v5 are [LightingReader.stepTypes].
 const storyStepTypes = {
   'say': ['speaker', 'text', 'recording'],
   'enter': ['role', 'to', 'from', 'scale', 'durationMs'],
@@ -33,19 +36,26 @@ const storyStepTypes = {
     'at',
     'direction',
     'durationMs',
+    'variant',
   ],
   'stageEffectEnd': ['kind'],
   'together': ['steps'],
+  ...LightingReader.stepTypes,
 };
 
-class StoryFormatReader {
-  StoryFormatReader({required this.strict, required this.newerVersion});
-
-  /// Versions 1 to 3: unknown keys, steps, marks, moods and styles are rejected as before.
-  final bool strict;
+class StoryFormatReader extends JsonReading {
+  StoryFormatReader(
+      {required super.strict, required this.newerVersion, this.fromVersion});
 
   /// The version of a document from a newer app, read as far as understood; null otherwise.
   final int? newerVersion;
+
+  /// The version an older document was written in, before the migrations (null: the current
+  /// one or newer). A step of a type new in version 5 in a version 4 document was an
+  /// [OpaqueStep] there and stays one when it doesn't read.
+  final int? fromVersion;
+
+  late final _lighting = LightingReader(strict: strict);
 
   Story document(Map<String, Object?> json) {
     final doc = object(json, r'$', const ['format', 'version', 'story']);
@@ -66,6 +76,7 @@ class StoryFormatReader {
       'basedOn',
       'brief',
       'content',
+      'audience',
     ]);
     return Story(
       id: StoryId(string(o['id'], o.at('id'))),
@@ -82,6 +93,7 @@ class StoryFormatReader {
           (json, path) => StoryId(string(json, path))),
       brief: nullable(o['brief'], o.at('brief'), brief),
       content: content(o['content'], o.at('content')),
+      audience: audience(o['audience'], o.at('audience')),
       extras: o.extras,
       documentExtras: documentExtras,
       newerFormatVersion: newerVersion,
@@ -105,6 +117,15 @@ class StoryFormatReader {
       invalidAt(path, 'more than ${SystemMark.maxCount} marks');
     }
     return marks;
+  }
+
+  /// The story's audience (format v5): an open id, rejected when it isn't well-formed.
+  StoryAudience audience(Object? json, String path) {
+    final id = string(json, path);
+    if (!StoryAudience.isWellFormed(id)) {
+      invalidAt(path, 'not a well-formed audience');
+    }
+    return StoryAudience(id);
   }
 
   StoryBrief brief(Object? json, String path) {
@@ -140,7 +161,15 @@ class StoryFormatReader {
   }
 
   StoryScript script(Object? json, String path) {
-    final o = object(json, path, const ['mood', 'style', 'cast', 'scenes']);
+    final o = object(json, path, const [
+      'mood',
+      'style',
+      'cast',
+      'scenes',
+      'look',
+      'opening',
+      'closing',
+    ]);
     // An unknown mood or style plays as the default and is kept as read (ADR-0026, rule 2a).
     final raw = <String, Object?>{};
     T open<T extends Enum>(List<T> values, String key, T fallback) {
@@ -157,6 +186,9 @@ class StoryFormatReader {
       style: open(StoryStyle.values, 'style', StoryStyle.paper),
       cast: list(o['cast'], o.at('cast'), castMember),
       scenes: list(o['scenes'], o.at('scenes'), scene),
+      look: _lighting.storyLook(o['look'], o.at('look')),
+      opening: _lighting.change(o['opening'], o.at('opening')),
+      closing: _lighting.change(o['closing'], o.at('closing')),
       extras: JsonExtras({...o.extras.values, ...raw}),
     );
   }
@@ -186,6 +218,7 @@ class StoryFormatReader {
       'travel',
       'timeline',
       'stageWish',
+      'look',
     ]);
     final travel = o['travel'];
     return Scene(
@@ -196,26 +229,27 @@ class StoryFormatReader {
       travel: travel == null ? null : this.travel(travel, o.at('travel')),
       timeline: list(o['timeline'], o.at('timeline'), step),
       stageWish: nullable(o['stageWish'], o.at('stageWish'), string),
+      look: _lighting.sceneLook(o['look'], o.at('look')),
       extras: o.extras,
     );
   }
 
+  /// A scene's transition (format v5): a cut, a pan, or a change written as a fade with its
+  /// `change` object, so that an app of format v4 plays it as a fade (Decision 11; `durationMs`
+  /// is the pace's length, read and written again from the pace).
   SceneTransition transition(Object? json, String path) {
     final (type, o) = variant(json, path, const {
       'cut': [],
-      'fade': ['durationMs'],
-      'curtain': ['durationMs'],
+      'fade': ['durationMs', 'change'],
       'pan': ['toward', 'durationMs'],
     });
     final extras = o.extras;
     return switch (type) {
       'cut' => extras.isEmpty ? const Cut() : Cut(extras: extras),
-      'fade' => Fade(
-          duration: duration(o['durationMs'], o.at('durationMs')),
-          extras: extras),
-      'curtain' => Curtain(
-          duration: duration(o['durationMs'], o.at('durationMs')),
-          extras: extras),
+      'fade' => () {
+          duration(o['durationMs'], o.at('durationMs'));
+          return _lighting.change(o['change'], o.at('change'), extras: extras);
+        }(),
       _ => Pan(
           toward: direction(o['toward'], o.at('toward')),
           duration: duration(o['durationMs'], o.at('durationMs')),
@@ -313,7 +347,8 @@ class StoryFormatReader {
       if (type is String && !storyStepTypes.containsKey(type)) {
         return OpaqueStep(JsonExtras(json));
       }
-      if (newerVersion != null) {
+      if (newerVersion != null ||
+          (fromVersion == 4 && LightingReader.stepTypes.containsKey(type))) {
         try {
           return _knownStep(json, path);
         } on StoryFormatException {
@@ -408,6 +443,8 @@ class StoryFormatReader {
           at: nullable(o['at'], o.at('at'), point),
           direction: nullable(o['direction'], o.at('direction'), number),
           duration: nullable(o['durationMs'], o.at('durationMs'), duration),
+          variant: nullable(o['variant'], o.at('variant'),
+              (json, path) => LookId(string(json, path))),
           extras: extras,
         );
       case 'stageEffectEnd':
@@ -415,9 +452,11 @@ class StoryFormatReader {
             nullable(o['kind'], o.at('kind'),
                 (json, path) => enumValue(StageEffectKind.values, json, path)),
             extras: extras);
-      default:
+      case 'together':
         return TogetherStep(list(o['steps'], o.at('steps'), step),
             extras: extras);
+      default:
+        return _lighting.step(type, o);
     }
   }
 
@@ -433,101 +472,4 @@ class StoryFormatReader {
         RoleSpeaker(RoleId(string(o['role'], o.at('role'))), extras: o.extras),
     };
   }
-
-  StagePoint point(Object? json, String path) {
-    final o = object(json, path, const ['x', 'y']);
-    return StagePoint(number(o['x'], o.at('x')), number(o['y'], o.at('y')),
-        extras: o.extras);
-  }
-
-  // --- Shapes and scalars ---
-
-  /// [json] as an object with [keys]: a missing key fails at its path; an unknown key fails
-  /// at its path in a [strict] read and is kept in [JsonObject.extras] otherwise (ADR-0026).
-  JsonObject object(Object? json, String path, List<String> keys) {
-    if (json is! Map<String, Object?>) invalidAt(path, 'expected an object');
-    for (final key in keys) {
-      if (!json.containsKey(key)) invalidAt('$path.$key', 'missing key');
-    }
-    if (strict) {
-      for (final key in json.keys) {
-        if (!keys.contains(key)) invalidAt(childPath(path, key), 'unknown key');
-      }
-    }
-    return JsonObject((map: json, path: path, keys: keys));
-  }
-
-  /// [json] as an object with a `"type"` discriminator naming one of [variants], each with its
-  /// other keys. Returns the type and the checked object.
-  (String, JsonObject) variant(
-      Object? json, String path, Map<String, List<String>> variants) {
-    if (json is! Map<String, Object?>) invalidAt(path, 'expected an object');
-    if (!json.containsKey('type')) invalidAt('$path.type', 'missing key');
-    final type = json['type'];
-    if (type is! String) invalidAt('$path.type', 'expected a string');
-    final keys = variants[type];
-    if (keys == null) invalidAt('$path.type', 'unknown type');
-    return (type, object(json, path, ['type', ...keys]));
-  }
-
-  List<T> list<T>(
-      Object? json, String path, T Function(Object? json, String path) item) {
-    if (json is! List<Object?>) invalidAt(path, 'expected an array');
-    return [for (final (i, e) in json.indexed) item(e, '$path[$i]')];
-  }
-
-  String string(Object? json, String path) =>
-      json is String ? json : invalidAt(path, 'expected a string');
-
-  double number(Object? json, String path) =>
-      json is num ? json.toDouble() : invalidAt(path, 'expected a number');
-
-  int integer(Object? json, String path) =>
-      asInt(json) ?? invalidAt(path, 'expected an integer');
-
-  Duration duration(Object? json, String path) =>
-      Duration(milliseconds: integer(json, path));
-
-  int color(Object? json, String path) {
-    if (json is! String || !colorPattern.hasMatch(json)) {
-      invalidAt(path, 'expected a color #AARRGGBB');
-    }
-    return int.parse(json.substring(1), radix: 16);
-  }
-
-  DateTime date(Object? json, String path) {
-    final parsed = json is String && datePattern.hasMatch(json)
-        ? DateTime.tryParse(json)
-        : null;
-    if (parsed == null || !parsed.isUtc) {
-      invalidAt(path, 'expected an ISO 8601 UTC date ending in Z');
-    }
-    return parsed;
-  }
-
-  /// [json] if it is null, else [read] of it.
-  T? nullable<T>(Object? json, String path,
-          T Function(Object? json, String path) read) =>
-      json == null ? null : read(json, path);
-
-  /// The value of [values] whose name is [json].
-  T enumValue<T extends Enum>(List<T> values, Object? json, String path) {
-    for (final value in values) {
-      if (value.name == json) return value;
-    }
-    invalidAt(
-        path, 'expected one of ${values.map((v) => '"${v.name}"').join(', ')}');
-  }
-
-  Facing facing(Object? json, String path) =>
-      enumValue(Facing.values, json, path);
-
-  StageDirection direction(Object? json, String path) =>
-      enumValue(StageDirection.values, json, path);
-
-  StageSide side(Object? json, String path) => switch (json) {
-        'left' => StageSide.left,
-        'right' => StageSide.right,
-        _ => invalidAt(path, 'expected "left" or "right"'),
-      };
 }
