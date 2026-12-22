@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/figure_light_glow.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
@@ -30,12 +31,17 @@ class LightImages implements TheaterImages {
   LightImages(this.png, {this.words = const {}, this.sources = const {}});
 
   final Uint8List png;
+
+  /// How often each figure was asked for.
+  final Map<String, int> asked = {};
   final Map<String, LightWords> words;
   final Map<DrawingRef, List<StageLightSource>> sources;
 
   @override
-  Future<FigureImage?> figure(FigureRef figure) async =>
-      FigureImage(png, light: words[figure.id]);
+  Future<FigureImage?> figure(FigureRef figure) async {
+    asked.update(figure.id, (n) => n + 1, ifAbsent: () => 1);
+    return FigureImage(png, light: words[figure.id]);
+  }
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => png;
@@ -326,6 +332,93 @@ void main() {
           game.grade.pools.any((p) =>
               (p.at - game.figures[wizard]!.stageBounds.center).distance < 1),
           isTrue);
+    });
+  });
+
+  group('review fixes', () {
+    test('a layer figure that is also a role is read once', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      late LightImages images;
+      final game = await initializeGame(() {
+        images = LightImages(png, words: {
+          'fig-wand': LightWords('magic', glow: const ['changing']),
+        }, sources: {
+          screen: [
+            LayerLight(const FigureRef('fig-fox'), LightWords('sun'),
+                x: 0.85, y: 0.3, scale: 0.5),
+          ],
+        });
+        return TheaterGame(cast: castWithWand, scenes: scenes, images: images)
+          ..useLooks(catalog);
+      });
+      await play(game, 0, scenes[0]);
+      expect(images.asked['fig-fox'], 1);
+    });
+
+    test('a mask glow holds its own handle on the layer\'s image', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      final view = game.descendants().whereType<BackdropComponent>().first;
+      final sun = view.lightItems
+          .firstWhere((l) => l.light.light.kind == 'sun')
+          .item
+          .sprite!
+          .image;
+      final glow = game.lights.sourceGlows
+          .whereType<LightGlow>()
+          .firstWhere((g) => g.mask != null && g.mask!.isCloneOf(sun));
+      expect(identical(glow.mask, sun), isFalse);
+      expect(glow.ownsMask, isTrue);
+    });
+
+    test('the time\'s light starts from the drawn moon after a pan', () async {
+      final scenes = [
+        lightScene('day', SceneLook()),
+        Scene(
+          id: 'moonlit',
+          transition: const Pan(duration: Duration(seconds: 1)),
+          backdrop: const ImageBackdrop(screen),
+          look: SceneLook(time: const LookId('moonlitNight'), lightOn: fox),
+          onStage: const [
+            Placement(role: fox, at: StagePoint(0.25, 0.85)),
+            Placement(role: wizard, at: StagePoint(0.75, 0.85)),
+          ],
+        ),
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      final panned = game.beginScene(1, scenes[1]);
+      await advance(game, const Duration(seconds: 3));
+      await panned;
+      final light = game.lights.timeLight!;
+      // The moon layer stands at 0.15 × the stage's width, 0.3 × its height.
+      expect(light.origin.dx, inInclusiveRange(0, 0.4 * 1600));
+      expect(light.origin.dy, inInclusiveRange(0, 0.6 * 900));
+    });
+
+    test('steps aim at a scenery figure without a light word', () async {
+      const tree = FigureRef('tree');
+      final scenes = [
+        lightScene('day', SceneLook(),
+            backdrop: CanvasBackdrop(items: const [
+              BackdropItem(figure: tree, at: StagePoint(0.5, 0.8)),
+            ])),
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await advance(game, const Duration(milliseconds: 500));
+      final before = game.lights.sourceGlows.length;
+      expect(game.lights.boundsOf(const FigureTarget(tree)), isNotNull);
+      await game.effect(const GlowStep(FigureTarget(tree)));
+      game.update(0.1);
+      expect(game.lights.sourceGlows.length, before + 1);
+      await game.effect(const LightingEnd(kind: LightingKind.glow));
+      game.update(0.1);
+      expect(game.lights.sourceGlows.length, before,
+          reason: 'it glows only while a step lights it');
+      expect(game.lights.sources.map((s) => s.light.kind),
+          isNot(contains('magic')));
     });
   });
 

@@ -34,9 +34,13 @@ import 'figure_light_glow.dart';
 /// relative to the view), the layer or canvas item that shows it (null: painted on the drawing),
 /// and the glow drawn for it now.
 class _Source {
-  _Source(this.light, this.box, {this.item, this.figure});
+  _Source(this.light, this.box,
+      {this.item, this.figure, this.stepOnly = false});
 
   final LightWords light;
+
+  /// A scenery figure without a light word: it glows only while a glow step lights it.
+  final bool stepOnly;
   final ui.Rect box;
   final SpriteComponent? item;
   final FigureRef? figure;
@@ -184,6 +188,10 @@ class StageLights extends PositionComponent {
     _dirty = true;
   }
 
+  /// The attached view came to rest (the end of a pan): what depends on where its drawn lights
+  /// stand on the stage (the time's light from a drawn sun or moon) is placed again.
+  void settle() => _dirty = true;
+
   /// The line playing now: [role]'s (null: the narrator) with the cue [style]; null: none.
   void speaker(({RoleId? role, SpeakerCueStyle style})? line) =>
       _speaker = line;
@@ -195,6 +203,9 @@ class StageLights extends PositionComponent {
   void glow(GlowStep step) {
     final key = _keyOf(step.target);
     if (key == null) return;
+    if (step.target is FigureTarget && _sourceOf(step.target) == null) {
+      _sceneryOf(step.target);
+    }
     final strength = switch (step.strength) {
       LookStrength.off => null,
       final s => lightStrengthOf(s.name),
@@ -247,7 +258,8 @@ class StageLights extends PositionComponent {
             return ui.Rect.fromCenter(
                 center: ui.Offset(c.x, c.y), width: 120, height: 120);
           }(),
-        LightSourceTarget() || FigureTarget() => switch (_sourceOf(target)) {
+        LightSourceTarget() || FigureTarget() => switch (
+              _sourceOf(target) ?? _sceneryOf(target)) {
             final s? => s.box.shift(_offset),
             null => target is LightSourceTarget && target.kind.id == 'moon'
                 ? _cornerBody(moon: true)
@@ -256,6 +268,27 @@ class StageLights extends PositionComponent {
                     : null,
           },
       };
+
+  /// A scenery figure of the view without a light word, as a source a glow step can light (a
+  /// magic glow in the step's colour, as a role gets): kept with the view's sources once found.
+  _Source? _sceneryOf(LightTarget target) {
+    if (target is! FigureTarget) return null;
+    final view = _view;
+    if (view == null) return null;
+    if (view.backdrop case CanvasBackdrop(:final items)) {
+      for (final (i, item) in items.indexed) {
+        if (item.figure != target.figure || i >= view.items.length) continue;
+        final shown = view.items[i];
+        final source = _Source(LightWords('magic'), _localBox(shown),
+            item: shown is SpriteComponent ? shown : null,
+            figure: item.figure,
+            stepOnly: true);
+        _sources.add(source);
+        return source;
+      }
+    }
+    return null;
+  }
 
   ui.Rect? _cornerBody({required bool moon}) {
     final corner = _corner;
@@ -432,7 +465,7 @@ class StageLights extends PositionComponent {
                   : skyTimeOf(_look)),
           _look.glow);
     }
-    if (lightsOff || s.light.optional) return null;
+    if (s.stepOnly || lightsOff || s.light.optional) return null;
     if (!skyBodyShown(s.light.kind, _look.time,
         asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
       return null;
@@ -501,12 +534,13 @@ class StageLights extends PositionComponent {
           glow.look = look;
         } else {
           if (s.glow case final Fading old) old.stop();
-          final image = s.item?.sprite?.image;
+          // Its own handle on the item's image: the scene's drawings may dispose theirs while
+          // this glow still fades out.
+          final image = s.item?.sprite?.image.clone();
           s.glow = LightGlow(
             look: look,
             box: s.box,
             mask: image,
-            ownsMask: false,
             mirrored: (s.item?.scale.x ?? 1) < 0,
             style: style,
             reduceMotion: _reduceMotion,
@@ -539,7 +573,8 @@ class StageLights extends PositionComponent {
   /// The drawn sky bodies' kinds (shown or hidden: a hidden drawn sun still keeps the corner
   /// sun away).
   Set<LightSourceKind> get _drawnKinds => {
-        for (final s in _sources) s.kind,
+        for (final s in _sources)
+          if (!s.stepOnly) s.kind,
         for (final role in figures().keys)
           if (roleLight(role) case final words?) lightKindOf(words.kind),
       };
@@ -556,9 +591,13 @@ class StageLights extends PositionComponent {
       time: time,
       drawn: _drawnKinds,
       busyLeft: _sources.any((s) =>
-          s.box.center.dx < 0.25 * size.x && s.box.center.dy < 0.3 * size.y),
+          !s.stepOnly &&
+          s.box.center.dx < 0.25 * size.x &&
+          s.box.center.dy < 0.3 * size.y),
       busyRight: _sources.any((s) =>
-          s.box.center.dx > 0.75 * size.x && s.box.center.dy < 0.3 * size.y),
+          !s.stepOnly &&
+          s.box.center.dx > 0.75 * size.x &&
+          s.box.center.dy < 0.3 * size.y),
     );
     final drawnSun = _sources
         .where((s) =>
@@ -933,7 +972,7 @@ class StageLights extends PositionComponent {
 
   /// The scene's light sources: their light words, and whether a layer or item shows them.
   List<({LightWords light, double shown, bool glows})> get sources => [
-        for (final s in _sources)
+        for (final s in _sources.where((s) => !s.stepOnly))
           (
             light: s.light,
             shown: s.item?.opacity ?? 1,
