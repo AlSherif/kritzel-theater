@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../domain/light_rules.dart';
 import '../domain/look_grade.dart';
@@ -106,9 +107,14 @@ class StageGrade extends PositionComponent {
   double get stageLevel => _stageLevel;
 
   /// Whether the grade changes anything now.
-  bool get active =>
+  bool get active => _shadeDarkness > 0.001 || _graded;
+
+  /// Whether the grade changes anything but the shade now: only then the stage is drawn into a
+  /// layer for the shader. A shade alone is a dark overlay with a lit hole, drawn over the
+  /// stage in one pass (a full-stage shader layer for each frame of every line costs too much
+  /// on a slow GPU, plan lights-and-toolkit).
+  bool get _graded =>
       _darkness > 0.001 ||
-      _shadeDarkness > 0.001 ||
       (_stageLevel - 1).abs() > 0.001 ||
       (_saturation - 1).abs() > 0.001 ||
       (_contrast - 1).abs() > 0.001 ||
@@ -181,6 +187,8 @@ class StageGrade extends PositionComponent {
   void onRemove() {
     _shader?.dispose();
     _shader = null;
+    _edge?.image.dispose();
+    _edge = null;
     super.onRemove();
   }
 
@@ -191,6 +199,11 @@ class StageGrade extends PositionComponent {
       return;
     }
     final rect = ui.Offset.zero & size.toSize();
+    if (usesShader && !_graded) {
+      super.renderTree(canvas);
+      _shadeOverlay(canvas, rect);
+      return;
+    }
     if (usesShader) {
       final shader = _shader ??= _program!.fragmentShader();
       final scale = canvas.getTransform()[0].abs() * devicePixelRatio;
@@ -316,6 +329,90 @@ class StageGrade extends PositionComponent {
     }
     m.addAll(const [0, 0, 0, 1, 0]);
     return m;
+  }
+
+  /// The shade alone, as the shader draws it: black at the shade's darkness outside the lit
+  /// ellipse, easing in over its softness (the shader's smoothstep); the whole stage evenly for
+  /// an empty ellipse. The ellipse's edge is an image drawn once per softness (at full
+  /// darkness, faded here); around it the stage is darkened with plain rectangles.
+  void _shadeOverlay(ui.Canvas canvas, ui.Rect rect) {
+    final darkness = _shadeDarkness.clamp(0.0, 1.0);
+    final dark = ui.Paint()
+      ..color = ui.Color.from(alpha: darkness, red: 0, green: 0, blue: 0);
+    final shade = _shadeRect;
+    if (shade.width <= 0 || shade.height <= 0) {
+      canvas.drawRect(rect, dark);
+      return;
+    }
+    final outer = 1 + math.max<double>(shadeSoftness, 0.01);
+    final edge = ui.Rect.fromCenter(
+        center: shade.center,
+        width: shade.width * outer,
+        height: shade.height * outer);
+    final inside = edge.intersect(rect);
+    if (inside.isEmpty) {
+      canvas.drawRect(rect, dark);
+      return;
+    }
+    // Above, below, left and right of the edge's box.
+    for (final r in [
+      ui.Rect.fromLTRB(rect.left, rect.top, rect.right, inside.top),
+      ui.Rect.fromLTRB(rect.left, inside.bottom, rect.right, rect.bottom),
+      ui.Rect.fromLTRB(rect.left, inside.top, inside.left, inside.bottom),
+      ui.Rect.fromLTRB(inside.right, inside.top, rect.right, inside.bottom),
+    ]) {
+      if (r.width > 0 && r.height > 0) canvas.drawRect(r, dark);
+    }
+    final image = _shadeEdge(outer);
+    canvas
+      ..save()
+      ..clipRect(rect)
+      ..drawImageRect(
+          image,
+          ui.Rect.fromLTWH(
+              0, 0, image.width.toDouble(), image.height.toDouble()),
+          edge,
+          ui.Paint()
+            ..color = ui.Color.from(alpha: darkness, red: 0, green: 0, blue: 0)
+            ..filterQuality = ui.FilterQuality.low)
+      ..restore();
+  }
+
+  /// Draws the shade alone over [rect] as the shader path does when nothing else is graded.
+  @visibleForTesting
+  void paintShadeOverlay(ui.Canvas canvas, ui.Rect rect) =>
+      _shadeOverlay(canvas, rect);
+
+  ({double outer, ui.Image image})? _edge;
+
+  /// The shade's edge at full darkness: clear inside the unit circle, black from [outer] on
+  /// (radius [outer] = the image's half width), the smoothstep between in eight stops.
+  ui.Image _shadeEdge(double outer) {
+    final cached = _edge;
+    if (cached != null && cached.outer == outer) return cached.image;
+    cached?.image.dispose();
+    const size = 128.0, half = size / 2;
+    ui.Color black(double t) =>
+        ui.Color.from(alpha: t * t * (3 - 2 * t), red: 0, green: 0, blue: 0);
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawRect(
+        const ui.Rect.fromLTWH(0, 0, size, size),
+        ui.Paint()
+          ..shader = ui.Gradient.radial(const ui.Offset(half, half), half, [
+            black(0),
+            for (var i = 0; i <= 8; i++) black(i / 8),
+          ], [
+            0,
+            for (var i = 0; i <= 8; i++) (1 + (outer - 1) * i / 8) / outer,
+          ]));
+    final picture = recorder.endRecording();
+    try {
+      final image = picture.toImageSync(size.toInt(), size.toInt());
+      _edge = (outer: outer, image: image);
+      return image;
+    } finally {
+      picture.dispose();
+    }
   }
 
   /// The flat multiply of the effects spike, with the shade as a radial gradient and the pools

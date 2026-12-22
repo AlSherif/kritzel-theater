@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
@@ -330,6 +331,34 @@ void main() {
     });
 
     testWithGame<FlameGame>(
+        'a soft glow is drawn once per colour, then only faded', newGame,
+        (game) async {
+      final glow = LightGlow(
+          look: glowFor(LightSourceKind.sun, time: SkyTime.day), box: _box);
+      await game.ensureAdd(glow);
+      await run(game, 1.3);
+      renderOnce(game);
+      final first = glow.softHalo;
+      expect(first, isNotNull);
+      glow.look = shadedGlow(glow.look, 0.5);
+      await run(game, 0.5);
+      renderOnce(game);
+      expect(identical(glow.softHalo, first), isTrue,
+          reason: 'only the strength changed');
+      glow.look = glowFor(LightSourceKind.lamp, time: SkyTime.night);
+      renderOnce(game);
+      // (The first image is disposed: compare identities only.)
+      expect(identical(glow.softHalo, first), isFalse);
+      // The halo's middle in the glow's colour, at its full strength.
+      final data = (await glow.softHalo!.toByteData())!;
+      final middle = (64 * 128 + 64) * 4;
+      final colour = ui.Color(glow.look.colour);
+      expect(data.getUint8(middle + 3), closeTo(0.45 * 255, 3));
+      expect(data.getUint8(middle) / data.getUint8(middle + 3),
+          closeTo(colour.r, 0.05));
+    });
+
+    testWithGame<FlameGame>(
         'the corner sky adds a moon and stars by night', newGame, (game) async {
       final sky = CornerSky(
           time: SkyTime.night,
@@ -378,6 +407,41 @@ void main() {
       grade.shadeTarget = null;
       await run(game, 0.5);
       expect(grade.shadeDarkness, 0);
+    });
+
+    testWithGame<FlameGame>(
+        'the shade alone is an overlay: dark outside the lit ellipse, even for the narrator',
+        newGame, (game) async {
+      final grade = StageGrade()..shadeSeconds = 0;
+      await game.ensureAdd(grade);
+      grade
+        ..shadeTarget = const ui.Rect.fromLTWH(600, 200, 400, 400)
+        ..shadeDarknessTarget = 0.5
+        ..shadeSoftness = 0.5;
+      await run(game, 0.1);
+      Future<ByteData> paint() async {
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder)..scale(0.1);
+        grade.paintShadeOverlay(
+            canvas, const ui.Rect.fromLTWH(0, 0, 1600, 900));
+        final image = await recorder.endRecording().toImage(160, 90);
+        return (await image.toByteData())!;
+      }
+
+      int alphaAt(ByteData data, int x, int y) =>
+          data.getUint8((y * 160 + x) * 4 + 3);
+      var data = await paint();
+      expect(alphaAt(data, 80, 40), lessThan(5), reason: 'lit in the ellipse');
+      expect(alphaAt(data, 2, 2), closeTo(128, 4),
+          reason: 'dark in the corner');
+      expect(alphaAt(data, 80, 88), closeTo(128, 4), reason: 'dark below');
+      // Between the ellipse and the end of its soft edge: partly dark.
+      expect(alphaAt(data, 80 + 25, 40), inExclusiveRange(5, 124));
+      grade.shadeTarget = ui.Rect.zero;
+      await run(game, 0.1);
+      data = await paint();
+      expect(alphaAt(data, 80, 40), closeTo(128, 4));
+      expect(alphaAt(data, 2, 2), closeTo(128, 4));
     });
 
     for (final style in EffectStyle.values) {
