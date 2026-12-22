@@ -342,6 +342,32 @@ void main() {
     }
   });
 
+  test('a repair round sends the answer without its unused fields', () {
+    final answer = answerOf('write_unknown_look');
+    final compact = compactAnswer(answer);
+    final step = ((compact['scenes']! as List).first as Map)['steps'][0] as Map;
+    expect(step, {
+      'action': 'say',
+      'who': 'narrator',
+      'text': 'Hoppel sucht seinen Ball.'
+    });
+    expect(
+        jsonEncode(compact).length, lessThan(jsonEncode(answer).length * 0.7));
+    // It reads back to the same story.
+    final request = stagedRequest();
+    final again = mapWrittenStory(readStory(compact), request).script;
+    final before = mapWrittenStory(readStory(answer), request).script;
+    expect(again.look, before.look);
+    for (final (i, scene) in before.scenes.indexed) {
+      expect(again.scenes[i].look, scene.look);
+      expect(again.scenes[i].transition, scene.transition);
+      expect([for (final s in again.scenes[i].timeline) _plain(s)],
+          [for (final s in scene.timeline) _plain(s)]);
+    }
+    final repair = repairRequestOf(request, answer, const ['a problem']);
+    expect(_text(repair), contains(jsonEncode(compact)));
+  });
+
   test('the cost estimate prices the request with the looks', () async {
     final gateway = _Gateway(const []);
     await OpenRouterScriptAuthor(gateway).estimateCostUsd(stagedRequest());

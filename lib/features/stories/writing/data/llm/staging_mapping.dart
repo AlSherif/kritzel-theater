@@ -21,9 +21,26 @@ import 'staging_format.dart';
 /// A transition object as written.
 final class DraftTransition {
   const DraftTransition(
-      {this.kind, this.pace, this.colour, this.edge, this.toward});
+      {this.kind,
+      this.pace,
+      this.colour,
+      this.edge,
+      this.toward,
+      this.unknown = const []});
 
   final String? kind, pace, colour, edge, toward;
+
+  /// Words of a transition's text that name nothing (the mapping reports them).
+  final List<String> unknown;
+
+  /// An older answer's one word (`fade`, `cut`, `pan`): nothing but the kind.
+  bool get olderWord =>
+      pace == null &&
+      colour == null &&
+      edge == null &&
+      toward == null &&
+      unknown.isEmpty &&
+      const {'fade', 'cut', 'pan'}.contains(kind);
 }
 
 /// A scene's look as written.
@@ -37,12 +54,17 @@ final class DraftLook {
       this.lightOn = '',
       this.lightSources,
       this.skyBodies,
-      List<String> variants = const []})
-      : variants = List.unmodifiable(variants);
+      List<String> variants = const [],
+      List<String> plain = const []})
+      : variants = List.unmodifiable(variants),
+        plain = List.unmodifiable(plain);
 
   final String weather, time, mood, season, lightOn;
   final String? timeStrength, lightSources, skyBodies;
   final List<String> variants;
+
+  /// Ids of the look's words without an axis; the request's looks say which axis each is.
+  final List<String> plain;
 }
 
 /// A colour wash of the toolkit as written.
@@ -72,9 +94,11 @@ final class DraftStaging {
 
 String _str(Object? v) => v is String ? v.trim() : '';
 
-/// [value] as a transition: an object, or an older answer's word (`fade`, `cut`, `pan`).
+/// [value] as a transition: its words ("iris slow night dreamy", "paperWipe quick paper
+/// crisp left"; the kind first, the others in any order), an object of them, or an older
+/// answer's one word (`fade`, `cut`, `pan`).
 DraftTransition? readTransition(Object? value) => switch (value) {
-      final String word => DraftTransition(kind: word),
+      final String text => _transitionOfWords(text),
       final Map<Object?, Object?> m => () {
           final r = AnswerReader(
               {for (final MapEntry(:key, :value) in m.entries) '$key': value});
@@ -89,8 +113,69 @@ DraftTransition? readTransition(Object? value) => switch (value) {
       _ => null,
     };
 
-/// [value] as a scene's look; null when the answer has none (an older answer).
+DraftTransition? _transitionOfWords(String text) {
+  final words = text.trim().split(RegExp(r'[\s,;/]+'))
+    ..removeWhere((w) => w.isEmpty);
+  if (words.isEmpty) return null;
+  String? of(List<String> names) =>
+      words.skip(1).where(names.contains).firstOrNull;
+  final known = {
+    ...transitionPaces,
+    ...transitionColours,
+    ...transitionEdges,
+    ...transitionSides,
+  };
+  return DraftTransition(
+    kind: words.first,
+    pace: of(transitionPaces),
+    colour: of(transitionColours),
+    edge: of(transitionEdges),
+    toward: of(transitionSides),
+    unknown: [
+      for (final w in words.skip(1))
+        if (!known.contains(w)) w
+    ],
+  );
+}
+
+/// The settings text of a toolkit entry ("colours #FFD1F0 #C9B8FF; motion cycle; speed 2")
+/// as the entry's fields; a word it doesn't know is kept under its own key, so the mapping
+/// reports it.
+Map<String, Object?> settingsOf(String text) {
+  const aliases = {
+    'colors': 'colours',
+    'colour': 'colours',
+    'color': 'colours',
+    'angle': 'angleDeg',
+    'direction': 'directionDeg',
+  };
+  final out = <String, Object?>{};
+  for (final part in text.split(';')) {
+    final words = part.trim().split(RegExp(r'[\s=:,]+'))
+      ..removeWhere((w) => w.isEmpty);
+    if (words.isEmpty) continue;
+    final key = aliases[words.first] ?? words.first;
+    final values = words.skip(1).toList();
+    out[key] = switch (key) {
+      'colours' => values,
+      'burst' =>
+        values.isEmpty || const {'yes', 'true', 'on'}.contains(values.first),
+      _ when values.length == 1 => num.tryParse(values.first) ?? values.first,
+      _ => values.join(' '),
+    };
+  }
+  return out;
+}
+
+Map<Object?, Object?> _entry(Map<Object?, Object?> json) => {
+      ...json,
+      if (json['settings'] case final String text) ...settingsOf(text),
+    };
+
+/// [value] as a scene's look: its words ("clear moonlitNight soft lightOn:mimi"), or an object
+/// of its fields; null when the answer has none (an older answer).
 DraftLook? readLook(Object? value) {
+  if (value is String) return _lookOfWords(value);
   if (value is! Map) return null;
   String s(String key) => _str(value[key]);
   return DraftLook(
@@ -110,16 +195,71 @@ DraftLook? readLook(Object? value) {
   );
 }
 
+DraftLook? _lookOfWords(String text) {
+  var weather = '', time = '', mood = '', season = '', lightOn = '';
+  String? strength, lightSources, skyBodies;
+  final variants = <String>[], plain = <String>[];
+  for (final token in text.trim().split(RegExp(r'[\s,;]+'))) {
+    if (token.isEmpty) continue;
+    final colon = token.indexOf(':');
+    final key = colon < 0 ? null : token.substring(0, colon);
+    final value = colon < 0 ? token : token.substring(colon + 1);
+    switch ((key, value)) {
+      case (null, 'lightsOff'):
+        lightSources = 'off';
+      case (null, 'lightsOn'):
+        lightSources = 'auto';
+      case (null, 'asDrawn'):
+        skyBodies = 'asDrawn';
+      case (null, 'soft' || 'normal' || 'strong'):
+        strength = value;
+      case ('weather', _):
+        weather = value;
+      case ('time', _):
+        time = value;
+      case ('mood', _):
+        mood = value;
+      case ('season', _):
+        season = value;
+      case ('timeStrength' || 'strength', _):
+        strength = value;
+      case ('lightOn', _):
+        lightOn = value;
+      case ('lightSources', _):
+        lightSources = value;
+      case ('skyBodies', _):
+        skyBodies = value;
+      case ('variant' || 'variants', _):
+        variants.add(value);
+      case (null, _) when value.contains('.'):
+        variants.add(value);
+      case _:
+        plain.add(key == null ? value : token);
+    }
+  }
+  return DraftLook(
+      weather: weather,
+      time: time,
+      timeStrength: strength,
+      mood: mood,
+      season: season,
+      lightOn: lightOn,
+      lightSources: lightSources,
+      skyBodies: skyBodies,
+      variants: variants,
+      plain: plain);
+}
+
 /// The toolkit lists of a scene.
 List<DraftWash> readWashes(Object? value) => [
       if (value is List)
         for (final w in value)
-          if (w is Map) DraftWash(w),
+          if (w is Map) DraftWash(_entry(w)),
     ];
 List<DraftParticles> readParticles(Object? value) => [
       if (value is List)
         for (final p in value)
-          if (p is Map) DraftParticles(p),
+          if (p is Map) DraftParticles(_entry(p)),
     ];
 
 /// The story's staging fields of [json].
@@ -203,6 +343,9 @@ T _named<T extends Enum>(List<T> values, String? word, T fallback, String what,
 Change changeOf(DraftTransition? t, Change fallback, StagingReport report,
     {bool between = true}) {
   if (t == null) return fallback;
+  for (final word in t.unknown) {
+    report.need('a transition word "$word"');
+  }
   final kind = switch (t.kind) {
     'cut' || 'pan' => null,
     final k => _named(ChangeKind.values, k, fallback.kind, 'change', report),
@@ -228,11 +371,7 @@ Change changeOf(DraftTransition? t, Change fallback, StagingReport report,
 SceneTransition sceneTransitionOf(DraftTransition? t, StagingReport report,
     {required StageDirection? wayIn,
     required SceneTransition Function() older}) {
-  if (t == null) return older();
-  if (t.pace == null && t.colour == null && t.edge == null) {
-    // An older answer's word.
-    return older();
-  }
+  if (t == null || t.olderWord) return older();
   return switch (t.kind) {
     'cut' => const Cut(),
     'pan' => Pan(toward: wayIn ?? _side(t.toward) ?? StageDirection.right),
@@ -244,6 +383,35 @@ SceneTransition sceneTransitionOf(DraftTransition? t, StagingReport report,
 SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
     RoleId? Function(String) roleOf, StagingReport report) {
   if (look == null) return SceneLook.plain;
+  // Words without an axis: the request's looks say which one; an unknown first word is the
+  // weather (kept; `unknownLookIds` names it for the repair round).
+  var (weatherWord, timeWord, moodWord, seasonWord) =
+      (look.weather, look.time, look.mood, look.season);
+  for (final word in look.plain) {
+    final id = lookIdOf(word, 'look', report);
+    if (id == null) continue;
+    final axis = [
+      LookAxis.weather,
+      LookAxis.time,
+      LookAxis.mood,
+      LookAxis.season
+    ].where((a) => request.looks.knows(a, id)).firstOrNull;
+    switch (axis) {
+      case LookAxis.weather when weatherWord.isEmpty:
+        weatherWord = id.id;
+      case LookAxis.time when timeWord.isEmpty:
+        timeWord = id.id;
+      case LookAxis.mood when moodWord.isEmpty:
+        moodWord = id.id;
+      case LookAxis.season when seasonWord.isEmpty:
+        seasonWord = id.id;
+      case null when weatherWord.isEmpty:
+        weatherWord = id.id;
+      default:
+        report.hint('the look word "$word" is no weather, time, mood look or '
+            'season of the list, or a second one');
+    }
+  }
   final variants = <String, LookId>{};
   for (final v in look.variants) {
     final id = lookIdOf(v, 'variant', report);
@@ -255,11 +423,11 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
     }
     variants[renderer] = id;
   }
-  final weather = lookIdOf(look.weather, 'weather', report);
+  final weather = lookIdOf(weatherWord, 'weather', report);
   if (weather == null) report.need('a scene without a weather');
   return SceneLook(
     weather: weather ?? request.startLooks?.weather ?? LookIds.clear,
-    time: lookIdOf(look.time, 'time', report) ?? LookIds.day,
+    time: lookIdOf(timeWord, 'time', report) ?? LookIds.day,
     nightStrength: _named(TimeStrength.values, look.timeStrength,
         TimeStrength.normal, 'time strength', report),
     lightOn: look.lightOn.isEmpty ? null : roleOf(look.lightOn),
@@ -267,8 +435,8 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
         look.lightSources == 'off' ? LightSources.off : LightSources.auto,
     skyBodies: look.skyBodies == 'asDrawn' ? SkyBodies.asDrawn : SkyBodies.auto,
     variants: variants,
-    mood: lookIdOf(look.mood, 'mood look', report),
-    season: lookIdOf(look.season, 'season', report),
+    mood: lookIdOf(moodWord, 'mood look', report),
+    season: lookIdOf(seasonWord, 'season', report),
   );
 }
 
@@ -724,10 +892,10 @@ LightingEnd? lightingEndOf(
 // ---------------------------------------------------------------------------------------------
 // Writing back (a change round sends the current story).
 
-/// A transition in the answer's shape.
-Map<String, Object?> transitionAsAnswer(SceneTransition t) => switch (t) {
-      Cut() => {'kind': 'cut'},
-      Pan() => {'kind': 'pan'},
+/// A transition in the answer's words.
+String transitionAsAnswer(SceneTransition t) => switch (t) {
+      Cut() => 'cut',
+      Pan() => 'pan',
       Change(
         :final kind,
         :final pace,
@@ -735,34 +903,32 @@ Map<String, Object?> transitionAsAnswer(SceneTransition t) => switch (t) {
         :final edge,
         :final toward
       ) =>
-        {
-          'kind': kind.name,
-          'pace': pace.name,
-          'colour': colour.name,
-          'edge': edge.name,
+        [
+          kind.name,
+          pace.name,
+          colour.name,
+          edge.name,
           if (toward != null)
-            'toward': switch (toward) {
+            switch (toward) {
               StageDirection.up => 'top',
               StageDirection.down => 'bottom',
               _ => toward.name,
             },
-        },
+        ].join(' '),
     };
 
-/// A scene's look in the answer's shape (fields at their placeholder left out).
-Map<String, Object?> lookAsAnswer(SceneLook look) => {
-      'weather': look.weather.id,
-      'time': look.time.id,
-      if (look.nightStrength != TimeStrength.normal)
-        'timeStrength': look.nightStrength.name,
-      if (look.mood case final m?) 'mood': m.id,
-      if (look.season case final s?) 'season': s.id,
-      if (look.lightOn case final r?) 'lightOn': r.value,
-      if (look.lightSources == LightSources.off) 'lightSources': 'off',
-      if (look.skyBodies == SkyBodies.asDrawn) 'skyBodies': 'asDrawn',
-      if (look.variants.isNotEmpty)
-        'variants': [for (final v in look.variants.values) v.id],
-    };
+/// A scene's look in the answer's words (what is at its placeholder left out).
+String lookAsAnswer(SceneLook look) => [
+      look.weather.id,
+      look.time.id,
+      if (look.nightStrength != TimeStrength.normal) look.nightStrength.name,
+      if (look.mood case final m?) 'mood:${m.id}',
+      if (look.season case final s?) 'season:${s.id}',
+      if (look.lightOn case final r?) 'lightOn:${r.value}',
+      if (look.lightSources == LightSources.off) 'lightsOff',
+      if (look.skyBodies == SkyBodies.asDrawn) 'asDrawn',
+      for (final v in look.variants.values) v.id,
+    ].join(' ');
 
 String _hex(int argb) {
   final rgb = (argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
@@ -770,36 +936,44 @@ String _hex(int argb) {
   return '#${rgb.toUpperCase()}${alpha == 0xFF ? '' : alpha.toRadixString(16).padLeft(2, '0').toUpperCase()}';
 }
 
+String _num2(num v) =>
+    v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(2);
+
 /// A toolkit wash in the answer's shape, named [name].
 Map<String, Object?> washAsAnswer(String name, WashSpec spec) => {
       'name': name,
-      if (spec.preset case final p?) 'preset': p.id,
-      'colours': [for (final c in spec.colours) _hex(c)],
-      'region': spec.region.name,
-      'motion': spec.motion.name,
-      'blend': spec.blend.name,
-      'speed': spec.speed,
-      'angleDeg': spec.angleDeg,
+      'preset': spec.preset?.id ?? '',
+      'settings': [
+        'colours ${[for (final c in spec.colours) _hex(c)].join(' ')}',
+        'region ${spec.region.name}',
+        'motion ${spec.motion.name}',
+        'blend ${spec.blend.name}',
+        'speed ${_num2(spec.speed)}',
+        'angle ${_num2(spec.angleDeg)}',
+      ].join('; '),
     };
 
 /// Toolkit particles in the answer's shape, named [name].
 Map<String, Object?> particlesAsAnswer(String name, ParticleSpec spec) => {
       'name': name,
-      if (spec.preset case final p?) 'preset': p.id,
-      'shape': spec.shape.name,
-      'colours': [for (final c in spec.colours) _hex(c)],
-      'source': spec.source.name,
-      'speed': spec.speed,
-      'directionDeg': spec.directionDeg ?? -1,
-      'rate': spec.rate,
-      'reach': spec.reach,
-      'lifetime': spec.lifetime ?? 0,
-      'spread': spec.spread,
-      'gravity': spec.gravity,
-      'size': spec.size,
-      'spin': spec.spin,
-      'burst': spec.burst,
-      'seconds': (spec.duration?.inMilliseconds ?? 0) / 1000,
+      'preset': spec.preset?.id ?? '',
+      'settings': [
+        'shape ${spec.shape.name}',
+        if (spec.colours.isNotEmpty)
+          'colours ${[for (final c in spec.colours) _hex(c)].join(' ')}',
+        'source ${spec.source.name}',
+        'speed ${_num2(spec.speed)}',
+        'direction ${_num2(spec.directionDeg ?? -1)}',
+        'rate ${_num2(spec.rate)}',
+        'reach ${_num2(spec.reach)}',
+        'lifetime ${_num2(spec.lifetime ?? 0)}',
+        'spread ${_num2(spec.spread)}',
+        'gravity ${_num2(spec.gravity)}',
+        'size ${_num2(spec.size)}',
+        'spin ${_num2(spec.spin)}',
+        'burst ${spec.burst ? 'yes' : 'no'}',
+        'seconds ${_num2((spec.duration?.inMilliseconds ?? 0) / 1000)}',
+      ].join('; '),
     };
 
 /// A target in the answer's words: a role id, a figure's alias, a light by kind and number, or

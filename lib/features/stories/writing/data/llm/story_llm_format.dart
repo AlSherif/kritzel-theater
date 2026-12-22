@@ -124,15 +124,17 @@ Map<String, Map<String, Object?>> _stepFields() => {
       'side': PortableSchema.choice(stepSides),
       'seconds': PortableSchema.number,
       'amount': PortableSchema.number,
-      ...stagingStepFields(),
     };
 
-/// A step inside a together group.
+/// A step inside a together group: without the staging fields `to` and `strength`, which
+/// would take the answer's grammar past what Anthropic's structured outputs compile (plan
+/// writer-looks, T3).
 final partSchema = PortableSchema.object(_stepFields());
 
 /// A step of a scene: one of [stepActions], or [togetherAction] with its [partSchema]s.
 final stepSchema = PortableSchema.object({
   ..._stepFields(),
+  ...stagingStepFields(),
   'action': PortableSchema.choice([...stepActions, togetherAction]),
   'parts': PortableSchema.list(partSchema),
 });
