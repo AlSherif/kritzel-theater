@@ -98,3 +98,16 @@ answers above ("Measurements later as suggested."; "otherwise let's continue as 
   `--dart-define=BENCH_DEVICE`, else the simulator's name or Android's `getprop` model (no device-info dependency);
   the summary's test is a unit test of the pure formatter (`test/tool/bench_summary_test.dart`) rather than a widget
   test: the page itself runs the real labs with shaders for minutes.
+- T2 done (runs): the iPad simulator (iPad Air 11-inch (M4), iOS 27.2, debug; booted for this run and shut down
+  after) and the Android tablet emulator (Pixel_Tablet AVD, Android 14, debug; started and stopped by this session),
+  each "Measure all" from a debug build launched without `flutter run` (`simctl launch`, `adb install` + `monkey`), the
+  summaries taken from the log. iPad simulator: no case's raster p90 over 16.7 ms (max 9.0 ms), 6 of 14,939 frames
+  late; emulator: frame-synced raster (p90 17–20 ms in every case, idle included), so it says nothing. The simulator's
+  run named the device "unnamed" (the `SIMULATOR_*` variables don't reach the app): fixed by the app's home folder
+  (`/CoreSimulator/`), not rerun (eight minutes; the rule is the documented simulator container path). No TASKS line
+  for cases over budget: none on the simulator, the iPad's run decides.
+- T3 done (docs): `docs/evaluations/effects.md` "On a tablet" (method, the owner's steps, reference numbers, the
+  Android gap, the full table), `docs/modules/theater.md` (the player in profile builds, "Measure all"), `TASKS.md`
+  (the plan line and the effects follow-ups line marked "real iPad pending", the scene-looks follow-up "looks benchmark
+  on the iPhone simulator" ticked as covered by the iPad simulator, the Android gap as a line before the beta),
+  `docs/log.md`. The plan line stays open until the iPad's numbers are in.
