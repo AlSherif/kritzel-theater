@@ -214,3 +214,23 @@ is approved by that answer and the approvals above.
   pending changes before the first edit. The batch close-out (Decision 7's `CLAUDE.md` "Batches" and `TASKS.md`
   close-out lines, the `docs/close-lighting-looks` branch) is not part of this run: the orchestrator does it after the
   merge (instruction of 2026-12-22).
+- T1 done (91a… see `git log`): `script/domain/look_choices.dart` (`LookChoices`, `unknownLookIds`, `UnknownLookId`; an
+  axis without entries isn't checked; colours checked against the `glow` variants), `writing/domain/look_choices_text.dart`
+  (`describeLookChoices`, cap 3,000), `StoryRequest.looks`, `StoryPlace.lights`, `FigureFacts.light`/`glow`, `ToneLooks`
+  beside the tones, `StoryMaterial(looks:, lights:)`, `storyMaterialProvider` reading `lookVocabularyProvider` and the new
+  `lightLookupProvider`. Decisions:
+  - The looks' text sits in its own file `look_choices_text.dart`, not in `story_request.dart` (reason: the request file
+    would pass Decision 8's 750 lines; the name avoids a second `look_choices.dart` beside the script's).
+  - Each place lists its screen's light sources (`screenLights` of stage_sets, now exported, through a new
+    `lightLookupProvider` that `stageSetFlatsProvider` also uses) as "lamp; window 1 (optional …); window 2" (reason: a
+    glow on an optional light or a light source target needs the writer to know them; the same order the stage numbers
+    them in).
+  - The light and glow tags leave a figure's tag list and get their own words (reason: no doubled text).
+  - The section order puts weather, time, mood and season first, so their hints stay within the cap; the shipped set is
+    5,390 characters with every hint, so the toolkit's and the variants' hints are left out (their ids are telling).
+  - `maxStoryInputCharacters` 14,000 → 12,500 (reason: the instructions grow by the staging part, and instructions plus
+    input stay under the gateway's 20,000; the spike's inputs plus the looks still fit; set exactly in T2).
+  - Decision 9's sentence goes with the wish, only when there is exactly one own place and no prompt (reason: it applies
+    to that input only, and the instructions are the same for every request).
+  Check: `flutter test test/features/stories test/app/app_overrides_test.dart` passed (1,118 before the new tests; the
+  new ones pass).
