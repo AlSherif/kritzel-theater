@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Stage and figure effects in the paper and crayon style"
-description: The effects spike of M4 (plan effects-spike). An inventory of every effect request and stage wish in the story spike's 184 answers (171 effect steps, 141 wishes), clustered by kind, target, strength and timing; Flame prototypes for eight stage kinds (sparkle, night, day, lamp light, rain, wind, clouds, snow) and eleven figure effects, built from procedurally drawn paper cut-outs, crayon strokes, tints and one fragment shader, coloured from the drawing's main colours and paced by a mood; an effects lab and a story overlay in the debug-only developer player; frame times on the Android emulator and the iPhone simulator; the recommended looks and the parameter list the M4 script format change must hold. No AI spend, no format change.
+description: The effects spike of M4 (plan effects-spike). An inventory of every effect request and stage wish in the story spike's 184 answers (171 effect steps, 141 wishes), clustered by kind, target, strength and timing; Flame prototypes for eight stage kinds (sparkle, night, day, lamp light, rain, wind, clouds, snow) and eleven figure effects, built from procedurally drawn paper cut-outs, crayon strokes, tints and one fragment shader, coloured from the drawing's main colours and paced by a mood; an effects lab and a story overlay in the debug-only developer player; frame times on the Android emulator and the iPhone simulator, and since plan tablet-effects "Measure all" over every lab with reference numbers from the iPad simulator and the Android tablet emulator (the owner's real iPad pending, Android on a real older device a gap); the recommended looks and the parameter list the M4 script format change must hold. No AI spend, no format change.
 tags: [evaluation, theater, effects, flame, particles, shader, style, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T09:00:00Z }
 ---
@@ -180,10 +180,127 @@ the difference to the idle stage, not the absolute value.
   (`Picture.toImageSync`), the paper style rebuilds its transforms only 12 times a second, and the lights are a single
   rectangle each (the lamp adds one layer).
 - **Budget kept:** 150 particles per effect, 300 in total ([ParticleBudget]); plan 4 keeps them. A real older tablet is
-  still unmeasured (no device was connected); the owner's phone run is the check.
+  still unmeasured (no device was connected); "Measure all" and its reference numbers are in "On a tablet" below.
+
+## On a tablet
+Plan [tablet-effects](../plans/m4-single-tablet-effects.md), 2026-12-22, after the batch "Lighting & looks". **Measure
+all** in the developer player (the gauge in the app bar, or `--dart-define=KRITZEL_LAB=bench-all`) runs every benchmark
+in turn on the demo meadow with the demo figures: the effects lab (20 cases), the lighting lab (18), the looks lab (18)
+and the lights on the built stage (6 scenes of a format v5 show through the real `TheaterScreen`); about eight minutes.
+Each case settles, then is measured for 4 s; build and raster times from Flutter's `FrameTiming` (p50 / p90 / max, ms);
+"over" counts the frames whose build or raster took longer than 16.7 ms (the 60 Hz budget; the two run in parallel, so
+either one alone makes a frame late). The summary (device, OS, build mode, screen, one Markdown row per case, the cases
+whose raster p90 is over 16.7 ms) shows on screen with a copy button and is printed as one `EFFECTS_BENCH summary` block.
+The labs' own `bench` modes and their log lines are unchanged. The developer player now runs in profile builds too
+(only release builds refuse it); it still lives outside `lib/`.
+
+### The owner's iPad: pending
+Not measured yet: the iPad was not connected during the session (2026-12-22, `xcrun devicectl list devices` listed only
+simulators and the owner's iPhone). The iPhone was not used either: the developer player has the app's bundle id, so it
+would have replaced the owner's installed test build there. The owner's steps:
+1. Connect the iPad to this Mac by cable, unlock it and tap "Trust"; if iOS asks, switch on Developer Mode (Settings →
+   Privacy & Security → Developer Mode) and restart.
+2. Check that `xcrun devicectl list devices` lists the iPad as `available (paired)` and `flutter devices` shows its id.
+3. Signing is already set (automatic, with the team in `ios/Runner.xcodeproj`); if the run says the device is not
+   registered, open `ios/Runner.xcworkspace` in Xcode → Runner → Signing & Capabilities and let Xcode register it.
+4. In the checkout, on power, iPad unlocked and left alone for about ten minutes (one line):
+   `flutter run --profile -t tool/story_player_main.dart --dart-define=KRITZEL_LAB=bench-all --dart-define=BENCH_DEVICE="<iPad model and year>" -d <iPad id>`
+5. When the iPad shows "Done", tap the copy icon and paste the summary into a message (or copy the terminal's
+   `EFFECTS_BENCH` block). The next session adds it here and a `TASKS.md` line (a lighter variant for slow devices) for
+   every case under "Raster p90 over 16.7 ms".
+6. The player replaced the installed Kritzel-Theater on the iPad (same bundle id; the app's data stays): install the app
+   again with `flutter run` from the checkout.
+
+### Reference: the iPad simulator and the Android tablet emulator
+Debug builds (neither runs profile builds), so build times include debug overhead; both run on this Mac's GPU, so
+neither says what a slower device can play. **Reference only.**
+- **iPad simulator** (iPad Air 11-inch (M4), iOS 27.2, Xcode 27.3, Apple-silicon Mac; 1640 × 2360 px at 2.0, 60 Hz; the
+  simulator stayed in portrait, the stage letterboxes): raster p50 0.4–4.9 ms, p90 at most 9.0 ms (the lights' worst
+  case), so no case is over budget; 6 of 14,939 frames over 16.7 ms: two in "night paper" (raster max 24.8 ms, a
+  one-off), one in the lights' wash and confetti scene (build 18.5 ms) and three in the lights' worst case (build max
+  69.8 ms as its particle atlases build). The heaviest rasters: lightning (forked p90 7.1 ms, max 12.5), the looks' and
+  the lights' worst combinations (p90 7.1 and 9.0 ms), the lights at night (p90 4.5–4.9 ms). These are the cases to
+  watch on the iPad.
+- **Android tablet emulator** (Pixel Tablet image, `sdk_gphone64_arm64`, Android 14, 2560 × 1600 px at 2.0, 60 Hz, host
+  GPU): the raster time sits at the emulator's frame sync (16.5–16.7 ms p50 in nearly every case, the idle stage
+  included; p90 17.1–19.6 ms), so every case reads as over budget and about 40 % of the frames as late: an emulator
+  artefact, not a cost of the effects (as in "Cost" above). Build times 0.4–1.2 ms p50; single long frames in the
+  lights' worst case (raster 166 ms, build 72 ms) and two looks cases (300.8 ms in the looks' idle at the lab's start,
+  122 ms in "stormy"): first frames and atlas builds.
+
+### Android on a real older device: a gap
+There is no older Android tablet to measure on. The emulator runs on this Mac's GPU and paces itself to its own frame
+sync, so it says nothing about a slow GPU. Recorded as a line before the beta in `TASKS.md` ("measure on an older
+Android tablet when one is available", with the same "Measure all").
+
+| Lab | Case | iPad sim build | iPad sim raster | over | Android emu build | Android emu raster | over |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| effects | idle | 0.2 / 0.9 / 1.0 | 0.5 / 0.7 / 1.3 | 0 | 0.8 / 1.3 / 2.6 | 16.5 / 17.2 / 20.4 | 87 |
+| effects | sparkle paper | 0.2 / 0.3 / 1.1 | 0.4 / 0.6 / 0.9 | 0 | 0.8 / 1.3 / 3.2 | 16.5 / 17.3 / 19.2 | 86 |
+| effects | sparkle crayon | 0.2 / 0.4 / 1.0 | 0.6 / 0.7 / 2.0 | 0 | 0.7 / 1.1 / 1.6 | 16.5 / 17.1 / 18.7 | 81 |
+| effects | rain paper | 0.3 / 0.4 / 0.9 | 1.2 / 1.5 / 1.7 | 0 | 0.7 / 1.2 / 2.0 | 16.5 / 17.3 / 19.6 | 89 |
+| effects | rain crayon | 0.2 / 0.4 / 1.4 | 1.1 / 1.4 / 1.8 | 0 | 0.7 / 1.1 / 1.9 | 16.5 / 17.3 / 20.6 | 87 |
+| effects | snow paper | 0.2 / 0.3 / 0.9 | 1.2 / 1.4 / 1.8 | 0 | 0.6 / 1.0 / 1.6 | 16.5 / 17.1 / 17.9 | 86 |
+| effects | snow crayon | 0.2 / 0.6 / 1.2 | 1.2 / 1.4 / 2.2 | 0 | 0.6 / 0.9 / 2.1 | 16.6 / 17.1 / 18.4 | 92 |
+| effects | wind paper | 0.2 / 0.4 / 1.3 | 0.5 / 0.7 / 1.1 | 0 | 0.6 / 0.9 / 1.9 | 16.5 / 17.3 / 18.6 | 82 |
+| effects | wind crayon | 0.2 / 0.6 / 1.2 | 0.6 / 0.7 / 1.1 | 0 | 0.6 / 0.9 / 1.7 | 16.5 / 17.3 / 20.3 | 80 |
+| effects | clouds paper | 0.2 / 0.5 / 1.1 | 1.1 / 1.3 / 1.8 | 0 | 0.6 / 0.9 / 2.1 | 16.6 / 17.3 / 40.9 | 82 |
+| effects | clouds crayon | 0.1 / 0.3 / 0.7 | 1.0 / 1.4 / 1.7 | 0 | 0.4 / 0.7 / 1.1 | 16.5 / 18.5 / 21.2 | 103 |
+| effects | night paper | 0.2 / 0.7 / 1.3 | 1.1 / 1.5 / 24.8 | 2 | 0.4 / 0.7 / 1.3 | 16.5 / 18.4 / 21.9 | 104 |
+| effects | night crayon | 0.4 / 0.6 / 1.7 | 1.3 / 1.7 / 2.5 | 0 | 0.4 / 0.7 / 1.1 | 16.6 / 18.4 / 21.0 | 102 |
+| effects | light paper | 0.3 / 0.4 / 0.8 | 1.5 / 2.0 / 2.8 | 0 | 0.4 / 0.7 / 2.0 | 16.6 / 18.2 / 20.8 | 106 |
+| effects | light crayon | 0.3 / 0.4 / 0.6 | 1.7 / 2.1 / 2.6 | 0 | 0.4 / 0.7 / 1.1 | 16.6 / 18.2 / 24.2 | 104 |
+| effects | day paper | 0.3 / 0.5 / 0.7 | 1.3 / 1.6 / 2.3 | 0 | 0.4 / 0.6 / 1.5 | 16.6 / 18.8 / 26.3 | 111 |
+| effects | day crayon | 0.3 / 0.5 / 0.6 | 1.1 / 1.3 / 1.4 | 0 | 0.5 / 0.9 / 3.2 | 16.4 / 18.8 / 38.8 | 92 |
+| effects | worst: rain + night + hop | 0.4 / 0.6 / 1.4 | 1.6 / 2.1 / 2.7 | 0 | 0.5 / 0.7 / 1.1 | 16.6 / 18.5 / 21.3 | 108 |
+| effects | worst shader: rain + night (shader) + hop | 0.4 / 0.6 / 1.0 | 1.5 / 2.0 / 2.5 | 0 | 0.6 / 1.1 / 2.4 | 16.6 / 17.9 / 21.4 | 110 |
+| effects | cap: rain + snow + wind + clouds + sparkle + lamp (shader) + hop | 0.4 / 0.6 / 0.8 | 2.6 / 3.0 / 3.9 | 0 | 0.6 / 1.0 / 6.6 | 16.5 / 18.2 / 28.1 | 104 |
+| lighting | idle | 0.4 / 0.6 / 4.7 | 0.9 / 1.1 / 1.8 | 0 | 0.7 / 1.3 / 1.9 | 16.6 / 19.1 / 21.6 | 101 |
+| lighting | glows day (sun, corner sky) | 0.4 / 0.7 / 3.9 | 0.9 / 1.1 / 1.5 | 0 | 0.6 / 1.2 / 1.9 | 16.5 / 18.8 / 22.3 | 106 |
+| lighting | night flat (curve 0) + glows + corner moon and stars | 0.6 / 0.8 / 5.6 | 1.0 / 1.2 / 1.6 | 0 | 0.7 / 1.3 / 1.9 | 16.5 / 18.7 / 21.0 | 104 |
+| lighting | night by brightness (shader grade) + glows | 0.5 / 0.8 / 1.5 | 0.9 / 1.2 / 1.7 | 0 | 0.7 / 1.4 / 2.8 | 16.6 / 18.9 / 26.2 | 106 |
+| lighting | night crayon (hatched grade, crayon glows) | 0.3 / 0.6 / 5.3 | 0.6 / 1.1 / 1.3 | 0 | 0.6 / 0.9 / 1.6 | 16.6 / 19.6 / 24.0 | 107 |
+| lighting | mask glow (night) | 0.3 / 0.5 / 0.8 | 2.1 / 2.6 / 3.0 | 0 | 0.6 / 1.1 / 3.4 | 16.6 / 19.0 / 35.3 | 110 |
+| lighting | speaker spotlight | 0.4 / 0.5 / 1.0 | 0.9 / 1.0 / 1.3 | 0 | 0.6 / 1.1 / 1.6 | 16.6 / 18.8 / 21.4 | 102 |
+| lighting | directed light (night) | 0.5 / 0.9 / 5.3 | 1.5 / 1.9 / 4.1 | 0 | 0.7 / 1.3 / 3.1 | 16.5 / 18.3 / 21.1 | 104 |
+| lighting | magic stream (repeated) | 0.4 / 0.7 / 1.4 | 0.8 / 1.0 / 1.6 | 0 | 0.6 / 1.2 / 2.0 | 16.5 / 19.3 / 23.0 | 110 |
+| lighting | impact (repeated) | 0.5 / 0.7 / 1.4 | 0.9 / 1.1 / 4.2 | 0 | 0.6 / 1.1 / 2.5 | 16.5 / 18.2 / 22.2 | 99 |
+| lighting | smoke (repeated) | 0.3 / 0.5 / 0.8 | 0.9 / 1.1 / 1.4 | 0 | 0.7 / 1.1 / 1.9 | 16.6 / 18.4 / 22.6 | 105 |
+| lighting | stormy (rain, thunder, grade) | 0.5 / 0.7 / 0.9 | 1.6 / 2.1 / 4.0 | 0 | 0.6 / 1.2 / 2.6 | 16.6 / 18.2 / 61.6 | 104 |
+| lighting | sunny (grade + golden shimmer) | 0.5 / 0.7 / 5.8 | 1.0 / 1.3 / 1.6 | 0 | 0.6 / 1.1 / 1.6 | 16.5 / 18.3 / 20.6 | 94 |
+| lighting | foggy (grade + fog layers + clouds) | 0.4 / 0.5 / 4.8 | 0.9 / 1.1 / 2.3 | 0 | 0.6 / 1.2 / 2.4 | 16.5 / 18.5 / 26.8 | 102 |
+| lighting | rainbow | 0.3 / 0.5 / 2.9 | 0.9 / 1.1 / 1.6 | 0 | 0.6 / 1.0 / 1.9 | 16.5 / 18.1 / 21.6 | 86 |
+| lighting | transition paper dissolve (repeated) | 0.4 / 0.6 / 2.0 | 1.0 / 1.3 / 1.8 | 0 | 0.5 / 0.8 / 1.5 | 16.5 / 19.0 / 21.3 | 98 |
+| lighting | transition iris (repeated) | 0.4 / 0.6 / 1.1 | 1.0 / 1.2 / 1.8 | 0 | 0.5 / 0.8 / 1.5 | 16.4 / 19.0 / 22.0 | 101 |
+| lighting | worst: crayon night foggy grade + fog + mask glows + speaker + directed light + rain + snow + magic + smoke + rainbow, 300 cap | 0.6 / 0.8 / 2.4 | 3.3 / 3.8 / 4.6 | 0 | 0.7 / 1.3 / 1.8 | 16.5 / 17.6 / 26.1 | 88 |
+| looks | idle | 0.3 / 0.5 / 1.3 | 0.7 / 0.9 / 1.4 | 0 | 0.9 / 2.3 / 6.7 | 15.0 / 19.1 / 300.8 | 60 |
+| looks | night strong (grade, corner moon, glows) | 0.4 / 0.6 / 1.1 | 0.9 / 1.2 / 1.6 | 0 | 0.6 / 1.1 / 1.7 | 16.4 / 18.5 / 20.9 | 95 |
+| looks | sunset (sky grade, low sun, directed light) | 0.4 / 0.6 / 5.7 | 1.5 / 1.9 / 3.1 | 0 | 0.5 / 0.7 / 1.1 | 16.6 / 18.7 / 21.4 | 101 |
+| looks | moonlit night (full moon, moonlight) | 0.5 / 0.6 / 5.8 | 1.6 / 2.0 / 2.7 | 0 | 0.6 / 0.9 / 2.7 | 16.6 / 18.5 / 23.8 | 107 |
+| looks | season winter (hue bands, split tone) | 0.3 / 0.5 / 5.8 | 0.9 / 1.2 / 1.8 | 0 | 0.5 / 0.9 / 1.8 | 16.5 / 18.6 / 22.2 | 101 |
+| looks | mood spooky (vignette, split tone) | 0.4 / 0.5 / 1.7 | 0.9 / 1.1 / 1.5 | 0 | 0.5 / 0.9 / 2.2 | 16.5 / 18.4 / 23.5 | 105 |
+| looks | mood boring (tiny glows, plain grey clouds) | 0.3 / 0.4 / 2.4 | 1.5 / 1.8 / 2.1 | 0 | 0.4 / 0.7 / 1.9 | 16.7 / 18.3 / 22.3 | 116 |
+| looks | lightning diagonal (repeated) | 0.3 / 0.5 / 0.8 | 0.9 / 4.2 / 8.4 | 0 | 0.6 / 1.1 / 2.2 | 16.7 / 18.5 / 49.2 | 115 |
+| looks | lightning forked (repeated) | 0.3 / 0.5 / 0.9 | 0.9 / 7.1 / 12.5 | 0 | 0.6 / 1.0 / 1.6 | 16.6 / 18.3 / 45.4 | 111 |
+| looks | stormy (storm clouds, downpour, diagonal lightning) | 0.4 / 0.5 / 0.7 | 2.1 / 5.5 / 7.9 | 0 | 0.5 / 0.9 / 4.9 | 16.7 / 18.3 / 122.2 | 109 |
+| looks | snow flurry | 0.4 / 0.5 / 3.3 | 1.5 / 1.8 / 2.2 | 0 | 0.6 / 1.5 / 9.4 | 16.6 / 17.7 / 59.0 | 104 |
+| looks | rainbow glowing | 0.3 / 0.5 / 0.8 | 0.8 / 0.9 / 1.0 | 0 | 0.8 / 1.7 / 2.7 | 16.6 / 18.8 / 75.9 | 110 |
+| looks | magic glow changing | 0.4 / 0.5 / 1.1 | 0.8 / 0.9 / 1.4 | 0 | 0.6 / 0.9 / 2.5 | 16.2 / 19.5 / 48.0 | 87 |
+| looks | wash dream cycle (stage) | 0.4 / 0.6 / 1.1 | 1.2 / 1.6 / 1.9 | 0 | 0.5 / 0.8 / 1.4 | 2.7 / 17.2 / 32.3 | 49 |
+| looks | wash magic aura (target, pulse) | 0.4 / 0.6 / 2.4 | 1.2 / 1.5 / 1.9 | 0 | 0.4 / 0.7 / 1.4 | 16.7 / 18.1 / 25.2 | 117 |
+| looks | particles hearts (repeated) | 0.3 / 0.5 / 1.9 | 0.7 / 0.9 / 1.0 | 0 | 0.8 / 1.8 / 3.6 | 16.5 / 19.5 / 28.9 | 107 |
+| looks | particles figure confetti (repeated) | 0.3 / 0.5 / 2.7 | 0.7 / 0.9 / 1.6 | 0 | 1.2 / 1.9 / 2.8 | 16.5 / 19.4 / 27.6 | 103 |
+| looks | worst: strong night, winter, spooky, dream wash, storm clouds, forked lightning, downpour, figure confetti, glowing rainbow, magic glow (300 cap) | 0.4 / 0.8 / 4.9 | 2.3 / 7.1 / 12.5 | 0 | 0.6 / 1.1 / 2.0 | 16.6 / 18.6 / 73.0 | 102 |
+| lights | idle (no look) | 0.7 / 1.0 / 3.8 | 1.4 / 1.7 / 2.0 | 0 | 1.2 / 2.1 / 4.2 | 16.5 / 18.8 / 43.3 | 107 |
+| lights | sunset: drawn sun, low sun light | 0.6 / 0.9 / 1.1 | 3.0 / 4.0 / 5.3 | 0 | 0.9 / 1.3 / 2.2 | 16.6 / 17.9 / 22.6 | 94 |
+| lights | night strong: lamp, window, moon layer, stars, magic glows on every role | 0.6 / 0.9 / 1.6 | 3.6 / 4.5 / 7.7 | 0 | 0.8 / 1.2 / 2.1 | 16.5 / 18.6 / 21.3 | 105 |
+| lights | moonlit night: moonlight, focus spotlight, directed light | 0.5 / 0.7 / 2.7 | 3.7 / 4.9 / 6.6 | 0 | 0.8 / 1.2 / 1.7 | 16.6 / 17.3 / 21.7 | 77 |
+| lights | wash dream cycle, figure confetti, magic particles | 0.5 / 0.9 / 18.5 | 1.7 / 2.3 / 3.0 | 1 | 0.7 / 1.2 / 20.0 | 16.6 / 17.4 / 19.8 | 84 |
+| lights | worst: strong night, winter, spooky, storm, every step (300 cap) | 0.5 / 0.7 / 69.8 | 4.9 / 9.0 / 14.9 | 3 | 0.8 / 1.4 / 72.1 | 16.5 / 17.7 / 166.0 | 65 |
+
 
 ## How to watch the effects
-The developer player (`tool/story_player_main.dart`, debug-only, outside `lib/`) has two new parts:
+The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts:
 - **Effects lab** (the flask in the app bar; works without a bundle): pick the backdrop (demo meadow, paper, or a
   bundle plate), a figure (demo fox, owl, hedgehog, or a bundle cut-out), an effect, paper or crayon, intensity, mood,
   colours from the drawing or the fallback, sparkle around the figure, reduced motion, repeat one-shots; "Play",
