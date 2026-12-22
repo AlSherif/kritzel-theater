@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The theater's look definitions (plan scene-looks, Decisions 1–4; ADR-0028 "Looks are data"):
+// what the files in `assets/theater/looks/` hold, one definition per look. The renderers and
+// their parameter types stay code in `effects`; a definition picks one by name and gives its
+// parameters. Pure Dart.
+
+/// The axes of the definition files (`axis` of a definition). A toolkit definition is a colour
+/// wash or a particle preset; stories' `LookAxis` names those two apart.
+enum DefinitionAxis { time, season, weather, mood, variant, toolkit }
+
+/// The neutral entry of each axis: what an unknown id of that axis plays (ADR-0028). Variants
+/// fall back to their renderer's default instead; the toolkit has none (an unknown preset plays
+/// nothing).
+const Map<DefinitionAxis, String> neutralIds = {
+  DefinitionAxis.time: 'day',
+  DefinitionAxis.season: 'none',
+  DefinitionAxis.weather: 'neutral',
+  DefinitionAxis.mood: 'none',
+};
+
+/// The renderers a variant may name (Decision 4): a definition naming another is skipped.
+const Set<String> variantRenderers = {
+  'lightning',
+  'clouds',
+  'rain',
+  'snow',
+  'stars',
+  'sun',
+  'moon',
+  'rainbow',
+  'glow',
+};
+
+/// The keys every definition has.
+const Set<String> commonKeys = {'id', 'axis', 'labels', 'writerHint'};
+
+/// The keys each axis knows; any other key is kept with its definition and ignored (ADR-0026).
+const Map<DefinitionAxis, Set<String>> axisKeys = {
+  DefinitionAxis.time: {
+    'night',
+    'nightColour',
+    'grade',
+    'sky',
+    'glows',
+    'bodies',
+    'corner',
+    'light',
+  },
+  DefinitionAxis.season: _styleKeys,
+  DefinitionAxis.mood: _styleKeys,
+  DefinitionAxis.weather: {
+    'grade',
+    'nightGrade',
+    'neutral',
+    'fog',
+    'nightFog',
+    'shimmer',
+    'nightShimmer',
+    'glow',
+    'nightGlow',
+    'stars',
+    'streams',
+    'clouds',
+    'thunder',
+    'variants',
+  },
+  DefinitionAxis.variant: {
+    'renderer',
+    'default',
+    'scary',
+    'gentle',
+    'lightning',
+    'clouds',
+    'rain',
+    'snow',
+    'bodies',
+    'rainbow',
+    'glow',
+  },
+  DefinitionAxis.toolkit: {'wash', 'particles'},
+};
+
+const Set<String> _styleKeys = {
+  'grade',
+  'glow',
+  'particles',
+  'pace',
+  'nightDarken',
+  'bodies',
+  'variants',
+  'motion',
+  'tones',
+};
+
+/// One look definition: its [id] on its [axis], what the family sees ([labels], `de` and `en`),
+/// one English sentence for the writer ([writerHint]), the whole JSON object as read ([json]:
+/// known and unknown keys alike, so nothing is lost; ADR-0026) and the keys this version doesn't
+/// know ([unknownKeys], ignored). The typed values are read from [json] by `look_values.dart`.
+final class LookDefinition {
+  LookDefinition({
+    required this.id,
+    required this.axis,
+    required Map<String, String> labels,
+    required this.writerHint,
+    required Map<String, Object?> json,
+    List<String> unknownKeys = const [],
+  })  : labels = Map.unmodifiable(labels),
+        json = Map.unmodifiable(json),
+        unknownKeys = List.unmodifiable(unknownKeys);
+
+  final String id;
+  final DefinitionAxis axis;
+  final Map<String, String> labels;
+  final String writerHint;
+  final Map<String, Object?> json;
+  final List<String> unknownKeys;
+
+  /// The renderer of a variant (`lightning`, `clouds` …); null on the other axes.
+  String? get renderer => json['renderer'] as String?;
+
+  /// Whether a variant is its renderer's default.
+  bool get isDefault => json['default'] == true;
+
+  /// Whether a variant reads as scary for young children (input for the audience limits of a
+  /// later batch; no limit is built here).
+  bool get scary => json['scary'] == true;
+
+  /// A scary variant's gentle counterpart.
+  String? get gentle => json['gentle'] as String?;
+
+  /// The label in [language] (`de`, `en`), else the English one.
+  String label(String language) => labels[language] ?? labels['en'] ?? id;
+}

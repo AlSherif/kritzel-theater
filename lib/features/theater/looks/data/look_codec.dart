@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+
+import '../domain/look_definition.dart';
+import '../domain/look_source.dart';
+import '../domain/look_values.dart';
+
+// The look definition files' codec (plan scene-looks, Decision 2; ADR-0026, ADR-0028): the
+// envelope `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, described
+// by `schema/looks.v1.schema.json`. Reading follows ADR-0026: an unknown key is kept with its
+// definition and ignored (a note); a file of a newer version is read as far as it is
+// understood (a note); a broken definition (a missing id, axis, label or hint, a wrong type, a
+// value out of range, an unknown renderer) is skipped and the rest load (a note).
+
+/// The envelope's format name.
+const lookFormat = 'kritzel-theater.looks';
+
+/// The version this reader understands and the bundled files declare.
+const lookVersion = 1;
+
+/// The bundled files, one per axis (`assets/theater/looks/`).
+const lookFileNames = [
+  'times.json',
+  'seasons.json',
+  'weathers.json',
+  'moods.json',
+  'variants.json',
+  'toolkit.json',
+];
+
+/// Reads the definition file [name] with the contents [text]; null when it is no look file at
+/// all (not JSON, another format, no version), with the reason in [notes].
+LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(text);
+  } on FormatException catch (e) {
+    notes?.add('$name: not JSON, skipped ($e)');
+    return null;
+  }
+  if (decoded is! Map<String, Object?> || decoded['format'] != lookFormat) {
+    notes?.add('$name: not a look file, skipped');
+    return null;
+  }
+  final version = decoded['version'];
+  if (version is! int) {
+    notes?.add('$name: no version, skipped');
+    return null;
+  }
+  final fileNotes = <String>[];
+  if (version > lookVersion) {
+    fileNotes.add(
+        '$name: version $version is newer than $lookVersion; read as far as understood');
+  }
+  final definitions = <LookDefinition>[];
+  final ids = <(DefinitionAxis, String)>{};
+  final raw = decoded['definitions'];
+  for (final (i, entry) in (raw is List ? raw : const []).indexed) {
+    final d = _definition(entry);
+    if (d == null) {
+      fileNotes.add('$name: definition $i is broken, skipped');
+      continue;
+    }
+    try {
+      checkDefinition(d);
+    } on Object catch (e) {
+      fileNotes.add('$name: ${d.id} is broken, skipped ($e)');
+      continue;
+    }
+    if (!ids.add((d.axis, d.id))) {
+      fileNotes.add('$name: ${d.id} defined twice, the first one kept');
+      continue;
+    }
+    if (d.unknownKeys.isNotEmpty) {
+      fileNotes.add('$name: ${d.id} keeps unknown keys ${d.unknownKeys}');
+    }
+    definitions.add(d);
+  }
+  return LookFile(
+      name: name, version: version, definitions: definitions, notes: fileNotes);
+}
+
+/// A look file of [definitions] as JSON (the envelope of this version; the definitions' own
+/// objects as read, unknown keys included).
+String encodeLookFile(List<LookDefinition> definitions) =>
+    const JsonEncoder.withIndent('  ').convert({
+      'format': lookFormat,
+      'version': lookVersion,
+      'definitions': [for (final d in definitions) d.json],
+    });
+
+final _idPattern = RegExp(r'^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)?$');
+
+LookDefinition? _definition(Object? raw) {
+  if (raw is! Map<String, Object?>) return null;
+  final id = raw['id'], axisName = raw['axis'], labels = raw['labels'];
+  final hint = raw['writerHint'];
+  if (id is! String || !_idPattern.hasMatch(id) || id.length > 48) return null;
+  if (axisName is! String || hint is! String || hint.isEmpty) return null;
+  if (labels is! Map<String, Object?>) return null;
+  final de = labels['de'], en = labels['en'];
+  if (de is! String || en is! String || de.isEmpty || en.isEmpty) return null;
+  final axis =
+      DefinitionAxis.values.where((a) => a.name == axisName).firstOrNull;
+  if (axis == null) return null;
+  if (axis == DefinitionAxis.variant &&
+      !variantRenderers.contains(raw['renderer'])) {
+    return null;
+  }
+  final known = {...commonKeys, ...axisKeys[axis]!};
+  return LookDefinition(
+    id: id,
+    axis: axis,
+    labels: {'de': de, 'en': en},
+    writerHint: hint,
+    json: raw,
+    unknownKeys: [
+      for (final k in raw.keys)
+        if (!known.contains(k)) k
+    ],
+  );
+}

@@ -3,7 +3,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
 
-import '../../../tool/story_player/look_definitions.dart';
+import 'package:kritzel_theater/features/theater/looks/domain/look_definition.dart'
+    show DefinitionAxis;
+import 'package:kritzel_theater/features/theater/looks/domain/look_values.dart'
+    show particlesFrom;
+
 import 'toolkit_eval.dart';
 
 /// The toolkit eval without a key (plan looks-spike, T5): its scenes, requests and scoring.
@@ -34,11 +38,11 @@ void main() {
   test('the instructions name every id of every axis and every variant', () {
     final text = toolkitInstructions(lib);
     for (final axis in [
-      LookAxis.time,
-      LookAxis.season,
-      LookAxis.weather,
-      LookAxis.mood,
-      LookAxis.toolkit,
+      DefinitionAxis.time,
+      DefinitionAxis.season,
+      DefinitionAxis.weather,
+      DefinitionAxis.mood,
+      DefinitionAxis.toolkit,
     ]) {
       for (final id in lib.ids(axis)) {
         expect(text, contains('- $id:'), reason: '${axis.name} $id');
@@ -142,6 +146,6 @@ void main() {
     final particles = use['particles']! as Map<String, Object?>;
     expect(particles['directionDeg'], isNull);
     expect(particles.containsKey('preset'), isFalse);
-    expect(LookLibrary.particlesFrom(particles).shape.name, 'heart');
+    expect(particlesFrom(particles).shape.name, 'heart');
   });
 }
