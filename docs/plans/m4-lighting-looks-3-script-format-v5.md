@@ -216,3 +216,7 @@ delivered code, so the revision is covered by those approvals. It changes no pro
 
 Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
 revision 2 covered by that approval and the owner's decisions of 2026-12-21 named above.
+
+## Execution notes (nonbinding)
+- Start 2026-12-22 on `feat/script-format-v5` from `origin/main` 7cdfa04 (plan baseline 0cfd10e; plans 1 and 2 merged since). Worktree clean before the first edit (only the glow-tags close-out commits on the branch).
+- T1 done (refactor commit): `story_storage_codec.dart` stays the entry (re-exports the format id, version and exception from `story_format_json.dart`), plus `story_format_json.dart` (shared helpers, `JsonObject`), `story_format_writer.dart` (`StoryFormatWriter`), `story_format_reader.dart` (`StoryFormatReader`, `storyStepTypes`) and `story_format_migrations.dart` (`migrateStory`); no behaviour change: `flutter test test/features/stories test/app test/eval/story_eval_dry_run_test.dart` 1066 passed, analyze clean, boundaries 0, SPDX 0. Decision: the exception and the constants live in the shared file (the reader and the migrations need them without importing the entry; no import cycle).
