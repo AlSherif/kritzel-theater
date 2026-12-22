@@ -4,6 +4,7 @@ import '../../library/library.dart' show StoryBrief;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart'
     show
+        LightWords,
         PlacedFigure,
         PlacedFigureId,
         PlateScreenBase,
@@ -14,14 +15,16 @@ import '../../stage_sets/stage_sets.dart'
         StageSet,
         StageSetId,
         screenRefOf;
+import 'look_choices_text.dart';
 import 'own_lines.dart';
 import 'story_modifiers.dart';
 
 /// The longest input text a request may carry, in characters: with the writer's longest
-/// instructions (about 5,000) it stays under the gateway's 20,000-character limit
-/// (`writing/data` checks the sum in a test). The spike's inputs measure 2,000 to 7,100; the
+/// instructions (about 7,500 with the staging part, plan writer-looks) it stays under the
+/// gateway's 20,000-character limit (`writing/data` checks the sum in a test). The spike's
+/// inputs measure 2,000 to 7,100, plus the looks (at most about 3,000, [lookChoicesCap]); the
 /// whole library of six photos (14,500) is too much: the family picks fewer.
-const maxStoryInputCharacters = 14000;
+const maxStoryInputCharacters = 12500;
 
 /// The place id of an empty paper stage (a scene that plays on no screen).
 const paperPlace = 'paper';
@@ -44,9 +47,12 @@ final class FigureFacts {
     List<String> drawingStyle = const [],
     List<String> drawingTechnique = const [],
     this.plate = false,
+    this.light,
+    List<String> glow = const [],
   })  : tags = List.unmodifiable(tags),
         drawingStyle = List.unmodifiable(drawingStyle),
-        drawingTechnique = List.unmodifiable(drawingTechnique);
+        drawingTechnique = List.unmodifiable(drawingTechnique),
+        glow = List.unmodifiable(glow);
 
   /// The family's name for it; null while unnamed.
   final String? name;
@@ -80,6 +86,12 @@ final class FigureFacts {
 
   /// Whether it is a background plate (a screen's base), not a figure to cast.
   final bool plate;
+
+  /// Its light word (`lamp`, `window`, …; plan glow-tags): it glows by itself; null for none.
+  final String? light;
+
+  /// Its glow words: `optional` (it glows only when a step says so) and a colour hint.
+  final List<String> glow;
 }
 
 /// A place a scene can play on: a screen of a chosen stage set, by its opaque [alias] (`p1` …).
@@ -87,12 +99,16 @@ final class FigureFacts {
 /// (plan story-types-b-c): the writer uses it only when it fits.
 final class StoryPlace {
   const StoryPlace(this.alias, this.stageSet, this.screen, this.number,
-      {this.optional = false});
+      {this.optional = false, this.lights = const []});
 
   final String alias;
   final StageSet stageSet;
   final StageScreen screen;
   final bool optional;
+
+  /// The screen's light sources in the stage's order (its plate's, then its light figures;
+  /// plan lights-and-toolkit): what a lighting step names by kind and number.
+  final List<LightWords> lights;
 
   /// The screen's place in its stage set's path, 1 first.
   final int number;
@@ -168,6 +184,7 @@ final class StoryRequest {
     required List<StoryPlace> places,
     required List<StoryFigure> figures,
     required Map<FigureRef, FigureFacts> plates,
+    required this.looks,
   })  : places = List.unmodifiable(places),
         figures = List.unmodifiable(figures),
         _plates = Map.unmodifiable(plates);
@@ -185,6 +202,16 @@ final class StoryRequest {
 
   /// The facts of the screens' plates, read for the drawings' look only.
   final Map<FigureRef, FigureFacts> _plates;
+
+  /// The looks the writer may name (plan writer-looks, Decision 1), from the theater's
+  /// definitions through the `LookVocabulary` port; [LookChoices.none] without one.
+  final LookChoices looks;
+
+  /// The looks the [tone] starts from; null without a tone (or one this version doesn't know).
+  ToneLooks? get startLooks => switch (tone?.id) {
+        final id? => toneLooks[id],
+        null => null,
+      };
 
   /// The mood the tone sets (the spike's table); null = the writer picks it.
   StoryMood? get mood => moodOfTone(tone?.id);
@@ -262,6 +289,8 @@ StoryRequestBuild buildStoryRequest(
   List<FigureRef> storyFigures = const [],
   List<StageSet> optionalStageSets = const [],
   List<FigureRef> optionalFigures = const [],
+  LookChoices? looks,
+  Map<ScreenRef, List<LightWords>> lights = const {},
   int limit = maxStoryInputCharacters,
 }) {
   final refs = <FigureRef>{
@@ -278,12 +307,14 @@ StoryRequestBuild buildStoryRequest(
       for (final (sets, optional) in [(stageSets, false), (extraSets, true)])
         for (final set in sets)
           for (final (i, screen) in set.screens.indexed)
-            StoryPlace('p?', set, screen, i + 1, optional: optional),
+            StoryPlace('p?', set, screen, i + 1,
+                optional: optional,
+                lights: lights[screenRefOf(set.id, screen.id)] ?? const []),
     ];
     final numbered = [
       for (final (i, p) in places.indexed)
         StoryPlace('p${i + 1}', p.stageSet, p.screen, p.number,
-            optional: p.optional),
+            optional: p.optional, lights: p.lights),
     ];
     final all = <FigureRef>{...refs, ...extraRefs};
     final figures = [
@@ -305,6 +336,7 @@ StoryRequestBuild buildStoryRequest(
           if (place.screen.base case PlateScreenBase(:final plate))
             if (facts[plate] case final f?) plate: f,
       },
+      looks: looks ?? LookChoices.none,
     );
   }
 
@@ -484,6 +516,10 @@ String _describe(
         PlateScreenBase() => ', painted from the drawing ${_quote(plateTitle)}',
         _ => ', plain paper',
       }}.');
+      if (place.lights.isNotEmpty) {
+        out.writeln('  Its lights (name one as "kind" or "kind N", N counting '
+            'that kind from 1): ${describeLights(place.lights)}.');
+      }
       final live = [
         for (final p in place.screen.figures)
           if (p.isLive) p
@@ -525,7 +561,11 @@ String _describe(
       out.writeln('- ${figure.alias}: ${_quote(d.name)}; ${d.what ?? '?'}; '
           '${d.role.name}; ${d.makesSounds ? 'speaks' : 'silent'}; '
           '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}; '
-          '${d.summary ?? ''}; ${d.tags.join(', ')}');
+          '${d.summary ?? ''}; ${d.tags.join(', ')}'
+          '${d.light == null ? '' : '; a light: ${_lightText((
+                  kind: d.light!,
+                  glow: d.glow
+                ))}'}');
     }
   }
   if (only != null) {
@@ -559,6 +599,11 @@ String _describe(
       '${technique.isEmpty ? 'unknown' : technique.join(', ')}; style '
       '${style.isEmpty ? 'unknown' : style.join(', ')} (suggested look: '
       '${suggestedLook(request).name}).');
+  final looks = describeLookChoices(request.looks);
+  if (looks.isNotEmpty) {
+    out.writeln();
+    out.writeln(looks);
+  }
   out.writeln();
   out.write(describeWish(request));
   return out.toString();
@@ -594,6 +639,19 @@ String describeWish(StoryRequest request) {
     out.writeln('$label: ${modifier.en}. ${modifier.instruction}');
   }
   if (request.mood case final mood?) out.writeln('Mood: ${mood.name}.');
+  if (request.startLooks case final looks?) {
+    out.writeln('Looks to start from (the tone\'s; change them per scene where '
+        'the story asks): mood look ${looks.mood.id}; weather '
+        '${looks.weather.id}; time ${looks.time.id}'
+        '${looks.note == null ? '' : ' (${looks.note})'}; the look picks the '
+        'variants ${looks.variants.map((v) => v.id).join(', ')}.');
+  }
+  // Decision 9 (owner, 2026-12-22): one picture and no prompt, more than one scene.
+  if (prompt.isEmpty && request.places.where((p) => !p.optional).length == 1) {
+    out.writeln('There is one place and no prompt: where the story allows it, '
+        'tell it in two or three scenes on this place, for example as time '
+        'passes (morning to evening or night), so each scene has its own look.');
+  }
   out.writeln('Write every text of the story in $language, whatever the '
       'language of the names and descriptions above (keep the figures\' names '
       'as the family wrote them).');
@@ -639,4 +697,44 @@ List<BackgroundFigure> figuresTakenFromBackground(
     }
   }
   return taken;
+}
+
+/// A place's [lights] as text: `lamp; window 1 (optional); window 2`, a kind numbered only when
+/// it is there more than once.
+String describeLights(List<LightWords> lights) {
+  final counts = <String, int>{};
+  for (final l in lights) {
+    counts.update(lightKindWord(l.kind), (n) => n + 1, ifAbsent: () => 1);
+  }
+  final seen = <String, int>{};
+  return [
+    for (final l in lights)
+      () {
+        final kind = lightKindWord(l.kind);
+        final n = seen.update(kind, (n) => n + 1, ifAbsent: () => 1);
+        final name = counts[kind]! > 1 ? '$kind $n' : kind;
+        return _lightText((kind: name, glow: l.glow), named: true);
+      }(),
+  ].join('; ');
+}
+
+String _lightText(LightWords light, {bool named = false}) {
+  final optional = light.glow.contains('optional');
+  final colour = [
+    for (final g in light.glow)
+      if (g != 'optional') g
+  ];
+  return '${named ? light.kind : lightKindWord(light.kind)}'
+      '${optional ? ' (optional: glows only with a glow step)' : ''}'
+      '${colour.isEmpty ? '' : ' (${colour.join(', ')})'}';
+}
+
+/// A light word as a lighting step names its kind: lower camel case (`other_light` →
+/// `otherLight`), as the theater matches light sources.
+String lightKindWord(String word) {
+  final parts = word.trim().split(RegExp(r'[_\s]+'));
+  return [
+    for (final (i, p) in parts.indexed)
+      if (p.isNotEmpty) i == 0 ? p : '${p[0].toUpperCase()}${p.substring(1)}',
+  ].join();
 }

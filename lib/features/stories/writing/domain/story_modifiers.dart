@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../script/script.dart' show StoryMood;
+import '../../script/script.dart' show LookId, StoryMood;
 
 /// What a writer input the family can pick is (story modifiers spike; owner, 2026-12-19).
 enum ModifierKind {
@@ -436,3 +436,119 @@ const toneMoods = <String, StoryMood>{
 /// The mood of the tone [id]; null without a tone or for one this version doesn't know (then
 /// the writer picks the mood).
 StoryMood? moodOfTone(String? id) => id == null ? null : toneMoods[id];
+
+/// The looks a tone starts from (plan writer-looks, Decision 3; the looks spike's "Defaults per
+/// tone", `docs/evaluations/looks.md`): the [mood] look, the [weather] and [time] of day with a
+/// [note] on where they change, and the effect [variants] the look picks. Ids of the theater's
+/// definitions; where the writer starts, not limits ("the story is king", owner 2026-12-20).
+final class ToneLooks {
+  const ToneLooks(
+      {required this.mood,
+      required this.weather,
+      this.time = const LookId('day'),
+      this.note,
+      this.variants = const []});
+
+  final LookId mood;
+  final LookId weather;
+  final LookId time;
+  final String? note;
+  final List<LookId> variants;
+}
+
+/// The looks of each tone (Decision 3), beside the tones as round 2 left them.
+const toneLooks = <String, ToneLooks>{
+  'funny':
+      ToneLooks(mood: LookId('cheerful'), weather: LookId('sunny'), variants: [
+    LookId('lightning.sheet'),
+    LookId('clouds.fluffy'),
+    LookId('sun.bright'),
+    LookId('stars.twinkling'),
+    LookId('rainbow.bright'),
+  ]),
+  'exciting': ToneLooks(
+      mood: LookId('exciting'),
+      weather: LookId('clear'),
+      note: 'a storm (stormy) for the climax, sunny after it',
+      variants: [
+        LookId('lightning.diagonal'),
+        LookId('clouds.storm'),
+        LookId('rain.downpour'),
+        LookId('snow.flurry'),
+      ]),
+  'calm': ToneLooks(
+      mood: LookId('calm'),
+      weather: LookId('clear'),
+      note: 'the last scene at sunset or a soft night',
+      variants: [
+        LookId('lightning.sheet'),
+        LookId('stars.soft'),
+        LookId('moon.full'),
+        LookId('rain.drizzle'),
+        LookId('snow.light'),
+      ]),
+  'spooky': ToneLooks(
+      mood: LookId('spooky'),
+      weather: LookId('foggy'),
+      time: LookId('night'),
+      note: 'a normal night or a moonlit night',
+      variants: [
+        LookId('lightning.forked'),
+        LookId('clouds.storm'),
+        LookId('moon.full'),
+        LookId('stars.soft'),
+      ]),
+  'sadHopeful': ToneLooks(
+      mood: LookId('sadHopeful'),
+      weather: LookId('cloudy'),
+      note: 'rainy where it is sad, sunny with a rainbow at the end, sunset '
+          'for the comfort',
+      variants: [
+        LookId('lightning.sheet'),
+        LookId('rain.drizzle'),
+        LookId('clouds.rain'),
+        LookId('rainbow.glowing'),
+      ]),
+  'serious': ToneLooks(
+      mood: LookId('serious'),
+      weather: LookId('clear'),
+      note: 'cloudy where it is heavy',
+      variants: [
+        LookId('lightning.diagonal'),
+        LookId('clouds.rain'),
+        LookId('rain.rain'),
+      ]),
+  'dreamy': ToneLooks(
+      mood: LookId('dreamy'),
+      weather: LookId('clear'),
+      note: 'foggy for a misty dream, a moonlit night for the magic',
+      variants: [
+        LookId('lightning.sheet'),
+        LookId('stars.twinkling'),
+        LookId('rainbow.glowing'),
+        LookId('moon.full'),
+        LookId('snow.light'),
+      ]),
+  'unbearablyBoring': ToneLooks(
+      mood: LookId('boring'),
+      weather: LookId('cloudy'),
+      note: 'cloudy all through',
+      variants: [
+        LookId('lightning.lame'),
+        LookId('clouds.plainGrey'),
+        LookId('sun.lame'),
+        LookId('moon.lame'),
+        LookId('stars.dull'),
+        LookId('rainbow.pale'),
+        LookId('rain.drizzle'),
+      ]),
+};
+
+/// The mood look of each story mood, for a story without a tone (the v4 → v5 migration's
+/// pairs, `docs/evaluations/looks.md`, "Parameters for format v5").
+const moodLooks = <StoryMood, LookId>{
+  StoryMood.cheerful: LookId('cheerful'),
+  StoryMood.exciting: LookId('exciting'),
+  StoryMood.calm: LookId('calm'),
+  StoryMood.spookyButKind: LookId('spooky'),
+};

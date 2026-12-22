@@ -21,6 +21,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'fake_script_author.dart';
 import 'writing_fixtures.dart';
+import 'look_vocabulary_fixture.dart';
 
 Figure _figure(String id, String drawing, DefaultRole role, String? name) =>
     Figure(
@@ -136,7 +137,8 @@ void main() {
     stories = DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
     library = _Library(stories);
     author = FakeScriptAuthor();
-    material = _Material(StoryMaterial(_Catalog(), _Sets()));
+    material =
+        _Material(StoryMaterial(_Catalog(), _Sets(), looks: shippedVocabulary));
     ids = 0;
   });
   tearDown(() => stories.close());
@@ -173,6 +175,28 @@ void main() {
     expect(saved.brief!.prompt, 'Hoppel sucht seinen Ball.');
     expect(saved.createdAt, DateTime.utc(2026, 12, 21));
     expect(saved.id, const StoryId('story-0'));
+  });
+
+  test(
+      'an unwired look vocabulary fails the write visibly, nothing is sent '
+      '(review G5)', () async {
+    material = _Material(StoryMaterial(_Catalog(), _Sets(),
+        looks: const UnwiredLookVocabulary()));
+    final end = await writer().write(onMeadow());
+    expect(end, isA<WriteFailed>());
+    expect((end as WriteFailed).failure, WriteFailure.failed);
+    expect(author.requests, isEmpty);
+  });
+
+  test('the request carries the looks and the tone\'s start looks', () async {
+    final build = await material.build(
+        StoryBrief(prompt: 'x', tone: 'unbearablyBoring'),
+        language: 'en');
+    final request = (build as StoryRequestReady).request;
+    expect(
+        request.looks.knows(LookAxis.weather, const LookId('stormy')), isTrue);
+    expect(request.inputText, contains('Looks (use only these ids):'));
+    expect(request.inputText, contains('mood look boring'));
   });
 
   group('the sources rule', () {
