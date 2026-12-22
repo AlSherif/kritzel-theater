@@ -75,8 +75,10 @@ use (ADR-0017 keeps them).
    - Exempt, with their reason: the create-story choices (a device preference: an unknown stored value means no
      default and is overwritten by the next choice) and the drift tables' indexed columns (derived from the documents
      and rebuilt from them).
-   - At their next change: the scan record (the batch "Lighting & looks", its v3), the stage set format, the drawings'
-     metadata codec. Already so: the AI scan's kept extras and unknown tag categories (ADR-0017), with plan 2's note;
+   - Built 2026-12-22: the scan record v3 (plan [glow-tags](../../plans/m4-lighting-looks-2-glow-tags.md): unknown
+     keys on every object it reads, unknown words of closed lists kept in a finding's extras, newer records read and
+     never rewritten; value objects stay closed).
+   - At their next change: the stage set format, the drawings' metadata codec. Already so: the AI scan's kept extras and unknown tag categories (ADR-0017), with plan 2's note;
      look ids (the batch "Lighting & looks").
    - The extensibility spike keeps a table of the known closed lists.
    - Built 2026-12-21 (plan [review-fixes-one-tap-story](../../plans/m4-single-review-fixes-one-tap-story.md), review
