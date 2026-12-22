@@ -452,7 +452,7 @@ void main() {
       await game.ensureAdd(sky);
       await run(game, 1.8);
       expect(sky.bodyAt, const ui.Offset(120, 420));
-      expect(sky.bodyDrawn, closeTo(CornerSky.bodySize * 0.6, 1e-9));
+      expect(sky.bodyDrawn, closeTo(CornerSky.sunSize * 0.6, 1e-9));
       final glow = sky.children.whereType<LightGlow>().single;
       expect(glow.look.rayCount, 5);
       expect(glow.look.droop, 1);

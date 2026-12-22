@@ -116,6 +116,7 @@ StageLook resolveSceneLook(
     graded: graded,
     glow: graded ? season.style.glow.then(mood.style.glow) : GlowScale.none,
     weatherGlow: graded ? weather.glow : 1,
+    weatherSunGlow: graded ? weather.sunGlow : 1,
     particles: particles,
     motion: motion,
     pace: graded ? mood.style.pace ?? season.style.pace : null,

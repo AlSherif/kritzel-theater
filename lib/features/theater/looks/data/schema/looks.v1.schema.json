@@ -243,6 +243,7 @@
               "nightShimmer": { "$ref": "#/$defs/share" },
               "glow": { "$ref": "#/$defs/factor" },
               "nightGlow": { "$ref": "#/$defs/factor" },
+              "sunGlow": { "$ref": "#/$defs/factor" },
               "stars": { "$ref": "#/$defs/factor" },
               "streams": { "enum": ["none", "rain", "snow"] },
               "clouds": { "type": "boolean" },

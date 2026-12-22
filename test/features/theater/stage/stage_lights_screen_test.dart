@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../effects/stage_geometry_test.dart' show screens;
+import 'scene_looks_test.dart' show catalog;
+import 'theater_fakes.dart';
+
+/// The lights on the theater screen at phone and tablet sizes (plan lights-and-toolkit, T3 and
+/// T4): a drawing with a sun, a lamp and an optional window played by day and at night, a glow
+/// step on the window, a focus spotlight for a line, a directed light, a colour wash and
+/// particles; the probe reads what plays.
+
+const _drawing = DrawingRef('meadow');
+const _fox = RoleId('fox');
+const _owl = RoleId('owl');
+
+/// Images without bytes (placeholders) whose drawing has a sun, a lamp and an optional window.
+class _LitImages implements TheaterImages {
+  const _LitImages();
+
+  @override
+  Future<FigureImage?> figure(FigureRef figure) async => null;
+
+  @override
+  Future<Uint8List?> drawing(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async => [
+        PlateLight(const SpriteBox(0.8, 0.05, 0.95, 0.3), LightWords('sun')),
+        PlateLight(const SpriteBox(0.55, 0.5, 0.6, 0.6), LightWords('lamp')),
+        PlateLight(const SpriteBox(0.3, 0.4, 0.38, 0.5),
+            LightWords('window', glow: const ['optional'])),
+      ];
+}
+
+ValidScript _show() {
+  Scene scene(String id, SceneLook look, List<TimelineStep> timeline) => Scene(
+        id: id,
+        backdrop: const ImageBackdrop(_drawing),
+        look: look,
+        onStage: const [
+          Placement(role: _fox, at: StagePoint(0.25, 0.85)),
+          Placement(role: _owl, at: StagePoint(0.75, 0.85)),
+        ],
+        timeline: timeline,
+      );
+  final script = StoryScript(
+    cast: const [
+      CastMember(id: _fox, name: 'Fox', figure: FigureRef('fig-fox')),
+      CastMember(id: _owl, name: 'Owl', figure: FigureRef('fig-owl')),
+    ],
+    scenes: [
+      scene('day', SceneLook(weather: LookIds.clear), const [
+        WaitStep(Duration(milliseconds: 800)),
+      ]),
+      scene('night', SceneLook(time: LookIds.night, weather: LookIds.clear), [
+        const WaitStep(Duration(milliseconds: 600)),
+        const GlowStep(LightSourceTarget(LookId('window'))),
+        const FocusStep(RoleTarget(_owl), hint: FocusKind.spotlight),
+        const LightStep(LightSourceTarget(LookId('lamp')), RoleTarget(_fox)),
+        WashStep(WashSpec(region: WashRegion.sky), strength: 0.25),
+        const ParticlesStep(ParticlesKind.magic,
+            from: RoleTarget(_owl), to: RoleTarget(_fox)),
+        const SayStep(RoleSpeaker(_fox), 'Look at the owl!'),
+        const WaitStep(Duration(milliseconds: 600)),
+      ]),
+    ],
+  );
+  return switch (validateScript(script)) {
+    ValidScript() && final valid => valid,
+    InvalidScript(:final issues) => throw StateError('$issues'),
+  };
+}
+
+typedef _Lighting = ({
+  List<({String word, double shown, bool glows})> sources,
+  bool cornerSun,
+  bool cornerMoon,
+  bool timeLight,
+  double shade,
+  String? focus,
+  bool light,
+  bool wash,
+  int particles,
+});
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final MapEntry(key: name, value: size) in screens.entries) {
+    testWidgets('on a $name the lights play by day and at night',
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      TheaterProbe? probe;
+      // The line lasts a second, so the focus has a line to light.
+      final voice = FakeVoice(CallLog(), manual: true);
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TheaterScreen(
+            script: _show(),
+            language: 'en-US',
+            images: const _LitImages(),
+            voice: voice,
+            looks: catalog,
+            onProbe: (p) => probe = p,
+          ),
+        ),
+      ));
+      final day = <_Lighting>[], night = <_Lighting>[];
+      for (var i = 0;
+          i < 400 && probe?.activity != StageActivity.closing;
+          i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        if (voice.lines.isNotEmpty && i % 20 == 0) {
+          for (final line in voice.lines) {
+            if (!line.done.isCompleted) line.done.complete();
+          }
+        }
+        final p = probe;
+        if (p == null || p.activity != StageActivity.idle) continue;
+        switch (p.sceneIndex) {
+          case 0:
+            day.add(p.lighting);
+          case 1:
+            night.add(p.lighting);
+        }
+      }
+      expect(tester.takeException(), isNull);
+      bool glows(_Lighting l, String word) =>
+          l.sources.firstWhere((s) => s.word == word).glows;
+
+      // By day the drawn sun glows (no corner sun), the lamp and the window don't.
+      final noon = day.last;
+      expect(glows(noon, 'sun'), isTrue);
+      expect(glows(noon, 'window'), isFalse);
+      expect(noon.cornerSun, isFalse);
+
+      // At night the lamp glows, the window after its glow step; a focus spotlight darkens the
+      // stage for the line, a directed light, the wash and the particles play.
+      expect(glows(night.first, 'lamp'), isTrue);
+      expect(glows(night.first, 'window'), isFalse);
+      expect(night.any((l) => glows(l, 'window')), isTrue);
+      expect(night.any((l) => l.focus == 'spotlight' && l.shade > 0.4), isTrue);
+      expect(night.any((l) => l.light), isTrue);
+      expect(night.any((l) => l.wash), isTrue);
+      expect(night.any((l) => l.particles > 0), isTrue);
+      // The focus lasts for its line only.
+      expect(night.last.focus, isNull);
+    });
+  }
+}

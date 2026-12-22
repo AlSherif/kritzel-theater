@@ -36,6 +36,22 @@ abstract interface class TheaterProbe {
     bool rainbow,
   }) get look;
 
+  /// The lights playing now (plan lights-and-toolkit): the scene's light sources (their light
+  /// word, how much of a layer shows, whether it glows), the corner sky's sun and moon, whether
+  /// the time's light shines, the darkness of the speaker's or a focus's shade, the focus hint,
+  /// whether a directed light and a colour wash play, and the particles alive.
+  ({
+    List<({String word, double shown, bool glows})> sources,
+    bool cornerSun,
+    bool cornerMoon,
+    bool timeLight,
+    double shade,
+    String? focus,
+    bool light,
+    bool wash,
+    int particles,
+  }) get lighting;
+
   /// How [role]'s figure talks (plan mouths): whether it has a mouth, whether it talks now, how
   /// it moves ([TalkMotion]; null: it doesn't move) and how far its mouth is open (0 closed);
   /// null when the role is not on stage.
@@ -94,6 +110,36 @@ class _GameProbe implements TheaterProbe {
       variants: look.variants,
       thunder: look.thunder,
       rainbow: state.rainbow,
+    );
+  }
+
+  @override
+  ({
+    List<({String word, double shown, bool glows})> sources,
+    bool cornerSun,
+    bool cornerMoon,
+    bool timeLight,
+    double shade,
+    String? focus,
+    bool light,
+    bool wash,
+    int particles,
+  }) get lighting {
+    final lights = _game.lights, steps = _game.lightingSteps;
+    final corner = lights.corner;
+    return (
+      sources: [
+        for (final s in lights.sources)
+          (word: s.light.kind, shown: s.shown, glows: s.glows),
+      ],
+      cornerSun: corner?.sky.sun ?? false,
+      cornerMoon: corner?.sky.moon ?? false,
+      timeLight: lights.timeLight != null,
+      shade: lights.grade.shadeDarkness,
+      focus: steps.focus?.hint.name,
+      light: steps.light != null,
+      wash: steps.wash != null,
+      particles: _game.effects.budget.used,
     );
   }
 

@@ -21,12 +21,19 @@ import 'placeholder_sprite.dart';
 /// `facing` by the display rule for the sprite's orientation ([spritePose]: mirrored, or a
 /// sprite drawn from above rotated about its centre), painted in list order back to front.
 /// Nothing in a backdrop animates.
+///
+/// Light layers (plan lights-and-toolkit, Decision 1): an [ImageBackdrop]'s [layers] (the light
+/// figures a stage set screen's flat image leaves out, such as a drawn sun) stand over the
+/// drawing as canvas items stand, placed in the drawing's rectangle; one whose sprite is missing
+/// is left out, as the flat image would leave it. The stage's light layer hides and shows them
+/// ([lightItems]) by the time of day.
 class BackdropComponent extends PositionComponent {
   BackdropComponent({
     required this.backdrop,
     required Sprite? Function(FigureRef figure) figureSprite,
     SpriteOrientation Function(FigureRef figure)? figureOrientation,
     required Sprite? Function(DrawingRef drawing) drawingSprite,
+    List<LayerLight> layers = const [],
     super.position,
   })  : topColor = _fillColors(backdrop).$1,
         bottomColor = _fillColors(backdrop).$2,
@@ -42,6 +49,19 @@ class BackdropComponent extends PositionComponent {
             position: Vector2(rect.left, rect.top),
             size: Vector2(rect.width, rect.height),
           ));
+        }
+        final area = drawingRect ??
+            const Rect.fromLTWH(
+                0, 0, StageGeometry.width, StageGeometry.height);
+        for (final (index, layer) in layers.indexed) {
+          final sprite = figureSprite(layer.figure);
+          if (sprite == null || sprite.srcSize.y <= 0) continue;
+          final orientation = figureOrientation?.call(layer.figure) ??
+              SpriteOrientation.sideRight;
+          final item = _layerItem(layer, sprite, orientation, area)
+            ..priority = 1 + index;
+          lightItems.add((light: layer, item: item));
+          add(item);
         }
       case ScreenBackdrop():
         // Unresolved (`stories` resolves screens before playing): plain paper.
@@ -80,6 +100,9 @@ class BackdropComponent extends PositionComponent {
   /// The items of a [CanvasBackdrop], in list order (back to front).
   final List<PositionComponent> items = [];
 
+  /// The light layers drawn over an [ImageBackdrop], back to front, with what they show.
+  final List<({LayerLight light, SpriteComponent item})> lightItems = [];
+
   late final Paint _fill;
 
   @override
@@ -108,6 +131,31 @@ class BackdropComponent extends PositionComponent {
     final height = imageSize.y * factor;
     return Rect.fromLTWH((StageGeometry.width - width) / 2,
         (StageGeometry.height - height) / 2, width, height);
+  }
+
+  /// A light layer standing in [area] (the drawing's rectangle): its centre at x, its feet at y
+  /// of the drawing, its height × the drawing's share of the stage height.
+  static SpriteComponent _layerItem(LayerLight layer, Sprite sprite,
+      SpriteOrientation orientation, Rect area) {
+    final height = StageGeometry.figureHeight *
+        layer.scale *
+        (area.height / StageGeometry.height);
+    final width = height * sprite.srcSize.x / sprite.srcSize.y;
+    final pose = spritePose(orientation, layer.facing);
+    final foot = Vector2(
+        area.left + layer.x * area.width, area.top + layer.y * area.height);
+    final art = SpriteComponent(sprite: sprite)
+      ..size = Vector2(width, height)
+      ..scale = Vector2(pose.mirrored ? -1 : 1, 1);
+    if (orientation.view == SpriteView.top) {
+      return art
+        ..anchor = Anchor.center
+        ..position = foot - Vector2(0, height / 2)
+        ..angle = -pose.rotationDeg * math.pi / 180;
+    }
+    return art
+      ..anchor = Anchor.bottomCenter
+      ..position = foot;
   }
 
   static PositionComponent _item(
