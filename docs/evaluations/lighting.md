@@ -395,3 +395,39 @@ Without a format field (the theater's own rules, in `light_rules.dart`):
    with a slow fade, scenes through a fade), and whether the writer may pick per scene (recommended) or only per story.
 7. **Scene weather:** the seven weathers plus `neutral`, the values in the table, the mood presets and the default
    weather per tone (including "unbearably boring" → grey all through).
+
+## Light and glow tags in the app
+Plan [glow-tags](../plans/m4-lighting-looks-2-glow-tags.md), Decision 7, 2026-12-22. The app's own requests (no
+variant): the scan at format 3 (`light` and `glow` words in each figure's tags, the `LIGHTS:` paragraph asking for
+every drawn sun, moon and star as a figure of its own with the role `fixed`) on the six real photos, two runs, and
+"Ask the AI again" (the assessment at format 2) on four figures, all with the `vision` slot's default model (Muse Ember
+1.1, `minimal`), through the app's gateway and client (`data_collection: deny`, only the straightened paper; for the
+assessment the figure's box cut from the straightened sheet, the paper around it left as it is, where the app sends
+the sprite on white). Answers under [lighting/raw/app-run-1/](lighting/raw/app-run-1/), `app-run-2/` and
+`app-assess/`; `flutter test test/eval/lighting/glow_tags_test.dart` scores them with the spike's rules
+(`light_tags.dart`) on the kinds the app answers. `lights.json` gained one optional entry: the rainbow over the cloud
+on the meadow sheet (a light since this plan; optional because the spike's kinds have no rainbow).
+
+| Run | Answers | Expected lights, right kind | Wrong kind | Missed | False alarms | Drawn suns as own figures (role `fixed`) | Sky bodies marked (`fixed`) | Optional sources marked (with `optional`) | Rainbow / magic marks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 6/6 valid | 4 of 4 | 0 | 0 | 1 | 2 (2) | 2 (2) | 2 (2): the TV, the rainbow | 1 / 0 |
+| 2 | 6/6 valid | 4 of 4 | 0 | 0 | 1 | 2 (2) | 2 (2) | 1 (1): the rainbow | 1 / 0 |
+
+- **Kinds:** both suns and both lamps found with the right kind in both runs; both suns are figures of their own with
+  the role `fixed`. The meadow's rainbow over the cloud is `light:rainbow` with `glow: optional, changing` in both
+  runs. The one false alarm per run is the enclosure sheet's small pink house as `window` with `optional` (a house
+  with a window can glow at night; the spike's variant called it a window too). Nothing on the cat, the owl or the
+  princesses.
+- **Glow words:** the suns `golden` (once with `warm`, once `white` and `warm`), the lamps `warm` (in run 2 with
+  `optional`), the TV `optional` and `green`. In run 2 the TV had `glow` words but no `light` word, so it is no
+  light (Decision 1); the family sees the glow row and can clear it or pick a light.
+- **Windows:** the girl's two windows with curtains read as "pictures on the wall" in both runs, so they got no light
+  words (the spike's variant, which listed "window" right after the box, marked them in every run). Reported, not
+  forced: the family can mark them (`light: window`, `glow: optional`); a sentence about windows in the request is a
+  follow-up in `TASKS.md`.
+- **Ask the AI again** (four figures): the meadow's sun `light: sun`, `glow: golden`; the ceiling lamp `light: lamp`,
+  `glow: warm`; the left window (cut as a box with its curtains) seen as "a house with curtains", no light words; the
+  cat none. 3 of 4 as expected; the window is the same reading as in the scan.
+- **Cost:** 0.0077 USD by the per-call costs (12 scans 0.0071, 4 assessments 0.0006), of the 0.10 USD cap; the eval
+  key's usage rose from 3.5624 to 3.5680 USD (0.0056, read right after the run; the per-call sum is the upper of the
+  two figures).

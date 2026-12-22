@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/scan_unknowns.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
@@ -69,7 +70,48 @@ void main() {
         'stageSetTitle': AnalysisLimits.maxTextLength,
         'setting': AnalysisLimits.maxTextLength,
       });
-      expect(scanFormatVersion, 2);
+      expect(scanFormatVersion, 3);
+    });
+
+    test(
+        'lights (plan glow-tags): sky bodies as fixed figures, the light and '
+        'glow words listed', () {
+      final text = scanInstructions('en');
+      // The sky-body sentence sits next to the family's words.
+      expect(text, contains(scanLightsParagraph));
+      expect(text.indexOf('LIGHTS:'),
+          lessThan(text.indexOf("THE FAMILY'S WORDS")));
+      expect(scanLightsParagraph, contains('sun, moon and star'));
+      expect(scanLightsParagraph, contains('"fixed"'));
+      // Every light and glow word is named in the figure's lines (the assessment's too).
+      for (final category in TagCategory.lightCategories) {
+        for (final word in category.fixedWords!) {
+          expect(figureFieldLines(), contains('"$word"'), reason: word);
+          expect(
+              figureFieldLines(box: false, colours: false), contains('"$word"'),
+              reason: word);
+        }
+      }
+    });
+
+    test('reads light and glow words: a sun, a rainbow, a wand, a window', () {
+      final analysis = scan('scan_lights');
+      expect(analysis.formatVersion, 3);
+      final [sun, rainbow, wand, window, girl] = analysis.figures;
+      List<String> lights(FigureFinding f) => [
+            for (final tag in f.tags.prefixed)
+              if (tag.startsWith('light:') || tag.startsWith('glow:')) tag
+          ];
+      expect(sun.role, DefaultRole.fixed);
+      expect(lights(sun), ['light:sun', 'glow:golden']);
+      expect(rainbow.role, DefaultRole.fixed);
+      expect(lights(rainbow), ['light:rainbow', 'glow:changing']);
+      // A fixed word written loosely becomes its id.
+      expect(lights(wand), ['light:magic', 'glow:optional', 'glow:purple']);
+      expect(lights(window), ['light:window', 'glow:optional', 'glow:warm']);
+      expect(lights(girl), isEmpty);
+      // The app uses every word now: nothing for the note on what it doesn't use.
+      expect(scanUnknownsOf(analysis), isEmpty);
     });
 
     test('a hint goes as one text part after the image (plan one-tap-story)',

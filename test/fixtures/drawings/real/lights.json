@@ -6,7 +6,9 @@
       "lights": [
         { "name": "sun with rays", "kind": "sun", "shining": true, "box": [0.705, 0.0, 1.0, 0.41] }
       ],
-      "optional": []
+      "optional": [
+        { "name": "rainbow over a cloud (a light since plan glow-tags, 2026-12-22; optional here because the spike's kinds have no rainbow)", "box": [0.27, 0.0, 0.45, 0.23] }
+      ]
     },
     "cat-by-tree-sideways": {
       "lights": [],

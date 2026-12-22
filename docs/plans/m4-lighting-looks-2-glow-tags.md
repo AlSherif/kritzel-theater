@@ -196,3 +196,67 @@ delivered code, so the revision is covered by those approvals. It changes no pro
 
 Approved by the owner 2026-12-20 ("The rest you got right, go ahead, make the plans and implement as planned.");
 revision 2 covered by that approval and the owner's decisions named above.
+
+## Execution notes (nonbinding)
+- Start 2026-12-22 on `feat/glow-tags` (from `origin/main` 3a30b55 plus the looks spike's closing notes); baseline
+  0cfd10e → 3a30b55 changed nothing in `drawings`, `resources` or l10n. No pending changes before the first edit.
+  Inputs checked: the glow list of Decision 1 is the looks spike's ten colour hints (looks.md, "Parameters for format
+  v5", step `glow`), unchanged.
+- T1 done: `TagCategory.light` and `glow` (fixed words, at the end of the enum so stored and shown orders stay),
+  `lightCategories`, `TagSet.withCategoriesFrom` / `sameIn`; labels in en/de; `light_fields.dart` (two `FieldRow`s,
+  `light` and `glow`; the glow row shows once there is a light word or a glow word) placed by `FigureFields` after
+  the tags row, which no longer lists the light and glow words. Decisions: light is one word (a tap replaces it),
+  glow is `optional` plus one colour hint (a hint replaces the other); a word the AI wrote outside the lists shows
+  as written and can be cleared (never dropped). Each row has its own undo/redo of only its words
+  (`AppliedFigure.canUndoTags` …, same rule as the tags field; reason: an undo on the light row should not take the
+  other tags back); the tags row's undo still takes the whole tags field back (unchanged). Check: resources,
+  ai_scan, library_tabs, library tests 661 passed; analyze clean.
+- T2 done: scan request format 3 (the `light` and `glow` lists in the figure's tags line, so the assessment asks
+  them word for word; a `LIGHTS:` paragraph right before "THE FAMILY'S WORDS": every drawn sun, moon and star a
+  figure of its own with the role `fixed`, every light marked even when the family's words don't mention it);
+  assessment format 2. The schema needed no own change (`tagsSchema(TagCategory.figureCategories)` takes the new
+  enums), nor the reader (`FieldReader.tags`, no stored limit for tag words, as for the other lists), nor
+  `scan_unknowns.dart` (known categories land in `TagSet.words`, so the note no longer lists them; tested). Fixtures
+  `test/fixtures/ai_scan/scan_lights.json` (sun, rainbow, magic wand, optional window, a girl without light) and
+  `assessment_light.json`. Check: parsing, assessment, adapter and unknowns tests pass; the integration tests' fake
+  answers have no light words and still read (the words are optional when reading).
+- T3 done: scan record v3 under ADR-0026 (`analysis_codec.dart`): unknown keys kept on every object it reads (new
+  `unknown` on `DrawingAnalysis`, `DrawingFindings`, `FigureFinding`, `AppliedAnalysis`, `AppliedFigure`, plus
+  `AppliedFigure.unknownFields` for a field change this version doesn't know; carried through `rejectFinding`,
+  `reopenDeletedFindings` and `applyTo`), an unknown word of a closed list in a finding (role, size class, colour,
+  view) reads as unknown and is kept in its extras, a newer record reads (no longer as none) and is never rewritten
+  (`applyAnalysisTo` now returns null for it, as before when it read as none; `applyAnalysis` and `putBack` already
+  refused). Decision: value objects (box, point, orientation, before/after) stay closed (a new key there changes
+  their meaning). The assessment codec reuses `findingKeys` / `appliedFigureKeys` and now keeps an unknown field change
+  too. `DrawingLight` and `plateLights` in `library/domain/drawing_lights.dart` (`kind` = the first light word),
+  `FigureCatalog.lights` in `DriftDrawingLibrary`, exported from `drawings.dart`. Deviation: the test fakes of
+  `FigureCatalog` / `DrawingLibrary` needed no `lights` (all use `noSuchMethod`; nothing calls it before plan 5).
+  E8 count (Decision 10): `ai_scan`'s AI records are still three (scan, parts, assessment), all stored by `library`;
+  no new record or table, so `ai_scan` stays a part without data. Tests: `scan_record_test.dart` (v2, v3 with
+  unknowns, v4 newer, broken values, plate lights, the family's light words through a rescan, "Ask the AI again" and
+  a review save in place, a newer record left alone by `applyAnalysisTo`) with fixtures under
+  `test/fixtures/drawings/records/scan_*`; the A8 test in `analysis_library_test.dart` now expects a newer record to
+  read. No drift change (the record is JSON in existing columns).
+- T4 done: `test/eval/lighting/glow_tags.dart` (the spike's scoring on the app's answers, sky bodies, optional and
+  rainbow/magic counts), `glow_tags_eval_test.dart` (paid, skipped without the key) and `glow_tags_test.dart` (dry run,
+  runs in CI). Live run 2026-12-22 with Muse Ember 1.1 `minimal`: 12 scans + 4 assessments, all valid; 4 of 4 expected
+  lights with the right kind in both runs, both suns `fixed` figures, the meadow's rainbow marked (added to
+  `lights.json` as an optional entry: it is a real rainbow and a light since this plan; reason: the spike's truth had
+  no rainbow kind), 1 false alarm per run (the enclosure's small house as an optional window); the girl's windows read
+  as "pictures on the wall" (no light words; reported, follow-up line in `TASKS.md`), the TV optional once.
+  Assessment 3 of 4 (the window crop read as a house). Deviation: the assessment eval sends the figure's box cut from
+  the straightened sheet, not the masked sprite on white (no cut-outs of these figures in the fixtures). Cost 0.0077
+  USD by the per-call costs (key usage 3.562393 → 3.567962 USD), cap 0.10.
+- T5 done: docs (ADR-0017 amendment "Lights and glows", ADR-0020 and ADR-0026 notes, `drawings.md`,
+  `resources.md`, glossary, `lighting.md`, `TASKS.md`, `log.md`). `/code-review` at medium found 3 issues, all
+  confirmed and fixed (55c4b1f): (1) "back to the background" under a newer record threw (`putBack` refused it) where
+  it used to delete the figure: it now only deletes the figure and leaves the record; (2) an unknown role, size class,
+  view or colour was kept only in `extras`, so a rewrite put `null` in its own key: it is now kept in the finding's
+  `unknown` under its key and written back there (`extras` unchanged); (3) `plateLights` counted a light cut as part
+  of a bigger figure (a cut-assist merge) as still on the plate: a light with 80 % of its box inside a cut figure's box
+  now counts as cut (decision: box containment rather than the apply record's merges, because the plate paints the
+  figure's whole area away; one-line rule, tested). Coordinator's request: the owner's answer to plan 6's Q1 recorded
+  as its own commit (3f9e6a2; plan 6 at revision 3, FIRST_DRAFT.md, TASKS.md, CLAUDE.md). Gates: format 0 changed,
+  analyze clean, build_runner no change, `flutter test` (3449 passed, 20 skipped after one fix: the free models spike's dry run checked its format-2 recordings against the format-3 schema; now only the missing light and glow words are allowed there, and `tagsAsAsked` lets them be missing), boundaries 0, SPDX 0, licences permissive,
+  assets verified, OKF validator conformant (2 known warnings). Integration tests not run locally (disk ~16 GB free;
+  left to CI Android). Intent: push `feat/glow-tags` and open the PR.

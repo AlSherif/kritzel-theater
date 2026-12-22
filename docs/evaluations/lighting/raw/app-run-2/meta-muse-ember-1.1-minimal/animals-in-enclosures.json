@@ -1,0 +1,388 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "file": "animals-in-enclosures",
+  "request": "the app's scan request, format 3",
+  "latencyMs": 3350,
+  "costUsd": 0.000513966,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 3846,
+  "outputTokens": 1443,
+  "reasoningTokens": 338,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "drawing": {
+      "setting": "eine Wiese bei Tag",
+      "stageSetTitle": "Tierfreunde auf der Wiese",
+      "summary": "Auf einer Wiese mit Zaun stehen ein Hase, ein Frosch und eine braune Eule. Rechts stehen zwei rote Vögel neben einem kleinen pinken Haus, und oben links scheint die Sonne.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "calm"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ],
+        "theme": [
+          "animals",
+          "friendship"
+        ]
+      },
+      "title": "Tierfreunde auf der Wiese"
+    },
+    "figures": [
+      {
+        "box": [
+          0.028,
+          0.0,
+          0.1,
+          0.088
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Oben links ist eine blasse gelbe Sonne als runder Kreis gemalt.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "white",
+            "warm"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "calm",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Sonne als gelber Kreis"
+      },
+      {
+        "box": [
+          0.205,
+          0.244,
+          0.288,
+          0.368
+        ],
+        "colours": [
+          "white",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Häschen",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleines weißes Häschen schaut von vorne, mit zwei langen Ohren und kleinen Augen.",
+        "tags": {
+          "character": [
+            "friendly",
+            "kind",
+            "curious"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "rabbit"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "calm",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "weißer Hase"
+      },
+      {
+        "box": [
+          0.208,
+          0.345,
+          0.302,
+          0.435
+        ],
+        "colours": [
+          "pink",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die pinke Kiste",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "Vor dem Hasen ist eine pink karierte Kiste gemalt, auf der seine Pfoten liegen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "box"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "pinke karierte Kiste"
+      },
+      {
+        "box": [
+          0.343,
+          0.257,
+          0.43,
+          0.445
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Froschi",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein hellgrüner Frosch sitzt von vorne da und schaut mit großen Augen.",
+        "tags": {
+          "character": [
+            "friendly",
+            "calm",
+            "gentle"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "frog"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "calm",
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "grüner Frosch"
+      },
+      {
+        "box": [
+          0.5,
+          0.228,
+          0.62,
+          0.452
+        ],
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Braune Eule",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Eine Figur mit brauner Kapuze und spitzen Ohren steht von vorne da. Ihr Gesicht ist weiß mit großen Augen.",
+        "tags": {
+          "character": [
+            "friendly",
+            "kind",
+            "curious"
+          ],
+          "form": [
+            "round",
+            "pointed"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "owl"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "calm",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "braune Eule mit Kapuze"
+      },
+      {
+        "box": [
+          0.752,
+          0.458,
+          0.813,
+          0.585
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Roter Vogel links",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner roter Vogel mit großen Augen und kleinem Schnabel steht von vorne da.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "playful"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "roter Vogel links"
+      },
+      {
+        "box": [
+          0.815,
+          0.438,
+          0.876,
+          0.59
+        ],
+        "colours": [
+          "pink",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das kleine Haus",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Ein kleines pinkes Haus mit spitzem Dach steht zwischen den beiden roten Vögeln.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "triangular",
+            "pointed"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "building",
+            "house"
+          ],
+          "light": [
+            "window"
+          ],
+          "mood": [
+            "cute",
+            "cosy"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "kleines pinkes Haus"
+      },
+      {
+        "box": [
+          0.875,
+          0.468,
+          0.93,
+          0.6
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Roter Vogel rechts",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner roter Vogel mit großen Augen steht rechts neben dem Haus.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "playful"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "roter Vogel rechts"
+      }
+    ]
+  }
+}

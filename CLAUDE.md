@@ -73,7 +73,8 @@ or a per-install Kritzel AI key.
   `docs/plans/m4-single-write-story-one-tap-part.md`) as PR #165; **current: the M4 batch "Lighting & looks"**
   (approved by the owner 2026-12-20: "The rest you got right, go ahead, make the plans and implement as planned.";
   revision 2 of each plan, 2026-12-21, adapted to "One-tap story", its review's E8, `WriteStory` and the story's
-  audience, covered by that approval and the owner's decisions of 2026-12-21; open owner question Q1 in plan 6;
+  audience, covered by that approval and the owner's decisions of 2026-12-21; plan 6 at revision 3 after the owner
+  answered its Q1 on 2026-12-22 ("let's do as you recommend": two or three scenes from one picture);
   `docs/plans/m4-lighting-looks-*`, 6 plans: looks-spike → glow-tags → script-format-v5 → scene-looks →
   lights-and-toolkit → writer-looks (with the batch close-out); format v5 with the story's `audience` and the codec
   split in plan 3, ADR-0028 "Looks are data"; budget 1.00 USD: 0.50 + 0.10 + 0.40), then the single plan tablet-effects

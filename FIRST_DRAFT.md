@@ -1403,6 +1403,11 @@ planned"; plans `docs/plans/m4-lighting-looks-*`), the decisions with a one-line
   again in format v4 stay after "Lighting & looks". Suns, moons and stars need no change to the plans: plan 2's
   decision 4 already makes each its own fixed figure, cut like any finding (owner: "by default star moon and sun should
   be detected and marked and thereby cut by the figure finding ... no need to add").
+- **More scenes from one picture (owner, 2026-12-22):** for a story from one picture with no prompt, the writer is asked
+  for two or three scenes in the same place where the story allows it (for example as time passes, morning to night),
+  so the scene looks and transitions have something to show. The owner, verbatim: "let's do as you recommend" (to the
+  question "For a story from one picture with no prompt, should the AI be asked for two or three scenes in the same
+  place? I recommend yes."). Built in plan [writer-looks](docs/plans/m4-lighting-looks-6-writer-looks.md), Decision 9.
 
 ### Free and local models (owner, 2026-12-20): **DECIDED; two spikes alongside the batch "Story writing"**
 Two messages of the owner, verbatim. On the learned on-device inpainters (LaMa, MI-GAN), which plan 10 of "Story

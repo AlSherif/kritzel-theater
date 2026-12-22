@@ -68,6 +68,8 @@ Map<String, Object?> _scan(NormBox box, {String name = 'Minka'}) => {
             'mood': <String>[],
             'character': <String>[],
             'pose': <String>[],
+            'light': <String>[],
+            'glow': <String>[],
           },
         }
       ],
@@ -413,7 +415,14 @@ void main() {
             jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
         final raw = json['raw'];
         if (raw == null) continue;
-        expect(schemaProblems(raw, scanSchema), isEmpty, reason: file.path);
+        // Recorded with scan format 2: the light and glow words weren't asked yet (plan
+        // glow-tags), so only their absence is allowed.
+        expect(
+            schemaProblems(raw, scanSchema).where((p) =>
+                !p.endsWith('"light" is missing') &&
+                !p.endsWith('"glow" is missing')),
+            isEmpty,
+            reason: file.path);
       }
     });
 

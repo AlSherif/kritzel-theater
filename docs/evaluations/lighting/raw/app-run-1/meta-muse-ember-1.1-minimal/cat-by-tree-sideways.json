@@ -1,0 +1,200 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "file": "cat-by-tree-sideways",
+  "request": "the app's scan request, format 3",
+  "latencyMs": 3679,
+  "costUsd": 0.00060865,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Meta",
+  "finishReason": "stop",
+  "inputTokens": 4100,
+  "outputTokens": 919,
+  "reasoningTokens": 172,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "kleiner Tiger",
+        "box": [
+          0.535,
+          0.215,
+          0.84,
+          0.63
+        ],
+        "name": "kleiner Tiger",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "white",
+          "black"
+        ],
+        "summary": "Ein süßer, kleiner Tiger mit großen Augen, rosa Wangen und Streifen auf Kopf und Körper. Er sitzt und schaut direkt nach vorne.",
+        "tags": {
+          "kind": [
+            "animal",
+            "tiger"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "loving",
+            "cute",
+            "cheerful"
+          ],
+          "character": [
+            "friendly",
+            "kind",
+            "cuddly",
+            "gentle"
+          ],
+          "pose": [
+            "sitting"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "rotes Herz oben",
+        "box": [
+          0.653,
+          0.168,
+          0.688,
+          0.198
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz über dem Kopf des Tigers.",
+        "tags": {
+          "kind": [
+            "symbol",
+            "heart"
+          ],
+          "form": [
+            "heart_shaped"
+          ],
+          "mood": [
+            "loving",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "rotes Herz links",
+        "box": [
+          0.543,
+          0.28,
+          0.566,
+          0.317
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz links neben dem Kopf des Tigers.",
+        "tags": {
+          "kind": [
+            "symbol",
+            "heart"
+          ],
+          "form": [
+            "heart_shaped"
+          ],
+          "mood": [
+            "loving"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "rotes Herz rechts",
+        "box": [
+          0.803,
+          0.275,
+          0.828,
+          0.307
+        ],
+        "name": "Herz",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein kleines rotes Herz rechts neben dem Kopf des Tigers.",
+        "tags": {
+          "kind": [
+            "symbol",
+            "heart"
+          ],
+          "form": [
+            "heart_shaped"
+          ],
+          "mood": [
+            "loving"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Der kleine Tiger",
+      "summary": "Ein kleiner, süßer Tiger mit großen Augen und rosa Wangen sitzt auf dem Papier. Um seinen Kopf schweben drei kleine rote Herzen.",
+      "tags": {
+        "theme": [
+          "animals",
+          "friendship"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "cute",
+          "simple"
+        ],
+        "mood": [
+          "loving",
+          "cute",
+          "cheerful"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil",
+          "felt_pen"
+        ]
+      },
+      "stageSetTitle": "Der liebe kleine Tiger",
+      "setting": "draußen auf einer Wiese"
+    }
+  }
+}

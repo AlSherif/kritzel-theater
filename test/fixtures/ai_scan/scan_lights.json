@@ -1,0 +1,122 @@
+{
+  "figures": [
+    {
+      "what": "Sonne",
+      "box": [0.75, 0.0, 0.98, 0.3],
+      "name": "Sonni",
+      "role": "fixed",
+      "makesSounds": false,
+      "view": "none",
+      "heading": 0,
+      "sizeClass": "huge",
+      "colours": ["yellow"],
+      "summary": "Eine gelbe Sonne mit Strahlen.",
+      "tags": {
+        "kind": ["sun"],
+        "form": ["round", "rayed"],
+        "mood": ["cheerful"],
+        "character": [],
+        "pose": [],
+        "light": ["sun"],
+        "glow": ["golden"]
+      }
+    },
+    {
+      "what": "Regenbogen",
+      "box": [0.2, 0.05, 0.7, 0.35],
+      "name": "",
+      "role": "fixed",
+      "makesSounds": false,
+      "view": "none",
+      "heading": 0,
+      "sizeClass": "huge",
+      "colours": ["red", "yellow", "blue"],
+      "summary": "Ein bunter Regenbogen.",
+      "tags": {
+        "kind": ["rainbow"],
+        "form": ["curved"],
+        "mood": ["cheerful"],
+        "character": [],
+        "pose": [],
+        "light": ["rainbow"],
+        "glow": ["changing"]
+      }
+    },
+    {
+      "what": "Zauberstab",
+      "box": [0.4, 0.5, 0.45, 0.7],
+      "name": "Funkel",
+      "role": "movable",
+      "makesSounds": false,
+      "view": "none",
+      "heading": 0,
+      "sizeClass": "tiny",
+      "colours": ["purple"],
+      "summary": "Ein lila Zauberstab mit Stern.",
+      "tags": {
+        "kind": ["toy", "wand"],
+        "form": ["long", "star_shaped"],
+        "mood": ["magical"],
+        "character": [],
+        "pose": ["held"],
+        "light": ["magic"],
+        "glow": ["optional", "Purple"]
+      }
+    },
+    {
+      "what": "Fenster",
+      "box": [0.05, 0.3, 0.2, 0.45],
+      "name": "",
+      "role": "fixed",
+      "makesSounds": false,
+      "view": "front",
+      "heading": 0,
+      "sizeClass": "medium",
+      "colours": ["blue"],
+      "summary": "Ein Fenster mit Vorhängen.",
+      "tags": {
+        "kind": ["window"],
+        "form": ["rectangular"],
+        "mood": [],
+        "character": [],
+        "pose": [],
+        "light": ["window"],
+        "glow": ["optional", "warm"]
+      }
+    },
+    {
+      "what": "Mädchen",
+      "box": [0.5, 0.4, 0.7, 0.95],
+      "name": "Mia",
+      "role": "actor",
+      "makesSounds": true,
+      "view": "front",
+      "heading": 0,
+      "sizeClass": "medium",
+      "colours": ["red"],
+      "summary": "Ein Mädchen im roten Kleid.",
+      "tags": {
+        "kind": ["person", "girl"],
+        "form": [],
+        "mood": ["cheerful"],
+        "character": ["brave"],
+        "pose": ["standing"],
+        "light": [],
+        "glow": []
+      }
+    }
+  ],
+  "drawing": {
+    "title": "Zauber im Garten",
+    "summary": "Ein Mädchen mit einem Zauberstab unter Sonne und Regenbogen.",
+    "tags": {
+      "style": [],
+      "mood": ["magical"],
+      "technique": ["crayon"],
+      "theme": ["magic"],
+      "setting": ["garden"]
+    },
+    "stageSetTitle": "Der Zaubergarten",
+    "setting": "ein Garten unter einem Regenbogen"
+  }
+}

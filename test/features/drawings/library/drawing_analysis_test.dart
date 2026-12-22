@@ -155,8 +155,9 @@ void main() {
 
     test('the figure and drawing categories are as fixed by the evaluation',
         () {
+      // Light and glow: plan glow-tags.
       expect(TagCategory.figureCategories.map((c) => c.name),
-          ['kind', 'form', 'mood', 'character', 'pose']);
+          ['kind', 'form', 'mood', 'character', 'pose', 'light', 'glow']);
       expect(TagCategory.drawingCategories.map((c) => c.name),
           ['theme', 'setting', 'style', 'mood', 'technique']);
       expect(TagCategory.byId('style'), TagCategory.style);

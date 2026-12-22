@@ -1,0 +1,445 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "file": "animals-in-enclosures",
+  "request": "the app's scan request, format 3",
+  "latencyMs": 3764,
+  "costUsd": 0.00065031,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 3846,
+  "outputTokens": 1559,
+  "reasoningTokens": 296,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "drawing": {
+      "setting": "Wiese mit Zaun",
+      "stageSetTitle": "Tierfreunde auf der Wiese",
+      "summary": "Auf der Wiese stehen drei Tiere in einem Zaun und zwei rote Vögel bei einem kleinen Häuschen. Oben links leuchtet die Sonne.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "calm"
+        ],
+        "setting": [
+          "meadow",
+          "farm"
+        ],
+        "style": [
+          "cute",
+          "simple",
+          "colourful"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "animals",
+          "friendship"
+        ]
+      },
+      "title": "Tierfreunde auf der Wiese"
+    },
+    "figures": [
+      {
+        "box": [
+          0.025,
+          0.005,
+          0.1,
+          0.09
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Oben links ist eine blasse gelbe Sonne zu sehen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden",
+            "warm"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "calm",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Sonne"
+      },
+      {
+        "box": [
+          0.185,
+          0.245,
+          0.285,
+          0.36
+        ],
+        "colours": [
+          "white",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Weißes Tier",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein weißes Tier mit Ohren schaut über eine Kiste. Es hat kleine dunkle Augen.",
+        "tags": {
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "rabbit"
+          ],
+          "light": [],
+          "mood": [
+            "curious",
+            "calm"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "weißes Tier mit Ohren"
+      },
+      {
+        "box": [
+          0.205,
+          0.345,
+          0.31,
+          0.435
+        ],
+        "colours": [
+          "pink"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Rosa Kiste",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Vor dem weißen Tier steht eine rosa Kiste mit Linien.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "box",
+            "toy"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "rosa Kiste"
+      },
+      {
+        "box": [
+          0.35,
+          0.255,
+          0.45,
+          0.445
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Grüner Frosch",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein grüner Frosch sitzt in der Mitte. Er hat große runde Augen.",
+        "tags": {
+          "character": [
+            "friendly",
+            "calm",
+            "curious"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "frog"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "grüner Frosch"
+      },
+      {
+        "box": [
+          0.5,
+          0.23,
+          0.635,
+          0.45
+        ],
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Braune Eule",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein Tier mit brauner Kapuze und spitzen Ohren steht rechts im Zaun.",
+        "tags": {
+          "character": [
+            "gentle",
+            "friendly"
+          ],
+          "form": [
+            "round",
+            "pointed"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "owl"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Tier in brauner Kapuze"
+      },
+      {
+        "box": [
+          0.155,
+          0.355,
+          0.685,
+          0.515
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Großer Zaun",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein langer Zaun bildet eine große runde Fläche, in der die drei Tiere stehen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "fence"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "großer Zaun"
+      },
+      {
+        "box": [
+          0.75,
+          0.46,
+          0.81,
+          0.585
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Roter Vogel links",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Links vom kleinen Haus steht ein runder roter Vogel mit großen Augen.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "roter Vogel"
+      },
+      {
+        "box": [
+          0.815,
+          0.435,
+          0.875,
+          0.585
+        ],
+        "colours": [
+          "pink",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Kleines Häuschen",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Zwischen den beiden roten Vögeln steht ein kleines rosa Haus mit spitzem Dach.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "pointed"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "building",
+            "house"
+          ],
+          "light": [
+            "window"
+          ],
+          "mood": [
+            "cosy"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "kleines Häuschen"
+      },
+      {
+        "box": [
+          0.87,
+          0.47,
+          0.925,
+          0.6
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Roter Vogel rechts",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Rechts vom kleinen Haus steht ein zweiter roter Vogel mit großen Augen.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "roter Vogel"
+      },
+      {
+        "box": [
+          0.72,
+          0.54,
+          0.95,
+          0.64
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Kleiner Zaun",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Ein kleiner Zaunbogen umgibt das Häuschen und die beiden roten Vögel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "fence"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "kleiner Zaun"
+      }
+    ]
+  }
+}

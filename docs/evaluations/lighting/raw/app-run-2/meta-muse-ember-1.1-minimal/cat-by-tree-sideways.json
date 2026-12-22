@@ -1,0 +1,132 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "file": "cat-by-tree-sideways",
+  "request": "the app's scan request, format 3",
+  "latencyMs": 1772,
+  "costUsd": 0.00030689,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 4080,
+  "outputTokens": 531,
+  "reasoningTokens": 131,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "drawing": {
+      "setting": "auf einer grauen Fläche",
+      "stageSetTitle": "Die kleine Katze mit den Herzen",
+      "summary": "Auf dem Bild sitzt eine süße kleine Katze mit großen Augen und roten Wangen. Um ihren Kopf sind drei kleine rote Herzen. Die Katze hat Streifen wie eine kleine Katze oder ein Tiger.",
+      "tags": {
+        "mood": [
+          "cute",
+          "cheerful",
+          "loving",
+          "calm"
+        ],
+        "setting": [
+          "plain background"
+        ],
+        "style": [
+          "cute",
+          "simple",
+          "sketchy"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "animals",
+          "friendship"
+        ]
+      },
+      "title": "Süße Katze mit Herzen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.59,
+          0.21,
+          0.84,
+          0.63
+        ],
+        "colours": [
+          "brown",
+          "white",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die kleine Katze",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Eine kleine Katze sitzt und schaut nach vorne. Sie hat große Augen, rosige Wangen, Streifen und einen dünnen Schwanz.",
+        "tags": {
+          "character": [
+            "cuddly",
+            "friendly",
+            "sociable"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "loving",
+            "calm",
+            "cheerful"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "kleine Katze mit Streifen"
+      },
+      {
+        "box": [
+          0.535,
+          0.165,
+          0.83,
+          0.315
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die roten Herzen",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Drei kleine rote Herzen sind rund um den Kopf der Katze gezeichnet.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "glow": [],
+          "kind": [
+            "symbol",
+            "heart"
+          ],
+          "light": [],
+          "mood": [
+            "loving",
+            "cute",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "drei kleine rote Herzen"
+      }
+    ]
+  }
+}

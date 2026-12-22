@@ -9,6 +9,9 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/figure_assessment_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/scan_unknowns.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 
@@ -98,6 +101,19 @@ void main() {
       expect(finding.tags.prefixed,
           containsAll(['kind:animal', 'kind:hare', 'pose:standing']));
       expect(result.extras, isEmpty);
+    });
+
+    test('reads the light and glow words (format 2, plan glow-tags)', () {
+      expect(figureAssessmentFormatVersion, 2);
+      final result = assessment('assessment_light');
+      expect(result.formatVersion, 2);
+      expect(result.finding.tags.words[TagCategory.light], ['lamp']);
+      expect(result.finding.tags.words[TagCategory.glow], ['optional', 'warm']);
+      expect(assessmentUnknownsOf(result), isEmpty);
+      // The schema asks them like the scan's.
+      final tags = ((figureAssessmentSchema['properties']! as Map)['tags']!
+          as Map)['properties']! as Map;
+      expect(tags.keys, containsAll(['light', 'glow']));
     });
 
     test('keeps what it can\'t map, a box and colours as written', () {

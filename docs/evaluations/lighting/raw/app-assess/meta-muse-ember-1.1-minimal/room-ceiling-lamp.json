@@ -1,0 +1,49 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "file": "room-ceiling-lamp",
+  "request": "the app's assessment request, format 2",
+  "latencyMs": 1305,
+  "costUsd": 0.000138148,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 1649,
+  "outputTokens": 361,
+  "reasoningTokens": 216,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "heading": 0,
+    "makesSounds": false,
+    "name": "die kleine Lampe",
+    "role": "movable",
+    "sizeClass": "small",
+    "summary": "Eine Hängelampe mit langer Schnur, einem großen halbrunden Schirm und einer kleinen gelben Lampe darunter.",
+    "tags": {
+      "character": [],
+      "form": [
+        "curved",
+        "wide"
+      ],
+      "glow": [
+        "warm"
+      ],
+      "kind": [
+        "lamp",
+        "lighting"
+      ],
+      "light": [
+        "lamp"
+      ],
+      "mood": [
+        "calm",
+        "cosy"
+      ],
+      "pose": [
+        "hanging"
+      ]
+    },
+    "view": "front",
+    "what": "Hängelampe"
+  }
+}
