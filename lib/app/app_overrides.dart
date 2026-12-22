@@ -11,8 +11,8 @@ import 'usage_wiring.dart';
 
 /// Every port the composition root wires between the modules (review D6), in one place that
 /// later batches extend: "where is this used" ([usageOverrides]), the stage `stories`' screens
-/// play on ([stageOverrides]; a test may pass its own [stage], e.g. a theater with a held
-/// voice), the story editor they open ([editorOverrides]) and the story maker's trip into the
+/// play on and the theater's looks the writer may name ([stageOverrides]; a test may pass its
+/// own [stage], e.g. a theater with a held voice), the story editor they open ([editorOverrides]) and the story maker's trip into the
 /// library ([libraryTripOverrides], plan story-types-b-c). Applied by `lib/main.dart`'s
 /// scope and by every integration test that starts the app, through
 /// `integration_test/support/start_app.dart` (review E5; `test/architecture/integration_app_guard_test.dart`

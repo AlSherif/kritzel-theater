@@ -132,7 +132,8 @@ void main() {
       game.update(0);
       expect(game.figures.keys, [hedgehog]);
       expect(oldFox.isMounted, isFalse);
-      expect(game.world.children.whereType<FigureComponent>(), hasLength(1));
+      expect(
+          game.world.descendants().whereType<FigureComponent>(), hasLength(1));
     });
 
     testWithGame<TheaterGame>('a figure is 35 % of the stage height', newGame,

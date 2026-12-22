@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../effects/effects.dart';
+import '../../looks/looks.dart' show LookCatalog, lookCatalogProvider;
 import '../data/stage_preferences.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_clips.dart';
@@ -41,6 +42,8 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.cueStyle,
     this.captionStyle,
     this.effectsLook,
+    this.weatherLooks,
+    this.looks,
     this.onProbe,
   });
 
@@ -72,6 +75,12 @@ class TheaterScreen extends ConsumerStatefulWidget {
   /// The effects look over the story's style; null = the stage settings' (tests).
   final EffectsLook? effectsLook;
 
+  /// Whether the scene looks colour the stage; null = the stage settings' (tests).
+  final WeatherLooks? weatherLooks;
+
+  /// The look definitions the scenes play; null = the theater's ([lookCatalogProvider]).
+  final LookCatalog? looks;
+
   /// Gets a [TheaterProbe] of the stage once it has loaded (tests only).
   @visibleForTesting
   final void Function(TheaterProbe probe)? onProbe;
@@ -100,6 +109,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     images: widget.images,
     mood: widget.script.script.mood,
     style: widget.script.script.style,
+    look: widget.script.script.look,
     opening: widget.script.script.opening,
   );
   late final VoiceSource _voice =
@@ -141,16 +151,39 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
 
   /// Reads the styles (constructor overrides first) before the show starts.
   Future<void> _readStyles() async {
+    // Asked before the first await: the screen may be gone once the preferences are read.
+    final definitions = widget.looks == null ? _lookCatalog() : null;
     final preferences = StagePreferences();
     final cue = widget.cueStyle ?? await preferences.cueStyle();
     final caption = widget.captionStyle ?? await preferences.captionStyle();
     final look = widget.effectsLook ?? await preferences.effectsLook();
+    final weatherLooks =
+        widget.weatherLooks ?? await preferences.weatherLooks();
+    final looks = widget.looks ?? await definitions;
     await _game.loaded;
     if (!mounted) return;
     await _game.useStyle(look.styleFor(widget.script.script.style));
     if (!mounted) return;
+    if (looks != null) _game.useLooks(looks, weatherLooks: weatherLooks.on);
     _game.cueStyle = cue;
     setState(() => _captionStyle = caption);
+  }
+
+  /// The theater's look definitions; null when they can't be read (the show plays without
+  /// looks).
+  Future<LookCatalog?> _lookCatalog() async {
+    final catalog = ref.read(lookCatalogProvider.future);
+    try {
+      return await catalog;
+    } on Object catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'theater',
+        context: ErrorDescription('while reading the look definitions'),
+      ));
+      return null;
+    }
   }
 
   @override

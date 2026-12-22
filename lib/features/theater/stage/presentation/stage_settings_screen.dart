@@ -36,6 +36,7 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
   var _cueStyle = StagePreferences.defaultCueStyle;
   var _captionStyle = StagePreferences.defaultCaptionStyle;
   var _effectsLook = StagePreferences.defaultEffectsLook;
+  var _weatherLooks = StagePreferences.defaultWeatherLooks;
   var _loaded = false;
 
   /// The last save, so saves run in order.
@@ -51,11 +52,13 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
     final cueStyle = await _preferences.cueStyle();
     final captionStyle = await _preferences.captionStyle();
     final effectsLook = await _preferences.effectsLook();
+    final weatherLooks = await _preferences.weatherLooks();
     if (!mounted) return;
     setState(() {
       _cueStyle = cueStyle;
       _captionStyle = captionStyle;
       _effectsLook = effectsLook;
+      _weatherLooks = weatherLooks;
       _loaded = true;
     });
   }
@@ -85,6 +88,11 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
     _save(() => _preferences.setEffectsLook(look));
   }
 
+  void _chooseWeatherLooks(WeatherLooks looks) {
+    setState(() => _weatherLooks = looks);
+    _save(() => _preferences.setWeatherLooks(looks));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -103,10 +111,12 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
                       cueStyle: _cueStyle,
                       captionStyle: _captionStyle,
                       effectsLook: _effectsLook,
+                      weatherLooks: _weatherLooks,
                       livePreview: widget.livePreview,
                       onCue: _chooseCue,
                       onCaption: _chooseCaption,
                       onEffectsLook: _chooseEffectsLook,
+                      onWeatherLooks: _chooseWeatherLooks,
                     ),
                   ),
                 ),

@@ -9,7 +9,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-22T12:00:00Z }
 # ADR-0028: Looks are data
 Status: **accepted** 2026-12-20 by the owner with the batch "Lighting & looks" ("The rest you got right, go ahead, make
 the plans and implement as planned."); written and built 2026-12-22 by plan
-[script-format-v5](../../plans/m4-lighting-looks-3-script-format-v5.md) (Decisions 1 and 6), checked with
+[script-format-v5](../../plans/m4-lighting-looks-3-script-format-v5.md) (Decisions 1 and 6), the definitions and
+their sources by plan [scene-looks](../../plans/m4-lighting-looks-4-scene-looks.md), checked with
 `isaqb-software-architect` in planning mode. Under [ADR-0003](0003-story-model-first.md) (the story model is the
 contract) and [ADR-0026](0026-robustness-and-extensibility.md) (rule 5: open by default); amends
 [ADR-0022](0022-story-script-format-v2.md) (amendment "v5").
@@ -44,6 +45,26 @@ story format belongs to `stories`, the looks' parameters (colours, particles, li
 - **What stays closed.** Values every renderer needs its own code for (a change's kind, pace, colour and edge, a scene
   look's night strength, light sources and sky bodies, a particle shape, a step's targets) are closed lists with a
   documented fallback (ADR-0026, rule 2a). A new step kind is still a format bump; older apps keep it as an opaque step.
+
+## Definitions and sources
+Added 2026-12-22 by plan [scene-looks](../../plans/m4-lighting-looks-4-scene-looks.md) (Decisions 1–4), within the
+accepted decision: how the theater keeps its definitions.
+- **A part `looks`** in `theater` holds them: the definition model, the `LookCatalog` with the fallbacks, the
+  `LookSource` port and `resolveSceneLook` (pure, in `domain/`); the bundled source and the codec with its schema
+  (`data/`); `lookCatalogProvider` and `TheaterLookVocabulary` (`presentation/`). It uses `effects`, whose renderers
+  and parameter types stay there.
+- **Versioned files.** `assets/theater/looks/{times,seasons,weathers,moods,variants,toolkit}.json`, each
+  `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, with
+  `looks/data/schema/looks.v1.schema.json` (no `additionalProperties: false`). The codec follows ADR-0026: an unknown
+  key stays with its definition and is ignored, a newer file is read as far as understood, a broken definition (a wrong
+  type, a grade, sky, time, weather or style value out of range, an unknown renderer) is skipped and the rest load, and
+  an unknown closed value takes its fallback; each note stays on the catalog (`LookCatalog.notes`), nothing is logged. The shipped files load whole, without
+  notes (test). Ids are unique per axis.
+- **Sources.** `LookSource.files()`; `LookCatalog.merge` reads the sources in order, the bundled one first and
+  authoritative: a later source may add ids, never replace a built-in. Only `BundledLookSource` exists; uploaded
+  definitions (and how they are checked) are the extensibility spike's question.
+- **What stays code.** The renderers (the grade shader, clouds, rain, snow, thunder, rainbow, fog, shimmer, corner
+  bodies, transitions); a definition picks one by name and gives its parameters.
 
 ## Consequences
 - A new look is a definition in the theater: no format bump, no migration; older apps keep and store it and play the

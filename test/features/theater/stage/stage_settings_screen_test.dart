@@ -5,10 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
+import 'package:flame/game.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show EffectKind;
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_preview.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'scene_looks_test.dart' show catalog;
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -106,6 +112,30 @@ void main() {
           expect(tileOf(look).properties.selected, isTrue);
           expect(await StagePreferences().effectsLook(), look);
         }
+
+        // The weather looks (plan scene-looks, Decision 6): as the story says by default; off
+        // reaches the preview at once.
+        expect(find.text(l10n.weatherLooksTitle), findsOneWidget);
+        expect(find.text(l10n.weatherLooksHint), findsOneWidget);
+        Semantics weatherTile(WeatherLooks looks) =>
+            tester.widget<Semantics>(find
+                .descendant(
+                    of: find.byKey(ValueKey('weatherLooks-${looks.name}')),
+                    matching: find.byType(Semantics))
+                .first);
+        expect(weatherTile(WeatherLooks.automatic).properties.selected, isTrue);
+        expect(preview().weatherLooks, WeatherLooks.automatic);
+        for (final looks in WeatherLooks.values.reversed) {
+          final tile = find.byKey(ValueKey('weatherLooks-${looks.name}'));
+          await tester.ensureVisible(tile);
+          expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+          expect(tester.getRect(tile).right, lessThanOrEqualTo(size.width));
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+          expect(weatherTile(looks).properties.selected, isTrue);
+          expect(preview().weatherLooks, looks);
+          expect(await StagePreferences().weatherLooks(), looks);
+        }
         expect(tester.takeException(), isNull);
       });
     }
@@ -116,6 +146,7 @@ void main() {
       'theater.cue': 'hop',
       'theater.caption': 'bubble',
       'theater.effectsLook': 'paper',
+      'theater.weatherLooks': 'off',
     });
     await pumpScreen(tester, size: const Size(844, 390));
     final paper = find.descendant(
@@ -125,6 +156,47 @@ void main() {
     final preview = tester.widget<StagePreview>(find.byType(StagePreview));
     expect(preview.cueStyle, SpeakerCueStyle.hop);
     expect(preview.captionStyle, CaptionStyle.bubble);
+    expect(preview.weatherLooks, WeatherLooks.off);
+  });
+
+  testWidgets(
+      'the preview plays a rainy autumn look; "Weather looks: off" takes its tints, not its rain',
+      (tester) async {
+    tester.view.physicalSize = const Size(1366, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget preview(WeatherLooks looks) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Center(
+            child: SizedBox(
+              width: 480,
+              child: StagePreview(
+                  cueStyle: SpeakerCueStyle.glow,
+                  captionStyle: CaptionStyle.band,
+                  weatherLooks: looks,
+                  looks: () async => catalog),
+            ),
+          ),
+        );
+    TheaterGame game() => tester
+        .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+        .game!;
+    await tester.pumpWidget(preview(WeatherLooks.automatic));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(game().stageLook.graded, isTrue);
+    expect(game().stageLook.rain, isNotNull);
+    expect(game().effects.playing, contains(EffectKind.rain));
+    await tester.pumpWidget(preview(WeatherLooks.off));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(game().stageLook.graded, isFalse);
+    expect(game().grade.air.tint, 0);
+    expect(game().effects.playing, contains(EffectKind.rain));
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('the live preview takes turns speaking with the chosen cue',

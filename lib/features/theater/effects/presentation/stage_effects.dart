@@ -62,14 +62,18 @@ class StageEffects {
   /// Plays [look] (a stage kind, or a sparkle) over [area] (stage units; default the whole
   /// stage; a sparkle on a figure gets the figure's bounds). Returns the components it added.
   ///
-  /// The looks spike's effect variants (plan looks-spike, item 6; the lab only) pass their own
+  /// The effect variants (plan looks-spike, item 6; on the stage since plan scene-looks) pass their own
   /// [recipe] instead of the kind's ([recipeFor]), the strength of the stage tint a cloud, rain
   /// or snow brings ([tint]; 0 for none) and the clouds' band ([cloudArea], stage units).
+  ///
+  /// [light] false plays a night or day without its stage tint, only its sky cut-outs: the scene
+  /// look's grade darkens the stage instead (plan scene-looks).
   List<Component> play(EffectLook look,
       {ui.Rect? area,
       ParticleRecipe? recipe,
       double? tint,
-      ui.Rect? cloudArea}) {
+      ui.Rect? cloudArea,
+      bool light = true}) {
     if (look.kind.isFigure) {
       throw ArgumentError.value(look.kind, 'look', 'is a figure effect');
     }
@@ -85,12 +89,14 @@ class StageEffects {
     // How effects combine (one light at a time, one stream per weather kind, sparkles stack).
     replacedBy(look.kind).forEach(stop);
     if (look.kind.isLight) {
-      add(
-          front,
-          StageLight(
-              look: look,
-              program: program,
-              devicePixelRatio: devicePixelRatio));
+      if (light || look.kind == EffectKind.light) {
+        add(
+            front,
+            StageLight(
+                look: look,
+                program: program,
+                devicePixelRatio: devicePixelRatio));
+      }
       if (look.kind != EffectKind.light) {
         add(back,
             SkyCutouts(look: look, reduceMotion: reduceMotion, seed: seed));

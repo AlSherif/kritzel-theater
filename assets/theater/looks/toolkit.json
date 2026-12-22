@@ -1,7 +1,7 @@
 {
   "format": "kritzel-theater.looks",
   "version": 1,
-  "description": "The effect toolkit's presets (plan looks-spike, item 8; draft): a colour wash ('wash': 2–5 colours over the stage, the sky, the ground or around a target; still, drift, pulse or cycle; tint, glow or shade) or custom particles ('particles': shape, colours, source, speed, direction or target, rate, reach, spread, gravity, size; a figure's or the backdrop's sprite with the shape 'sprite'). The writer may use a preset by id or give its own parameters within the ranges of looks.v1.schema.json.",
+  "description": "The effect toolkit's presets (plan looks-spike, item 8; shipped since plan scene-looks): a colour wash ('wash': 2–5 colours over the stage, the sky, the ground or around a target; still, drift, pulse or cycle; tint, glow or shade) or custom particles ('particles': shape, colours, source, speed, direction or target, rate, reach, spread, gravity, size; a figure's or the backdrop's sprite with the shape 'sprite'). The writer may use a preset by id or give its own parameters within the ranges of looks.v1.schema.json.",
   "definitions": [
     { "id": "wash.sunsetSky", "axis": "toolkit", "labels": { "de": "Abendhimmel", "en": "Sunset sky" }, "writerHint": "Orange, pink and violet over the sky, drifting slowly.",
       "wash": { "colours": ["#FF8A4D", "#FF6FA0", "#9A6CD8"], "region": "sky", "motion": "drift", "blend": "tint", "strength": 0.4, "speed": 2, "angleDeg": 0 } },

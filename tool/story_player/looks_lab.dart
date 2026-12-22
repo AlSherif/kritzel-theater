@@ -16,13 +16,7 @@ import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart'
     show measureDrawingInBackground;
 import 'package:kritzel_theater/features/stories/stories.dart'
-    hide
-        LookAxis,
-        ParticleSource,
-        ParticleSpec,
-        WashBlend,
-        WashMotion,
-        WashRegion;
+    hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
@@ -44,16 +38,20 @@ import 'package:kritzel_theater/features/theater/effects/presentation/weather_ex
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart'
+    show lookFileNames;
+import 'package:kritzel_theater/features/theater/looks/domain/look_values.dart';
+import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
+import 'package:kritzel_theater/features/theater/looks/looks.dart';
+
 import 'lighting_lab.dart' show LightingLabGame;
-import 'look_definitions.dart';
-import 'looks/looks_embedded.dart';
 
 /// `bench` measures frame times (`LOOKS_BENCH {json}` lines); `tour` shows every look and
 /// writes a picture of each (`LOOKS_TOUR` lines); `answers` plays the stored AI answer of
 /// LOOKS_ANSWER scene by scene and writes a picture of each.
 const _autoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 
-/// A folder with the draft definitions to read instead of the embedded copy (edit the JSON on
+/// A folder with look definitions to read instead of the bundled ones (edit the JSON on
 /// the host and reopen the lab on a simulator).
 const _looksDirDefine = String.fromEnvironment('LOOKS_DIR');
 
@@ -86,8 +84,8 @@ typedef _ToolUse = ({
   String label,
 });
 
-/// The looks lab (plan looks-spike, T4): every look of round 2 from the draft definitions
-/// (`tool/story_player/looks/*.json`) on the demo meadow, paper or the six real sheets, with
+/// The looks lab (plan looks-spike, T4): every look of round 2 from the theater's definitions
+/// (`assets/theater/looks/*.json`, since plan scene-looks) on the demo meadow, paper or the six real sheets, with
 /// the three demo figures: the time of day and the night's strength, the season, the weather,
 /// the mood look, the effect variants, the glows, the rainbow, a magic glow, optional lights and
 /// the toolkit's colour wash and particles; frame times under the stage.
@@ -102,7 +100,7 @@ class _LooksLabState extends State<LooksLab> {
   final ParticleBudget _budget = ParticleBudget();
   late final StageEffects _effects = StageEffects(budget: _budget);
   late final LightingLabGame _game = LightingLabGame(_effects);
-  late LookLibrary _lib;
+  LookCatalog _lib = LookCatalog.empty();
   final List<ui.Image> _figureImages = [];
 
   List<_Backdrop> _backdrops = const [
@@ -145,7 +143,6 @@ class _LooksLabState extends State<LooksLab> {
   @override
   void initState() {
     super.initState();
-    _lib = LookLibrary.read(embeddedLookFiles);
     unawaited(SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -171,9 +168,10 @@ class _LooksLabState extends State<LooksLab> {
   }
 
   Future<void> _setUp() async {
+    _lib = await loadLookCatalog([BundledLookSource()]);
     if (_looksDirDefine.isNotEmpty) {
-      _lib = LookLibrary.read({
-        for (final f in lookFiles)
+      _lib = lookCatalogOf({
+        for (final f in lookFileNames)
           if (File('$_looksDirDefine/$f').existsSync())
             f: File('$_looksDirDefine/$f').readAsStringSync(),
       });
@@ -317,13 +315,13 @@ class _LooksLabState extends State<LooksLab> {
 
   // --- The scene's look ---------------------------------------------------------------------
 
-  TimeDef get _timeDef => _lib.time(_time);
+  TimeValues get _timeDef => _lib.time(_time);
   bool get _isNight => _timeDef.time?.isNight ?? _timeDef.look.night >= 0.5;
   SkyTime get _sky =>
       _timeDef.time?.sky ?? (_isNight ? SkyTime.night : SkyTime.day);
-  StyleDef get _moodDef => _lib.mood(_mood);
-  StyleDef get _seasonDef => _lib.season(_season);
-  WeatherDef get _weatherDef => _lib.weather(_weather, night: _isNight);
+  StyleValues get _moodDef => _lib.mood(_mood);
+  StyleValues get _seasonDef => _lib.season(_season);
+  WeatherValues get _weatherDef => _lib.weather(_weather, night: _isNight);
 
   /// Whether the scene's grades play: off for `neutral` weather (exactly as drawn) and for the
   /// family setting "Looks: off" (the time of day stays).
@@ -355,12 +353,12 @@ class _LooksLabState extends State<LooksLab> {
 
   /// The scene's sky bodies: the time's, the picked stars, sun and moon variants', the mood
   /// look's last (the boring look's small drooping sun wins).
-  SkyBodiesLook get _bodies => _lib.bodies([
+  SkyBodiesLook get _bodies => skyBodiesOf([
         _timeDef.bodies,
         if (_graded) _seasonDef.bodies,
-        _lib.bodiesOf(_variantDef('stars')),
-        _lib.bodiesOf(_variantDef('sun')),
-        _lib.bodiesOf(_variantDef('moon')),
+        bodiesOf(_variantDef('stars')),
+        bodiesOf(_variantDef('sun')),
+        bodiesOf(_variantDef('moon')),
         if (_graded) _moodDef.bodies,
       ]);
 
@@ -1119,7 +1117,7 @@ class _LooksLabState extends State<LooksLab> {
     });
     // 3 Seasons, by day, at night and with weather.
     for (final backdrop in ['Demo meadow', ...sheets.skip(1)]) {
-      for (final s in _lib.ids(LookAxis.season)) {
+      for (final s in _lib.ids(DefinitionAxis.season)) {
         await show('season-$s-$backdrop', () => _season = s,
             backdrop: backdrop);
       }
@@ -1137,7 +1135,7 @@ class _LooksLabState extends State<LooksLab> {
       _time = 'sunset';
     });
     // 4 Mood looks by day, and at night for some.
-    for (final m in _lib.ids(LookAxis.mood)) {
+    for (final m in _lib.ids(DefinitionAxis.mood)) {
       await show('mood-$m', () => _mood = m);
     }
     for (final m in ['spooky', 'dreamy', 'calm', 'exciting']) {
@@ -1261,7 +1259,7 @@ class _LooksLabState extends State<LooksLab> {
       }
     }
     // 8 The toolkit: the colour wash presets and the particle presets in flight.
-    for (final id in _lib.ids(LookAxis.toolkit)) {
+    for (final id in _lib.ids(DefinitionAxis.toolkit)) {
       if (id.startsWith('wash.')) {
         await show('toolkit-$id', () => _washPreset = id);
       } else {
@@ -1414,9 +1412,8 @@ class _LooksLabState extends State<LooksLab> {
       final wash = use['wash'] as Map<String, Object?>?;
       final particles = use['particles'] as Map<String, Object?>?;
       _tools.add((
-        wash: wash == null ? null : LookLibrary.washFrom(wash),
-        particles:
-            particles == null ? null : LookLibrary.particlesFrom(particles),
+        wash: wash == null ? null : washFrom(wash),
+        particles: particles == null ? null : particlesFrom(particles),
         at: who(use['from'] ?? use['target']),
         to: who(use['to']),
         label: '${use['why'] ?? ''}',
@@ -1523,18 +1520,18 @@ class _LooksLabState extends State<LooksLab> {
               [for (final s in LightStrength.values) s.name],
               _strength.name,
               (v) => _set(() => _strength = LightStrength.values.byName(v))),
-          _chips('Time', _lib.ids(LookAxis.time), _time,
+          _chips('Time', _lib.ids(DefinitionAxis.time), _time,
               (v) => _set(() => _time = v, weather: true)),
           _chips(
               'Night',
               [for (final n in NightStrength.values) n.name],
               _night.name,
               (v) => _set(() => _night = NightStrength.values.byName(v))),
-          _chips('Season', _lib.ids(LookAxis.season), _season,
+          _chips('Season', _lib.ids(DefinitionAxis.season), _season,
               (v) => _set(() => _season = v, weather: true)),
-          _chips('Weather', _lib.ids(LookAxis.weather), _weather,
+          _chips('Weather', _lib.ids(DefinitionAxis.weather), _weather,
               (v) => _set(() => _weather = v, weather: true)),
-          _chips('Mood', _lib.ids(LookAxis.mood), _mood,
+          _chips('Mood', _lib.ids(DefinitionAxis.mood), _mood,
               (v) => _set(() => _mood = v, weather: true)),
           SwitchListTile(
               dense: true,
@@ -1612,7 +1609,7 @@ class _LooksLabState extends State<LooksLab> {
               'Wash',
               [
                 'none',
-                for (final id in _lib.ids(LookAxis.toolkit))
+                for (final id in _lib.ids(DefinitionAxis.toolkit))
                   if (id.startsWith('wash.')) id
               ],
               _washPreset ?? 'none',
@@ -1620,7 +1617,7 @@ class _LooksLabState extends State<LooksLab> {
           _chips(
               'Particles',
               [
-                for (final id in _lib.ids(LookAxis.toolkit))
+                for (final id in _lib.ids(DefinitionAxis.toolkit))
                   if (id.startsWith('particles.')) id
               ],
               _particlesPreset,

@@ -7,17 +7,20 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/stage_style.dart';
 import 'stage_preview.dart';
 
-/// The stage settings' body: the cue, caption and effects look choices and the live preview.
+/// The stage settings' body: the cue, caption, effects look and weather looks choices and the
+/// live preview.
 class StageSettingsSection extends StatelessWidget {
   const StageSettingsSection({
     super.key,
     required this.cueStyle,
     required this.captionStyle,
     required this.effectsLook,
+    this.weatherLooks = WeatherLooks.automatic,
     required this.livePreview,
     required this.onCue,
     required this.onCaption,
     required this.onEffectsLook,
+    this.onWeatherLooks,
   });
 
   final SpeakerCueStyle cueStyle;
@@ -30,6 +33,11 @@ class StageSettingsSection extends StatelessWidget {
   /// plan script-author).
   final EffectsLook effectsLook;
   final ValueChanged<EffectsLook> onEffectsLook;
+
+  /// Whether the scene looks colour the stage (plan scene-looks, Decision 6); the choice shows
+  /// only with [onWeatherLooks].
+  final WeatherLooks weatherLooks;
+  final ValueChanged<WeatherLooks>? onWeatherLooks;
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +113,39 @@ class StageSettingsSection extends StatelessWidget {
               ),
           ],
         ),
+        if (onWeatherLooks case final onWeatherLooks?) ...[
+          const SizedBox(height: 16),
+          Text(l10n.weatherLooksTitle, style: textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (looks, icon, label) in [
+                (
+                  WeatherLooks.automatic,
+                  Icons.auto_stories_outlined,
+                  l10n.weatherLooksAutomatic
+                ),
+                (
+                  WeatherLooks.off,
+                  Icons.format_color_reset,
+                  l10n.weatherLooksOff
+                ),
+              ])
+                ChoiceTile(
+                  key: ValueKey('weatherLooks-${looks.name}'),
+                  icon: icon,
+                  label: label,
+                  selected: looks == weatherLooks,
+                  onTap: () => onWeatherLooks(looks),
+                  wide: true,
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.weatherLooksHint, style: textTheme.bodyMedium),
+        ],
       ],
     );
     final preview = Column(
@@ -115,6 +156,7 @@ class StageSettingsSection extends StatelessWidget {
         StagePreview(
           cueStyle: cueStyle,
           captionStyle: captionStyle,
+          weatherLooks: weatherLooks,
           animate: livePreview,
         ),
       ],

@@ -10,9 +10,11 @@ import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
+import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart'
+    show lookFileNames;
+import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
+import 'package:kritzel_theater/features/theater/looks/looks.dart';
 
-import '../../../tool/story_player/look_definitions.dart';
-import '../../../tool/story_player/looks/looks_embedded.dart';
 import '../ai_scan_eval.dart' show RecordingClient;
 
 // The toolkit with the AI (plan looks-spike, Decision 5): can the writer's models pick a
@@ -213,8 +215,8 @@ const variantRenderers = [
 
 /// The instructions (system message): what each axis does, its ids with the writer hints, the
 /// variants, the toolkit's presets and ranges, and the rules. [tightened] adds round 2's rules.
-String toolkitInstructions(LookLibrary lib, {bool tightened = false}) {
-  String list(LookAxis axis) => [
+String toolkitInstructions(LookCatalog lib, {bool tightened = false}) {
+  String list(DefinitionAxis axis) => [
         for (final id in lib.ids(axis))
           '- $id: ${lib.find(axis, id)!.writerHint}'
       ].join('\n');
@@ -222,13 +224,13 @@ String toolkitInstructions(LookLibrary lib, {bool tightened = false}) {
     for (final r in variantRenderers)
       '- $r: ${[
         for (final id in lib.variantIds(r))
-          '$id (${lib.find(LookAxis.variant, id)!.writerHint})'
+          '$id (${lib.find(DefinitionAxis.variant, id)!.writerHint})'
       ].join('; ')}'
   ].join('\n');
   final presets = [
-    for (final id in lib.ids(LookAxis.toolkit))
-      '- $id: ${lib.find(LookAxis.toolkit, id)!.writerHint} '
-          '${jsonEncode(lib.find(LookAxis.toolkit, id)!.json['wash'] ?? lib.find(LookAxis.toolkit, id)!.json['particles'])}'
+    for (final id in lib.ids(DefinitionAxis.toolkit))
+      '- $id: ${lib.find(DefinitionAxis.toolkit, id)!.writerHint} '
+          '${jsonEncode(lib.find(DefinitionAxis.toolkit, id)!.json['wash'] ?? lib.find(DefinitionAxis.toolkit, id)!.json['particles'])}'
   ].join('\n');
   return '''
 You dress one scene of a children's paper-puppet theater with light and colour. You get the
@@ -236,17 +238,17 @@ scene's text, its story tone and its roles (the characters on stage). Choose the
 from the ids below and, if the scene asks for it, up to two uses of the effect toolkit.
 
 Time of day (time):
-${list(LookAxis.time)}
+${list(DefinitionAxis.time)}
 nightStrength: soft, normal or strong (only matters for night and moonlitNight; use normal otherwise).
 
 Season:
-${list(LookAxis.season)}
+${list(DefinitionAxis.season)}
 
 Weather:
-${list(LookAxis.weather)}
+${list(DefinitionAxis.weather)}
 
 Mood look (colours the whole scene):
-${list(LookAxis.mood)}
+${list(DefinitionAxis.mood)}
 
 Effect variants per renderer ("auto" lets the mood and weather pick; name one only when the
 scene needs that one):
@@ -289,7 +291,7 @@ Answer with the JSON object only; "why" in one short English sentence.''';
 }
 
 /// The answer's JSON Schema (the portable subset: closed objects, every field required).
-Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles,
+Map<String, Object?> toolkitSchema(LookCatalog lib, List<String> roles,
     {bool tightened = false}) {
   Map<String, Object?> str([List<String>? values]) =>
       {'type': 'string', if (values != null) 'enum': values};
@@ -303,11 +305,11 @@ Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles,
   final who = ['', ...roles];
   final colours = {'type': 'array', 'items': str()};
   return obj({
-    'time': str(lib.ids(LookAxis.time)),
+    'time': str(lib.ids(DefinitionAxis.time)),
     'nightStrength': str([for (final n in NightStrength.values) n.name]),
-    'season': str(lib.ids(LookAxis.season)),
-    'weather': str(lib.ids(LookAxis.weather)),
-    'mood': str(lib.ids(LookAxis.mood)),
+    'season': str(lib.ids(DefinitionAxis.season)),
+    'weather': str(lib.ids(DefinitionAxis.weather)),
+    'mood': str(lib.ids(DefinitionAxis.mood)),
     'variants': obj({
       for (final r in variantRenderers) r: str(['auto', ...lib.variantIds(r)]),
     }),
@@ -322,7 +324,7 @@ Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles,
       'items': obj({
         'preset': str([
           'custom',
-          for (final id in lib.ids(LookAxis.toolkit))
+          for (final id in lib.ids(DefinitionAxis.toolkit))
             if (id.startsWith('wash.')) id
         ]),
         'colours': colours,
@@ -340,7 +342,7 @@ Map<String, Object?> toolkitSchema(LookLibrary lib, List<String> roles,
       'items': obj({
         'preset': str([
           'custom',
-          for (final id in lib.ids(LookAxis.toolkit))
+          for (final id in lib.ids(DefinitionAxis.toolkit))
             if (id.startsWith('particles.')) id
         ]),
         'shape': str([for (final s in ToolkitShape.values) s.name]),
@@ -380,7 +382,7 @@ const _hints = [
 ];
 
 /// The request for one scene.
-AiRequest toolkitRequest(LookLibrary lib, LookScene scene,
+AiRequest toolkitRequest(LookCatalog lib, LookScene scene,
         {bool tightened = false}) =>
     AiRequest(
       slot: AiModelSlot.story,
@@ -440,9 +442,9 @@ const toneWeather = {
 
 /// Scores [answer] for [scene] (Decision 5).
 LookScore scoreLook(
-    LookLibrary lib, LookScene scene, Map<String, Object?> answer) {
+    LookCatalog lib, LookScene scene, Map<String, Object?> answer) {
   final s = LookScore();
-  bool known(LookAxis axis, Object? id) {
+  bool known(DefinitionAxis axis, Object? id) {
     final ok = id is String && lib.find(axis, id) != null;
     if (!ok) {
       s.unknownIds++;
@@ -452,10 +454,10 @@ LookScore scoreLook(
   }
 
   try {
-    known(LookAxis.time, answer['time']);
-    known(LookAxis.season, answer['season']);
-    known(LookAxis.weather, answer['weather']);
-    known(LookAxis.mood, answer['mood']);
+    known(DefinitionAxis.time, answer['time']);
+    known(DefinitionAxis.season, answer['season']);
+    known(DefinitionAxis.weather, answer['weather']);
+    known(DefinitionAxis.mood, answer['mood']);
     final variants = answer['variants']! as Map<String, Object?>;
     for (final r in variantRenderers) {
       final v = variants[r];
@@ -647,8 +649,11 @@ final class _Model implements ModelChoice {
   Future<String> modelFor(AiModelSlot slot) async => model;
 }
 
-/// The library the eval asks from: the embedded draft.
-LookLibrary toolkitLibrary() => LookLibrary.read(embeddedLookFiles);
+/// The library the eval asks from: the theater's definitions (`assets/theater/looks/`).
+LookCatalog toolkitLibrary() => lookCatalogOf({
+      for (final f in lookFileNames)
+        f: File('$lookAssetDir/$f').readAsStringSync(),
+    });
 
 /// Runs every model over the scenes within the budget; writes the raw answers and the lab's
 /// answer files.
