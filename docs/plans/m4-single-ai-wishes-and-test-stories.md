@@ -836,3 +836,26 @@ Approved by the owner on 2026-12-22 (revision 2 applies the answers).
   of 0.0043). Kept and committed at once: `test/fixtures/test_stories/` (328 KB; commit "test(stories): keep the
   written test stories"); the format test passes (33). Answers and raw responses outside the repository in
   `../kritzel-theater-evaldata/test-pack/`.
+- T6 done (`fe73985`, push fix `5677bd4`): `tool/test_pack/` (recipes, build, the opt-in tool), `answerRecord`'s
+  `asked`, `scripts/push_test_pack.py`, the format test (33) and the dry tests. Adjustments: `adb push` can't create
+  folders below `Android/data` on API 34 ("secure_mkdirs failed"), so the script pushes to `/data/local/tmp` and copies
+  with the shell (still no `run-as`, every build mode); the build-only switch `KRITZEL_TEST_PACK_BUILD_ONLY=1` for the
+  push script. Device check on the emulator (Pixel 7, API 34): a **profile** developer build, push, "Load test
+  stories" → "30 test stories loaded, 0 removed before; 0 can't play"; the meadow storm and the room by night played.
+  A **release** build closes at start in `flutter_onnxruntime` (JNI `java_class == null`, most likely R8), the store
+  release APK without the define too, so it is not this plan's; recorded as a `TASKS.md` follow-up (a Gradle build
+  type change, out of this plan's scope). T5's iOS check: `flutter build ios --release --no-codesign` → bundle check
+  OK; with the define → FAIL on the marker in `App.framework/App`; `Generated.xcconfig` reset with
+  `flutter build ios --config-only` (no define).
+- T7 done (`21ba13c`, `f845071`): the evals record `asked` and write `wishes.md`; ADR-0029 and its index;
+  architecture §5 and §8 (privacy, developer builds); `stories.md` (the part, the diagram, Writing); `looks.md`
+  ("What the AI asked for", "Test stories on a device", "On a test phone"); FIRST_DRAFT, CLAUDE.md, TASKS.md (both
+  lines ticked, the writer-looks player follow-up ticked as covered, follow-ups: scan wishes, the bundle check with
+  the build-flavours APK job, the beta's store-build rule, the release crash), `docs/log.md`. OKF validator
+  conformant (2 known warnings); boundaries 0 violations.
+- T8 done (`411c47d`): `integration_test/ai_wishes_test.dart` (the fake writer's scene look "aurora night"; one-tap
+  idea, then settings → "What the AI asked for": weather `aurora` in 1 story, Copy, Clear); passed on the Android
+  emulator (phone, `flutter drive`).
+- Gates (2026-12-22): `dart format` 0 changed; `flutter analyze` no issues; `flutter test` 3844 passed, 20 skipped;
+  `check_boundaries.py` 0; `check_spdx.py` 0; `check_licenses.sh` passed (no new dependency); OKF validator
+  conformant; `check_release_bundle.py --self-test` passed. `/code-review` (medium) running.
