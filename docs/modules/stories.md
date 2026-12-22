@@ -48,6 +48,7 @@ flowchart LR
     library["library<br/>Story model, storage codec and JSON Schema<br/>story store, story_uses, StoriesResourceUsage<br/>StoriesTab, PlayableStories, StoryStage port"]
     stage_sets["stage_sets<br/>StageSet model, StageSetLibrary: drift_stage_set_library, stories_database<br/>flats, plates, casting, drafts, start size, analysis + ai/<br/>StageSetFromPictures (use case), stageSetsShowing<br/>editor (panels in editor/), tab, from an image, StageSetCatalog, ShowStage port"]
     script["script<br/>script model, validateScript, limits<br/>(pure, domain only)"]
+    ai_wishes["ai_wishes<br/>AiWish, wishOf (privacy filter), AiWishLog port<br/>PreferencesAiWishLog (stories.aiWishes), AiWishesScreen"]
     writing["writing<br/>ScriptAuthor port, StoryRequest builder, modifiers, own lines, change merge<br/>WriteStory (use case), maker session, translation<br/>data/: OpenRouterScriptAuthor, LLM format (schema, instructions, parser, mapping)<br/>Make a story, review, doors, the trip"]
     one_tap["one_tap<br/>Create a story chooser, OneTapStory (use case), OneTapSession<br/>OneTapController, OneTapScreen, LibraryStoryDoors"]
     sharing["sharing (later)<br/>.story export and import"]
@@ -64,6 +65,7 @@ flowchart LR
   writing -- "StageSet, screen refs, library" --> stage_sets
   writing -- "script model, validate" --> script
   writing -- "FigureCatalog (facts, from data/)" --> drawings
+  writing -- "AiWish, AiWishLog" --> ai_wishes
   sharing -.-> library
   sharing -.-> stage_sets
   sharing -.-> script

@@ -800,3 +800,13 @@ check in planning mode (2026-12-22) on the developer switch and the push paths. 
   no native or build-config change.
 
 Approved by the owner on 2026-12-22 (revision 2 applies the answers).
+
+## Execution notes (nonbinding)
+- Start 2026-12-22: branch `feat/ai-wishes-and-test-stories` from `origin/main` `fd9325d` (baseline `e1e194b`; the
+  commits since touch only docs, `integration_test/support/start_app.dart` and `speaker_cues_test.dart`, nothing the
+  plan relies on). Worktree clean before the first edit.
+- T1 done: the part `ai_wishes` (model, filter, `PreferencesAiWishLog`), `parts.stories` and the level-2 diagram
+  (moved forward from T7 so the boundary check stays at 0). The part's entry exports the screen, so the screen file
+  and its l10n (T4) came in the same commit. `wishOf` also blocks a dotted word when one of its parts is a text word
+  (a stricter reading of the filter). When the list is full and a kind has no unnamed row yet, that row is added
+  (unnamed rows are bounded by the kinds).
