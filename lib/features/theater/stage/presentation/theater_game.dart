@@ -443,7 +443,7 @@ class TheaterGame extends FlameGame implements StagePort {
       for (final lights in _sceneLights.values)
         for (final light in lights)
           if (light case LayerLight(:final figure)) figure,
-    }..removeAll(_sprites.keys);
+    }..removeAll(_roleFigures());
     await Future.wait([
       for (final figure in layers)
         _loadSprite(() => _figureBytes(figure))
@@ -826,6 +826,8 @@ class TheaterGame extends FlameGame implements StagePort {
           figure.removeFromParent();
         }
         newView.position.setZero();
+        // The view rests now: the time's light starts from its drawn sun or moon there.
+        _lights.settle();
       }
     });
   }
