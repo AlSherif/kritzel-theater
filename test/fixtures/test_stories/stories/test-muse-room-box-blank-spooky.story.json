@@ -1,0 +1,415 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-room-box-blank-spooky",
+  "title": "[Muse] Klopf, klopf in der Kiste",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-room"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [],
+   "tone": "spooky",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-room"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "sample-room-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "sample-room-8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.51,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es ist Abend im Zimmer. Das Mädchen hört ein leises Klopfen: Klopf, klopf.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "kiste",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Wer klopft denn da? Bist du vielleicht ein kleiner Geist?",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Psst, hörst du das auch? Klopf, klopf, ganz leise.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Die Kiste wirkt noch ganz gewöhnlich, auch wenn sie ein ganz kleines bisschen wackelt.",
+      "look": {
+       "weather": "foggy",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "spooky",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.42,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Zusammen gehen sie zur Kiste. Darin wackelt etwas! Wackel, wackel.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.5,
+         "y": 0.64
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "kiste",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "strength": "normal",
+        "colour": "pink"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich bin ein klein wenig neugierig und ein klein wenig mutig.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "maedchen",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "kiste",
+          "durationMs": 1000
+         }
+        ]
+       }
+      ],
+      "stageWish": "In der Kiste ist etwas Verborgenes, das sanft wackelt und leuchtet.",
+      "look": {
+       "weather": "foggy",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": "kiste",
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "spooky",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.48,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.56,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am Morgen öffnen sie die Kiste zusammen. Darin funkelt eine Überraschung!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "kiste",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "to": null,
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.hearts",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh! Meine Glitzersteine für ein Fest! Kein Geist, nur ein Fest!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "maedchen",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt feiern wir zusammen, und alles ist warm und gemütlich.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Die geöffnete Kiste zeigt viele bunte Glitzersteine für ein kleines Fest.",
+      "look": {
+       "weather": "sunny",
+       "time": "sunrise",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "spooky",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "dreamy",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

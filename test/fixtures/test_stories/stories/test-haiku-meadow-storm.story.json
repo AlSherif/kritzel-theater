@@ -1,0 +1,413 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-haiku-meadow-storm",
+  "title": "[Haiku] Das Picknick und das Gewitter",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-meadow"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Ein Picknick auf der Wiese, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-meadow"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "schwester",
+      "name": "die große Schwester",
+      "figure": "sample-meadow-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blau",
+      "name": "das Kind in Blau",
+      "figure": "sample-meadow-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "das Mädchen mit dem hohen Zopf",
+      "figure": "sample-meadow-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "die kleine Schwester",
+      "figure": "sample-meadow-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ganzklein",
+      "name": "die ganz kleine Schwester",
+      "figure": "sample-meadow-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "ganzklein",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Hier auf der Wiese picknicken wir heute!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Ja, die Decke ist schon ausgebreitet.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Ich habe Brote mitgebracht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Und ich habe Kirschen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ganzklein"
+        },
+        "text": "Lecker, das schmeckt toll!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-meadow/sample-set-meadow-0"
+      },
+      "onStage": [
+       {
+        "role": "schwester",
+        "at": {
+         "x": 0.18,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 1.7991806528346772,
+        "figure": null
+       },
+       {
+        "role": "blau",
+        "at": {
+         "x": 0.33,
+         "y": 0.55
+        },
+        "facing": "right",
+        "scale": 1.3972247918593896,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.48,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 1.1674904189242767,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.59,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 0.6718646755649531,
+        "figure": null
+       },
+       {
+        "role": "ganzklein",
+        "at": {
+         "x": 0.68,
+         "y": 0.51
+        },
+        "facing": "right",
+        "scale": 0.46549491211840893,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "zopf"
+        },
+        "text": "Oh, da kommen dunkle Wolken!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "thunder",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Schnell, wir packen alles ein!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ganzklein"
+        },
+        "text": "Mir ist ein bisschen bange.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schwester"
+        },
+        "text": "Keine Sorge, das Gewitter ist bald vorbei.",
+        "recording": null
+       },
+       {
+        "type": "look",
+        "weather": "sunny",
+        "time": null,
+        "nightStrength": null,
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "blau"
+        },
+        "text": "Schaut, die Sonne kommt wieder!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rainbow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Und da ist ein Regenbogen!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "stormy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "summer"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

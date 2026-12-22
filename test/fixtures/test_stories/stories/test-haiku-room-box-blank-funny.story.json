@@ -1,0 +1,345 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-haiku-room-box-blank-funny",
+  "title": "[Haiku] Das Kätzchen in der Kiste",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-room"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [],
+   "tone": "funny",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-room"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "Mädchen",
+      "figure": "sample-room-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "Kiste",
+      "figure": "sample-room-8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.51,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich wünsche mir ein Kätzchen! Bumm-di-bumm!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kiste",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Kiste wackelt. Vielleicht ist ein Kätzchen drin!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ja, ja! Bumm-di-bumm!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.51,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Kiste, hast du das Kätzchen versteckt?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kiste",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Du hüpfst! Also ja! Bumm-di-bumm!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Kiste hüpft nur vor Freude, oder ist doch ein Kätzchen drin?",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "sunset",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.51,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich öffne dich jetzt! Bumm-di-bumm!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Kiste ist leer, nur ein Wollknäuel rollt heraus. Bumm-di-bumm!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ein Knäuel! Das Kätzchen spielt mit ihm! Bumm-di-bumm!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "iris",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "dreamy",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

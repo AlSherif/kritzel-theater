@@ -1,0 +1,244 @@
+{
+ "format": 1,
+ "id": "test-set-path",
+ "title": "Der Weg zum Fest",
+ "setting": "vom Gehege über die Katze bis zur Eule",
+ "tags": [],
+ "createdAt": "2026-12-20T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "test-set-path-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-animals-plate-0-1-2-3-4-5"
+   },
+   "figures": [
+    {
+     "id": "test-set-path-0-0",
+     "figure": "sample-animals-2",
+     "x": 0.5489960407239819,
+     "y": 0.4479638009049774,
+     "scale": 0.6140917905623788,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Brauni",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-0-1",
+     "figure": "sample-animals-1",
+     "x": 0.418552036199095,
+     "y": 0.44343891402714936,
+     "scale": 0.5300581771170007,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Quaki",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-0-2",
+     "figure": "sample-animals-0",
+     "x": 0.30847002262443435,
+     "y": 0.3552036199095023,
+     "scale": 0.3102779573367809,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Hoppel",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-0-3",
+     "figure": "sample-animals-3",
+     "x": 0.3135605203619909,
+     "y": 0.4321266968325792,
+     "scale": 0.24563671622495156,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die rosa Kiste",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-0-4",
+     "figure": "sample-animals-4",
+     "x": 0.713164592760181,
+     "y": 0.580316742081448,
+     "scale": 0.3425985778926956,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Rotkäppchen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-0-5",
+     "figure": "sample-animals-5",
+     "x": 0.7993848981900453,
+     "y": 0.5961538461538463,
+     "scale": 0.3652230122818359,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Piepsi",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  },
+  {
+   "id": "test-set-path-1",
+   "base": {
+    "type": "plate",
+    "figure": "sample-cat-plate"
+   },
+   "figures": [
+    {
+     "id": "test-set-path-1-0",
+     "figure": "sample-cat-0",
+     "x": 0.6575186412593207,
+     "y": 0.6495443247721624,
+     "scale": 1.2498520534974553,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die kleine Katze",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-1-1",
+     "figure": "sample-cat-1",
+     "x": 0.6239643744821872,
+     "y": 0.2004971002485501,
+     "scale": 0.1,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Herz",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-1-2",
+     "figure": "sample-cat-2",
+     "x": 0.534253314001657,
+     "y": 0.3140016570008285,
+     "scale": 0.1,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Herz",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-1-3",
+     "figure": "sample-cat-3",
+     "x": 0.7311516155758079,
+     "y": 0.30903065451532724,
+     "scale": 0.1,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Herz",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": {
+    "toward": "right",
+    "loop": [],
+    "loopScreens": 0
+   }
+  },
+  {
+   "id": "test-set-path-2",
+   "base": {
+    "type": "plate",
+    "figure": "sample-owl-plate-0-1-2-3-4"
+   },
+   "figures": [
+    {
+     "id": "test-set-path-2-0",
+     "figure": "sample-owl-0",
+     "x": 0.5041326530612246,
+     "y": 0.8914285714285715,
+     "scale": 2.5329446064139947,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die Eule",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-2-1",
+     "figure": "sample-owl-1",
+     "x": 0.6804591836734695,
+     "y": 0.3069387755102041,
+     "scale": 0.8606413994169096,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das rote Blatt",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-2-2",
+     "figure": "sample-owl-4",
+     "x": 0.6343112244897959,
+     "y": 0.9322448979591837,
+     "scale": 0.641399416909621,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das rosa Blatt",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-2-3",
+     "figure": "sample-owl-2",
+     "x": 0.34249999999999997,
+     "y": 0.27183673469387754,
+     "scale": 0.47580174927113705,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das kleine Blatt",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-path-2-4",
+     "figure": "sample-owl-3",
+     "x": 0.3450255102040816,
+     "y": 0.886530612244898,
+     "scale": 0.4151603498542274,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "das Herzblatt",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": {
+    "toward": "right",
+    "loop": [],
+    "loopScreens": 0
+   }
+  }
+ ]
+}

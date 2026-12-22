@@ -1,0 +1,420 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-room-box-blank-dreamy",
+  "title": "[Muse] Das Mädchen und die glitzernde Kiste",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-room"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [],
+   "tone": "dreamy",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-room"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "maedchen",
+      "name": "das Mädchen",
+      "figure": "sample-room-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kiste",
+      "name": "die kleine Kiste",
+      "figure": "sample-room-8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.51,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.55,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Im Zimmer steht das Mädchen neben einer kleinen Kiste auf dem Boden.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Oh, die Kiste glänzt ja rosa!",
+        "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "strength": "normal",
+        "colour": "pink"
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "move",
+        "role": "kiste",
+        "to": {
+         "x": 0.58,
+         "y": 0.58
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "kiste",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Kommst du ein bisschen mit mir nach oben?",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.51,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.58,
+         "y": 0.58
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Sonne geht unter, und die Kiste schwebt ganz sanft mit.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.56,
+         "y": 0.64
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "kiste",
+        "to": {
+         "x": 0.62,
+         "y": 0.45
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "strength": "normal",
+        "colour": "pink"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Solange ich bei dir bleibe, schwebst du!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kiste",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-room/sample-set-room-0"
+      },
+      "onStage": [
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.56,
+         "y": 0.64
+        },
+        "facing": "right",
+        "scale": 0.6203593890386344,
+        "figure": null
+       },
+       {
+        "role": "kiste",
+        "at": {
+         "x": 0.62,
+         "y": 0.45
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Mond scheint, und das Mädchen wird ein bisschen müde.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Ich muss gähnen ... oh, die Magie wird leise!",
+        "recording": null
+       },
+       {
+        "type": "lightingEnd",
+        "kind": "glow",
+        "target": {
+         "type": "role",
+         "role": "kiste"
+        }
+       },
+       {
+        "type": "move",
+        "role": "kiste",
+        "to": {
+         "x": 0.6,
+         "y": 0.62
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kiste"
+        },
+        "strength": "soft",
+        "colour": "pink"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Leise bleiben, dann bleibt ein kleines Glitzern da.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Kiste ruht wieder auf dem Boden, aber rosa Glitzern bleibt.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": "kiste",
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "dreamy",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "dreamy",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -1,0 +1,502 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-princess-heart",
+  "title": "[Muse] Die Prinzessinnen und das große Herz",
+  "language": "de",
+  "createdAt": "2026-12-21T23:00:00.000Z",
+  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-princesses"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-princesses"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "prinzessin",
+      "name": "die Prinzessin mit Tasche",
+      "figure": "sample-princesses-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rahmen",
+      "name": "die große Figur rechts",
+      "figure": "sample-princesses-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "zopf",
+      "name": "das Mädchen mit Zopf",
+      "figure": "sample-princesses-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "pferd",
+      "name": "das Mädchen mit Pferdeschwanz",
+      "figure": "sample-princesses-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleine",
+      "name": "die ganz kleine Figur",
+      "figure": "sample-princesses-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "herz",
+      "name": "das große Herz",
+      "figure": "sample-princesses-6",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.57,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "rahmen",
+        "at": {
+         "x": 0.72,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.35,
+         "y": 0.99
+        },
+        "facing": "right",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 1.7749110320284698,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.7388917132689374,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf einem Blatt Papier stehen fünf Figuren mit Kronen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Wir suchen das große Herz. Habt ihr es gesehen?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rahmen"
+        },
+        "text": "Psst! Schaut im Rahmen. Es wartet oben, ein kleines Stück nach links.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "zopf",
+        "to": {
+         "x": 0.32,
+         "y": 0.99
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "flip",
+        "role": "pferd",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "pferd"
+        },
+        "text": "Oben links? Da möchte ich auch schauen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kleine",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Ich bin klein, aber ich passe gut durch die Mitte.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rahmen"
+        },
+        "text": "Geht leise und freundlich. Das Herz mag freundliche Stimmen.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "prinzessin",
+        "to": {
+         "x": 0.42,
+         "y": 1.0
+        },
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": "Die große Figur rechts bleibt an der Wand wie ein gerahmtes Gesicht und schaut zu den Prinzessinnen.",
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-princesses/sample-set-princesses-0"
+      },
+      "onStage": [
+       {
+        "role": "prinzessin",
+        "at": {
+         "x": 0.42,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "rahmen",
+        "at": {
+         "x": 0.72,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "zopf",
+        "at": {
+         "x": 0.32,
+         "y": 0.99
+        },
+        "facing": "left",
+        "scale": 2.407346212506355,
+        "figure": null
+       },
+       {
+        "role": "pferd",
+        "at": {
+         "x": 0.25,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 1.7749110320284698,
+        "figure": null
+       },
+       {
+        "role": "kleine",
+        "at": {
+         "x": 0.46,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 0.7388917132689374,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Los, wir suchen oben links, ganz vorsichtig.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "zopf",
+        "to": {
+         "x": 0.3,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "pferd",
+        "to": {
+         "x": 0.28,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "herz",
+        "to": {
+         "x": 0.34,
+         "y": 0.45
+        },
+        "from": "up",
+        "scale": 0.11494661921708187,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleine"
+        },
+        "text": "Da! Da ist das große Herz!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "herz"
+        },
+        "text": "Hallo! Ich habe auf freundliche Prinzessinnen gewartet.",
+        "recording": null
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": null,
+        "to": null,
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.hearts",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "prinzessin",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "zopf",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "herz",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rahmen"
+        },
+        "text": "Ihr habt es gefunden. Passt gut aufeinander auf.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "prinzessin"
+        },
+        "text": "Danke für deinen Tipp! Jetzt bleiben wir alle beisammen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und das große Herz freut sich mit euch.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Das große Herz wartet oben links im Rahmen, bis die Prinzessinnen es entdecken.",
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}
