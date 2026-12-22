@@ -19,6 +19,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart'
+    show describeLights, lightKindWord;
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'look_vocabulary_fixture.dart';
@@ -46,11 +48,11 @@ StoryRequest stagedRequest({StoryBrief? brief}) =>
       StoryRequestTooMuch() => throw StateError('too much'),
     };
 
-/// Answers in turn.
+/// Answers in turn; an [AiFailure] among them is thrown.
 final class _Gateway implements AiGateway {
   _Gateway(this.answers);
 
-  final List<Map<String, Object?>> answers;
+  final List<Object> answers;
   final requests = <AiRequest>[];
   final estimated = <AiRequest>[];
 
@@ -58,8 +60,10 @@ final class _Gateway implements AiGateway {
   Future<AiResult> complete(AiRequest request) async {
     checkRequestLimits(request);
     requests.add(request);
+    final answer = answers.removeAt(0);
+    if (answer is AiFailure) throw answer;
     return AiResult(
-        json: answers.removeAt(0),
+        json: answer as Map<String, Object?>,
         model: 'anthropic/claude-haiku-5.5',
         usage: const AiUsage(
             inputTokens: 6000, outputTokens: 4000, costUsd: 0.003));
@@ -110,7 +114,7 @@ void main() {
     final joy = one.timeline.whereType<ParticlesStep>().single;
     expect(joy.kind, ParticlesKind.custom);
     expect(joy.from, _hoppel);
-    expect(joy.spec!.preset, const LookId('particles.hearts'));
+    expect(joy.spec!.preset, isNull);
     expect(joy.spec!.shape, ParticleShape.heart);
     expect(joy.spec!.directionDeg, 270);
     expect(joy.spec!.burst, isTrue);
@@ -373,6 +377,146 @@ void main() {
     await OpenRouterScriptAuthor(gateway).estimateCostUsd(stagedRequest());
     expect(_text(gateway.estimated.single),
         contains('Looks (use only these ids):'));
+  });
+
+  group('review fixes', () {
+    test(
+        'a story with only hints is kept when its repair fails or comes back '
+        'worse', () async {
+      final answer = answerOf('write_staged');
+      final steps =
+          ((answer['scenes']! as List).first as Map)['steps']! as List;
+      (steps[4] as Map)['who'] = 'lantern';
+      // The AI fails on the repair.
+      var gateway = _Gateway([answer, const AiOffline()]);
+      var story = await OpenRouterScriptAuthor(gateway).write(stagedRequest());
+      expect(story.sends, 2);
+      expect(story.answer, answer);
+      expect(story.needs['no repair answer (the AI failed)'], 1);
+      expect(story.needs['a staging hint left after the repair'], 1);
+      // The repair answer names a place the request doesn't have.
+      final worse = jsonDecode(jsonEncode(answer)) as Map<String, Object?>;
+      ((worse['scenes']! as List).first as Map)['place'] = 'p9';
+      gateway = _Gateway([answer, worse]);
+      story = await OpenRouterScriptAuthor(gateway).write(stagedRequest());
+      expect(story.answer, answer);
+      expect(story.needs['a repair answer not taken (it broke a rule)'], 1);
+      expect(validateScript(story.script), isA<ValidScript>());
+    });
+
+    test('a look\'s lightOn that names no role is a hint, not a block', () {
+      final answer = answerOf('write_staged');
+      ((answer['scenes']! as List)[1] as Map)['look'] =
+          'clear moonlitNight lightOn:lamp';
+      final (:script, :mapped) =
+          mapWrittenStory(readStory(answer), stagedRequest());
+      expect(script.scenes[1].look.lightOn, isNull);
+      expect(mapped.hints, contains(contains('"lightOn:lamp"')));
+      expect(validateScript(script), isA<ValidScript>());
+    });
+
+    test(
+        'a change round takes a written neutral day look and a staging answer '
+        'with a blank opening', () async {
+      final request = stagedRequest();
+      final current =
+          mapWrittenStory(readStory(answerOf('write_staged')), request).script;
+      final answer = jsonDecode(jsonEncode(scriptAsAnswer(current, request)))
+          as Map<String, Object?>;
+      final second = (answer['scenes']! as List)[1] as Map;
+      second['look'] = 'neutral day';
+      answer['scenes'] = [second];
+      answer['season'] = 'winter';
+      answer['opening'] = '';
+      final changed = await OpenRouterScriptAuthor(_Gateway([answer])).change(
+          request, current, [const ChangeRequest('scene_2', 'Drinnen.')]);
+      expect(changed.script.scenes[1].look.weather, LookIds.neutralWeather);
+      expect(changed.script.scenes[1].look.time, LookIds.day);
+      expect(changed.script.look.season, const LookId('winter'));
+    });
+
+    test(
+        'a change round keeps the stored opening and scene transition when the '
+        'words read the same', () async {
+      final request = stagedRequest();
+      final written =
+          mapWrittenStory(readStory(answerOf('write_staged')), request).script;
+      const iris = Change(
+          kind: ChangeKind.iris,
+          pace: ChangePace.slow,
+          edge: ChangeEdge.dreamy,
+          at: StagePoint(0.3, 0.6));
+      final current = written.copyWith(
+          opening: const Change(
+              kind: ChangeKind.iris,
+              pace: ChangePace.normal,
+              at: StagePoint(0.2, 0.4)),
+          scenes: [
+            written.scenes[0],
+            written.scenes[1].copyWith(transition: iris),
+          ]);
+      final answer = jsonDecode(jsonEncode(scriptAsAnswer(current, request)))
+          as Map<String, Object?>;
+      final second = (answer['scenes']! as List)[1] as Map;
+      (second['steps'] as List).insert(
+          0, {'action': 'say', 'who': 'narrator', 'text': 'Es wird still.'});
+      answer['scenes'] = [second];
+      final changed = await OpenRouterScriptAuthor(_Gateway([answer]))
+          .change(request, current, [const ChangeRequest('scene_2', 'Ruhe.')]);
+      expect(identical(changed.script.opening, current.opening), isTrue);
+      expect(changed.script.scenes[1].transition, iris);
+      expect(identical(changed.script.look, current.look), isTrue);
+    });
+
+    test(
+        'a glow put out inside a together goes out as a step of its own and '
+        'comes back out', () {
+      final request = stagedRequest();
+      final written =
+          mapWrittenStory(readStory(answerOf('write_staged')), request).script;
+      final group = TogetherStep(const [
+        GlowStep(_mimi, strength: LookStrength.off),
+        SayStep(RoleSpeaker(RoleId('hoppel')), 'Gute Nacht.'),
+        WaitStep(Duration(seconds: 1)),
+      ]);
+      final current = written.copyWith(scenes: [
+        written.scenes[0],
+        written.scenes[1].copyWith(timeline: [group]),
+      ]);
+      final answer = jsonDecode(jsonEncode(scriptAsAnswer(current, request)))
+          as Map<String, Object?>;
+      final steps = ((answer['scenes']! as List)[1] as Map)['steps'] as List;
+      expect(steps.first, containsPair('action', 'glow'));
+      expect(steps.first, containsPair('strength', 'off'));
+      expect((steps[1] as Map)['parts'], hasLength(2));
+      final again = mapWrittenStory(readStory(answer), request).script;
+      expect(again.scenes[1].timeline.first,
+          const GlowStep(_mimi, strength: LookStrength.off));
+    });
+
+    test('a toolkit entry with a preset and settings is counted', () {
+      final answer = answerOf('write_staged');
+      final scene = (answer['scenes']! as List)[1] as Map;
+      final entry = (scene['washes']! as List).single as Map;
+      entry['preset'] = 'wash.sunsetSky';
+      final (script: _, :mapped) =
+          mapWrittenStory(readStory(answer), stagedRequest());
+      expect(
+          mapped.needs['toolkit settings beside a preset (the preset plays)'],
+          1);
+    });
+
+    test('a light word outside the theater\'s kinds is an other light', () {
+      expect(lightKindWord('lantern'), 'otherLight');
+      expect(lightKindWord('other_light'), 'otherLight');
+      expect(lightKindWord('window'), 'window');
+      expect(
+          describeLights(const [
+            (kind: 'lantern', glow: <String>[]),
+            (kind: 'other_light', glow: <String>[]),
+          ]),
+          'otherLight 1; otherLight 2');
+    });
   });
 }
 

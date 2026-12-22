@@ -273,7 +273,8 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
           need: need,
           report: report,
           problems: problems,
-          figureOfAlias: figureOfAlias)
+          figureOfAlias: figureOfAlias,
+          old: current?.scenes.where((s) => s.id == id).firstOrNull)
     ));
   }
 
@@ -307,8 +308,25 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
   if (look == null) need('no look (paper played)');
   final mood =
       request.mood ?? answeredMood ?? current?.mood ?? StoryMood.cheerful;
-  // An older answer (format 1) has no staging: a change round keeps the story's.
-  final staged = story.staging.opening != null;
+  // An older answer (format 1) has no staging: a change round keeps the story's. A staged
+  // answer whose story look or transitions read as the current ones keeps those objects, with
+  // what the words don't carry (an iris point, unknown fields; ADR-0026).
+  final staged = story.staging.staged;
+  StoryLook lookOf() {
+    final written = storyLookOf(story.staging, request, mood, report);
+    return current != null &&
+            written.mood == current.look.mood &&
+            written.season == current.look.season
+        ? current.look
+        : written;
+  }
+
+  Change changeOrCurrent(DraftTransition? t, Change fallback, Change? now) {
+    final written = changeOf(t, fallback, report, between: false);
+    return now != null && transitionAsAnswer(now) == transitionAsAnswer(written)
+        ? now
+        : written;
+  }
 
   return MappedAnswer(
     title: story.title,
@@ -319,17 +337,15 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
     outline: outline,
     needs: needs,
     problems: problems,
-    look: !staged && current != null
-        ? current.look
-        : storyLookOf(story.staging, request, mood, report),
+    look: !staged && current != null ? current.look : lookOf(),
     opening: !staged && current != null
         ? current.opening
-        : changeOf(story.staging.opening, Change.opening, report,
-            between: false),
+        : changeOrCurrent(
+            story.staging.opening, Change.opening, current?.opening),
     closing: !staged && current != null
         ? current.closing
-        : changeOf(story.staging.closing, Change.closing, report,
-            between: false),
+        : changeOrCurrent(
+            story.staging.closing, Change.closing, current?.closing),
     hints: hints,
   );
 }
@@ -345,6 +361,7 @@ Scene _mapScene(
   required StagingReport report,
   required List<String> problems,
   required FigureRef Function(String) figureOfAlias,
+  Scene? old,
 }) {
   final placeId = draft.place.trim();
   final place = request.place(placeId);
@@ -561,7 +578,7 @@ Scene _mapScene(
 
   final steps = [for (final step in draft.steps) ...mapStep(step)];
 
-  final transition = sceneTransitionOf(draft.transition, report,
+  final written = sceneTransitionOf(draft.transition, report,
       wayIn: place?.wayIn,
       older: () => switch (draft.transition?.kind) {
             'cut' => const Cut(),
@@ -581,10 +598,21 @@ Scene _mapScene(
           travellers: [for (final p in onStage) p.role],
         )
       : null;
+  final look = sceneLookOf(draft.look, request, idOf, report,
+      isRole: (who) => castFigure.containsKey(roleIdOf(who)));
+  // A changed scene whose transition or look reads as before keeps the stored one with what
+  // the words don't carry (an iris point, unknown fields; ADR-0026).
   return Scene(
     id: id,
-    transition: transition,
-    look: sceneLookOf(draft.look, request, idOf, report),
+    transition: old != null &&
+            transitionAsAnswer(old.transition) == transitionAsAnswer(written)
+        ? old.transition
+        : written,
+    look: old != null &&
+            !identical(look, SceneLook.plain) &&
+            lookAsAnswer(old.look) == lookAsAnswer(look)
+        ? old.look
+        : look,
     backdrop: backdrop,
     onStage: onStage,
     travel: travel,
@@ -747,6 +775,36 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
     };
   }
 
+  // A together's part can't carry `to` or `strength` (the answer's grammar, T3): such a part
+  // (a glow put out, a directed light, magic toward a target) goes as a step of its own just
+  // before the group; these lighting steps take no time, so the stage looks the same. A look
+  // change takes its time, so it stays in the group (its night strength is lost there).
+  List<Map<String, Object?>> stepsOf(
+      TimelineStep step, StoryPlace? place, Map<RoleId, FigureRef> figureIn) {
+    final written = stepOf(step, place, figureIn);
+    if (written['parts'] case final List<Object?> parts) {
+      bool alone(Object? p) =>
+          p is Map &&
+          p['action'] != 'look' &&
+          (p.containsKey('to') || p.containsKey('strength'));
+      final lifted = [
+        for (final p in parts)
+          if (alone(p)) p as Map<String, Object?>
+      ];
+      if (lifted.isEmpty) return [written];
+      final rest = [
+        for (final p in parts)
+          if (!alone(p)) p as Map<String, Object?>
+      ];
+      return [
+        ...lifted,
+        if (rest.length == 1) rest.single,
+        if (rest.length > 1) {...written, 'parts': rest},
+      ];
+    }
+    return [written];
+  }
+
   return {
     if (title != null) 'title': title,
     'mood': script.mood.name,
@@ -782,7 +840,8 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
             // A step this app can't show isn't sent (ADR-0026); an unchanged scene keeps it
             // (mergeChangedScenes), a changed one gets it back (keptThroughChange).
             for (final s in [...?scene.travel?.during, ...scene.timeline])
-              if (sentPart(s) case final part?) stepOf(part, place, figureIn),
+              if (sentPart(s) case final part?)
+                ...stepsOf(part, place, figureIn),
           ];
           return {
             'scene': i + 1,

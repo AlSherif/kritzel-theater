@@ -20,7 +20,7 @@ import 'own_lines.dart';
 import 'story_modifiers.dart';
 
 /// The longest input text a request may carry, in characters: with the writer's longest
-/// instructions (8,905 with the staging part, the change task's; plan writer-looks) it stays under the
+/// instructions (8,995 with the staging part, the change task's; plan writer-looks) it stays under the
 /// gateway's 20,000-character limit (`writing/data` checks the sum in a test). The spike's
 /// inputs measure 2,000 to 7,100, plus the looks (at most 2,400, [lookChoicesCap]); the
 /// whole library of six photos (14,500) is too much: the family picks fewer.
@@ -729,12 +729,22 @@ String _lightText(LightWords light, {bool named = false}) {
       '${colour.isEmpty ? '' : ' (${colour.join(', ')})'}';
 }
 
-/// A light word as a lighting step names its kind: lower camel case (`other_light` →
-/// `otherLight`), as the theater matches light sources.
-String lightKindWord(String word) {
-  final parts = word.trim().split(RegExp(r'[_\s]+'));
-  return [
-    for (final (i, p) in parts.indexed)
-      if (p.isNotEmpty) i == 0 ? p : '${p[0].toUpperCase()}${p.substring(1)}',
-  ].join();
-}
+/// A light word as a lighting step names its kind, as the theater matches light sources: the
+/// kinds it knows as they are, `other_light` and every word outside them `otherLight` (they
+/// glow as other lights and are numbered together there).
+String lightKindWord(String word) => switch (word.trim()) {
+      final w when _lightKinds.contains(w) => w,
+      _ => 'otherLight',
+    };
+
+const _lightKinds = {
+  'sun',
+  'moon',
+  'star',
+  'lamp',
+  'candle',
+  'fire',
+  'window',
+  'rainbow',
+  'magic',
+};

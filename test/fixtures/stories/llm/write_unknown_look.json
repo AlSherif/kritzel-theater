@@ -45,7 +45,7 @@
    "particles": [
     {
      "name": "joy",
-     "preset": "particles.hearts",
+     "preset": "",
      "settings": "shape heart; colours #FF6699 #FFCC00; source target; speed 180; direction 270; rate 12; reach 500; lifetime 0; spread 40; gravity -40; size 40; spin 1; burst yes; seconds 0"
     }
    ],
