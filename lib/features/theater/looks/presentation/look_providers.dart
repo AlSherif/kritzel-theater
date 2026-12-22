@@ -5,8 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/bundled_look_source.dart';
 import '../domain/look_catalog.dart';
 
-/// The theater's look definitions (plan scene-looks, Decision 3): the bundled files, read once
-/// per app run. The stage reads it before a show starts; the writer through
-/// `TheaterLookVocabulary`.
-final lookCatalogProvider = FutureProvider<LookCatalog>(
-    (ref) => loadLookCatalog([BundledLookSource()]));
+LookCatalog? _bundled;
+
+/// The theater's bundled look definitions (plan scene-looks, Decision 3), read once per app run
+/// and kept: the stage settings' preview and the writer's vocabulary read them directly, the
+/// theater screen through [lookCatalogProvider]. Keeps the catalog, not the Future: a Future
+/// kept across zones (one widget test's) would never complete in another.
+Future<LookCatalog> bundledLookCatalog() async =>
+    _bundled ??= await loadLookCatalog([BundledLookSource()]);
+
+/// The theater's look definitions for a show (the bundled files; a test overrides it). The
+/// stage reads it before a show starts.
+final lookCatalogProvider =
+    FutureProvider<LookCatalog>((ref) => bundledLookCatalog());

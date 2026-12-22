@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+
+import 'package:flame_test/flame_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart';
+import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
+    show BoltShape, NightStrength;
+import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
+import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
+
+import 'theater_game_test.dart' show MapImages, Tracked, advance, cast;
+
+/// The scene looks on the stage (plan scene-looks, T2): each scene's look sets the grade, the
+/// weather streams, the fog and shimmer and the storm; a look step crossfades; thunder and the
+/// rainbow play their variants; the night and day steps change the time of day.
+
+final catalog = lookCatalogOf({
+  for (final f in lookFileNames) f: File('$lookAssetDir/$f').readAsStringSync(),
+});
+
+Scene lookScene(String id, SceneLook look,
+        {SceneTransition transition = const Cut()}) =>
+    Scene(
+      id: id,
+      transition: transition,
+      look: look,
+      timeline: const [WaitStep(Duration(milliseconds: 100))],
+    );
+
+TheaterGame lookGame(
+        {StoryLook look = StoryLook.plain,
+        bool weatherLooks = true,
+        bool useLooks = true}) =>
+    TheaterGame(cast: cast, scenes: const [], images: MapImages(), look: look)
+      ..onLoaded(useLooks, weatherLooks);
+
+extension on TheaterGame {
+  void onLoaded(bool use, bool weatherLooks) {
+    if (use) useLooks(catalog, weatherLooks: weatherLooks);
+  }
+}
+
+void main() {
+  testWithGame<TheaterGame>('without definitions the stage plays no looks',
+      () => lookGame(useLooks: false), (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
+    game.update(0.1);
+    expect(game.looks.active, isFalse);
+    expect(game.grade.active, isFalse);
+    expect(game.effects.playing, isEmpty);
+    // Thunder and the rainbow still draw, with their default variants.
+    final thunder =
+        Tracked(game.effect(const StageEffectStep(StageEffectKind.thunder)));
+    // The flash draws its bolt while it loads.
+    await advance(game, const Duration(milliseconds: 100));
+    expect(game.looks.flashes, hasLength(1));
+    await advance(game, const Duration(seconds: 2));
+    expect(thunder.done, isTrue);
+  });
+
+  testWithGame<TheaterGame>(
+      'a sunny summer day: warmer, more colourful, a golden shimmer, no night',
+      () => lookGame(look: const StoryLook(season: LookId('summer'))),
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: const LookId('sunny'))));
+    game.update(0.1);
+    expect(game.grade.darkness, 0);
+    expect(game.grade.air.saturation, greaterThan(1.25));
+    expect(game.grade.looks.warm, greaterThan(1.25));
+    expect(game.looks.parts.whereType<GoldenShimmer>(), hasLength(1));
+    expect(game.effects.playing, isEmpty);
+  });
+
+  testWithGame<TheaterGame>(
+      'a stormy autumn scene: storm clouds, a downpour and the diagonal lightning now and then',
+      () => lookGame(look: const StoryLook(season: LookId('autumn'))),
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
+    game.update(0.1);
+    expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
+    expect(game.grade.stageLevel, lessThan(0.8));
+    expect(game.stageLook.thunder, isTrue);
+    expect(game.looks.flashes, isEmpty);
+    await advance(game, const Duration(milliseconds: 2100));
+    final flash = game.looks.flashes.single;
+    expect(flash.lightning!.shape, BoltShape.diagonal);
+  });
+
+  testWithGame<TheaterGame>(
+      'a sunset grades the sky region; a moonlit night and a strong night darken distinctly',
+      lookGame, (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(time: const LookId('sunset'))));
+    game.update(0.1);
+    expect(game.grade.looks.sky, 0.5);
+    final sunset = game.grade.darkness;
+    expect(sunset, closeTo(0.78 * 0.24, 1e-6));
+    await game.beginScene(
+        1, lookScene('b', SceneLook(time: const LookId('moonlitNight'))));
+    game.update(0.1);
+    final moonlit = game.grade.darkness;
+    expect(game.grade.nightColour, nightTone(0xFF22335F, NightStrength.normal));
+    await game.beginScene(
+        2,
+        lookScene(
+            'c',
+            SceneLook(
+                time: LookIds.night, nightStrength: TimeStrength.strong)));
+    game.update(0.1);
+    final strong = game.grade.darkness;
+    expect(moonlit, closeTo(0.702, 1e-6));
+    expect(strong, closeTo(0.88, 1e-6));
+    expect(sunset < moonlit && moonlit < strong, isTrue);
+  });
+
+  testWithGame<TheaterGame>(
+      '"unbearably boring": less colour, the lame lightning, slow grey clouds',
+      () => lookGame(look: const StoryLook(mood: LookId('boring'))),
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
+    game.update(0.1);
+    expect(game.stageLook.variants['lightning'], 'lightning.lame');
+    expect(game.stageLook.variants['clouds'], 'clouds.plainGrey');
+    expect(game.grade.air.saturation, lessThan(0.8));
+    await advance(game, const Duration(milliseconds: 2100));
+    expect(game.looks.flashes.single.lightning!.shape, BoltShape.zigzag);
+  });
+
+  testWithGame<TheaterGame>(
+      '"Weather looks: off" removes the tints and keeps the rain and the night',
+      () => lookGame(
+          look: const StoryLook(mood: LookIds.spooky, season: LookId('autumn')),
+          weatherLooks: false), (game) async {
+    await game.beginScene(0,
+        lookScene('a', SceneLook(weather: LookIds.rainy, time: LookIds.night)));
+    game.update(0.1);
+    expect(game.effects.playing, contains(EffectKind.rain));
+    expect(game.grade.darkness, closeTo(0.78, 1e-6));
+    expect(game.grade.air.tint, 0);
+    expect(game.grade.looks.vignette, 0);
+    expect(game.stageLook.graded, isFalse);
+  });
+
+  testWithGame<TheaterGame>(
+      'a look step crossfades over its pace; a scene change cuts to its look',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    expect(game.grade.darkness, 0);
+    final step = Tracked(game.effect(const LookStep(
+        time: LookIds.night,
+        nightStrength: TimeStrength.strong,
+        pace: ChangePace.slow)));
+    await advance(game, const Duration(milliseconds: 900));
+    final half = game.grade.darkness;
+    expect(half, greaterThan(0.2));
+    expect(half, lessThan(0.7));
+    expect(step.done, isFalse);
+    await advance(game, const Duration(milliseconds: 1000));
+    expect(step.done, isTrue);
+    expect(game.grade.darkness, closeTo(0.88, 1e-6));
+    expect(game.looks.sceneLook.time, LookIds.night);
+    await game.beginScene(1, lookScene('b', SceneLook.plain));
+    game.update(0.05);
+    expect(game.grade.darkness, 0);
+  });
+
+  testWithGame<TheaterGame>(
+      'under reduced motion a look step switches at once and still waits its pace',
+      lookGame, (game) async {
+    game.reduceMotion = true;
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    final step = Tracked(game.effect(const LookStep(weather: LookIds.rainy)));
+    game.update(0.016);
+    expect(game.effects.playing, contains(EffectKind.rain));
+    expect(game.grade.air.tint, greaterThan(0));
+    await advance(game, const Duration(milliseconds: 500));
+    expect(step.done, isFalse);
+    await advance(game, const Duration(milliseconds: 700));
+    expect(step.done, isTrue);
+  });
+
+  testWithGame<TheaterGame>(
+      'the thunder and rainbow steps play their variant, else the scene\'s pick',
+      () => lookGame(look: const StoryLook(mood: LookIds.spooky)),
+      (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook(weather: LookIds.clear)));
+    game.update(0.1);
+    game.effect(const StageEffectStep(StageEffectKind.thunder));
+    await advance(game, const Duration(milliseconds: 100));
+    expect(game.looks.flashes.single.lightning!.shape, BoltShape.forked);
+    await advance(game, const Duration(seconds: 2));
+    game.effect(const StageEffectStep(StageEffectKind.thunder,
+        variant: LookId('lightning.sheet')));
+    await advance(game, const Duration(milliseconds: 100));
+    expect(game.looks.flashes.last.lightning!.shape, BoltShape.none);
+    game.effect(const StageEffectStep(StageEffectKind.rainbow,
+        variant: LookId('rainbow.glowing')));
+    game.update(0.016);
+    expect(game.looks.rainbowShown, isTrue);
+    final glowing =
+        catalog.rainbowOf(catalog.variant('rainbow', 'rainbow.glowing'));
+    expect(glowing.twoArcs, isTrue);
+    expect(game.looks.shownRainbow!.look!.twoArcs, isTrue);
+    await game.effect(const StageEffectEnd(StageEffectKind.rainbow));
+    expect(game.looks.rainbowShown, isFalse);
+  });
+
+  testWithGame<TheaterGame>(
+      'the night and day steps change the time of day; their end brings it back',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    game.effect(const StageEffectStep(StageEffectKind.night));
+    await advance(game, const Duration(milliseconds: 1200));
+    expect(game.effects.playing, {EffectKind.night});
+    expect(game.looks.sceneLook.time, LookIds.night);
+    expect(game.grade.darkness, closeTo(0.78, 1e-6));
+    await game.effect(const StageEffectEnd(StageEffectKind.night));
+    await advance(game, const Duration(milliseconds: 1200));
+    expect(game.effects.playing, isEmpty);
+    expect(game.looks.sceneLook.time, LookIds.day);
+    expect(game.grade.darkness, 0);
+  });
+
+  testWithGame<TheaterGame>('a rain step plays the variant it names', lookGame,
+      (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    game.effect(const StageEffectStep(StageEffectKind.rain,
+        variant: LookId('rain.drizzle')));
+    game.update(0.016);
+    expect(game.effects.playing, {EffectKind.rain});
+  });
+}

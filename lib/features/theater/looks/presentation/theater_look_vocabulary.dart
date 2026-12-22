@@ -3,9 +3,9 @@
 import 'package:kritzel_theater/features/stories/stories.dart'
     show LookAxis, LookEntry, LookId, LookVocabulary;
 
-import '../data/bundled_look_source.dart';
 import '../domain/look_catalog.dart';
 import '../domain/look_definition.dart';
+import 'look_providers.dart';
 
 /// The looks the writer may name (plan scene-looks, Decision 8): the theater's definitions
 /// behind `stories`' [LookVocabulary] port, so the writer reads them without importing the
@@ -17,12 +17,9 @@ final class TheaterLookVocabulary implements LookVocabulary {
 
   final Future<LookCatalog> Function()? _catalog;
 
-  static Future<LookCatalog>? _bundled;
-
   @override
   Future<List<LookEntry>> entries(LookAxis axis) async {
-    final catalog = await (_catalog?.call() ??
-        (_bundled ??= loadLookCatalog([BundledLookSource()])));
+    final catalog = await (_catalog?.call() ?? bundledLookCatalog());
     return lookEntries(catalog, axis);
   }
 }

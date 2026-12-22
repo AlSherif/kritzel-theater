@@ -12,16 +12,27 @@ library;
 
 export 'domain/effect_look.dart'
     show EffectKind, EffectLook, EffectMood, EffectStyle;
-export 'domain/effect_palette.dart' show effectPalette, mixArgb;
+export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
+export 'domain/effect_variants.dart' show LightningLook, RainbowLook;
 export 'domain/light_rules.dart'
     show
+        LightStrength,
         TransitionColour,
         TransitionKind,
         TransitionLook,
         TransitionPace,
         TransitionSoftness;
+export 'domain/look_grade.dart' show LookGrade, SkyGrade, lerpArgb;
+export 'domain/scene_time.dart' show nightTone;
+export 'domain/stage_look.dart' show StageLook;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
 export 'presentation/stage_effects.dart' show StageEffects, loadLightShader;
 export 'presentation/stage_geometry.dart' show StageGeometry;
+export 'presentation/stage_grade.dart' show StageGrade, loadGradeShader;
+export 'presentation/stage_light.dart' show Fading;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
+export 'presentation/variant_recipes.dart'
+    show cloudArea, cloudRecipe, streamRecipe;
+export 'presentation/weather_extras.dart'
+    show GoldenShimmer, PaperFog, PaperRainbow, ThunderFlash;
