@@ -214,7 +214,7 @@ is approved by that answer and the approvals above.
   pending changes before the first edit. The batch close-out (Decision 7's `CLAUDE.md` "Batches" and `TASKS.md`
   close-out lines, the `docs/close-lighting-looks` branch) is not part of this run: the orchestrator does it after the
   merge (instruction of 2026-12-22).
-- T1 done (91a… see `git log`): `script/domain/look_choices.dart` (`LookChoices`, `unknownLookIds`, `UnknownLookId`; an
+- T1 done (41c1f01): `script/domain/look_choices.dart` (`LookChoices`, `unknownLookIds`, `UnknownLookId`; an
   axis without entries isn't checked; colours checked against the `glow` variants), `writing/domain/look_choices_text.dart`
   (`describeLookChoices`, cap 3,000), `StoryRequest.looks`, `StoryPlace.lights`, `FigureFacts.light`/`glow`, `ToneLooks`
   beside the tones, `StoryMaterial(looks:, lights:)`, `storyMaterialProvider` reading `lookVocabularyProvider` and the new
@@ -234,3 +234,63 @@ is approved by that answer and the approvals above.
     to that input only, and the instructions are the same for every request).
   Check: `flutter test test/features/stories test/app/app_overrides_test.dart` passed (1,118 before the new tests; the
   new ones pass).
+- T2 done (7b587a9; the eval's counts in cfecb93): the LLM format 2 (`storyLlmFormatVersion` 1 → 2) with
+  `staging_format.dart` (schema parts and the staging instructions) and `staging_mapping.dart` (answer ↔ v5 looks,
+  transitions, lighting steps, targets, wash and particle specs); `story_llm_format.dart`, `story_llm_answer.dart`,
+  `story_llm_mapping.dart` and `story_llm_instructions.dart` call them; the adapter puts unknown look ids and staging
+  hints into the one repair round. Decisions:
+  - A transition is an object (`kind`, `pace`, `colour`, `edge`, `toward`) for the story's `opening`/`closing` and
+    each scene; an older word answer (`fade`, `cut`, `pan`) still maps (reason: one shape for all three, and old
+    recorded answers keep working).
+  - The toolkit's specs sit per scene in `washes` and `particles` lists, named, and a step refers to one by name or to
+    a preset id (reason: a step stays flat with the same fields; the schema needs no nested spec per step).
+  - Steps gain `to` (a second target) and `strength`; a target is a role, a figure id, a light by kind with an
+    optional number ("window 2"), `sun`, `moon` or "point x y" (reason: one word the writer already reads in the place
+    lines).
+  - Unknown look ids and staging hints (a light the place doesn't have, a malformed id) go into the repair round and
+    never block: left after it, an unknown id is kept and counted (`an unknown look id (kept)`), a hint is counted
+    (`a staging hint left after the repair`) (reason: Decision 4, never drop AI output).
+  - In a change round only the answer's own ids count: a scene kept as it was and an unchanged story look aren't the
+    writer's to repair (reason: otherwise every change round on such a story would pay for a repair).
+  - A change round now sends every staged step and takes the answer's transitions and variants; only steps this app
+    can't show (`OpaqueStep`) are held back and put back (reason: the writer reads and writes the whole staging now).
+  - The scene weather and time are the scene's `look`; the old "first step of every scene is one weather effect" rule
+    is gone; `thunder` and `rainbow` are stage effects now (no longer stage wishes).
+  - `maxStoryInputCharacters` 12,500 → 11,300 (reason: the longest instructions, the change-repair task's, are 8,659
+    characters; 8,659 + 11,300 ≤ 20,000; the instructions' test checks it).
+  - Fixtures `write_staged.json` (every new feature, an optional window lit by a glow step) and
+    `write_unknown_look.json` (three unknown ids); `staging_test.dart` covers the mapping, the round trip, the repair
+    with and without success, a hint, the change round (untouched scenes identical, own ids only), a translation and
+    the cost estimate; the `WriteStory` test runs a maker input and a one-tap input through the real adapter with the
+    staged answer (same looks text in both requests); `tool/sample_stories/sample_build.dart` passes the shipped
+    vocabulary.
+- T3 done (the live check, the commits after this note's predecessor): two rounds on both models of the `story` slot
+  (Muse Ember 1.1 and Haiku 5.5, effort low), 18 jobs per model and round: the nine eval inputs (`library-frog` too
+  much material before this plan already, so `library-c-de` ran), the eight tones on the room without a prompt and one
+  change round. Round 2: 36 of 36 valid, 0 repaired, every scene with a look and a transition, 0 unknown ids before and
+  after the repair, the mood look the tone's in 16 of 16 tone stories per model, scenes on the room without a prompt
+  Muse 3 each, Haiku 2–3 (avg 2.75). Spend 0.1393 USD of 0.40 (the key's usage 3.5701 → 3.7094 USD, probes included).
+  Decisions and adjustments:
+  - Anthropic refused the first schema ("The compiled grammar is too large"); probes (one-line prompt, about 0.0004 USD
+    each) showed any two of three cuts enough. Chosen: a scene look and a transition as words (`"clear moonlitNight
+    soft lightOn:mimi"`, `"iris slow night dreamy"`), a toolkit entry as `{name, preset, settings}` with the settings
+    as text ("key value; key value"), and no `to` or `strength` on a together's parts (reason: the lighting steps keep
+    their own fields, the words are what the writer reads in the looks list anyway; the T2 note's object forms are
+    replaced, an older word transition still maps).
+  - The instructions plus the longest input passed the gateway's 20,000: the staging instructions trimmed, the looks
+    capped at 2,400 (not about 3,000; the shipped ids alone are 1,164 and every id always goes) and
+    `maxStoryInputCharacters` 11,000 (the change task's instructions are 8,905) (reason: G4 plus the gateway's limit).
+  - A repair round sends the answer without its unused fields (`compactAnswer`) (reason: Muse's exciting story was
+    "too long for a repair round": 8,310 + 7,556 + 7,417).
+  - One tightening (Decision 5): Muse wrote story text into `opening`/`closing` (26 of 36 in round 1); the instructions
+    now say "the transitions from and into the dark, in transition words (no story text)"; 0 in round 2.
+  - The pictures come from the looks lab's answers mode (each scene's look on the demo meadow, 35 pictures, two
+    montages), not a play of the stories: the developer player has no stage sets (a follow-up in `TASKS.md`). On an own
+    emulator clone (API 34, swiftshader, animations off), deleted afterwards; its captures are upside down, flipped with
+    `sips`.
+- T4 done (docs): `looks.md` "Written" (tables of both rounds, the scene counts, cost, two pictures, results JSON under
+  `looks/written/`), `stories.md` "Writing (part)" (the request's looks and lights, format 2, the look id rule, the
+  measured size), ADR-0028 consequences, `docs/log.md`, `TASKS.md` (the plan's line ticked, three follow-ups: Haiku's
+  `day` as a transition colour, the player without stage sets, `writing`'s size for the review). D9: `writing` has
+  9,763 lines in `.dart` files (8,074 at the start by the same count; the plan's 7,812 counted differently); the
+  recommendation stays the easy AI access batch's plan 1 and then "Translate this story" as a part.

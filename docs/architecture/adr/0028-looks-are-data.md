@@ -72,6 +72,12 @@ accepted decision: how the theater keeps its definitions.
 - Old stories get better looks when the definitions improve.
 - The writer's prompt and the checks of its answers depend on the vocabulary being wired (`appOverrides()`); without it
   the writer offers no looks.
+- The writer reads the vocabulary (plan [writer-looks](../../plans/m4-lighting-looks-6-writer-looks.md), 2026-12-22):
+  `StoryMaterial` puts every axis's entries into the request (`LookChoices`; every id, the writer hints up to 2,400
+  characters), and an unwired vocabulary makes a write fail visibly instead of writing without looks. The ids the answer
+  names are checked by `unknownLookIds` beside the port (`stories/script`), not by the pure gate: an unknown id gets one
+  repair round and is then kept, counted in the answer's needs, and played as the axis's neutral look. A new definition
+  reaches the writer without a schema change (the look ids are text in the writer's format, not enums).
 - The light colours and light source kinds play through the same catalog (plan
   [lights-and-toolkit](../../plans/m4-lighting-looks-5-lights-and-toolkit.md), 2026-12-22): a glow's colour hint and a
   `light` step's colour pick the glow variant `glow.<hint>`, a wash or particle preset its toolkit definition, a

@@ -10,7 +10,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T23:00:00Z }
 Status: built and measured 2026-12-21 with plan [looks-spike](../plans/m4-lighting-looks-1-looks-spike.md) (plan 1 of
 the batch "Lighting & looks"). Its defaults bind plans 2–6 unless the owner changes them before plan 3 starts
 (Decision 7); the owner's look at this page and the lab is optional ([Owner's review points](#owners-review-points)).
-Nothing here is wired into the show; plan 3 makes the parameters format v5, plan 4 ships the definitions.
+Nothing here is wired into the show; plan 3 makes the parameters format v5, plan 4 ships the definitions. Plan 6
+(writer-looks) adds the writer's live check with the looks: [Written](#written-plan-writer-looks-2026-12-22).
 
 ## Summary
 - **Definitions, not code:** every look of this page comes from six draft JSON files
@@ -319,6 +320,75 @@ small absolute cost of the glows' and the steps' per-frame bookkeeping; its one 
 storm's streams, the confetti and the smoke start together. The iPhone simulator run was left out as in plan 4 (no
 cached OpenCV build for the simulator in this worktree, the disk floor); the owner's iPad run in plan
 [tablet-effects](../plans/m4-single-tablet-effects.md) measures the built stage on a device.
+
+## Written (plan writer-looks, 2026-12-22)
+The app's own writer (`OpenRouterScriptAuthor` on the app's gateway, `data_collection: deny`, text only) with plan
+[writer-looks](../plans/m4-lighting-looks-6-writer-looks.md): the request carries the shipped looks
+(`describeLookChoices`, at most 2,400 characters), each place's lights and each figure's light and glow words (from the
+lighting spike's `lights.json` for the six real photos); the answer is the writer's LLM format 2 (a story's mood look,
+season, opening and closing; each scene's look and transition; the toolkit's washes and particles; the lighting steps).
+Runs: one story per eval input (nine prompts; `library-frog` is too much material as before, so the library input ran
+as the one-idea type `library-c-de`), each of the eight tones on the girl's room without a prompt (one screen: Decision
+9), one change round, on both models of the `story` slot (Muse Ember 1.1 and Haiku 5.5, effort low). Results:
+[`looks/written/round-1.json`](looks/written/round-1.json) and [`round-2.json`](looks/written/round-2.json).
+
+**Before the first round, Anthropic refused the answer's grammar** ("The compiled grammar is too large"): the first
+schema had the transitions and the scene look as objects, a toolkit entry with one field per setting and `to` and
+`strength` in every step and part. Probes with a one-line prompt (about 0.0004 USD each) showed any two of three cuts
+enough; the format now writes a transition and a scene look as words (`"iris slow night dreamy"`, `"clear moonlitNight
+soft lightOn:mimi"`), a toolkit entry as a preset and a settings text, and a together group's parts have no `to` or
+`strength`. Muse accepted every version.
+
+| Count (36 jobs a round) | Muse round 1 | Muse round 2 | Haiku round 1 | Haiku round 2 |
+| --- | --- | --- | --- | --- |
+| Valid after repair (repaired) | 18 of 18 (1) | 18 of 18 (0) | 18 of 18 (0) | 18 of 18 (0) |
+| Scenes, with a look, with a transition | 52, 52, 52 | 50, 50, 50 | 40, 40, 40 | 41, 41, 41 |
+| Opening or closing as story text (not transition words) | 26 | **0** | 6 | **0** |
+| Distinct weathers / times a story | 1.72 / 1.67 | 1.56 / 1.89 | 1.28 / 1.78 | 1.33 / 1.67 |
+| Stories with a season | 3 | 3 | 3 | 3 |
+| Unknown look ids before / after the repair | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Glows on optional lights (by a step) / other lights / lights the place lacks | 0 / 5 / 0 | 1 / 3 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Magic glows (a role or figure in a colour) | 9 | 11 | 3 | 2 |
+| Directed lights, focus steps, look steps | 0, 4, 0 | 1, 0, 0 | 0, 2, 1 | 0, 1, 1 |
+| Toolkit: washes, custom particles, magic particles | 0, 4, 1 | 0, 1, 2 | 0, 0, 0 | 0, 0, 0 |
+| Stories naming variants | 4 | 3 | 3 | 4 |
+| Scenes on the room without a prompt (8 tones) | 3 each | 3 each | 2–3 (avg 2.75) | 2–3 (avg 2.75) |
+| Spend | 0.0219 | 0.0230 | 0.0477 | 0.0479 |
+
+- **The tightening** (one, Decision 5): Muse wrote the story's first and last sentence into `opening` and `closing`
+  (26 of 36 fields) once they were text; the instructions now say "the transitions from and into the dark, in
+  transition words (no story text)", and round 2 had none.
+- **The looks follow the tones**: boring is `cloudy` with mood `boring` and the lame variants (`clouds.plainGrey`,
+  `stars.dull`, Muse also `sun.lame` and `moon.lame` in round 1); spooky is `foggy` at night or a moonlit night; sad but
+  hopeful goes from `rainy` to `cloudy` to a sunset or a glowing rainbow; dreamy picks a moonlit night and a sunrise;
+  exciting has a storm with `lightning.forked`. The mood look is the tone's in all 32 tone stories.
+- **More scenes from one picture** (Decision 9): every story on the girl's room without a prompt has 2–3 scenes (Muse
+  3 in all 16, Haiku 3 in 12 and 2 in 4); One-tap plan 8 had one scene in 6 of 11 such Haiku stories. The scenes use
+  the time to change the look (two or more times of day in 30 of the 32 stories, three in 14).
+- **Lights:** the models light the room's lamps a few times and its optional windows once (Muse); both leave most
+  lights to glow by themselves, as the instructions allow. No glow named a light the place doesn't have.
+- **The toolkit stays rare**, as asked ("most scenes none"): Muse used custom particles 5 times in two rounds and no
+  wash; Haiku none. Its validity is covered by the unit tests and the looks spike's 48 answers.
+- **Needs left** (counted, never blocking): Haiku names the transition colour `day` (18 times in round 2; played as
+  `night`, the default) and sometimes writes a scene look with only a time (8; played with the tone's weather); both
+  models still write start sizes outside 0.1–3 (57), as before this plan.
+- **The change round** kept the looks and the transitions of both models' stories (the room-box prompt asks to change
+  the first and the last scene, so no scene stayed untouched; the unit tests cover untouched scenes).
+- **The cost estimate** (`maxCostUsd`: three sends with the full output cap) stays well above the real cost: the
+  dearest send of a round cost 37 % (Haiku) and 30 % (Muse) of its estimate. The writer's longest instructions are
+  8,905 characters; with them the input is at most 11,000 (was 14,000), the looks at most 2,400 (planned about 3,000).
+
+![Muse Ember 1.1's stories, each row one story's scenes](looks/written-muse.jpg)
+
+![Haiku 5.5's stories, each row one story's scenes](looks/written-haiku.jpg)
+
+The pictures come from the developer player's looks lab (`LOOKS_LAB_AUTO=answers`), which plays each scene's look
+(weather, time, the night's strength, season, mood look, variants, a magic glow, the light on a role) on the demo
+meadow, not the stories' own pictures: the player has no stage sets, and a real drawing is not committed (K10). Rows:
+boring, spooky, sad but hopeful, calm or dreamy (all on the girl's room without a prompt), and the meadow storm. Taken
+on an own Android emulator (API 34, swiftshader), whose capture comes out upside down: flipped with `sips`.
+
+Spend of the live check: **0.1393 USD** of the 0.40 cap (the key's usage 3.5701 → 3.7094 USD), the probes included.
 
 ## How to watch the looks
 The developer player (`tool/story_player_main.dart`, debug-only) has a **looks lab** (the palette in the app bar, or

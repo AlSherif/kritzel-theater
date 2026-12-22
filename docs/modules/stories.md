@@ -223,8 +223,22 @@ screens in path order, with the way in, what stands on them and what is painted 
 (chosen first, then placed), opaque ids the answer echoes; no library id, no image, no system mark leaves the device.
 The wish names the prompt (or asks the writer to make one up), the own lines, the modifiers as label plus instruction
 (`Tone (how the story feels): <label>. <instruction>` …), the tone's mood and the story's language (`de` or `en`,
-whatever the inputs' language). An input over `maxStoryInputCharacters` (14,000) is `StoryRequestTooMuch`: the family
+whatever the inputs' language). An input over `maxStoryInputCharacters` (11,000 since plan writer-looks; the
+instructions grew to 8,905 characters, and both share the gateway's 20,000) is `StoryRequestTooMuch`: the family
 picks fewer. `suggestedLook` hints crayon when most chosen drawings are drawn with crayons, pencils or felt pens.
+
+**Looks in the request (plan [writer-looks](../plans/m4-lighting-looks-6-writer-looks.md), Decision 1):** `StoryMaterial`
+takes the `LookVocabulary` port (`script`; `storyMaterialProvider` watches `lookVocabularyProvider`, wired to the
+theater's `TheaterLookVocabulary` by `appOverrides()`; unwired it throws, so a write fails visibly as
+`WriteFailed(failed)`) and reads every axis into `LookChoices` (`StoryRequest.looks`) before the candidates.
+`describeLookChoices` (`writing/domain/look_choices_text.dart`) lists them: weather, time of day, mood look, season,
+the wash and particle presets, the glow colours, the variants per effect; every id always, the definitions' writer
+hints while the text stays within `lookChoicesCap` (2,400; the shipped ids alone take 1,164, so the later hints drop).
+Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
+(optional: glows only with a glow step); window 2"), each figure its light and glow words (`FigureFacts.light`,
+`glow`, out of its tag list). The tone's start looks (`ToneLooks` beside each tone in `story_modifiers.dart`: weather,
+time, mood look, variants; `moodLooks` for a mood without a tone) go into the wish; for one own place and no prompt
+the wish asks for two or three scenes there (Decision 9, the owner 2026-12-22).
 
 **Modifiers (Decision 16):** 8 tones, 7 genres and 25 story ideas (round 2's texts and four new ideas, plan
 modifiers-round-2, [evaluation](../evaluations/story-modifiers.md#round-2)), each with English and German labels and its own
@@ -236,17 +250,29 @@ rest → calm). The list stays open.
 the instructions ask for them word for word, and `lostOwnLines` checks each appears verbatim and in order.
 
 **Writer (`OpenRouterScriptAuthor`, slot `story`):** one request with the writer's format (`writing/data/llm/`,
-format version 1): title, mood, look (paper or crayon, Decision 13), outline, cast, scenes with ids, places and figures
-by their request ids, steps including `together` groups and `end` steps; asked limits (title 40, role name 30, outline
+format version 2 since plan writer-looks): title, mood, look (paper or crayon, Decision 13), the story's mood look,
+season, opening and closing, outline, cast, scenes with ids, places and figures by their request ids, each scene's look
+and transition, its toolkit (`washes`, `particles`: a name, a preset and a settings text), steps including `together`
+groups, `end` steps and the lighting steps (`look`, `glow`, `focus`, `light`, `particles`, `wash`, with `to` and
+`strength`; a target is a role, a figure, a place's light by kind and number, `sun`, `moon` or a point). The staging
+part lives in `staging_format.dart` (schema parts, instructions) and `staging_mapping.dart` (answer ↔ v5); a
+transition and a scene look are words (`"iris slow night dreamy"`, `"clear moonlitNight soft lightOn:mimi"`) and a
+together's parts carry no `to` or `strength`, because Anthropic's structured outputs refuse a larger grammar; asked limits (title 40, role name 30, outline
 summary 200, narration 160, dialogue 120, stage wish 160) in the instructions, stored limits as `fieldLimits`. The
-instructions ask for an `end` step wherever weather or a light stops mid-scene (Decision 15) and for a weather or light
-step at the start of every scene, its default from the mood (Decision 17); no curtain transitions (an answer's
-`fade` maps to a paper fade, `curtain` to the night fade, as the v4 → v5 migration does; the first scene cuts; thunder
-and rainbow stay free text until plan writer-looks). A change round doesn't send what the writer can't stage yet
-(`sentToWriter`, `sentPart`: steps this app can't show, the lighting steps, thunder and the rainbow and their ends; a
-together without them, its one part alone when one is left), and `keptThroughChange` gives a changed scene back its
-look, its scene change (the answer only says "fade"), the held steps where they stood among the sent ones and its stage
-effects' variants (by kind, in order). The mapping plays
+instructions ask for an `end` step wherever weather or a light stops mid-scene (Decision 15); the scene's weather and
+time are its look (no first weather step any more); "the story is king": the tone's looks are where the writer starts,
+`neutral` only with a reason, optional lights glow only by a glow step, magic glows when the story makes a thing magic,
+the toolkit sparingly; `thunder` and `rainbow` are stage effects, a variant id plays that variant. An older answer's
+word transition (`fade`, `cut`, `pan`) still maps (`fade` to a paper fade, `curtain` to the night fade). A change
+round sends the whole staging and holds back only steps this app can't show (`sentToWriter`, `sentPart`:
+`OpaqueStep`s; a together without them, its one part alone when one is left); `keptThroughChange` puts those back
+where they stood and keeps the scene's look only when the answer has none (an older answer). **Look ids
+(Decision 4):** after mapping, `unknownLookIds(script, request.looks)` (`script/domain/look_choices.dart`) names every id
+the vocabulary doesn't hold (a variant also of its effect kind; colours against the `glow` variants); these and the
+mapping's staging hints (a light the place doesn't have) go into the one repair round and never block: left after it,
+an id is kept (it plays as its axis's neutral look) and counted in the needs; in a change round only the answer's own
+ids count. A repair round sends the answer without its unused fields (`compactAnswer`), so a long story still fits
+the gateway's limit. The mapping plays
 what the format can't hold the nearest valid way (counted as needs; an unknown effect becomes a stage wish), maps sizes
 over the figure's usual size (its placement, else its start size), a missing look to paper, and lets the tone's mood
 win; an unknown place or figure is a problem. Flow: one answer, one retry on `AiInvalidOutput` (cut off at the token
@@ -268,7 +294,15 @@ the request's own lines: a change to one of them changes the brief first (prompt
 
 **Evaluation:** `test/eval/story_eval.dart` runs the app's builder and writer on the story spike's inputs (live, paid,
 skipped in CI; dry run on a fake OpenRouter in every `flutter test`); the spike's committed records stay readable
-through `test/eval/story_spike_records.dart`.
+through `test/eval/story_spike_records.dart`. Since plan writer-looks the requests carry the shipped looks and the real
+photos' lights, and each job records its staging counts (`stagingCounts`, the unknown ids before and after the repair;
+[evaluation](../evaluations/looks.md#written-plan-writer-looks-2026-12-22)).
+
+**Size (D9):** `writing` has 9,763 hand-written lines after plan writer-looks (every `.dart` file, `wc -l`; 8,074 the
+same way at the plan's start, where the plan had counted 7,812; the staging files take 1,193 of the 1,689 added, the
+look id rule another 165 in `script`). The planned drop is the easy AI access batch's plan 1 (the gateway takes over the
+writer's and the translator's send-retry-repair loops); if `writing` stays above 8,000 after it, the next seam is
+"Translate this story" as a part of its own (a recommendation for this batch's architecture review).
 
 **One write path (`WriteStory`, review E2, plan
 [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md)):** the use case
