@@ -131,6 +131,9 @@ void main() {
     }
 
     Future<TheaterProbe> playSampleShow() async {
+      // After a show an iOS phone stays in landscape, where the button is below the fold.
+      await tester.ensureVisible(start);
+      await tester.pumpAndSettle();
       await tester.tap(start);
       await waitFor('theater', () => shows(find.byType(TheaterScreen)),
           limit: const Duration(seconds: 10));
