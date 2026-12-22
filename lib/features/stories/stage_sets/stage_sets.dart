@@ -34,7 +34,8 @@ export 'domain/screen_lights.dart'
         LightWords,
         PlacedScreenLight,
         PlateScreenLight,
-        ScreenLight;
+        ScreenLight,
+        screenLights;
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
 export 'domain/stage_set_flats.dart' show StageSetFlats;
 export 'domain/stage_set_from_pictures_use_case.dart'
@@ -49,6 +50,7 @@ export 'presentation/stage_set_from_images.dart'
     show makeStageSetDrafts, makeStageSetFromImages;
 export 'presentation/stage_sets_providers.dart'
     show
+        lightLookupProvider,
         sampleStageSetsProvider,
         stageSetFlatsProvider,
         stageSetFromPicturesProvider,

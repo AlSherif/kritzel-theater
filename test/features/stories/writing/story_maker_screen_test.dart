@@ -21,6 +21,7 @@ import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
 import 'fake_script_author.dart';
+import 'look_vocabulary_fixture.dart';
 
 /// Records what it was asked to play.
 final class _Stage implements StoryStage {
@@ -91,6 +92,7 @@ void main() {
 
   List<Object> extra() => [
         scriptAuthorProvider.overrideWithValue(author),
+        ...lookVocabularyOverrides(shippedVocabulary),
         dictationProvider.overrideWithValue(dictation),
         storyStageProvider.overrideWithValue(stage),
         ...storyEditingOverrides(editing),

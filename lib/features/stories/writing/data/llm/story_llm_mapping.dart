@@ -3,10 +3,13 @@
 import '../../../script/script.dart';
 import '../../domain/script_author.dart';
 import '../../domain/story_request.dart';
+import 'staging_format.dart';
+import 'staging_mapping.dart';
 import 'story_llm_answer.dart';
 import 'story_llm_format.dart';
 
-// Mapping an answer of the writer's LLM format to a script of format v3 (Decision 2), and a
+// Mapping an answer of the writer's LLM format to a script of format v5 (Decision 2; its
+// staging part through `staging_mapping.dart`, plan writer-looks), and a
 // script back to the format for a change round. A role keeps one cast member and plays another
 // figure in a scene as its placement's figure; start sizes are placement scales over the
 // figure's usual size (its placement in the stage set, else its size class); a role enters at
@@ -27,7 +30,11 @@ final class MappedAnswer {
     required this.outline,
     required this.needs,
     required this.problems,
-  });
+    this.look = StoryLook.plain,
+    this.opening = Change.opening,
+    this.closing = Change.closing,
+    List<String>? hints,
+  }) : hints = hints ?? [];
 
   final String title;
 
@@ -46,6 +53,15 @@ final class MappedAnswer {
 
   /// The answer's own mistakes beyond the script's rules: blocking, for the repair round.
   final List<String> problems;
+
+  /// The story's mood look and season, its opening and closing (format v5).
+  final StoryLook look;
+  final Change opening;
+  final Change closing;
+
+  /// What the repair round may fix but nothing blocks on (a lighting target the scene doesn't
+  /// have, an id that isn't one; plan writer-looks): after the repair it plays the nearest way.
+  final List<String> hints;
 }
 
 /// A role id as the script keeps it: lower case letters, digits and `_`.
@@ -64,6 +80,9 @@ String roleIdOf(String role) {
       scenes: [for (final (_, scene) in mapped.scenes) scene],
       mood: mapped.mood,
       style: mapped.style,
+      look: mapped.look,
+      opening: mapped.opening,
+      closing: mapped.closing,
     ),
     mapped: mapped,
   );
@@ -118,7 +137,10 @@ String roleIdOf(String role) {
         changed: changed,
         cast: mapped.cast,
         mood: mapped.mood,
-        style: mapped.style),
+        style: mapped.style,
+        look: mapped.look,
+        opening: mapped.opening,
+        closing: mapped.closing),
     mapped: mapped,
   );
 }
@@ -130,7 +152,9 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
     {StoryScript? current}) {
   final needs = <String, int>{};
   final problems = <String>[];
+  final hints = <String>[];
   void need(String what) => needs[what] = (needs[what] ?? 0) + 1;
+  final report = StagingReport(need, hints.add);
 
   FigureRef figureOfAlias(String alias) {
     final figure = request.figure(alias.trim());
@@ -247,8 +271,10 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
           names: names,
           kept: kept,
           need: need,
+          report: report,
           problems: problems,
-          figureOfAlias: figureOfAlias)
+          figureOfAlias: figureOfAlias,
+          old: current?.scenes.where((s) => s.id == id).firstOrNull)
     ));
   }
 
@@ -280,16 +306,47 @@ MappedAnswer mapAnswer(DraftStory story, StoryRequest request,
   if (story.mood != null && answeredMood == null) need('an unknown mood');
   final look = StoryStyle.values.where((s) => s.name == story.look).firstOrNull;
   if (look == null) need('no look (paper played)');
+  final mood =
+      request.mood ?? answeredMood ?? current?.mood ?? StoryMood.cheerful;
+  // An older answer (format 1) has no staging: a change round keeps the story's. A staged
+  // answer whose story look or transitions read as the current ones keeps those objects, with
+  // what the words don't carry (an iris point, unknown fields; ADR-0026).
+  final staged = story.staging.staged;
+  StoryLook lookOf() {
+    final written = storyLookOf(story.staging, request, mood, report);
+    return current != null &&
+            written.mood == current.look.mood &&
+            written.season == current.look.season
+        ? current.look
+        : written;
+  }
+
+  Change changeOrCurrent(DraftTransition? t, Change fallback, Change? now) {
+    final written = changeOf(t, fallback, report, between: false);
+    return now != null && transitionAsAnswer(now) == transitionAsAnswer(written)
+        ? now
+        : written;
+  }
 
   return MappedAnswer(
     title: story.title,
     cast: cast,
     scenes: scenes,
-    mood: request.mood ?? answeredMood ?? current?.mood ?? StoryMood.cheerful,
+    mood: mood,
     style: look ?? StoryStyle.paper,
     outline: outline,
     needs: needs,
     problems: problems,
+    look: !staged && current != null ? current.look : lookOf(),
+    opening: !staged && current != null
+        ? current.opening
+        : changeOrCurrent(
+            story.staging.opening, Change.opening, current?.opening),
+    closing: !staged && current != null
+        ? current.closing
+        : changeOrCurrent(
+            story.staging.closing, Change.closing, current?.closing),
+    hints: hints,
   );
 }
 
@@ -301,8 +358,10 @@ Scene _mapScene(
   required Map<String, String> names,
   required Set<String> kept,
   required void Function(String) need,
+  required StagingReport report,
   required List<String> problems,
   required FigureRef Function(String) figureOfAlias,
+  Scene? old,
 }) {
   final placeId = draft.place.trim();
   final place = request.place(placeId);
@@ -367,7 +426,36 @@ Scene _mapScene(
     if (draft.stageWish.trim().isNotEmpty) draft.stageWish.trim(),
   ];
 
+  final staging = StagingScene(
+    request: request,
+    place: place,
+    isRole: (who) => castFigure.containsKey(roleIdOf(who)),
+    roleOf: idOf,
+    figureOfRole: (role) => figureIn(role.value),
+    washes: draft.washes,
+    particles: draft.particles,
+    report: report,
+    number: draft.number,
+  );
+  var index = 0;
+
   List<TimelineStep> mapStep(DraftStep step) {
+    index++;
+    final where = 'step $index';
+    if (lightingActions.contains(step.action)) {
+      return lightingStepOf(
+          action: step.action!,
+          who: step.who,
+          to: step.to,
+          text: step.text,
+          x: step.x,
+          y: step.y,
+          seconds: step.seconds,
+          amount: step.amount,
+          strength: step.strength,
+          scene: staging,
+          where: where);
+    }
     final who = step.who.trim();
     final isNarrator = who == 'narrator' || who.isEmpty;
     final isStage = who == 'stage';
@@ -439,12 +527,22 @@ Scene _mapScene(
         }
         return [TransformStep(id, figure.ref)];
       case 'end':
+        if (lightingEndOf(step.who, step.text, step.x, step.y, staging,
+                where: where)
+            case final end?) {
+          return [end];
+        }
         final kinds = lastingEffectsIn(step.text);
         return kinds.isEmpty
             ? [const StageEffectEnd()]
             : [for (final kind in kinds) StageEffectEnd(kind)];
       case 'effect':
         final effect = step.text.trim().toLowerCase();
+        if (variantEffectOf(step.text, request.looks)
+            case (final kind, final v)?
+            when isNarrator || isStage || id == null) {
+          return [StageEffectStep(kind, variant: v)];
+        }
         if (isNarrator || isStage || id == null) {
           if (stageEffectWords.contains(effect)) {
             return [StageEffectStep(stageEffectOf(effect)!)];
@@ -480,16 +578,18 @@ Scene _mapScene(
 
   final steps = [for (final step in draft.steps) ...mapStep(step)];
 
-  final transition = switch (draft.transition) {
-    'cut' => const Cut(),
-    'pan' => Pan(toward: place?.wayIn ?? StageDirection.right),
-    'fade' || null => writtenFade,
-    'curtain' => writtenCurtain,
-    _ => () {
-        need('a transition "${draft.transition}" (a fade played)');
-        return writtenFade;
-      }(),
-  };
+  final written = sceneTransitionOf(draft.transition, report,
+      wayIn: place?.wayIn,
+      older: () => switch (draft.transition?.kind) {
+            'cut' => const Cut(),
+            'pan' => Pan(toward: place?.wayIn ?? StageDirection.right),
+            'fade' || null => writtenFade,
+            'curtain' => writtenCurtain,
+            final word => () {
+                need('a transition "$word" (a fade played)');
+                return writtenFade;
+              }(),
+          });
   final travel = draft.journey
       ? Travel(
           tile: backdrop,
@@ -498,9 +598,21 @@ Scene _mapScene(
           travellers: [for (final p in onStage) p.role],
         )
       : null;
+  final look = sceneLookOf(draft.look, request, idOf, report,
+      isRole: (who) => castFigure.containsKey(roleIdOf(who)));
+  // A changed scene whose transition or look reads as before keeps the stored one with what
+  // the words don't carry (an iris point, unknown fields; ADR-0026).
   return Scene(
     id: id,
-    transition: transition,
+    transition: old != null &&
+            transitionAsAnswer(old.transition) == transitionAsAnswer(written)
+        ? old.transition
+        : written,
+    look: old != null &&
+            !identical(look, SceneLook.plain) &&
+            lookAsAnswer(old.look) == lookAsAnswer(look)
+        ? old.look
+        : look,
     backdrop: backdrop,
     onStage: onStage,
     travel: travel,
@@ -544,6 +656,21 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
   String aliasOf(FigureRef ref) => request.aliasOf(ref) ?? ref.id;
   String num(double v) => v.toStringAsFixed(2);
   Object n(double v) => double.parse(num(v));
+
+  // A scene's toolkit entries, collected while its steps are written.
+  var washes = <Map<String, Object?>>[];
+  var particles = <Map<String, Object?>>[];
+  String washNamed(WashSpec spec) {
+    final name = 'wash${washes.length + 1}';
+    washes.add(washAsAnswer(name, spec));
+    return name;
+  }
+
+  String particlesNamed(ParticleSpec spec) {
+    final name = 'particles${particles.length + 1}';
+    particles.add(particlesAsAnswer(name, spec));
+    return name;
+  }
 
   // Sizes go out over the usual size of the figure the role plays in the scene (its
   // placement's figure, else its cast figure), as the mapping reads them back.
@@ -619,17 +746,17 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           'who': role.value,
           'text': figureEffectWord(kind),
         },
-      StageEffectStep(:final kind, :final target) => {
+      StageEffectStep(:final kind, :final target, :final variant) => {
           'action': 'effect',
           'who': target?.value ?? 'stage',
-          'text': kind.name,
+          'text': variant?.id ?? kind.name,
         },
       StageEffectEnd(:final kind) => {
           'action': 'end',
           'who': 'stage',
           'text': kind?.name ?? 'all',
         },
-      OpaqueStep() ||
+      OpaqueStep() => throw ArgumentError.value(step, 'step', 'not sent'),
       LookStep() ||
       GlowStep() ||
       FocusStep() ||
@@ -637,7 +764,8 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
       ParticlesStep() ||
       WashStep() ||
       LightingEnd() =>
-        throw ArgumentError.value(step, 'step', 'not sent'),
+        lightingAsAnswer(step,
+            aliasOf: aliasOf, wash: washNamed, particles: particlesNamed)!,
       TogetherStep(:final steps) => {
           'action': togetherAction,
           'parts': [
@@ -647,10 +775,44 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
     };
   }
 
+  // A together's part can't carry `to` or `strength` (the answer's grammar, T3): such a part
+  // (a glow put out, a directed light, magic toward a target) goes as a step of its own just
+  // before the group; these lighting steps take no time, so the stage looks the same. A look
+  // change takes its time, so it stays in the group (its night strength is lost there).
+  List<Map<String, Object?>> stepsOf(
+      TimelineStep step, StoryPlace? place, Map<RoleId, FigureRef> figureIn) {
+    final written = stepOf(step, place, figureIn);
+    if (written['parts'] case final List<Object?> parts) {
+      bool alone(Object? p) =>
+          p is Map &&
+          p['action'] != 'look' &&
+          (p.containsKey('to') || p.containsKey('strength'));
+      final lifted = [
+        for (final p in parts)
+          if (alone(p)) p as Map<String, Object?>
+      ];
+      if (lifted.isEmpty) return [written];
+      final rest = [
+        for (final p in parts)
+          if (!alone(p)) p as Map<String, Object?>
+      ];
+      return [
+        ...lifted,
+        if (rest.length == 1) rest.single,
+        if (rest.length > 1) {...written, 'parts': rest},
+      ];
+    }
+    return [written];
+  }
+
   return {
     if (title != null) 'title': title,
     'mood': script.mood.name,
     'look': script.style.name,
+    'moodLook': script.look.mood.id,
+    'season': script.look.season.id,
+    'opening': transitionAsAnswer(script.opening),
+    'closing': transitionAsAnswer(script.closing),
     'cast': [
       for (final c in script.cast)
         {
@@ -672,6 +834,15 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
             for (final p in scene.onStage)
               if (p.figure case final f?) p.role: f,
           };
+          washes = [];
+          particles = [];
+          final steps = [
+            // A step this app can't show isn't sent (ADR-0026); an unchanged scene keeps it
+            // (mergeChangedScenes), a changed one gets it back (keptThroughChange).
+            for (final s in [...?scene.travel?.during, ...scene.timeline])
+              if (sentPart(s) case final part?)
+                ...stepsOf(part, place, figureIn),
+          ];
           return {
             'scene': i + 1,
             'id': scene.id,
@@ -680,11 +851,10 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
                   ScreenBackdrop(:final screen) => screen.id,
                   _ => paperPlace,
                 },
-            'transition': switch (scene.transition) {
-              Cut() => 'cut',
-              Pan() => 'pan',
-              _ => 'fade',
-            },
+            'transition': transitionAsAnswer(scene.transition),
+            'look': lookAsAnswer(scene.look),
+            if (washes.isNotEmpty) 'washes': washes,
+            if (particles.isNotEmpty) 'particles': particles,
             if (scene.travel != null) 'journey': true,
             'start': [
               for (final p in scene.onStage)
@@ -704,13 +874,7 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
                   'looks': p.facing == Facing.left ? 'left' : 'right',
                 },
             ],
-            'steps': [
-              // A step this app can't show isn't sent (ADR-0026), nor a lighting step
-              // (format v5; the writer stages them from plan writer-looks on); an unchanged
-              // scene keeps them (mergeChangedScenes).
-              for (final s in [...?scene.travel?.during, ...scene.timeline])
-                if (sentPart(s) case final part?) stepOf(part, place, figureIn),
-            ],
+            'steps': steps,
             if (scene.stageWish case final wish?) 'stageWish': wish,
           };
         }(),

@@ -13,6 +13,9 @@ import 'package:kritzel_theater/features/stories/writing/domain/library_candidat
     show promptWords, wordsMatch;
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
+import 'package:kritzel_theater/features/stories/writing/domain/look_choices_text.dart';
+
+import 'look_vocabulary_fixture.dart';
 import 'writing_fixtures.dart';
 
 FigureCandidate _figure(String id,
@@ -246,8 +249,10 @@ void main() {
       expect(request.brief.figures, const [FigureRef('cat')]);
     });
 
-    test('the largest library stays under the limit; whole candidates only',
-        () {
+    test(
+        'the largest library stays under the limit with the looks counted '
+        'first; whole candidates only', () async {
+      final looks = await shippedChoices();
       final facts = <FigureRef, FigureFacts>{...meadowFacts};
       final refs = <FigureRef>[];
       for (var i = 0; i < maxCandidateFigures * 3; i++) {
@@ -263,10 +268,21 @@ void main() {
           language: 'de',
           stageSets: [meadowSet()],
           facts: facts,
-          optionalFigures: refs);
+          optionalFigures: refs,
+          looks: looks);
       final request = (build as StoryRequestReady).request;
       expect(
           request.inputText.length, lessThanOrEqualTo(maxStoryInputCharacters));
+      // The looks are whole; the candidates got the room that is left.
+      expect(request.inputText, contains(describeLookChoices(looks)));
+      final without = (buildStoryRequest(meadowBrief(),
+              language: 'de',
+              stageSets: [meadowSet()],
+              facts: facts,
+              optionalFigures: refs) as StoryRequestReady)
+          .request;
+      expect(request.figures.where((f) => f.optional).length,
+          lessThan(without.figures.where((f) => f.optional).length));
       final optional = [
         for (final f in request.figures)
           if (f.optional) f

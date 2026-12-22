@@ -30,6 +30,7 @@ import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
+import '../writing/look_vocabulary_fixture.dart';
 
 class _Painter implements FlatPainter {
   @override
@@ -122,6 +123,7 @@ void main() {
         extra: [
           findFiguresProvider.overrideWithValue(chain),
           scriptAuthorProvider.overrideWithValue(author),
+          ...lookVocabularyOverrides(shippedVocabulary),
           photoSourceProvider.overrideWithValue(source),
           storyStageProvider.overrideWithValue(stage),
           stageSetFlatsProvider

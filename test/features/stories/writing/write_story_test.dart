@@ -4,9 +4,13 @@
 // story's drawings by one rule, stores the draft, keeps a late story, runs the change round and
 // stores a new version. Synthetic figures only.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
@@ -16,11 +20,13 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'fake_script_author.dart';
 import 'writing_fixtures.dart';
+import 'look_vocabulary_fixture.dart';
 
 Figure _figure(String id, String drawing, DefaultRole role, String? name) =>
     Figure(
@@ -136,7 +142,8 @@ void main() {
     stories = DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
     library = _Library(stories);
     author = FakeScriptAuthor();
-    material = _Material(StoryMaterial(_Catalog(), _Sets()));
+    material =
+        _Material(StoryMaterial(_Catalog(), _Sets(), looks: shippedVocabulary));
     ids = 0;
   });
   tearDown(() => stories.close());
@@ -173,6 +180,73 @@ void main() {
     expect(saved.brief!.prompt, 'Hoppel sucht seinen Ball.');
     expect(saved.createdAt, DateTime.utc(2026, 12, 21));
     expect(saved.id, const StoryId('story-0'));
+  });
+
+  test(
+      'an unwired look vocabulary fails the write visibly, nothing is sent '
+      '(review G5)', () async {
+    material = _Material(StoryMaterial(_Catalog(), _Sets(),
+        looks: const UnwiredLookVocabulary()));
+    final end = await writer().write(onMeadow());
+    expect(end, isA<WriteFailed>());
+    expect((end as WriteFailed).failure, WriteFailure.failed);
+    expect(author.requests, isEmpty);
+  });
+
+  test('the request carries the looks and the tone\'s start looks', () async {
+    final build = await material.build(
+        StoryBrief(prompt: 'x', tone: 'unbearablyBoring'),
+        language: 'en');
+    final request = (build as StoryRequestReady).request;
+    expect(
+        request.looks.knows(LookAxis.weather, const LookId('stormy')), isTrue);
+    expect(request.inputText, contains('Looks (use only these ids):'));
+    expect(request.inputText, contains('mood look boring'));
+  });
+
+  test(
+      'with the recorded staged answer, a maker input and a one-tap input '
+      'both get a v5 story with a look and a transition per scene, an opening '
+      'and a closing (plan writer-looks)', () async {
+    final gateway = _StagedGateway();
+    WriteStory staged() => WriteStory(
+          material: material,
+          author: OpenRouterScriptAuthor(gateway),
+          library: library,
+          newId: () => 'staged-${ids++}',
+        );
+    final oneTap = StoryToWrite.of(MakerInputs(
+      stageSets: const [StageSetId('set1')],
+      pictures: const [DrawingRef('picked')],
+      prompt: '',
+      language: 'de',
+      making: StoryMaking.picture,
+    ));
+    for (final input in [onMeadow(), oneTap]) {
+      final end = await staged().write(input);
+      expect(end, isA<Written>(), reason: '${input.brief.prompt}');
+      final authored = (end as Written).authored;
+      // This library's owl screen has no window: the window's glow is a hint for one repair
+      // round, then kept out (Decision 4: never blocks).
+      expect(authored.sends, 2);
+      expect(authored.needs, {'a staging hint left after the repair': 1});
+      final script = authored.script;
+      expect(validateScript(script), isA<ValidScript>());
+      expect(script.look.mood, const LookId('cheerful'));
+      expect(script.opening.kind, ChangeKind.paperDissolve);
+      expect(script.closing.pace, ChangePace.slow);
+      expect(script.scenes.map((s) => s.look.weather.id), ['sunny', 'clear']);
+      expect(
+          script.scenes.map((s) => s.transition), everyElement(isA<Change>()));
+    }
+    // Both requests carried the same looks.
+    final [maker, _, tap, _] = gateway.texts;
+    String looksOf(String text) =>
+        text.substring(text.indexOf('Looks (use only these ids):'));
+    expect(
+        looksOf(maker).split('\n\n').first, looksOf(tap).split('\n\n').first);
+    // One picture without a prompt, but the meadow set has two screens: no "one place" ask.
+    expect(tap, isNot(contains('two or three scenes on this place')));
   });
 
   group('the sources rule', () {
@@ -378,4 +452,24 @@ void main() {
     expect(await w.estimateUsd((build as StoryRequestReady).request), 0.004);
     expect(await w.maxCostUsd('de'), 0.012);
   });
+}
+
+/// The gateway answering every send with the recorded staged answer.
+final class _StagedGateway implements AiGateway {
+  final texts = <String>[];
+
+  @override
+  Future<AiResult> complete(AiRequest request) async {
+    texts.add(request.parts.whereType<AiText>().map((t) => t.text).join());
+    return AiResult(
+        json: jsonDecode(File('test/fixtures/stories/llm/write_staged.json')
+            .readAsStringSync()) as Map<String, Object?>,
+        model: 'anthropic/claude-haiku-5.5',
+        usage: const AiUsage(
+            inputTokens: 6000, outputTokens: 4000, costUsd: 0.003));
+  }
+
+  @override
+  Future<CostEstimate?> estimate(AiRequest request) async =>
+      const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
 }
