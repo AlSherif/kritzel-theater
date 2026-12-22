@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
@@ -148,10 +149,11 @@ void main() {
   });
   tearDown(() => stories.close());
 
-  WriteStory writer() => WriteStory(
+  WriteStory writer({AiWishLog wishes = AiWishLog.none}) => WriteStory(
         material: material,
         author: author,
         library: library,
+        wishes: wishes,
         clock: () => DateTime.utc(2026, 12, 21),
         newId: () => 'story-${ids++}',
       );
@@ -446,6 +448,71 @@ void main() {
     expect(await w.newVersion(story), isNull);
   });
 
+  group('what the AI asked for (plan ai-wishes-and-test-stories)', () {
+    const aurora = AiWish(AiWishKind.weather, 'aurora');
+
+    setUp(() => author.asked = const [aurora]);
+
+    test('each write and each change round records once', () async {
+      final log = _Log();
+      final w = writer(wishes: log);
+      final story = (await w.write(onMeadow()) as Written).story;
+      await pumpEventQueue();
+      expect(log.records, [
+        [aurora]
+      ]);
+      await w.change(story, const [ChangeRequest('s2', 'x')],
+          request: w.request(story.brief!, language: 'de'));
+      await pumpEventQueue();
+      expect(log.records, hasLength(2));
+    });
+
+    test('keep, applyChange, changedStory and newVersion record nothing',
+        () async {
+      final log = _Log();
+      final w = writer(wishes: log);
+      final written = await FakeScriptAuthor().write(meadowRequest());
+      final story = (await w.keep(written, onMeadow(), null) as Written).story;
+      final changed = await FakeScriptAuthor().change(
+          meadowRequest(),
+          (story.content as ScriptedStory).script,
+          const [ChangeRequest('s2', 'x')]);
+      await w.applyChange(story, changed, null);
+      await w.changedStory(story, changed, null);
+      await w.newVersion(story);
+      await pumpEventQueue();
+      expect(log.records, isEmpty);
+    });
+
+    test('a late story and one without the lost lines record too', () async {
+      final log = _Log();
+      final w = writer(wishes: log);
+      expect(
+          await w.write(onMeadow(), waiting: () => false), isA<WrittenLate>());
+      author.failNext = AuthorOwnLinesLost(
+          const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+          story: await author.write(meadowRequest()));
+      expect(await w.write(onMeadow()), isA<WriteFailed>());
+      await pumpEventQueue();
+      expect(log.records, hasLength(2));
+    });
+
+    test('a story without wishes records nothing', () async {
+      author.asked = const [];
+      final log = _Log();
+      await writer(wishes: log).write(onMeadow());
+      await pumpEventQueue();
+      expect(log.records, isEmpty);
+    });
+
+    test('a failing log never fails a write', () async {
+      for (final log in [_Log(throwing: true), _Log(failing: true)]) {
+        expect(await writer(wishes: log).write(onMeadow()), isA<Written>());
+        await pumpEventQueue();
+      }
+    });
+  });
+
   test('estimates go to the writer', () async {
     final w = writer();
     final build = await w.request(onMeadow().brief, language: 'de');
@@ -472,4 +539,27 @@ final class _StagedGateway implements AiGateway {
   @override
   Future<CostEstimate?> estimate(AiRequest request) async =>
       const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
+}
+
+/// Records what it is asked to record; [throwing] throws at once, [failing] fails the future.
+final class _Log implements AiWishLog {
+  _Log({this.throwing = false, this.failing = false});
+
+  final bool throwing;
+  final bool failing;
+  final records = <List<AiWish>>[];
+
+  @override
+  Future<void> record(Iterable<AiWish> asked) {
+    if (throwing) throw StateError('broken');
+    if (failing) return Future.error(StateError('broken'));
+    records.add([...asked]);
+    return Future.value();
+  }
+
+  @override
+  Future<AiWishes> read() async => AiWishes.empty;
+
+  @override
+  Future<void> clear() async {}
 }
