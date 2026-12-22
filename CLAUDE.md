@@ -79,9 +79,11 @@ or a per-install Kritzel AI key.
   lights-and-toolkit → writer-looks (with the batch close-out); format v5 with the story's `audience` and the codec
   split in plan 3, ADR-0028 "Looks are data"; budget 1.00 USD: 0.50 + 0.10 + 0.40) is done, merged as PRs #172, #173,
   #174, #175, #176 and #177 (with its close-out PR; 0.18 USD spent; the owner's device checks are open, listed in
-  `TASKS.md`); **next: the single plan tablet-effects** (`docs/plans/m4-single-tablet-effects.md`; a small single plan
-  from the owner's two requests of 2026-12-22, the AI's missing options and the live-check stories on a test phone, is
-  proposed before it, pending the owner's go; see `TASKS.md`), then the architecture review of "Lighting & looks";
+  `TASKS.md`); **next: the single plan ai-wishes-and-test-stories** (`docs/plans/m4-single-ai-wishes-and-test-stories.md`,
+  revision 2, approved by the owner 2026-12-22: "yes, approved with Q1, and add the beta task. make sure the stories
+  are kept this time."; the AI's missing options and test stories on a test phone in `KRITZEL_DEV` developer builds;
+  up to 0.10 USD), then the single plan tablet-effects (`docs/plans/m4-single-tablet-effects.md`), then the
+  architecture review of "Lighting & looks";
   after its review, the M5 batch "Easy AI access & content safety" (approved
   by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
   `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
