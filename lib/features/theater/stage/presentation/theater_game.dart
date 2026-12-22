@@ -18,25 +18,26 @@ import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
 import 'backdrop_component.dart';
-import 'curtain_component.dart';
 import 'figure_component.dart';
 import 'placeholder_sprite.dart';
+import 'scene_change.dart';
 import 'scene_drawings.dart';
 import 'stage_tween.dart';
 import 'stage_vignette.dart';
 
-/// What the stage is busy with besides the roles: a scene transition, the travel scroll, or
-/// nothing.
-enum StageActivity { idle, fade, curtain, pan, travel }
+/// What the stage is busy with besides the roles: the show's opening, a scene change, its
+/// closing, a pan, the travel scroll, or nothing.
+enum StageActivity { idle, opening, change, closing, pan, travel }
 
 /// The Flame stage: a fixed 1600 × 900 world (ADR-0007) that performs what the timeline runner
 /// asks for. All timing runs on the game clock.
 ///
 /// Layers, back to front: the scenery (one [BackdropComponent] per view; several while a pan or a
 /// travel moves them), the stage effects behind the figures ([StageEffects.back]), the roles, the
-/// stage effects in front ([StageEffects.front]), the narrator's vignette, the curtain, the paper
-/// veil of a fade. Stage effects end with their scene; their colours come from the scene drawing's
-/// main colours ([TheaterImages.palette]), their pace from the script's mood. Scene transitions and the
+/// stage effects in front ([StageEffects.front]), the narrator's vignette, the cover of the
+/// opening, the scene changes and the closing ([SceneChange]; format v5). Stage effects end
+/// with their scene; their colours come from the scene drawing's main colours
+/// ([TheaterImages.palette]), their pace from the script's mood. Scene transitions and the
 /// travel scroll behave as `stories/script` documents them (see docs/modules/theater.md, "Scenes").
 /// Captions are not drawn here: [caption] feeds the Flutter caption overlay, and [speakerHead]
 /// tells a speech bubble where the speaker's head is.
@@ -58,7 +59,9 @@ class TheaterGame extends FlameGame implements StagePort {
     SpeakerCueStyle cueStyle = SpeakerCueStyle.none,
     StoryMood mood = StoryMood.cheerful,
     StoryStyle style = StoryStyle.paper,
-  })  : _cast = {for (final member in cast) member.id: member},
+    Change? opening,
+  })  : _showOpening = opening,
+        _cast = {for (final member in cast) member.id: member},
         _cueStyle = cueStyle,
         _scenes = List.unmodifiable(scenes),
         _images = images,
@@ -73,6 +76,10 @@ class TheaterGame extends FlameGame implements StagePort {
 
   final Map<RoleId, CastMember> _cast;
   final List<Scene> _scenes;
+
+  /// The show's opening: the stage loads covered in its colour until [open] plays it; null: a
+  /// still stage (a preview) that loads uncovered.
+  final Change? _showOpening;
   final TheaterImages _images;
   final EffectMood _mood;
   EffectStyle _style;
@@ -115,6 +122,7 @@ class TheaterGame extends FlameGame implements StagePort {
     if (reduce == _reduceMotion) return;
     _reduceMotion = reduce;
     effects.reduceMotion = reduce;
+    _change.reduceMotion = reduce;
     for (final figure in _onStage.values) {
       figure.reduceMotion = reduce;
     }
@@ -157,12 +165,7 @@ class TheaterGame extends FlameGame implements StagePort {
   final Map<RoleId, double> _sceneScale = {};
   final PositionComponent _scenery = PositionComponent(priority: -2);
   final List<BackdropComponent> _views = [];
-  final CurtainComponent _curtain = CurtainComponent(priority: 100);
-  final RectangleComponent _veil = RectangleComponent(
-    size: Vector2(StageGeometry.width, StageGeometry.height),
-    paint: Paint()..color = Color(Fill.paper.argb).withValues(alpha: 0),
-    priority: 101,
-  );
+  final SceneChange _change = SceneChange(priority: 100);
   Scene? _scene;
   int? _sceneIndex;
   StageActivity _activity = StageActivity.idle;
@@ -181,11 +184,8 @@ class TheaterGame extends FlameGame implements StagePort {
   @visibleForTesting
   Set<SceneryImage> get heldSceneryImages => _drawings.held;
 
-  /// How far the curtain is closed, 0..1.
-  double get curtainClosed => _curtain.closed;
-
-  /// Opacity of the paper veil of a fade, 0..1.
-  double get veilOpacity => _veil.paint.color.a;
+  /// How far the cover of the opening, a scene change or the closing hides the stage, 0..1.
+  double get transitionCovered => _change.covered;
 
   /// What the stage is busy with, and how far along it is (linear time, 0..1).
   StageActivity get activity => _activity;
@@ -225,8 +225,10 @@ class TheaterGame extends FlameGame implements StagePort {
     effects.back.priority = -1;
     effects.front.priority = 40;
     effects.reduceMotion = _reduceMotion;
-    world.addAll(
-        [_scenery, effects.back, effects.front, vignette, _curtain, _veil]);
+    _change.reduceMotion = _reduceMotion;
+    world.addAll([_scenery, effects.back, effects.front, vignette, _change]);
+    // Without the shader (or until it has loaded) every change plays as the even fade.
+    loadTransitionShader().then((program) => _change.program = program);
     if (_style == EffectStyle.crayon) await _loadCrayonLight();
     // The roles' sprites (cast, scene and transformation figures), the scene drawings' colours
     // and the first scene's images before the show starts; the second scene's images are
@@ -244,6 +246,10 @@ class TheaterGame extends FlameGame implements StagePort {
     ]);
     if (_scenes.isNotEmpty) _drawings.request(_sceneryOf(_sceneAfter(0)));
     _setViews([_view(Backdrop.paper)]);
+    // Covered until the show's opening.
+    if (_showOpening case final opening?) {
+      _change.hold(_coverColour(opening.colour, _scenes.firstOrNull));
+    }
   }
 
   /// The scenery images [scene] shows: its backdrop's and its travel tile's (drawings, and canvas
@@ -437,7 +443,7 @@ class TheaterGame extends FlameGame implements StagePort {
       int index, Scene scene, Set<SceneryImage> images) async {
     _scene = scene;
     _sceneIndex = index;
-    await _transition(scene);
+    await _transition(index, scene);
     // The old scene's views are gone: keep this scene's images and decode the next one's.
     final next = _sceneryOf(index < _scenes.length ? _sceneAfter(index) : null);
     _drawings
@@ -445,35 +451,51 @@ class TheaterGame extends FlameGame implements StagePort {
       ..request(next);
   }
 
-  Future<void> _transition(Scene scene) async {
+  /// Performs [scene]'s transition; the first scene's is covered by the show's opening (the
+  /// stage cuts to it).
+  Future<void> _transition(int index, Scene scene) async {
     switch (scene.transition) {
+      case _ when index == 0:
       case Cut():
         _switchTo(scene);
         _setActivity(StageActivity.idle, 0);
-      case Fade(:final duration):
-        var switched = false;
-        await _run(StageActivity.fade, duration, (t) {
-          if (!switched && t >= 0.5) {
-            switched = true;
-            _switchTo(scene);
-          }
-          final opacity = t < 0.5 ? t * 2 : (1 - t) * 2;
-          _veil.paint.color =
-              Color(Fill.paper.argb).withValues(alpha: opacity.clamp(0, 1));
-        });
-      case Curtain(:final duration):
-        var switched = false;
-        await _run(StageActivity.curtain, duration, (t) {
-          if (!switched && t >= 0.5) {
-            switched = true;
-            _switchTo(scene);
-          }
-          _curtain.closed = Curves.easeInOut
-              .transform((t < 0.5 ? t * 2 : (1 - t) * 2).clamp(0, 1));
-        });
+      case final Change change:
+        await _change.change(change, _coverColour(change.colour, scene),
+            _runner(StageActivity.change), () => _switchTo(scene));
       case Pan(:final toward, :final duration):
         await _pan(scene, toward, duration);
     }
+  }
+
+  @override
+  Future<void> open(Change opening) => _change.open(opening,
+      _coverColour(opening.colour, _scene), _runner(StageActivity.opening));
+
+  @override
+  Future<void> close(Change closing) => _change.close(closing,
+      _coverColour(closing.colour, _scene), _runner(StageActivity.closing));
+
+  /// Runs a visual of [activity] on the stage clock (for the scene changes).
+  StageRun _runner(StageActivity activity) => (seconds, onProgress) => _run(
+      activity,
+      Duration(
+          microseconds: (seconds * Duration.microsecondsPerSecond).round()),
+      onProgress);
+
+  int _coverColour(ChangeColour colour, Scene? scene) =>
+      coverColour(colour, _drawingColours(scene), _mood);
+
+  /// The main colours of [scene]'s drawing, for the effects' palettes; empty for a paper scene.
+  List<({int argb, double share})> _drawingColours(Scene? scene) {
+    final drawing = switch (scene?.backdrop) {
+      ImageBackdrop(:final drawing) => drawing,
+      _ => null,
+    };
+    return [
+      for (final argb
+          in (drawing == null ? null : _palettes[drawing]) ?? const <int>[])
+        (argb: argb, share: 0.0),
+    ];
   }
 
   /// The backdrop a scene opens on: its travel's tile, else its own backdrop.
@@ -851,6 +873,13 @@ class TheaterGame extends FlameGame implements StagePort {
             TogetherStep() ||
             StageEffectStep() ||
             StageEffectEnd() ||
+            LookStep() ||
+            GlowStep() ||
+            FocusStep() ||
+            LightStep() ||
+            ParticlesStep() ||
+            WashStep() ||
+            LightingEnd() ||
             OpaqueStep():
         throw ArgumentError.value(step, 'step', 'not a figure step');
     }
@@ -916,6 +945,22 @@ class TheaterGame extends FlameGame implements StagePort {
   @override
   Future<void> effect(TimelineStep step) {
     switch (step) {
+      // Thunder, the rainbow and the lighting steps of format v5 aren't drawn yet (plans
+      // scene-looks and lights-and-toolkit): the stage completes them at once.
+      case StageEffectStep(
+              kind: StageEffectKind.thunder || StageEffectKind.rainbow
+            ) ||
+            StageEffectEnd(
+              kind: StageEffectKind.thunder || StageEffectKind.rainbow
+            ) ||
+            LookStep() ||
+            GlowStep() ||
+            FocusStep() ||
+            LightStep() ||
+            ParticlesStep() ||
+            WashStep() ||
+            LightingEnd():
+        return Future.value();
       case StageEffectStep(:final target, :final stepDuration):
         final around = target == null ? null : _onStage[target];
         if (target != null && around == null) return wait(stepDuration);
@@ -939,15 +984,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// and its colours (its own colour first, then the scene drawing's by the kind's rule).
   EffectLook _look(StageEffectStep step) {
     final kind = EffectKind.values.byName(step.kind.name);
-    final drawing = switch (_scene?.backdrop) {
-      ImageBackdrop(:final drawing) => drawing,
-      _ => null,
-    };
-    final colours = [
-      for (final argb
-          in (drawing == null ? null : _palettes[drawing]) ?? const <int>[])
-        (argb: argb, share: 0.0),
-    ];
+    final colours = _drawingColours(_scene);
     final at = step.at;
     return EffectLook(
       kind: kind,

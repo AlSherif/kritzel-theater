@@ -21,15 +21,16 @@ Future<ui.FragmentProgram?> loadTransitionShader() async {
 /// two scenes.
 enum TransitionPhase { start, between, end }
 
-/// The transitions that replace the curtains (plan lighting-spike, item 10, Decision 8; a
-/// prototype, not mounted by the stage): a cover of [colour] over everything (the captions
+/// The transitions that replace the curtains (plan lighting-spike, item 10, Decision 8; the
+/// stage plays them through its `SceneChange`, plan script-format-v5): a cover of [colour] over everything (the captions
 /// excepted), shaped by [TransitionLook.kind] through `stage_transition.frag` (an even fade, a
 /// paper-grain dissolve, an iris from [centre], a torn-paper wipe), eased in and out
 /// ([coverAt]). Between scenes [onMiddle] swaps the scene while the stage is covered; a
 /// cross-fade covers nothing: [onMiddle] runs at once and [onCrossFade] gets the old scene's
 /// opacity (1 → 0) for the host to fade it out over the new one. Removes itself when done
 /// ([onDone]). Without shader filters every kind falls back to the even fade. Under reduced
-/// motion the kinds keep their shape (nothing moves fast).
+/// motion the kinds keep their shape (nothing moves fast). A [manual] transition doesn't run on
+/// its own: its host sets [time] (the stage's tweens, so the stage reports its progress).
 class StageTransition extends PositionComponent {
   StageTransition({
     required this.look,
@@ -37,6 +38,8 @@ class StageTransition extends PositionComponent {
     required this.colour,
     this.program,
     this.centre = const ui.Offset(0.5, 0.55),
+    this.toward = const ui.Offset(1, 0),
+    this.manual = false,
     this.onMiddle,
     this.onCrossFade,
     this.onDone,
@@ -52,6 +55,12 @@ class StageTransition extends PositionComponent {
 
   /// The iris's centre (0..1 of the stage).
   final ui.Offset centre;
+
+  /// The way a paper wipe goes (a unit vector; (1, 0): to the right).
+  final ui.Offset toward;
+
+  /// Whether the host sets [time] instead of the frames advancing it.
+  final bool manual;
   final void Function()? onMiddle;
   final void Function(double oldOpacity)? onCrossFade;
   final void Function()? onDone;
@@ -75,8 +84,19 @@ class StageTransition extends PositionComponent {
   /// Seconds it plays.
   double get seconds => look.pace.seconds;
 
+  /// Seconds since it started; a [manual] transition's host sets it (callbacks as by frames).
+  double get time => _t;
+  set time(double seconds) {
+    if (_done) return;
+    _advance(seconds - _t);
+  }
+
   @override
   void update(double dt) {
+    if (!manual) _advance(dt);
+  }
+
+  void _advance(double dt) {
     // The show's end stays on stage, closed, after it is done: nothing more to do.
     if (_done) return;
     _t += dt;
@@ -135,8 +155,10 @@ class StageTransition extends PositionComponent {
         TransitionKind.paperWipe => 3,
       });
       set(look.softness.width);
-      set(centre.dx);
-      set(centre.dy);
+      // The iris's centre, or the way a wipe goes.
+      final point = look.kind == TransitionKind.paperWipe ? toward : centre;
+      set(point.dx);
+      set(point.dy);
       canvas.saveLayer(
           rect, ui.Paint()..imageFilter = ui.ImageFilter.shader(shader));
       canvas.drawRect(rect, ui.Paint()..color = const ui.Color(0xFFFFFFFF));

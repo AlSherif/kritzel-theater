@@ -296,8 +296,8 @@ void main() {
       ScriptedStory(:final script) => script,
     };
     expect([for (final s in script.scenes) s.id], ['two']);
-    // The pan of the second scene opens with the curtain when it plays first.
-    expect(script.scenes.single.transition, isA<Curtain>());
+    // The pan of the second scene is cut to when it plays first (the opening covers it).
+    expect(script.scenes.single.transition, isA<Cut>());
     expect(played.id, const StoryId('s1'));
   });
 

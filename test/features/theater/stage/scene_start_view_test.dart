@@ -33,7 +33,7 @@ StoryScript script() => StoryScript(
       scenes: [
         Scene(
           id: 's',
-          transition: const Fade(),
+          transition: Change.between,
           onStage: const [
             Placement(role: fox, at: StagePoint(0.4, 0.8)),
             Placement(

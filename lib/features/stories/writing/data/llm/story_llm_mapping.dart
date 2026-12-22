@@ -483,10 +483,11 @@ Scene _mapScene(
   final transition = switch (draft.transition) {
     'cut' => const Cut(),
     'pan' => Pan(toward: place?.wayIn ?? StageDirection.right),
-    'fade' || null => const Fade(),
+    'fade' || null => writtenFade,
+    'curtain' => writtenCurtain,
     _ => () {
         need('a transition "${draft.transition}" (a fade played)');
-        return const Fade();
+        return writtenFade;
       }(),
   };
   final travel = draft.journey
@@ -628,12 +629,19 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           'who': 'stage',
           'text': kind?.name ?? 'all',
         },
-      OpaqueStep() => throw ArgumentError.value(step, 'step', 'not sent'),
+      OpaqueStep() ||
+      LookStep() ||
+      GlowStep() ||
+      FocusStep() ||
+      LightStep() ||
+      ParticlesStep() ||
+      WashStep() ||
+      LightingEnd() =>
+        throw ArgumentError.value(step, 'step', 'not sent'),
       TogetherStep(:final steps) => {
           'action': togetherAction,
           'parts': [
-            for (final s in steps)
-              if (s is! OpaqueStep) stepOf(s, place, figureIn),
+            for (final s in steps) stepOf(s, place, figureIn),
           ],
         },
     };
@@ -697,10 +705,11 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
                 },
             ],
             'steps': [
-              // A step this app can't show isn't sent (ADR-0026); an unchanged scene
-              // keeps it (mergeChangedScenes).
+              // A step this app can't show isn't sent (ADR-0026), nor a lighting step
+              // (format v5; the writer stages them from plan writer-looks on); an unchanged
+              // scene keeps them (mergeChangedScenes).
               for (final s in [...?scene.travel?.during, ...scene.timeline])
-                if (s is! OpaqueStep) stepOf(s, place, figureIn),
+                if (sentPart(s) case final part?) stepOf(part, place, figureIn),
             ],
             if (scene.stageWish case final wish?) 'stageWish': wish,
           };

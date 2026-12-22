@@ -15,7 +15,14 @@ import 'package:kritzel_theater/app/demo/crayon.dart' show paintPaper;
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart'
     show measureDrawingInBackground;
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories.dart'
+    hide
+        LookAxis,
+        ParticleSource,
+        ParticleSpec,
+        WashBlend,
+        WashMotion,
+        WashRegion;
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';

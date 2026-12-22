@@ -32,7 +32,9 @@ class NoImages implements TheaterImages {
 const fox = RoleId('fox');
 const hedgehog = RoleId('hedgehog');
 
-ValidScript shortShow({StoryStyle style = StoryStyle.paper}) {
+ValidScript shortShow(
+    {StoryStyle style = StoryStyle.paper,
+    SceneTransition second = const Cut()}) {
   final script = StoryScript(
     style: style,
     cast: const [
@@ -53,7 +55,7 @@ ValidScript shortShow({StoryStyle style = StoryStyle.paper}) {
       ),
       Scene(
         id: 'two',
-        transition: const Cut(),
+        transition: second,
         onStage: const [Placement(role: fox, at: StagePoint(0.5, 0.85))],
         timeline: const [ExitStep(fox), WaitStep(Duration(milliseconds: 300))],
       ),
@@ -84,8 +86,16 @@ void main() {
       Locale locale = const Locale('en'),
       SpeakerCueStyle? cueStyle,
       StoryStyle style = StoryStyle.paper,
+      SceneTransition second = const Cut(),
+      bool reduceMotion = false,
       EffectsLook? effectsLook}) async {
     tester.view.physicalSize = size;
+    if (reduceMotion) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    }
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     tester.binding.defaultBinaryMessenger
@@ -107,7 +117,7 @@ void main() {
               onPressed: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => TheaterScreen(
-                  script: shortShow(style: style),
+                  script: shortShow(style: style, second: second),
                   language: 'en-US',
                   images: const NoImages(),
                   voice: voice,
@@ -124,7 +134,7 @@ void main() {
     )));
   }
 
-  /// Opens the theater and pumps game frames past the opening curtain (2 s).
+  /// Opens the theater and pumps game frames past the opening (1.1 s).
   Future<void> openTheater(WidgetTester tester) async {
     await tester.tap(find.text('open'));
     await tester.pump();
@@ -309,6 +319,73 @@ void main() {
     expect(game.figures.keys, contains(hedgehog));
   });
 
+  /// Plays the show to its end, sampling the probe every 50 ms of the stage clock: the
+  /// activity, its progress and the cover.
+  Future<List<(StageActivity, double, double)>> watchShow(
+      WidgetTester tester) async {
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    final samples = <(StageActivity, double, double)>[];
+    for (var i = 0; i < 1200; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (probes.isEmpty) continue;
+      final probe = probes.single;
+      samples.add(
+          (probe.activity, probe.activityProgress, probe.transitionCovered));
+      if (find.byKey(const ValueKey('replay')).evaluate().isNotEmpty) break;
+    }
+    expect(find.byKey(const ValueKey('replay')), findsOneWidget);
+    return samples;
+  }
+
+  Iterable<double> coverWhile(
+          List<(StageActivity, double, double)> samples, StageActivity a) =>
+      [
+        for (final (activity, _, cover) in samples)
+          if (activity == a) cover
+      ];
+
+  for (final MapEntry(key: name, value: size) in screens.entries) {
+    testWidgets(
+        'on a $name the show opens with a paper dissolve, changes scenes '
+        'through the night and closes slowly', (tester) async {
+      await pumpHome(tester, size: size, second: Change.between);
+      final samples = await watchShow(tester);
+      // The opening uncovers the first scene.
+      final opening = coverWhile(samples, StageActivity.opening).toList();
+      expect(opening, isNotEmpty);
+      expect(opening.first, greaterThan(0.7));
+      expect(opening.last, lessThan(0.3));
+      // The change covers the stage (in the scene's night colour) and uncovers it.
+      final change = coverWhile(samples, StageActivity.change).toList();
+      expect(change.reduce((a, b) => a > b ? a : b), greaterThan(0.9));
+      expect(change.last, lessThan(0.3));
+      // The closing takes its slow pace (1.8 s) and stays covered.
+      final closing = coverWhile(samples, StageActivity.closing).toList();
+      expect(closing.length * 50, greaterThanOrEqualTo(1500));
+      expect(probes.single.transitionCovered, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('on a $name reduced motion plays every change as a quick fade',
+        (tester) async {
+      await pumpHome(tester,
+          size: size,
+          reduceMotion: true,
+          second: const Change(kind: ChangeKind.iris, pace: ChangePace.slow));
+      final samples = await watchShow(tester);
+      for (final activity in [
+        StageActivity.opening,
+        StageActivity.change,
+        StageActivity.closing,
+      ]) {
+        final frames = coverWhile(samples, activity).length;
+        expect(frames, inInclusiveRange(1, 13), reason: '$activity: 0.6 s');
+      }
+      expect(probes.single.transitionCovered, 1);
+    });
+  }
+
   testWidgets('hands out one probe once the stage has loaded', (tester) async {
     await pumpHome(tester);
     await tester.tap(find.text('open'));
@@ -318,20 +395,21 @@ void main() {
         isNotNull);
     expect(probes, hasLength(1));
     final probe = probes.single;
-    // The opening curtain runs on the stage the probe observes.
+    // The show's opening runs on the stage the probe observes.
     expect(probe.sceneIndex, 0);
-    expect(probe.activity, StageActivity.curtain);
+    expect(probe.activity, StageActivity.opening);
 
     var paused = false;
     probe
         .pauseWhen((p) =>
-            p.activity == StageActivity.curtain && p.activityProgress >= 0.5)
+            p.activity == StageActivity.opening && p.activityProgress >= 0.5)
         .then((_) => paused = true);
     for (var i = 0; i < 60 && !paused; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(paused, isTrue);
-    expect(probe.curtainClosed, greaterThan(0.9));
+    // Half open: the cover is lifting.
+    expect(probe.transitionCovered, inInclusiveRange(0.2, 0.55));
     final progress = probe.activityProgress;
     await tester.pump(const Duration(milliseconds: 200));
     expect(probe.activityProgress, progress);

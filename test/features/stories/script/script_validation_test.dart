@@ -21,7 +21,7 @@ void main() {
       final valid = result as ValidScript;
       expect(valid.script, same(script));
       expect(valid.warnings, isEmpty);
-      expect(valid.estimatedLength, const Duration(milliseconds: 45800));
+      expect(valid.estimatedLength, const Duration(milliseconds: 46800));
     });
 
     test('a too short script is valid with a tooShort warning', () {
@@ -188,8 +188,10 @@ void main() {
         foxMember
       ], scenes: [
         scene('a', const Cut()),
-        scene('b', const Fade(duration: Duration.zero)),
-        scene('c', const Curtain(duration: Duration(seconds: 11))),
+        scene('b', const Pan(duration: Duration.zero)),
+        scene('c', const Pan(duration: Duration(seconds: 11))),
+        // A change lasts its pace, always within the limits.
+        scene('d', const Change(pace: ChangePace.slow)),
       ]);
       expect(issuesOf(script, except: short), [
         issue(K.durationOutOfRange, scene: 1, part: P.transition),
@@ -486,7 +488,7 @@ void main() {
         ),
         Scene(
           id: 's',
-          transition: const Fade(duration: Duration.zero),
+          transition: const Pan(duration: Duration.zero),
           backdrop: CanvasBackdrop(items: const [
             BackdropItem(figure: FigureRef('f'), at: middle, scale: 9),
           ]),
@@ -508,14 +510,15 @@ void main() {
     ]);
   });
 
-  test('every issue kind is blocking except tooShort and speakerNotOnStage',
-      () {
+  test(
+      'every issue kind is blocking except tooShort, speakerNotOnStage and '
+      'lightTargetNotOnStage', () {
     expect(
       [
         for (final kind in K.values)
           if (!kind.blocking) kind
       ],
-      [K.tooShort, K.speakerNotOnStage],
+      [K.tooShort, K.speakerNotOnStage, K.lightTargetNotOnStage],
     );
   });
 
@@ -648,12 +651,14 @@ void main() {
           [K.tooShort, K.roleNotOnStage, K.speakerNotOnStage]);
     });
 
-    test('defaults: paper backdrop, curtain, empty scene lists, standard voice',
-        () {
+    test(
+        'defaults: paper backdrop, a night fade, plain look, empty scene lists, '
+        'standard voice', () {
       final scene = Scene(id: 's');
       expect(scene.backdrop, same(Backdrop.paper));
-      expect(scene.transition, isA<Curtain>());
-      expect(scene.transition.duration, TimingDefaults.curtain);
+      expect(scene.transition, Change.between);
+      expect(scene.transition.duration, ChangePace.normal.duration);
+      expect(scene.look, SceneLook.plain);
       expect(scene.onStage, isEmpty);
       expect(scene.timeline, isEmpty);
       expect(scene.travel, isNull);

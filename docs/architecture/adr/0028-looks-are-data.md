@@ -1,0 +1,55 @@
+---
+type: Decision
+title: "ADR-0028: Looks are data"
+description: Accepted - the looks of a story (weathers, seasons, times of day, mood looks, effect variants, colour washes, particle presets, light colours and light source kinds) are referred to by open look ids (LookId, a lower camel case word with at most one dotted variant) in the story format; the script checks only an id's form, the theater owns the definitions and plays an unknown id as its axis's neutral look; a new look is a definition, not a format change. The writer reads the definitions through the pure LookVocabulary port of stories/script, which the theater implements and the app shell wires; a new step kind still is a format bump.
+tags: [adr, stories, script, theater, looks, lighting, format, extensibility, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-22T12:00:00Z }
+---
+
+# ADR-0028: Looks are data
+Status: **accepted** 2026-12-20 by the owner with the batch "Lighting & looks" ("The rest you got right, go ahead, make
+the plans and implement as planned."); written and built 2026-12-22 by plan
+[script-format-v5](../../plans/m4-lighting-looks-3-script-format-v5.md) (Decisions 1 and 6), checked with
+`isaqb-software-architect` in planning mode. Under [ADR-0003](0003-story-model-first.md) (the story model is the
+contract) and [ADR-0026](0026-robustness-and-extensibility.md) (rule 5: open by default); amends
+[ADR-0022](0022-story-script-format-v2.md) (amendment "v5").
+
+## Context
+The batch "Lighting & looks" lets the writer choose a scene's weather, season, time of day and mood look, effect
+variants (a forked lightning), colour washes and particle presets, the looks spike's parameter table. The owner wants
+everything extensible now: a new weather or wash must not need an app update of every reader, nor a format bump. The
+story format belongs to `stories`, the looks' parameters (colours, particles, light rules) to the theater, and
+`stories` must not import the theater ([ADR-0023](0023-theater-performs-stories-keep-formats.md)).
+
+## Options
+1. **Closed enums in the script** for each axis: simple and checked, but every new look is a format bump, and an older
+   app rejects or drops a newer app's looks.
+2. **Look ids referring to theater definitions** (chosen): the format stores open ids, the theater keeps the
+   definitions, the writer reads them through a port.
+3. **The full parameters in the story** (colours, speeds, particle counts for every look): self-contained, but large,
+   unsafe to play unchecked, and the looks of old stories could never improve.
+
+## Decision
+- **Open ids.** Weathers, seasons, times of day, mood looks, effect variants, wash and particle presets, light colours
+  and light source kinds are `LookId`s (`stories/script/domain/look_id.dart`, an extension type over the string;
+  `^[a-z][A-Za-z0-9]{0,39}(\.[a-z][A-Za-z0-9]{0,39})?$`). The script's validation checks the form only. The constants
+  the script itself needs (each axis's neutral entry: `neutral` weather, `none` season and mood, `day`; the ids the v4 →
+  v5 migration writes) are `LookIds`.
+- **The theater owns the definitions** (plan 4 of the batch, scene-looks) and plays an unknown, well-formed id as its
+  axis's neutral look; the id is kept and stored (ADR-0026, rule 2).
+- **The vocabulary port.** `LookVocabulary` (`stories/script/domain/look_vocabulary.dart`, pure:
+  `entries(LookAxis axis)` → `LookEntry(id, axis, labels, writerHint, {effectKind})`) is how the writer (`stories`)
+  learns the looks; the theater implements it from its definitions and the app shell wires it, as `StoryStage`. The
+  writer checks the ids it receives against it (plan 6, writer-looks); the pure gate can't.
+- **What stays closed.** Values every renderer needs its own code for (a change's kind, pace, colour and edge, a scene
+  look's night strength, light sources and sky bodies, a particle shape, a step's targets) are closed lists with a
+  documented fallback (ADR-0026, rule 2a). A new step kind is still a format bump; older apps keep it as an opaque step.
+
+## Consequences
+- A new look is a definition in the theater: no format bump, no migration; older apps keep and store it and play the
+  neutral look.
+- Old stories get better looks when the definitions improve.
+- The writer's prompt and the checks of its answers depend on the vocabulary being wired (`appOverrides()`); without it
+  the writer offers no looks.
+- Tests: the id syntax, the fallbacks, and that unknown ids round-trip through the codec (fixtures
+  `every_feature_v5.json`, `newer_version.json`).

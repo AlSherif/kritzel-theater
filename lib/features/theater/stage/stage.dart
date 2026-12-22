@@ -3,7 +3,7 @@
 /// `stage`, a part of `theater` (ADR-0023): plays a validated script on the Flame stage. The
 /// timeline runner with its ports (`StagePort`, `TheaterImages`, `TheaterClips`), the sprite
 /// turn, the stage style and role voices, the stage preferences and the "Stage" settings, the
-/// game with its figures, scenery and curtain, the captions and `TheaterScreen`; the lines are
+/// game with its figures, scenery and scene changes, the captions and `TheaterScreen`; the lines are
 /// spoken and the clips played by `audio`. Uses `effects`.
 ///
 /// The entry the other parts of `theater` use (the module's own public entry is `theater.dart`;

@@ -52,7 +52,8 @@ StoryScript sampleShow(String languageCode) {
     scenes: [
       Scene(
         id: 'meadow',
-        transition: const Curtain(),
+        // The story's opening (a paper dissolve from dark) reveals the first scene.
+        transition: const Cut(),
         backdrop: const ImageBackdrop(DrawingRef('demo-meadow')),
         onStage: const [Placement(role: hedgehog, at: StagePoint(0.3, ground))],
         timeline: [
@@ -95,7 +96,7 @@ StoryScript sampleShow(String languageCode) {
       ),
       Scene(
         id: 'oak',
-        transition: const Fade(),
+        transition: Change.between,
         backdrop: CanvasBackdrop(
           fill: const GradientFill(topArgb: 0xFF1A2347, bottomArgb: 0xFF3D4F7A),
           items: const [

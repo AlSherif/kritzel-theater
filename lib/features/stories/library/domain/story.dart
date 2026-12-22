@@ -6,6 +6,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import '../../stage_sets/stage_sets.dart' show StageSetId;
+import 'story_audience.dart';
 
 /// Id of a story in the story library.
 extension type const StoryId(String value) {}
@@ -41,6 +42,7 @@ class Story {
     this.basedOn,
     this.brief,
     required this.content,
+    this.audience = StoryAudience.child,
     this.extras = JsonExtras.empty,
     this.documentExtras = JsonExtras.empty,
     this.newerFormatVersion,
@@ -84,6 +86,10 @@ class Story {
 
   final StoryContent content;
 
+  /// Who the story was written for (format v5); [StoryAudience.child] for every story written
+  /// before the audience setting.
+  final StoryAudience audience;
+
   /// Unknown keys of the stored story object, written back unchanged (ADR-0026; format v4).
   final JsonExtras extras;
 
@@ -116,6 +122,7 @@ class Story {
     StoryId? Function()? basedOn,
     StoryBrief? Function()? brief,
     StoryContent? content,
+    StoryAudience? audience,
   }) =>
       Story(
         id: id ?? this.id,
@@ -130,6 +137,7 @@ class Story {
         basedOn: basedOn == null ? this.basedOn : basedOn(),
         brief: brief == null ? this.brief : brief(),
         content: content ?? this.content,
+        audience: audience ?? this.audience,
         extras: extras,
         documentExtras: documentExtras,
         newerFormatVersion: newerFormatVersion,
@@ -225,8 +233,9 @@ final class ScriptedStory extends StoryContent {
   final JsonExtras extras;
 
   /// Cast figures in cast order, then per scene: its placements' own figures, the canvas items
-  /// of its backdrop, then of its travel tile, then the figures its transformations turn roles
-  /// into (in step order).
+  /// of its backdrop, then of its travel tile, then the figures its steps name (in step order):
+  /// the figures transformations turn roles into, lighting steps aim at (format v5) and custom
+  /// particles fly as sprites.
   @override
   Set<FigureRef> get figures {
     final found = <FigureRef>{}; // insertion-ordered (LinkedHashSet)
@@ -245,11 +254,26 @@ final class ScriptedStory extends StoryContent {
     return Set.unmodifiable(found);
   }
 
+  static void _addTarget(Set<FigureRef> found, LightTarget? target) {
+    if (target case FigureTarget(:final figure)) found.add(figure);
+  }
+
   static void _addTransforms(Set<FigureRef> found, List<TimelineStep> steps) {
     for (final step in steps) {
       switch (step) {
         case TransformStep(:final to):
           found.add(to);
+        case GlowStep(:final target) || FocusStep(:final target):
+          _addTarget(found, target);
+        case LightStep(:final from, :final to):
+          _addTarget(found, from);
+          _addTarget(found, to);
+        case ParticlesStep(:final from, :final to, :final spec):
+          _addTarget(found, from);
+          _addTarget(found, to);
+          if (spec?.sprite case final sprite?) found.add(sprite);
+        case WashStep(:final spec):
+          _addTarget(found, spec.target);
         case TogetherStep(:final steps):
           _addTransforms(found, steps);
         default:

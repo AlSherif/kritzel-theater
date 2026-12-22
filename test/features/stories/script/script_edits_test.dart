@@ -284,15 +284,16 @@ void main() {
   });
 
   group('scriptFromScene', () {
-    test('starts at the scene; a pan opens with the curtain', () {
+    test('starts at the scene; a pan becomes a cut under the opening', () {
       final script = sampleScript();
       final from1 = scriptFromScene(script, 1);
       expect([for (final s in from1.scenes) s.id], ['village', 'woods']);
-      expect(from1.scenes.first.transition, isA<Curtain>());
+      expect(from1.scenes.first.transition, isA<Cut>());
+      expect(from1.scenes.first.look, script.scenes[1].look);
       expect(script.scenes[1].transition, isA<Pan>());
       expect(valid(from1), isTrue);
       final from2 = scriptFromScene(script, 2);
-      expect(from2.scenes.single.transition, isA<Fade>());
+      expect(from2.scenes.single.transition, isA<Change>());
       expect(from2.scenes.single, same(script.scenes[2]));
       expect(scriptFromScene(script, 0).scenes, script.scenes);
       expect(() => scriptFromScene(script, 3), throwsRangeError);

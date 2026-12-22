@@ -63,8 +63,10 @@ void main() {
       final script = _script(story);
       expect(script.cast[1].voice.pitch, 0.8);
       final meadow = script.scenes[0];
-      expect(meadow.transition, isA<Curtain>());
-      expect(meadow.transition.duration, const Duration(seconds: 2));
+      // The first scene's transition is a cut: the opening covers it (v5).
+      expect(meadow.transition, isA<Cut>());
+      expect(script.opening, Change.opening);
+      expect(script.closing, Change.closing);
       expect(meadow.travel, isNull);
       expect(meadow.onStage.single.at.x, isA<double>());
       expect(meadow.onStage.single.at.x, 0.3);
@@ -146,16 +148,13 @@ void main() {
       final result = validateScript(_script(story));
       expect(result, isA<InvalidScript>());
       final kinds = (result as InvalidScript).issues.map((i) => i.kind);
-      expect(
-          kinds,
-          containsAll([
-            ScriptIssueKind.panWithoutPreviousScene,
-            ScriptIssueKind.unknownRole
-          ]));
+      // Its first scene's pan became a cut in version 5 (the opening covers it).
+      expect(kinds, contains(ScriptIssueKind.unknownRole));
+      expect(kinds, isNot(contains(ScriptIssueKind.panWithoutPreviousScene)));
     });
   });
 
-  group('version 4: what this version doesn\'t know is kept (ADR-0026)', () {
+  group('what this version doesn\'t know is kept (ADR-0026)', () {
     test('unknown_parts.json keeps every unknown mark, mood, step and key', () {
       final story = decodeStory(good('unknown_parts.json'));
       expect(
@@ -177,7 +176,9 @@ void main() {
       expect(script.cast[0].extras.keys, ['mouth']);
       expect(script.cast[0].voice.extras['accent'], 'soft');
       final scene = script.scenes[0];
-      expect(scene.extras['look'], 'moonlit');
+      // Version 5 knows `look`: the version 4 value moved aside, kept and written back.
+      expect(scene.extras['lookV4'], 'moonlit');
+      expect(scene.look.weather, LookIds.sunny);
       expect(scene.transition.extras['easing'], 'bounce');
       expect(scene.onStage[0].extras['glow'], true);
       expect(scene.onStage[0].at.extras['z'], 0.1);
@@ -204,7 +205,7 @@ void main() {
       expect(withUnknown.runtimeType, known.runtimeType);
     });
 
-    test('a known step that doesn\'t read is rejected in a version 4 document',
+    test('a known step that doesn\'t read is rejected in a version 5 document',
         () {
       final json = good('minimal.json') as Map<String, Object?>;
       final wait = _objects(json).firstWhere((o) => o['type'] == 'wait');
@@ -218,18 +219,30 @@ void main() {
     test('a newer document reads as far as this version understands it', () {
       final json = good(newerFixture);
       final story = decodeStory(json);
-      expect(story.newerFormatVersion, 5);
+      expect(story.newerFormatVersion, 6);
       expect(story.madeByNewerVersion, isTrue);
       expect(story.marks.map((m) => m.name), ['favourite']);
+      // A well-formed audience this version doesn't know is kept.
+      expect(story.audience, const StoryAudience('grown-ups'));
+      expect(story.audience.isKnown, isFalse);
       final script = _script(story);
       expect(script.style, StoryStyle.paper);
+      // Closed lists outside steps fall back and keep their value (ADR-0026, rule 2a).
+      expect(script.opening.kind, ChangeKind.fade);
+      expect(script.opening.changeExtras['kind'], 'swirl');
+      expect(script.look.season, const LookId('monsoon'));
+      final look = script.scenes[0].look;
+      expect(look.weather, const LookId('aurora'));
+      expect(look.lightSources, LightSources.auto);
+      expect(look.extras['lightSources'], 'candles');
       final timeline = script.scenes[0].timeline;
       expect(timeline[0], isA<WaitStep>());
       expect(timeline[0].extras['ease'], 'in');
       // A known step with a value this version doesn't know, and an unknown step: kept.
       expect((timeline[1] as OpaqueStep).json['kind'], 'aurora');
       expect((timeline[2] as OpaqueStep).type, 'dance');
-      expect(timeline[3], isA<WaitStep>());
+      expect((timeline[3] as OpaqueStep).type, 'glow');
+      expect(timeline[4], isA<WaitStep>());
       expect(validateScript(script), isA<ValidScript>());
       // Written back with its own version, never downgraded.
       expect(encodeStory(story), json);
@@ -240,10 +253,131 @@ void main() {
     });
   });
 
-  group('version 3 (migration to version 4)', () {
+  group('version 4 (migration to version 5)', () {
+    for (final name in v4GoodFixtures) {
+      test('$name migrates to the version 5 fixture of the same name', () {
+        expect(encodeStory(decodeStory(good(name, version: 4))), good(name));
+      });
+    }
+
+    for (final MapEntry(key: name, value: (problem, path))
+        in v4BadFixtures.entries) {
+      test('$name is rejected as before: ${problem.name} at $path', () {
+        expect(() => decodeStory(bad(name, version: 4)),
+            throwsA(_formatError(problem, path)));
+      });
+    }
+
+    test('a version 4 story claiming version 5 is a broken version 5 document',
+        () {
+      expect(() => decodeStory(good('newer_version.json', version: 4)),
+          throwsA(isA<StoryFormatException>()));
+      expect(() => decodeStory(bad('newer_broken.json', version: 4)),
+          throwsA(_formatError(StoryFormatProblem.invalid, r'$.story.title')));
+    });
+
+    test('the audience is child; the mood picks the story look and weather',
+        () {
+      final every = decodeStory(good('every_feature.json', version: 4));
+      expect(every.audience, StoryAudience.child);
+      final script = _script(every);
+      // spookyButKind: a spooky look in fog.
+      expect(script.look, const StoryLook(mood: LookIds.spooky));
+      expect(script.scenes.map((s) => s.look.weather).toSet(), {LookIds.foggy});
+      expect(script.opening, Change.opening);
+      expect(script.closing, Change.closing);
+    });
+
+    test(
+        'the first scene cuts; a curtain becomes a night fade, a fade a paper one',
+        () {
+      final json = good('every_feature.json', version: 4);
+      final scenes = _script(decodeStory(json)).scenes;
+      expect(scenes[0].transition, isA<Cut>());
+      // A 1.5 s fade: the nearest pace is slow (1.8 s), through paper.
+      expect(scenes[1].transition,
+          const Change(pace: ChangePace.slow, colour: ChangeColour.paper));
+      // A curtain: the default night fade.
+      expect(scenes[2].transition, Change.between);
+      expect(scenes[3].transition, isA<Pan>());
+    });
+
+    test('the scene look comes from the stage effects before its first line',
+        () {
+      Map<String, Object?> effect(String kind) => {
+            'type': 'stageEffect',
+            'kind': kind,
+            'target': null,
+            'intensity': 0.6,
+            'colour': null,
+            'at': null,
+            'direction': null,
+            'durationMs': null,
+          };
+      SceneLook lookOf(List<Object?> timeline) {
+        final json = good('minimal.json', version: 4) as Map<String, Object?>;
+        _objects(json).firstWhere((o) => o['id'] == 'only')['timeline'] =
+            timeline;
+        return _script(decodeStory(json)).scenes.single.look;
+      }
+
+      const line = {
+        'type': 'say',
+        'speaker': {'type': 'narrator'},
+        'text': 'Hello',
+        'recording': null,
+      };
+      expect(lookOf([effect('rain'), effect('night')]),
+          SceneLook(weather: LookIds.rainy, time: LookIds.night));
+      expect(lookOf([effect('clouds'), effect('snow'), effect('day')]).weather,
+          LookIds.snowy);
+      expect(
+          lookOf([
+            {
+              'type': 'together',
+              'steps': [effect('day'), effect('night')],
+            },
+          ]).time,
+          LookIds.day);
+      // After the first line the effects are moments of the scene, not its look.
+      expect(lookOf([line, effect('rain'), effect('night')]),
+          SceneLook(weather: LookIds.sunny));
+    });
+
+    test('thunder, unknown to version 4, opens in a version 4 document now',
+        () {
+      final story = decodeStory(bad('unknown_effect_kind.json', version: 4));
+      expect((_script(story).scenes[0].timeline.single as StageEffectStep).kind,
+          StageEffectKind.thunder);
+    });
+
+    test('a v4 story with a stage effect gets its variant: none', () {
+      final story = decodeStory(good('every_feature.json', version: 4));
+      final effects = _script(story)
+          .scenes[0]
+          .timeline
+          .whereType<StageEffectStep>()
+          .toList();
+      expect(effects, isNotEmpty);
+      expect(effects.map((e) => e.variant), everyElement(isNull));
+    });
+
+    test('the migration leaves the given document as it is', () {
+      final json = good('unknown_parts.json', version: 4);
+      final before = jsonEncode(json);
+      decodeStory(json);
+      expect(jsonEncode(json), before);
+    });
+  });
+
+  group('version 3 (migration through version 4 to version 5)', () {
     for (final name in v3GoodFixtures) {
-      test('$name migrates to the version 4 fixture of the same name', () {
-        expect(encodeStory(decodeStory(good(name, version: 3))), good(name));
+      test('$name migrates to the version 4 and 5 fixtures of the same name',
+          () {
+        final story = decodeStory(good(name, version: 3));
+        expect(encodeStory(story), good(name));
+        expect(encodeStory(story),
+            encodeStory(decodeStory(good(name, version: 4))));
       });
     }
 
@@ -260,11 +394,19 @@ void main() {
       final story = decodeStory(bad('newer_version.json', version: 3));
       expect(encodeStory(story), good('minimal.json'));
     });
+
+    test('a version 5 key, step or effect is rejected at its path', () {
+      for (final name in v3BadFixtures.keys.where((n) => n.startsWith('v5_'))) {
+        expect(() => decodeStory(bad(name, version: 3)),
+            throwsA(isA<StoryFormatException>()),
+            reason: name);
+      }
+    });
   });
 
-  group('version 2 (migration to version 3)', () {
+  group('version 2 (migration through versions 3 and 4 to version 5)', () {
     for (final name in v2GoodFixtures) {
-      test('$name migrates to the version 3 fixture of the same name', () {
+      test('$name migrates to the version 5 fixture of the same name', () {
         expect(encodeStory(decodeStory(good(name, version: 2))), good(name));
       });
     }
@@ -354,9 +496,9 @@ void main() {
     }
   });
 
-  group('version 1 (migration through version 2 to version 3)', () {
+  group('version 1 (migration through versions 2 to 4 to version 5)', () {
     for (final name in v1GoodFixtures) {
-      test('$name migrates to the version 2 and 3 fixtures of the same name',
+      test('$name migrates to the version 2 and 5 fixtures of the same name',
           () {
         final story = decodeStory(good(name, version: 1));
         expect(encodeStory(story), good(name));
@@ -446,7 +588,7 @@ void main() {
           throwsA(_formatError(StoryFormatProblem.invalid, r'$.version')));
     });
 
-    test('keeps an unknown top-level key of a version 4 document', () {
+    test('keeps an unknown top-level key of a version 5 document', () {
       final json = good('minimal.json') as Map<String, Object?>;
       json['extra'] = true;
       expect(decodeStory(json).documentExtras.values, {'extra': true});
@@ -517,10 +659,30 @@ void main() {
           ['A rainbow over the hill', null, null, null]);
       final effects =
           _objects(json).where((o) => o['type'] == 'stageEffect').toList();
-      expect(effects.map((e) => e['colour']), ['#FFFFC94D', null]);
+      expect(effects.map((e) => e['colour']), ['#FFFFC94D', null, null, null]);
+      expect(effects.map((e) => e['variant']),
+          [null, null, 'lightning.forked', null]);
       expect(effects.last['at'], isNull);
       expect(effects.last['durationMs'], isNull);
-      expect(effects.last.length, 8);
+      expect(effects.last.length, 9);
+      expect((json['story'] as Map)['audience'], 'family');
+      final script = _objects(json).firstWhere((o) => o.containsKey('scenes'));
+      expect(script.keys.toList(),
+          ['mood', 'style', 'cast', 'scenes', 'look', 'opening', 'closing']);
+      expect(scenes.first.keys.last, 'look');
+      // A change is written as a fade of its pace with the change beside it (Decision 11).
+      expect(scenes.elementAt(2)['transition'], {
+        'type': 'fade',
+        'durationMs': 1100,
+        'change': {
+          'kind': 'iris',
+          'pace': 'normal',
+          'colour': 'black',
+          'edge': 'crisp',
+          'at': {'x': 0.8, 'y': 0.8},
+          'toward': null,
+        },
+      });
       expect(scenes.every((s) => s.containsKey('travel')), isTrue);
       final says = _objects(json).where((o) => o['type'] == 'say').toList();
       expect(says.map((s) => s['recording']), [null, 'm-1']);
@@ -555,7 +717,7 @@ void main() {
       expect(durations, isNotEmpty);
       // A stage effect without its own duration writes null.
       expect(durations.nonNulls, everyElement(isA<int>()));
-      expect(durations.where((d) => d == null), hasLength(1));
+      expect(durations.where((d) => d == null), hasLength(3));
       for (final key in ['times', 'turns', 'screens']) {
         expect(objects.firstWhere((o) => o.containsKey(key))[key], isA<int>());
       }

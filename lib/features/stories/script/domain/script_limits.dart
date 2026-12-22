@@ -54,6 +54,16 @@ abstract final class ScriptLimits {
   static const double minItemScale = 0.25;
   static const double maxItemScale = 4.0;
 
+  /// Most lighting steps (look, glow, focus, light, particles, wash and their ends) in one
+  /// scene, its travel's included (format v5).
+  static const int maxLightingSteps = 24;
+
+  /// Most toolkit uses (washes and custom particles) in one scene (the looks spike).
+  static const int maxToolkitUses = 2;
+
+  /// Most variants one scene asks for (one per renderer).
+  static const int maxSceneVariants = 12;
+
   /// Upper bounds of a travel (screens lower bound 1).
   static const int maxTravelScreens = 8;
   static const Duration maxTravelDuration = Duration(seconds: 30);
@@ -69,13 +79,14 @@ abstract final class TimingDefaults {
   static const Duration spin = Duration(milliseconds: 1000);
   static const Duration flip = Duration(milliseconds: 300);
   static const Duration scale = Duration(milliseconds: 500);
-  static const Duration fade = Duration(seconds: 1);
-  static const Duration curtain = Duration(seconds: 2);
   static const Duration pan = Duration(seconds: 2);
   static const Duration transform = Duration(milliseconds: 1200);
 
   /// A sparkle's own burst.
   static const Duration sparkle = Duration(milliseconds: 2400);
+
+  /// Thunder's flashes and shake (format v5).
+  static const Duration thunder = Duration(milliseconds: 1000);
 
   /// How long a lasting stage effect takes to fade in (its step's length).
   static const Duration effectFade = Duration(seconds: 1);

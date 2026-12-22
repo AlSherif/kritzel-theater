@@ -61,18 +61,12 @@ Future<PlayableScript> resolveScreens(
       };
 
   return (
-    script: StoryScript(
-      cast: script.cast,
-      mood: script.mood,
-      style: script.style,
+    script: script.copyWith(
       scenes: [
         for (final scene in script.scenes)
-          Scene(
-            id: scene.id,
-            transition: scene.transition,
+          scene.copyWith(
             backdrop: resolve(scene.backdrop),
-            onStage: scene.onStage,
-            travel: switch (scene.travel) {
+            travel: () => switch (scene.travel) {
               final travel? => Travel(
                   tile: resolve(travel.tile),
                   screens: travel.screens,
@@ -80,11 +74,10 @@ Future<PlayableScript> resolveScreens(
                   duration: travel.duration,
                   during: travel.during,
                   travellers: travel.travellers,
+                  extras: travel.extras,
                 ),
               null => null,
             },
-            timeline: scene.timeline,
-            stageWish: scene.stageWish,
           ),
       ],
     ),

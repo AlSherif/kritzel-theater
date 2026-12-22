@@ -1,0 +1,118 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 6,
+  "story": {
+    "id": "s-newer",
+    "title": "Minimal",
+    "language": "en",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [],
+    "marks": [
+      "favourite"
+    ],
+    "sources": [],
+    "origin": "madeHere",
+    "basedOn": null,
+    "brief": null,
+    "content": {
+      "type": "scripted",
+      "script": {
+        "mood": "cheerful",
+        "style": "watercolour",
+        "cast": [],
+        "scenes": [
+          {
+            "id": "only",
+            "transition": {
+              "type": "cut"
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "wait",
+                "durationMs": 1000,
+                "ease": "in"
+              },
+              {
+                "type": "stageEffect",
+                "kind": "aurora",
+                "target": null,
+                "intensity": 0.5,
+                "colour": null,
+                "at": null,
+                "direction": null,
+                "durationMs": null,
+                "variant": null
+              },
+              {
+                "type": "dance",
+                "role": "cat",
+                "durationMs": 500
+              },
+              {
+                "type": "glow",
+                "target": {
+                  "type": "constellation",
+                  "name": "bear"
+                },
+                "strength": "normal",
+                "colour": null
+              },
+              {
+                "type": "wait",
+                "durationMs": 500
+              }
+            ],
+            "stageWish": null,
+            "look": {
+              "weather": "aurora",
+              "time": "day",
+              "nightStrength": "normal",
+              "lightOn": null,
+              "lightSources": "candles",
+              "skyBodies": "auto",
+              "variants": {},
+              "mood": null,
+              "season": null
+            }
+          }
+        ],
+        "look": {
+          "mood": "cheerful",
+          "season": "monsoon"
+        },
+        "opening": {
+          "kind": "swirl",
+          "pace": "normal",
+          "colour": "night",
+          "edge": "soft",
+          "at": null,
+          "toward": null
+        },
+        "closing": {
+          "kind": "fade",
+          "pace": "slow",
+          "colour": "night",
+          "edge": "soft",
+          "at": null,
+          "toward": null
+        }
+      }
+    },
+    "audience": "grown-ups",
+    "ratings": [
+      5
+    ]
+  },
+  "signature": "abc"
+}
