@@ -151,13 +151,15 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
 
   /// Reads the styles (constructor overrides first) before the show starts.
   Future<void> _readStyles() async {
+    // Asked before the first await: the screen may be gone once the preferences are read.
+    final definitions = widget.looks == null ? _lookCatalog() : null;
     final preferences = StagePreferences();
     final cue = widget.cueStyle ?? await preferences.cueStyle();
     final caption = widget.captionStyle ?? await preferences.captionStyle();
     final look = widget.effectsLook ?? await preferences.effectsLook();
     final weatherLooks =
         widget.weatherLooks ?? await preferences.weatherLooks();
-    final looks = widget.looks ?? await _lookCatalog();
+    final looks = widget.looks ?? await definitions;
     await _game.loaded;
     if (!mounted) return;
     await _game.useStyle(look.styleFor(widget.script.script.style));
@@ -170,8 +172,9 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   /// The theater's look definitions; null when they can't be read (the show plays without
   /// looks).
   Future<LookCatalog?> _lookCatalog() async {
+    final catalog = ref.read(lookCatalogProvider.future);
     try {
-      return await ref.read(lookCatalogProvider.future);
+      return await catalog;
     } on Object catch (error, stack) {
       FlutterError.reportError(FlutterErrorDetails(
         exception: error,
