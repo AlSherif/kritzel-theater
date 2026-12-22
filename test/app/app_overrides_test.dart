@@ -36,6 +36,12 @@ void main() {
     expect(container.read(storyStageProvider), isA<UnwiredStoryStage>());
     expect(container.read(showStageProvider), isA<UnwiredShowStage>());
     expect(container.read(storyEditingProvider), isA<UnwiredStoryEditing>());
+    // The writer gets no looks: it fails visibly instead of writing without them.
+    expect(
+        container.read(lookVocabularyProvider), isA<UnwiredLookVocabulary>());
+    expect(
+        () => container.read(lookVocabularyProvider).entries(LookAxis.weather),
+        throwsStateError);
     // No trip into the library: the maker shows no button for it.
     expect(container.read(visitLibraryProvider), isNull);
     for (final usage in [
@@ -61,6 +67,8 @@ void main() {
     expect(stage, isA<TheaterStoryStage>());
     expect(container.read(showStageProvider), same(stage));
     expect(container.read(storyEditingProvider), isA<EditorStoryEditing>());
+    expect(
+        container.read(lookVocabularyProvider), isA<TheaterLookVocabulary>());
     expect(container.read(visitLibraryProvider), same(visitLibrary));
     expect(container.read(resourceUsageProvider), same(answer));
     expect(container.read(stageSetUsageProvider), same(answer));

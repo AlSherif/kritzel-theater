@@ -6,12 +6,16 @@
 /// Play, Try on stage ([TryOnStageScreen] with a [ShowChoice]) and Play through, which
 /// `stories`' screens open through the [TheaterStoryStage] the app shell wires. The story editor
 /// composes the stage's [SceneStartView] (a scene's start, with gestures; plan
-/// manual-adjustment) on the library's images ([theaterImagesProvider]).
+/// manual-adjustment) on the library's images ([theaterImagesProvider]). Its look definitions
+/// (weathers, seasons, times of day, mood looks, effect variants; ADR-0028) reach the writer as
+/// `stories`' `LookVocabulary` through [TheaterLookVocabulary], which the app shell wires.
 ///
 /// Public entry point of the module: other modules import only this file. Inside, the parts
-/// `performance`, `stage` and `effects`; see docs/modules/theater.md, "Structure (level 2)".
+/// `performance`, `stage`, `looks` and `effects`; see docs/modules/theater.md, "Structure (level 2)".
 library;
 
+export 'looks/presentation/theater_look_vocabulary.dart'
+    show TheaterLookVocabulary;
 export 'stage/domain/theater_clips.dart' show TheaterClips;
 export 'stage/domain/theater_images.dart'
     show FigureImage, SpriteBox, SpriteOrientation, SpriteView, TheaterImages;
