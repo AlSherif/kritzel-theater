@@ -44,6 +44,7 @@ import 'package:kritzel_theater/features/theater/looks/domain/look_values.dart';
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
 
+import 'bench_summary.dart';
 import 'lighting_lab.dart' show LightingLabGame;
 
 /// `bench` measures frame times (`LOOKS_BENCH {json}` lines); `tour` shows every look and
@@ -90,7 +91,11 @@ typedef _ToolUse = ({
 /// the mood look, the effect variants, the glows, the rainbow, a magic glow, optional lights and
 /// the toolkit's colour wash and particles; frame times under the stage.
 class LooksLab extends StatefulWidget {
-  const LooksLab({super.key});
+  const LooksLab({super.key, this.measured});
+
+  /// Set by "Measure all" (plan tablet-effects): the lab runs its benchmark at once and
+  /// completes this with the cases, or with the error that stopped it.
+  final Completer<List<BenchCase>>? measured;
 
   @override
   State<LooksLab> createState() => _LooksLabState();
@@ -138,7 +143,7 @@ class _LooksLabState extends State<LooksLab> {
   final List<ui.FrameTiming> _timings = [];
   String _status = '';
 
-  bool get _auto => _autoDefine.isNotEmpty;
+  bool get _auto => _autoDefine.isNotEmpty || widget.measured != null;
 
   @override
   void initState() {
@@ -148,13 +153,24 @@ class _LooksLabState extends State<LooksLab> {
       DeviceOrientation.landscapeRight,
     ]));
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
-    unawaited(_setUp());
+    final setUp = _setUp();
+    if (widget.measured case final measured?) {
+      unawaited(setUp.catchError((Object e, StackTrace s) {
+        if (!measured.isCompleted) measured.completeError(e, s);
+      }));
+    } else {
+      unawaited(setUp);
+    }
   }
 
   @override
   void dispose() {
     SchedulerBinding.instance.removeTimingsCallback(_onTimings);
-    unawaited(SystemChrome.setPreferredOrientations(const []));
+    // "Measure all" holds landscape for the whole run: a lab disposed after the next one's
+    // start must not unlock it.
+    if (widget.measured == null) {
+      unawaited(SystemChrome.setPreferredOrientations(const []));
+    }
     for (final i in _figureImages) {
       i.dispose();
     }
@@ -196,6 +212,11 @@ class _LooksLabState extends State<LooksLab> {
     }
     await _loadSheets();
     await _applyBackdrop();
+    if (widget.measured case final measured?) {
+      final cases = await _bench();
+      if (!measured.isCompleted) measured.complete(cases);
+      return;
+    }
     switch (_autoDefine) {
       case 'bench':
         unawaited(_bench());
@@ -895,7 +916,8 @@ class _LooksLabState extends State<LooksLab> {
 
   /// Measures the new looks one by one and the new worst combination (Decision 8): 4 s each
   /// after 1.5 s to settle; one-shots replayed while measured.
-  Future<void> _bench() async {
+  Future<List<BenchCase>> _bench() async {
+    final measured = <BenchCase>[];
     await _wait(2);
     final cases = <String, Future<void> Function()>{
       'idle': () async {},
@@ -993,6 +1015,7 @@ class _LooksLabState extends State<LooksLab> {
       },
     };
     for (final MapEntry(key: name, value: setUp) in cases.entries) {
+      if (!mounted) break; // closed while measuring
       await _reset();
       await _wait(2);
       await setUp();
@@ -1014,6 +1037,7 @@ class _LooksLabState extends State<LooksLab> {
       }
       final build = _stats([for (final t in _timings) _ms(t.buildDuration)]);
       final raster = _stats([for (final t in _timings) _ms(t.rasterDuration)]);
+      measured.add(benchCaseOfTimings('looks', name, _timings));
       // ignore: avoid_print
       print('LOOKS_BENCH ${jsonEncode({
             'case': name,
@@ -1026,6 +1050,7 @@ class _LooksLabState extends State<LooksLab> {
     }
     // ignore: avoid_print
     print('LOOKS_BENCH done');
+    return measured;
   }
 
   final GlobalKey _shotKey = GlobalKey();

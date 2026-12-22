@@ -81,3 +81,49 @@ Revision 1 — self-review (2026-12-20); no structural change, so the `isaqb-sof
 decide. Moved out of the batch "One-tap story" the same day (was its plan 9 with the batch close-out; the close-out
 moved to plan 8, [modifiers-round-2](m4-one-tap-story-8-modifiers-round-2.md)). Approved by the owner 2026-12-20 with the
 answers above ("Measurements later as suggested."; "otherwise let's continue as proposed"), revision 1.
+
+## Execution notes (nonbinding)
+- Start 2026-12-22 on `feat/tablet-effects` from `origin/main` `d3f60e1` (baseline was `fe5f95c`); clean tree, no
+  pre-existing changes. Adjustments to what "Lighting & looks" delivered: there are four benches, not two: the effects
+  lab, the lighting lab, the looks lab (`tool/story_player/looks_lab.dart`, plan looks-spike/scene-looks) and the lights
+  on the built stage (`tool/story_player/lights_bench.dart`, plan lights-and-toolkit); "Measure all" runs all four.
+- The owner's iPad is not connected (`xcrun devicectl list devices`: only the owner's iPhone 12 Pro Max, paired over
+  Wi-Fi, and simulators). Not measured on the iPhone either: the developer player has the app's bundle id, so a run
+  would replace the owner's installed test build on that phone. The real-iPad run is pending with the owner's steps.
+- T1 done: "Measure all" (`tool/story_player/measure_all.dart`, the gauge in the app bar,
+  `--dart-define=KRITZEL_LAB=bench-all`), the summary (`tool/story_player/bench_summary.dart`: Markdown table, copy
+  button, one `EFFECTS_BENCH` block in the log), each lab's bench returns its cases (prints unchanged), the player
+  runs in profile builds (it refused every non-debug build; now only release). Decisions: "frames over 16.7 ms" =
+  frames whose build or raster took longer (the two run in parallel; DevTools' jank rule); the device name comes from
+  `--dart-define=BENCH_DEVICE`, else the simulator's name or Android's `getprop` model (no device-info dependency);
+  the summary's test is a unit test of the pure formatter (`test/tool/bench_summary_test.dart`) rather than a widget
+  test: the page itself runs the real labs with shaders for minutes.
+- T2 done (runs): the iPad simulator (iPad Air 11-inch (M4), iOS 27.2, debug; booted for this run and shut down
+  after) and the Android tablet emulator (Pixel_Tablet AVD, Android 14, debug; started and stopped by this session),
+  each "Measure all" from a debug build launched without `flutter run` (`simctl launch`, `adb install` + `monkey`), the
+  summaries taken from the log. iPad simulator: no case's raster p90 over 16.7 ms (max 9.0 ms), 6 of 14,939 frames
+  late; emulator: frame-synced raster (p90 17–20 ms in every case, idle included), so it says nothing. The simulator's
+  run named the device "unnamed" (the `SIMULATOR_*` variables don't reach the app): fixed by the app's home folder
+  (`/CoreSimulator/`), not rerun (eight minutes; the rule is the documented simulator container path). No TASKS line
+  for cases over budget: none on the simulator, the iPad's run decides.
+- T3 done (docs): `docs/evaluations/effects.md` "On a tablet" (method, the owner's steps, reference numbers, the
+  Android gap, the full table), `docs/modules/theater.md` (the player in profile builds, "Measure all"), `TASKS.md`
+  (the plan line and the effects follow-ups line marked "real iPad pending", the scene-looks follow-up "looks benchmark
+  on the iPhone simulator" ticked as covered by the iPad simulator, the Android gap as a line before the beta),
+  `docs/log.md`. The plan line stays open until the iPad's numbers are in.
+- `/code-review` medium on the branch: 4 findings, all confirmed and fixed (`7e574fd`): a lab whose setup failed left
+  "Measure all" waiting forever (the labs now complete a `Completer` with their cases or the error; the summary names
+  a lab not measured); going back on a lab's page hung the run (it stops now); one lab's end unlocked landscape after
+  the next one locked it (Measure all holds landscape, the labs leave it while measured); the slow-case list looked at
+  raster p90 only (now build or raster p90, a stricter reading of the acceptance's "raster p90"). The reference
+  numbers above were taken before these fixes (the simulator stayed portrait either way, the emulator tablet is
+  landscape). Rebased on `origin/main` `d98f9a5` (PRs #183, #184 merged; `docs/log.md` conflict: both kept).
+- Intent: push `feat/tablet-effects` and open the PR (pr-summary).
+- Pushed `7c74f9f`, PR #185 (https://github.com/AlSherif/kritzel-theater/pull/185); runs CI 51164457454, Platform
+  51164457189 (superseded by the next push).
+- Check of the review fixes on the iPad simulator (debug, `BENCH_DEVICE="iPad Air 11-inch (M4)"`): all four labs ran in
+  turn, 62 cases, summary printed, "none" over budget (raster p90 at most 9.4 ms). The simulator mark was still missing:
+  `HOME` is not in the app's environment either (a probe build showed `HOME=null` and no `SIMULATOR_*`); fixed by the
+  executable's path (`Platform.resolvedExecutable` contains `/CoreSimulator/`, shown by the same probe). The probe
+  file was deleted, never committed.
+- Intent: push the simulator fix and these notes.
