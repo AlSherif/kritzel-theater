@@ -232,6 +232,7 @@ python3 scripts/check_boundaries.py
 python3 scripts/check_spdx.py
 scripts/check_licenses.sh                                    # needs very_good_cli (dart pub global activate)
 flutter run                                                  # device, emulator or simulator
+python3 scripts/dev_build.py run|apk|ios [--mode release] [-d <device>]   # developer build (KRITZEL_DEV), never for store builds
 ```
 Native builds compile OpenCV from source (ADR-0008) and need `cmake` and `ninja` on the `PATH` (e.g.
 `brew install cmake ninja`); the first build per platform takes a while, later ones reuse `.dart_tool/hooks_runner`. If a native build fails once (e.g. "Check size of size_t - failed", then `jsimd.c: expected
@@ -288,8 +289,9 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`.
 - **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
-  too (`script`, the bottom part: the script model and its validation, domain only; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;
-  `writing` → `script`, `library`, `stage_sets`; `one_tap` → `writing`, `library`, `stage_sets`, `script`: the "Create a
+  too (`script`, the bottom part: the script model and its validation, domain only; `ai_wishes`, a bottom part beside it:
+  what the writer's AI asked for, ADR-0029; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;
+  `writing` → `script`, `library`, `stage_sets`, `ai_wishes`; `one_tap` → `writing`, `library`, `stage_sets`, `script`: the "Create a
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
   `theater` has enforced parts too (`effects`; `stage` → `effects`; `performance` → `stage`, `effects`) along `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).

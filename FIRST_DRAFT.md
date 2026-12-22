@@ -1805,6 +1805,25 @@ Answers to the three items that the UI design exploration's round 3 listed as "s
 - **A paper-puppet guide for parents** (owner: "sure why not"): how to print and cut the family's figures for a
   real paper stage. No date set; not needed for the beta.
 
+### What the AI asks for, and test stories on a test phone (owner, 2026-12-22): **BUILT**
+Plan [ai-wishes-and-test-stories](docs/plans/m4-single-ai-wishes-and-test-stories.md), ADR-0029; approved by the owner
+2026-12-22: "yes, approved with Q1, and add the beta task. make sure the stories are kept this time."
+- **What the AI asks for** (owner: "let'S log the looks and other missing things that the ai requests, that could be a
+  hint for additional options are worth adding"): when the writer names a look, transition, action or effect the app
+  lacks, the app counts it on the device: the kind and, only when it is an id-like word that appears nowhere in the
+  story or the family's texts, the word. Never story text or prompts; nothing leaves the device. Settings (behind the
+  parent gate) → "What the AI asked for" lists them by count, with Copy (by hand) and Clear. Each live check's report
+  has the same table.
+- **Test stories on a test phone** (owner: "will the stories be added on the phone as example stories? that would be
+  better than using the demo player."): the live check's stories are written again on the sample drawings every
+  device has (both writer models, every eval prompt and tone; within 0.10 USD) and kept in the repository as text
+  (owner: "make sure the stories are kept this time"). A developer build (`--dart-define=KRITZEL_DEV=true`, also as a
+  release build that runs unplugged; owner: "yes") shows Settings → Developer → "Load test stories", which loads a
+  pack pushed from the computer; they appear with the samples, titled `[Muse] …` and `[Haiku] …`.
+- **Never in store builds:** the developer entry and the test material exist only in developer builds; a CI guard and
+  a bundle check on the built app make sure of it. Store builds come only from `flutter build` without the define
+  (a beta preparation task).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

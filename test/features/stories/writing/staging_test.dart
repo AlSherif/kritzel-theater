@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -516,6 +517,119 @@ void main() {
             (kind: 'other_light', glow: <String>[]),
           ]),
           'otherLight 1; otherLight 2');
+    });
+  });
+
+  group('what the AI asked for (plan ai-wishes-and-test-stories)', () {
+    Map<String, Object?> staged(
+        void Function(Map<String, Object?> answer, Map<String, Object?> scene,
+                List<Object?> steps)
+            change) {
+      final answer = answerOf('write_staged');
+      final scene = (answer['scenes']! as List).first as Map<String, Object?>;
+      change(answer, scene, scene['steps']! as List<Object?>);
+      return answer;
+    }
+
+    Map<String, Object?> step(String action, String who, String text) => {
+          'action': action,
+          'who': who,
+          'text': text,
+          'x': 0,
+          'y': 0,
+          'side': 'none',
+          'seconds': 0,
+          'amount': 0,
+          'to': '',
+          'strength': 'normal',
+          'parts': <Object?>[],
+        };
+
+    Future<AuthoredStory> write(List<Map<String, Object?>> answers) =>
+        OpenRouterScriptAuthor(_Gateway([...answers])).write(stagedRequest());
+
+    test('an unknown weather is asked for by its word, once', () async {
+      final answer = staged((_, scene, __) => scene['look'] = 'aurora night');
+      final story = await write([answer, answer]);
+      expect(story.script.scenes.first.look.weather, const LookId('aurora'));
+      expect(story.asked, [const AiWish(AiWishKind.weather, 'aurora')]);
+    });
+
+    test('a transition word the format lacks is asked for; needs unchanged',
+        () async {
+      final story = await write([
+        staged((_, scene, __) => scene['transition'] = 'fade normal paper day')
+      ]);
+      expect(story.sends, 1);
+      expect(story.asked, [const AiWish(AiWishKind.transition, 'day')]);
+      expect(story.needs, {'a transition word "day"': 1});
+    });
+
+    test('a word of the story\'s texts is kept without its name', () async {
+      // "und" is in the title and the lines; "hoppel" is a cast name.
+      final story = await write([
+        staged((_, scene, __) => scene['transition'] = 'fade normal paper und'),
+      ]);
+      expect(story.asked, [const AiWish(AiWishKind.transition, null)]);
+      expect(story.needs, {'a transition word "und"': 1});
+
+      final named = staged((_, scene, __) => scene['look'] = 'hoppel day');
+      final cast = await write([named, named]);
+      expect(cast.asked, [const AiWish(AiWishKind.weather, null)]);
+    });
+
+    test('a word of the family\'s prompt is kept without its name', () async {
+      final answer = staged((_, scene, __) => scene['look'] = 'ballzauber day');
+      final story = await OpenRouterScriptAuthor(_Gateway([answer, answer]))
+          .write(stagedRequest(
+              brief: meadowBrief(prompt: 'Hoppel und der Ballzauber.')));
+      expect(story.asked, [const AiWish(AiWishKind.weather, null)]);
+    });
+
+    test('an effect without a kind is asked for without its text', () async {
+      final story = await write([
+        staged((_, __, steps) =>
+            steps.add(step('effect', 'stage', 'ein hüpfender Hut'))),
+      ]);
+      expect(story.asked, [const AiWish(AiWishKind.effect, null)]);
+      expect(story.needs['a stage effect the stage has no kind for'], 1);
+    });
+
+    test('an unknown action, story mood and story look are asked for',
+        () async {
+      final story = await write([
+        staged((answer, __, steps) {
+          answer['mood'] = 'sleepy';
+          answer['look'] = 'pastel';
+          steps.add(step('dance', 'hoppel', ''));
+        }),
+      ]);
+      expect(
+          story.asked,
+          unorderedEquals(const [
+            AiWish(AiWishKind.storyMood, 'sleepy'),
+            AiWish(AiWishKind.storyLook, 'pastel'),
+            AiWish(AiWishKind.action, 'dance'),
+          ]));
+    });
+
+    test('ids the repair took away still count, once each', () async {
+      final repaired = await write(
+          [answerOf('write_unknown_look'), answerOf('write_staged')]);
+      final kept = await write(
+          [answerOf('write_unknown_look'), answerOf('write_unknown_look')]);
+      const asked = [
+        AiWish(AiWishKind.weather, 'sunnyish'),
+        AiWish(AiWishKind.mood, 'grumpy'),
+        AiWish(AiWishKind.wash, 'wash.rainbowSky'),
+      ];
+      expect(repaired.needs, isEmpty);
+      expect(repaired.asked, unorderedEquals(asked));
+      expect(kept.asked, unorderedEquals(asked));
+    });
+
+    test('a story without wishes asks for nothing', () async {
+      expect((await write([answerOf('write_staged')])).asked, isEmpty);
     });
   });
 }

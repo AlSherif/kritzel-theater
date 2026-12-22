@@ -16,7 +16,6 @@ import 'package:kritzel_theater/features/drawings/library/presentation/library_p
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -181,6 +180,9 @@ class LibraryStoryGateway implements AiGateway {
   final texts = <String>[];
   String castName = 'Owl';
 
+  /// Each scene's look words (the LLM format's `look`); null: none written.
+  String? sceneLook;
+
   @override
   Future<CostEstimate?> estimate(AiRequest request) async =>
       const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
@@ -222,6 +224,7 @@ class LibraryStoryGateway implements AiGateway {
           ],
           'steps': steps,
           'stageWish': '',
+          if (sceneLook != null) 'look': sceneLook,
         };
     final json = <String, Object?>{
       'title': 'The party in the library',

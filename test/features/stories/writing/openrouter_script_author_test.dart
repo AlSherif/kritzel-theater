@@ -13,6 +13,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
@@ -267,6 +268,41 @@ void main() {
     expect(
         changed.outline.map((o) => o.scene), ['scene_1', 'scene_2', 'scene_3']);
     expect(validateScript(changed.script), isA<ValidScript>());
+  });
+
+  test('a change round blocks the words of the family\'s change texts',
+      () async {
+    // Plan ai-wishes-and-test-stories, review: a name only in a change text.
+    final request = meadowRequest();
+    final first =
+        await OpenRouterScriptAuthor(_FakeGateway([_answer('write_valid')]))
+            .write(request);
+    Map<String, Object?> dancing() {
+      final answer = _answer('change_scene_2');
+      final scene = (answer['scenes']! as List).first as Map<String, Object?>;
+      (scene['steps']! as List).add({
+        'action': 'willi',
+        'who': 'stage',
+        'text': '',
+        'x': 0,
+        'y': 0,
+        'side': 'none',
+        'seconds': 0,
+        'amount': 0,
+        'parts': <Object?>[],
+      });
+      return answer;
+    }
+
+    Future<List<AiWish>> askedFor(String text) async =>
+        (await OpenRouterScriptAuthor(_FakeGateway([dancing(), dancing()]))
+                .change(request, first.script, [ChangeRequest(null, text)]))
+            .asked;
+    expect(await askedFor('Mehr Tanz!'),
+        contains(const AiWish(AiWishKind.action, 'willi')));
+    final blocked = await askedFor('Opa Willi soll tanzen');
+    expect(blocked, contains(const AiWish(AiWishKind.action, null)));
+    expect(blocked.map((w) => w.word), isNot(contains('willi')));
   });
 
   test('a change round keeps two new scenes with the same number', () async {

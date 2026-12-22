@@ -27,7 +27,11 @@
 /// maker's trip into the library ([VisitLibrary], plan story-types-b-c) is a door the
 /// composition root wires with the library screen ([visitLibraryOverrides]).
 ///
+/// "What the AI asked for" ([AiWishesScreen], plan ai-wishes-and-test-stories) is the part
+/// `ai_wishes`' screen, which the composition root links from the settings hub.
+///
 /// Inside, the module has parts (ADR-0018): `script` (the script model and its validation),
+/// `ai_wishes` (what the writer's AI asked for that the app lacks, counted on the device),
 /// `stage_sets` (stage sets, their database, editor, tab and AI) and `library` (the Story model,
 /// its storage format, the story store and the Stories tab), `writing` (the writer, the one
 /// write path `WriteStory`, "Make a story" and the review, translation, the trip), `one_tap`
@@ -39,6 +43,7 @@
 library;
 
 export 'script/script.dart';
+export 'ai_wishes/ai_wishes.dart' show AiWishesScreen;
 export 'library/domain/playable_story.dart' show PlayableStories, PlayableStory;
 export 'library/domain/sample_stories.dart' show SampleStories;
 export 'library/domain/story.dart'
@@ -97,8 +102,9 @@ export 'stage_sets/presentation/stage_set_from_image_screen.dart'
     show StageSetFromImageScreen;
 export 'stage_sets/presentation/stage_set_from_images.dart'
     show makeStageSetDrafts, makeStageSetFromImages;
+export 'stage_sets/domain/stage_set_library.dart' show StageSetLibrary;
 export 'stage_sets/presentation/stage_sets_providers.dart'
-    show stageSetCatalogProvider;
+    show stageSetCatalogProvider, stageSetLibraryProvider;
 export 'stage_sets/presentation/stage_sets_tab.dart'
     show
         MakeStoryOnStageSet,

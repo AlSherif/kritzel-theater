@@ -6,6 +6,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../ai_wishes/ai_wishes.dart' show aiWishLogProvider;
 import '../../stage_sets/stage_sets.dart';
 import '../../library/library.dart';
 import '../data/create_story_choices.dart';
@@ -39,6 +40,7 @@ final writeStoryProvider = Provider<WriteStory>((ref) => WriteStory(
       material: ref.watch(storyMaterialProvider),
       author: ref.watch(scriptAuthorProvider),
       library: ref.watch(storyLibraryProvider),
+      wishes: ref.watch(aiWishLogProvider),
     ));
 
 /// The labels of the fixed tag words (`TagCategory.fixedWords`) in [language] (`de`, `en`),
