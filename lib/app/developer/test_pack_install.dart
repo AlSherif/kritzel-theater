@@ -20,9 +20,11 @@ import '../../features/stories/stories.dart'
     show
         SampleStories,
         ScriptedStory,
+        StageSetLibrary,
         StoryId,
         StoryLibrary,
         sampleStoriesProvider,
+        stageSetLibraryProvider,
         storyLibraryProvider;
 import '../sample_install.dart';
 
@@ -67,8 +69,8 @@ final class TestPackFailed extends TestPackResult {
 }
 
 /// The folders "Load test stories" reads, in order: on Android the app's external files folder
-/// (`getExternalStorageDirectory()/test_pack`, reached by a plain `adb push` in every build
-/// mode; created here so a push right after finds it), then
+/// (`getExternalStorageDirectory()/test_pack`, reached by `adb` and a shell copy in every
+/// build mode; created here so a push right after finds it), then
 /// `getApplicationDocumentsDirectory()/test_pack` (iOS; Android's `run-as` fallback).
 Future<List<Directory>> testPackFolders() async {
   final folders = <Directory>[];
@@ -105,6 +107,7 @@ Future<TestPackResult> loadTestPack(ProviderContainer container,
     drawings: container.read(sampleDrawingsProvider),
     stories: container.read(sampleStoriesProvider),
     library: container.read(storyLibraryProvider),
+    stageSets: container.read(stageSetLibraryProvider),
     catalog: container.read(figureCatalogProvider),
   );
 }
@@ -114,7 +117,7 @@ Future<TestPackResult> loadTestPack(ProviderContainer container,
 /// 2. checks every listed file's size and SHA-256 and that its path stays inside the folder,
 ///    and that the pack holds no drawing and only `test-` ids, before anything changes (else
 ///    [TestPackFailed]);
-/// 3. deletes every stored story with the [testMark];
+/// 3. deletes every stored story with the [testMark] and every stored stage set with a `test-` id;
 /// 4. installs the app's own sample pack ([ownManifest] with [ownFiles]) again, with a memory
 ///    that remembers nothing, so deleted sample drawings and stage sets come back;
 /// 5. installs the test pack's stage sets and stories the same way;
@@ -126,6 +129,7 @@ Future<TestPackResult> installTestPack({
   required SampleDrawings drawings,
   required SampleStories stories,
   required StoryLibrary library,
+  required StageSetLibrary stageSets,
   required FigureCatalog catalog,
 }) async {
   Directory? folder;
@@ -166,6 +170,11 @@ Future<TestPackResult> installTestPack({
         await library.delete(summary.id);
         removed++;
       }
+    }
+    // The test stage sets too: a sample install never overwrites a stored one, so a changed
+    // stage set of a new pack would otherwise stay the old one.
+    for (final set in await stageSets.stageSets()) {
+      if (set.id.value.startsWith('test-')) await stageSets.delete(set.id);
     }
     const memory = _ForgetfulMemory();
     if (ownManifest != null) {

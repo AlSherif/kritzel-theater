@@ -7,7 +7,6 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/picture_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';

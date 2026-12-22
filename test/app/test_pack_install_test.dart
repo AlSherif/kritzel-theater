@@ -27,6 +27,7 @@ import 'package:kritzel_theater/features/stories/library/data/pack_sample_storie
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
@@ -52,11 +53,15 @@ Story _testStory(String id, {String figure = testFox}) {
 Future<void> _writePack(Directory folder, List<Story> stories,
     {void Function(Map<String, Uint8List> files)? tamper,
     List<Map<String, Object?>> extra = const [],
-    List<String>? ids}) async {
+    List<String>? ids,
+    StageSet? stageSet}) async {
   Uint8List json(Object? v) => Uint8List.fromList(utf8.encode(jsonEncode(v)));
   final files = <String, Uint8List>{
     for (final s in stories)
       'stories/${sampleStoryFile(s.id.value)}': json(encodeStory(s)),
+    if (stageSet != null)
+      'stories/${stageSet.id.value}.stage_set.json':
+          json(encodeSampleStageSet(stageSet)),
   };
   final entries = [
     for (final MapEntry(:key, :value) in files.entries)
@@ -78,7 +83,7 @@ Future<void> _writePack(Directory folder, List<Story> stories,
     'format': 1,
     'pack': 20261222,
     'drawings': const <String>[],
-    'stageSets': const <String>[],
+    'stageSets': [if (stageSet != null) stageSet.id.value],
     'stories': ids ?? [for (final s in stories) s.id.value],
     'home': const <String, String>{},
     'files': entries,
@@ -125,6 +130,7 @@ void main() {
             drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
         stories: PackSampleStories(PackSampleStageSets(stageSets), stories),
         library: stories,
+        stageSets: stageSets,
         catalog: drawings,
       );
 
@@ -169,6 +175,33 @@ void main() {
     expect(again.stories, 1);
     final ids = {for (final s in await stories.stories()) s.id.value};
     expect(ids, {testStory, 'test-new'});
+  });
+
+  test('a new pack replaces its test stage set', () async {
+    StageSet testSet(String title) {
+      final base = testSampleStageSet();
+      return StageSet(
+          id: const StageSetId('test-set'),
+          title: title,
+          setting: base.setting,
+          screens: base.screens,
+          createdAt: base.createdAt,
+          updatedAt: base.updatedAt);
+    }
+
+    await _writePack(folder('a'), [_testStory('test-one')],
+        stageSet: testSet('Erste'));
+    expect(await load([folder('a')]), isA<TestPackLoaded>());
+    expect((await stageSets.stageSet(const StageSetId('test-set')))?.title,
+        'Erste');
+
+    await _writePack(folder('a'), [_testStory('test-one')],
+        stageSet: testSet('Zweite'));
+    expect(await load([folder('a')]), isA<TestPackLoaded>());
+    expect((await stageSets.stageSet(const StageSetId('test-set')))?.title,
+        'Zweite');
+    // The samples' own stage set stays.
+    expect(await stageSets.stageSet(const StageSetId(testStageSet)), isNotNull);
   });
 
   group('refused before anything changes', () {

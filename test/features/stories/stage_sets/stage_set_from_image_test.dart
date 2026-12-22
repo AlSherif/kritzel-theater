@@ -6,7 +6,6 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show aiAccountConnectedProvider;
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_plates.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
     show takenOutFigures;
