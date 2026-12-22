@@ -92,6 +92,20 @@ Map<String, Object?> _story(
         'id': id,
         'place': place,
         'transition': n == 1 ? 'fade' : 'cut',
+        // Scene 2 is staged in the writer's format 2 (plan writer-looks): a sunset look and
+        // the optional window lit by a glow step.
+        if (n == 2)
+          'look': {
+            'weather': 'clear',
+            'time': 'sunset',
+            'timeStrength': 'normal',
+            'mood': '',
+            'season': '',
+            'lightOn': '',
+            'lightSources': 'auto',
+            'skyBodies': 'auto',
+            'variants': const [],
+          },
         'journey': false,
         'start': [
           {
@@ -115,6 +129,7 @@ Map<String, Object?> _story(
           _writerStep('enter', who: 'kiste', x: 0.7, y: 0.85, side: 'right'),
           _writerStep('bounce', who: 'lina', amount: 2),
           _writerStep('effect', who: 'stage', text: 'sparkle'),
+          if (n == 2) _writerStep('glow', who: 'window 1', text: 'warm'),
         ],
         'stageWish': n == 2 ? 'Die Kiste soll leuchten.' : '',
       };
@@ -333,8 +348,14 @@ void main() {
       final script = (story.content as ScriptedStory).script;
       expect(validateScript(script), isA<ValidScript>());
       expect(script.scenes.first.backdrop, isA<ScreenBackdrop>());
-      expect(sceneChecks(script).noWeather, isEmpty);
+      expect(endsMissing(script), isEmpty);
     }
+    final staging = written.toJson()['staging']! as Map<String, Object?>;
+    expect(staging['scenesWithLook'], 1);
+    expect(staging['times'], ['day', 'sunset']);
+    expect(staging['glowOnOptionalLights'], 1);
+    expect(staging['unknownLookIdsAfter'], 0);
+    expect(written.toJson()['unknownLookIdsBefore'], 0);
     final results =
         jsonDecode(File('${out.path}/results.json').readAsStringSync())
             as Map<String, Object?>;
@@ -402,8 +423,7 @@ void main() {
     ].join(', ')}');
   });
 
-  test('the live check counts missing end steps and scenes without weather',
-      () {
+  test('the live check counts missing end steps', () {
     Scene scene(String id, List<TimelineStep> steps) =>
         Scene(id: id, timeline: steps);
     const lina = RoleSpeaker(RoleId('lina'));
@@ -432,9 +452,7 @@ void main() {
         const StageEffectStep(StageEffectKind.day),
       ]),
     ]);
-    final checks = sceneChecks(script);
-    expect(checks.endsMissing, [2, 5]);
-    expect(checks.noWeather, [3]);
+    expect(endsMissing(script), [2, 5]);
   });
 
   test('the modifier runs: candidates and the prompts each run derives', () {

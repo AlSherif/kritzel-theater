@@ -18,13 +18,19 @@ import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
-    show placedStartScale;
+    show LightWords, placedStartScale, screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart'
+    as llm show readStory;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_format.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart'
+    show mapWrittenStory;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
+import '../features/stories/writing/look_vocabulary_fixture.dart'
+    show shippedLookChoices;
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
 import 'story_inputs.dart';
@@ -297,6 +303,42 @@ _DrawingText _drawingOf(InputPhoto? photo) {
   );
 }
 
+/// The light words of the six real photos (plan writer-looks): the light sources of
+/// `test/fixtures/drawings/real/lights.json` (the lighting spike's truth) as the scan's `light`
+/// words, its windows and screens among the optional finds as `optional` lights (they glow only
+/// with a glow step). The eval's inputs carry no light tags of their own.
+final Map<String, List<LightWords>> photoLights = () {
+  final file = File('test/fixtures/drawings/real/lights.json');
+  final photos = (jsonDecode(file.readAsStringSync())
+      as Map<String, Object?>)['photos']! as Map<String, Object?>;
+  return {
+    for (final MapEntry(:key, :value) in photos.entries)
+      key: [
+        for (final l in (value! as Map)['lights']! as List)
+          (kind: (l as Map)['kind']! as String, glow: const <String>[]),
+        for (final o in (value as Map)['optional']! as List)
+          if (((o as Map)['name']! as String).toLowerCase() case final n
+              when n.startsWith('window') || n.contains('screen'))
+            (
+              kind: n.startsWith('window') ? 'window' : 'other_light',
+              glow: const ['optional'],
+            ),
+      ],
+  };
+}();
+
+/// [sets]' screens' light words, by the photo each place shows.
+Map<ScreenRef, List<LightWords>> lightsOf(
+        List<StageSet> sets, List<InputPlace> places) =>
+    {
+      for (final set in sets)
+        for (final screen in set.screens)
+          for (final place in places)
+            if (place.id == screen.id.value &&
+                (photoLights[place.photo.name] ?? const []).isNotEmpty)
+              screenRefOf(set.id, screen.id): photoLights[place.photo.name]!,
+    };
+
 /// The app's request for [prompt] over [input].
 StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
     {Map<String, InputPhoto> photos = const {}}) {
@@ -314,6 +356,8 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
     language: prompt.language,
     stageSets: material.stageSets,
     facts: material.facts,
+    looks: shippedLookChoices,
+    lights: lightsOf(material.stageSets, input.places),
   );
 }
 
@@ -369,12 +413,14 @@ StoryRequestBuild libraryRequestOf(
       if (i.kind == InputKind.stageSet) i
   ];
   final facts = <FigureRef, FigureFacts>{};
+  final lights = <ScreenRef, List<LightWords>>{};
   final sets = <StageSet>[];
   final setCandidates = <StageSetCandidate>[];
   final figureCandidates = <FigureCandidate>[];
   for (final single in singles) {
     final material = inputMaterial(single);
     facts.addAll(material.facts);
+    lights.addAll(lightsOf(material.stageSets, single.places));
     final set = material.stageSets.single;
     sets.add(set);
     final photo = single.places.single.photo;
@@ -422,21 +468,13 @@ StoryRequestBuild libraryRequestOf(
     facts: facts,
     optionalStageSets: [for (final c in choice.stageSets) c.stageSet],
     optionalFigures: [for (final c in choice.figures) c.ref],
+    looks: shippedLookChoices,
+    lights: lights,
   );
 }
 
 // ---------------------------------------------------------------------------------------------
-// What the live check counts (Decisions 15 and 17).
-
-const _weatherKinds = {
-  StageEffectKind.day,
-  StageEffectKind.night,
-  StageEffectKind.light,
-  StageEffectKind.clouds,
-  StageEffectKind.rain,
-  StageEffectKind.snow,
-  StageEffectKind.wind,
-};
+// What the live check counts (Decision 15 of script-author; plan writer-looks, Decision 5).
 
 Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
   for (final step in steps) {
@@ -449,10 +487,9 @@ Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
 }
 
 /// Per [script]: the scenes (1-based) whose lines say that weather playing in the scene stops
-/// without an end step for it afterwards (Decision 15), and the scenes without a weather or
-/// light step (Decision 17).
-({List<int> endsMissing, List<int> noWeather}) sceneChecks(StoryScript script) {
-  final endsMissing = <int>[], noWeather = <int>[];
+/// without an end step for it afterwards (Decision 15).
+List<int> endsMissing(StoryScript script) {
+  final missingIn = <int>[];
   for (final (i, scene) in script.scenes.indexed) {
     final steps = _flat([...?scene.travel?.during, ...scene.timeline]).toList();
     // A kind is playing from its step until an end for it (or for all).
@@ -478,13 +515,135 @@ Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
         default:
       }
     }
-    if (missing) endsMissing.add(i + 1);
-    if (!steps
-        .any((s) => s is StageEffectStep && _weatherKinds.contains(s.kind))) {
-      noWeather.add(i + 1);
+    if (missing) missingIn.add(i + 1);
+  }
+  return missingIn;
+}
+
+/// The staging counts of a written [story] for [request] (plan writer-looks, Decision 5):
+/// scenes with a look and with a transition the answer chose; the distinct weathers, seasons
+/// and times (scene looks and look steps); the unknown look ids left; glows on optional lights
+/// (only a glow step lights them) and on other lights; magic glows (a role or figure glowing in
+/// a colour); directed lights, focus and look steps; the toolkit's uses (washes, custom
+/// particles) and the needs it left; the story's mood look and season and the variants used.
+Map<String, Object?> stagingCounts(StoryScript script, StoryRequest request,
+    {Map<String, Object?>? answer}) {
+  final weathers = <String>{}, seasons = <String>{}, times = <String>{};
+  final variants = <String>{};
+  var withLook = 0, glowOptional = 0, glowOtherLights = 0, glowUnknownLight = 0;
+  var magicGlows = 0, directed = 0, focus = 0, lookSteps = 0;
+  var washes = 0, customParticles = 0, magicParticles = 0;
+  final storySeason = script.look.season?.id;
+  if (storySeason != null) seasons.add(storySeason);
+  final places = {for (final p in request.places) p.ref: p};
+  for (final scene in script.scenes) {
+    final look = scene.look;
+    if (look != SceneLook()) withLook++;
+    weathers.add(look.weather.id);
+    times.add(look.time.id);
+    if (look.season case final s?) seasons.add(s.id);
+    for (final v in look.variants.values) {
+      variants.add(v.id);
+    }
+    final lights = switch (scene.backdrop) {
+      ScreenBackdrop(:final screen) => places[screen]?.lights ?? const [],
+      _ => const <LightWords>[],
+    };
+    for (final step in _flat([...?scene.travel?.during, ...scene.timeline])) {
+      switch (step) {
+        case LookStep(:final weather, :final time, :final season):
+          lookSteps++;
+          if (weather != null) weathers.add(weather.id);
+          if (time != null) times.add(time.id);
+          if (season != null) seasons.add(season.id);
+        case GlowStep(target: LightSourceTarget(:final kind, :final index)):
+          final ofKind = [
+            for (final l in lights)
+              if (_kindWord(l.kind) == kind.id) l
+          ];
+          if (index >= ofKind.length) {
+            if (kind.id != 'sun' && kind.id != 'moon') glowUnknownLight++;
+          } else if (ofKind[index].glow.contains('optional')) {
+            glowOptional++;
+          } else {
+            glowOtherLights++;
+          }
+        case GlowStep(:final colour?) when colour.id.isNotEmpty:
+          magicGlows++;
+        case LightStep():
+          directed++;
+        case FocusStep():
+          focus++;
+        case WashStep():
+          washes++;
+        case ParticlesStep(kind: ParticlesKind.custom):
+          customParticles++;
+        case ParticlesStep(kind: ParticlesKind.magic):
+          magicParticles++;
+        case StageEffectStep(:final variant?):
+          variants.add(variant.id);
+        default:
+      }
     }
   }
-  return (endsMissing: endsMissing, noWeather: noWeather);
+  final answered = (answer?['scenes'] as List?) ?? const [];
+  return {
+    'moodLook': script.look.mood?.id,
+    'season': storySeason,
+    'opening': _changeText(script.opening),
+    'closing': _changeText(script.closing),
+    'scenesWithLook': withLook,
+    'scenesWithTransition': answered
+        .where((s) =>
+            s is Map &&
+            s['transition'] is Map &&
+            ((s['transition'] as Map)['kind'] as String? ?? '').isNotEmpty)
+        .length,
+    'transitions': [for (final s in script.scenes) _changeText(s.transition)],
+    'weathers': weathers.toList()..sort(),
+    'seasons': seasons.toList()..sort(),
+    'times': times.toList()..sort(),
+    'variants': variants.toList()..sort(),
+    'unknownLookIdsAfter': unknownLookIds(script, request.looks).length,
+    'glowOnOptionalLights': glowOptional,
+    'glowOnOtherLights': glowOtherLights,
+    'glowOnMissingLights': glowUnknownLight,
+    'magicGlows': magicGlows,
+    'directedLights': directed,
+    'focusSteps': focus,
+    'lookSteps': lookSteps,
+    'toolkitWashes': washes,
+    'toolkitParticles': customParticles,
+    'magicParticles': magicParticles,
+    'onePlaceNoPrompt': request.brief.prompt == null &&
+        request.places.where((p) => !p.optional).length == 1,
+  };
+}
+
+String _changeText(SceneTransition t) => switch (t) {
+      Cut() => 'cut',
+      Pan() => 'pan',
+      Change(:final kind, :final pace) => '${kind.name}/${pace.name}',
+    };
+
+/// A light word as the theater's light kind (`other_light` → `otherLight`).
+String _kindWord(String word) => word.replaceAllMapped(
+    RegExp(r'_([a-z])'), (m) => m.group(1)!.toUpperCase());
+
+/// The unknown look ids of the first written answer of [calls] (before the repair round), or
+/// null when there was none to map.
+int? unknownBeforeRepair(List<StoryCall> calls, StoryRequest request) {
+  final first = calls
+      .where((c) => c.kind == 'story' && c.answer != null)
+      .map((c) => c.answer!)
+      .firstOrNull;
+  if (first == null) return null;
+  try {
+    final (:script, mapped: _) = mapWrittenStory(llm.readStory(first), request);
+    return unknownLookIds(script, request.looks).length;
+  } on Object {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -579,6 +738,9 @@ final class StoryJob {
   int? offeredFigures, offeredStageSets, usedFigures, usedStageSets;
   int? inputCharacters;
 
+  /// The request the job was written for (its looks and lights; plan writer-looks).
+  StoryRequest? request;
+
   String get key => '$model|${prompt.id}|${flow.name}';
 
   double get costUsd => calls.fold<double>(0, (s, c) => s + (c.costUsd ?? 0));
@@ -587,7 +749,7 @@ final class StoryJob {
 
   Map<String, Object?> toJson() {
     final script = story?.script;
-    final checks = script == null ? null : sceneChecks(script);
+    final request = this.request;
     return {
       'model': model,
       'prompt': prompt.id,
@@ -618,8 +780,12 @@ final class StoryJob {
       'answeredLook': story?.answer['look'],
       'needs': story?.needs,
       'takenFromBackground': story?.takenFromBackground.length,
-      'endsMissing': checks?.endsMissing,
-      'noWeather': checks?.noWeather,
+      'endsMissing': script == null ? null : endsMissing(script),
+      'unknownLookIdsBefore':
+          request == null ? null : unknownBeforeRepair(calls, request),
+      'staging': script == null || request == null
+          ? null
+          : stagingCounts(script, request, answer: story?.answer),
       'script': scriptPath,
       'requested': requested,
       'unchangedKept': unchangedKept,
@@ -819,11 +985,13 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
             ..unchangedKept = kept
             ..unchangedChanged = moved;
         }
-        final checks = sceneChecks(story.script);
         say('$model · ${job.prompt.id} · ${job.flow.name}: '
             '${story.script.scenes.length} scenes, ${story.sends} sends, '
             'look ${story.script.style.name}, mood ${story.script.mood.name}, '
-            'no weather ${checks.noWeather}, ends missing ${checks.endsMissing}, '
+            'weathers ${{
+          for (final s in story.script.scenes) s.look.weather.id
+        }}, '
+            'ends missing ${endsMissing(story.script)}, '
             '\$${job.costUsd.toStringAsFixed(4)}');
       } on AuthorProblem catch (problem) {
         job.failure = problem.runtimeType.toString();
@@ -865,7 +1033,8 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
             continue;
         }
         final written = StoryJob(model, prompt, Flow.write)
-          ..inputCharacters = request.inputText.length;
+          ..inputCharacters = request.inputText.length
+          ..request = request;
         if (request.hasOptional) {
           written
             ..offeredFigures = request.figures.where((f) => f.optional).length
@@ -895,7 +1064,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
                 c.at == 'first' ? scenes.first.id : scenes.last.id, c.request),
         ];
         await run(
-            StoryJob(model, prompt, Flow.change),
+            StoryJob(model, prompt, Flow.change)..request = request,
             () => author.change(request, story.script, changes,
                 title: story.title),
             before: story.script,
