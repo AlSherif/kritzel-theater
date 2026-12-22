@@ -80,11 +80,12 @@ void main() {
           'end rain',
           'play day',
           'end rain',
+          'play rainbow',
           'end rain',
           'end null',
         ]);
-    // What the format can't hold stays a wish.
-    expect(script.scenes.single.stageWish, 'rainbow over the clouds');
+    // A rainbow is a stage effect now (plan writer-looks); nothing is left for a wish.
+    expect(script.scenes.single.stageWish, isNull);
   });
 
   test('an end names only the weather of its own clause', () {
@@ -113,8 +114,9 @@ void main() {
   test('effect words: the exact ones first, then the free text', () {
     expect(stageEffectOf('night'), StageEffectKind.night);
     expect(stageEffectOf('Es wird Nacht'), StageEffectKind.night);
-    expect(stageEffectOf('thunder and lightning'), isNull);
-    expect(stageEffectOf('a rainbow'), isNull);
+    expect(stageEffectOf('thunder and lightning'), StageEffectKind.thunder);
+    expect(stageEffectOf('a rainbow'), StageEffectKind.rainbow);
+    expect(stageEffectOf('the stage shakes'), isNull);
     expect(figureEffectOf('fall over'), FigureEffectKind.fallOver);
     expect(figureEffectOf('hüpft'), FigureEffectKind.hop);
     expect(figureEffectOf('a song'), isNull);
@@ -123,6 +125,7 @@ void main() {
     }
     expect(lastingEffectsIn('rain and wind'),
         [StageEffectKind.rain, StageEffectKind.wind]);
-    expect(lastingEffectsIn('the rainbow'), isEmpty);
+    expect(lastingEffectsIn('the rainbow'), [StageEffectKind.rainbow]);
+    expect(lastingEffectsIn('the rain'), [StageEffectKind.rain]);
   });
 }

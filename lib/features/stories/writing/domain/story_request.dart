@@ -20,11 +20,11 @@ import 'own_lines.dart';
 import 'story_modifiers.dart';
 
 /// The longest input text a request may carry, in characters: with the writer's longest
-/// instructions (about 7,500 with the staging part, plan writer-looks) it stays under the
+/// instructions (about 8,700 with the staging part, plan writer-looks) it stays under the
 /// gateway's 20,000-character limit (`writing/data` checks the sum in a test). The spike's
 /// inputs measure 2,000 to 7,100, plus the looks (at most about 3,000, [lookChoicesCap]); the
 /// whole library of six photos (14,500) is too much: the family picks fewer.
-const maxStoryInputCharacters = 12500;
+const maxStoryInputCharacters = 11300;
 
 /// The place id of an empty paper stage (a scene that plays on no screen).
 const paperPlace = 'paper';

@@ -3,17 +3,19 @@
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../../script/script.dart';
+import 'staging_format.dart';
 
 // The writer's LLM format (plan script-author, Decision 2): the answer's schema in the portable
 // subset, the limits asked for and stored, and the words of its effects. Grown from the story
 // spike's prototype (`test/eval/story_format.dart`, review B8): together groups instead of
 // `withPrevious`, an `end` step for lasting effects (Decision 15), the look per story (Decision
 // 13), entrances up and down at a size (format v3), places and figures by the request's opaque
-// ids, scene ids for the change round.
+// ids, scene ids for the change round. Version 2 (plan writer-looks) stages format v5: the
+// staging fields and the lighting steps come from `staging_format.dart`.
 
 /// The version of this format (what the model is asked and answers); stored nowhere, raised
 /// when the schema or the meaning of a field changes (the eval's records name it).
-const storyLlmFormatVersion = 1;
+const storyLlmFormatVersion = 2;
 
 /// The longest text stored per answer field, in code points: far above what the instructions
 /// ask for ([askedLimits]); an answer over them is refused, never cut (owner, 2026-12-15). The
@@ -57,6 +59,7 @@ const stepActions = [
   'transform',
   'effect',
   'end',
+  ...lightingActions,
 ];
 
 /// The action of a together group (only in a scene's steps, not inside a group).
@@ -64,8 +67,8 @@ const togetherAction = 'together';
 
 const stepSides = ['left', 'right', 'top', 'bottom', 'none'];
 
-/// The scene transitions the writer picks: no curtain (owner, 2026-12-19: "Curtains: gone
-/// everywhere").
+/// The scene transitions an older answer (format 1) names: no curtain (owner, 2026-12-19:
+/// "Curtains: gone everywhere"); format 2 answers a transition object (`transitionSchema`).
 const sceneTransitions = ['fade', 'cut', 'pan'];
 
 /// The writer's `fade` as a scene change (format v5): a fade through paper at the normal pace,
@@ -92,6 +95,8 @@ const stageEffectWords = [
   'wind',
   'snow',
   'sparkle',
+  'thunder',
+  'rainbow',
 ];
 const figureEffectWords = [
   'bow',
@@ -119,6 +124,7 @@ Map<String, Map<String, Object?>> _stepFields() => {
       'side': PortableSchema.choice(stepSides),
       'seconds': PortableSchema.number,
       'amount': PortableSchema.number,
+      ...stagingStepFields(),
     };
 
 /// A step inside a together group.
@@ -144,7 +150,7 @@ final sceneSchema = PortableSchema.object({
   'scene': PortableSchema.integer,
   'id': PortableSchema.text,
   'place': PortableSchema.text,
-  'transition': PortableSchema.choice(sceneTransitions),
+  ...stagingSceneFields(),
   'journey': PortableSchema.boolean,
   'start': PortableSchema.list(startSchema),
   'steps': PortableSchema.list(stepSchema),
@@ -171,26 +177,25 @@ final storySchema = PortableSchema.object({
   'title': PortableSchema.text,
   'mood': PortableSchema.choice(storyMoods),
   'look': PortableSchema.choice(storyLooks),
+  ...stagingStoryFields(),
   'outline': PortableSchema.list(outlineSchema),
   'cast': PortableSchema.list(castSchema),
   'scenes': PortableSchema.list(sceneSchema),
 });
 
 /// The stage effect a word or free text names (English or German), the exact words first; null
-/// for one the stage has no kind for (thunder, a rainbow, a shaking stage stay free text).
+/// for one the stage has no kind for (a shaking stage stays free text).
 StageEffectKind? stageEffectOf(String effect) {
   final text = effect.trim().toLowerCase();
   for (final kind in StageEffectKind.values) {
-    // Thunder and the rainbow (format v5) stay free text until the writer stages looks (plan
-    // writer-looks).
     if (text == kind.name && stageEffectWords.contains(kind.name)) return kind;
   }
   return switch (text) {
-    _
-        when RegExp(
-                r'thunder|lightning|gewitter|blitz|donner|rainbow|regenbogen|shak|wackel|beb')
-            .hasMatch(text) =>
-      null,
+    _ when RegExp(r'rainbow|regenbogen').hasMatch(text) =>
+      StageEffectKind.rainbow,
+    _ when RegExp(r'thunder|lightning|gewitter|blitz|donner').hasMatch(text) =>
+      StageEffectKind.thunder,
+    _ when RegExp(r'shak|wackel|beb').hasMatch(text) => null,
     _ when RegExp(r'night|dark|nacht|dunkel|evening|abend').hasMatch(text) =>
       StageEffectKind.night,
     _
@@ -226,6 +231,7 @@ List<StageEffectKind> lastingEffectsIn(String text) {
       (StageEffectKind.wind, r'\bwind(?!ow)|\bstorm|\bsturm|\bbreeze'),
       (StageEffectKind.clouds, r'\bcloud|wolke|\bfog\b|nebel'),
       (StageEffectKind.snow, r'\bsnow|schnee'),
+      (StageEffectKind.rainbow, r'rainbow|regenbogen'),
     ])
       if (RegExp(words).hasMatch(lower)) kind,
   ];

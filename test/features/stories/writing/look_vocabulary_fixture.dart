@@ -25,3 +25,9 @@ Future<LookChoices> choicesOf(LookVocabulary vocabulary) async => LookChoices({
 
 /// The shipped looks as a request's choices.
 Future<LookChoices> shippedChoices() => choicesOf(shippedVocabulary);
+
+/// The shipped looks as a request's choices, read at once.
+final shippedLookChoices = LookChoices({
+  for (final axis in LookAxis.values)
+    axis: lookEntries(shippedLookCatalog, axis),
+});
