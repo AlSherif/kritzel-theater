@@ -181,6 +181,9 @@ class LibraryStoryGateway implements AiGateway {
   final texts = <String>[];
   String castName = 'Owl';
 
+  /// Each scene's look words (the LLM format's `look`); null: none written.
+  String? sceneLook;
+
   @override
   Future<CostEstimate?> estimate(AiRequest request) async =>
       const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
@@ -222,6 +225,7 @@ class LibraryStoryGateway implements AiGateway {
           ],
           'steps': steps,
           'stageWish': '',
+          if (sceneLook != null) 'look': sceneLook,
         };
     final json = <String, Object?>{
       'title': 'The party in the library',
