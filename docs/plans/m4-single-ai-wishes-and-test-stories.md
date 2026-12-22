@@ -821,3 +821,12 @@ Approved by the owner on 2026-12-22 (revision 2 applies the answers).
 - T4 done: `AiWishesScreen` (Copy, Clear with confirmation, empty state), the stories barrel export, the hub entry
   `settingsAiWishes` after the AI settings; widget tests at the four sizes in EN and DE; the hub test also checks
   that no developer entry shows without the define.
+- T5 done (code in `0fdb31a`): `lib/app/developer/` (`kritzelDev`, `installTestPack`/`loadTestPack`,
+  `DeveloperScreen`/`DeveloperEntry`), the hub's one line, the guard test, `scripts/check_release_bundle.py`,
+  `scripts/dev_build.py`. Adjustments: the loader also refuses a pack with drawings or with an id not starting with
+  `test-` (so a pack can't shadow a real sample), and serves only the files it verified (read once, from memory);
+  the guard's "no file in lib/ names test/fixtures…" rule skips comment lines (two existing comments point at
+  `test/fixtures/drawings/real`); `developer_build.dart`'s doc comment avoids writing the define as `NAME=value` so the
+  file passes the switch scan without an allowlist entry. Local checks: `check_release_bundle.py --self-test`
+  passed (6 cases); `flutter build apk --release` → "554 files, 173 Flutter assets, 3 AOT binaries, 54 fixture
+  hashes … OK"; `dev_build.py apk --mode release` → FAIL on the marker in all three `libapp.so` (exit 1), as expected.
