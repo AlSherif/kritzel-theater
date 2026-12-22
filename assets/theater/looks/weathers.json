@@ -1,7 +1,7 @@
 {
   "format": "kritzel-theater.looks",
   "version": 1,
-  "description": "The scene weathers (the lighting spike's eight, revision 3, now data; plan looks-spike, item 9; draft). 'grade' is the day's, 'nightGrade' the night's where it differs; 'glow' and 'stars' are factors on the glows and the night's stars; 'streams' the falling weather it plays for the whole scene; 'variants' its default effect variants (a mood look's or the writer's pick comes first).",
+  "description": "The scene weathers (the lighting spike's eight, revision 3, now data; plan looks-spike, item 9; shipped since plan scene-looks). 'grade' is the day's, 'nightGrade' the night's where it differs; 'glow' and 'stars' are factors on the glows and the night's stars; 'streams' the falling weather it plays for the whole scene; 'variants' its default effect variants (a mood look's or the writer's pick comes first).",
   "definitions": [
     {
       "id": "neutral",

@@ -62,6 +62,8 @@ flutter:
     - assets/samples/
     - assets/samples/drawings/
     - assets/samples/stories/
+    # The theater's look definitions (plan scene-looks, ADR-0028).
+    - assets/theater/looks/
   # The effects spike's light shader (plan effects-spike, Decision 3): crayon-hatched night.
   shaders:
     - shaders/paper_light.frag

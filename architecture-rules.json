@@ -42,8 +42,9 @@
     },
     "theater": {
       "effects": [],
-      "stage": ["effects"],
-      "performance": ["stage", "effects"]
+      "looks": ["effects"],
+      "stage": ["effects", "looks"],
+      "performance": ["stage", "effects", "looks"]
     }
   },
   "partDiagrams": {

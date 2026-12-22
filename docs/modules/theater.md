@@ -30,11 +30,15 @@ flowchart LR
   subgraph theater_["theater (level-1 block; public entry theater.dart)"]
     performance["performance<br/>Play, Try on stage, Play through<br/>TheaterStoryStage, StageTheaterImages<br/>show builders (domain)"]
     stage["stage<br/>TimelineRunner, StagePort, TheaterImages, TheaterClips<br/>TheaterGame, figures, captions, TheaterScreen<br/>stage settings"]
-    effects["effects<br/>looks, palettes, replacedBy, ParticleBudget (domain)<br/>stage and figure effects, StageGeometry"]
+    looks["looks<br/>LookCatalog, LookSource, resolveSceneLook (domain)<br/>BundledLookSource, the definitions' codec (data)<br/>lookCatalogProvider, TheaterLookVocabulary"]
+    effects["effects<br/>looks, palettes, replacedBy, ParticleBudget, StageLook (domain)<br/>stage and figure effects, StageGeometry"]
   end
   performance --> stage
   performance --> effects
+  performance --> looks
   stage --> effects
+  stage --> looks
+  looks --> effects
 ```
 
 | Part | Holds | Uses |
