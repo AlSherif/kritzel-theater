@@ -2,6 +2,7 @@
 
 import 'backdrop.dart';
 import 'json_extras.dart';
+import 'scene_look.dart';
 import 'script_limits.dart';
 import 'timeline_step.dart';
 
@@ -16,6 +17,9 @@ class StoryScript {
     required List<Scene> scenes,
     this.mood = StoryMood.cheerful,
     this.style = StoryStyle.paper,
+    this.look = StoryLook.plain,
+    this.opening = Change.opening,
+    this.closing = Change.closing,
     this.extras = JsonExtras.empty,
   })  : cast = List.unmodifiable(cast),
         scenes = List.unmodifiable(scenes);
@@ -31,6 +35,39 @@ class StoryScript {
 
   /// How its effects are drawn (ADR-0022).
   final StoryStyle style;
+
+  /// The story's mood look and season (format v5); a scene may override them.
+  final StoryLook look;
+
+  /// How the show opens from dark (format v5; never a cross-fade). The first scene's own
+  /// transition is covered by it and not played.
+  final Change opening;
+
+  /// How the show ends: to dark, staying dark until the player leaves (format v5; never a
+  /// cross-fade).
+  final Change closing;
+
+  /// A copy with the given fields changed; the lists and everything this version doesn't know
+  /// stay.
+  StoryScript copyWith({
+    List<CastMember>? cast,
+    List<Scene>? scenes,
+    StoryMood? mood,
+    StoryStyle? style,
+    StoryLook? look,
+    Change? opening,
+    Change? closing,
+  }) =>
+      StoryScript(
+        cast: cast ?? this.cast,
+        scenes: scenes ?? this.scenes,
+        mood: mood ?? this.mood,
+        style: style ?? this.style,
+        look: look ?? this.look,
+        opening: opening ?? this.opening,
+        closing: closing ?? this.closing,
+        extras: extras,
+      );
 
   /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
   final JsonExtras extras;
@@ -95,21 +132,27 @@ class Voice {
 class Scene {
   Scene({
     required this.id,
-    this.transition = const Curtain(),
+    this.transition = Change.between,
+    SceneLook? look,
     Backdrop? backdrop,
     List<Placement> onStage = const [],
     this.travel,
     List<TimelineStep> timeline = const [],
     this.stageWish,
     this.extras = JsonExtras.empty,
-  })  : backdrop = backdrop ?? Backdrop.paper,
+  })  : look = look ?? SceneLook.plain,
+        backdrop = backdrop ?? Backdrop.paper,
         onStage = List.unmodifiable(onStage),
         timeline = List.unmodifiable(timeline);
 
   final String id;
 
-  /// How this scene is entered. The first scene's transition is how the show opens.
+  /// How this scene is entered from the scene before. The first scene's transition is covered
+  /// by the story's opening and not played.
   final SceneTransition transition;
+
+  /// The scene's weather, time of day and lights (format v5).
+  final SceneLook look;
 
   /// The static backdrop the interaction takes place on (empty paper when not given).
   final Backdrop backdrop;
@@ -129,6 +172,29 @@ class Scene {
 
   /// Unknown keys of this object as read, written back unchanged (ADR-0026; format v4).
   final JsonExtras extras;
+
+  /// This scene with the given fields changed; everything else, what this version doesn't know
+  /// included, stays.
+  Scene copyWith({
+    SceneTransition? transition,
+    SceneLook? look,
+    Backdrop? backdrop,
+    List<Placement>? onStage,
+    Travel? Function()? travel,
+    List<TimelineStep>? timeline,
+    String? Function()? stageWish,
+  }) =>
+      Scene(
+        id: id,
+        transition: transition ?? this.transition,
+        look: look ?? this.look,
+        backdrop: backdrop ?? this.backdrop,
+        onStage: onStage ?? this.onStage,
+        travel: travel == null ? this.travel : travel(),
+        timeline: timeline ?? this.timeline,
+        stageWish: stageWish == null ? this.stageWish : stageWish(),
+        extras: extras,
+      );
 }
 
 /// Where a role stands when a scene starts, at which size and with which figure.

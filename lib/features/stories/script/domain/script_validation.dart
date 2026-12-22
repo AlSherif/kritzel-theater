@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'backdrop.dart';
+import 'lighting.dart';
+import 'look_id.dart';
+import 'scene_look.dart';
 import 'script_length.dart';
 import 'script_limits.dart';
 import 'story_script.dart';
@@ -34,8 +37,14 @@ final class InvalidScript extends ScriptValidation {
 }
 
 /// The part of a scene an issue is in.
+///
+/// The story's opening and closing (format v5) are reported with no scene, as [transition] with
+/// index 0 (the opening) or 1 (the closing); the story's own look with no scene as [look].
 enum ScenePart {
   transition,
+
+  /// The scene's look (format v5).
+  look,
   backdrop,
   onStage,
   travelTile,
@@ -155,6 +164,22 @@ enum ScriptIssueKind {
   /// sparkle.
   parameterOutOfRange,
 
+  /// A look id (a weather, season, time, mood, variant, colour or preset; format v5) or a
+  /// variant's renderer that doesn't have the form of one ([LookId.isWellFormed]).
+  malformedLookId,
+
+  /// A [ChangeKind.crossFade] as the story's opening or closing (it needs a scene before it).
+  crossFadeNotBetween,
+
+  /// A scene with more than [ScriptLimits.maxLightingSteps] lighting steps, more than
+  /// [ScriptLimits.maxToolkitUses] washes and custom particles, or more than
+  /// [ScriptLimits.maxSceneVariants] variants.
+  tooManyLightingSteps,
+
+  /// A glow, focus, light or particles on a role that isn't on stage (warning: it plays
+  /// nothing).
+  lightTargetNotOnStage(blocking: false),
+
   /// A [TogetherStep] with fewer than two children.
   togetherTooSmall,
 
@@ -253,6 +278,22 @@ class _Validator {
           !_within(
               member.voice.speed, ScriptLimits.minVoice, ScriptLimits.maxVoice),
     );
+
+    final look = script.look;
+    if (!look.mood.wellFormed || !look.season.wellFormed) {
+      issues.add(const ScriptIssue(ScriptIssueKind.malformedLookId,
+          part: ScenePart.look));
+    }
+    for (final (i, show) in [script.opening, script.closing].indexed) {
+      void report(ScriptIssueKind kind) =>
+          issues.add(ScriptIssue(kind, part: ScenePart.transition, index: i));
+      if (show.kind == ChangeKind.crossFade) {
+        report(ScriptIssueKind.crossFadeNotBetween);
+      }
+      if (show.at case final at? when !_onStageArea(at)) {
+        report(ScriptIssueKind.positionOutOfRange);
+      }
+    }
   }
 
   void _checkScene(int s, Scene scene, Set<String> sceneIds) {
@@ -281,6 +322,17 @@ class _Validator {
     if (transition is! Cut &&
         !_validDuration(transition.duration, ScriptLimits.maxStepDuration)) {
       add(ScriptIssueKind.durationOutOfRange, part: ScenePart.transition);
+    }
+    if (transition case Change(:final at?) when !_onStageArea(at)) {
+      add(ScriptIssueKind.positionOutOfRange, part: ScenePart.transition);
+    }
+    _checkLook(scene.look,
+        (kind, {role}) => add(kind, part: ScenePart.look, role: role));
+    final lighting =
+        _lightingCounts([...?scene.travel?.during, ...scene.timeline]);
+    if (lighting.steps > ScriptLimits.maxLightingSteps ||
+        lighting.toolkit > ScriptLimits.maxToolkitUses) {
+      add(ScriptIssueKind.tooManyLightingSteps);
     }
 
     _checkBackdrop(scene.backdrop,
@@ -339,6 +391,27 @@ class _Validator {
       }
     }
     _checkSteps(s, ScenePart.timeline, scene.timeline, stage);
+  }
+
+  void _checkLook(SceneLook look, _Report report) {
+    final ids = [
+      look.weather,
+      look.time,
+      if (look.mood case final mood?) mood,
+      if (look.season case final season?) season,
+      ...look.variants.values,
+    ];
+    final renderers = look.variants.keys.every(
+        (renderer) => LookId.isWellFormed(renderer) && !renderer.contains('.'));
+    if (!renderers || ids.any((id) => !id.wellFormed)) {
+      report(ScriptIssueKind.malformedLookId);
+    }
+    if (look.variants.length > ScriptLimits.maxSceneVariants) {
+      report(ScriptIssueKind.tooManyLightingSteps);
+    }
+    if (look.lightOn case final role? when !roles.contains(role)) {
+      report(ScriptIssueKind.unknownRole, role: role);
+    }
   }
 
   void _checkBackdrop(Backdrop backdrop,
@@ -489,14 +562,104 @@ class _Validator {
           report(ScriptIssueKind.durationOutOfRange);
         }
       case StageEffectEnd(:final kind):
-        if (kind == StageEffectKind.sparkle) {
+        if (kind == StageEffectKind.sparkle ||
+            kind == StageEffectKind.thunder) {
           report(ScriptIssueKind.parameterOutOfRange);
         }
+      case LookStep():
+        final ids = [
+          if (step.weather case final id?) id,
+          if (step.time case final id?) id,
+          if (step.season case final id?) id,
+          if (step.mood case final id?) id,
+        ];
+        if (ids.any((id) => !id.wellFormed)) {
+          report(ScriptIssueKind.malformedLookId);
+        }
+        if (!step.changesSomething) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
+      case GlowStep(:final target, :final colour):
+        _checkTarget(target, stage, report);
+        if (colour != null && !colour.wellFormed) {
+          report(ScriptIssueKind.malformedLookId);
+        }
+      case FocusStep(:final target, :final strength):
+        _checkTarget(target, stage, report);
+        if (strength == LookStrength.off) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
+      case LightStep(:final from, :final to, :final colour, :final strength):
+        _checkTarget(from, stage, report);
+        _checkTarget(to, stage, report);
+        if (!colour.wellFormed) report(ScriptIssueKind.malformedLookId);
+        if (strength == LookStrength.off) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
+      case ParticlesStep(
+          :final kind,
+          :final from,
+          :final to,
+          :final directionDeg,
+          :final strength,
+          :final spec,
+        ):
+        if (from != null) _checkTarget(from, stage, report);
+        if (to != null) _checkTarget(to, stage, report);
+        final custom = kind == ParticlesKind.custom;
+        if (strength == LookStrength.off ||
+            (directionDeg != null && !directionDeg.isFinite) ||
+            custom != (spec != null) ||
+            (kind != ParticlesKind.custom && from == null) ||
+            (kind == ParticlesKind.magic && to == null) ||
+            (spec != null && !_particlesInRange(spec))) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
+        if (spec?.preset case final preset? when !preset.wellFormed) {
+          report(ScriptIssueKind.malformedLookId);
+        }
+      case WashStep(:final spec, :final strength):
+        if (spec.target case final target?) _checkTarget(target, stage, report);
+        if (!_within(strength, 0, WashSpec.maxStrength(spec.blend)) ||
+            !_within(spec.colours.length, 2, 5) ||
+            spec.colours.any((c) => !_within(c, 0, 0xFFFFFFFF)) ||
+            !_within(spec.speed, 0, 12) ||
+            !spec.angleDeg.isFinite ||
+            (spec.region == WashRegion.target) != (spec.target != null)) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
+        if (spec.preset case final preset? when !preset.wellFormed) {
+          report(ScriptIssueKind.malformedLookId);
+        }
+      case LightingEnd(:final target):
+        if (target != null) _checkTarget(target, stage, report, endsOnly: true);
       case TogetherStep():
         // Groups are checked by _checkTogether; nested groups only report nestedTogether.
         break;
       case OpaqueStep():
         // A step this app can't show is valid and skipped when the story plays (ADR-0026).
+        break;
+    }
+  }
+
+  /// A lighting step's target: a role must be in the cast (on stage, else a warning), a point on
+  /// the stage, a light source's index not negative; the ids well-formed. An end step only
+  /// needs a role in the cast.
+  void _checkTarget(LightTarget target, Set<RoleId> stage, _Report report,
+      {bool endsOnly = false}) {
+    switch (target) {
+      case RoleTarget(:final role):
+        if (!roles.contains(role)) {
+          report(ScriptIssueKind.unknownRole, role: role);
+        } else if (!endsOnly && !stage.contains(role)) {
+          report(ScriptIssueKind.lightTargetNotOnStage, role: role);
+        }
+      case PointTarget(:final at):
+        _checkPosition(at, report);
+      case LightSourceTarget(:final kind, :final index):
+        if (!kind.wellFormed) report(ScriptIssueKind.malformedLookId);
+        if (index < 0) report(ScriptIssueKind.parameterOutOfRange);
+      case FigureTarget():
         break;
     }
   }
@@ -540,6 +703,13 @@ RoleId? _roleOf(TimelineStep step) => switch (step) {
       TogetherStep() ||
       StageEffectStep() ||
       StageEffectEnd() ||
+      LookStep() ||
+      GlowStep() ||
+      FocusStep() ||
+      LightStep() ||
+      ParticlesStep() ||
+      WashStep() ||
+      LightingEnd() ||
       OpaqueStep() =>
         null,
       EnterStep(:final role) ||
@@ -548,6 +718,58 @@ RoleId? _roleOf(TimelineStep step) => switch (step) {
         role,
       GestureStep(:final role) => role,
     };
+
+/// The lighting steps among [steps] (their groups' children included) and the toolkit uses
+/// (washes and custom particles) among them.
+({int steps, int toolkit}) _lightingCounts(List<TimelineStep> steps) {
+  var lighting = 0, toolkit = 0;
+  void count(List<TimelineStep> steps) {
+    for (final step in steps) {
+      switch (step) {
+        case TogetherStep(:final steps):
+          count(steps);
+        case WashStep() || ParticlesStep(kind: ParticlesKind.custom):
+          lighting++;
+          toolkit++;
+        case LookStep() ||
+              GlowStep() ||
+              FocusStep() ||
+              LightStep() ||
+              ParticlesStep() ||
+              LightingEnd():
+          lighting++;
+        default:
+          break;
+      }
+    }
+  }
+
+  count(steps);
+  return (steps: lighting, toolkit: toolkit);
+}
+
+/// Whether custom particles stay in the toolkit's ranges (the looks spike's lab) and within the
+/// budget of [ParticleSpec.maxAlive] alive at once.
+bool _particlesInRange(ParticleSpec spec) {
+  final lifetime = spec.lifetime;
+  final duration = spec.duration;
+  return _within(spec.colours.length, 0, 5) &&
+      spec.colours.every((c) => _within(c, 0, 0xFFFFFFFF)) &&
+      (spec.shape == ParticleShape.sprite) == (spec.sprite != null) &&
+      _within(spec.speed, 10, 900) &&
+      (spec.directionDeg == null || spec.directionDeg!.isFinite) &&
+      _within(spec.rate, 1, 60) &&
+      _within(spec.reach, 40, 2400) &&
+      (lifetime == null || _within(lifetime, 0.4, 10)) &&
+      _within(spec.spread, 0, 360) &&
+      _within(spec.gravity, -600, 1200) &&
+      _within(spec.size, 10, spec.shape == ParticleShape.sprite ? 90 : 140) &&
+      _within(spec.spin, 0, 8) &&
+      (duration == null ||
+          (duration >= const Duration(milliseconds: 500) &&
+              duration <= ScriptLimits.maxEffectDuration)) &&
+      spec.alive <= ParticleSpec.maxAlive;
+}
 
 /// Inclusive range check; NaN is out of range.
 bool _within(num value, num min, num max) => value >= min && value <= max;

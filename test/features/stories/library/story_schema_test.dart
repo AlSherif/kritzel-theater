@@ -16,9 +16,9 @@ void main() {
           'lib/features/stories/library/data/schema/story.v$version.schema.json')
       .readAsStringSync()) as Object);
 
-  group('version 4', () {
+  group('version 5', () {
     late JsonSchema schema;
-    setUpAll(() => schema = load(4));
+    setUpAll(() => schema = load(5));
 
     test('the schema loads as draft 2020-12', () {
       expect(schema.schemaVersion, SchemaVersion.draft2020_12);
@@ -30,6 +30,11 @@ void main() {
         expect(result.isValid, isTrue, reason: result.errors.join('\n'));
       });
     }
+
+    test('the fixture a version 4 app must open is valid', () {
+      final result = schema.validate(newerForV4('sample_show.json'));
+      expect(result.isValid, isTrue, reason: result.errors.join('\n'));
+    });
 
     for (final name in badFixtures.keys) {
       test('bad fixture $name is invalid', () {
@@ -51,16 +56,58 @@ void main() {
       final timeline = (script['scenes'] as List).first['timeline'] as List;
       timeline.add({'type': 'dance'});
       expect(schema.validate(json).isValid, isTrue);
-      timeline.add({'type': 'wait'});
+      timeline.add({'type': 'glow'});
       expect(schema.validate(json).isValid, isFalse);
     });
+
+    test(
+        'a closed value of a change or look is kept; a malformed look id is not',
+        () {
+      final json = good('minimal.json') as Map<String, Object?>;
+      final script =
+          ((json['story'] as Map)['content'] as Map)['script'] as Map;
+      (script['opening'] as Map)['kind'] = 'swirl';
+      expect(schema.validate(json).isValid, isTrue);
+      (script['look'] as Map)['mood'] = 'Not an id';
+      expect(schema.validate(json).isValid, isFalse);
+    });
+
+    test('a version 4 fixture is not a version 5 document', () {
+      expect(schema.validate(good('full.json', version: 4)).isValid, isFalse);
+    });
+
+    test('a newer document is not a version 5 document', () {
+      expect(schema.validate(good(newerFixture)).isValid, isFalse);
+    });
+  });
+
+  group('version 4', () {
+    late JsonSchema schema;
+    setUpAll(() => schema = load(4));
+
+    test('the schema loads as draft 2020-12', () {
+      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
+    });
+
+    for (final name in v4GoodFixtures) {
+      test('good fixture $name is valid', () {
+        final result = schema.validate(good(name, version: 4));
+        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
+      });
+    }
+
+    for (final name in [...v4BadFixtures.keys, 'unknown_effect_kind.json']) {
+      test('bad fixture $name is invalid', () {
+        expect(schema.validate(bad(name, version: 4)).isValid, isFalse);
+      });
+    }
 
     test('a version 3 fixture is not a version 4 document', () {
       expect(schema.validate(good('full.json', version: 3)).isValid, isFalse);
     });
 
-    test('a newer document is not a version 4 document', () {
-      expect(schema.validate(good(newerFixture)).isValid, isFalse);
+    test('a version 5 fixture is not a version 4 document', () {
+      expect(schema.validate(good('full.json')).isValid, isFalse);
     });
   });
 

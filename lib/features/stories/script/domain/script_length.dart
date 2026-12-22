@@ -6,18 +6,22 @@ import 'timeline_step.dart';
 
 /// Estimated playing time of [script].
 ///
-/// Sum over scenes of: transition duration + travel phase (the longer of the scroll and its
+/// The story's opening and closing (by their pace), plus the sum over scenes of: transition
+/// duration (not the first scene's: the opening covers it) + travel phase (the longer of the scroll and its
 /// `during` steps) + timeline steps. A line takes its word count at [ScriptLimits.wordsPerMinute]
 /// times the speaker's voice speed (narrator and unknown roles: 1.0); a [TogetherStep] takes its
 /// longest child; a stage effect takes its step's length ([StageEffectStep.stepDuration]), its
-/// end none; every other step takes its duration. Recordings don't change the estimate.
+/// end none; a look step takes its pace, the other lighting steps none (a focus lasts a line);
+/// every other step takes its duration. Recordings don't change the estimate.
 Duration estimateLength(StoryScript script) {
   final speeds = {
     for (final member in script.cast) member.id: member.voice.speed
   };
-  var total = Duration.zero;
-  for (final scene in script.scenes) {
-    total += scene.transition.duration;
+  var total = script.scenes.isEmpty
+      ? Duration.zero
+      : script.opening.duration + script.closing.duration;
+  for (final (i, scene) in script.scenes.indexed) {
+    if (i > 0) total += scene.transition.duration;
     final travel = scene.travel;
     if (travel != null) {
       final during = _sum(travel.during, speeds);
@@ -51,6 +55,14 @@ Duration _stepLength(TimelineStep step, Map<RoleId, double> speeds) =>
       GestureStep(:final duration) => duration,
       StageEffectStep() => step.stepDuration,
       StageEffectEnd() => Duration.zero,
+      LookStep(:final pace) => pace.duration,
+      GlowStep() ||
+      FocusStep() ||
+      LightStep() ||
+      ParticlesStep() ||
+      WashStep() ||
+      LightingEnd() =>
+        Duration.zero,
       // Skipped when the story plays (ADR-0026).
       OpaqueStep() => Duration.zero,
     };

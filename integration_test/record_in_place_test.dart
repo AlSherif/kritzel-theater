@@ -180,7 +180,7 @@ void main() {
           SayStep(const Narrator(), _line1),
           SayStep(const Narrator(), _line2),
         ]),
-        Scene(id: 'two', transition: const Curtain(), timeline: [
+        Scene(id: 'two', transition: Change.between, timeline: [
           SayStep(const Narrator(), _line3),
           SayStep(const Narrator(), _line4),
         ]),

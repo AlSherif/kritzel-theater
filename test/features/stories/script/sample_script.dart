@@ -29,11 +29,12 @@ const owlMember = CastMember(
 );
 
 /// A script within all caps: an image backdrop, a composed canvas entered with a pan, and a
-/// travel with `during` steps. Estimated length: 15.5 s + 11.3 s + 19 s = 45.8 s.
+/// travel with `during` steps. Estimated length: 1.1 s (opening) + 13.5 s + 11.3 s + 19.1 s +
+/// 1.8 s (closing) = 46.8 s.
 StoryScript sampleScript() => StoryScript(
       cast: const [foxMember, hedgehogMember, owlMember],
       scenes: [
-        // 2 (curtain) + 4 + 1.5 + 2 + 4 + 2 = 15.5 s
+        // 4 + 1.5 + 2 + 4 + 2 = 13.5 s (the opening covers its transition)
         Scene(
           id: 'meadow',
           backdrop: const ImageBackdrop(DrawingRef('d-meadow')),
@@ -82,10 +83,10 @@ StoryScript sampleScript() => StoryScript(
             const ExitStep(hedgehog),
           ],
         ),
-        // 1 (fade) + 6 (scroll; during is 3) + 1.5 + 8 + 1.5 + 1 = 19 s
+        // 1.1 (paper fade) + 6 (scroll; during is 3) + 1.5 + 8 + 1.5 + 1 = 19.1 s
         Scene(
           id: 'woods',
-          transition: const Fade(),
+          transition: const Change(colour: ChangeColour.paper),
           onStage: const [Placement(role: fox, at: left)],
           travel: Travel(
             tile: CanvasBackdrop(
@@ -115,7 +116,7 @@ StoryScript sampleScript() => StoryScript(
 StoryScript oneScene({
   List<CastMember> cast = const [foxMember, hedgehogMember],
   String id = 's',
-  SceneTransition transition = const Curtain(),
+  SceneTransition transition = Change.between,
   Backdrop? backdrop,
   List<Placement> onStage = const [Placement(role: fox, at: left)],
   Travel? travel,

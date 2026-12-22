@@ -448,7 +448,7 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
     }
 
     final transition = switch (draft.transition) {
-      'fade' => const Fade(),
+      'fade' => const Change(colour: ChangeColour.paper),
       'cut' => const Cut(),
       'pan' => Pan(
             toward: switch (place?.way) {
@@ -457,7 +457,7 @@ MappedStory mapStory(DraftStory story, StoryInput input) {
           'down' => StageDirection.down,
           _ => StageDirection.right,
         }),
-      _ => const Curtain(),
+      _ => Change.between,
     };
     Travel? travel;
     if (draft.journey) {

@@ -35,6 +35,24 @@ void main() {
     expect(merged.cast.map((c) => c.id), [a.id, b.id]);
   });
 
+  test('a changed scene keeps the look the writer doesn\'t stage yet', () {
+    final looked = s2.copyWith(look: SceneLook(weather: LookIds.rainy));
+    final changed = scene('s2', b.id, 'two, louder');
+    final merged =
+        mergeChangedScenes(current.copyWith(scenes: [s1, looked, s3]),
+            order: const [
+              SceneEntry.existing('s1'),
+              SceneEntry.existing('s2'),
+              SceneEntry.existing('s3'),
+            ],
+            changed: {'s2': changed},
+            cast: const [],
+            mood: StoryMood.calm,
+            style: StoryStyle.crayon);
+    expect(merged.scenes[1].look.weather, LookIds.rainy);
+    expect(merged.scenes[1].timeline, changed.timeline);
+  });
+
   test('a new scene is inserted where the order puts it, a removed one dropped',
       () {
     const c = CastMember(id: RoleId('c'), name: 'C', figure: FigureRef('fc'));

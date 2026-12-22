@@ -94,6 +94,48 @@ void main() {
     expect(await library.story(const StoryId('nope')), isNull);
   });
 
+  test('save and load: a v5 story with its looks, changes and audience',
+      () async {
+    final base = story('s1');
+    final script = (base.content as ScriptedStory).script;
+    final scene = script.scenes.single;
+    final saved = await library.save(base.copyWith(
+      audience: StoryAudience.teen,
+      content: ScriptedStory(script.copyWith(
+        look: const StoryLook(mood: LookIds.calm, season: LookId('winter')),
+        opening: const Change(kind: ChangeKind.iris, pace: ChangePace.slow),
+        closing: const Change(colour: ChangeColour.black),
+        scenes: [
+          scene.copyWith(
+            look: SceneLook(
+                weather: LookIds.snowy,
+                time: LookIds.night,
+                lightOn: const RoleId('fox')),
+            timeline: [
+              ...scene.timeline,
+              const GlowStep(RoleTarget(RoleId('fox'))),
+              const LightingEnd(),
+            ],
+          ),
+          Scene(
+            id: 'two',
+            transition: const Change(kind: ChangeKind.crossFade),
+            timeline: const [SayStep(Narrator(), 'The end.')],
+          ),
+        ],
+      )),
+    ));
+    final loaded = (await library.story(const StoryId('s1')))!;
+    expect(jsonEncode(encodeStory(loaded)), jsonEncode(encodeStory(saved)));
+    expect(loaded.audience, StoryAudience.teen);
+    final played = (loaded.content as ScriptedStory).script;
+    expect(played.opening.kind, ChangeKind.iris);
+    expect(played.scenes.first.look.weather, LookIds.snowy);
+    expect(played.scenes.last.transition,
+        const Change(kind: ChangeKind.crossFade));
+    expect(played.scenes.first.timeline.whereType<GlowStep>(), hasLength(1));
+  });
+
   test('save and load keep the brief, the marks and the story it is based on',
       () async {
     final base = story('s1');
@@ -124,7 +166,7 @@ void main() {
     expect(loaded.brief!.stageSets, const [StageSetId('set-1')]);
   });
 
-  test('a story stored in format v2 loads migrated and is saved as v4',
+  test('a story stored in format v2 loads migrated and is saved as v5',
       () async {
     await insertRaw('s-full', good('full.json', version: 2));
     final loaded = (await library.story(const StoryId('s-full')))!;
@@ -133,9 +175,9 @@ void main() {
     final row = await (db.select(db.stories)
           ..where((t) => t.id.equals('s-full')))
         .getSingle();
-    expect(row.formatVersion, 4);
+    expect(row.formatVersion, 5);
     final document = jsonDecode(row.documentJson) as Map<String, Object?>;
-    expect(document['version'], 4);
+    expect(document['version'], 5);
     // Only the times (the row's creation, the save) differ from the migrated fixture.
     Map<String, Object?> timeless(Object? story) => {
           ...story as Map<String, Object?>,
@@ -234,7 +276,7 @@ void main() {
     expect(summary.problem, isNull);
     expect(summary.madeByNewerVersion, isTrue);
     final loaded = (await library.story(const StoryId('s-newer')))!;
-    expect(loaded.newerFormatVersion, 5);
+    expect(loaded.newerFormatVersion, 6);
 
     final copy = await library.save(loaded.copyWith(title: 'Mine'));
     expect(copy.id, const StoryId('copy-1'));
@@ -243,10 +285,10 @@ void main() {
       for (final row in await db.select(db.stories).get()) row.id: row
     };
     expect(jsonDecode(rows['s-newer']!.documentJson), newer);
-    expect(rows['s-newer']!.formatVersion, 5);
+    expect(rows['s-newer']!.formatVersion, 6);
     // The copy keeps what this version doesn't know and the newer version; this app wrote it.
     final written = jsonDecode(rows['copy-1']!.documentJson) as Map;
-    expect(written['version'], 5);
+    expect(written['version'], 6);
     expect(written['signature'], 'abc');
     expect(rows['copy-1']!.formatVersion, storyFormatVersion);
     expect((await library.story(const StoryId('copy-1')))!.madeByNewerVersion,

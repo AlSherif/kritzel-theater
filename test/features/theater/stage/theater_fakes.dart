@@ -26,6 +26,11 @@ class FakeStage implements StagePort {
   /// Every caption shown, in order.
   final List<Caption> captions = [];
 
+  /// The show's opening and closing as played (`open <kind>`, `close <kind>`), each with the
+  /// number of calls logged before it. Kept apart from the call log, so the scene tests read
+  /// as before; they end at once, in manual mode too.
+  final List<(String, int)> frame = [];
+
   Future<void> _visual(String entry) {
     log.add(entry);
     if (entry == failOn) {
@@ -45,6 +50,18 @@ class FakeStage implements StagePort {
       _visual('begin $index ${scene.id}');
 
   @override
+  Future<void> open(Change opening) {
+    frame.add(('open ${opening.kind.name}', log.calls.length));
+    return Future.value();
+  }
+
+  @override
+  Future<void> close(Change closing) {
+    frame.add(('close ${closing.kind.name}', log.calls.length));
+    return Future.value();
+  }
+
+  @override
   Future<void> scroll(Travel travel) => _visual('scroll');
 
   @override
@@ -60,7 +77,7 @@ class FakeStage implements StagePort {
   Future<void> effect(TimelineStep step) => _visual(switch (step) {
         StageEffectStep(:final kind) => 'effect ${kind.name}',
         StageEffectEnd(:final kind) => 'effect end ${kind?.name ?? 'all'}',
-        _ => 'effect unexpected ${step.runtimeType}',
+        _ => 'effect ${step.runtimeType}',
       });
 
   @override

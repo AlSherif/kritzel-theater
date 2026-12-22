@@ -200,53 +200,77 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
-        'a fade goes through paper: opaque at d/2, clear at d', sceneryGame,
+        'a night fade between scenes covers at d/2 and opens at d', sceneryGame,
         (game) async {
       await game.beginScene(0, sceneWith('a', backdrop: night));
+      expect(game.transitionCovered, 0, reason: 'no opening was asked for');
       final fade = Tracked(game.beginScene(
-          1,
-          sceneWith('b',
-              transition: const Fade(duration: Duration(seconds: 1)),
-              backdrop: woods)));
-      await advance(game, const Duration(milliseconds: 250));
-      expect(game.veilOpacity, closeTo(0.5, 0.05));
+          1, sceneWith('b', transition: Change.between, backdrop: woods)));
+      // 1.1 s: covering until 0.55 s, eased.
+      await advance(game, const Duration(milliseconds: 275));
+      expect(game.transitionCovered, closeTo(0.5, 0.06));
       expect(single(game).backdrop, night);
-      expect(game.activity, StageActivity.fade);
+      expect(game.activity, StageActivity.change);
 
-      await advance(game, const Duration(milliseconds: 250));
-      expect(game.veilOpacity, closeTo(1, 0.05));
-      // The scene switches behind the opaque veil.
+      await advance(game, const Duration(milliseconds: 280));
+      expect(game.transitionCovered, closeTo(1, 0.02));
+      // The scene switches behind the cover.
       await advance(game, const Duration(milliseconds: 20));
       expect(single(game).backdrop, woods);
 
-      await advance(game, const Duration(milliseconds: 380));
+      await advance(game, const Duration(milliseconds: 500));
       expect(fade.done, isFalse);
-      await advance(game, const Duration(milliseconds: 150));
+      await advance(game, const Duration(milliseconds: 60));
       expect(fade.done, isTrue);
-      expect(game.veilOpacity, 0);
+      expect(game.transitionCovered, 0);
       expect(game.activity, StageActivity.idle);
     });
 
     testWithGame<TheaterGame>(
-        'a curtain is closed at d/2 and open at d', sceneryGame, (game) async {
+        'a cross-fade shows the next scene at once and covers nothing',
+        sceneryGame, (game) async {
       await game.beginScene(0, sceneWith('a', backdrop: night));
-      final curtain = Tracked(game.beginScene(
+      final cross = Tracked(game.beginScene(
           1,
           sceneWith('b',
-              transition: const Curtain(duration: Duration(seconds: 2)),
+              transition: const Change(
+                  kind: ChangeKind.crossFade, pace: ChangePace.quick),
               backdrop: woods)));
-      await advance(game, const Duration(milliseconds: 500));
-      expect(game.curtainClosed, inExclusiveRange(0.2, 0.8));
-      await advance(game, const Duration(milliseconds: 500));
-      expect(game.curtainClosed, closeTo(1, 0.01));
-      game.update(0);
+      await advance(game, const Duration(milliseconds: 100));
       expect(single(game).backdrop, woods);
+      expect(game.transitionCovered, 0);
+      expect(game.activity, StageActivity.change);
+      await advance(game, const Duration(milliseconds: 520));
+      expect(cross.done, isTrue);
+      expect(game.activity, StageActivity.idle);
+    });
 
-      await advance(game, const Duration(milliseconds: 900));
-      expect(curtain.done, isFalse);
-      await advance(game, const Duration(milliseconds: 150));
-      expect(curtain.done, isTrue);
-      expect(game.curtainClosed, 0);
+    testWithGame<TheaterGame>(
+        'the first scene is shown at once: the opening covers its transition',
+        sceneryGame, (game) async {
+      final first = Tracked(game.beginScene(
+          0, sceneWith('a', transition: Change.between, backdrop: night)));
+      await advance(game, const Duration(milliseconds: 20));
+      expect(first.done, isTrue);
+      expect(single(game).backdrop, night);
+    });
+
+    testWithGame<TheaterGame>(
+        'reduced motion plays every change as a quick fade', sceneryGame,
+        (game) async {
+      game.reduceMotion = true;
+      await game.beginScene(0, sceneWith('a', backdrop: night));
+      final slow = Tracked(game.beginScene(
+          1,
+          sceneWith('b',
+              transition:
+                  const Change(kind: ChangeKind.iris, pace: ChangePace.slow),
+              backdrop: woods)));
+      await advance(game, const Duration(milliseconds: 300));
+      expect(game.transitionCovered, closeTo(1, 0.02));
+      await advance(game, const Duration(milliseconds: 320));
+      expect(slow.done, isTrue);
+      expect(single(game).backdrop, woods);
     });
 
     testWithGame<TheaterGame>(
@@ -419,10 +443,9 @@ void main() {
       'pauseWhen pauses the engine at the moment', sceneryGame, (game) async {
     await game.beginScene(0, sceneWith('a'));
     final paused = Tracked(game.pauseWhen(() =>
-        game.activity == StageActivity.fade && game.activityProgress >= 0.5));
-    game.beginScene(1,
-        sceneWith('b', transition: const Fade(duration: Duration(seconds: 1))));
-    await advance(game, const Duration(milliseconds: 400));
+        game.activity == StageActivity.change && game.activityProgress >= 0.5));
+    game.beginScene(1, sceneWith('b', transition: Change.between));
+    await advance(game, const Duration(milliseconds: 450));
     expect(paused.done, isFalse);
     await advance(game, const Duration(milliseconds: 150));
     expect(paused.done, isTrue);

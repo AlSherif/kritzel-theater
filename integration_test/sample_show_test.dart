@@ -15,7 +15,7 @@ import 'support/start_app.dart';
 /// `sample-together-en` and `sample-end-en`, and of the scenery: `scenery-image-en` (meadow,
 /// image backdrop), `scenery-pan-en` (mid-pan, the fox carried over between the views),
 /// `scenery-travel-en` (mid-travel), `scenery-canvas-en` (the composed forest canvas),
-/// `scenery-fade-en` (mid-fade) and `scenery-curtain-en` (mid-curtain, on replay). Moments inside
+/// `scenery-fade-en` (mid-change) and `scenery-opening-en` (mid-opening, on replay). Moments inside
 /// a transition are frozen with `TheaterProbe.pauseWhen` while the screenshot is taken. Timings
 /// and the orientation go into the job summary.
 void main() {
@@ -160,7 +160,7 @@ void main() {
     await sceneryAt(
         'fade',
         () =>
-            game.activity == StageActivity.fade &&
+            game.activity == StageActivity.change &&
             game.activityProgress >= 0.3);
 
     final toEnd = await waitFor('replay button', () => shows(replay));
@@ -171,10 +171,11 @@ void main() {
     await tester.tap(replay);
     await tester.pump();
     expect(shows(replay), isFalse);
+    // The replay opens again from the closing's cover (format v5: no curtain).
     await sceneryAt(
-        'curtain',
+        'opening',
         () =>
-            game.activity == StageActivity.curtain &&
+            game.activity == StageActivity.opening &&
             game.activityProgress >= 0.35);
     await waitFor('caption after replay', () => shows(caption),
         limit: const Duration(seconds: 30));

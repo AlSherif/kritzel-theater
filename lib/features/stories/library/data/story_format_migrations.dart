@@ -13,6 +13,7 @@ Map<String, Object?> migrateStory(Map<String, Object?> document, int version) {
   if (version < 3) migrated = _V2ToV3().document(migrated);
   // v3 → v4 (ADR-0026) changes only the version: v4 adds no key, it keeps unknown ones.
   if (version < 4) migrated = {...migrated, 'version': 4};
+  if (version < 5) migrated = _V4ToV5(strict: version < 4).document(migrated);
   return migrated;
 }
 
@@ -226,3 +227,254 @@ void _side(Object? value, String path) {
 
 Map<String, Object?>? _copy(Object? json) =>
     json is Map<String, Object?> ? {...json} : null;
+
+// ---------------------------------------------------------------------------------------------
+// Migration v4 → v5
+
+/// Turns a version 4 document into a version 5 one (ADR-0022, amendment "v5"; plan
+/// script-format-v5, Decision 3), on a copy:
+/// - the story gets `audience: "child"` (every story before the audience setting was written
+///   under the child rules);
+/// - the script gets its `look` (the story mood's mood look, no season), the default `opening`
+///   (a paper dissolve from the night colour) and `closing` (a slow fade to it): the curtain is
+///   gone everywhere (owner, 2026-12-19);
+/// - the first scene is cut to (the opening covers it); every other curtain becomes a change
+///   (fade, normal, night, soft), a fade a change (fade, the nearest pace, paper, soft), written
+///   as a fade with its `change` object; a transition's other keys stay with it;
+/// - each scene gets its `look`: the weather of the lasting stage effects before its first line
+///   (snow → `snowy`, rain → `rainy`, clouds → `cloudy`), else the story mood's weather; `night`
+///   when the first time of day before its first line is night, else `day`; the rest neutral;
+/// - steps stay as they are (the `night` and `day` effects still change the time in a scene).
+///
+/// A version 4 document may already hold one of these keys (kept unknown there): it is kept as it
+/// is, and the reader reads it as version 5. A document of versions 1 to 3 is read strictly: a key,
+/// step or value only version 4 or 5 knows is rejected at its path as its own decoder rejected it.
+final class _V4ToV5 {
+  _V4ToV5({required this.strict});
+
+  final bool strict;
+
+  /// The mood look and weather of each story mood (the lighting spike's `moodLook`, the looks
+  /// spike's "Parameters for format v5"); an unknown mood plays as cheerful.
+  static const _moods = {
+    'cheerful': ('cheerful', 'sunny'),
+    'exciting': ('exciting', 'clear'),
+    'calm': ('calm', 'clear'),
+    'spookyButKind': ('spooky', 'foggy'),
+  };
+
+  static const _opening = {
+    'kind': 'paperDissolve',
+    'pace': 'normal',
+    'colour': 'night',
+    'edge': 'soft',
+    'at': null,
+    'toward': null,
+  };
+  static const _closing = {
+    'kind': 'fade',
+    'pace': 'slow',
+    'colour': 'night',
+    'edge': 'soft',
+    'at': null,
+    'toward': null,
+  };
+
+  /// The step types and stage effect kinds only version 5 knows.
+  static const _v5Steps = {
+    'look',
+    'glow',
+    'focus',
+    'light',
+    'particles',
+    'wash',
+    'lightingEnd',
+  };
+  static const _v5Effects = {'thunder', 'rainbow'};
+  static const _directions = {'left', 'right', 'up', 'down'};
+
+  Map<String, Object?> document(Map<String, Object?> json) {
+    final doc = {...json, 'version': 5};
+    final story = _copy(doc['story']);
+    if (story == null) return doc;
+    doc['story'] = story;
+    _put(story, r'$.story', {'audience': 'child'});
+    final content = _copy(story['content']);
+    if (content == null || content['type'] != 'scripted') return doc;
+    story['content'] = content;
+    const scriptPath = r'$.story.content.script';
+    final script = _copy(content['script']);
+    if (script == null) return doc;
+    content['script'] = script;
+    final (moodLook, weather) = _moods[script['mood']] ?? _moods['cheerful']!;
+    _put(script, scriptPath, {
+      'look': {'mood': moodLook, 'season': 'none'},
+      'opening': {..._opening},
+      'closing': {..._closing},
+    });
+    var first = true;
+    _list(script, 'scenes', (scene, path) {
+      _scene(scene, path, weather, first: first);
+      first = false;
+    }, '$scriptPath.scenes');
+    return doc;
+  }
+
+  void _scene(Map<String, Object?> scene, String path, String moodWeather,
+      {required bool first}) {
+    final travel = _copy(scene['travel']);
+    if (travel != null) scene['travel'] = travel;
+    final opening = [
+      if (travel != null) ..._steps(travel, 'during', '$path.travel.during'),
+      ..._steps(scene, 'timeline', '$path.timeline'),
+    ];
+    _transition(scene, '$path.transition', first: first);
+    _put(scene, path, {
+      'look': {
+        'weather': _weather(opening) ?? moodWeather,
+        'time': _night(opening) ? 'night' : 'day',
+        'nightStrength': 'normal',
+        'lightOn': null,
+        'lightSources': 'auto',
+        'skyBodies': 'auto',
+        'variants': <String, Object?>{},
+        'mood': null,
+        'season': null,
+      },
+    });
+  }
+
+  void _transition(Map<String, Object?> scene, String path,
+      {required bool first}) {
+    final transition = _copy(scene['transition']);
+    if (transition == null) return;
+    scene['transition'] = transition;
+    final type = transition['type'];
+    if (strict && transition.containsKey('change')) {
+      invalidAt('$path.change', 'unknown key');
+    }
+    if (type != 'fade' && type != 'curtain' && !(first && type == 'pan')) {
+      return;
+    }
+    final ms = asInt(transition['durationMs']);
+    // A malformed transition is left for the reader to reject at its path, as before.
+    final wellFormed = ms != null &&
+        (type != 'pan' || _directions.contains(transition['toward']));
+    if (first && wellFormed) {
+      transition
+        ..remove('durationMs')
+        ..remove('toward')
+        ..['type'] = 'cut';
+      return;
+    }
+    if (type == 'pan') return;
+    final (pace, paceMs) =
+        type == 'curtain' || ms == null ? ('normal', 1100) : _nearestPace(ms);
+    transition['type'] = 'fade';
+    if (ms != null) transition['durationMs'] = paceMs;
+    _put(transition, path, {
+      'change': {
+        'kind': 'fade',
+        'pace': pace,
+        'colour': type == 'curtain' ? 'night' : 'paper',
+        'edge': 'soft',
+        'at': null,
+        'toward': null,
+      },
+    });
+  }
+
+  /// The pace (and its length in ms) nearest to [ms] (`ChangePace`'s lengths).
+  static (String, int) _nearestPace(int ms) {
+    const paces = [('quick', 600), ('normal', 1100), ('slow', 1800)];
+    var best = paces[1];
+    for (final pace in paces) {
+      if ((pace.$2 - ms).abs() < (best.$2 - ms).abs()) best = pace;
+    }
+    return best;
+  }
+
+  /// Gives every stage effect step in [owner]'s list [key] (a group's children included) its
+  /// `variant` (null), and returns the stage effects before the scene's first line; in a strict
+  /// read it checks that no step is one only version 5 knows.
+  List<Map<String, Object?>> _steps(
+      Map<String, Object?> owner, String key, String path) {
+    final effects = <Map<String, Object?>>[];
+    var lineSeen = false;
+    void walk(Map<String, Object?> owner, String key, String path) {
+      final steps = owner[key];
+      if (steps is! List<Object?>) return;
+      final copied = [...steps];
+      owner[key] = copied;
+      for (final (i, step) in steps.indexed) {
+        if (step is! Map<String, Object?>) continue;
+        final at = '$path[$i]';
+        final type = step['type'];
+        if (strict) _checkStrict(step, at);
+        switch (type) {
+          case 'say':
+            lineSeen = true;
+          case 'stageEffect':
+            final effect = {...step};
+            copied[i] = effect;
+            _put(effect, at, {'variant': null});
+            if (!lineSeen) effects.add(effect);
+          case 'together':
+            final group = {...step};
+            copied[i] = group;
+            walk(group, 'steps', '$at.steps');
+        }
+      }
+    }
+
+    walk(owner, key, path);
+    return effects;
+  }
+
+  void _checkStrict(Map<String, Object?> step, String path) {
+    final type = step['type'];
+    if (_v5Steps.contains(type)) invalidAt('$path.type', 'unknown type');
+    if (type == 'stageEffect' || type == 'stageEffectEnd') {
+      if (type == 'stageEffect' && step.containsKey('variant')) {
+        invalidAt('$path.variant', 'unknown key');
+      }
+      if (_v5Effects.contains(step['kind'])) {
+        invalidAt('$path.kind', 'not a stage effect of this version');
+      }
+    }
+  }
+
+  static String? _weather(List<Map<String, Object?>> effects) {
+    final kinds = {for (final effect in effects) effect['kind']};
+    if (kinds.contains('snow')) return 'snowy';
+    if (kinds.contains('rain')) return 'rainy';
+    if (kinds.contains('clouds')) return 'cloudy';
+    return null;
+  }
+
+  static bool _night(List<Map<String, Object?>> effects) {
+    for (final effect in effects) {
+      if (effect['kind'] == 'night') return true;
+      if (effect['kind'] == 'day') return false;
+    }
+    return false;
+  }
+
+  /// Adds the [keys] version 5 needs: a document of versions 1 to 3 that has one already had an
+  /// unknown key there (rejected). In a version 4 document such a key was an unknown key kept as
+  /// read (ADR-0026); it may not read as version 5's, so it moves aside to `<key>V4`, kept and
+  /// written back as an unknown key, and the key gets version 5's value.
+  void _put(
+      Map<String, Object?> object, String path, Map<String, Object?> keys) {
+    if (strict) {
+      _add(object, path, keys);
+      return;
+    }
+    for (final MapEntry(:key, :value) in keys.entries) {
+      if (object.containsKey(key)) {
+        object.putIfAbsent('${key}V4', () => object[key]);
+      }
+      object[key] = value;
+    }
+  }
+}

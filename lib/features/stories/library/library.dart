@@ -18,6 +18,7 @@ export 'domain/story.dart'
         StoryId,
         newStoryId,
         translationTargetOf;
+export 'domain/story_audience.dart' show StoryAudience;
 export 'domain/story_marks.dart' show StoryMarks;
 export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;

@@ -157,7 +157,7 @@ void main() {
         final script = playThrough(set);
         expect(validateScript(script), isA<ValidScript>(), reason: '$n');
         expect(script.scenes, hasLength(n));
-        expect(script.scenes.first.transition, isA<Curtain>());
+        expect(script.scenes.first.transition, isA<Cut>());
         for (var k = 1; k < n; k++) {
           final pan = script.scenes[k].transition as Pan;
           expect(pan.toward.name, ways[k]!.name);

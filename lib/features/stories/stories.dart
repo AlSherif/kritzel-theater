@@ -49,6 +49,7 @@ export 'library/domain/story.dart'
         StoryBriefLimits,
         StoryContent,
         StoryId;
+export 'library/domain/story_audience.dart' show StoryAudience;
 export 'library/domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StoryUnreadable;
 export 'library/presentation/stories_tab.dart' show OpenStory, StoriesTab;

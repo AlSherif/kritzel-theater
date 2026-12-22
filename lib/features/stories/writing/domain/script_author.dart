@@ -195,7 +195,14 @@ StoryScript mergeChangedScenes(
       if (entry.written case final written?)
         written
       else if (changed[entry.id] case final replaced?)
-        replaced
+        // The writer doesn't stage looks yet (plan writer-looks): a changed scene keeps its look.
+        switch (byId[entry.id]?.look) {
+          final look?
+              when replaced.look == SceneLook.plain &&
+                  look != SceneLook.plain =>
+            replaced.copyWith(look: look),
+          _ => replaced,
+        }
       else if (byId[entry.id] case final kept?)
         kept,
   ];
@@ -204,7 +211,7 @@ StoryScript mergeChangedScenes(
     for (final c in cast) c.id: c,
   };
   final used = {for (final scene in scenes) ...rolesOf(scene)};
-  return StoryScript(
+  return current.copyWith(
     cast: [
       for (final c in members.values)
         if (used.contains(c.id)) c
@@ -212,7 +219,6 @@ StoryScript mergeChangedScenes(
     scenes: scenes,
     mood: mood,
     style: style,
-    extras: current.extras,
   );
 }
 
@@ -223,6 +229,7 @@ Set<RoleId> rolesOf(Scene scene) {
   final roles = <RoleId>{
     for (final p in scene.onStage) p.role,
     ...?scene.travel?.travellers,
+    if (scene.look.lightOn case final role?) role,
   };
   void visit(TimelineStep step) {
     switch (step) {
@@ -235,6 +242,16 @@ Set<RoleId> rolesOf(Scene scene) {
       case GestureStep(:final role):
         roles.add(role);
       case StageEffectStep(target: final role?):
+        roles.add(role);
+      case GlowStep(target: RoleTarget(:final role)) ||
+            FocusStep(target: RoleTarget(:final role)) ||
+            LightingEnd(target: RoleTarget(:final role)):
+        roles.add(role);
+      case LightStep(:final from, :final to):
+        roles.addAll([from, to].whereType<RoleTarget>().map((t) => t.role));
+      case ParticlesStep(:final from, :final to):
+        roles.addAll([from, to].whereType<RoleTarget>().map((t) => t.role));
+      case WashStep(spec: WashSpec(target: RoleTarget(:final role))):
         roles.add(role);
       case OpaqueStep(:final json):
         roles.addAll(_stringsIn(json.values).map(RoleId.new));
