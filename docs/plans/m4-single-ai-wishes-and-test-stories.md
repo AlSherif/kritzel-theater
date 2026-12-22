@@ -867,3 +867,8 @@ Approved by the owner on 2026-12-22 (revision 2 applies the answers).
   `stageSetLibraryProvider` for the composition root, an additive interface change, and 17 now-redundant imports
   went with `dart fix`). Affected tests 756 passed; analyze clean.
 - Intent: push `feat/ai-wishes-and-test-stories` and open the PR (not merged by this session).
+- Pushed `feat/ai-wishes-and-test-stories` (head `1b71200`), PR #182
+  (https://github.com/AlSherif/kritzel-theater/pull/182); runs for the head: CI `51144061886`, Platform
+  `51144061726` (CLA `51144061758` done). Not merged by this session. This note is committed locally only (no
+  notes-only push while CI runs).
+- Done: merged as PR #182 (merge commit d3f60e1, 2026-12-22) after CI and Platform passed; the notes commit was carried on `fix/android-release-onnx`, the follow-up fix of the Android release crash found here. Not to be resumed.
