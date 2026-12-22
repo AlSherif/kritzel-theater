@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';

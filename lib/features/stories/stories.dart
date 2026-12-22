@@ -102,8 +102,9 @@ export 'stage_sets/presentation/stage_set_from_image_screen.dart'
     show StageSetFromImageScreen;
 export 'stage_sets/presentation/stage_set_from_images.dart'
     show makeStageSetDrafts, makeStageSetFromImages;
+export 'stage_sets/domain/stage_set_library.dart' show StageSetLibrary;
 export 'stage_sets/presentation/stage_sets_providers.dart'
-    show stageSetCatalogProvider;
+    show stageSetCatalogProvider, stageSetLibraryProvider;
 export 'stage_sets/presentation/stage_sets_tab.dart'
     show
         MakeStoryOnStageSet,
