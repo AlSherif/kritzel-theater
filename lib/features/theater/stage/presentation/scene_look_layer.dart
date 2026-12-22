@@ -83,6 +83,16 @@ class SceneLookLayer {
 
   SceneLook _current = SceneLook.plain;
   LookId? _timeBeforeEffect;
+
+  /// The stream kinds a `rain`, `snow` or `clouds` step plays now: the weather's own stream of
+  /// that kind waits until the step's ends.
+  final Set<EffectKind> _stepStreams = {};
+
+  static const _streamKinds = {
+    StageEffectKind.rain: EffectKind.rain,
+    StageEffectKind.snow: EffectKind.snow,
+    StageEffectKind.clouds: EffectKind.clouds,
+  };
   StageLook _look = StageLook.plain;
   List<DrawingColour> _colours = const [];
   _GradeFrame? _shown;
@@ -133,6 +143,7 @@ class SceneLookLayer {
     _colours = colours;
     _current = scene.look;
     _timeBeforeEffect = null;
+    _stepStreams.clear();
     _began = true;
     if (!active) return;
     _apply(fadeSeconds: fadeSeconds, streams: true);
@@ -194,14 +205,25 @@ class SceneLookLayer {
     return wait(step.stepDuration);
   }
 
-  /// A stage effect's end ([kind] null: every effect): the rainbow goes, the time a night or
-  /// day step changed comes back.
+  /// A stage effect's end ([kind] null: every effect), after the stage stopped the ended
+  /// effects: the rainbow goes, the time a night or day step changed comes back, and where a
+  /// step's rain, snow or clouds ended the scene's weather plays its own again (an end of a
+  /// stream only the weather played stops it, as the writer said; ending everything brings
+  /// the weather back).
   void end(StageEffectKind? kind) {
     if (kind == null || kind == StageEffectKind.rainbow) endRainbow();
     if (kind == null ||
         kind == StageEffectKind.night ||
         kind == StageEffectKind.day) {
       endTime();
+    }
+    if (!active) return;
+    if (kind == null) {
+      _stepStreams.clear();
+      _startStreams(_look);
+    } else if (_streamKinds[kind] case final stream?
+        when _stepStreams.remove(stream)) {
+      _startStreams(_look, only: {stream});
     }
   }
 
@@ -211,6 +233,8 @@ class SceneLookLayer {
       _current = lookAfter(_current, step);
       return;
     }
+    // A look step that sets the time keeps it past a night or day effect's end.
+    if (step.time != null) _timeBeforeEffect = null;
     _current = lookAfter(_current, step);
     _apply(
         fadeSeconds: step.pace.duration.inMicroseconds / 1e6,
@@ -220,8 +244,9 @@ class SceneLookLayer {
 
   /// A `night` ([night] true) or `day` stage effect: the time of day changes to it.
   void setTime({required bool night}) {
-    _timeBeforeEffect ??= _current.time;
+    final before = _timeBeforeEffect ?? _current.time;
     change(LookStep(time: night ? LookIds.night : LookIds.day));
+    _timeBeforeEffect = before;
   }
 
   /// The `night` or `day` effect ended: the time it changed goes back.
@@ -263,6 +288,7 @@ class SceneLookLayer {
     final catalog = _catalog;
     if (catalog == null) return false;
     final kind = step.kind.name;
+    _stepStreams.add(_streamKinds[step.kind]!);
     final variant = stepVariant(catalog, _look, kind, step.variant);
     final graded = _look.graded;
     if (step.kind == StageEffectKind.clouds) {
@@ -348,10 +374,13 @@ class SceneLookLayer {
       ..sky = f.sky;
   }
 
-  /// The weather's clouds, rain and snow for the whole scene (a step's own replaces them).
-  void _startStreams(StageLook l) {
+  /// The weather's clouds, rain and snow for the whole scene ([only] those kinds), each
+  /// restarted with the look's variant and counts; a kind a step plays now keeps the step's.
+  void _startStreams(StageLook l, {Set<EffectKind>? only}) {
+    bool restarts(EffectKind kind) =>
+        (only == null || only.contains(kind)) && !_stepStreams.contains(kind);
     for (final kind in [EffectKind.clouds, EffectKind.rain, EffectKind.snow]) {
-      effects.stop(kind);
+      if (restarts(kind)) effects.stop(kind);
     }
     EffectLook base(EffectKind kind, List<int> palette) => EffectLook(
         kind: kind,
@@ -361,7 +390,7 @@ class SceneLookLayer {
         palette: palette.isEmpty
             ? effectPalette(kind, _colours, mood: l.motion)
             : palette);
-    if (l.clouds case final c?) {
+    if (l.clouds case final c? when restarts(EffectKind.clouds)) {
       effects.play(base(EffectKind.clouds, c.colours),
           recipe: cloudRecipe(c), tint: l.cloudTint, cloudArea: cloudArea(c));
     }
@@ -369,7 +398,7 @@ class SceneLookLayer {
       (EffectKind.rain, l.rain),
       (EffectKind.snow, l.snow),
     ]) {
-      if (stream == null) continue;
+      if (stream == null || !restarts(kind)) continue;
       effects.play(base(kind, const []),
           recipe: streamRecipe(kind, stream, style), tint: stream.tint);
     }
