@@ -263,3 +263,4 @@ revision 2 covered by that approval and the owner's decisions named above.
 - Delivery: pushed `feat/glow-tags` at e4047c9 (after a fix of the free models spike's dry run, e4047c9: `flutter
   test` 3449 passed, 20 skipped); PR #173 https://github.com/AlSherif/kritzel-theater/pull/173; CI run 50936207698,
   Platform run 50936208002, CLA run 50936208022. Next: CI green, merge, then the `Done` line on `feat/script-format-v5`.
+- Done: merged as PR #173 (7cdfa04); CI green, Platform green on e4047c9 after rerunning two infrastructure failures (emulator offline in ai_scan_test; dictation availability race on the tablet). Not to be resumed.
