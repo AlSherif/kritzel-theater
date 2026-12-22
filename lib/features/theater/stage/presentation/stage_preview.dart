@@ -198,4 +198,7 @@ class _NoImages implements TheaterImages {
 
   @override
   Future<List<int>?> palette(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async => const [];
 }

@@ -12,7 +12,16 @@ library;
 
 export 'domain/theater_clips.dart' show TheaterClips;
 export 'domain/theater_images.dart'
-    show FigureImage, SpriteBox, SpriteOrientation, SpriteView, TheaterImages;
+    show
+        FigureImage,
+        LayerLight,
+        LightWords,
+        PlateLight,
+        SpriteBox,
+        SpriteOrientation,
+        SpriteView,
+        StageLightSource,
+        TheaterImages;
 export 'presentation/scene_start_view.dart' show SceneStartView;
 export 'presentation/stage_settings_screen.dart' show StageSettingsScreen;
 export 'presentation/figure_component.dart' show TalkMotion;
