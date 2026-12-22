@@ -10,8 +10,9 @@
 The pack (build/test_pack/, generated from the kept stories in test/fixtures/test_stories/) is built first when its
 manifest is missing or older than the kept stories (the tool's build step, 0 USD, no key). It replaces an older pack:
 - Android, every build mode: the app's own external files folder
-  (/sdcard/Android/data/app.kritzeltheater.kritzel_theater/files/test_pack) by a plain `adb push`; no `run-as`, no
-  debuggable build. If that folder is missing, open Settings → Developer once (it creates it).
+  (/sdcard/Android/data/app.kritzeltheater.kritzel_theater/files/test_pack), pushed to /data/local/tmp and copied
+  there by the shell (adb's push itself may not create folders below Android/data); no `run-as`, no debuggable build.
+  If that folder is missing, open Settings → Developer once (it creates it).
 - Android fallback, --run-as (debug and profile builds only): /data/local/tmp, then `run-as` into app_flutter/test_pack.
 - iOS simulator: the app's data container (`xcrun simctl get_app_container`), Documents/test_pack.
 - iOS device: `xcrun devicectl device copy to` into the app data container's Documents/test_pack; works for apps
@@ -92,8 +93,12 @@ def push_android(pack, serial, run_as):
     there = call(base + ["shell", "ls", ANDROID_FILES], check=False, capture=True)
     if there.returncode != 0 or "No such file" in (there.stdout or "") + (there.stderr or ""):
         sys.exit(f"{ANDROID_FILES} is missing: install a developer build and open Settings → Developer once")
-    call(base + ["shell", "rm", "-rf", f"{ANDROID_FILES}/test_pack"])
-    call(base + ["push", pack, f"{ANDROID_FILES}/test_pack"])
+    # adb's own push can't create folders below Android/data on newer Android versions ("secure_mkdirs failed"),
+    # while the shell may (group ext_data_rw): push to /data/local/tmp, then copy there with the shell.
+    tmp = "/data/local/tmp/test_pack"
+    call(base + ["shell", "rm", "-rf", tmp, f"{ANDROID_FILES}/test_pack"])
+    call(base + ["push", pack, tmp])
+    call(base + ["shell", f"cp -r {tmp} {ANDROID_FILES}/test_pack && rm -rf {tmp}"])
 
 
 def push_ios_simulator(pack, udid):
