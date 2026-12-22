@@ -1,0 +1,47 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "file": "meadow-sun",
+  "request": "the app's assessment request, format 2",
+  "latencyMs": 1297,
+  "costUsd": 0.00025207,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 1881,
+  "outputTokens": 344,
+  "reasoningTokens": 201,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "heading": 0,
+    "makesSounds": false,
+    "name": "die Sonne",
+    "role": "movable",
+    "sizeClass": "huge",
+    "summary": "Eine gelbe Sonne mit runder Mitte und langen, spitzen Strahlen. Sie ist mit gelb ausgemalten Streifen gemacht.",
+    "tags": {
+      "character": [],
+      "form": [
+        "round",
+        "pointed"
+      ],
+      "glow": [
+        "golden"
+      ],
+      "kind": [
+        "nature",
+        "sun"
+      ],
+      "light": [
+        "sun"
+      ],
+      "mood": [
+        "cheerful",
+        "bright"
+      ],
+      "pose": []
+    },
+    "view": "none",
+    "what": "Sonne"
+  }
+}

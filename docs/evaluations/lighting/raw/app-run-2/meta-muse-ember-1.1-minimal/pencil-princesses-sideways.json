@@ -1,0 +1,419 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "file": "pencil-princesses-sideways",
+  "request": "the app's scan request, format 3",
+  "latencyMs": 3135,
+  "costUsd": 0.000466084,
+  "answeredBy": "meta/muse-ember-1.1",
+  "provider": "Google",
+  "finishReason": "stop",
+  "inputTokens": 4270,
+  "outputTokens": 1296,
+  "reasoningTokens": 37,
+  "failure": null,
+  "error": null,
+  "raw": {
+    "drawing": {
+      "setting": "drinnen im Zimmer",
+      "stageSetTitle": "Die Prinzenfamilie steht bereit",
+      "summary": "Fünf lächelnde Figuren mit Kronen stehen nebeneinander auf dem Papier. Oben links hängen ein Bild und ein Herz, daneben steht eine kleine Blume. Die Zeichnung ist mit Bleistift gemacht.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "friendly"
+        ],
+        "setting": [
+          "bedroom"
+        ],
+        "style": [
+          "simple",
+          "sketchy",
+          "line_drawing"
+        ],
+        "technique": [
+          "pencil"
+        ],
+        "theme": [
+          "family",
+          "fairy tale"
+        ]
+      },
+      "title": "Die Königsfamilie"
+    },
+    "figures": [
+      {
+        "box": [
+          0.005,
+          0.53,
+          0.19,
+          0.98
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "kleine Prinzessin links",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Links steht eine lächelnde Prinzessin mit Krone und großer Frisur. Sie trägt ein Kleid.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Prinzessin mit Krone und Kleid"
+      },
+      {
+        "box": [
+          0.125,
+          0.445,
+          0.39,
+          0.99
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Prinzessin mit Zopf",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine lächelnde Prinzessin mit Krone und langem Zopf. Auf ihrem Kleid ist ein Stern.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Prinzessin mit Zopf und Stern"
+      },
+      {
+        "box": [
+          0.383,
+          0.695,
+          0.49,
+          0.995
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "winzige Prinzessin",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "In der Mitte steht eine ganz kleine Prinzessin mit Krone und Kleid und lächelt.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "cuddly"
+          ],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "kleine Prinzessin mit Krone"
+      },
+      {
+        "box": [
+          0.468,
+          0.26,
+          0.728,
+          1.0
+        ],
+        "colours": [
+          "grey",
+          "black",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "große Prinzessin",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine große Prinzessin mit langer welliger Frisur und Krone. Sie trägt eine kleine Tasche und ein Kleid mit Stern.",
+        "tags": {
+          "character": [
+            "friendly",
+            "elegant",
+            "cheerful"
+          ],
+          "form": [
+            "long",
+            "wide"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "princess"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "große Prinzessin mit Tasche"
+      },
+      {
+        "box": [
+          0.718,
+          0.195,
+          1.0,
+          0.96
+        ],
+        "colours": [
+          "grey",
+          "black",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Prinz mit Brille",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Rechts steht ein großer Prinz mit Brille und hoher Krone. Auf seiner Brust ist ein Dreieck, etwas ist rot angemalt.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful",
+            "wise"
+          ],
+          "form": [
+            "long",
+            "angular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "prince"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Prinz mit Brille und Krone"
+      },
+      {
+        "box": [
+          0.02,
+          0.16,
+          0.195,
+          0.32
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "lachendes Bild",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Oben links hängt ein gerahmtes Bild mit einem lächelnden Gesicht darin.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "wide"
+          ],
+          "glow": [],
+          "kind": [
+            "picture",
+            "frame"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Bild mit lächelndem Gesicht"
+      },
+      {
+        "box": [
+          0.185,
+          0.108,
+          0.29,
+          0.24
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "liebes Herz",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Neben dem Bild hängt ein großes Herz mit Streifen darin.",
+        "tags": {
+          "character": [],
+          "form": [
+            "heart_shaped"
+          ],
+          "glow": [],
+          "kind": [
+            "heart"
+          ],
+          "light": [],
+          "mood": [
+            "loving"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Herz mit Streifen"
+      },
+      {
+        "box": [
+          0.343,
+          0.075,
+          0.4,
+          0.178
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "kleine Blume",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Eine kleine Blume in einem Topf schwebt oben in der Mitte.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved",
+            "irregular"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "Blume im Topf"
+      },
+      {
+        "box": [
+          0.405,
+          0.21,
+          0.445,
+          0.26
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "kleiner Falter",
+        "role": "actor",
+        "sizeClass": "tiny",
+        "summary": "Ein winziges Tier mit Flügeln fliegt oben in der Mitte.",
+        "tags": {
+          "character": [
+            "curious"
+          ],
+          "form": [
+            "curved",
+            "wide"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "butterfly"
+          ],
+          "light": [],
+          "mood": [
+            "curious"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "front",
+        "what": "kleines Tier mit Flügeln"
+      }
+    ]
+  }
+}
