@@ -314,3 +314,4 @@ is approved by that answer and the approvals above.
   `feat/writer-looks` and open the PR (intent noted before the remote write).
 - Pushed `feat/writer-looks` at e9f58e9; PR https://github.com/AlSherif/kritzel-theater/pull/177 (CI run 51035644956,
   Platform run 51035644967). Not merged here: the orchestrator watches CI, merges and does the batch close-out.
+- Done: merged as PR #177 (3e1d103); CI and Platform green on e9f58e9. Not to be resumed.
