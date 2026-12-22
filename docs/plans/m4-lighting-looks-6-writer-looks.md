@@ -279,7 +279,7 @@ is approved by that answer and the approvals above.
     replaced, an older word transition still maps).
   - The instructions plus the longest input passed the gateway's 20,000: the staging instructions trimmed, the looks
     capped at 2,400 (not about 3,000; the shipped ids alone are 1,164 and every id always goes) and
-    `maxStoryInputCharacters` 11,000 (the change task's instructions are 8,905) (reason: G4 plus the gateway's limit).
+    `maxStoryInputCharacters` 11,000 (the change task's instructions are 8,995) (reason: G4 plus the gateway's limit).
   - A repair round sends the answer without its unused fields (`compactAnswer`) (reason: Muse's exciting story was
     "too long for a repair round": 8,310 + 7,556 + 7,417).
   - One tightening (Decision 5): Muse wrote story text into `opening`/`closing` (26 of 36 in round 1); the instructions
@@ -294,3 +294,17 @@ is approved by that answer and the approvals above.
   `day` as a transition colour, the player without stage sets, `writing`'s size for the review). D9: `writing` has
   9,763 lines in `.dart` files (8,074 at the start by the same count; the plan's 7,812 counted differently); the
   recommendation stays the easy AI access batch's plan 1 and then "Translate this story" as a part.
+- Gates before the review (on 353870d): pub get, `fetch_assets.py --check`, build_runner (no diff), format, analyze,
+  `flutter test` (3,725 passed, 20 skipped), boundaries, SPDX, licences, docs validator (2 known warnings).
+- `/code-review` at medium on the branch: 8 findings, all confirmed and fixed (the commit after this note):
+  (1) a story with only hints or unknown ids was lost when its repair failed or came back worse: it is now kept and
+  the reason counted; (2) a together's lighting part lost `to`/`strength` (the T3 schema): a change round sends such a
+  part as a step of its own before the group (a look change stays in it, it takes time), the instructions say so;
+  (3) a change round rebuilt the opening, closing, story look and a changed scene's transition and look from words,
+  losing an iris point and unknown fields: kept when the words read the same; (4) a look's `lightOn` naming no role
+  blocked the story: now a hint; (5) a written "neutral day" look in a change round fell back to the old look: only
+  an answer without a look does (`identical` to `SceneLook.plain`); (6) a staged answer with a blank opening was read
+  as an older one: staged when any staging key is present; (7) light words outside the theater's kinds were offered
+  under their own name, which the stage never matches: they are `otherLight`, numbered as the stage numbers them;
+  (8) settings beside a preset don't play (the preset's values do): the instructions ask for a preset or settings,
+  a mix is counted, and the fixtures' particle entry has no preset. The instructions are now 8,995 characters at most.
