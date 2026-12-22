@@ -237,3 +237,13 @@ revision 2 covered by that approval and the owner's decisions named above.
   a review save in place, a newer record left alone by `applyAnalysisTo`) with fixtures under
   `test/fixtures/drawings/records/scan_*`; the A8 test in `analysis_library_test.dart` now expects a newer record to
   read. No drift change (the record is JSON in existing columns).
+- T4 done: `test/eval/lighting/glow_tags.dart` (the spike's scoring on the app's answers, sky bodies, optional and
+  rainbow/magic counts), `glow_tags_eval_test.dart` (paid, skipped without the key) and `glow_tags_test.dart` (dry run,
+  runs in CI). Live run 2026-12-22 with Muse Ember 1.1 `minimal`: 12 scans + 4 assessments, all valid; 4 of 4 expected
+  lights with the right kind in both runs, both suns `fixed` figures, the meadow's rainbow marked (added to
+  `lights.json` as an optional entry: it is a real rainbow and a light since this plan; reason: the spike's truth had
+  no rainbow kind), 1 false alarm per run (the enclosure's small house as an optional window); the girl's windows read
+  as "pictures on the wall" (no light words; reported, follow-up line in `TASKS.md`), the TV optional once.
+  Assessment 3 of 4 (the window crop read as a house). Deviation: the assessment eval sends the figure's box cut from
+  the straightened sheet, not the masked sprite on white (no cut-outs of these figures in the fixtures). Cost 0.0077
+  USD by the per-call costs (key usage 3.562393 → 3.567962 USD), cap 0.10.
