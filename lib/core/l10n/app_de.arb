@@ -932,5 +932,13 @@
   "aiWishKindEffect": "Bühneneffekt",
   "aiWishKindStoryMood": "Stimmung der Geschichte",
   "aiWishKindStoryLook": "Aussehen der Geschichte",
-  "aiWishKindOther": "Anderes ({kind})"
+  "aiWishKindOther": "Anderes ({kind})",
+  "settingsDeveloper": "Entwickler",
+  "settingsDeveloperHint": "Test-Geschichten auf diesem Gerät",
+  "developerLoadTestStories": "Test-Geschichten laden",
+  "developerTestPackHow": "Nur in Entwickler-Builds (KRITZEL_DEV). Ein Paket mit scripts/push_test_pack.py aufspielen und hier laden. Frühere Test-Geschichten werden ersetzt; gelöschte Beispiele kommen zurück.",
+  "developerTestPackFolders": "Gelesene Ordner, in dieser Reihenfolge:",
+  "developerTestPackMissing": "Kein Test-Paket gefunden. Gesucht in:\n{folders}",
+  "developerTestPackLoaded": "{stories, plural, =0{Keine Test-Geschichte geladen} =1{1 Test-Geschichte geladen} other{{stories} Test-Geschichten geladen}}, {removed} vorher entfernt; {cannotPlay} nicht spielbar (eine Figur fehlt).",
+  "developerTestPackFailed": "Nicht geladen: {reason}"
 }

@@ -1868,5 +1868,21 @@
   "aiWishKindStoryLook": "Story look",
   "@aiWishKindStoryLook": {"description": "AI wish kind: the story's look."},
   "aiWishKindOther": "Other ({kind})",
-  "@aiWishKindOther": {"description": "AI wish kind: a kind this app version doesn't name.", "placeholders": {"kind": {"type": "String"}}}
+  "@aiWishKindOther": {"description": "AI wish kind: a kind this app version doesn't name.", "placeholders": {"kind": {"type": "String"}}},
+  "settingsDeveloper": "Developer",
+  "@settingsDeveloper": {"description": "Settings hub, developer builds only (KRITZEL_DEV): opens the developer tools."},
+  "settingsDeveloperHint": "Test stories on this device",
+  "@settingsDeveloperHint": {"description": "Settings hub, developer builds only: what the developer tools hold."},
+  "developerLoadTestStories": "Load test stories",
+  "@developerLoadTestStories": {"description": "Developer screen: loads the pushed test pack into the library."},
+  "developerTestPackHow": "Developer builds only (KRITZEL_DEV). Push a pack with scripts/push_test_pack.py, then load it here. Earlier test stories are replaced; deleted samples come back.",
+  "@developerTestPackHow": {"description": "Developer screen: how the test pack gets here."},
+  "developerTestPackFolders": "Folders read, in this order:",
+  "@developerTestPackFolders": {"description": "Developer screen: heading of the folders the test pack is read from."},
+  "developerTestPackMissing": "No test pack found. Looked in:\n{folders}",
+  "@developerTestPackMissing": {"description": "Developer screen: no folder held a pushed pack.", "placeholders": {"folders": {"type": "String"}}},
+  "developerTestPackLoaded": "{stories, plural, =0{No test story loaded} =1{1 test story loaded} other{{stories} test stories loaded}}, {removed} removed before; {cannotPlay} can't play (a figure is missing).",
+  "@developerTestPackLoaded": {"description": "Developer screen: what loading the test pack did.", "placeholders": {"stories": {"type": "int"}, "removed": {"type": "int"}, "cannotPlay": {"type": "int"}}},
+  "developerTestPackFailed": "Not loaded: {reason}",
+  "@developerTestPackFailed": {"description": "Developer screen: the pack was refused or loading failed (reason in English).", "placeholders": {"reason": {"type": "String"}}}
 }
