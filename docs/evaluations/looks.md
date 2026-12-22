@@ -390,6 +390,71 @@ on an own Android emulator (API 34, swiftshader), whose capture comes out upside
 
 Spend of the live check: **0.1393 USD** of the 0.40 cap (the key's usage 3.5701 → 3.7094 USD), the probes included.
 
+## What the AI asked for
+Since plan [ai-wishes-and-test-stories](../plans/m4-single-ai-wishes-and-test-stories.md) (ADR-0029) the writer reports
+what its answer named that the app lacks (a look id, a transition, change, pace, colour or edge word, a time strength,
+a wash or particle word, an action, an effect without a kind, a story mood or look); the app counts it on the device
+("What the AI asked for" in the settings), and **every live check adds a table here** (`wishes.md`, written by
+`test/eval/story_eval.dart`, `test/eval/one_tap_eval.dart` and the test pack tool; `test/eval/ai_wishes_report.dart`).
+The tables show the words as the AI wrote them on the evals' own prompts; the app keeps a word only when it is
+id-shaped and no word of the story's or the family's texts.
+
+**Rounds 1 and 2 of [Written](#written-plan-writer-looks-2026-12-22)** (read from their `needs` with
+`wishesFromNeeds`, 0 USD): round 1 (38 jobs) asked in 20 stories, almost only "transitions" that were the story's
+first or last sentence (`und`, `Es`, `ein`, `Kiste`, `Zimmer` …: 379 words, 212 distinct), the case that the
+tightening ended and that the app's filter drops (story words), and 3 effects without a kind (Muse). Round 2 (36 jobs):
+
+| Kind | Word | Stories | Models |
+| --- | --- | ---: | --- |
+| transition | `day` | 10 | Haiku 5.5 |
+| effect | (no name) | 2 | Haiku 5.5, Muse Ember 1.1 |
+| transition | `sunset` | 2 | Haiku 5.5 |
+
+**The test stories** ([below](#test-stories-on-a-device), 30 stories):
+
+| Kind | Word | Stories | Models |
+| --- | --- | ---: | --- |
+| transition | `day` | 8 | Haiku 5.5 |
+
+Read: Haiku keeps naming `day` (and once `sunset`) as a scene change's colour, where the format has `night` (dark),
+`paper` and `white`; that is the writer-looks follow-up "read `day` as `paper`" (`TASKS.md`). Muse asked for nothing
+the app lacks in the test stories. No unknown look id in any of the three runs.
+
+## Test stories on a device
+Plan [ai-wishes-and-test-stories](../plans/m4-single-ai-wishes-and-test-stories.md), 2026-12-22 (owner: "make sure the
+stories are kept this time"). The writer-looks live check's write jobs that play on one place, written again with the
+app's own writer (`WriteStory`'s `OpenRouterScriptAuthor` on the app's gateway, `data_collection: deny`, text only) on
+the sample pack's drawings and stage sets, which every device has: the six one-place prompts on their sample stage sets
+(the animals' party, the cat's hearts, the meadow storm, the owl's night, the princess's heart, the room's box), the
+path invitation on one extra stage set (`test-set-path`: the animals, the cat and the owl as three screens), and the
+room without a prompt in each of the eight tones; 15 jobs on each model of the `story` slot (Muse Ember 1.1 and Haiku
+5.5, effort low). Kept in [`test/fixtures/test_stories/`](../../test/fixtures/test_stories/runs.json) (30 stories,
+the stage set and `runs.json` with each story's model, cost, tokens, sends and wishes; 328 KB, text only).
+
+| Count | Muse Ember 1.1 | Haiku 5.5 |
+| --- | --- | --- |
+| Valid (repaired) | 15 of 15 (0) | 15 of 15 (1: the owl's night) |
+| Scenes (3 / 2 / 1 scenes a story) | 42 (12 / 3 / 0) | 34 (7 / 5 / 3) |
+| Needs left: start sizes outside 0.1–3 / transition colour `day` / a scene look without a weather | 46 / 0 / 0 | 31 / 18 / 5 |
+| Tokens in / out | 69,642 / 45,209 | 129,794 / 55,107 |
+| Spend | 0.0179 USD | 0.0405 USD |
+
+Spend: **0.0584 USD** of the plan's 0.10 (the key's usage 3.7213 → 3.7797 USD), every request with
+`data_collection: deny` (privacy violations 0). Haiku wrote one scene in 3 of 15 stories (the animals' party, the
+princess's heart, the room's box: prompts on one picture), as in One-tap plan 8; on the room without a prompt it wrote
+2–3 scenes, as Decision 9 of writer-looks asks.
+
+**On a device** (Android emulator, Pixel 7 image, API 34): a profile developer build (`python3 scripts/dev_build.py
+apk --mode profile -d emulator-5554`), `python3 scripts/push_test_pack.py --android emulator-5554`, Settings →
+Developer → "Load test stories": "30 test stories loaded, 0 removed before; 0 can't play". They show under the
+samples (`[Haiku] …`, `[Muse] …`). Played: the meadow storm (Haiku: sun, then rain and clouds, the speaker's glow) and
+the room by night (Haiku "Das Geheimnis in der Kiste": the moonlit night with the moon's light on the box). A
+**release** build could not be checked on the emulator: it closes at start in `flutter_onnxruntime`'s native code
+(`JNI DETECTED ERROR … java_class == null` in `OrtSession.run`), most likely R8 renaming the ONNX Runtime's Java
+classes, which the release build shrinks and the profile build doesn't. A store release build (`flutter build apk
+--release`, no define) closes the same way, so it is not caused by the developer code (a follow-up in `TASKS.md`). The push itself goes through `/data/local/tmp` and a shell copy, since `adb push` can't
+create folders below `Android/data` on this Android version.
+
 ## How to watch the looks
 The developer player (`tool/story_player_main.dart`, debug-only) has a **looks lab** (the palette in the app bar, or
 `--dart-define=STORY_PLAYER_LOOKS=1`): the backdrop (demo meadow, paper, the six real sheets), look (paper, crayon),
@@ -412,6 +477,24 @@ wash preset, a particle preset ("Particles"), a piece of the backdrop as particl
 5. The toolkit eval: `KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/looks/toolkit_eval_test.dart`
    (`KRITZEL_EVAL_ROUND=2` for the tightened instructions; skipped without a key); the dry run
    (`toolkit_eval_dry_test.dart`) runs in CI.
+
+### On a test phone
+Since plan [ai-wishes-and-test-stories](../plans/m4-single-ai-wishes-and-test-stories.md) the written stories play in
+the app itself, on their stage sets ([Test stories on a device](#test-stories-on-a-device), ADR-0029):
+
+1. A developer build (never a store build): `python3 scripts/dev_build.py run --mode release -d <device>` (Android or
+   iOS; `apk --mode release [-d <serial>]` builds and installs an APK; `ios --mode release -d <id>` installs on an
+   iPhone or iPad). It adds `--dart-define=KRITZEL_DEV=true`, which shows Settings → Developer.
+2. The pack: `python3 scripts/push_test_pack.py --android [<serial>]` (or `--ios-simulator <udid>`, `--ios-device
+   <id>`); it builds `build/test_pack/` from the kept stories first when needed (0 USD, no key).
+3. In the app: Settings → Developer → "Load test stories". They appear with the samples in the Stories tab, titled
+   `[Muse] …` and `[Haiku] …`; a new pack replaces them.
+
+**The rule:** stories written for the test pack are kept in the repository, in `test/fixtures/test_stories/` (stories,
+the extra stage set, `runs.json`), committed right after the live run; `build/` only holds what can be generated
+again. A live check that writes stories for the pack runs `KRITZEL_TEST_PACK=1 KRITZEL_EVAL_OPENROUTER_KEY=… flutter
+test tool/test_pack/test_pack_test.dart`, which writes only the missing answers (outside the repository) within
+`KRITZEL_TEST_PACK_BUDGET_USD`.
 
 ## Findings
 - **K1 The night could not get darker than its colour.** The grade mixes each pixel toward the night colour (the
