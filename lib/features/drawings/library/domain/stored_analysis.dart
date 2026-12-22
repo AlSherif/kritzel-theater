@@ -40,12 +40,22 @@ final class AppliedFigure {
     required this.finding,
     Map<FigureField, Change<Object?>> fields = const {},
     this.description,
-  }) : fields = Map.unmodifiable(fields);
+    UnknownFields unknown = const {},
+    UnknownFields unknownFields = const {},
+  })  : fields = Map.unmodifiable(fields),
+        unknown = Map.unmodifiable(unknown),
+        unknownFields = Map.unmodifiable(unknownFields);
 
   final FigureId figure;
   final int finding;
   final Map<FigureField, Change<Object?>> fields;
   final Change<FigureDescription?>? description;
+
+  /// The keys of a stored entry this version doesn't know, and the changes of [fields] it
+  /// doesn't know (by their stored name), each written back unchanged (ADR-0026, rule 2; plan
+  /// glow-tags).
+  final UnknownFields unknown;
+  final UnknownFields unknownFields;
 
   /// The name the AI set, if it set one.
   String? get aiName => fields[FigureField.name]?.after as String?;
@@ -212,12 +222,18 @@ final class AppliedAnalysis {
     List<AppliedFigure> figures = const [],
     List<int> unmatched = const [],
     List<int> rejected = const [],
+    UnknownFields unknown = const {},
   })  : figures = List.unmodifiable(figures),
         unmatched = List.unmodifiable(unmatched),
-        rejected = List.unmodifiable([...rejected]..sort());
+        rejected = List.unmodifiable([...rejected]..sort()),
+        unknown = Map.unmodifiable(unknown);
 
   /// Nothing applied yet.
   static final none = AppliedAnalysis();
+
+  /// The stored record's fields this version doesn't know, written back unchanged (ADR-0026,
+  /// rule 2; plan glow-tags).
+  final UnknownFields unknown;
 
   final Change<DrawingDescription?>? drawing;
   final List<AppliedFigure> figures;

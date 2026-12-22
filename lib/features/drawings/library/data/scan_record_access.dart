@@ -157,6 +157,9 @@ class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
   /// [DrawingLibrary.applyAnalysisTo].
   Future<StoredAnalysis?> applyTo(DrawingId drawing, Map<FigureId, int> matches,
       {required DateTime now}) async {
+    // A newer version's record is read but never rewritten (ADR-0026): nothing is applied, as
+    // when it read as none (architecture review A8).
+    if (await newer(drawing)) return null;
     final record = await analysis(drawing);
     if (record == null) return null;
     final findings = record.analysis.figures;
@@ -192,6 +195,7 @@ class ScanRecordAccess extends DatabaseAccessor<DrawingsDatabase>
             if (!used.contains(j)) j,
         ],
         rejected: record.applied.rejected,
+        unknown: record.applied.unknown,
       ),
     );
     await _write(drawing, updated);

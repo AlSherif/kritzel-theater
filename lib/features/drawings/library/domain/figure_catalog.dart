@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import 'drawing.dart';
+import 'drawing_lights.dart';
 import 'figure.dart';
 import 'ids.dart';
 import 'metadata.dart';
@@ -52,6 +53,11 @@ abstract interface class FigureCatalog {
   /// The drawing's metadata, or null until something is stored for it (or for an unknown id).
   /// A legacy saved backdrop's flat image has none.
   Future<DrawingMetadata?> drawingMetadata(DrawingId id);
+
+  /// The light sources the AI scan found that the drawing's background plate still shows (plan
+  /// glow-tags, Decision 6: [plateLights]); none without a scan record (a drawing scanned before
+  /// the light words reads as one without lights) or for an unknown id.
+  Future<List<DrawingLight>> lights(DrawingId id);
 
   /// Every cut-out figure (no background plates) with its metadata and its drawing's, in the
   /// order they were saved: one read for a whole library (plan story-types-b-c, Decision 5; the

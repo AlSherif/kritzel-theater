@@ -9,8 +9,6 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
-import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
-import 'package:kritzel_theater/features/drawings/library_tabs/presentation/figure_sheet.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory, TagSet;
 import 'package:material_ui/material_ui.dart';
