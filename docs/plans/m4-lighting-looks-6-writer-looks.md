@@ -206,3 +206,11 @@ Revision 3 (2026-12-22): Q1 (Decision 9) decided. The owner, verbatim: "let's do
 from one picture with no prompt, should the AI be asked for two or three scenes in the same place? I recommend yes.").
 The instruction sentence is in scope; the live check still reports the scene count. Nothing else changed; revision 3
 is approved by that answer and the approvals above.
+
+## Execution notes (nonbinding)
+- Start 2026-12-22 on `feat/writer-looks` (from `origin/main` 9113922 plus plan 5's closing notes); baseline 0cfd10e →
+  9113922 brought plans 2–5 (format v5, ADR-0028, the `looks` part with `LookCatalog` and `TheaterLookVocabulary`
+  wired in `appOverrides()`, the light and glow words, the lighting steps), which this plan builds on as planned. No
+  pending changes before the first edit. The batch close-out (Decision 7's `CLAUDE.md` "Batches" and `TASKS.md`
+  close-out lines, the `docs/close-lighting-looks` branch) is not part of this run: the orchestrator does it after the
+  merge (instruction of 2026-12-22).
