@@ -176,11 +176,11 @@ class LightingLabGame extends FlameGame {
 /// prototypes on the demo meadow, paper or the six real sheets, with three demo figures; frame
 /// times under the stage.
 class LightingLab extends StatefulWidget {
-  const LightingLab({super.key, this.onMeasured});
+  const LightingLab({super.key, this.measured});
 
-  /// Set by "Measure all" (plan tablet-effects): the lab runs its benchmark at once and hands
-  /// the cases here.
-  final ValueChanged<List<BenchCase>>? onMeasured;
+  /// Set by "Measure all" (plan tablet-effects): the lab runs its benchmark at once and
+  /// completes this with the cases, or with the error that stopped it.
+  final Completer<List<BenchCase>>? measured;
 
   @override
   State<LightingLab> createState() => _LightingLabState();
@@ -248,7 +248,7 @@ class _LightingLabState extends State<LightingLab> {
   final List<ui.FrameTiming> _timings = [];
   String _status = '';
 
-  bool get _auto => _autoDefine.isNotEmpty || widget.onMeasured != null;
+  bool get _auto => _autoDefine.isNotEmpty || widget.measured != null;
 
   @override
   void initState() {
@@ -258,7 +258,14 @@ class _LightingLabState extends State<LightingLab> {
       DeviceOrientation.landscapeRight,
     ]));
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
-    unawaited(_setUp());
+    final setUp = _setUp();
+    if (widget.measured case final measured?) {
+      unawaited(setUp.catchError((Object e, StackTrace s) {
+        if (!measured.isCompleted) measured.completeError(e, s);
+      }));
+    } else {
+      unawaited(setUp);
+    }
   }
 
   Future<void> _setUp() async {
@@ -273,8 +280,9 @@ class _LightingLabState extends State<LightingLab> {
     _transitionProgram = await loadTransitionShader();
     await _loadSheets();
     await _applyBackdrop();
-    if (widget.onMeasured case final done?) {
-      done(await _bench());
+    if (widget.measured case final measured?) {
+      final cases = await _bench();
+      if (!measured.isCompleted) measured.complete(cases);
       return;
     }
     switch (_autoDefine) {
@@ -348,7 +356,11 @@ class _LightingLabState extends State<LightingLab> {
   @override
   void dispose() {
     SchedulerBinding.instance.removeTimingsCallback(_onTimings);
-    unawaited(SystemChrome.setPreferredOrientations(const []));
+    // "Measure all" holds landscape for the whole run: a lab disposed after the next one's
+    // start must not unlock it.
+    if (widget.measured == null) {
+      unawaited(SystemChrome.setPreferredOrientations(const []));
+    }
     super.dispose();
   }
 
@@ -923,6 +935,7 @@ class _LightingLabState extends State<LightingLab> {
       },
     };
     for (final MapEntry(key: name, value: setUp) in cases.entries) {
+      if (!mounted) break; // closed while measuring
       await _reset();
       _style = EffectStyle.paper;
       _maskGlow = false;
