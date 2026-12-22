@@ -70,15 +70,19 @@ or a per-install Kritzel AI key.
   2026-12-21: "fix everything as recommended, but rather sooner than later"); the single plan
   review-fixes-one-tap-story (E3–E7, `docs/plans/m4-single-review-fixes-one-tap-story.md`) merged as PR #164, and
   the single plan write-story-one-tap-part (E1 + E2: one `WriteStory` use case, the part `one_tap`;
-  `docs/plans/m4-single-write-story-one-tap-part.md`) as PR #165; **current: the M4 batch "Lighting & looks"**
+  `docs/plans/m4-single-write-story-one-tap-part.md`) as PR #165; the M4 batch "Lighting & looks"
   (approved by the owner 2026-12-20: "The rest you got right, go ahead, make the plans and implement as planned.";
   revision 2 of each plan, 2026-12-21, adapted to "One-tap story", its review's E8, `WriteStory` and the story's
   audience, covered by that approval and the owner's decisions of 2026-12-21; plan 6 at revision 3 after the owner
   answered its Q1 on 2026-12-22 ("let's do as you recommend": two or three scenes from one picture);
   `docs/plans/m4-lighting-looks-*`, 6 plans: looks-spike → glow-tags → script-format-v5 → scene-looks →
   lights-and-toolkit → writer-looks (with the batch close-out); format v5 with the story's `audience` and the codec
-  split in plan 3, ADR-0028 "Looks are data"; budget 1.00 USD: 0.50 + 0.10 + 0.40), then the single plan tablet-effects
-  (`docs/plans/m4-single-tablet-effects.md`), then the architecture review of "Lighting & looks"; after its review, the M5 batch "Easy AI access & content safety" (approved
+  split in plan 3, ADR-0028 "Looks are data"; budget 1.00 USD: 0.50 + 0.10 + 0.40) is done, merged as PRs #172, #173,
+  #174, #175, #176 and #177 (with its close-out PR; 0.18 USD spent; the owner's device checks are open, listed in
+  `TASKS.md`); **next: the single plan tablet-effects** (`docs/plans/m4-single-tablet-effects.md`; a small single plan
+  from the owner's two requests of 2026-12-22, the AI's missing options and the live-check stories on a test phone, is
+  proposed before it, pending the owner's go; see `TASKS.md`), then the architecture review of "Lighting & looks";
+  after its review, the M5 batch "Easy AI access & content safety" (approved
   by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
   `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
   build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
