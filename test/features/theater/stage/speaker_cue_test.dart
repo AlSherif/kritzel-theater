@@ -23,6 +23,9 @@ class NoImages implements TheaterImages {
 
   @override
   Future<List<int>?> palette(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async => const [];
 }
 
 const fox = RoleId('fox');
@@ -61,6 +64,21 @@ Future<void> twoOnStage(TheaterGame game) async {
   );
   game.update(0);
 }
+
+/// Whether the speaker's light (the grade's shade, plan lights-and-toolkit, Decision 8) keeps
+/// [figure] lit: inside its ellipse, or no shade at all.
+bool litBySpeaker(TheaterGame game, FigureComponent figure) {
+  final shade = game.grade.shadeTarget;
+  if (shade == null) return true;
+  if (shade.isEmpty) return false;
+  final c = figure.stageBounds.center;
+  final dx = (c.dx - shade.center.dx) / (shade.width / 2);
+  final dy = (c.dy - shade.center.dy) / (shade.height / 2);
+  return dx * dx + dy * dy <= 1;
+}
+
+/// The spotlight's darkness at normal strength (0.25 + 0.4 · 0.6).
+const spotlightDarkness = 0.49;
 
 const foxLine = Caption(speakerName: 'Fox', text: 'Hello!', role: fox);
 const narratorLine = Caption(speakerName: null, text: 'Once upon a time.');
@@ -156,28 +174,33 @@ void main() {
   });
 
   testWithGame<TheaterGame>(
-      'spotlight dims only the other figures and restores them',
+      'spotlight darkens the stage outside the speaker and restores it',
       () => newGame(SpeakerCueStyle.spotlight), (game) async {
     await twoOnStage(game);
     final speaker = game.figures[fox]!;
     final other = game.figures[hedgehog]!;
     game.showCaption(foxLine);
-    await advance(game, ms * 300);
-    expect(other.brightness, closeTo(0.7, 1e-9));
+    await advance(game, ms * 500);
+    // Plan lights-and-toolkit, Decision 8: the whole stage darkens around the speaker's light
+    // (the grade's shade), the other figures with it; no figure is dimmed on its own.
+    expect(game.grade.shadeDarkness, closeTo(spotlightDarkness, 1e-6));
+    expect(litBySpeaker(game, speaker), isTrue);
+    expect(litBySpeaker(game, other), isFalse);
+    expect(other.brightness, 1);
     expect(speaker.brightness, 1);
     expect(speaker.cueAtRest, isTrue);
 
-    // A figure entering under the spotlight is dimmed too.
-    final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
-        from: StageDirection.left, duration: Duration(milliseconds: 100)));
+    // A figure entering under the spotlight darkens with the stage.
+    final entering = game.animate(const EnterStep(owl, StagePoint(0.9, 0.8),
+        from: StageDirection.right, duration: Duration(milliseconds: 100)));
     await advance(game, ms * 400);
     await entering;
-    expect(game.figures[owl]!.brightness, closeTo(0.7, 1e-9));
+    expect(litBySpeaker(game, game.figures[owl]!), isFalse);
 
     game.clearCaption();
-    await advance(game, ms * 300);
-    expect(other.brightness, 1);
-    expect(game.figures[owl]!.brightness, 1);
+    await advance(game, ms * 500);
+    expect(game.grade.shadeTarget, isNull);
+    expect(game.grade.shadeDarkness, 0);
   });
 
   for (final style in SpeakerCueStyle.values) {
@@ -273,10 +296,13 @@ void main() {
     final other = game.figures[hedgehog]!;
     game.showCaption(foxLine);
     await advance(game, ms * 300);
+    // The glow darkens the stage a little (0.1 + 0.25 · 0.6), the spotlight more.
+    expect(game.grade.shadeDarkness, closeTo(0.25, 1e-6));
     game.cueStyle = SpeakerCueStyle.spotlight;
-    await advance(game, ms * 300);
+    await advance(game, ms * 500);
     expect(speaker.glowOpacity, 0);
-    expect(other.brightness, closeTo(0.7, 1e-9));
+    expect(game.grade.shadeDarkness, closeTo(spotlightDarkness, 1e-6));
+    expect(litBySpeaker(game, other), isFalse);
   });
 
   testWithGame<TheaterGame>(
@@ -312,34 +338,37 @@ void main() {
   });
 
   testWithGame<TheaterGame>(
-      'spotlight: a speaker entering during its line dims the others',
+      'spotlight: a speaker entering during its line darkens the stage',
       () => newGame(SpeakerCueStyle.spotlight), (game) async {
     await twoOnStage(game);
     game.showCaption(const Caption(speakerName: 'Owl', text: 'Hoo', role: owl));
     await advance(game, ms * 300);
-    expect(game.figures[fox]!.brightness, 1);
+    // Not on stage yet: no light to darken around.
+    expect(game.grade.shadeTarget, isNull);
     final entering = game.animate(const EnterStep(owl, StagePoint(0.5, 0.8),
         from: StageDirection.left, duration: Duration(milliseconds: 300)));
     await advance(game, ms * 400);
     await entering;
-    expect(game.figures[fox]!.brightness, closeTo(0.7, 1e-9));
-    expect(game.figures[hedgehog]!.brightness, closeTo(0.7, 1e-9));
-    expect(game.figures[owl]!.brightness, 1);
+    await advance(game, ms * 400);
+    expect(game.grade.shadeDarkness, closeTo(spotlightDarkness, 1e-6));
+    expect(litBySpeaker(game, game.figures[owl]!), isTrue);
+    expect(litBySpeaker(game, game.figures[fox]!), isFalse);
+    expect(litBySpeaker(game, game.figures[hedgehog]!), isFalse);
   });
 
   testWithGame<TheaterGame>(
-      'spotlight: the others brighten again when the speaker leaves mid-line',
+      'spotlight: the stage brightens again when the speaker leaves mid-line',
       () => newGame(SpeakerCueStyle.spotlight), (game) async {
     await twoOnStage(game);
     game.showCaption(foxLine);
-    await advance(game, ms * 300);
+    await advance(game, ms * 500);
     final other = game.figures[hedgehog]!;
-    expect(other.brightness, closeTo(0.7, 1e-9));
+    expect(litBySpeaker(game, other), isFalse);
     final exit = game.animate(const ExitStep(fox,
         toward: StageDirection.left, duration: Duration(milliseconds: 200)));
     await advance(game, ms * 600);
     await exit;
-    expect(other.brightness, 1);
+    expect(game.grade.shadeTarget, isNull);
     expect(game.caption.value, foxLine);
   });
 

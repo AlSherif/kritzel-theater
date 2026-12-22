@@ -12,6 +12,7 @@ import '../data/ai/stage_set_input.dart';
 import '../data/backdrop_import.dart';
 import '../data/drift_stage_set_library.dart';
 import '../data/library_flat_painter.dart';
+import '../data/library_light_lookup.dart';
 import '../data/library_plate_store.dart';
 import '../data/pack_sample_stage_sets.dart';
 import '../data/stories_database.dart';
@@ -56,10 +57,12 @@ final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
 final sampleStageSetsProvider = Provider<SampleStageSets>(
     (ref) => PackSampleStageSets(ref.watch(stageSetLibraryProvider)));
 
-/// Flat images of the stage sets' screens, painted with the drawings module's flat images.
+/// Flat images of the stage sets' screens, painted with the drawings module's flat images; the
+/// screens' light figures stay out of them and play as layers (plan lights-and-toolkit).
 final stageSetFlatsProvider = Provider<StageSetFlats>((ref) => StageSetFlats(
     ref.watch(stageSetLibraryProvider),
-    LibraryFlatPainter(ref.watch(flatImagesProvider))));
+    LibraryFlatPainter(ref.watch(flatImagesProvider)),
+    lights: LibraryLightLookup(ref.watch(figureCatalogProvider))));
 
 /// The core of "Make a stage set from pictures" as a use case: plates, drafts, the save with
 /// its flat images.

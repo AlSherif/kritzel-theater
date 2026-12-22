@@ -493,6 +493,20 @@ class DriftStageSetLibrary implements StageSetLibrary {
   }
 
   @override
+  Future<({StageSetId set, ScreenId screen, FlatSlot slot})?> flatOwner(
+      FlatId flat) async {
+    final row = await (_db.select(_db.stageSetFlatEntries)
+          ..where((t) => t.id.equals(flat.value)))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return (
+      set: StageSetId(row.stageSetId),
+      screen: ScreenId(row.screenId),
+      slot: FlatSlot.parse(row.slot),
+    );
+  }
+
+  @override
   Future<void> deleteAll() async {
     await _db.transaction(() async {
       await _db.delete(_db.stageSetFlatEntries).go();

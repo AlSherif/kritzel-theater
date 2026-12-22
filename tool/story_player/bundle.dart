@@ -141,8 +141,16 @@ final class _BundleImages implements TheaterImages {
             switch (view) {
               SpriteView.side || SpriteView.top => heading,
               _ => null,
-            }));
+            }),
+        light: _words(entry['light']));
   }
+
+  /// Light words of an index entry (`{"kind": "sun", "glow": ["golden"]}`; optional, plan
+  /// lights-and-toolkit).
+  static LightWords? _words(Object? light) => light is Map
+      ? LightWords(light['kind'] as String,
+          glow: [for (final w in (light['glow'] as List?) ?? const []) '$w'])
+      : null;
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async =>
@@ -153,5 +161,26 @@ final class _BundleImages implements TheaterImages {
         for (final c
             in ((_index['palettes'] as Map?)?[drawing.id] as List?) ?? const [])
           ((c as Map)['argb'] as num).toInt(),
+      ];
+
+  /// A plate's light sources from the index (`lights`: by plate id, each with `box` [left,
+  /// top, right, bottom] in 0..1 and its light words; optional, plan lights-and-toolkit).
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async => [
+        for (final l
+            in ((_index['lights'] as Map?)?[drawing.id] as List?) ?? const [])
+          if (l
+              case {
+                'box': [
+                  final num left,
+                  final num top,
+                  final num right,
+                  final num bottom
+                ],
+              })
+            PlateLight(
+                SpriteBox(left.toDouble(), top.toDouble(), right.toDouble(),
+                    bottom.toDouble()),
+                _words(l)!),
       ];
 }

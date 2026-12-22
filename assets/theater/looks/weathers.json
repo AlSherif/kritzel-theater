@@ -40,6 +40,7 @@
       "grade": { "saturation": 0.72, "contrast": 0.94, "level": 0.93, "tint": "#B7BFCB", "tintAmount": 0.1 },
       "nightGrade": { "saturation": 0.72, "contrast": 0.94, "tint": "#B7BFCB", "tintAmount": 0.1 },
       "glow": 0.75,
+      "sunGlow": 0.6,
       "stars": 0.3,
       "clouds": true,
       "variants": { "clouds": "clouds.fluffy" }
@@ -54,6 +55,7 @@
       "fog": 0.6,
       "nightFog": 0.45,
       "glow": 0.7,
+      "sunGlow": 0.6,
       "stars": 0.2
     },
     {
@@ -64,6 +66,7 @@
       "grade": { "saturation": 0.7, "contrast": 0.94, "level": 0.86, "tint": "#A9B4C6", "tintAmount": 0.12 },
       "nightGrade": { "saturation": 0.7, "contrast": 0.94, "tint": "#A9B4C6", "tintAmount": 0.12 },
       "glow": 0.55,
+      "sunGlow": 0.3,
       "stars": 0,
       "streams": "rain",
       "clouds": true,
@@ -77,6 +80,7 @@
       "grade": { "saturation": 0.8, "contrast": 0.92, "level": 0.98, "tint": "#DCE6F2", "tintAmount": 0.12 },
       "nightGrade": { "saturation": 0.8, "contrast": 0.92, "tint": "#DCE6F2", "tintAmount": 0.12 },
       "glow": 0.7,
+      "sunGlow": 0.3,
       "stars": 0.3,
       "streams": "snow",
       "variants": { "snow": "snow.heavy" }
@@ -89,6 +93,7 @@
       "grade": { "saturation": 0.6, "contrast": 1.0, "level": 0.74, "tint": "#8C93A6", "tintAmount": 0.16 },
       "nightGrade": { "saturation": 0.6, "level": 0.9, "tint": "#8C93A6", "tintAmount": 0.16 },
       "glow": 0.45,
+      "sunGlow": 0.3,
       "stars": 0,
       "streams": "rain",
       "clouds": true,

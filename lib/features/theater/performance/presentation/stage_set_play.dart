@@ -55,14 +55,17 @@ Future<void> playStageSet(
       extras: extras,
       texts: showTexts(l10n),
       onwards: l10n.showOnwards);
-  openShow(context, providers, script, previews: images.previews, voice: voice);
+  openShow(context, providers, script,
+      previews: images.previews, lights: images.lights, voice: voice);
 }
 
 /// Opens the theater with [script] (validated; the builders only make valid scripts) on the
-/// family's images and the in-memory [previews].
+/// family's images and the in-memory [previews] with their [lights].
 void openShow(
     BuildContext context, ProviderContainer providers, StoryScript script,
-    {Map<String, Uint8List> previews = const {}, VoiceSource? voice}) {
+    {Map<String, Uint8List> previews = const {},
+    Map<DrawingRef, List<ScreenLight>> lights = const {},
+    VoiceSource? voice}) {
   switch (validateScript(script)) {
     case ValidScript valid:
       final languageCode = Localizations.localeOf(context).languageCode;
@@ -72,7 +75,7 @@ void openShow(
           language: languageCode == 'de' ? 'de-DE' : 'en-US',
           images: StageTheaterImages(providers.read(figureCatalogProvider),
               providers.read(stageSetCatalogProvider),
-              previews: previews),
+              previews: previews, lights: lights),
           voice: voice,
         ),
       ));
