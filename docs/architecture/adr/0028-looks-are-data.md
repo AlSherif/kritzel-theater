@@ -72,5 +72,10 @@ accepted decision: how the theater keeps its definitions.
 - Old stories get better looks when the definitions improve.
 - The writer's prompt and the checks of its answers depend on the vocabulary being wired (`appOverrides()`); without it
   the writer offers no looks.
+- The light colours and light source kinds play through the same catalog (plan
+  [lights-and-toolkit](../../plans/m4-lighting-looks-5-lights-and-toolkit.md), 2026-12-22): a glow's colour hint and a
+  `light` step's colour pick the glow variant `glow.<hint>`, a wash or particle preset its toolkit definition, a
+  weather's `sunGlow` factor how much a drawn sun glows in it; an unknown hint glows warm, an unknown preset plays the
+  step's own values. A new colour hint or preset is a definition; a new light source kind still glows as "other light".
 - Tests: the id syntax, the fallbacks, and that unknown ids round-trip through the codec (fixtures
   `every_feature_v5.json`, `newer_version.json`).

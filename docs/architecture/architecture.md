@@ -142,6 +142,7 @@ flowchart LR
   stories -- "refs, tags, usage" --> resources
   drawings -- "refs, tags, usage" --> resources
   audio -- "refs, tags, usage" --> resources
+  theater -- "tags (light words)" --> resources
   drawings -- "AI scan: describe, name, find figures" --> ai_access
   drawings -- "spoken screen hints" --> audio
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
@@ -150,7 +151,9 @@ flowchart LR
 ```
 Solid arrow = call through the module's barrel file (`editor` since plan
 [record-in-place](../plans/m4-story-writing-8-record-in-place.md), ADR-0023; `editor → theater` and `editor →
-drawings` since plan [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md)). The app shell (composition root) may use
+drawings` since plan [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md); `theater → resources`, an
+allowed dependency, used since plan [lights-and-toolkit](../plans/m4-lighting-looks-5-lights-and-toolkit.md) to read a
+figure's light and glow words). The app shell (composition root) may use
 every module; only one arrow is drawn to keep the diagram readable. `lib/core/` (shared technical code) is left out: every module may use it,
 it uses no module.
 
@@ -499,7 +502,7 @@ sequenceDiagram
 | Term | Meaning |
 |---|---|
 | Drawing | The photographed paper, cropped to the sheet (`drawings`). Shown as "picture" in the English UI, "Bild" in German (exploration U29). |
-| Speaker cue | How the stage shows who is speaking while a line plays (glow, wiggle, spotlight, breathe, hop or none; the narrator gets a vignette); an app setting of `theater`. |
+| Speaker cue | How the stage shows who is speaking while a line plays (glow, wiggle, spotlight, breathe, hop or none; the narrator gets a vignette; spotlight and glow darken the stage around the speaker, plan lights-and-toolkit); an app setting of `theater`. |
 | Candidate | A cut-out the segmenter found but the family hasn't confirmed yet (`drawings`). |
 | Figure | Any confirmed cut-out, with a sprite (transparent PNG), mask, name, default role and orientation, kept in the library (`drawings`); any story may use it in any part. A background plate is a figure too (an opaque image, no mask). |
 | Background plate | A drawing with cut figures painted out and the holes filled from the surrounding area, kept as a figure: the automatic plate (all cut-outs removed, one per scanned drawing, refreshed on every save) or one made on request with chosen figures removed (`drawings`, ADR-0015). |
@@ -554,6 +557,7 @@ sequenceDiagram
 | Light source | A figure or finding that gives light or could glow: its `light` tag word says what kind (sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light), set by the AI scan or the family (`drawings`, `resources`; plan glow-tags). One the family didn't cut stays on the drawing's plate (`FigureCatalog.lights`). |
 | Glow | How a light source glows: its `glow` tag words, `optional` and a colour hint (warm, golden, white, silver, blue, green, pink, purple, red, changing) (`resources`; plan glow-tags). |
 | Optional light | A light source marked `glow:optional` (a window, a TV, a lantern that may be off): it glows only when the story says so (plan glow-tags; the writer's `glow` step, plan script-format-v5). |
+| Light layer | A stage set screen's light figure (a fixed silent figure with a `light` word: a sun, a moon cut as a figure) that its flat image leaves out, so the stage draws it as a layer over the drawing and hides a sun at night and a moon by day (`stories` `ScreenLight`, the theater's `LayerLight`; plan lights-and-toolkit). |
 | Sky body | A drawn sun, moon or star: the AI scan asks for each as a figure of its own with the role fixed, so the stage can hide it by day or night (plan glow-tags). |
 | Cut assist | Cutting out a figure the AI found: the cut is made on the device inside the finding's box; the AI never draws a mask (`drawings`, ADR-0017). |
 | Size class | How big a figure is meant to be in its world (tiny, small, medium, large, huge); sets the start size when it is placed (`drawings`, `stories`). |
