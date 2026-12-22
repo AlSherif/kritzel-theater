@@ -21,12 +21,25 @@ import 'metadata_codec.dart';
 // that can't be read is a [FormatException] and the record then reads as absent. Texts are
 // stored as the AI wrote them: nothing is cut or dropped (owner, 2026-12-15). Never image data,
 // never the prompt.
+//
+// Robustness (ADR-0026, rule 2; plan glow-tags): a key this version doesn't know is kept beside
+// the typed record, on the object it belongs to (`unknown` of the analysis, the drawing's
+// findings, each figure finding, the applied record and each applied figure, and a figure's
+// unknown field changes), and written back unchanged; an unknown word of a closed list in a
+// finding (role, size class, colour, view) reads as unknown and is kept in the finding's extras;
+// a record of a newer version is read as far as it is understood and never rewritten
+// ([isNewerAnalysisRecord]); only a broken value (a wrong type, a box outside 0..1) is rejected.
+// Value objects (a box, a point, an orientation, a before/after pair) are closed: a new key there
+// changes their meaning and needs a version bump.
 
 /// The version of the record's JSON (`result_json`, `applied_json`). Raise it with a migration
 /// in [decodeAnalysis] / [decodeApplied]. Version 2 (plan exploration-fixes): `applied_json`
 /// has `rejected`, the findings the family put back into the background; a version 1 record
-/// reads with none.
-const analysisRecordVersion = 2;
+/// reads with none. Version 3 (plan glow-tags): findings may hold `light` and `glow` words in
+/// their tags (the tag form is unchanged), unknown keys are kept and newer records read; a
+/// version 2 record reads as one without light words (the migration only raises the version
+/// when the record is written again).
+const analysisRecordVersion = 3;
 
 const _sizes = {
   SizeClass.tiny: 'tiny',
@@ -263,8 +276,9 @@ FigureOrientation? _orientationFromJson(Object? json) {
 
 // The analysis.
 
-/// [f] as stored (every field, extras included).
+/// [f] as stored (every field, extras included, and the keys this version doesn't know).
 Map<String, Object?> findingToJson(FigureFinding f) => {
+      ...f.unknown,
       'box': rectToJson(f.box),
       'name': f.name,
       'role': f.role == null ? null : _roles[f.role],
@@ -279,33 +293,101 @@ Map<String, Object?> findingToJson(FigureFinding f) => {
       'extras': f.extras,
     };
 
-/// The finding stored as [json] (keys it doesn't know are left alone).
-FigureFinding findingFromJson(Object? json) {
+/// The keys [findingToJson] writes.
+const findingKeys = {
+  'box',
+  'name',
+  'role',
+  'makesSounds',
+  'orientation',
+  'sizeClass',
+  'what',
+  'summary',
+  'tags',
+  'colours',
+  'sameAs',
+  'extras',
+};
+
+/// The finding stored as [json]. With [keepUnknown] (the scan record, ADR-0026), a key it
+/// doesn't know is kept in the finding's `unknown`, and an unknown word of a closed list (a
+/// newer app's role, size class, colour or view) reads as unknown and is kept in its extras;
+/// without (the assessment record, whose finding shares its object with the record's own keys),
+/// keys it doesn't know are left to the caller and an unknown word is a [FormatException].
+FigureFinding findingFromJson(Object? json, {bool keepUnknown = false}) {
   final o = _map(json, 'figure finding');
+  final kept = <String, Object?>{};
+  T? lenient<T>(String key, T? Function(Object?) read) {
+    if (!keepUnknown) return read(o[key]);
+    try {
+      return read(o[key]);
+    } on FormatException {
+      // A wrong type stays broken; only an unknown word (a string) is a newer app's value.
+      if (!_isWord(o[key])) rethrow;
+      kept[key] = o[key];
+      return null;
+    }
+  }
+
+  List<ColourWord> colours() {
+    final list = _list(o['colours'], 'colours');
+    if (!keepUnknown) return coloursFromJson(list);
+    final known = [
+      for (final c in list)
+        if (_colours.containsValue(c)) c
+    ];
+    if (known.length != list.length) {
+      if (!list.every((c) => c is String)) {
+        throw const FormatException('colours: not words');
+      }
+      kept['colours'] = list;
+    }
+    return coloursFromJson(known);
+  }
+
+  final finding = (
+    role: lenient('role', (v) => _namedOrNull(_roles, v, 'role')),
+    orientation: lenient('orientation', _orientationFromJson),
+    sizeClass: lenient('sizeClass', sizeClassFromJson),
+    colours: colours(),
+  );
   return FigureFinding(
     box: rectFromJson(o['box']),
     name: _text(o['name'], 'name'),
-    role: _namedOrNull(_roles, o['role'], 'role'),
+    role: finding.role,
     makesSounds: _boolOrNull(o['makesSounds'], 'makesSounds'),
-    orientation: _orientationFromJson(o['orientation']),
-    sizeClass: sizeClassFromJson(o['sizeClass']),
+    orientation: finding.orientation,
+    sizeClass: finding.sizeClass,
     what: _text(o['what'], 'what'),
     summary: _text(o['summary'], 'summary'),
     tags: tagsFromJson(o['tags']),
-    colours: coloursFromJson(o['colours']),
+    colours: finding.colours,
     sameAs: _intOrNull(o['sameAs'], 'sameAs'),
-    extras: _extrasFromJson(o['extras']),
+    extras: {..._extrasFromJson(o['extras']), ...kept},
+    unknown: keepUnknown ? _unknown(o, findingKeys) : const {},
   );
 }
 
+/// Whether [value] is a word a newer version could have added: a string, or an orientation
+/// object whose view is one.
+bool _isWord(Object? value) =>
+    value is String || (value is Map && value['view'] is String);
+
+UnknownFields _unknown(Map<String, Object?> o, Set<String> known) => {
+      for (final MapEntry(:key, :value) in o.entries)
+        if (!known.contains(key)) key: value,
+    };
+
 /// [analysis] as the record's `result_json`: everything the parser kept, extras included.
 String encodeAnalysis(DrawingAnalysis analysis) => jsonEncode({
+      ...analysis.unknown,
       'version': analysisRecordVersion,
       'formatVersion': analysis.formatVersion,
       'model': analysis.model,
       'costUsd': analysis.costUsd,
       'language': analysis.language,
       'drawing': {
+        ...analysis.drawing.unknown,
         'title': analysis.drawing.title,
         'summary': analysis.drawing.summary,
         'tags': tagsToJson(analysis.drawing.tags),
@@ -317,6 +399,28 @@ String encodeAnalysis(DrawingAnalysis analysis) => jsonEncode({
       'extras': analysis.extras,
     });
 
+const _analysisKeys = {
+  'version',
+  'formatVersion',
+  'model',
+  'costUsd',
+  'language',
+  'drawing',
+  'figures',
+  'extras',
+};
+
+const _drawingKeys = {
+  'title',
+  'summary',
+  'tags',
+  'stageSetTitle',
+  'setting',
+  'extras',
+};
+
+/// The analysis stored as [json] (`result_json`), of any version from 1 on: a newer one reads
+/// as far as it is understood (ADR-0026).
 DrawingAnalysis decodeAnalysis(String json) {
   final o = _map(jsonDecode(json), 'analysis');
   _checkVersion(o);
@@ -334,22 +438,23 @@ DrawingAnalysis decodeAnalysis(String json) {
       stageSetTitle: _text(d['stageSetTitle'], 'stageSetTitle'),
       setting: _text(d['setting'], 'setting'),
       extras: _extrasFromJson(d['extras']),
+      unknown: _unknown(d, _drawingKeys),
     ),
     figures: [
-      for (final f in _list(o['figures'], 'figures')) findingFromJson(f)
+      for (final f in _list(o['figures'], 'figures'))
+        findingFromJson(f, keepUnknown: true)
     ],
     extras: _extrasFromJson(o['extras']),
+    unknown: _unknown(o, _analysisKeys),
   );
 }
 
+/// The record's version; a newer one is read as far as it is understood (ADR-0026, plan
+/// glow-tags; before, it read as none: architecture review A8).
 void _checkVersion(Map<String, Object?> o) {
   final version = o['version'];
   if (version is! int || version < 1) {
     throw FormatException('Record version $version');
-  }
-  if (version > analysisRecordVersion) {
-    throw FormatException(
-        'Record version $version is newer than $analysisRecordVersion');
   }
 }
 
@@ -387,6 +492,7 @@ String encodeApplied(AppliedAnalysis applied,
         {required (String, String)? Function(DrawingDescription?) drawing,
         required (String, String)? Function(FigureDescription?) figure}) =>
     jsonEncode({
+      ...applied.unknown,
       'version': analysisRecordVersion,
       'drawing': applied.drawing == null
           ? null
@@ -405,9 +511,11 @@ Map<String, Object?> appliedFigureToJson(AppliedFigure f,
         {required (String, String)? Function(FigureDescription?)
             description}) =>
     {
+      ...f.unknown,
       'figure': f.figure.value,
       'finding': f.finding,
       'fields': {
+        ...f.unknownFields,
         for (final MapEntry(:key, :value) in f.fields.entries)
           _figureFields[key]!: {
             'before': _figureValueToJson(key, value.before),
@@ -419,12 +527,21 @@ Map<String, Object?> appliedFigureToJson(AppliedFigure f,
           : _changeToJson(f.description!, (d) => _description(description(d))),
     };
 
-/// What an apply changed on one figure, stored as [json] by [appliedFigureToJson] (keys it
-/// doesn't know are left alone).
+/// The keys [appliedFigureToJson] writes.
+const appliedFigureKeys = {'figure', 'finding', 'fields', 'description'};
+
+/// What an apply changed on one figure, stored as [json] by [appliedFigureToJson]. A change of a
+/// field this version doesn't know is kept ([AppliedFigure.unknownFields]); with [keepUnknown]
+/// (the scan record), a key it doesn't know is kept too ([AppliedFigure.unknown]); without (the
+/// assessment record, whose entry shares its object with the record's keys) it is left to the
+/// caller.
 AppliedFigure appliedFigureFromJson(Object? json,
     {required FigureDescription Function(String json, String source)
-        description}) {
+        description,
+    bool keepUnknown = false}) {
   final f = _map(json, 'figure');
+  final fields = _map(f['fields'], 'fields');
+  final known = _figureFields.values.toSet();
   FigureDescription? described(Object? json) {
     if (json == null) return null;
     final d = _map(json, 'description');
@@ -437,17 +554,22 @@ AppliedFigure appliedFigureFromJson(Object? json,
     finding: _intOrNull(f['finding'], 'finding') ??
         (throw const FormatException('finding: missing')),
     fields: {
-      for (final MapEntry(:key, :value) in _map(f['fields'], 'fields').entries)
-        _named(_figureFields, key, 'figure field'): _changeFromJson(
-            value,
-            (v) => _figureValueFromJson(
-                _named(_figureFields, key, 'figure field'), v)),
+      for (final MapEntry(:key, :value) in fields.entries)
+        if (known.contains(key))
+          _named(_figureFields, key, 'figure field'): _changeFromJson(
+              value,
+              (v) => _figureValueFromJson(
+                  _named(_figureFields, key, 'figure field'), v)),
     },
     description: f['description'] == null
         ? null
         : _changeFromJson(f['description'], described),
+    unknown: keepUnknown ? _unknown(f, appliedFigureKeys) : const {},
+    unknownFields: _unknown(fields, known),
   );
 }
+
+const _appliedKeys = {'version', 'drawing', 'figures', 'unmatched', 'rejected'};
 
 Map<String, Object?>? _description((String, String)? encoded) =>
     encoded == null ? null : {'json': encoded.$1, 'source': encoded.$2};
@@ -469,7 +591,7 @@ AppliedAnalysis decodeApplied(String json,
         : _changeFromJson(o['drawing'], (d) => described(d, drawing)),
     figures: [
       for (final item in _list(o['figures'], 'figures'))
-        appliedFigureFromJson(item, description: figure),
+        appliedFigureFromJson(item, description: figure, keepUnknown: true),
     ],
     unmatched: [
       for (final i in _list(o['unmatched'], 'unmatched'))
@@ -484,6 +606,7 @@ AppliedAnalysis decodeApplied(String json,
         _intOrNull(i, 'rejected') ??
             (throw const FormatException('rejected: null')),
     ],
+    unknown: _unknown(o, _appliedKeys),
   );
 }
 
@@ -503,8 +626,10 @@ DrawingAnalysesCompanion storedAnalysisToRow(
           figure: (d) => d == null ? null : encodeFigureDescription(d)),
     );
 
-/// The record of [row], or null if it can't be read (a newer version, a broken value): such a
-/// record reads as none and stays stored as it is until the drawing is analysed again.
+/// The record of [row], or null if it can't be read (a broken value): such a record reads as
+/// none and stays stored as it is until the drawing is analysed again. A record of a newer
+/// version reads as far as it is understood ([isNewerAnalysisRecord] keeps it from being
+/// rewritten; ADR-0026, plan glow-tags).
 StoredAnalysis? storedAnalysisFromRow(DrawingAnalysisRow row) {
   try {
     return StoredAnalysis(
@@ -520,7 +645,7 @@ StoredAnalysis? storedAnalysisFromRow(DrawingAnalysisRow row) {
 
 /// Whether [row] was written by a newer version of the app (a record version above
 /// [analysisRecordVersion] in either JSON): such a record is never overwritten (architecture
-/// review A8). A broken value is not newer: analysing again replaces it.
+/// review A8, ADR-0026). A broken value is not newer: analysing again replaces it.
 bool isNewerAnalysisRecord(DrawingAnalysisRow row) =>
     isNewerRecordJson(row.resultJson, analysisRecordVersion) ||
     isNewerRecordJson(row.appliedJson, analysisRecordVersion);

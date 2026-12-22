@@ -9,8 +9,10 @@ import '../domain/stored_analysis.dart';
 import 'analysis_codec.dart'
     show
         appliedFigureFromJson,
+        appliedFigureKeys,
         appliedFigureToJson,
         findingFromJson,
+        findingKeys,
         findingToJson,
         isNewerRecordJson;
 import 'drawings_database.dart';
@@ -40,23 +42,7 @@ const _recordKeys = {
   'language'
 };
 
-/// The keys `findingToJson` writes.
-const _findingKeys = {
-  'box',
-  'name',
-  'role',
-  'makesSounds',
-  'orientation',
-  'sizeClass',
-  'what',
-  'summary',
-  'tags',
-  'colours',
-  'sameAs',
-  'extras',
-};
-
-const _appliedKeys = {'version', 'figure', 'finding', 'fields', 'description'};
+const _appliedKeys = {'version', ...appliedFigureKeys};
 
 UnknownFields _unknown(Map<String, Object?> o, Set<String> known) => {
       for (final MapEntry(:key, :value) in o.entries)
@@ -115,7 +101,7 @@ String encodeAssessment(FigureAssessment assessment,
       language: language,
       finding: findingFromJson(o),
     ),
-    unknown: _unknown(o, {..._recordKeys, ..._findingKeys}),
+    unknown: _unknown(o, {..._recordKeys, ...findingKeys}),
   );
 }
 

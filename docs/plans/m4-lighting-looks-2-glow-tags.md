@@ -220,3 +220,20 @@ revision 2 covered by that approval and the owner's decisions named above.
   `test/fixtures/ai_scan/scan_lights.json` (sun, rainbow, magic wand, optional window, a girl without light) and
   `assessment_light.json`. Check: parsing, assessment, adapter and unknowns tests pass; the integration tests' fake
   answers have no light words and still read (the words are optional when reading).
+- T3 done: scan record v3 under ADR-0026 (`analysis_codec.dart`): unknown keys kept on every object it reads (new
+  `unknown` on `DrawingAnalysis`, `DrawingFindings`, `FigureFinding`, `AppliedAnalysis`, `AppliedFigure`, plus
+  `AppliedFigure.unknownFields` for a field change this version doesn't know; carried through `rejectFinding`,
+  `reopenDeletedFindings` and `applyTo`), an unknown word of a closed list in a finding (role, size class, colour,
+  view) reads as unknown and is kept in its extras, a newer record reads (no longer as none) and is never rewritten
+  (`applyAnalysisTo` now returns null for it, as before when it read as none; `applyAnalysis` and `putBack` already
+  refused). Decision: value objects (box, point, orientation, before/after) stay closed (a new key there changes
+  their meaning). The assessment codec reuses `findingKeys` / `appliedFigureKeys` and now keeps an unknown field change
+  too. `DrawingLight` and `plateLights` in `library/domain/drawing_lights.dart` (`kind` = the first light word),
+  `FigureCatalog.lights` in `DriftDrawingLibrary`, exported from `drawings.dart`. Deviation: the test fakes of
+  `FigureCatalog` / `DrawingLibrary` needed no `lights` (all use `noSuchMethod`; nothing calls it before plan 5).
+  E8 count (Decision 10): `ai_scan`'s AI records are still three (scan, parts, assessment), all stored by `library`;
+  no new record or table, so `ai_scan` stays a part without data. Tests: `scan_record_test.dart` (v2, v3 with
+  unknowns, v4 newer, broken values, plate lights, the family's light words through a rescan, "Ask the AI again" and
+  a review save in place, a newer record left alone by `applyAnalysisTo`) with fixtures under
+  `test/fixtures/drawings/records/scan_*`; the A8 test in `analysis_library_test.dart` now expects a newer record to
+  read. No drift change (the record is JSON in existing columns).

@@ -761,8 +761,8 @@ void main() {
   });
 
   test(
-      'a record this app can\'t read reads as none; deleting the drawing '
-      'deletes it', () async {
+      'a newer record reads as far as it is understood (ADR-0026, plan '
+      'glow-tags); deleting the drawing deletes it', () async {
     final drawing = await library.addDrawing(_jpeg());
     final stored = await library.applyAnalysis(drawing.id, analysisOf([cat()]));
     final row = storedAnalysisToRow(drawing.id, stored);
@@ -770,7 +770,7 @@ void main() {
       ...(jsonDecode(row.resultJson.value) as Map<String, Object?>),
       'version': analysisRecordVersion + 1,
     };
-    final broken = DrawingAnalysisRow(
+    final newerRow = DrawingAnalysisRow(
       drawingId: drawing.id.value,
       analysedAt: stored.analysedAt,
       model: 'm',
@@ -779,7 +779,21 @@ void main() {
       resultJson: jsonEncode(newer),
       appliedJson: row.appliedJson.value,
     );
-    expect(storedAnalysisFromRow(broken), isNull);
+    expect(
+        storedAnalysisFromRow(newerRow)!.analysis.figures.single.name, 'Minka');
+    expect(isNewerAnalysisRecord(newerRow), isTrue);
+    // A broken value still reads as none.
+    expect(
+        storedAnalysisFromRow(DrawingAnalysisRow(
+          drawingId: drawing.id.value,
+          analysedAt: stored.analysedAt,
+          model: 'm',
+          formatVersion: 2,
+          language: 'de',
+          resultJson: jsonEncode({...newer, 'figures': 'none'}),
+          appliedJson: row.appliedJson.value,
+        )),
+        isNull);
     await library.deleteDrawing(drawing.id);
     expect(await library.analysis(drawing.id), isNull);
     await expectLater(
