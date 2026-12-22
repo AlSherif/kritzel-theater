@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
+import '../../ai_wishes/ai_wishes_model.dart';
 import '../../script/script.dart';
 import '../domain/own_lines.dart';
 import '../domain/script_author.dart';
@@ -138,6 +139,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       throw AuthorInvalid(const [], const ['the story is too long to change']);
     }
     var checked = _check(request, answer, map, current);
+    final firstChecked = checked;
     if (checked.problems.isNotEmpty) {
       // Only hints and unknown look ids (never blocking): the story is kept as written when
       // the repair can't be sent, fails or comes back worse (Decision 4; paid for, never
@@ -194,6 +196,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       takenFromBackground: figuresTakenFromBackground(script, request),
       answer: answer,
       needs: checked.mapped.needs,
+      asked: _askedOf(request, [firstChecked, checked], title: title),
       model: model,
       costUsd: cost,
       sends: sends,
@@ -240,6 +243,46 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       for (final u in unknownLooks) describeUnknownLook(u),
     ]);
   }
+}
+
+/// What the AI asked for in [checks] (the first answer and the one kept), each distinct, through
+/// the privacy filter (ADR-0029): a word is kept only when no text of the story (both answers'
+/// names, lines, stage wishes, titles and outlines, and [title]) or of the family's request
+/// (prompt, own lines, figure names and facts, stage set titles, settings and tags) holds it.
+List<AiWish> _askedOf(StoryRequest request, List<_Checked> checks,
+    {String? title}) {
+  final blocked = wordsOf(<String?>[
+    title,
+    request.brief.prompt,
+    for (final line in request.ownLines) ...[line.speaker, line.text],
+    for (final figure in request.figures)
+      if (figure.facts case final facts?) ...[
+        facts.name,
+        facts.what,
+        facts.summary,
+        facts.drawingTitle,
+        ...facts.tags,
+      ],
+    for (final place in request.places) ...[
+      place.stageSet.title,
+      place.stageSet.setting,
+      ...place.stageSet.tags,
+    ],
+    for (final check in checks) ...[
+      check.mapped.title,
+      for (final o in check.mapped.outline) o.summary,
+      for (final t in storyTexts(check.script)) t.text,
+    ],
+  ].nonNulls);
+  return {
+    for (final check in checks) ...[
+      for (final (kind, word) in check.mapped.asked)
+        wishOf(kind, word, blocked: blocked),
+      for (final u in check.unknownLooks)
+        wishOf(u.colour ? AiWishKind.colour : AiWishKind(u.axis.name), u.id.id,
+            blocked: blocked),
+    ],
+  }.toList();
 }
 
 final class _Checked {
