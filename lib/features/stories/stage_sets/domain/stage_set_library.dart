@@ -129,6 +129,11 @@ abstract interface class StageSetLibrary {
   /// The JPEG of a flat image; null if it is gone.
   Future<Uint8List?> flatBytes(FlatId flat);
 
+  /// Whose flat image [flat] is: its stage set, screen and slot; null if it is gone (plan
+  /// lights-and-toolkit: the stage reads a stored flat image's light layers by it).
+  Future<({StageSetId set, ScreenId screen, FlatSlot slot})?> flatOwner(
+      FlatId flat);
+
   /// Deletes every stage set and file.
   Future<void> deleteAll();
 }

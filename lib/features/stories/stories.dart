@@ -83,6 +83,8 @@ export 'stage_sets/domain/stage_set.dart'
         StageSet,
         StageSetId,
         StageSetLimits;
+export 'stage_sets/domain/screen_lights.dart'
+    show PlacedScreenLight, PlateScreenLight, ScreenLight;
 export 'stage_sets/domain/stage_set_catalog.dart'
     show StageSetCatalog, StageSetShowImages;
 export 'stage_sets/domain/stage_set_show.dart'
