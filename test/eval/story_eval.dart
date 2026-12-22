@@ -33,6 +33,7 @@ import '../features/stories/writing/look_vocabulary_fixture.dart'
     show shippedLookChoices;
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
+import 'ai_wishes_report.dart' show askedJson, askedOf, wishesTable;
 import 'story_inputs.dart';
 
 // The writer's evaluation runner (plan script-author, review B8; grown from the story spike's
@@ -43,7 +44,11 @@ import 'story_inputs.dart';
 // text only. The key comes from the environment only and is never written anywhere. Each job's
 // sends and answers, its playable script (storage format) and its measures are written to
 // `build/eval/script-author/` (not committed); results of earlier rounds are kept (merged by
-// job).
+// job). Each job records what its AI asked for (`asked`, the writer's filtered wishes; plan
+// ai-wishes-and-test-stories) and `wishes.md` sums them up: every live check's evaluation
+// section has that "What the AI asked for" table (docs/evaluations/looks.md, "How to watch the
+// looks"). Stories written for the test pack are kept in test/fixtures/test_stories/ (see
+// tool/test_pack/test_pack_test.dart), never only in `build/`.
 
 /// Where the results go (git-ignored `build/`).
 const writerOut = 'build/eval/script-author';
@@ -782,6 +787,7 @@ final class StoryJob {
       'answeredMood': story?.answer['mood'],
       'answeredLook': story?.answer['look'],
       'needs': story?.needs,
+      'asked': switch (story) { final s? => askedJson(s.asked), null => null },
       'takenFromBackground': story?.takenFromBackground.length,
       'endsMissing': script == null ? null : endsMissing(script),
       'unknownLookIdsBefore':
@@ -1163,4 +1169,11 @@ void mergeResults(String out, List<StoryJob> jobs) {
   file
     ..createSync(recursive: true)
     ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(sorted));
+  // What the AI asked for in every job so far (plan ai-wishes-and-test-stories): each later
+  // live check's evaluation section gets this table.
+  File('$out/wishes.md').writeAsStringSync(wishesTable({
+    for (final MapEntry(:key, :value) in sorted.entries)
+      if (value is Map<String, Object?> && value['asked'] != null)
+        key: askedOf(value['asked']),
+  }));
 }
