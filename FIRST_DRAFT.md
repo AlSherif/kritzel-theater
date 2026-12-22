@@ -1788,6 +1788,23 @@ stories themselves know via tag/mark."
 - **The trip:** "Get more from the library" in the builder opens the library (scan, cut, stage sets as always), "Add to
   my story" collects, "Back to my story" returns with everything kept; what is new is marked.
 
+### Scan privacy, sideways photos and a paper-puppet guide (owner, 2026-12-22): **DECIDED, planned in M5**
+Answers to the three items that the UI design exploration's round 3 listed as "still open, not about looks":
+- **"Cover the name" before an AI scan** (owner: "okay we can add that with a 'Don't ask again' option and
+  setting"):
+  - Children often write their name on a drawing. Before a picture goes to the AI scan, the app asks whether a name is
+    written on it.
+  - The parent drags stickers or blur boxes over it. Only the covered copy is sent; the drawing on the device and its
+    cut-outs stay as they are.
+  - The step can be skipped with one tap. It is shown every time until "Don't ask again"; a parent setting turns it
+    back on.
+  - No on-device text detection at first: ML Kit is not allowed in the default build, and a model of our own is
+    a later question.
+- **Suggest turning a sideways photo** (owner: "yes"): when a photo looks like it was taken sideways, the app
+  suggests turning it upright before the scan.
+- **A paper-puppet guide for parents** (owner: "sure why not"): how to print and cut the family's figures for a
+  real paper stage. No date set; not needed for the beta.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
