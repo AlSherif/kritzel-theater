@@ -260,3 +260,6 @@ revision 2 covered by that approval and the owner's decisions named above.
   analyze clean, build_runner no change, `flutter test` (3449 passed, 20 skipped after one fix: the free models spike's dry run checked its format-2 recordings against the format-3 schema; now only the missing light and glow words are allowed there, and `tagsAsAsked` lets them be missing), boundaries 0, SPDX 0, licences permissive,
   assets verified, OKF validator conformant (2 known warnings). Integration tests not run locally (disk ~16 GB free;
   left to CI Android). Intent: push `feat/glow-tags` and open the PR.
+- Delivery: pushed `feat/glow-tags` at e4047c9 (after a fix of the free models spike's dry run, e4047c9: `flutter
+  test` 3449 passed, 20 skipped); PR #173 https://github.com/AlSherif/kritzel-theater/pull/173; CI run 50936207698,
+  Platform run 50936208002, CLA run 50936208022. Next: CI green, merge, then the `Done` line on `feat/script-format-v5`.
