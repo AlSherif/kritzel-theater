@@ -129,12 +129,15 @@ StageLook resolveSceneLook(
     thunder: weather.thunder,
     lightning: lightningOf(variant('lightning')),
     rainbow: rainbowOf(variant('rainbow')),
+    // A sky-body variant someone picked wins over the time's bodies; a renderer's default
+    // doesn't (the moonlit night's full moon would be lost to the default crescent).
     bodies: skyBodiesOf([
+      for (final r in const ['stars', 'sun', 'moon'])
+        if (variants[r] == catalog.defaultVariant(r)) bodiesOf(variant(r)),
       timeDef.bodies,
       if (graded) season.bodies,
-      bodiesOf(variant('stars')),
-      bodiesOf(variant('sun')),
-      bodiesOf(variant('moon')),
+      for (final r in const ['stars', 'sun', 'moon'])
+        if (variants[r] != catalog.defaultVariant(r)) bodiesOf(variant(r)),
       if (graded) mood.bodies,
     ]),
     stars: weather.stars,

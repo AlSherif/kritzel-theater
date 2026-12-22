@@ -59,3 +59,15 @@ enum EffectsLook {
         crayon => StoryStyle.crayon,
       };
 }
+
+/// Whether the scene looks colour the stage (plan scene-looks, Decision 6): as each story says
+/// ([automatic]: its weather, season and mood looks), or [off]: those play neutral (no tints,
+/// fog, shimmer or glow scaling) while the rain, the snow, the clouds, the thunder and the time
+/// of day with its strength stay. Read when a show starts.
+enum WeatherLooks {
+  automatic,
+  off;
+
+  /// Whether the looks colour the stage.
+  bool get on => this == automatic;
+}
