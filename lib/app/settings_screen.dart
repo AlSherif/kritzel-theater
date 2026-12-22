@@ -8,13 +8,16 @@ import '../features/ai_access/ai_access.dart';
 import '../features/stories/stories.dart' show AiWishesScreen;
 import '../features/theater/theater.dart';
 import 'app_language.dart';
+import 'developer/developer_build.dart';
+import 'developer/developer_screen.dart';
 import 'sound_and_speech_screen.dart';
 
 /// The settings hub (behind the parent gate of the start screen's settings button): the app's
 /// language on top (no gate of its own: the hub is gated), the stage settings (theater), "Sound
 /// and speech" (`audio`'s voices, dictation and spoken hints, composed here), the AI settings
 /// (OpenRouter connection and models), "What the AI asked for" (`stories`' [AiWishesScreen]) and
-/// the licences page (with the own voices' credits, ADR-0021).
+/// the licences page (with the own voices' credits, ADR-0021); in a developer build only
+/// (`KRITZEL_DEV`, ADR-0029) also "Developer" with "Load test stories".
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -88,6 +91,7 @@ class SettingsScreen extends ConsumerWidget {
                       l10n.settingsAiWishes,
                       l10n.settingsAiWishesHint,
                       () => const AiWishesScreen()),
+                  if (kritzelDev) const DeveloperEntry(),
                   const SizedBox(height: 12),
                   Card(
                     child: ListTile(
