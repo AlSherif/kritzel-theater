@@ -41,11 +41,14 @@ final class DrawingLight {
 }
 
 /// The light sources of [analysis] that stay on the drawing's plate: the findings with a light
-/// word and a box that no figure cut from the drawing matches ([matchFindings], the scan's own
-/// matching; [figures] are the cut-outs' boxes in 0..1, background plates left out). The
-/// automatic plate paints every cut-out away (ADR-0015), so a light cut as a figure leaves the
-/// plate, and one the family put back into the background or deleted is on it again. In the
-/// findings' order.
+/// word and a box that no figure cut from the drawing took away ([figures] are the cut-outs'
+/// boxes in 0..1, background plates left out). A finding counts as cut when the scan's own
+/// matching ([matchFindings]) gives it a figure, or when at least [heldShare] of its box lies
+/// inside one cut figure's box: a light cut out as part of a bigger figure (a lantern joined to
+/// the child holding it by the cut assist, a window of a cut house) left the plate with it (code
+/// review). The automatic plate paints every cut-out away (ADR-0015), so a light cut as a figure
+/// leaves the plate, and one the family put back into the background or deleted is on it
+/// again. In the findings' order.
 List<DrawingLight> plateLights(
     DrawingAnalysis analysis, List<NormRect> figures) {
   final cut = matchFindings(figures, [
@@ -54,8 +57,23 @@ List<DrawingLight> plateLights(
   return [
     for (final (i, f) in analysis.figures.indexed)
       if (f.box case final box?
-          when f.lightWords.isNotEmpty && !cut.contains(i))
+          when f.lightWords.isNotEmpty &&
+              !cut.contains(i) &&
+              !figures.any((figure) => _share(box, figure) >= heldShare))
         DrawingLight(
             box: box, kind: f.lightWords.first, glow: f.glowWords, finding: i),
   ];
+}
+
+/// From this share of a light's box inside a cut figure's box on, the light went with it.
+const heldShare = 0.8;
+
+/// The share of [box]'s area that lies inside [other].
+double _share(NormRect box, NormRect other) {
+  final w = (box.x1 < other.x1 ? box.x1 : other.x1) -
+      (box.x0 > other.x0 ? box.x0 : other.x0);
+  final h = (box.y1 < other.y1 ? box.y1 : other.y1) -
+      (box.y0 > other.y0 ? box.y0 : other.y0);
+  if (w <= 0 || h <= 0) return 0;
+  return w * h / ((box.x1 - box.x0) * (box.y1 - box.y0));
 }

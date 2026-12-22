@@ -382,9 +382,9 @@ never rewritten: the description writes refuse it (`StateError`, ADR-0026). The 
 the result and in "before"; version 1 reads as "no mouth") keeps unknown keys too and a newer one reads leniently but
 is never replaced. The scan record (version 3 since plan [glow-tags](../plans/m4-lighting-looks-2-glow-tags.md),
 ADR-0026; version 2 reads as "no light words") keeps unknown keys on every object it reads and writes them back, keeps
-an unknown word of a closed list in a finding's extras, and reads a newer version as far as it understands it
+an unknown word of a closed list in a finding as stored under its own key, and reads a newer version as far as it understands it
 (before, architecture review A8: as none); `applyAnalysis` refuses to replace a newer one (`StateError`) and
-`applyAnalysisTo` leaves it alone; the same refusal holds for `applyParts` over a newer parts record; the scan and parts runs ask `canStoreAnalysis` / `canStoreParts` before they send, so
+`applyAnalysisTo` leaves it alone ("back to the background" under a newer record only deletes the figure); the same refusal holds for `applyParts` over a newer parts record; the scan and parts runs ask `canStoreAnalysis` / `canStoreParts` before they send, so
 nothing is paid for that can't be kept, and show "That didn't work" without "try again" (`AnalysisNotStored`); a broken row may be replaced.
 
 Thumbnails made before plan [scan-session](../plans/m3-ai-scan-1-scan-session.md) are `thumbs/<id>.png`;
@@ -582,8 +582,8 @@ area shows the drawing again; redone at the next start if it fails, see "Backgro
 (the previous one at the end); a picture whose last figure goes keeps its picture page. A figure matched to a finding
 goes through `FigureDeleter.putBackIntoBackground` → `DrawingLibrary.putBackIntoBackground` (plan
 [exploration-fixes](../plans/m4-single-exploration-fixes.md), Decision 1): in the same transaction as the delete its
-finding moves into the record's `rejected` (`rejectFinding`, `apply_rules.dart`; refused for the automatic plate, a
-figure without a match and a newer record), so neither `reopenDeletedFindings` nor "Cut out the N figures the AI
+finding moves into the record's `rejected` (`rejectFinding`, `apply_rules.dart`; refused for the automatic plate and a
+figure without a match; under a newer record the figure is only deleted and the record left as it is, plan glow-tags), so neither `reopenDeletedFindings` nor "Cut out the N figures the AI
 found" (`findingsToCut`) offers it again, and applying the record to new figures skips it; a new analysis starts a new
 record without rejections. A figure without a match (cut by the cut assist, then not matched) is deleted as before.
 A figure deleted in the Figures tab still opens its finding again (it is meant to be cut again).
@@ -660,8 +660,8 @@ hint), and the scan asks that every drawn sun, moon and star be a figure of its 
 (`scanLightsParagraph`, before the family's words). The words are figure tags (no new stored form); the AI results and
 the figure sheet show and edit them in their own rows (`light_fields.dart`, placed by `FigureFields` after the tags
 row, which leaves them out), one light word and `optional` plus one colour hint, each row with its own undo and redo.
-`FigureCatalog.lights` gives the light findings that no cut figure matches (`plateLights`: a cut light left the plate,
-one put back into the background is on it again); the theater uses them from plan 5 of the batch.
+`FigureCatalog.lights` gives the light findings that no cut figure matches and that don't lie mostly inside a cut
+figure's box (`plateLights`: a light cut as a figure or as part of one left the plate, one put back into the background is on it again); the theater uses them from plan 5 of the batch.
 Nothing about images, prompts or answers is logged.
 
 ## Finding figures (segmentation)

@@ -98,11 +98,11 @@ void main() {
       expect(sun.unknown, {'glowSpeed': 0.5});
       expect(sun.lightWords, ['sun']);
       expect(sun.glowWords, ['golden']);
-      // Unknown words of closed lists read as unknown and are kept in the extras.
+      // Unknown words of closed lists read as unknown and are kept as stored.
       expect((window.role, window.sizeClass), (null, null));
       expect(window.colours, [ColourWord.blue]);
-      expect(window.extras, {
-        'note': 'kept',
+      expect(window.extras, {'note': 'kept'});
+      expect(window.unknown, {
         'role': 'backdrop',
         'sizeClass': 'giant',
         'colours': ['blue', 'turquoise'],
@@ -122,6 +122,18 @@ void main() {
       expect((result['drawing']! as Map)['palette'], ['#ffcc00']);
       final figures = result['figures']! as List;
       expect((figures.first as Map)['glowSpeed'], 0.5);
+      // A newer app's words are back under their own keys.
+      final last = figures.last as Map;
+      expect([
+        last['role'],
+        last['sizeClass'],
+        last['colours']
+      ], [
+        'backdrop',
+        'giant',
+        ['blue', 'turquoise']
+      ]);
+      expect(last['extras'], {'note': 'kept'});
       expect((figures.first as Map)['tags'], {
         'kind': ['sun'],
         'light': ['sun'],
@@ -236,6 +248,13 @@ void main() {
       expect(plateLights(analysis, const []).map((l) => l.kind),
           ['sun', 'lamp', 'window'],
           reason: 'a star without a box lights nothing');
+      // A light cut out as part of a bigger figure (the cut assist joined the window to the
+      // girl) left the plate with it, though the figure matches only the girl one to one.
+      expect(
+          plateLights(analysis, [NormRect(0, 0.25, 0.35, 0.95)])
+              .map((l) => l.kind),
+          ['sun', 'lamp'],
+          reason: 'code review');
     });
   });
 
@@ -367,7 +386,8 @@ void main() {
           reason: 'a review save');
     });
 
-    test('a newer record is read but never rewritten by applying to it',
+    test(
+        'a newer record is read but never rewritten by applying or putting back',
         () async {
       final drawing = await library.addDrawing(_jpeg());
       await library.applyAnalysis(drawing.id, analysis([lamp()]));
@@ -388,6 +408,15 @@ void main() {
           .getSingle();
       expect(stored.appliedJson, fixture('scan_applied_v4_newer'));
       expect(decoded(stored.resultJson), newer);
+      // "Back to the background" still deletes the figure, without rewriting the record
+      // (code review).
+      await library.putBackIntoBackground(figure.id);
+      expect(await library.figure(figure.id), isNull);
+      final after = await (db.select(db.drawingAnalyses)
+            ..where((t) => t.drawingId.equals(drawing.id.value)))
+          .getSingle();
+      expect(after.appliedJson, fixture('scan_applied_v4_newer'));
+      expect(after.resultJson, stored.resultJson);
     });
   });
 }

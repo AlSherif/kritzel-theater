@@ -333,8 +333,9 @@ void main() {
       await library.putBackIntoBackground(const FigureId('nobody'));
     });
 
-    test('refuses a scan record of a newer version and keeps the figure',
-        () async {
+    test(
+        'under a scan record of a newer version only deletes the figure and '
+        'leaves the record (ADR-0026, plan glow-tags)', () async {
       final drawing = await library.addDrawing(_jpeg());
       final [catFigure] =
           await library.saveFigures(drawing.id, [draft(catBox)]);
@@ -343,9 +344,8 @@ void main() {
       await (db.update(db.drawingAnalyses)
             ..where((t) => t.drawingId.equals(drawing.id.value)))
           .write(const DrawingAnalysesCompanion(appliedJson: Value(newer)));
-      await expectLater(
-          library.putBackIntoBackground(catFigure.id), throwsStateError);
-      expect(await library.figure(catFigure.id), isNotNull);
+      await library.putBackIntoBackground(catFigure.id);
+      expect(await library.figure(catFigure.id), isNull);
       final row = await (db.select(db.drawingAnalyses)
             ..where((t) => t.drawingId.equals(drawing.id.value)))
           .getSingle();

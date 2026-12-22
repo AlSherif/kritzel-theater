@@ -396,12 +396,13 @@ unchanged.
    field, so the AI never overwrites it (rescan, "Ask the AI again").
 4. **The scan record at version 3 under ADR-0026:** unknown keys are kept on every object the codec reads (the record,
    the drawing's findings, each finding, the applied record, each applied figure and its field changes) and written back;
-   an unknown word of a closed list in a finding (role, size class, colour, view) reads as unknown and stays in its
-   extras; a newer record reads as far as understood and is never rewritten (a new scan is refused before it costs
-   anything, `applyAnalysisTo` leaves it alone); only a broken value is rejected. A version 2 record reads as one
+   an unknown word of a closed list in a finding (role, size class, colour, view) reads as unknown and is kept as stored
+   under its own key, written back there; a newer record reads as far as understood and is never rewritten (a new scan is refused before it costs
+   anything, `applyAnalysisTo` leaves it alone, "back to the background" only deletes the figure); only a broken value is rejected. A version 2 record reads as one
    without light words; the version rises when the record is written again. Value objects (a box, a point, an
    orientation, a before/after pair) stay closed. The description and the assessment record keep their versions: they
    store tags as `{category id: [words]}`, and an older app keeps an unknown category in `extra`.
 5. **The plate's lights:** `FigureCatalog.lights(drawing)` gives the light findings that no cut figure of the drawing
-   matches (`plateLights`, the scan's own matching): box, kind (the first light word) and glow words. A light cut as a
-   figure leaves the plate; one put back into the background is on it again. No new table or column (schema 13).
+   matches (`plateLights`, the scan's own matching) and that doesn't lie mostly (80 % of its box) inside a cut figure's
+   box: box, kind (the first light word) and glow words. A light cut as a figure, or as part of one (joined by the cut
+   assist), leaves the plate; one put back into the background is on it again. No new table or column (schema 13).
