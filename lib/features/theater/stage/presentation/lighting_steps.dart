@@ -74,7 +74,11 @@ class LightingSteps extends PositionComponent {
   DirectedLight? _light;
   LightTarget? _lightTo;
   ColourWash? _wash;
+  LightTarget? _washTarget;
   final List<Component> _particles = [];
+
+  /// The targets each particle effect plays from and to (a lighting end on one ends it).
+  final Map<Component, Set<LightTarget>> _particleTargets = {};
 
   /// The shade a focus spotlight asks for now (StageLights reads it).
   ({ui.Rect at, double darkness, double softness})? get shade {
@@ -139,20 +143,28 @@ class LightingSteps extends PositionComponent {
       _light = null;
       _lightTo = null;
     }
-    if ((kind == null || kind == LightingKind.wash) && target == null) {
+    if ((kind == null || kind == LightingKind.wash) && on(_washTarget)) {
       _wash?.stop();
       _wash = null;
+      _washTarget = null;
     }
-    if ((kind == null || kind == LightingKind.particles) && target == null) {
-      for (final particles in _particles) {
+    if (kind == null || kind == LightingKind.particles) {
+      final ending = [
+        for (final particles in _particles)
+          if (target == null ||
+              (_particleTargets[particles]?.contains(target) ?? false))
+            particles,
+      ];
+      for (final particles in ending) {
         switch (particles) {
           case PaperParticles():
             particles.stop();
           default:
             particles.removeFromParent();
         }
+        _particles.remove(particles);
+        _particleTargets.remove(particles);
       }
-      _particles.clear();
     }
   }
 
@@ -276,9 +288,11 @@ class LightingSteps extends PositionComponent {
         seed: _particles.length,
       );
     }
-    _particles
-      ..removeWhere((p) => !p.isMounted && p.parent == null && p.isRemoved)
-      ..add(particles);
+    _particles.add(particles);
+    _particleTargets[particles] = {
+      if (step.from case final from?) from,
+      if (step.to case final to?) to,
+    };
     add(particles);
   }
 
@@ -347,6 +361,7 @@ class LightingSteps extends PositionComponent {
   void _playWash(WashStep step) {
     _wash?.stop();
     _wash = null;
+    _washTarget = step.spec.target;
     final spec = _washOf(step.spec, step.strength);
     if (spec == null) return;
     _wash = ColourWash(spec: spec, reduceMotion: reduceMotion, priority: -2);
@@ -388,6 +403,7 @@ class LightingSteps extends PositionComponent {
       if (lights.boundsOf(_lightTo!) case final box?) light.target = box;
     }
     _particles.removeWhere((p) => p.isRemoved);
+    _particleTargets.removeWhere((p, _) => p.isRemoved);
   }
 
   // --- For tests and the probe ----------------------------------------------------------------

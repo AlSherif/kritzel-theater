@@ -621,7 +621,10 @@ class StageLights extends PositionComponent {
   }
 
   RoleId? _timeLightOn;
+  String? _timeLightKey;
 
+  /// Shines the time's light, or keeps the one shining when nothing about it changed (a glow
+  /// step or a lighting end must not make it fade out and in again).
   void _refreshTimeLight(bool on) {
     final light = _look.timeLook.light;
     final moon = light.side == TimeLightSide.moon;
@@ -629,32 +632,47 @@ class StageLights extends PositionComponent {
         light.shines &&
         (!moon || _scene.lightOn != null) &&
         figures().isNotEmpty;
-    _timeLight?.stop();
-    _timeLight = null;
-    _timeLightOn = null;
-    if (!shines) return;
-    final from = _timeLightFrom(moon: moon);
-    if (from == null) return;
-    final target =
-        _scene.lightOn != null && figures().containsKey(_scene.lightOn)
+    final from = shines ? _timeLightFrom(moon: moon) : null;
+    final target = from == null
+        ? null
+        : _scene.lightOn != null && figures().containsKey(_scene.lightOn)
             ? _scene.lightOn!
             : moon
                 ? null
                 : _farthestFrom(from);
-    if (target == null) return;
-    final box = figures()[target]!.stageBounds;
     final strength = light.strength * math.min(1, _look.weatherGlow);
+    final level = strength > 0.6
+        ? LightStrength.strong
+        : strength > 0.35
+            ? LightStrength.normal
+            : LightStrength.soft;
+    final key = target == null
+        ? null
+        : [
+            from!.dx.round(),
+            from.dy.round(),
+            target.value,
+            light.colour,
+            light.spreadDeg,
+            level,
+            style,
+            _reduceMotion,
+          ].join('/');
+    if (key != null && key == _timeLightKey && _timeLight?.stopping == false) {
+      return;
+    }
+    _timeLightKey = key;
+    _timeLight?.stop();
+    _timeLight = null;
+    _timeLightOn = null;
+    if (target == null) return;
     _timeLightOn = target;
     _timeLight = DirectedLight(
-      origin: from,
-      target: box,
+      origin: from!,
+      target: figures()[target]!.stageBounds,
       colour: light.colour,
       spreadDeg: light.spreadDeg,
-      strength: strength > 0.6
-          ? LightStrength.strong
-          : strength > 0.35
-              ? LightStrength.normal
-              : LightStrength.soft,
+      strength: level,
       style: style,
       reduceMotion: _reduceMotion,
       priority: -2,

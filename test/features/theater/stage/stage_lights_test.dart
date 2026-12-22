@@ -330,6 +330,46 @@ void main() {
   });
 
   group('the lighting steps (Decision 7)', () {
+    test(
+        'a glow step or a lighting end keeps the time\'s light shining (review)',
+        () async {
+      final scenes = [
+        lightScene('sunset', SceneLook(time: const LookId('sunset'))),
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      final light = game.lights.timeLight!;
+      await game.effect(GlowStep(const LightSourceTarget(LookId('lamp'))));
+      await game.effect(const LightingEnd(kind: LightingKind.glow));
+      await advance(game, const Duration(milliseconds: 300));
+      expect(game.lights.timeLight, same(light));
+      expect(light.stopping, isFalse);
+    });
+
+    test(
+        'a lighting end on a target ends the wash and particles there (review)',
+        () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await game.effect(WashStep(
+          WashSpec(region: WashRegion.target, target: const RoleTarget(fox))));
+      await game.effect(ParticlesStep(ParticlesKind.custom,
+          from: const RoleTarget(fox),
+          spec: ParticleSpec(duration: const Duration(seconds: 10))));
+      await game.effect(ParticlesStep(ParticlesKind.custom,
+          from: const RoleTarget(wizard),
+          spec: ParticleSpec(duration: const Duration(seconds: 10))));
+      game.update(0.1);
+      // Another target ends nothing.
+      await game.effect(const LightingEnd(target: RoleTarget(wizard)));
+      expect(game.lightingSteps.wash, isNotNull);
+      expect(game.lightingSteps.particles, hasLength(1));
+      await game.effect(const LightingEnd(target: RoleTarget(fox)));
+      expect(game.lightingSteps.wash, isNull);
+      expect(game.lightingSteps.particles, isEmpty);
+    });
+
     test('a focus spotlight darkens around its target for one line', () async {
       final scenes = [lightScene('day', SceneLook())];
       final game = await stage(scenes);
