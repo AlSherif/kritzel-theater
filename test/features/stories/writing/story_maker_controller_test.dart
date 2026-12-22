@@ -28,6 +28,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'fake_script_author.dart';
 import 'writing_fixtures.dart';
+import 'look_vocabulary_fixture.dart';
 
 final class _Catalog implements FigureCatalog {
   @override
@@ -109,7 +110,7 @@ void main() {
           bool withLibrary = false}) =>
       StoryMakerController(
         writer: WriteStory(
-          material: StoryMaterial(_Catalog(), sets),
+          material: StoryMaterial(_Catalog(), sets, looks: shippedVocabulary),
           author: author,
           library: library,
           clock: () => DateTime.utc(2026, 12, 20),

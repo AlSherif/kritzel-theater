@@ -27,6 +27,7 @@ import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import 'fake_find_figures.dart';
 import 'fake_script_author.dart';
+import 'look_vocabulary_fixture.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -57,6 +58,7 @@ void main() {
         extra: [
           findFiguresProvider.overrideWithValue(FakeFindFigures(h)),
           scriptAuthorProvider.overrideWithValue(author),
+          ...lookVocabularyOverrides(shippedVocabulary),
           aiAccountConnectedProvider.overrideWith((ref) async => true),
           if (visit != null) ...visitLibraryOverrides(visit),
         ]);

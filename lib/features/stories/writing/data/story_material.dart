@@ -24,15 +24,27 @@ import '../domain/story_request_source.dart';
 /// candidates; the fixed tag words' labels in the story's language come from [tagLabels]
 /// (presentation data, passed in). Only known text facts go into the request; whatever this
 /// version can't read stays in the stores.
+///
+/// The looks the writer may name come from [looks] (the theater's definitions behind the
+/// `LookVocabulary` port, plan writer-looks, Decision 1), read once per request; an unwired
+/// vocabulary throws, so the write fails visibly (review G5). With [lights], each place lists
+/// its screen's light sources and a figure its light and glow words, so the maker and both
+/// one-tap ways stage looks through the one request (review G1).
 final class StoryMaterial implements StoryRequestSource {
   StoryMaterial(this._catalog, this._stageSets,
-      {ResourceUsage usage = const NoResourceUsage(),
+      {required LookVocabulary looks,
+      LightLookup? lights,
+      ResourceUsage usage = const NoResourceUsage(),
       Map<String, String> Function(String language)? tagLabels})
-      : _usage = usage,
+      : _looks = looks,
+        _lights = lights,
+        _usage = usage,
         _tagLabels = tagLabels ?? _noLabels;
 
   final FigureCatalog _catalog;
   final StageSetLibrary _stageSets;
+  final LookVocabulary _looks;
+  final LightLookup? _lights;
   final ResourceUsage _usage;
   final Map<String, String> Function(String language) _tagLabels;
 
@@ -46,6 +58,10 @@ final class StoryMaterial implements StoryRequestSource {
       {required String language,
       bool withLibrary = false,
       StoryScript? script}) async {
+    // First, so an unwired vocabulary fails the request before anything else is read.
+    final looks = LookChoices({
+      for (final axis in LookAxis.values) axis: await _looks.entries(axis),
+    });
     final setIds = <StageSetId>[...brief.stageSets];
     final figureRefs = <FigureRef>[...brief.figures];
     if (script != null) {
@@ -89,10 +105,24 @@ final class StoryMaterial implements StoryRequestSource {
       if (facts.containsKey(ref)) continue;
       if (await factsOf(ref, drawings) case final f?) facts[ref] = f;
     }
+    final lights = <ScreenRef, List<LightWords>>{};
+    if (_lights case final lookup?) {
+      for (final set in [...sets, ...choice.stageSets.map((c) => c.stageSet)]) {
+        for (final screen in set.screens) {
+          final found = await screenLights(screen, lookup);
+          if (found.isEmpty) continue;
+          lights[screenRefOf(set.id, screen.id)] = [
+            for (final l in found) (kind: l.kind, glow: l.glow),
+          ];
+        }
+      }
+    }
     return buildStoryRequest(brief,
         language: language,
         stageSets: sets,
         facts: facts,
+        looks: looks,
+        lights: lights,
         storyFigures: [
           for (final f in figureRefs)
             if (!brief.figures.contains(f)) f,
@@ -238,7 +268,13 @@ FigureFacts factsOfEntry(
     what: description?.what,
     summary: description?.summary,
     sizeClass: sizeClass,
-    tags: [...?description?.tags.prefixed, ...figure.tags],
+    // The light and glow words go to their own fields (plan writer-looks).
+    tags: [
+      for (final tag in [...?description?.tags.prefixed, ...figure.tags])
+        if (!_lightTag.hasMatch(tag)) tag,
+    ],
+    light: description?.tags.words[TagCategory.light]?.firstOrNull,
+    glow: description?.tags.words[TagCategory.glow] ?? const [],
     looks: switch (figure.orientation.view) {
       FigureView.side => figure.orientation.drawnLook.name,
       FigureView.top => 'top',
@@ -263,3 +299,5 @@ typedef DrawingDescriptionText = ({
   List<String> style,
   List<String> technique,
 });
+
+final _lightTag = RegExp(r'^(light|glow):');
