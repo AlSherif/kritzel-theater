@@ -22,7 +22,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
   (`create_story_choices.dart`: the last way and each way's library switch, the maker's included; key and format
   unchanged); `presentation/` `StoryMakerController` with the `MakerProblem`s and `makerProblemOf`
   (`story_maker_controller.dart`, the screen state only, over `WriteStory`), `StoryMakerScreen`, `StoryReviewScreen`
-  with `storyReviewRoute`, the shared cover and problem card (`writing_widgets.dart`: `WritingProblemCard`,
+  with `storyReviewRoute` and `openStoryInReview`, the shared cover and problem card (`writing_widgets.dart`: `WritingProblemCard`,
   `writingColumn`, …), the doors (`story_doors.dart`: `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom`), the
   trip into the library (`library_trip.dart`: `VisitLibrary`, `LibraryTrip`, `visitLibraryProvider`, the trip's
   `LibraryTripCollector` and `LibraryTripBar`, review E6), "Translate this story"'s screen
