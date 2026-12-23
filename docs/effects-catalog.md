@@ -3,7 +3,7 @@ type: Catalog
 title: "Effects catalog: what the stage can show, and what is wanted"
 description: "Every staging capability the writer and the stage share today (stage and figure effects, figure actions, lighting steps, scene and story looks, effect variants, toolkit presets, scene changes, drawn lights and sky bodies, staging tags, prop-like capabilities, stage settings), each with its ids and writer words, settings with ranges and defaults, whether it draws cut-out pieces, and where it lives in code; beside it every requested or desired effect, prop and feature from the effect wishes evaluation (1,041 kept writer answers, 2026-12-23) and the owner's answers, with evidence, status and a suggested id and settings."
 tags: [catalog, effects, looks, lights, props, theater, stories, writer, roadmap]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-23T18:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-23T21:00:00Z }
 ---
 
 # Effects catalog: what the stage can show, and what is wanted
@@ -15,7 +15,7 @@ we potentially want to be."
 effect, a look, a light, a scene change, a staging tag or a prop capability updates this page in the same pull request:
 it moves a row from [Wanted](#wanted) to [What exists](#what-exists) with its code path, or changes the row. A new wish
 (from an evaluation, a live check's AI wishes or the owner) gets a row under Wanted with its evidence. State at `main`
-`7da9a92` (story format v5, writer LLM format 2).
+`1c69bff` (story format v5, writer LLM format 2).
 
 **Columns.** *Ids and writer words*: the stored id or kind, and the word the writer's AI writes (LLM format 2).
 *Settings*: what can be set, with ranges and defaults. *Pieces*: whether it draws cut-out pieces — "built-in" (shapes
@@ -33,10 +33,12 @@ Closed menus hid wishes, so counts of missing things are lower bounds.
   weathers, 5 times of day and their scene-look words, 9 mood looks, 5 seasons, 38 effect variants (9 rows, one per
   renderer), 10 toolkit presets, 7 scene-change kinds and the travel, 6 stage-wide light and sky rules, 5 staging tag
   groups, 6 prop-like capabilities, 5 stage settings.
-- **Wanted:** 51 rows: 35 planned in [effects round 2](plans/m4-single-effects-round-2.md) (plan A), 7 in plan B
-  (pieces and props), 1 later spike, 8 ideas (some rows group several ids).
+- **Wanted:** 59 rows: 42 planned in [effects round 2](plans/m4-single-effects-round-2.md) (plan A, revision 2), 2
+  in the follow-up plan "Shadows", 7 in plan B (pieces and props), 1 shared by plan A and plan B (how models use light
+  sources, pieces and props: their assess-and-adjust rounds), 7 ideas (some rows group several ids).
 - **Biggest gaps by demand:** effect settings that reach the stage (795 stories), pieces from the family's figures (747,
-  plan B), warm light (147), the time words evening and morning (84), props (48, plan B).
+  plan B), warm light (147), the time words evening and morning (84), props (48, plan B); the owner's wishes of
+  2026-12-23 without measured demand yet: hierarchical ids, light tints beyond warm, darkness with a source, shadows.
 
 ## What exists
 ### Stage effects (the `effect` step on the stage)
@@ -255,31 +257,37 @@ Rules in `effects/domain/light_sources.dart` and `light_rules.dart`, played by `
 | Reduced motion (the system's) | on / off | Still versions of particles, figure effects and changes |
 
 ## Wanted
-Status: **A** = planned in [effects round 2](plans/m4-single-effects-round-2.md); **B** = plan B "Effect pieces and
-props" (`TASKS.md`, with the System tab and the extensibility spike, before the beta); **Spike** = the later spike
-"How models use effects, props and lights"; **Idea** = recorded, not planned. Suggested ids follow plan A's
-`category:word` form.
+Status: **A** = planned in [effects round 2](plans/m4-single-effects-round-2.md) (revision 2); **Shadows** = the
+follow-up single plan "Shadows" right after plan A (`TASKS.md`); **B** = plan B "Effect pieces and props" (`TASKS.md`,
+with the System tab and the extensibility spike, before the beta; it ends with an assess-and-adjust round for pieces
+and props); **Idea** = recorded, not planned. The separate spike "How models use effects, props and lights" was merged
+into plan A's assess-and-adjust rounds and plan B's last task (owner, 2026-12-23). Suggested ids follow plan A's
+hierarchical form `category[:word…]`, general to specific (`weather:storm:rain`): a reader plays the most specific
+id it knows, trims unknown words from the right, and keeps and reports what it couldn't read.
 
 ### Words and parameters
 | Wanted | What it would do | Evidence | Status | Suggested id / settings |
 | --- | --- | --- | --- | --- |
 | Effect settings reach the stage | Strength, place, side, length and colour of every effect come from the writer (today all play at 0.6) | 795 stories have effect steps; soft/gentle in 243 free texts, warm/golden 140, little/tiny 104, bright/strong 74 | A | the step's `strength`, `x`/`y`, `side`, `seconds`, `to`; words after the id: soft/strong, around/above/sky/ground/from, slowly/quick, colour words, `name:value` |
-| Open effect vocabulary | Every effect an id `category:word` with German and English aliases; unknown ids play the nearest known one of their category and are reported | owner (2026-12-23); about 120 stories need an alias | A | categories `weather`, `light`, `transition`, `magic`, `figure` |
+| Open effect vocabulary | Every effect an id with German and English aliases; unknown ids play the nearest known one of their category and are reported | owner (2026-12-23); about 120 stories need an alias | A | categories `weather`, `light`, `transition`, `magic`, `figure`, `shadow`; state categories `time`, `dark` |
+| Hierarchical ids | Ids from general to specific, chained as far as needed (`weather:storm`, `weather:storm:rain`, `weather:storm:rain:lightning`); the most specific known id plays, the rest is read as details or settings or kept and reported | owner, answers 1 and 5 on plan A rev 1 ("weather:storm:rain … chain more words") | A | `category[:word…]`, 1–5 segments; details per definition (`weather:rain:downpour`, `light:lamp:cold`) |
+| Steady states apart from changes | "Evening" keeps a steady half-light for the whole scene, "day" daylight; only change words ("night falls", "the lights go out") start a change of light | owner, answer 4 on plan A rev 1 | A | states `time:day`, `time:evening` (the `sunset` look), `time:night`, `time:morning`, `time:moonlit-night`, `dark:night`, `dark:room` (a scene look or a look step); changes `transition:*` |
 | Strength picks a variant | Soft rain drizzles, strong rain pours, soft snow is light, strong clouds are storm clouds | part of the 795 | A | definitions' strength → variant |
 | `wiggle` as an effect word | An `effect` "wiggle" on a role plays the wiggle without a wish | 17 stories (21 times) | A | alias of the `wiggle` action |
-| Time words | evening, dusk, Abend → `sunset`; morning, dawn, Morgen → `sunrise`; moonlight, Mondlicht → `moonlitNight` | 84 stories use those times; evening in 30 free texts, morning 6, moonlight 14 | A | `aliases` in `times.json` |
-| Colour words yellow, orange | For glows, light tints and particles | yellow 9, orange 2 free texts | A | `glow.yellow`, `glow.orange`, tag words |
+| Time words | evening, Abend → the steady `sunset` look; morning, dawn, Morgen → `sunrise`; moonlight, Mondlicht → `moonlitNight` (states, not changes) | 84 stories use those times; evening in 30 free texts, morning 6, moonlight 14 | A | `tags` and `aliases` on the times in `times.json` |
+| Colour words yellow, orange, cold, neutral | For glows, light tints and particles | yellow 9, orange 2 free texts; cold and neutral lamps (owner, answer 2 on plan A rev 1) | A | `glow.yellow`, `glow.orange`, `glow.cold`, tag words; `tint:neutral` |
 | A colourful palette | Many colours at once (unlike `changing`, one at a time) | colourful/bunt in 31 free texts | A | `colourful` colour word, `glow.colourful` |
 
 ### Lights
 | Wanted | What it would do | Evidence | Status | Suggested id / settings |
 | --- | --- | --- | --- | --- |
-| Warm light | A warm, golden, cosy light that keeps the stage bright, from a source | 147 stories (90 wish for it; `light` written in 66 scenes, 51 without a night) | A | `light:warm`; `source`, `shape` wash/pool/glow/beam, `tint`, `flicker`, strength |
-| Light presets | Candle, fire, lamp, sun, moon light with fitting tint, shape and flicker | lamps glow 39 stories, moonlight 25, "the drawn sun shines brighter" 21; candle 5 free texts | A | `light:candle`, `light:fire`, `light:lamp`, `light:sun`, `light:moon` |
-| Cold light | A cold blue-white light | 1 story | A | `tint:cold` on a light effect |
-| Light source tags | The figure tag category `light:` becomes `lightsource:` so the writer and light effects can name a source | owner (2026-12-23) | A | `lightsource:<sun, moon, star, lamp, candle, fire, window, rainbow, magic, other_light>` |
-| Virtual light sources | Light from the whole scene (ambient) or from the sky above | owner (2026-12-23) | A | `source:scene` (default), `source:sky`; no `lightsource:background` (plan A, Q1) |
-| Flicker | A candle's or fire's light flickers; a beam may flicker | flicker/blink 3 stories | A | `flicker:soft|normal|strong` on light effects and beams |
+| Light with a tint | A light from a source that keeps the stage bright; its tint is a characteristic (warm, cold, neutral, a colour), not its meaning: `light` is not warm light | 147 stories want warm light (90 wish for it; `light` written in 66 scenes, 51 without a night); owner, answer 2 on plan A rev 1 | A | `light`, `light:warm` (= `light` with the tint warm); `source`, `shape` wash/pool/glow/beam, `tint`, `flicker`, `edge`, strength |
+| Light presets | Candle, fire, lamp, sun, moon, star, magic and window light with a fitting shape and flicker | lamps glow 39 stories, moonlight 25, "the drawn sun shines brighter" 21; candle 5 free texts | A | `light:candle`, `light:fire`, `light:lamp`, `light:sun`, `light:moon`, `light:star`, `light:magic`, `light:window` |
+| Tint from context | Without a tint the light's tint follows its source (moon and star cold, candle and fire warm, a lamp by context), the mood look, the weather and the time; warm last | owner, answer 2 on plan A rev 1 ("ideally the ai specifies warm or cold … if unspecified … mood and weather and time of day") | A | tint rules as data in `effects.json` |
+| Cold, red, harsh and failing light | Not only cuddly stories: a cold blue-white light, a red warning light, a harsh hard-edged light, a lamp that stutters | 1 story (cold); owner, plan A rev 1 ("We can also have red light. gloomy mood") | A | `tint:cold`, `tint:red`, `edge:hard`, `flicker:stutter` (also as tail words: `light:lamp:red`) |
+| Light source tags | The figure tag category `light:` becomes `lightsource:` so the writer and light effects can name a source | owner (2026-12-23) | A | `lightsource:<sun, moon, star, lamp, candle, fire, window, rainbow, magic, other_light>`; written after a light id to pick its source |
+| Virtual light sources | `scene`: indirect light on everything (the default); `sky`: light from above | owner, answer 3 on plan A rev 1 ("background or scene either is ok, we just need one") | A | `source:scene` (or `lightsource:scene`), `source:sky`; no `background` |
+| Flicker | A candle's or fire's light flickers; a beam may flicker; a failing lamp stutters | flicker/blink 3 stories | A | `flicker:soft|normal|strong|stutter` on light effects and beams |
 | Glow motion on glow steps | A glow that pulses, blinks, fades in or out | 3 + 2 stories | Idea | glow step words `pulse`, `blink`, `fadeIn`, `fadeOut` |
 
 ### Changes of light within a scene
@@ -287,20 +295,22 @@ props" (`TASKS.md`, with the System tab and the extensibility spike, before the 
 | --- | --- | --- | --- | --- |
 | Night falls | Day to night: the stage darkens over a few seconds | night falls / night 176 stories; "the room grows dim" 20 | A | `transition:day-to-night`; seconds (2), strength = darkness |
 | Day comes | Night to day: the stage brightens | sunshine/day as an effect (part of 209); "the light gets brighter" 8 | A | `transition:night-to-day`; seconds (2) |
-| Sunset | Day → red-orange sunset colours → night | evening light / sunset 75 stories | A | `transition:sunset`; seconds (6), `ends:evening` |
+| Sunset | Day → red-orange sunset colours → night ("the sun sets"; a steady evening is the state `time:evening`) | evening light / sunset 75 stories | A | `transition:sunset`; seconds (6); `transition:sunset:evening` stops at the sunset colours |
 | Sunrise | Night → peach and gold sunrise colours → day | morning / sunrise 11 stories | A | `transition:sunrise`; seconds (6), `ends:morning` |
+| Lights out / lights on | An indoor change: the room goes dark (to `darkRoom`) or is lit again | "the room grows dim" 20 stories (part); owner, answer 2 on plan A rev 1 | A | `transition:lights-out`, `transition:lights-on`; seconds (0.6) |
 | Cover colour day | A scene change through a bright colour (Haiku writes it; today it plays the night colour) | 20 stories | A | `ChangeColour.day` |
 | Cover colour sunset | A scene change through warm orange-red | 3 stories | A | `ChangeColour.sunset` |
 
 ### Weather
 | Wanted | What it would do | Evidence | Status | Suggested id / settings |
 | --- | --- | --- | --- | --- |
-| Strong wind | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale) | owner; storm/gale words in at most 5 free texts | A | `weather:strong-wind` |
-| Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunder and lightning) | thunder / storm 15 stories | A | `weather:thunderstorm` |
-| Rainstorm | Downpour slanting in the wind, no lightning (Platzregen, Wolkenbruch, cloudburst) | owner; no free text | A | `weather:rainstorm` |
-| Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | owner; no free text | A | `weather:snowstorm` |
-| Hailstorm | Small white hailstones bouncing, dark clouds, wind (Hagel) | owner; no free text | A | `weather:hailstorm` (a new `rain.hail` variant) |
-| Falling leaves | Leaves drifting down from the top or around someone | 29 stories (76 % on one drawing) | A | `weather:falling-leaves`; place, strength, colours, side |
+| Storm (gale) | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale); a strong wind without clouds is `weather:wind` strong | owner; storm/gale words in at most 5 free texts | A | `weather:storm` |
+| Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunderstorm, lightning storm) | thunder / storm 15 stories | A | `weather:storm:thunder` (`weather:storm:lightning` is its alias) |
+| Rainstorm | Rain slanting in a strong wind, no lightning (rainstorm, driving rain, Regensturm); a cloudburst / Wolkenbruch / Platzregen is heavy rain without a storm: `weather:rain:downpour` | owner; no free text | A | `weather:storm:rain` |
+| Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | owner; no free text | A | `weather:storm:snow` |
+| Hailstorm / hail | Small white hailstones bouncing, with dark clouds and wind (hailstorm) or without (Hagel) | owner; no free text | A | `weather:storm:hail`, `weather:hail` (a new `rain.hail` variant) |
+| Weather variants as details | Drizzle, downpour, a snow flurry, storm clouds named in the id | part of the 795 | A | `weather:rain:drizzle`, `weather:rain:downpour`, `weather:snow:flurry`, `weather:clouds:storm` |
+| Falling leaves | Leaves drifting down from the top or around someone | 29 stories (76 % on one drawing) | A | `weather:leaves`; place, strength, colours, side |
 | Fog as an effect | Fog rolls in within a scene | fog / mist 7 stories | A | `weather:fog` |
 | Snow covers the ground | A white band along the ground that grows while it snows | 7 stories (one prompt) | Idea | `weather:snow-cover` |
 
@@ -313,12 +323,19 @@ props" (`TASKS.md`, with the System tab and the extensibility spike, before the 
 | Confetti | Paper scraps and stars as a burst | 3 stories | A | `magic:confetti` (a new toolkit preset) |
 | Rising stars | Stars rising out of a thing | part of 15 ("particles out of a thing") | A | `magic:rising-stars` (a new toolkit preset) |
 | Light trails and glowing paths | Particles that follow a moving figure; a glowing path from one place to another | 5 stories | Idea | `magic:trail`, `magic:path` |
-| A friendly shadow | A soft dark silhouette crosses a wall or the ground (always kind, for the spooky tone) | 9 stories over 6 inputs | Idea | `magic:shadow`; who, side, strength (soft by default) |
+
+### Darkness and shadows
+| Wanted | What it would do | Evidence | Status | Suggested id / settings |
+| --- | --- | --- | --- | --- |
+| Darkness with a source | Darkness comes from the night or from an unlit room: inside without lamps it is dark (no sun, moon or stars), and a lamp lights a pool in it | owner, answer 2 on plan A rev 1 ("darkness with source: night or with source: unlit room") | A | the time `darkRoom` (`dark:room`; aliases dark room, cellar, cave, dunkles Zimmer, Keller, Höhle), `dark:night` (= `night`); strength soft/normal/strong |
+| Shadow area | A darkened shaped area at will: around someone, at a point, over the ground, the sky or the stage | owner, plan A rev 1 ("shadow without a souce as effect at will … a darkened shaped area") | A | `shadow:area` (over the shade wash); target, x/y, `region:ground|sky|stage`, strength |
+| Cast shadows | Figures cast shadows away from a light source: a drawn one, a light effect's source, a beam, the low sun or the moonlight; soft contact shadows under indirect light | owner, plan A rev 1 ("figures create a shadow against a light source"); 9 stories ask for a shadow (over 6 inputs) | Shadows | `shadow:cast`; `source`, strength, length, `edge`; `shadow:none` |
+| Looming and passing shadows | A role's or figure's big silhouette grows on the backdrop; a shape (a blob, a cloud, wings, a figure) sweeps across the stage; spooky or funny | 9 stories (a shadow crossing a wall or the ground); owner, plan A rev 1 | Shadows | `shadow:looming` (who, side, size), `shadow:passing` (`shape:blob|cloud|wings|figure`, side, seconds) |
 
 ### Figures
 | Wanted | What it would do | Evidence | Status | Suggested id / settings |
 | --- | --- | --- | --- | --- |
-| Float / hover | A slow bob in place until rest; with a side it drifts away and leaves | 17 stories | A | `figure:float`; strength = height, seconds, side |
+| Float / hover | A slow bob in place until rest; with a side it drifts away and leaves | 17 stories | A | `figure:float`, `figure:float:away`; strength = height, seconds, side |
 | Peek | A role leans in partly from a side and goes back (stays off stage) | peek or hide 8 stories | A | `enter` with `peek` |
 | Move along an arc | Flies or jumps along a curve and lands | 4 stories | A | `move` with `arc` (soft/strong) |
 | Roll | Rolls across (spins while moving) | 1 story | A | `move` with `roll` |
@@ -337,4 +354,4 @@ props" (`TASKS.md`, with the System tab and the extensibility spike, before the 
 | A box that opens | A box opens and shows something | 14 stories | B | `open` step, or `transform` into a figure tagged `state:open` |
 | Scan sets the tags | The AI scan marks figures as effect pieces, props and prop sets; they show under Props / Effects in the library | owner, answer 5 | B | the scan's tag lists `effect`, `prop`, `prop-set` |
 | Sounds | A creak, rustling, an animal's call as steps | 2 stories (no menu offered sounds) | Idea (TASKS: sound effects as timeline steps, the M5 audio spike) | `sound:<tag>` with an actor |
-| How models use it | Do writers use marked light sources and props, or only what is in the scene? | owner, answer 5 | Spike | after plan B |
+| How models use it | Do writers use marked light sources, pieces and props, or only what is in the scene? | owner, answer 5; merged into the assess-and-adjust rounds (owner, 2026-12-23) | A (light sources: round 1 compares requests with and without marked sources), B (pieces and props: plan B's last task) | – |

@@ -1899,12 +1899,14 @@ What follows from it:
   unknown id plays as the nearest known one of its category and is reported, never dropped. Every effect has named
   settings the writer writes as words after the id (strength, place, side, length, colour, and its own, such as a
   light's source, shape, tint and flicker).
-- **Warm light** comes from a source: a candle, a fire, a lamp, the sun, the moon, or the whole scene or the sky; it
-  may be directed (a beam), undirected (a wash) or localized (a pool or a glow), always in warm colours, with presets.
-  It keeps the stage bright; darkness comes only from night or a change to night.
+- **Light** comes from a source: a candle, a fire, a lamp, the sun, the moon, or the whole scene or the sky; it
+  may be directed (a beam), undirected (a wash) or localized (a pool or a glow), with presets. Its tint is a
+  characteristic, not its meaning (owner, answers to plan A revision 1, below): warm, cold, neutral or a colour, given
+  by the writer or derived from the source, the mood, the weather and the time, warm last. It keeps the stage bright;
+  darkness has a source (night, or an unlit room).
 - **Light sources are tagged** `lightsource:<word>` (the figure tag category formerly `light:`); the virtual sources are
-  `scene` (from everywhere, the default) and `sky` (from above). `lightsource:background` is not added unless the
-  owner wants it (plan effects-round-2, question 1: a lamp painted in a background is a light source of its own).
+  `scene` (indirect light on everything, the default; the owner: "background or scene either is ok, we just need one")
+  and `sky` (from above); no `background`.
 - **Changes of light within a scene:** `transition:day-to-night`, `transition:night-to-day`, `transition:sunset` (day
   to night through red-orange) and `transition:sunrise`, changes of the scene's colours and lighting; analysed against
   the real stories first. Scene changes may go through a bright `day` or a `sunset` colour.
@@ -1915,12 +1917,62 @@ What follows from it:
   migration as the project's rules ask, which keeps the sample and test stories playing.
 - **Pieces and props (later, plan B):** effects that draw sprites take figures marked with `effect:` tags in an
   Effects tab; props are `prop:` figures, prop sets `prop-set:` (picnic, birthday, camping, pirate ship); the AI scan
-  may set these tags and the figures show under Props; then a spike on how models use effects, props and lights.
-- **Real use:** everything new is checked against the AI (a live check in plan effects-round-2, the later spike).
+  may set these tags and the figures show under Props; plan B ends with an assess-and-adjust round for them.
+- **Real use:** everything new is checked against the AI (plan effects-round-2's four assess-and-adjust rounds, plan
+  B's last round; the separate spike was merged into them, below).
 - **Documentation:** the [effects catalog](docs/effects-catalog.md) lists what exists and what is wanted, with
   evidence and status, and every plan that changes effects keeps it current.
 - Plan: [effects-round-2](docs/plans/m4-single-effects-round-2.md) (plan A), after the review fixes of "Lighting &
-  looks", before the M5 batch; plan B and the spike in `TASKS.md` (M5, before the beta).
+  looks", before the M5 batch; plan B in `TASKS.md` (M5, before the beta).
+
+**The owner's answers to plan A, revision 1 (2026-12-23, verbatim; the numbers refer to the plan's seven points: 1 the
+open tag vocabulary, 2 `light` read as warm light, 3 `lightsource:background` vs `scene`, 4 the changes of light day
+and sunset, 5 tags for pieces, 6 the storm kinds and the peek, 7 the live writer check):**
+> about plan A(the original posting):
+> Everything needs to be tested against AI and real stories to find the best structure etc. as mentioned. also keep in
+> mind that we don'T only want to have cuddly baby stories. We can also have red light. gloomy mood etc. etc.
+> Btw another cool effect: shadows, a real shadow effect where figures create a shadow against a light source and
+> shadow without a souce as effect at will. I assume this would be a darkened shaped area.
+> 1. sounds good. one extension maybe: we can offer more detailed descriptions than just category:word , we can also
+> do like weather:storm:rain for example. from unspecific to more detailed or also add more details maybe:
+> storm:rain:lighting etc. IS that already how it's planned?
+> 2. light is not always warm light. we can have light with characterist "warm" or we can have "light" and
+> "warmlight". it's not the same. moonlight is different. lamplight is also not always warm, especially when we move
+> away from cuddly stories. star light, moon light are generally cool, lamp light is also sometimes cool so it depends
+> a bit, ideally the ai specifies warm or cold. if unspecified we can also adjust by mood and weather and time of day.
+> warm as default is acceptable for now. settings and presets are okay.
+> Darkness can also come from the story: inside rooms are dark if there are no lamps etc. so there could also be
+> weather environment or background light effects: darkness with source: night or with source: unlit room for example.
+> 3. fine. background or scene either is ok, we just need one to mean indirect light on everything
+> 4. yes sounds good. we just have to be careful that sometimes maybe the idea is to keep the sceen constant -> evening
+> meaning constant half-light, day just meaning daylight for the whole scene etc. i hope we have that still covered.
+> for transitions and changes that all sounds good.
+> 5. sounds good, as mentioned above we could also chain more words to specify further.
+> 6. sure
+> 7. that is essential, you can use also more of the credits if sensible.
+> Plan B: sounds good
+> The spike sounds similar to play A point 7? maybe we merge those two as final assessment and adjustment?
+
+Also (2026-12-23): the eval key has 10 USD; "for charging 10 $ we have to pay 2.5 $ in tax approximately".
+
+What follows from it (plan effects-round-2, revision 2):
+- **Hierarchical ids:** `category[:word…]`, general to specific (`weather:storm`, `weather:storm:rain`,
+  `weather:storm:rain:lightning`); the most specific known id plays, unknown words are trimmed from the right, read as
+  details or settings, or kept and reported.
+- **Light is not warm light:** `light` has a tint (warm, cold, neutral, red, …); moon and star light are cool, candle
+  and fire warm, a lamp depends on the story; the writer is asked to give it, otherwise mood, weather and time decide,
+  warm last. Red, cold, harsh and flickering light and gloomy scenes are expressible, and half of the test prompts are
+  not cuddly.
+- **Darkness with a source:** the night, or an unlit room (`dark:room`, a new time look `darkRoom`): inside without
+  lamps it is dark, and a lamp lights a pool.
+- **Steady states stay apart from changes:** "evening" is a steady half-light for the whole scene and "day" daylight;
+  only change words ("night falls", "the sun sets", "the lights go out") start a change of light.
+- **One indirect source:** `scene`.
+- **Shadows:** a free shadow area (`shadow:area`) in plan A; cast shadows from a light source and moving shadows
+  (looming, passing) in their own plan "Shadows" right after it.
+- **Assess and adjust:** the structure itself is tested against both story models on real stories in four rounds
+  (structure, adjust, the finished writer, adjust), up to 0.80 USD; the spike on how models use effects, props and
+  lights is merged into those rounds (light sources) and plan B's last task (pieces and props).
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
