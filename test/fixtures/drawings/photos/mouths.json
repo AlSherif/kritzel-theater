@@ -1,0 +1,239 @@
+{
+ "version": 1,
+ "description": "Per made-up photo, per expected actor (its index in expected.json) that the app asks parts for (its cut-out at least DrawingAnalysis.minPartsLongSide, 200 px, on its long side in the straightened drawing, cut as the app cuts it: askedCutouts in test/eval/mouths_eval.dart), whether the figure shows a drawn mouth (a mouth, a beak, a snout's mouth); null = too small or faint to tell (not counted). Written by the generator for every actor and filtered by plan replace-real-drawings (2026-12-23): actors under 200 px and the three without a cut (pencil-robots-sideways #0, #1, #2: open outlines) are not listed.",
+ "photos": {
+  "knights-and-dragon-sideways": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a smile"
+   },
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "teeth mouth"
+   },
+   {
+    "actor": 2,
+    "mouth": true,
+    "note": "open mouth"
+   },
+   {
+    "actor": 3,
+    "mouth": true,
+    "note": "an open jaw with teeth"
+   }
+  ],
+  "dog-on-a-rug-sideways": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a small curved mouth under the nose"
+   }
+  ],
+  "painted-elephant-with-balloons": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a red painted smile under the trunk"
+   }
+  ],
+  "pencil-robots-sideways": [
+   {
+    "actor": 3,
+    "mouth": false,
+    "note": "two eyes and an ear, no mouth drawn"
+   }
+  ],
+  "sea-animals-in-tanks": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a smile"
+   },
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "a small open mouth at the front"
+   },
+   {
+    "actor": 3,
+    "mouth": true,
+    "note": "a wide smile"
+   }
+  ],
+  "boy-in-the-kitchen": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "an open mouth"
+   },
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "a small w mouth"
+   }
+  ],
+  "night-camp-with-moon": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a smile"
+   },
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "an open round mouth"
+   }
+  ],
+  "tadpole-family": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a wide smile"
+   },
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "an open round mouth"
+   },
+   {
+    "actor": 2,
+    "mouth": true,
+    "note": "a smile"
+   },
+   {
+    "actor": 3,
+    "mouth": true,
+    "note": "a straight line mouth"
+   },
+   {
+    "actor": 4,
+    "mouth": false,
+    "note": "two eyes, no mouth drawn"
+   }
+  ],
+  "birthday-table": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a smile"
+   },
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "a wide open round mouth"
+   },
+   {
+    "actor": 2,
+    "mouth": true,
+    "note": "a mouth line with the tongue out"
+   },
+   {
+    "actor": 3,
+    "mouth": true,
+    "note": "a grin with teeth"
+   },
+   {
+    "actor": 4,
+    "mouth": true,
+    "note": "an open mouth with the tongue"
+   }
+  ],
+  "snail-garden-watercolour": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a pencil smile"
+   },
+   {
+    "actor": 1,
+    "mouth": false,
+    "note": "feelers and a body, no face drawn"
+   }
+  ],
+  "finger-paint-caterpillar-sideways": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a black smile drawn with a fingertip"
+   }
+  ],
+  "pony-under-a-rainbow": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a small smile at the muzzle"
+   },
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "a smile"
+   },
+   {
+    "actor": 2,
+    "mouth": true,
+    "note": "a small orange beak"
+   }
+  ],
+  "boats-on-the-lake": [
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "a smile"
+   }
+  ],
+  "street-with-cars-sideways": [
+   {
+    "actor": 1,
+    "mouth": true,
+    "note": "two small faces in the windows, one with a smile"
+   },
+   {
+    "actor": 2,
+    "mouth": true,
+    "note": "a smile"
+   }
+  ],
+  "kite-over-the-meadow": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a smile"
+   },
+   {
+    "actor": 3,
+    "mouth": true,
+    "note": "a small beak"
+   },
+   {
+    "actor": 7,
+    "mouth": true,
+    "note": "a small mouth under the nose"
+   }
+  ],
+  "beach-day": [],
+  "road-by-the-river-sideways": [
+   {
+    "actor": 0,
+    "mouth": true,
+    "note": "a mouth line on the muzzle"
+   },
+   {
+    "actor": 5,
+    "mouth": true,
+    "note": "two smiles"
+   },
+   {
+    "actor": 6,
+    "mouth": true,
+    "note": "orange beaks"
+   },
+   {
+    "actor": 8,
+    "mouth": true,
+    "note": "a long beak"
+   }
+  ]
+ }
+}

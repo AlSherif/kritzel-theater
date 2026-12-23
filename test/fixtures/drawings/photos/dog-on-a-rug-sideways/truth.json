@@ -1,0 +1,216 @@
+{
+ "photo": {
+  "file": "dog-on-a-rug-sideways.jpg",
+  "width": 1280,
+  "height": 1680
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 780
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "dog",
+   "kind": "actor",
+   "what": "dog",
+   "typical_height_m": 0.6,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "ball",
+   "kind": "prop",
+   "what": "ball",
+   "typical_height_m": 0.2,
+   "moves": "fixed"
+  },
+  {
+   "index": 2,
+   "name": "bone",
+   "kind": "prop",
+   "what": "bone",
+   "typical_height_m": 0.1,
+   "moves": "fixed"
+  },
+  {
+   "index": 3,
+   "name": "bowl",
+   "kind": "prop",
+   "what": "food bowl",
+   "typical_height_m": 0.1,
+   "moves": "fixed"
+  }
+ ],
+ "horizon_y": null,
+ "zones": [
+  {
+   "kind": "surface",
+   "label": "rug",
+   "polygon": [
+    [
+     0.171,
+     0.63
+    ],
+    [
+     0.769,
+     0.655
+    ],
+    [
+     0.766,
+     0.765
+    ],
+    [
+     0.168,
+     0.74
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "dog",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "ball",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "bone",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "bowl",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 3,
+  "fullFrame": true,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "dog",
+    "box": [
+     0.23,
+     0.252,
+     0.745,
+     0.701
+    ],
+    "seed": [
+     0.494,
+     0.496
+    ],
+    "regions": {
+     "head": [
+      0.336,
+      0.296
+     ],
+     "middle": [
+      0.509,
+      0.488
+     ],
+     "lower": [
+      0.44,
+      0.674
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "rug scribble",
+    "seed": [
+     0.267,
+     0.697
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "ball",
+    "kind": "prop",
+    "box": [
+     0.858,
+     0.596,
+     0.964,
+     0.719
+    ],
+    "seed": [
+     0.911,
+     0.659
+    ]
+   },
+   {
+    "name": "bone",
+    "kind": "prop",
+    "box": [
+     0.039,
+     0.263,
+     0.217,
+     0.35
+    ],
+    "seed": [
+     0.186,
+     0.306
+    ]
+   },
+   {
+    "name": "bowl",
+    "kind": "prop",
+    "box": [
+     0.751,
+     0.809,
+     0.899,
+     0.924
+    ],
+    "seed": [
+     0.831,
+     0.876
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a small curved mouth under the nose"
+  }
+ ],
+ "profile": [
+  "sideways (up is the photo's left side)",
+  "light, low-contrast graphite",
+  "the figure stands on a grey pencil ground",
+  "uneven light, soft shadows"
+ ],
+ "media": "graphite pencil, a little red coloured pencil",
+ "age": "about 5",
+ "seed": 22
+}

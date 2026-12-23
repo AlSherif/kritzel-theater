@@ -7,6 +7,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T05:00:00Z }
 ---
 
 # On-device inpainting models against the app's fill and the AI step
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: measured 2026-12-20 with plan [inpainting-models-spike](../plans/m4-single-inpainting-models-spike.md)
 (alongside the batch "Story writing"). No app code changed; **0 USD** spent: no AI request, the AI columns are the
 recorded answers of the [background clean-up](background-clean-up.md) spike (plan 10). The owner's decisions of the
@@ -134,12 +140,12 @@ as their fp16-weight files and are left off), then GPT Image 2.6 flare raw and p
 
 | | |
 | --- | --- |
-| ![family](inpainting-models/family-on-meadow-sideways.jpg) | ![family sun](inpainting-models/family-on-meadow-sideways--sun.jpg) |
-| ![cat](inpainting-models/cat-by-tree-sideways.jpg) | ![girl](inpainting-models/girl-in-her-room.jpg) |
-| ![owl](inpainting-models/painted-owl-on-branch.jpg) | ![owl star](inpainting-models/painted-owl-on-branch--star.jpg) |
-| ![princesses](inpainting-models/pencil-princesses-sideways.jpg) | ![animals](inpainting-models/animals-in-enclosures.jpg) |
-| ![animals sun](inpainting-models/animals-in-enclosures--sun.jpg) | ![hatching](inpainting-models/synthetic-hatching.jpg) |
-| ![colour boundary](inpainting-models/synthetic-colour-boundary.jpg) | ![plain paper](inpainting-models/synthetic-plain-paper.jpg) |
+| *(picture removed: family)* | *(picture removed: family sun)* |
+| *(picture removed: cat)* | *(picture removed: girl)* |
+| *(picture removed: owl)* | *(picture removed: owl star)* |
+| *(picture removed: princesses)* | *(picture removed: animals)* |
+| *(picture removed: animals sun)* | *(picture removed: hatching)* |
+| *(picture removed: colour boundary)* | *(picture removed: plain paper)* |
 
 The full sheets (every method of plan 10 plus the learned columns) are local: `build/eval/background/sheets/`.
 

@@ -5,7 +5,7 @@
 // Marionette binding never reaches release or F-Droid builds:
 //
 //   flutter run -t tool/marionette_main.dart -d <simulator> \
-//     --dart-define=REVIEW_PHOTOS=<absolute path to test/fixtures/drawings/real> \
+//     --dart-define=REVIEW_PHOTOS=<absolute path to test/fixtures/drawings/photos> \
 //     [--dart-define=REVIEW_FAKE_AI=true]
 //
 // It wires the app like lib/main.dart, with four review aids:

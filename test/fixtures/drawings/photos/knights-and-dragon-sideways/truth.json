@@ -1,0 +1,393 @@
+{
+ "photo": {
+  "file": "knights-and-dragon-sideways.jpg",
+  "width": 1160,
+  "height": 1680
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 707
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "tall knight",
+   "kind": "actor",
+   "what": "knight",
+   "typical_height_m": 1.8,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "knight with the yellow shield",
+   "kind": "actor",
+   "what": "knight",
+   "typical_height_m": 1.8,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "small knight",
+   "kind": "actor",
+   "what": "knight",
+   "typical_height_m": 1.8,
+   "moves": "walks"
+  },
+  {
+   "index": 3,
+   "name": "dragon",
+   "kind": "actor",
+   "what": "dragon",
+   "typical_height_m": 4.0,
+   "moves": "walks"
+  },
+  {
+   "index": 4,
+   "name": "tower with a flag",
+   "kind": "scenery",
+   "what": "castle tower",
+   "typical_height_m": 15.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 5,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.792,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky above the hill",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.739
+    ],
+    [
+     0.0,
+     0.771
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "green hill",
+   "polygon": [
+    [
+     0.0,
+     0.833
+    ],
+    [
+     0.247,
+     0.79
+    ],
+    [
+     0.507,
+     0.768
+    ],
+    [
+     0.769,
+     0.773
+    ],
+    [
+     1.0,
+     0.798
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "tall knight",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "knight with the yellow shield",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "small knight",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "dragon",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "tower with a flag",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "sun",
+   "kind": "scenery"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 1,
+  "fullFrame": true,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "tall knight",
+    "box": [
+     0.081,
+     0.284,
+     0.323,
+     0.822
+    ],
+    "seed": [
+     0.208,
+     0.584
+    ],
+    "regions": {
+     "head": [
+      0.209,
+      0.355
+     ],
+     "middle": [
+      0.164,
+      0.567
+     ],
+     "lower": [
+      0.189,
+      0.798
+     ]
+    }
+   },
+   {
+    "name": "knight with the yellow shield",
+    "box": [
+     0.295,
+     0.324,
+     0.504,
+     0.795
+    ],
+    "seed": [
+     0.399,
+     0.591
+    ],
+    "regions": {
+     "head": [
+      0.406,
+      0.388
+     ],
+     "middle": [
+      0.359,
+      0.569
+     ],
+     "lower": [
+      0.386,
+      0.769
+     ]
+    }
+   },
+   {
+    "name": "small knight",
+    "box": [
+     0.486,
+     0.43,
+     0.654,
+     0.791
+    ],
+    "seed": [
+     0.569,
+     0.638
+    ],
+    "regions": {
+     "head": [
+      0.576,
+      0.479
+     ],
+     "middle": [
+      0.542,
+      0.618
+     ],
+     "lower": [
+      0.585,
+      0.771
+     ]
+    }
+   },
+   {
+    "name": "dragon",
+    "box": [
+     0.596,
+     0.392,
+     1.0,
+     0.823
+    ],
+    "seed": [
+     0.839,
+     0.675
+    ],
+    "regions": {
+     "head": [
+      0.725,
+      0.427
+     ],
+     "middle": [
+      0.842,
+      0.603
+     ],
+     "lower": [
+      0.783,
+      0.801
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "sky scribble between the knights",
+    "seed": [
+     0.299,
+     0.24
+    ]
+   },
+   {
+    "name": "sky scribble top",
+    "seed": [
+     0.497,
+     0.065
+    ]
+   },
+   {
+    "name": "hill line",
+    "seed": [
+     0.314,
+     0.773
+    ]
+   },
+   {
+    "name": "hill line under the dragon",
+    "seed": [
+     0.726,
+     0.758
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "tower with a flag",
+    "kind": "scenery",
+    "box": [
+     0.0,
+     0.351,
+     0.116,
+     0.863
+    ],
+    "seed": [
+     0.05,
+     0.607
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.828,
+     0.0,
+     1.0,
+     0.243
+    ],
+    "seed": [
+     0.941,
+     0.065
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "sun in the corner with rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.828,
+     0.0,
+     1.0,
+     0.243
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "teeth mouth"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "open mouth"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "an open jaw with teeth"
+  }
+ ],
+ "profile": [
+  "sideways (up is the photo's right side)",
+  "figures touch a sky scribble",
+  "figures stand on a hill line",
+  "white-inside figures",
+  "light source: sun"
+ ],
+ "media": "coloured pencil",
+ "age": "about 6",
+ "seed": 11
+}

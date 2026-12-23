@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'free_models_eval.dart';
 import 'story_eval.dart';
@@ -30,7 +30,7 @@ import 'story_inputs.dart';
 ///   `KRITZEL_FREE_PROBE_ONLY` (ids) probes only these again (the others keep their probes);
 ///   `KRITZEL_FREE_PROBE_HOURS` repeats it every 30 minutes for those still undecided.
 ///   The `scan` step refuses a model whose probe didn't answer under deny.
-/// - `scan`: the scans and parts requests on the six real photos for `KRITZEL_EVAL_MODELS`
+/// - `scan`: the scans and parts requests on the test photos for `KRITZEL_EVAL_MODELS`
 ///   (comma-separated; `<id>#strict` in the app's strict mode), run `KRITZEL_FREE_RUN` (default
 ///   1), pending calls tried again for up to `KRITZEL_FREE_HOURS` (default 24); optional
 ///   `KRITZEL_EVAL_PHOTOS`, `KRITZEL_EVAL_PARTS=0`, `KRITZEL_FREE_UNFENCE=1` (a fenced JSON
@@ -47,7 +47,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
   final step = env['KRITZEL_FREE_STEP'] ?? '';
-  const rawRoot = 'docs/evaluations/free-models/raw';
+  final rawRoot = recordsDir('docs/evaluations/free-models/raw');
   const local = 'build/eval/free-models';
   List<String> list(String? value) => [
         for (final v in (value ?? '').split(','))
@@ -173,7 +173,7 @@ void main() {
           await Future<void>.delayed(const Duration(minutes: 30));
         }
       case 'scan':
-        // No real photo goes to a model whose probe on the synthetic drawing didn't answer
+        // No test photo goes to a model whose probe on the synthetic drawing didn't answer
         // under data_collection: deny (Decision 1).
         final probes =
             jsonDecode(File('$rawRoot/candidates.json').readAsStringSync())
@@ -214,21 +214,25 @@ void main() {
         expect(summary.privacyViolations, 0);
         expect(summary.costUsd, 0);
       case 'story':
+        if (storyInputsSkip case final reason?) {
+          markTestSkipped(reason);
+          return;
+        }
         final transports = <FreeTransport>[];
-        final cat = storyPrompts.firstWhere((p) => p.id == 'cat-hearts');
+        final dogBall = storyPrompts.firstWhere((p) => p.id == 'dog-ball');
         final jobs = await runStoryEvaluation(
           StoryEvalConfig(
             apiKey: key!,
             models: list(env['KRITZEL_EVAL_MODELS']),
             prompts: [
               WriterPrompt.of(
-                  storyPrompts.firstWhere((p) => p.id == 'room-box')),
+                  storyPrompts.firstWhere((p) => p.id == 'kitchen-cake')),
               WriterPrompt.of(
-                  storyPrompts.firstWhere((p) => p.id == 'animals-lines')),
-              WriterPrompt.of(cat)
-                  .copyWith(id: 'cat-hearts__own-lines', ownLines: const [
-                'Erzähler: Es war einmal eine kleine Katze unter einem Baum.',
-                'Katze: Wo sind nur meine Herzen geblieben?',
+                  storyPrompts.firstWhere((p) => p.id == 'tanks-lines')),
+              WriterPrompt.of(dogBall)
+                  .copyWith(id: 'dog-ball__own-lines', ownLines: const [
+                'Erzähler: Es war einmal ein kleiner Hund auf seinem Teppich.',
+                'Hund: Wo ist nur mein Ball geblieben?',
               ]),
             ],
             flows: const [Flow.write],

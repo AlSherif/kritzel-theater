@@ -10,7 +10,7 @@ import 'dart:io';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_figure_cutter.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import 'cut_out_paths.dart';
 
 /// Per variant folder (sorted): the mask the model made for [actor] of [truth], if any, at

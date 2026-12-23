@@ -14,12 +14,12 @@ import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysi
 import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
     show DefaultRole;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
 import 'mouths_eval.dart' show askedCutouts;
 
 // The live check of "Ask the AI again" (plan ask-the-ai-again, Decision 6): the app's
-// assessment request on the six real photos' cut-out actors (as the app sends them: the sprite
+// assessment request on the test photos' cut-out actors (as the app sends them: the sprite
 // on white, only figures the app asks about, long side ≥ 200 px), in two passes: as after the
 // scan (the scan's recorded name and "what" sent) and with the family's names (the names of
 // expected.json sent as the figure's name, the scan's "what"; then once more without the "what").

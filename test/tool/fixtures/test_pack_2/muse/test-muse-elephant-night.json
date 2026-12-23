@@ -1,0 +1,905 @@
+{
+ "story": "test-muse-elephant-night",
+ "job": "elephant-night",
+ "modelKey": "muse",
+ "model": "meta/muse-ember-1.1",
+ "effort": "low",
+ "date": "2026-12-23",
+ "brief": {
+  "prompt": "Der Elefant schläft, der Wind weht die Luftballons weg, der Elefant wacht auf. Dann wird es Nacht.",
+  "tone": null,
+  "stageSets": [
+   "sample-set-elephant"
+  ]
+ },
+ "title": "Elefant und die Luftballons",
+ "language": "de",
+ "outline": [
+  {
+   "scene": "scene_1",
+   "summary": "Der blaue Elefant ist müde und schläft mit seinen Luftballons unter der Sonne ein."
+  },
+  {
+   "scene": "scene_2",
+   "summary": "Ein starker Wind weht die Luftballons weg. Der Elefant wacht auf und schaut sich um."
+  },
+  {
+   "scene": "scene_3",
+   "summary": "Es wird Nacht. Der Elefant sagt den Ballons gute Nacht und schläft wieder ein."
+  }
+ ],
+ "needs": {
+  "a size outside 0.1-3 (start)": 3
+ },
+ "asked": [],
+ "costUsd": 0.001217696,
+ "sends": 1,
+ "inputTokens": 4566,
+ "outputTokens": 3434,
+ "answer": {
+  "cast": [
+   {
+    "figure": "f1",
+    "name": "der blaue Elefant",
+    "role": "elefant",
+    "voice": "deep"
+   },
+   {
+    "figure": "f2",
+    "name": "gelber Ballon",
+    "role": "gelberballon",
+    "voice": "high"
+   },
+   {
+    "figure": "f3",
+    "name": "blauer Ballon",
+    "role": "blauerballon",
+    "voice": "high"
+   },
+   {
+    "figure": "f4",
+    "name": "roter Ballon",
+    "role": "roterballon",
+    "voice": "high"
+   }
+  ],
+  "closing": "fade slow night soft",
+  "look": "crayon",
+  "mood": "calm",
+  "moodLook": "calm",
+  "opening": "fade slow night soft",
+  "outline": [
+   {
+    "id": "",
+    "place": "p1",
+    "scene": 1,
+    "summary": "Der blaue Elefant ist müde und schläft mit seinen Luftballons unter der Sonne ein."
+   },
+   {
+    "id": "",
+    "place": "p1",
+    "scene": 2,
+    "summary": "Ein starker Wind weht die Luftballons weg. Der Elefant wacht auf und schaut sich um."
+   },
+   {
+    "id": "",
+    "place": "p1",
+    "scene": 3,
+    "summary": "Es wird Nacht. Der Elefant sagt den Ballons gute Nacht und schläft wieder ein."
+   }
+  ],
+  "scenes": [
+   {
+    "id": "",
+    "journey": false,
+    "look": "sunny day",
+    "particles": [],
+    "place": "p1",
+    "scene": 1,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "f1",
+      "looks": "right",
+      "role": "elefant",
+      "size": 2.01,
+      "x": 0.52,
+      "y": 0.9
+     },
+     {
+      "figure": "f2",
+      "looks": "right",
+      "role": "gelberballon",
+      "size": 1.09,
+      "x": 0.36,
+      "y": 0.49
+     },
+     {
+      "figure": "f3",
+      "looks": "right",
+      "role": "blauerballon",
+      "size": 0.75,
+      "x": 0.47,
+      "y": 0.27
+     },
+     {
+      "figure": "f4",
+      "looks": "right",
+      "role": "roterballon",
+      "size": 0.57,
+      "x": 0.66,
+      "y": 0.23
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Der blaue Elefant steht im Freien unter der Sonne. Es ist ganz ruhig.",
+      "to": "",
+      "who": "narrator",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Ich bin so müde. Ich schlafe jetzt ein bisschen.",
+      "to": "",
+      "who": "elefant",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "rest",
+      "to": "",
+      "who": "elefant",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wait",
+      "amount": 0,
+      "parts": [],
+      "seconds": 2,
+      "side": "none",
+      "strength": "normal",
+      "text": "",
+      "to": "",
+      "who": "",
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade normal night soft",
+    "washes": []
+   },
+   {
+    "id": "",
+    "journey": false,
+    "look": "cloudy day",
+    "particles": [],
+    "place": "p1",
+    "scene": 2,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "f1",
+      "looks": "right",
+      "role": "elefant",
+      "size": 2.01,
+      "x": 0.52,
+      "y": 0.9
+     },
+     {
+      "figure": "f2",
+      "looks": "right",
+      "role": "gelberballon",
+      "size": 1.09,
+      "x": 0.36,
+      "y": 0.49
+     },
+     {
+      "figure": "f3",
+      "looks": "right",
+      "role": "blauerballon",
+      "size": 0.75,
+      "x": 0.47,
+      "y": 0.27
+     },
+     {
+      "figure": "f4",
+      "looks": "right",
+      "role": "roterballon",
+      "size": 0.57,
+      "x": 0.66,
+      "y": 0.23
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Plötzlich kommt ein starker Wind. Er weht die Luftballons weg!",
+      "to": "",
+      "who": "narrator",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "wind",
+      "to": "",
+      "who": "stage",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "together",
+      "amount": 0,
+      "parts": [
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "gelberballon",
+        "x": 0.98,
+        "y": 0.18
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "blauerballon",
+        "x": 0.99,
+        "y": 0.12
+       },
+       {
+        "action": "move",
+        "amount": 0,
+        "seconds": 3,
+        "side": "none",
+        "text": "",
+        "who": "roterballon",
+        "x": 0.97,
+        "y": 0.3
+       }
+      ],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "",
+      "to": "",
+      "who": "",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "wiggle",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "",
+      "to": "",
+      "who": "elefant",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Der Elefant wacht auf. Wo sind denn seine Luftballons?",
+      "to": "",
+      "who": "narrator",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Oh! Der Wind hat meine Luftballons weggeweht!",
+      "to": "",
+      "who": "elefant",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "end",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "wind",
+      "to": "",
+      "who": "stage",
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "crossFade normal paper soft",
+    "washes": []
+   },
+   {
+    "id": "",
+    "journey": false,
+    "look": "clear moonlitNight soft lightOn:elefant",
+    "particles": [],
+    "place": "p1",
+    "scene": 3,
+    "stageWish": "",
+    "start": [
+     {
+      "figure": "f1",
+      "looks": "right",
+      "role": "elefant",
+      "size": 2.01,
+      "x": 0.52,
+      "y": 0.9
+     }
+    ],
+    "steps": [
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Dann wird es Nacht. Der große Mond scheint für den Elefanten.",
+      "to": "",
+      "who": "narrator",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Gute Nacht, liebe Luftballons. Wo immer ihr seid.",
+      "to": "",
+      "who": "elefant",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "move",
+      "amount": 0,
+      "parts": [],
+      "seconds": 2,
+      "side": "none",
+      "strength": "normal",
+      "text": "",
+      "to": "",
+      "who": "elefant",
+      "x": 0.4,
+      "y": 0.9
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Ich schlafe jetzt hier und träume von euch.",
+      "to": "",
+      "who": "elefant",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "effect",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "rest",
+      "to": "",
+      "who": "elefant",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "action": "say",
+      "amount": 0,
+      "parts": [],
+      "seconds": 0,
+      "side": "none",
+      "strength": "normal",
+      "text": "Und so schläft der Elefant unter dem Mond ein. Gute Nacht.",
+      "to": "",
+      "who": "narrator",
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "transition": "fade slow night soft",
+    "washes": []
+   }
+  ],
+  "season": "none",
+  "title": "Elefant und die Luftballons"
+ },
+ "script": {
+  "format": "kritzel-theater.story",
+  "version": 5,
+  "story": {
+   "id": "test-muse-elephant-night",
+   "title": "Elefant und die Luftballons",
+   "language": "de",
+   "createdAt": "2026-12-23T11:48:32.526337Z",
+   "updatedAt": "2026-12-23T11:48:32.526337Z",
+   "tags": [],
+   "marks": [],
+   "sources": [],
+   "origin": "madeHere",
+   "basedOn": null,
+   "brief": null,
+   "content": {
+    "type": "scripted",
+    "script": {
+     "mood": "calm",
+     "style": "crayon",
+     "cast": [
+      {
+       "id": "elefant",
+       "name": "der blaue Elefant",
+       "figure": "sample-elephant-0",
+       "voice": {
+        "pitch": 0.8,
+        "speed": 1.0
+       }
+      },
+      {
+       "id": "gelberballon",
+       "name": "gelber Ballon",
+       "figure": "sample-elephant-2",
+       "voice": {
+        "pitch": 1.25,
+        "speed": 1.0
+       }
+      },
+      {
+       "id": "blauerballon",
+       "name": "blauer Ballon",
+       "figure": "sample-elephant-3",
+       "voice": {
+        "pitch": 1.25,
+        "speed": 1.0
+       }
+      },
+      {
+       "id": "roterballon",
+       "name": "roter Ballon",
+       "figure": "sample-elephant-1",
+       "voice": {
+        "pitch": 1.25,
+        "speed": 1.0
+       }
+      }
+     ],
+     "scenes": [
+      {
+       "id": "scene_1",
+       "transition": {
+        "type": "fade",
+        "durationMs": 1100,
+        "change": {
+         "kind": "fade",
+         "pace": "normal",
+         "colour": "night",
+         "edge": "soft",
+         "at": null,
+         "toward": null
+        }
+       },
+       "backdrop": {
+        "type": "screen",
+        "screen": "sample-set-elephant/sample-set-elephant-0"
+       },
+       "onStage": [
+        {
+         "role": "elefant",
+         "at": {
+          "x": 0.52,
+          "y": 0.9
+         },
+         "facing": "right",
+         "scale": 3.0,
+         "figure": null
+        },
+        {
+         "role": "gelberballon",
+         "at": {
+          "x": 0.36,
+          "y": 0.49
+         },
+         "facing": "right",
+         "scale": 1.1896419881821345,
+         "figure": null
+        },
+        {
+         "role": "blauerballon",
+         "at": {
+          "x": 0.47,
+          "y": 0.27
+         },
+         "facing": "right",
+         "scale": 0.5630865484880084,
+         "figure": null
+        },
+        {
+         "role": "roterballon",
+         "at": {
+          "x": 0.66,
+          "y": 0.23
+         },
+         "facing": "right",
+         "scale": 0.32756343413277716,
+         "figure": null
+        }
+       ],
+       "travel": null,
+       "timeline": [
+        {
+         "type": "say",
+         "speaker": {
+          "type": "narrator"
+         },
+         "text": "Der blaue Elefant steht im Freien unter der Sonne. Es ist ganz ruhig.",
+         "recording": null
+        },
+        {
+         "type": "say",
+         "speaker": {
+          "type": "role",
+          "role": "elefant"
+         },
+         "text": "Ich bin so müde. Ich schlafe jetzt ein bisschen.",
+         "recording": null
+        },
+        {
+         "type": "figureEffect",
+         "role": "elefant",
+         "kind": "rest",
+         "strength": 0.6,
+         "direction": null,
+         "durationMs": 400
+        },
+        {
+         "type": "wait",
+         "durationMs": 2000
+        }
+       ],
+       "stageWish": null,
+       "look": {
+        "weather": "sunny",
+        "time": "day",
+        "nightStrength": "normal",
+        "lightOn": null,
+        "lightSources": "auto",
+        "skyBodies": "auto",
+        "variants": {},
+        "mood": null,
+        "season": null
+       }
+      },
+      {
+       "id": "scene_2",
+       "transition": {
+        "type": "fade",
+        "durationMs": 1100,
+        "change": {
+         "kind": "crossFade",
+         "pace": "normal",
+         "colour": "paper",
+         "edge": "soft",
+         "at": null,
+         "toward": null
+        }
+       },
+       "backdrop": {
+        "type": "screen",
+        "screen": "sample-set-elephant/sample-set-elephant-0"
+       },
+       "onStage": [
+        {
+         "role": "elefant",
+         "at": {
+          "x": 0.52,
+          "y": 0.9
+         },
+         "facing": "right",
+         "scale": 3.0,
+         "figure": null
+        },
+        {
+         "role": "gelberballon",
+         "at": {
+          "x": 0.36,
+          "y": 0.49
+         },
+         "facing": "right",
+         "scale": 1.1896419881821345,
+         "figure": null
+        },
+        {
+         "role": "blauerballon",
+         "at": {
+          "x": 0.47,
+          "y": 0.27
+         },
+         "facing": "right",
+         "scale": 0.5630865484880084,
+         "figure": null
+        },
+        {
+         "role": "roterballon",
+         "at": {
+          "x": 0.66,
+          "y": 0.23
+         },
+         "facing": "right",
+         "scale": 0.32756343413277716,
+         "figure": null
+        }
+       ],
+       "travel": null,
+       "timeline": [
+        {
+         "type": "say",
+         "speaker": {
+          "type": "narrator"
+         },
+         "text": "Plötzlich kommt ein starker Wind. Er weht die Luftballons weg!",
+         "recording": null
+        },
+        {
+         "type": "stageEffect",
+         "kind": "wind",
+         "target": null,
+         "intensity": 0.6,
+         "colour": null,
+         "at": null,
+         "direction": null,
+         "durationMs": null,
+         "variant": null
+        },
+        {
+         "type": "together",
+         "steps": [
+          {
+           "type": "move",
+           "role": "gelberballon",
+           "to": {
+            "x": 0.98,
+            "y": 0.18
+           },
+           "durationMs": 3000
+          },
+          {
+           "type": "move",
+           "role": "blauerballon",
+           "to": {
+            "x": 0.99,
+            "y": 0.12
+           },
+           "durationMs": 3000
+          },
+          {
+           "type": "move",
+           "role": "roterballon",
+           "to": {
+            "x": 0.97,
+            "y": 0.3
+           },
+           "durationMs": 3000
+          }
+         ]
+        },
+        {
+         "type": "wiggle",
+         "role": "elefant",
+         "durationMs": 1000
+        },
+        {
+         "type": "say",
+         "speaker": {
+          "type": "narrator"
+         },
+         "text": "Der Elefant wacht auf. Wo sind denn seine Luftballons?",
+         "recording": null
+        },
+        {
+         "type": "say",
+         "speaker": {
+          "type": "role",
+          "role": "elefant"
+         },
+         "text": "Oh! Der Wind hat meine Luftballons weggeweht!",
+         "recording": null
+        },
+        {
+         "type": "stageEffectEnd",
+         "kind": "wind"
+        }
+       ],
+       "stageWish": null,
+       "look": {
+        "weather": "cloudy",
+        "time": "day",
+        "nightStrength": "normal",
+        "lightOn": null,
+        "lightSources": "auto",
+        "skyBodies": "auto",
+        "variants": {},
+        "mood": null,
+        "season": null
+       }
+      },
+      {
+       "id": "scene_3",
+       "transition": {
+        "type": "fade",
+        "durationMs": 1800,
+        "change": {
+         "kind": "fade",
+         "pace": "slow",
+         "colour": "night",
+         "edge": "soft",
+         "at": null,
+         "toward": null
+        }
+       },
+       "backdrop": {
+        "type": "screen",
+        "screen": "sample-set-elephant/sample-set-elephant-0"
+       },
+       "onStage": [
+        {
+         "role": "elefant",
+         "at": {
+          "x": 0.52,
+          "y": 0.9
+         },
+         "facing": "right",
+         "scale": 3.0,
+         "figure": null
+        }
+       ],
+       "travel": null,
+       "timeline": [
+        {
+         "type": "say",
+         "speaker": {
+          "type": "narrator"
+         },
+         "text": "Dann wird es Nacht. Der große Mond scheint für den Elefanten.",
+         "recording": null
+        },
+        {
+         "type": "say",
+         "speaker": {
+          "type": "role",
+          "role": "elefant"
+         },
+         "text": "Gute Nacht, liebe Luftballons. Wo immer ihr seid.",
+         "recording": null
+        },
+        {
+         "type": "move",
+         "role": "elefant",
+         "to": {
+          "x": 0.4,
+          "y": 0.9
+         },
+         "durationMs": 2000
+        },
+        {
+         "type": "say",
+         "speaker": {
+          "type": "role",
+          "role": "elefant"
+         },
+         "text": "Ich schlafe jetzt hier und träume von euch.",
+         "recording": null
+        },
+        {
+         "type": "figureEffect",
+         "role": "elefant",
+         "kind": "rest",
+         "strength": 0.6,
+         "direction": null,
+         "durationMs": 400
+        },
+        {
+         "type": "say",
+         "speaker": {
+          "type": "narrator"
+         },
+         "text": "Und so schläft der Elefant unter dem Mond ein. Gute Nacht.",
+         "recording": null
+        }
+       ],
+       "stageWish": null,
+       "look": {
+        "weather": "clear",
+        "time": "moonlitNight",
+        "nightStrength": "soft",
+        "lightOn": "elefant",
+        "lightSources": "auto",
+        "skyBodies": "auto",
+        "variants": {},
+        "mood": null,
+        "season": null
+       }
+      }
+     ],
+     "look": {
+      "mood": "calm",
+      "season": "none"
+     },
+     "opening": {
+      "kind": "fade",
+      "pace": "slow",
+      "colour": "night",
+      "edge": "soft",
+      "at": null,
+      "toward": null
+     },
+     "closing": {
+      "kind": "fade",
+      "pace": "slow",
+      "colour": "night",
+      "edge": "soft",
+      "at": null,
+      "toward": null
+     }
+    }
+   },
+   "audience": "child"
+  }
+ }
+}

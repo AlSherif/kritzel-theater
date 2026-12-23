@@ -24,26 +24,27 @@ import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
     show DefaultRole;
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_figure_cutter.dart';
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart'
     show Cutout, PreparedPhoto, RecordingClient, actorCutouts;
 import 'cut_out/cut_out_paths.dart' show SheetRun;
 import 'one_tap_eval.dart' show oneTapPrompts;
 
 // The mouths' live check (plan mouths, Decisions 8 and 10): the parts request with the mouth on
-// the six real photos' cut-out actors (as the app sends them: the sprite on white, only those
+// the test photos' cut-out actors (as the app sends them: the sprite on white, only those
 // the app asks, long side ≥ 200 px), per figure and per drawing (the straightened picture and
 // the actors' boxes as text), each [MouthsEvalConfig.rounds] times, against the truth file
-// `test/fixtures/drawings/real/mouths.json`; then per photo the one-tap chain's parts step on
+// `mouths.json` of the photo set; then per photo the one-tap chain's parts step on
 // host: the scan with the one-tap prompt, the cut assist with its boxes, the parts and mouths of
 // every actor the scan names, with the chosen request. Through the app's own gateway and client
 // (`data_collection: deny`); the key comes from the environment only and is never written.
 
-const mouthsTruthPath = 'test/fixtures/drawings/real/mouths.json';
+final mouthsTruthPath = '$photosDir/mouths.json';
 
 /// Per photo, per expected actor (its index in expected.json): whether it shows a drawn mouth
 /// (null: too faint to tell, not counted).
-Map<String, Map<int, bool?>> loadMouthsTruth([String path = mouthsTruthPath]) {
+Map<String, Map<int, bool?>> loadMouthsTruth([String? truthPath]) {
+  final path = truthPath ?? mouthsTruthPath;
   final json =
       jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
   final photos = json['photos']! as Map<String, Object?>;

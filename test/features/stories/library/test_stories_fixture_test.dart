@@ -20,7 +20,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 const _root = 'test/fixtures/test_stories';
-const _extraStageSet = 'test-set-path';
+const _extraStageSet = 'test-set-way';
 
 Object? _json(File f) => jsonDecode(f.readAsStringSync());
 

@@ -1,0 +1,17 @@
+{
+  "decoderMsMedian": 16.8,
+  "decodes": 157,
+  "encoderMsMedian": 1402.2,
+  "files": {
+    "efficientsam_s_decoder.onnx": {
+      "sha256": "d40a537f617c8ced3b2034b6971bc16cc291c49d3d80f740a394cdb78f0e1d06",
+      "size": 16565728
+    },
+    "efficientsam_s_encoder.onnx": {
+      "sha256": "3eea4544db4647570ca5bea8ab6bbe057f2fc767ad089c14b8f67f482a2493ed",
+      "size": 89558337
+    }
+  },
+  "model": "efficientsam-s",
+  "onnxruntime": "1.32.0"
+}

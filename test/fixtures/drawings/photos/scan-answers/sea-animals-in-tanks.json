@@ -1,0 +1,783 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "sea-animals-in-tanks",
+  "latencyMs": 7039,
+  "costUsd": 0.00059424,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3700,
+  "outputTokens": 1428,
+  "reasoningTokens": 72,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "Zwei Aquarien mit Fischen und Meerestieren",
+      "stageSetTitle": "Unterwasser im Aquarium",
+      "summary": "Auf dem Bild sind zwei Aquarien mit Fischen zu sehen. Im großen Becken schwimmen ein Oktopus, ein gestreifter Fisch, ein Seestern und ein roter Krebs. Über dem Becken hängt eine Lampe.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "bright"
+        ],
+        "setting": [
+          "aquarium",
+          "underwater"
+        ],
+        "style": [
+          "cute",
+          "colourful",
+          "simple"
+        ],
+        "technique": [
+          "felt_pen",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "animals",
+          "sea",
+          "aquarium"
+        ]
+      },
+      "title": "Aquarien mit Meerestieren"
+    },
+    "figures": [
+      {
+        "box": [
+          0.015,
+          0.475,
+          0.245,
+          0.92
+        ],
+        "colours": [
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der orange Oktopus",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein orangefarbener Oktopus mit rundem Kopf, lächelndem Gesicht und langen welligen Armen.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "gentle"
+          ],
+          "form": [
+            "round",
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "octopus"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "front",
+        "what": "Oktopus mit langen Armen"
+      },
+      {
+        "box": [
+          0.29,
+          0.415,
+          0.525,
+          0.605
+        ],
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der gelbe Streifenfisch",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein gelber Fisch mit orangefarbenen Streifen, dreieckiger Schwanzflosse und kleiner Rückenflosse.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively"
+          ],
+          "form": [
+            "oval",
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_left",
+        "what": "gelber Streifenfisch"
+      },
+      {
+        "box": [
+          0.235,
+          0.73,
+          0.405,
+          0.835
+        ],
+        "colours": [
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der kleine Seestern",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner orangefarbener Seestern mit lächelndem Gesicht auf einem grauen Stein.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "starfish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "Seestern auf Stein"
+      },
+      {
+        "box": [
+          0.42,
+          0.695,
+          0.665,
+          0.945
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der rote Krebs",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein roter Krebs mit rundem Körper, Augen an Stielen und zwei großen Scheren.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively",
+            "brave"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "crab"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "roter Krebs"
+      },
+      {
+        "box": [
+          0.235,
+          0.805,
+          0.41,
+          0.985
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der graue Stein",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Ein großer grauer, halbrunder Stein am Boden des linken Aquariums.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "curved"
+          ],
+          "glow": [],
+          "kind": [
+            "stone"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "grauer Stein"
+      },
+      {
+        "box": [
+          0.44,
+          0.585,
+          0.505,
+          0.975
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die grünen Algen",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Drei lange grüne Algen, die vom Boden des Aquariums nach oben wachsen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long",
+            "wavy",
+            "thin"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "seaweed"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "none",
+        "what": "grüne Algen"
+      },
+      {
+        "box": [
+          0.272,
+          0.015,
+          0.385,
+          0.335
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Lampe",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Eine hängende Lampe mit gelbem Licht über dem großen Aquarium.",
+        "tags": {
+          "character": [],
+          "form": [
+            "angular",
+            "triangular"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ],
+          "kind": [
+            "lamp"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "bright",
+            "cosy"
+          ],
+          "pose": [
+            "hanging"
+          ]
+        },
+        "view": "front",
+        "what": "hängende Lampe mit Licht"
+      },
+      {
+        "box": [
+          0.725,
+          0.585,
+          0.84,
+          0.69
+        ],
+        "colours": [
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der blaue Fisch",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner blauer Fisch mit dreieckiger Schwanzflosse im rechten Aquarium.",
+        "tags": {
+          "character": [
+            "curious",
+            "lively"
+          ],
+          "form": [
+            "oval",
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_left",
+        "what": "blauer Fisch"
+      },
+      {
+        "box": [
+          0.865,
+          0.745,
+          0.985,
+          0.835
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der grüne Fisch",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner grüner Fisch mit dreieckiger Schwanzflosse über der Sandburg.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "curious"
+          ],
+          "form": [
+            "oval",
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_right",
+        "what": "grüner Fisch"
+      },
+      {
+        "box": [
+          0.805,
+          0.815,
+          0.905,
+          0.96
+        ],
+        "colours": [
+          "purple"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Lila-Burg",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Eine kleine lilafarbene Sandburg mit Zinnen und einer Tür im rechten Aquarium.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "glow": [],
+          "kind": [
+            "castle",
+            "toy"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "lila Sandburg"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00059424,
+    "language": "de",
+    "drawing": {
+      "title": "Aquarien mit Meerestieren",
+      "summary": "Auf dem Bild sind zwei Aquarien mit Fischen zu sehen. Im großen Becken schwimmen ein Oktopus, ein gestreifter Fisch, ein Seestern und ein roter Krebs. Über dem Becken hängt eine Lampe.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "style:simple",
+        "mood:cheerful",
+        "mood:cute",
+        "mood:bright",
+        "theme:animals",
+        "theme:sea",
+        "theme:aquarium",
+        "setting:aquarium",
+        "setting:underwater",
+        "technique:felt_pen",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Unterwasser im Aquarium",
+      "setting": "Zwei Aquarien mit Fischen und Meerestieren"
+    },
+    "figures": [
+      {
+        "box": [
+          0.015,
+          0.475,
+          0.245,
+          0.92
+        ],
+        "what": "Oktopus mit langen Armen",
+        "name": "der orange Oktopus",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange"
+        ],
+        "summary": "Ein orangefarbener Oktopus mit rundem Kopf, lächelndem Gesicht und langen welligen Armen.",
+        "tags": [
+          "kind:animal",
+          "kind:octopus",
+          "form:round",
+          "form:wavy",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:friendly",
+          "character:gentle",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.29,
+          0.415,
+          0.525,
+          0.605
+        ],
+        "what": "gelber Streifenfisch",
+        "name": "der gelbe Streifenfisch",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Ein gelber Fisch mit orangefarbenen Streifen, dreieckiger Schwanzflosse und kleiner Rückenflosse.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:curious",
+          "character:cheerful",
+          "character:lively",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.235,
+          0.73,
+          0.405,
+          0.835
+        ],
+        "what": "Seestern auf Stein",
+        "name": "der kleine Seestern",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange"
+        ],
+        "summary": "Ein kleiner orangefarbener Seestern mit lächelndem Gesicht auf einem grauen Stein.",
+        "tags": [
+          "kind:animal",
+          "kind:starfish",
+          "form:star_shaped",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.42,
+          0.695,
+          0.665,
+          0.945
+        ],
+        "what": "roter Krebs",
+        "name": "der rote Krebs",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein roter Krebs mit rundem Körper, Augen an Stielen und zwei großen Scheren.",
+        "tags": [
+          "kind:animal",
+          "kind:crab",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:lively",
+          "character:brave",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.235,
+          0.805,
+          0.41,
+          0.985
+        ],
+        "what": "grauer Stein",
+        "name": "der graue Stein",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein großer grauer, halbrunder Stein am Boden des linken Aquariums.",
+        "tags": [
+          "kind:stone",
+          "form:round",
+          "form:curved",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.44,
+          0.585,
+          0.505,
+          0.975
+        ],
+        "what": "grüne Algen",
+        "name": "die grünen Algen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green"
+        ],
+        "summary": "Drei lange grüne Algen, die vom Boden des Aquariums nach oben wachsen.",
+        "tags": [
+          "kind:plant",
+          "kind:seaweed",
+          "form:long",
+          "form:wavy",
+          "form:thin",
+          "mood:calm",
+          "mood:gentle",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.272,
+          0.015,
+          0.385,
+          0.335
+        ],
+        "what": "hängende Lampe mit Licht",
+        "name": "die Lampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine hängende Lampe mit gelbem Licht über dem großen Aquarium.",
+        "tags": [
+          "kind:lamp",
+          "form:angular",
+          "form:triangular",
+          "mood:bright",
+          "mood:cosy",
+          "pose:hanging",
+          "light:lamp",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.725,
+          0.585,
+          0.84,
+          0.69
+        ],
+        "what": "blauer Fisch",
+        "name": "der blaue Fisch",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein kleiner blauer Fisch mit dreieckiger Schwanzflosse im rechten Aquarium.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:curious",
+          "character:curious",
+          "character:lively",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.865,
+          0.745,
+          0.985,
+          0.835
+        ],
+        "what": "grüner Fisch",
+        "name": "der grüne Fisch",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein kleiner grüner Fisch mit dreieckiger Schwanzflosse über der Sandburg.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:curious",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.805,
+          0.815,
+          0.905,
+          0.96
+        ],
+        "what": "lila Sandburg",
+        "name": "die Lila-Burg",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "purple"
+        ],
+        "summary": "Eine kleine lilafarbene Sandburg mit Zinnen und einer Tür im rechten Aquarium.",
+        "tags": [
+          "kind:castle",
+          "kind:toy",
+          "form:rectangular",
+          "form:square",
+          "mood:calm",
+          "mood:cute"
+        ]
+      }
+    ]
+  }
+}

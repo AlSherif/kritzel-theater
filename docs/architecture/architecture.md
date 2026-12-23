@@ -268,7 +268,8 @@ sequenceDiagram
 - **Samples** (plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): the app ships a versioned
   sample pack in `assets/samples/` (a manifest with each file's size and SHA-256; per owner its own files in its own
   format: `drawings/` the drawings, figures and plates, `stories/` the stage sets and stories). It is made offline by
-  `tool/sample_stories/` from the six real photos in `test/fixtures/drawings/real/` with the app's own code: the
+  `tool/sample_stories/` from eight of the made-up photos in `test/fixtures/drawings/photos/` (pack 2; plan
+  [replace-real-drawings](../plans/m5-single-replace-real-drawings.md): no real child's drawing is committed) with the app's own code: the
   recorded scan answers, the cut assist, the writer (paid once, on the owner's key; the answers are kept outside the
   repository) and a polish recorded as code. After the first frame the shell asks each owner to install its part
   through its own port (`SampleDrawings`, `SampleStageSets`, `SampleStories`) under fixed ids; installed ids are
@@ -288,7 +289,11 @@ sequenceDiagram
   tracked file sets the define outside the developer scripts (`test/architecture/developer_build_guard_test.dart`);
   `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app. Store builds come only from
   `flutter build appbundle` / `flutter build ipa` without the define, each checked; never an Xcode archive after a
-  developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`).
+  developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
+  outside the repository (the owner's pack 1 on the real drawings, `scripts/push_test_pack.py --demo`) through the same
+  checks and `installSamples`, with a memory that forgets, so it never touches the shipped pack's memory; the guard
+  `test/architecture/no_real_drawings_guard_test.dart` keeps the real drawings' names and the local `samples/` folder
+  out of the tracked files.
 - **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
   `AiGateway`; it refuses a request without the parent's current consent (versioned, bound to the provider) before
   anything is sent, checks the request limits, opens every system message with a fixed kid-safe preamble, adds

@@ -1,0 +1,443 @@
+{
+ "photo": {
+  "file": "pony-under-a-rainbow.jpg",
+  "width": 1200,
+  "height": 1660
+ },
+ "sheet": {
+  "width": 737,
+  "height": 1024
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "pony",
+   "kind": "actor",
+   "what": "pony",
+   "typical_height_m": 1.3,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "child with an apple",
+   "kind": "actor",
+   "what": "girl",
+   "typical_height_m": 1.2,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "bird on the rainbow",
+   "kind": "actor",
+   "what": "bird",
+   "typical_height_m": 0.2,
+   "moves": "flies"
+  },
+  {
+   "index": 3,
+   "name": "rainbow",
+   "kind": "scenery",
+   "what": "rainbow",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 4,
+   "name": "cloud left",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 5,
+   "name": "cloud right",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 6,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 7,
+   "name": "flower left",
+   "kind": "prop",
+   "what": "flower",
+   "typical_height_m": 0.2,
+   "moves": "fixed"
+  },
+  {
+   "index": 8,
+   "name": "flower right",
+   "kind": "prop",
+   "what": "flower",
+   "typical_height_m": 0.2,
+   "moves": "fixed"
+  }
+ ],
+ "horizon_y": 0.798,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky",
+   "polygon": [
+    [
+     0.999,
+     0.0
+    ],
+    [
+     0.999,
+     0.791
+    ],
+    [
+     0.0,
+     0.791
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "grass",
+   "polygon": [
+    [
+     0.0,
+     0.798
+    ],
+    [
+     0.999,
+     0.798
+    ],
+    [
+     0.999,
+     0.919
+    ],
+    [
+     0.0,
+     0.919
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "pony",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "child with an apple",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "bird on the rainbow",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "rainbow",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "cloud left",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "cloud right",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "flower left",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "flower right",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.985,
+    0.0
+   ],
+   [
+    0.956,
+    0.976
+   ],
+   [
+    0.0,
+    0.974
+   ]
+  ],
+  "actors": [
+   {
+    "name": "pony",
+    "box": [
+     0.299,
+     0.563,
+     0.645,
+     0.813
+    ],
+    "seed": [
+     0.496,
+     0.708
+    ],
+    "regions": {
+     "head": [
+      0.357,
+      0.596
+     ],
+     "middle": [
+      0.495,
+      0.733
+     ],
+     "lower": [
+      0.463,
+      0.798
+     ]
+    }
+   },
+   {
+    "name": "child with an apple",
+    "box": [
+     0.801,
+     0.571,
+     0.999,
+     0.816
+    ],
+    "seed": [
+     0.924,
+     0.724
+    ],
+    "regions": {
+     "head": [
+      0.923,
+      0.601
+     ],
+     "middle": [
+      0.958,
+      0.693
+     ],
+     "lower": [
+      0.957,
+      0.799
+     ]
+    }
+   },
+   {
+    "name": "bird on the rainbow",
+    "box": [
+     0.378,
+     0.427,
+     0.558,
+     0.512
+    ],
+    "seed": [
+     0.482,
+     0.469
+    ],
+    "regions": {
+     "head": [
+      0.43,
+      0.438
+     ],
+     "middle": [
+      0.512,
+      0.479
+     ],
+     "lower": [
+      0.484,
+      0.499
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "grass scribble under the pony",
+    "seed": [
+     0.496,
+     0.826
+    ]
+   },
+   {
+    "name": "rainbow",
+    "seed": [
+     0.405,
+     0.524
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "rainbow",
+    "kind": "scenery",
+    "box": [
+     0.013,
+     0.489,
+     0.88,
+     0.818
+    ],
+    "seed": [
+     0.308,
+     0.566
+    ]
+   },
+   {
+    "name": "cloud left",
+    "kind": "scenery",
+    "box": [
+     0.092,
+     0.172,
+     0.397,
+     0.284
+    ],
+    "seed": [
+     0.229,
+     0.228
+    ]
+   },
+   {
+    "name": "cloud right",
+    "kind": "scenery",
+    "box": [
+     0.514,
+     0.091,
+     0.762,
+     0.199
+    ],
+    "seed": [
+     0.642,
+     0.145
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.677,
+     0.0,
+     1.0,
+     0.225
+    ],
+    "seed": [
+     0.859,
+     0.116
+    ]
+   },
+   {
+    "name": "flower left",
+    "kind": "prop",
+    "box": [
+     0.293,
+     0.828,
+     0.361,
+     0.915
+    ],
+    "seed": [
+     0.324,
+     0.857
+    ]
+   },
+   {
+    "name": "flower right",
+    "kind": "prop",
+    "box": [
+     0.655,
+     0.835,
+     0.725,
+     0.915
+    ],
+    "seed": [
+     0.688,
+     0.861
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "sun with rays and a face",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.677,
+     0.0,
+     1.0,
+     0.225
+    ]
+   }
+  ],
+  "optional": [
+   {
+    "name": "rainbow over the pony (a light since plan glow-tags; optional, the kinds have no rainbow)",
+    "box": [
+     0.013,
+     0.489,
+     0.88,
+     0.818
+    ]
+   }
+  ]
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a small smile at the muzzle"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "a small orange beak"
+  }
+ ],
+ "profile": [
+  "a figure touches a rainbow",
+  "careful scribble fills that run over the outlines",
+  "figures stand on a grass scribble",
+  "carpet at two edges, punched holes: paper-crop case",
+  "light source: sun; rainbow as an optional light"
+ ],
+ "media": "coloured pencil",
+ "age": "about 9",
+ "seed": 123
+}

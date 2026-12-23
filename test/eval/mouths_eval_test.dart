@@ -7,11 +7,11 @@ import 'package:http/http.dart' as http;
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart'
     show PartsAsking;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
 import 'mouths_eval.dart';
 
-/// The mouths' live check on the six real photos (plan mouths, Decisions 8 and 10). It costs
+/// The mouths' live check on the test photos (plan mouths, Decisions 8 and 10). It costs
 /// money (at most `KRITZEL_EVAL_BUDGET_USD`, default 0.10) and is skipped unless
 /// `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets it. Run from the repository root:
 ///
@@ -26,7 +26,7 @@ import 'mouths_eval.dart';
 /// `docs/evaluations/ai-scan.md`, section "Parts: the mouth".
 ///
 /// Without a key, `KRITZEL_EVAL_DUMP_CUTOUTS=<folder>` writes the cut-outs the check sends
-/// (to build the truth file `test/fixtures/drawings/real/mouths.json` by looking at them;
+/// (to build the truth file `mouths.json` of the photo set by looking at them;
 /// nothing leaves the machine).
 void main() {
   final env = Platform.environment;
@@ -57,7 +57,7 @@ void main() {
           : false,
       timeout: Timeout.none);
 
-  test('the mouths on the real photos', () async {
+  test('the mouths on the test photos', () async {
     HttpOverrides.global = null; // real network for this run only
     final out = env['KRITZEL_EVAL_OUT'] ?? 'build/eval/mouths';
     final asking = env['KRITZEL_EVAL_CHAIN_ASKING'];

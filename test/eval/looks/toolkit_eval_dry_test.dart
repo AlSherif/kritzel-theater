@@ -15,9 +15,9 @@ void main() {
   final lib = toolkitLibrary();
   final scenes = lookScenes();
 
-  test('twelve scenes: eight from the stored stories, four written', () {
+  test('twelve written scenes', () {
     expect(scenes, hasLength(12));
-    expect(scenes.where((s) => s.source != 'written'), hasLength(8));
+    expect(scenes.where((s) => s.source != 'written'), isEmpty);
     expect({for (final s in scenes) s.id}, hasLength(12));
     for (final s in scenes) {
       expect(s.text, isNotEmpty, reason: s.id);

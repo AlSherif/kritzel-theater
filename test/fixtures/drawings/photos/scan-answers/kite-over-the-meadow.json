@@ -1,0 +1,856 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "kite-over-the-meadow",
+  "latencyMs": 5032,
+  "costUsd": 0.00082972,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4054,
+  "outputTokens": 2030,
+  "reasoningTokens": 46,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Kind mit Drachen",
+        "box": [
+          0.22,
+          0.68,
+          0.36,
+          0.92
+        ],
+        "name": "der Drachenjunge",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "summary": "Ein lächelndes Kind in einem rot gestreiften Hemd und blauen Hosen steht im Gras und hält den Drachen an einer Schnur fest.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "standing",
+            "held"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "bunter Drachen",
+        "box": [
+          0.56,
+          0.16,
+          0.78,
+          0.4
+        ],
+        "name": "der Regenbogendrachen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "green",
+          "purple"
+        ],
+        "summary": "Ein großer, rautenförmiger Drachen in bunten Farben mit einem kleinen lächelnden Gesicht fliegt am Himmel.",
+        "tags": {
+          "kind": [
+            "toy",
+            "kite"
+          ],
+          "form": [
+            "triangular",
+            "angular"
+          ],
+          "mood": [
+            "cheerful",
+            "magical"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Flugzeug",
+        "box": [
+          0.08,
+          0.06,
+          0.42,
+          0.21
+        ],
+        "name": "das kleine Flugzeug",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Ein Flugzeug mit roten Flügeln und vier kleinen runden Fenstern fliegt von links nach rechts über den Himmel.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "airplane"
+          ],
+          "form": [
+            "long",
+            "oval"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Sonne",
+        "box": [
+          0.76,
+          0.0,
+          0.97,
+          0.16
+        ],
+        "name": "die liebe Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine gelb ausgemalte Sonne mit kurzen Strahlen scheint in der oberen rechten Ecke.",
+        "tags": {
+          "kind": [
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "warm"
+          ]
+        }
+      },
+      {
+        "what": "Wolke oben",
+        "box": [
+          0.42,
+          0.02,
+          0.68,
+          0.11
+        ],
+        "name": "Wolke eins",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine kleine Wolke mit blauer Umrandung schwebt oben in der Mitte.",
+        "tags": {
+          "kind": [
+            "cloud"
+          ],
+          "form": [
+            "wide",
+            "oval"
+          ],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Wolke links",
+        "box": [
+          0.0,
+          0.21,
+          0.24,
+          0.33
+        ],
+        "name": "Wolke zwei",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine Wolke am linken Bildrand ist innen mit blauen Strichen ausgemalt.",
+        "tags": {
+          "kind": [
+            "cloud"
+          ],
+          "form": [
+            "wide",
+            "oval"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Heißluftballon",
+        "box": [
+          0.02,
+          0.51,
+          0.22,
+          0.77
+        ],
+        "name": "der bunte Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "blue",
+          "red"
+        ],
+        "summary": "Ein runder Ballon mit einem kleinen Korb darunter ist in Gelb, Blau und Rot ausgemalt.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "balloon"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Vogel",
+        "box": [
+          0.7,
+          0.45,
+          0.93,
+          0.56
+        ],
+        "name": "der kleine Vogel",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "orange"
+        ],
+        "summary": "Ein kleiner Vogel mit orangefarbenem Schnabel und blauem Bauch fliegt nach links neben dem Drachenschwanz.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Hase",
+        "box": [
+          0.68,
+          0.77,
+          0.84,
+          0.91
+        ],
+        "name": "das Häschen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Hase mit langen Ohren sitzt im Gras und schaut zum Kind hin.",
+        "tags": {
+          "kind": [
+            "animal",
+            "rabbit"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "cute",
+            "gentle",
+            "calm"
+          ],
+          "character": [
+            "gentle",
+            "curious"
+          ],
+          "pose": [
+            "sitting"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Schmetterling gelb",
+        "box": [
+          0.53,
+          0.74,
+          0.63,
+          0.83
+        ],
+        "name": "der gelbe Schmetterling",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelb-schwarz gestreifter Schmetterling schwebt über der Wiese.",
+        "tags": {
+          "kind": [
+            "animal",
+            "butterfly"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "gentle"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Schmetterling rosa",
+        "box": [
+          0.84,
+          0.69,
+          0.94,
+          0.76
+        ],
+        "name": "der rosa Schmetterling",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein rosa Schmetterling mit kleinen Fühlern schwebt rechts über dem Gras.",
+        "tags": {
+          "kind": [
+            "animal",
+            "butterfly"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "gentle"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Drachen steigen lassen auf der Wiese",
+      "summary": "Ein Kind hält einen bunten Drachen und steht auf einer grünen Wiese mit einem Hasen und zwei Schmetterlingen. Am Himmel fliegen ein Flugzeug, ein Vogel und ein Heißluftballon unter der Sonne und den Wolken.",
+      "tags": {
+        "theme": [
+          "flying",
+          "kite",
+          "nature",
+          "animals"
+        ],
+        "setting": [
+          "meadow",
+          "sky"
+        ],
+        "style": [
+          "cute",
+          "colourful",
+          "playful",
+          "simple"
+        ],
+        "mood": [
+          "cheerful",
+          "bright",
+          "cute",
+          "calm"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ]
+      },
+      "stageSetTitle": "Ein Tag mit dem Drachen",
+      "setting": "eine grüne Wiese unter Sonne, Wolken und einem bunten Drachen"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00082972,
+    "language": "de",
+    "drawing": {
+      "title": "Drachen steigen lassen auf der Wiese",
+      "summary": "Ein Kind hält einen bunten Drachen und steht auf einer grünen Wiese mit einem Hasen und zwei Schmetterlingen. Am Himmel fliegen ein Flugzeug, ein Vogel und ein Heißluftballon unter der Sonne und den Wolken.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "style:playful",
+        "style:simple",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:cute",
+        "mood:calm",
+        "theme:flying",
+        "theme:kite",
+        "theme:nature",
+        "theme:animals",
+        "setting:meadow",
+        "setting:sky",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Ein Tag mit dem Drachen",
+      "setting": "eine grüne Wiese unter Sonne, Wolken und einem bunten Drachen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.22,
+          0.68,
+          0.36,
+          0.92
+        ],
+        "what": "Kind mit Drachen",
+        "name": "der Drachenjunge",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "summary": "Ein lächelndes Kind in einem rot gestreiften Hemd und blauen Hosen steht im Gras und hält den Drachen an einer Schnur fest.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:curious",
+          "pose:standing",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.56,
+          0.16,
+          0.78,
+          0.4
+        ],
+        "what": "bunter Drachen",
+        "name": "der Regenbogendrachen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "green",
+          "purple"
+        ],
+        "summary": "Ein großer, rautenförmiger Drachen in bunten Farben mit einem kleinen lächelnden Gesicht fliegt am Himmel.",
+        "tags": [
+          "kind:toy",
+          "kind:kite",
+          "form:triangular",
+          "form:angular",
+          "mood:cheerful",
+          "mood:magical",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.08,
+          0.06,
+          0.42,
+          0.21
+        ],
+        "what": "Flugzeug",
+        "name": "das kleine Flugzeug",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Ein Flugzeug mit roten Flügeln und vier kleinen runden Fenstern fliegt von links nach rechts über den Himmel.",
+        "tags": [
+          "kind:vehicle",
+          "kind:airplane",
+          "form:long",
+          "form:oval",
+          "mood:cheerful",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.76,
+          0.0,
+          0.97,
+          0.16
+        ],
+        "what": "Sonne",
+        "name": "die liebe Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine gelb ausgemalte Sonne mit kurzen Strahlen scheint in der oberen rechten Ecke.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "light:sun",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.42,
+          0.02,
+          0.68,
+          0.11
+        ],
+        "what": "Wolke oben",
+        "name": "Wolke eins",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine kleine Wolke mit blauer Umrandung schwebt oben in der Mitte.",
+        "tags": [
+          "kind:cloud",
+          "form:wide",
+          "form:oval",
+          "mood:calm",
+          "mood:cute",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.21,
+          0.24,
+          0.33
+        ],
+        "what": "Wolke links",
+        "name": "Wolke zwei",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine Wolke am linken Bildrand ist innen mit blauen Strichen ausgemalt.",
+        "tags": [
+          "kind:cloud",
+          "form:wide",
+          "form:oval",
+          "mood:calm",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.02,
+          0.51,
+          0.22,
+          0.77
+        ],
+        "what": "Heißluftballon",
+        "name": "der bunte Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "blue",
+          "red"
+        ],
+        "summary": "Ein runder Ballon mit einem kleinen Korb darunter ist in Gelb, Blau und Rot ausgemalt.",
+        "tags": [
+          "kind:vehicle",
+          "kind:balloon",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.7,
+          0.45,
+          0.93,
+          0.56
+        ],
+        "what": "Vogel",
+        "name": "der kleine Vogel",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "orange"
+        ],
+        "summary": "Ein kleiner Vogel mit orangefarbenem Schnabel und blauem Bauch fliegt nach links neben dem Drachenschwanz.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:curious",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.68,
+          0.77,
+          0.84,
+          0.91
+        ],
+        "what": "Hase",
+        "name": "das Häschen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "Ein Hase mit langen Ohren sitzt im Gras und schaut zum Kind hin.",
+        "tags": [
+          "kind:animal",
+          "kind:rabbit",
+          "form:oval",
+          "mood:cute",
+          "mood:gentle",
+          "mood:calm",
+          "character:gentle",
+          "character:curious",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.53,
+          0.74,
+          0.63,
+          0.83
+        ],
+        "what": "Schmetterling gelb",
+        "name": "der gelbe Schmetterling",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelb-schwarz gestreifter Schmetterling schwebt über der Wiese.",
+        "tags": [
+          "kind:animal",
+          "kind:butterfly",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "character:gentle",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.84,
+          0.69,
+          0.94,
+          0.76
+        ],
+        "what": "Schmetterling rosa",
+        "name": "der rosa Schmetterling",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink"
+        ],
+        "summary": "Ein rosa Schmetterling mit kleinen Fühlern schwebt rechts über dem Gras.",
+        "tags": [
+          "kind:animal",
+          "kind:butterfly",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "character:gentle",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      }
+    ]
+  }
+}

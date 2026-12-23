@@ -1,0 +1,503 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-boats-race",
+  "title": "[Muse] Das Wettrennen auf dem Meer",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-boats"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Das Segelboot und das Ruderboot machen ein Wettrennen bis zum Leuchtturm. Die Ente feuert sie an.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-boats"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "segelboot",
+      "name": "das Segelboot",
+      "figure": "sample-boats-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ruderboot",
+      "name": "das Ruderboot",
+      "figure": "sample-boats-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ente",
+      "name": "die Ente",
+      "figure": "sample-boats-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "schiff",
+      "name": "das große Schiff",
+      "figure": "sample-boats-1",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ruderer",
+      "name": "der Ruderer",
+      "figure": "sample-boats-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "segelboot",
+        "at": {
+         "x": 0.28,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.7229885057471265,
+        "figure": null
+       },
+       {
+        "role": "ruderboot",
+        "at": {
+         "x": 0.53,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.21300492610837438,
+        "figure": null
+       },
+       {
+        "role": "ruderer",
+        "at": {
+         "x": 0.52,
+         "y": 0.76
+        },
+        "facing": "right",
+        "scale": 0.14476190476190479,
+        "figure": null
+       },
+       {
+        "role": "ente",
+        "at": {
+         "x": 0.34,
+         "y": 0.91
+        },
+        "facing": "right",
+        "scale": 0.11724137931034484,
+        "figure": null
+       },
+       {
+        "role": "schiff",
+        "at": {
+         "x": 0.72,
+         "y": 0.54
+        },
+        "facing": "left",
+        "scale": 0.39517241379310347,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ein sonniger Tag auf dem Meer! Das Segelboot und das Ruderboot machen ein Wettrennen bis zum Leuchtturm.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schiff"
+        },
+        "text": "Aufgepasst! Wer zuerst beim Leuchtturm ist, gewinnt! Seid ihr bereit?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ente"
+        },
+        "text": "Ja! Ich feuere euch an! Los geht es, los!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "ente",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "segelboot",
+          "to": {
+           "x": 0.45,
+           "y": 0.63
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ruderboot",
+          "to": {
+           "x": 0.62,
+           "y": 0.89
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ruderer",
+          "to": {
+           "x": 0.61,
+           "y": 0.76
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ente"
+        },
+        "text": "Schneller, schneller! Ihr schafft das!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "segelboot",
+        "at": {
+         "x": 0.45,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.7229885057471265,
+        "figure": null
+       },
+       {
+        "role": "ruderboot",
+        "at": {
+         "x": 0.62,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.21300492610837438,
+        "figure": null
+       },
+       {
+        "role": "ruderer",
+        "at": {
+         "x": 0.61,
+         "y": 0.76
+        },
+        "facing": "right",
+        "scale": 0.14476190476190479,
+        "figure": null
+       },
+       {
+        "role": "ente",
+        "at": {
+         "x": 0.34,
+         "y": 0.91
+        },
+        "facing": "right",
+        "scale": 0.11724137931034484,
+        "figure": null
+       },
+       {
+        "role": "schiff",
+        "at": {
+         "x": 0.72,
+         "y": 0.54
+        },
+        "facing": "left",
+        "scale": 0.39517241379310347,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-boats/sample-set-boats-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "segelboot",
+        "ruderboot",
+        "ruderer",
+        "ente",
+        "schiff"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und los sausen sie! Das Segelboot gleitet mit dem Wind, das Ruderboot flitzt mit den Rudern.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "segelboot",
+          "to": {
+           "x": 0.68,
+           "y": 0.63
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ruderboot",
+          "to": {
+           "x": 0.76,
+           "y": 0.89
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ruderer",
+          "to": {
+           "x": 0.75,
+           "y": 0.76
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ente",
+          "to": {
+           "x": 0.48,
+           "y": 0.91
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ente"
+        },
+        "text": "Wow! Ihr seid fast gleich schnell! Noch ein kleines Stück!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "segelboot",
+          "to": {
+           "x": 0.82,
+           "y": 0.63
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ruderboot",
+          "to": {
+           "x": 0.83,
+           "y": 0.89
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "ruderer",
+          "to": {
+           "x": 0.82,
+           "y": 0.76
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schiff"
+        },
+        "text": "Ihr habt es geschafft! Ihr seid beide gleich schnell angekommen!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "bounce",
+        "role": "ente",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ente"
+        },
+        "text": "Hurra! Hurra für euch beide! Das war ein tolles Rennen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und alle zusammen freuen sich über das Wasser.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Am rechten Rand sollte ein kleiner Leuchtturm zu sehen sein, zu dem die Boote fahren.",
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "normal",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

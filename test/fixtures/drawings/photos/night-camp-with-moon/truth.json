@@ -1,0 +1,577 @@
+{
+ "photo": {
+  "file": "night-camp-with-moon.jpg",
+  "width": 1240,
+  "height": 930
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 755
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "girl with a lantern",
+   "kind": "actor",
+   "what": "girl",
+   "typical_height_m": 1.2,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "boy with a stick",
+   "kind": "actor",
+   "what": "boy",
+   "typical_height_m": 1.2,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "fox",
+   "kind": "actor",
+   "what": "fox",
+   "typical_height_m": 0.4,
+   "moves": "walks"
+  },
+  {
+   "index": 3,
+   "name": "campfire",
+   "kind": "scenery",
+   "what": "campfire",
+   "typical_height_m": 0.6,
+   "moves": "fixed"
+  },
+  {
+   "index": 4,
+   "name": "tent",
+   "kind": "scenery",
+   "what": "tent",
+   "typical_height_m": 1.5,
+   "moves": "fixed"
+  },
+  {
+   "index": 5,
+   "name": "moon",
+   "kind": "scenery",
+   "what": "moon",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 6,
+   "name": "star 1",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 7,
+   "name": "star 2",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 8,
+   "name": "star 3",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 9,
+   "name": "star 4",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 10,
+   "name": "star 5",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.8,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "night sky",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.79
+    ],
+    [
+     0.0,
+     0.79
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "grass",
+   "polygon": [
+    [
+     0.007,
+     0.8
+    ],
+    [
+     0.99,
+     0.8
+    ],
+    [
+     0.99,
+     0.989
+    ],
+    [
+     0.007,
+     0.989
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "girl with a lantern",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "boy with a stick",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "fox",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "campfire",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "tent",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "moon",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "star 1",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "star 2",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "star 3",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "star 4",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "star 5",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.05,
+    0.089
+   ],
+   [
+    0.956,
+    0.024
+   ],
+   [
+    0.981,
+    0.91
+   ],
+   [
+    0.062,
+    0.999
+   ]
+  ],
+  "actors": [
+   {
+    "name": "girl with a lantern",
+    "box": [
+     0.123,
+     0.39,
+     0.355,
+     0.813
+    ],
+    "seed": [
+     0.213,
+     0.67
+    ],
+    "regions": {
+     "head": [
+      0.228,
+      0.428
+     ],
+     "middle": [
+      0.265,
+      0.591
+     ],
+     "lower": [
+      0.188,
+      0.796
+     ]
+    }
+   },
+   {
+    "name": "boy with a stick",
+    "box": [
+     0.513,
+     0.428,
+     0.803,
+     0.813
+    ],
+    "seed": [
+     0.712,
+     0.615
+    ],
+    "regions": {
+     "head": [
+      0.716,
+      0.468
+     ],
+     "middle": [
+      0.68,
+      0.628
+     ],
+     "lower": [
+      0.735,
+      0.796
+     ]
+    }
+   },
+   {
+    "name": "fox",
+    "box": [
+     0.83,
+     0.586,
+     0.983,
+     0.818
+    ],
+    "seed": [
+     0.882,
+     0.752
+    ],
+    "regions": {
+     "head": [
+      0.852,
+      0.605
+     ],
+     "middle": [
+      0.905,
+      0.706
+     ],
+     "lower": [
+      0.845,
+      0.796
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "night sky scribble between tent and boy",
+    "seed": [
+     0.608,
+     0.33
+    ]
+   },
+   {
+    "name": "night sky scribble by the girl",
+    "seed": [
+     0.106,
+     0.42
+    ]
+   },
+   {
+    "name": "grass scribble",
+    "seed": [
+     0.354,
+     0.86
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "campfire",
+    "kind": "scenery",
+    "box": [
+     0.414,
+     0.595,
+     0.565,
+     0.811
+    ],
+    "seed": [
+     0.491,
+     0.715
+    ]
+   },
+   {
+    "name": "tent",
+    "kind": "scenery",
+    "box": [
+     0.311,
+     0.247,
+     0.55,
+     0.54
+    ],
+    "seed": [
+     0.432,
+     0.437
+    ]
+   },
+   {
+    "name": "moon",
+    "kind": "scenery",
+    "box": [
+     0.066,
+     0.054,
+     0.16,
+     0.235
+    ],
+    "seed": [
+     0.094,
+     0.16
+    ]
+   },
+   {
+    "name": "star 1",
+    "kind": "prop",
+    "box": [
+     0.265,
+     0.062,
+     0.333,
+     0.15
+    ],
+    "seed": [
+     0.297,
+     0.109
+    ]
+   },
+   {
+    "name": "star 2",
+    "kind": "prop",
+    "box": [
+     0.571,
+     0.036,
+     0.649,
+     0.131
+    ],
+    "seed": [
+     0.607,
+     0.087
+    ]
+   },
+   {
+    "name": "star 3",
+    "kind": "prop",
+    "box": [
+     0.762,
+     0.146,
+     0.824,
+     0.231
+    ],
+    "seed": [
+     0.79,
+     0.187
+    ]
+   },
+   {
+    "name": "star 4",
+    "kind": "prop",
+    "box": [
+     0.883,
+     0.034,
+     0.956,
+     0.125
+    ],
+    "seed": [
+     0.92,
+     0.083
+    ]
+   },
+   {
+    "name": "star 5",
+    "kind": "prop",
+    "box": [
+     0.465,
+     0.112,
+     0.522,
+     0.187
+    ],
+    "seed": [
+     0.492,
+     0.151
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "campfire with flames",
+    "kind": "fire",
+    "shining": true,
+    "box": [
+     0.414,
+     0.595,
+     0.565,
+     0.811
+    ]
+   },
+   {
+    "name": "yellow crescent moon",
+    "kind": "moon",
+    "shining": false,
+    "box": [
+     0.066,
+     0.054,
+     0.16,
+     0.235
+    ]
+   },
+   {
+    "name": "yellow star 1",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.265,
+     0.062,
+     0.333,
+     0.15
+    ]
+   },
+   {
+    "name": "yellow star 2",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.571,
+     0.036,
+     0.649,
+     0.131
+    ]
+   },
+   {
+    "name": "yellow star 3",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.762,
+     0.146,
+     0.824,
+     0.231
+    ]
+   },
+   {
+    "name": "yellow star 4",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.883,
+     0.034,
+     0.956,
+     0.125
+    ]
+   },
+   {
+    "name": "yellow star 5",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.465,
+     0.112,
+     0.522,
+     0.187
+    ]
+   },
+   {
+    "name": "lantern in the girl's hand with rays",
+    "kind": "lamp",
+    "shining": true,
+    "box": [
+     0.249,
+     0.514,
+     0.356,
+     0.668
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "an open round mouth"
+  },
+  {
+   "actor": 2,
+   "mouth": false,
+   "note": "a nose dot and eyes, no mouth drawn"
+  }
+ ],
+ "profile": [
+  "light sources: moon, stars, campfire, lantern",
+  "figures touch a dark sky scribble",
+  "figures stand on a ground scribble",
+  "table visible on all sides: paper-crop case",
+  "faces with clear mouths"
+ ],
+ "media": "wax crayon",
+ "age": "about 6",
+ "seed": 77
+}

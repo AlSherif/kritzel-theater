@@ -1,0 +1,501 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "tadpole-family",
+  "latencyMs": 4419,
+  "costUsd": 0.0006783,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4020,
+  "outputTokens": 1134,
+  "reasoningTokens": 230,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Blauer Mensch mit braunen Haaren",
+        "box": [
+          0.0,
+          0.16,
+          0.48,
+          0.65
+        ],
+        "name": "Blauer Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "brown"
+        ],
+        "summary": "Eine große blaue Strichfigur mit braunen Zackenhaaren, zwei Augen und einem lächelnden Mund. Die Arme sind weit ausgebreitet.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Roter Mensch mit schwarzen Haaren",
+        "box": [
+          0.44,
+          0.14,
+          0.99,
+          0.53
+        ],
+        "name": "Roter Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Eine rote Strichfigur mit schwarzen Haarstrichen, runden Augen und offenem Mund. Die Arme sind nach beiden Seiten ausgebreitet.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "surprised",
+            "bright"
+          ],
+          "character": [
+            "lively",
+            "cheerful"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Grüner Mensch",
+        "box": [
+          0.33,
+          0.58,
+          0.77,
+          0.86
+        ],
+        "name": "Grüner Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Eine kleinere grüne Strichfigur mit lächelndem Gesicht und ausgebreiteten Armen. Sie steht zwischen den anderen Figuren.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "cheerful",
+            "kind"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Lila Mensch mit gelben Haaren",
+        "box": [
+          0.67,
+          0.56,
+          1.0,
+          0.83
+        ],
+        "name": "Lila Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "purple",
+          "yellow"
+        ],
+        "summary": "Eine kleine lila Strichfigur mit gelben Zackenhaaren und einem kleinen Lächeln. Die Arme sind weit ausgebreitet.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "cheerful",
+            "playful"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Brauner Hund",
+        "box": [
+          0.0,
+          0.75,
+          0.39,
+          0.97
+        ],
+        "name": "Brauner Hund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein brauner Hund von der Seite mit ovalem Körper, kleinem Kopf, dünnen Beinen und einer hochstehenden Schwanzspitze.",
+        "tags": {
+          "kind": [
+            "animal",
+            "dog"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "character": [
+            "friendly",
+            "gentle"
+          ],
+          "pose": [
+            "standing",
+            "walking"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Gelbe Sonne",
+        "box": [
+          0.76,
+          0.0,
+          1.0,
+          0.16
+        ],
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne in der oberen rechten Ecke. Man sieht einen Teil der runden Sonne mit kurzen Strahlen.",
+        "tags": {
+          "kind": [
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "warm"
+          ]
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Vier Freunde und ein Hund",
+      "summary": "Auf dem Bild stehen vier bunte Strichmenschen mit ausgebreiteten Armen nebeneinander und lächeln. Unten links ist ein brauner Hund und oben rechts scheint eine gelbe Sonne.",
+      "tags": {
+        "theme": [
+          "friendship",
+          "family",
+          "animals"
+        ],
+        "setting": [
+          "outside"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful",
+          "playful"
+        ],
+        "mood": [
+          "cheerful",
+          "friendly",
+          "bright"
+        ],
+        "technique": [
+          "felt_pen"
+        ]
+      },
+      "stageSetTitle": "Vier Freunde spielen draußen",
+      "setting": "draußen unter der Sonne mit einem Hund"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.0006783,
+    "language": "de",
+    "drawing": {
+      "title": "Vier Freunde und ein Hund",
+      "summary": "Auf dem Bild stehen vier bunte Strichmenschen mit ausgebreiteten Armen nebeneinander und lächeln. Unten links ist ein brauner Hund und oben rechts scheint eine gelbe Sonne.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:friendly",
+        "mood:bright",
+        "theme:friendship",
+        "theme:family",
+        "theme:animals",
+        "setting:outside",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Vier Freunde spielen draußen",
+      "setting": "draußen unter der Sonne mit einem Hund"
+    },
+    "figures": [
+      {
+        "box": [
+          0.0,
+          0.16,
+          0.48,
+          0.65
+        ],
+        "what": "Blauer Mensch mit braunen Haaren",
+        "name": "Blauer Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "brown"
+        ],
+        "summary": "Eine große blaue Strichfigur mit braunen Zackenhaaren, zwei Augen und einem lächelnden Mund. Die Arme sind weit ausgebreitet.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.44,
+          0.14,
+          0.99,
+          0.53
+        ],
+        "what": "Roter Mensch mit schwarzen Haaren",
+        "name": "Roter Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Eine rote Strichfigur mit schwarzen Haarstrichen, runden Augen und offenem Mund. Die Arme sind nach beiden Seiten ausgebreitet.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:surprised",
+          "mood:bright",
+          "character:lively",
+          "character:cheerful",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.33,
+          0.58,
+          0.77,
+          0.86
+        ],
+        "what": "Grüner Mensch",
+        "name": "Grüner Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Eine kleinere grüne Strichfigur mit lächelndem Gesicht und ausgebreiteten Armen. Sie steht zwischen den anderen Figuren.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:kind",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.56,
+          1.0,
+          0.83
+        ],
+        "what": "Lila Mensch mit gelben Haaren",
+        "name": "Lila Freund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "purple",
+          "yellow"
+        ],
+        "summary": "Eine kleine lila Strichfigur mit gelben Zackenhaaren und einem kleinen Lächeln. Die Arme sind weit ausgebreitet.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:playful",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.75,
+          0.39,
+          0.97
+        ],
+        "what": "Brauner Hund",
+        "name": "Brauner Hund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein brauner Hund von der Seite mit ovalem Körper, kleinem Kopf, dünnen Beinen und einer hochstehenden Schwanzspitze.",
+        "tags": [
+          "kind:animal",
+          "kind:dog",
+          "form:oval",
+          "mood:calm",
+          "mood:cute",
+          "character:friendly",
+          "character:gentle",
+          "pose:standing",
+          "pose:walking"
+        ]
+      },
+      {
+        "box": [
+          0.76,
+          0.0,
+          1.0,
+          0.16
+        ],
+        "what": "Gelbe Sonne",
+        "name": "Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne in der oberen rechten Ecke. Man sieht einen Teil der runden Sonne mit kurzen Strahlen.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "light:sun",
+          "glow:warm"
+        ]
+      }
+    ]
+  }
+}

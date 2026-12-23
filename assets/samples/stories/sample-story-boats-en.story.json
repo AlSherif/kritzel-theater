@@ -1,0 +1,671 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-boats-en",
+  "title": "Quack-Zoom Race",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-boats"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The duck and the fish race across the lake. The wind comes up, the sailing boat whizzes past, and in the end the slow rowing boat wins.",
+   "ownLines": [],
+   "tone": "funny",
+   "genre": "fable",
+   "seed": null,
+   "stageSets": [
+    "sample-set-boats"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "duck",
+      "name": "Duck",
+      "figure": "sample-boats-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "fish",
+      "name": "Fish",
+      "figure": "sample-boats-5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "sailboat",
+      "name": "Sailing Boat",
+      "figure": "sample-boats-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rowboat",
+      "name": "Rowing Boat",
+      "figure": "sample-boats-2",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gull",
+      "name": "Seagull",
+      "figure": "sample-boats-9",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "duck",
+        "at": {
+         "x": 0.25,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.1724137931034483,
+        "figure": null
+       },
+       {
+        "role": "fish",
+        "at": {
+         "x": 0.6,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "sailboat",
+        "at": {
+         "x": 0.2,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.7229885057471265,
+        "figure": null
+       },
+       {
+        "role": "rowboat",
+        "at": {
+         "x": 0.15,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 0.2778325123152709,
+        "figure": null
+       },
+       {
+        "role": "gull",
+        "at": {
+         "x": 0.5,
+         "y": 0.18
+        },
+        "facing": "right",
+        "scale": 0.1103448275862069,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "On a sunny lake, Duck wanted a race. Fish just wanted to splash.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "Quack-zoom! Ready, Fish? First to the big ship wins!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "duck",
+        "to": {
+         "x": 0.45,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "fish",
+        "to": {
+         "x": 0.7,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "duck",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "duck",
+        "at": {
+         "x": 0.45,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.1724137931034483,
+        "figure": null
+       },
+       {
+        "role": "fish",
+        "at": {
+         "x": 0.72,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "sailboat",
+        "at": {
+         "x": 0.1,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.7229885057471265,
+        "figure": null
+       },
+       {
+        "role": "rowboat",
+        "at": {
+         "x": 0.2,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 0.2778325123152709,
+        "figure": null
+       },
+       {
+        "role": "gull",
+        "at": {
+         "x": 0.6,
+         "y": 0.18
+        },
+        "facing": "right",
+        "scale": 0.1103448275862069,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-boats/sample-set-boats-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "duck",
+        "fish",
+        "sailboat",
+        "rowboat",
+        "gull"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gull"
+        },
+        "text": "Whooo! The wind is coming! Hold your feathers, Duck!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "sailboat",
+        "to": {
+         "x": 0.85,
+         "y": 0.6
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "duck",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "Quack-zoom! Was that you, Fish? You went sooo fast!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gull"
+        },
+        "text": "No, clever Duck, that was the sailing boat whizzing past!",
+        "recording": null
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "wind"
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "duck",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.1724137931034483,
+        "figure": null
+       },
+       {
+        "role": "fish",
+        "at": {
+         "x": 0.75,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "sailboat",
+        "at": {
+         "x": 0.85,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.7229885057471265,
+        "figure": null
+       },
+       {
+        "role": "rowboat",
+        "at": {
+         "x": 0.25,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 0.2778325123152709,
+        "figure": null
+       },
+       {
+        "role": "gull",
+        "at": {
+         "x": 0.65,
+         "y": 0.18
+        },
+        "facing": "right",
+        "scale": 0.1103448275862069,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-boats/sample-set-boats-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "duck",
+        "fish",
+        "sailboat",
+        "rowboat",
+        "gull"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Duck paddled and paddled. Fish splish-splashed. Both felt tired.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "rowboat",
+        "to": {
+         "x": 0.55,
+         "y": 0.88
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "Quack-zoom! Oh no, the rowing boat is zooming too?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gull"
+        },
+        "text": "Hee hee! No, Duck. The rowing boat is just going slow and steady.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "duck",
+        "to": {
+         "x": 0.65,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "fish",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_4",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "duck",
+        "at": {
+         "x": 0.65,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.1724137931034483,
+        "figure": null
+       },
+       {
+        "role": "fish",
+        "at": {
+         "x": 0.78,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "sailboat",
+        "at": {
+         "x": 0.85,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.7229885057471265,
+        "figure": null
+       },
+       {
+        "role": "rowboat",
+        "at": {
+         "x": 0.62,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 0.2778325123152709,
+        "figure": null
+       },
+       {
+        "role": "gull",
+        "at": {
+         "x": 0.6,
+         "y": 0.18
+        },
+        "facing": "right",
+        "scale": 0.1103448275862069,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "rowboat",
+        "to": {
+         "x": 0.88,
+         "y": 0.88
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gull"
+        },
+        "text": "Look! The slow rowing boat reached the big ship first!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "duck",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "Quack-zoom! Slow and steady won! Well done, rowing boat!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Slow and steady wins the race.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

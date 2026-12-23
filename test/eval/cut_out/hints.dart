@@ -3,7 +3,7 @@
 // New scan hints, measured only (plan cut-out-quality-spike, Decision 5): a variant of the AI
 // scan's request that also asks per figure for a point on its head and one on its lowest part.
 // The app's request is untouched; the variant lives here, in the evaluation, and its answers are
-// recorded under `docs/evaluations/cut-out-quality/raw/`.
+// recorded under `docs/evaluations/cut-out-quality/raw/` ([hintsRawDir]).
 
 import 'dart:convert';
 import 'dart:io';
@@ -17,10 +17,10 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
     show NormRect;
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 
 /// Where the hint answers are recorded, per model.
-const hintsRawDir = 'docs/evaluations/cut-out-quality/raw';
+final hintsRawDir = recordsDir('docs/evaluations/cut-out-quality/raw');
 
 /// A finding's two hint points (0..1 of the drawing).
 final class ScanHints {
@@ -115,8 +115,9 @@ RecordedHints? recordedHints(String model, String photo) {
   );
 }
 
-/// The models the hints were measured with (folder name, label).
+/// The models the hints are measured with (folder name, label): the default. The earlier answers
+/// (default and Haiku 5.5) were recorded on the real drawings and left the repository (plan
+/// replace-real-drawings); a new run records into [hintsRawDir].
 const hintModels = [
   (dir: 'meta-muse-ember-1.1-minimal', label: 'Muse Ember 1.1 (default)'),
-  (dir: 'anthropic-claude-haiku-5.5-medium', label: 'Haiku 5.5'),
 ];

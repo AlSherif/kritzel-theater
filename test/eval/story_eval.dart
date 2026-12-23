@@ -18,15 +18,23 @@ import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
-    show placedStartScale;
+    show LightWords, placedStartScale, screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart'
+    as llm show readStory;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_format.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart'
+    show mapWrittenStory;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
+import '../features/stories/writing/look_vocabulary_fixture.dart'
+    show shippedLookChoices;
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
+import 'ai_wishes_report.dart' show askedJson, askedOf, wishesTable;
+import '../support/test_photos.dart' show photosDir;
 import 'story_inputs.dart';
 
 // The writer's evaluation runner (plan script-author, review B8; grown from the story spike's
@@ -37,7 +45,11 @@ import 'story_inputs.dart';
 // text only. The key comes from the environment only and is never written anywhere. Each job's
 // sends and answers, its playable script (storage format) and its measures are written to
 // `build/eval/script-author/` (not committed); results of earlier rounds are kept (merged by
-// job).
+// job). Each job records what its AI asked for (`asked`, the writer's filtered wishes; plan
+// ai-wishes-and-test-stories) and `wishes.md` sums them up: every live check's evaluation
+// section has that "What the AI asked for" table (docs/evaluations/looks.md, "How to watch the
+// looks"). Stories written for the test pack are kept in test/fixtures/test_stories/ (see
+// tool/test_pack/test_pack_test.dart), never only in `build/`.
 
 /// Where the results go (git-ignored `build/`).
 const writerOut = 'build/eval/script-author';
@@ -53,7 +65,9 @@ final class WriterPrompt {
       this.tone,
       this.genre,
       this.seed,
-      this.changes = const []});
+      this.changes = const [],
+      this.rewrites = const [],
+      this.variant});
 
   /// The spike's [prompt] as the writer gets it (modifiers by id).
   factory WriterPrompt.of(StoryPrompt prompt) =>
@@ -73,6 +87,15 @@ final class WriterPrompt {
   /// `first` or `last` scene → the request.
   final List<({String at, String request})> changes;
 
+  /// Lines of the request text swapped before each send (plan modifiers-round-2): a modifier's
+  /// line of the app's list (`from`) for a candidate text (`to`). The first send must hold every
+  /// `from`, or the job stops before it is sent.
+  final List<({String from, String to})> rewrites;
+
+  /// Which candidate text the job sends (`tone:funny@r2`, `seed:mixUp@new`), for the results;
+  /// null for the app's own texts.
+  final String? variant;
+
   WriterPrompt copyWith(
           {String? id,
           String? language,
@@ -84,7 +107,42 @@ final class WriterPrompt {
           tone: tone,
           genre: genre,
           seed: seed,
-          changes: changes);
+          changes: changes,
+          rewrites: rewrites,
+          variant: variant);
+}
+
+/// [request] with each of [rewrites] applied to its text parts; with [strict], a `from` that no
+/// part holds throws a [StateError] (the candidate would not be sent).
+AiRequest rewriteRequest(
+    AiRequest request, List<({String from, String to})> rewrites,
+    {bool strict = false}) {
+  if (rewrites.isEmpty) return request;
+  final texts = [
+    for (final p in request.parts)
+      if (p is AiText) p.text
+  ];
+  if (strict) {
+    for (final r in rewrites) {
+      if (!texts.any((t) => t.contains(r.from))) {
+        throw StateError('rewrite not found in the request: ${r.from}');
+      }
+    }
+  }
+  String apply(String text) =>
+      rewrites.fold(text, (t, r) => t.replaceAll(r.from, r.to));
+  return AiRequest(
+    slot: request.slot,
+    instructions: request.instructions,
+    parts: [
+      for (final p in request.parts)
+        if (p is AiText) AiText(apply(p.text)) else p
+    ],
+    schemaName: request.schemaName,
+    jsonSchema: request.jsonSchema,
+    maxOutputTokens: request.maxOutputTokens,
+    fieldLimits: request.fieldLimits,
+  );
 }
 
 /// One prompt per modifier of [ids] (`tone:dreamy`, `genre:ballad`, `seed:rescue` …) on the
@@ -251,6 +309,42 @@ _DrawingText _drawingOf(InputPhoto? photo) {
   );
 }
 
+/// The light words of the test photos (plan writer-looks): the light sources of
+/// `lights.json` of the photo set (the lighting truth) as the scan's `light`
+/// words, its windows and screens among the optional finds as `optional` lights (they glow only
+/// with a glow step). The eval's inputs carry no light tags of their own.
+final Map<String, List<LightWords>> photoLights = () {
+  final file = File('$photosDir/lights.json');
+  final photos = (jsonDecode(file.readAsStringSync())
+      as Map<String, Object?>)['photos']! as Map<String, Object?>;
+  return {
+    for (final MapEntry(:key, :value) in photos.entries)
+      key: [
+        for (final l in (value! as Map)['lights']! as List)
+          (kind: (l as Map)['kind']! as String, glow: const <String>[]),
+        for (final o in (value as Map)['optional']! as List)
+          if (((o as Map)['name']! as String).toLowerCase() case final n
+              when n.startsWith('window') || n.contains('screen'))
+            (
+              kind: n.startsWith('window') ? 'window' : 'other_light',
+              glow: const ['optional'],
+            ),
+      ],
+  };
+}();
+
+/// [sets]' screens' light words, by the photo each place shows.
+Map<ScreenRef, List<LightWords>> lightsOf(
+        List<StageSet> sets, List<InputPlace> places) =>
+    {
+      for (final set in sets)
+        for (final screen in set.screens)
+          for (final place in places)
+            if (place.id == screen.id.value &&
+                (photoLights[place.photo.name] ?? const []).isNotEmpty)
+              screenRefOf(set.id, screen.id): photoLights[place.photo.name]!,
+    };
+
 /// The app's request for [prompt] over [input].
 StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
     {Map<String, InputPhoto> photos = const {}}) {
@@ -268,21 +362,125 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
     language: prompt.language,
     stageSets: material.stageSets,
     facts: material.facts,
+    looks: shippedLookChoices,
+    lights: lightsOf(material.stageSets, input.places),
   );
 }
 
 // ---------------------------------------------------------------------------------------------
-// What the live check counts (Decisions 15 and 17).
+// Story types b and c (plan story-types-b-c, Decision 7): the six photos as the family's
+// library, one stage set per photo (its live figures placed) and every photo's figures.
 
-const _weatherKinds = {
-  StageEffectKind.day,
-  StageEffectKind.night,
-  StageEffectKind.light,
-  StageEffectKind.clouds,
-  StageEffectKind.rain,
-  StageEffectKind.snow,
-  StageEffectKind.wind,
-};
+/// What a library job is: type b, the picture way with the switch on (the input's own stage
+/// set and figures, the rest of the library as candidates), or type c, one idea, one tap
+/// (nothing own, the whole library as candidates).
+enum LibraryWay { b, c }
+
+/// The library's prompts (Decision 7): German, English, style-led and none, each as type b on
+/// the input [ownInput] and as type c.
+List<WriterPrompt> libraryPrompts({String ownInput = 'dog-on-a-rug-sideways'}) {
+  const texts = [
+    ('de', 'de', 'Ein Ritter sucht seinen Hund im Wald'),
+    ('en', 'en', 'The elephant and the dog have a picnic'),
+    ('style', 'de', 'Bleistift-Ritter und eine dunkle Burg'),
+    ('none', 'de', ''),
+  ];
+  return [
+    for (final way in LibraryWay.values)
+      for (final (id, language, text) in texts)
+        WriterPrompt(
+            'library-${way.name}-$id',
+            way == LibraryWay.b ? ownInput : 'library-prompt-only',
+            language,
+            text),
+  ];
+}
+
+/// The way of a library prompt's id, or null for another prompt.
+LibraryWay? libraryWayOf(WriterPrompt prompt) =>
+    switch (RegExp(r'^library-([bc])-').firstMatch(prompt.id)?.group(1)) {
+      'b' => LibraryWay.b,
+      'c' => LibraryWay.c,
+      _ => null,
+    };
+
+/// Builds a library prompt's request the way the app's `StoryMaterial` does: the pre-selection
+/// ([libraryCandidates]) over the library's text facts, the fixed tag words' labels of the
+/// story's language as [tagLabels], then [buildStoryRequest] with the candidates as optional.
+/// Another prompt gets [requestOf].
+StoryRequestBuild libraryRequestOf(
+    StoryInput input, WriterPrompt prompt, List<StoryInput> inputs,
+    {required Map<String, String> Function(String language) tagLabels}) {
+  final way = libraryWayOf(prompt);
+  if (way == null) return requestOf(input, prompt);
+  final created = DateTime.utc(2026, 12, 19);
+  final singles = [
+    for (final i in inputs)
+      if (i.kind == InputKind.stageSet) i
+  ];
+  final facts = <FigureRef, FigureFacts>{};
+  final lights = <ScreenRef, List<LightWords>>{};
+  final sets = <StageSet>[];
+  final setCandidates = <StageSetCandidate>[];
+  final figureCandidates = <FigureCandidate>[];
+  for (final single in singles) {
+    final material = inputMaterial(single);
+    facts.addAll(material.facts);
+    lights.addAll(lightsOf(material.stageSets, single.places));
+    final set = material.stageSets.single;
+    sets.add(set);
+    final photo = single.places.single.photo;
+    setCandidates.add(StageSetCandidate(
+      stageSet: set,
+      summary: photo.analysis.drawing.summary,
+      descriptionTags: photo.analysis.drawing.tags.prefixed,
+      figureNames: [
+        for (final f in single.places.single.placed)
+          if (f.name.isNotEmpty) f.name
+      ],
+    ));
+    for (final f in photo.figures) {
+      figureCandidates.add(FigureCandidate(
+        ref: FigureRef(f.id),
+        drawing: DrawingRef(photo.name),
+        facts: material.facts[FigureRef(f.id)]!,
+        createdAt: created,
+        drawingSummary: photo.analysis.drawing.summary,
+      ));
+    }
+  }
+  final own = way == LibraryWay.b
+      ? sets.where((s) => s.id.value == input.id).toList()
+      : <StageSet>[];
+  final choice = libraryCandidates(
+    prompt: prompt.text,
+    figures: figureCandidates,
+    stageSets: setCandidates,
+    ownStageSets: [for (final s in own) s.id],
+    ownFigures: [
+      for (final s in own)
+        for (final screen in s.screens)
+          for (final f in screen.figures) f.figure
+    ],
+    tagLabels: tagLabels(prompt.language),
+  );
+  return buildStoryRequest(
+    StoryBrief(
+      prompt: prompt.text.isEmpty ? null : prompt.text,
+      stageSets: [for (final s in own) s.id],
+    ),
+    language: prompt.language,
+    stageSets: own,
+    facts: facts,
+    optionalStageSets: [for (final c in choice.stageSets) c.stageSet],
+    optionalFigures: [for (final c in choice.figures) c.ref],
+    looks: shippedLookChoices,
+    lights: lights,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// What the live check counts (Decision 15 of script-author; plan writer-looks, Decision 5).
 
 Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
   for (final step in steps) {
@@ -295,10 +493,9 @@ Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
 }
 
 /// Per [script]: the scenes (1-based) whose lines say that weather playing in the scene stops
-/// without an end step for it afterwards (Decision 15), and the scenes without a weather or
-/// light step (Decision 17).
-({List<int> endsMissing, List<int> noWeather}) sceneChecks(StoryScript script) {
-  final endsMissing = <int>[], noWeather = <int>[];
+/// without an end step for it afterwards (Decision 15).
+List<int> endsMissing(StoryScript script) {
+  final missingIn = <int>[];
   for (final (i, scene) in script.scenes.indexed) {
     final steps = _flat([...?scene.travel?.during, ...scene.timeline]).toList();
     // A kind is playing from its step until an end for it (or for all).
@@ -324,13 +521,138 @@ Iterable<TimelineStep> _flat(Iterable<TimelineStep> steps) sync* {
         default:
       }
     }
-    if (missing) endsMissing.add(i + 1);
-    if (!steps
-        .any((s) => s is StageEffectStep && _weatherKinds.contains(s.kind))) {
-      noWeather.add(i + 1);
+    if (missing) missingIn.add(i + 1);
+  }
+  return missingIn;
+}
+
+/// The staging counts of a written [story] for [request] (plan writer-looks, Decision 5):
+/// scenes with a look and with a transition the answer chose; the distinct weathers, seasons
+/// and times (scene looks and look steps); the unknown look ids left; glows on optional lights
+/// (only a glow step lights them) and on other lights; magic glows (a role or figure glowing in
+/// a colour); directed lights, focus and look steps; the toolkit's uses (washes, custom
+/// particles) and the needs it left; the story's mood look and season and the variants used.
+Map<String, Object?> stagingCounts(StoryScript script, StoryRequest request,
+    {Map<String, Object?>? answer}) {
+  final weathers = <String>{}, seasons = <String>{}, times = <String>{};
+  final variants = <String>{};
+  var withLook = 0, glowOptional = 0, glowOtherLights = 0, glowUnknownLight = 0;
+  var magicGlows = 0, directed = 0, focus = 0, lookSteps = 0;
+  var washes = 0, customParticles = 0, magicParticles = 0;
+  final storySeason = script.look.season?.id;
+  if (storySeason != null) seasons.add(storySeason);
+  final places = {for (final p in request.places) p.ref: p};
+  for (final scene in script.scenes) {
+    final look = scene.look;
+    if (look != SceneLook()) withLook++;
+    weathers.add(look.weather.id);
+    times.add(look.time.id);
+    if (look.season case final s?) seasons.add(s.id);
+    for (final v in look.variants.values) {
+      variants.add(v.id);
+    }
+    final lights = switch (scene.backdrop) {
+      ScreenBackdrop(:final screen) => places[screen]?.lights ?? const [],
+      _ => const <LightWords>[],
+    };
+    for (final step in _flat([...?scene.travel?.during, ...scene.timeline])) {
+      switch (step) {
+        case LookStep(:final weather, :final time, :final season):
+          lookSteps++;
+          if (weather != null) weathers.add(weather.id);
+          if (time != null) times.add(time.id);
+          if (season != null) seasons.add(season.id);
+        case GlowStep(target: LightSourceTarget(:final kind, :final index)):
+          final ofKind = [
+            for (final l in lights)
+              if (_kindWord(l.kind) == kind.id) l
+          ];
+          if (index >= ofKind.length) {
+            if (kind.id != 'sun' && kind.id != 'moon') glowUnknownLight++;
+          } else if (ofKind[index].glow.contains('optional')) {
+            glowOptional++;
+          } else {
+            glowOtherLights++;
+          }
+        case GlowStep(:final colour?) when colour.id.isNotEmpty:
+          magicGlows++;
+        case LightStep():
+          directed++;
+        case FocusStep():
+          focus++;
+        case WashStep():
+          washes++;
+        case ParticlesStep(kind: ParticlesKind.custom):
+          customParticles++;
+        case ParticlesStep(kind: ParticlesKind.magic):
+          magicParticles++;
+        case StageEffectStep(:final variant?):
+          variants.add(variant.id);
+        default:
+      }
     }
   }
-  return (endsMissing: endsMissing, noWeather: noWeather);
+  final answered = (answer?['scenes'] as List?) ?? const [];
+  return {
+    'moodLook': script.look.mood?.id,
+    'season': storySeason,
+    'opening': _changeText(script.opening),
+    'closing': _changeText(script.closing),
+    'scenesWithLook': withLook,
+    'scenesWithTransition': answered
+        .where((s) =>
+            s is Map &&
+            switch (s['transition']) {
+              final String words => words.trim().isNotEmpty,
+              final Map<Object?, Object?> m => '${m['kind'] ?? ''}'.isNotEmpty,
+              _ => false,
+            })
+        .length,
+    'transitions': [for (final s in script.scenes) _changeText(s.transition)],
+    'weathers': weathers.toList()..sort(),
+    'seasons': seasons.toList()..sort(),
+    'times': times.toList()..sort(),
+    'variants': variants.toList()..sort(),
+    'unknownLookIdsAfter': unknownLookIds(script, request.looks).length,
+    'glowOnOptionalLights': glowOptional,
+    'glowOnOtherLights': glowOtherLights,
+    'glowOnMissingLights': glowUnknownLight,
+    'magicGlows': magicGlows,
+    'directedLights': directed,
+    'focusSteps': focus,
+    'lookSteps': lookSteps,
+    'toolkitWashes': washes,
+    'toolkitParticles': customParticles,
+    'magicParticles': magicParticles,
+    'onePlaceNoPrompt': request.brief.prompt == null &&
+        request.places.where((p) => !p.optional).length == 1,
+  };
+}
+
+String _changeText(SceneTransition t) => switch (t) {
+      Cut() => 'cut',
+      Pan() => 'pan',
+      Change(:final kind, :final pace) => '${kind.name}/${pace.name}',
+    };
+
+/// A light word as the theater's light kind (`other_light` → `otherLight`).
+String _kindWord(String word) => word.replaceAllMapped(
+    RegExp(r'_([a-z])'), (m) => m.group(1)!.toUpperCase());
+
+/// The unknown look ids of the first written answer of [calls] (before the repair round), or
+/// null when there was none to map.
+int? unknownBeforeRepair(List<StoryCall> calls, StoryRequest request) {
+  final first = calls
+      .where((c) => c.kind == 'story' && c.answer != null)
+      .map((c) => c.answer!)
+      .firstOrNull;
+  if (first == null) return null;
+  try {
+    final (:script, mapped: _) = mapWrittenStory(llm.readStory(first), request);
+    return unknownLookIds(script, request.looks).length;
+  } on Object {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -348,6 +670,7 @@ final class StoryEvalConfig {
     this.promptShards = 1,
     this.out = writerOut,
     this.completionTimeout = const Duration(seconds: 240),
+    this.request,
   });
 
   final String apiKey;
@@ -364,6 +687,11 @@ final class StoryEvalConfig {
   /// The client's timeout around a send (a transport that waits on rate limits needs longer;
   /// plan free-scan-model-spike).
   final Duration completionTimeout;
+
+  /// Builds a prompt's request instead of [requestOf] (the story types that take from the
+  /// library, [libraryRequestOf]).
+  final StoryRequestBuild Function(StoryInput input, WriterPrompt prompt)?
+      request;
 }
 
 /// One send of a job.
@@ -414,6 +742,14 @@ final class StoryJob {
   /// Change round: scenes asked to change, scenes not asked that stayed identical / changed.
   int? requested, unchangedKept, unchangedChanged;
 
+  /// The library's candidates offered and those the story used (plan story-types-b-c), and
+  /// the request's input text in characters.
+  int? offeredFigures, offeredStageSets, usedFigures, usedStageSets;
+  int? inputCharacters;
+
+  /// The request the job was written for (its looks and lights; plan writer-looks).
+  StoryRequest? request;
+
   String get key => '$model|${prompt.id}|${flow.name}';
 
   double get costUsd => calls.fold<double>(0, (s, c) => s + (c.costUsd ?? 0));
@@ -422,7 +758,7 @@ final class StoryJob {
 
   Map<String, Object?> toJson() {
     final script = story?.script;
-    final checks = script == null ? null : sceneChecks(script);
+    final request = this.request;
     return {
       'model': model,
       'prompt': prompt.id,
@@ -432,6 +768,7 @@ final class StoryJob {
       if (prompt.tone != null) 'tone': prompt.tone,
       if (prompt.genre != null) 'genre': prompt.genre,
       if (prompt.seed != null) 'seed': prompt.seed,
+      if (prompt.variant != null) 'variant': prompt.variant,
       if (prompt.text.isEmpty) 'noPrompt': true,
       if (prompt.ownLines.isNotEmpty) 'ownLines': prompt.ownLines.length,
       'formatVersion': storyLlmFormatVersion,
@@ -451,13 +788,23 @@ final class StoryJob {
       'answeredMood': story?.answer['mood'],
       'answeredLook': story?.answer['look'],
       'needs': story?.needs,
+      'asked': switch (story) { final s? => askedJson(s.asked), null => null },
       'takenFromBackground': story?.takenFromBackground.length,
-      'endsMissing': checks?.endsMissing,
-      'noWeather': checks?.noWeather,
+      'endsMissing': script == null ? null : endsMissing(script),
+      'unknownLookIdsBefore':
+          request == null ? null : unknownBeforeRepair(calls, request),
+      'staging': script == null || request == null
+          ? null
+          : stagingCounts(script, request, answer: story?.answer),
       'script': scriptPath,
       'requested': requested,
       'unchangedKept': unchangedKept,
       'unchangedChanged': unchangedChanged,
+      'inputCharacters': inputCharacters,
+      'offeredFigures': offeredFigures,
+      'offeredStageSets': offeredStageSets,
+      'usedFigures': usedFigures,
+      'usedStageSets': usedStageSets,
       'outputTokens': calls.fold<int>(0, (s, c) => s + c.record.outputTokens),
       'reasoningTokens':
           calls.fold<int>(0, (s, c) => s + (c.record.reasoningTokens ?? 0)),
@@ -512,6 +859,9 @@ final class _RecordingGateway implements AiGateway {
   final void Function(double reserved, double? cost, CallRecord) _settle;
   List<StoryCall> calls = [];
 
+  /// The current job's [WriterPrompt.rewrites].
+  List<({String from, String to})> rewrites = const [];
+
   static String kindOf(AiRequest request) => switch (request.instructions) {
         final i when i.contains(repairTask) || i.contains(repairChangeTask) =>
           'repair',
@@ -520,7 +870,9 @@ final class _RecordingGateway implements AiGateway {
       };
 
   @override
-  Future<AiResult> complete(AiRequest request) async {
+  Future<AiResult> complete(AiRequest original) async {
+    final request =
+        rewriteRequest(original, rewrites, strict: kindOf(original) == 'story');
     final reserved = _reserve(request);
     if (reserved == null) throw const BudgetReached();
     final watch = Stopwatch()..start();
@@ -618,7 +970,9 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     Future<void> run(StoryJob job, Future<AuthoredStory> Function() write,
         {StoryScript? before, Set<String> asked = const {}}) async {
       jobs.add(job);
-      gateway.calls = job.calls;
+      gateway
+        ..calls = job.calls
+        ..rewrites = job.prompt.rewrites;
       final stale = File(scriptFile(config.out, job));
       if (stale.existsSync()) stale.deleteSync();
       try {
@@ -641,11 +995,13 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
             ..unchangedKept = kept
             ..unchangedChanged = moved;
         }
-        final checks = sceneChecks(story.script);
         say('$model · ${job.prompt.id} · ${job.flow.name}: '
             '${story.script.scenes.length} scenes, ${story.sends} sends, '
             'look ${story.script.style.name}, mood ${story.script.mood.name}, '
-            'no weather ${checks.noWeather}, ends missing ${checks.endsMissing}, '
+            'weathers ${{
+          for (final s in story.script.scenes) s.look.weather.id
+        }}, '
+            'ends missing ${endsMissing(story.script)}, '
             '\$${job.costUsd.toStringAsFixed(4)}');
       } on AuthorProblem catch (problem) {
         job.failure = problem.runtimeType.toString();
@@ -675,7 +1031,8 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
       for (final prompt in prompts) {
         final input = byId[prompt.input]!;
         final StoryRequest request;
-        switch (requestOf(input, prompt, photos: photos)) {
+        switch (config.request?.call(input, prompt) ??
+            requestOf(input, prompt, photos: photos)) {
           case StoryRequestReady(request: final ready):
             request = ready;
           case StoryRequestTooMuch(:final characters):
@@ -685,9 +1042,26 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
             mergeResults(config.out, [job]);
             continue;
         }
-        final written = StoryJob(model, prompt, Flow.write);
+        final written = StoryJob(model, prompt, Flow.write)
+          ..inputCharacters = request.inputText.length
+          ..request = request;
+        if (request.hasOptional) {
+          written
+            ..offeredFigures = request.figures.where((f) => f.optional).length
+            ..offeredStageSets = {
+              for (final p in request.places)
+                if (p.optional) p.stageSet.id
+            }.length;
+        }
         await run(written, () => author.write(request));
         final story = written.story;
+        if (story != null && request.hasOptional) {
+          final used = usedOptional(story.script, request);
+          written
+            ..usedFigures = used.figures.length
+            ..usedStageSets = used.stageSets.length;
+          mergeResults(config.out, [written]);
+        }
         if (!config.flows.contains(Flow.change) ||
             story == null ||
             prompt.changes.isEmpty) {
@@ -700,7 +1074,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
                 c.at == 'first' ? scenes.first.id : scenes.last.id, c.request),
         ];
         await run(
-            StoryJob(model, prompt, Flow.change),
+            StoryJob(model, prompt, Flow.change)..request = request,
             () => author.change(request, story.script, changes,
                 title: story.title),
             before: story.script,
@@ -796,4 +1170,11 @@ void mergeResults(String out, List<StoryJob> jobs) {
   file
     ..createSync(recursive: true)
     ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(sorted));
+  // What the AI asked for in every job so far (plan ai-wishes-and-test-stories): each later
+  // live check's evaluation section gets this table.
+  File('$out/wishes.md').writeAsStringSync(wishesTable({
+    for (final MapEntry(:key, :value) in sorted.entries)
+      if (value is Map<String, Object?> && value['asked'] != null)
+        key: askedOf(value['asked']),
+  }));
 }

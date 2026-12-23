@@ -533,3 +533,177 @@ Q1–Q4 and their defaults.
 Revision 2 (2026-12-23): approved by the owner with the condition quoted at the top (real drawings locally for demos,
 spikes, evaluations and fine-tuning; made-up ones in the committed tests); Decisions 7, 17, 18, T1, T6b and the
 authority changed accordingly; Q1–Q4 at their defaults ("i approve").
+
+## Execution notes (nonbinding)
+- Start 2026-12-23: worktree `../kritzel-theater-next`, branch `feat/replace-real-drawings` from the plan branch
+  (`bfa824d`, plan PR #187 = `main` `aa0574f` + the plan). Clean tree before the first edit (no pre-existing changes).
+  Baseline `3b0842b` → `aa0574f`: only docs moved (the architecture review of "Lighting & looks"); no planned path
+  differs (`git diff --stat 3b0842b aa0574f` on the fixtures, assets, tools: empty). The owner's `samples/` holds 14
+  PNGs now (not six); none touched.
+- T1 done: the set in `test/fixtures/drawings/photos/` (17 photos, 200 masks/truth files/contact sheet, combined
+  files, licence, sources, README draft); generator in `tool/made_up_drawings/` (SPDX, `--out`, page part and
+  `../design4` references dropped; the JSON descriptions name the repository's paths, not `drawings/real`). Rebuild in
+  `build/made_up_drawings_venv` (numpy 2.5.5, opencv 5.1.0): **identical** (200 of 200 photos, masks, truth files and
+  contact sheet by SHA-256; the combined files differ only in their descriptions). `check_spdx` 0. `.gitignore`
+  `/samples/`. Local copies in the main checkout's `samples/`: `real-set/` (+ `scan-answers/`), `demo_pack/`,
+  `test_pack/{kept,answers,pack}` and `README.md`; 224 of 224 files equal to their tracked blob by SHA-256; the old test
+  pack built there (30 stories, 0 USD).
+- T2 done: `test/support/test_photos.dart` (renamed; `photosDir` from `KRITZEL_PHOTOS_DIR` or `committedPhotosDir`,
+  `onCommittedPhotos`, `scanAnswersDir`); every `realDir`, `recordedDir`, `storyScanAnswers`, `cutoutScanDir` and
+  literal answer path switched; `recordedModels` = the default only (`recordedScan` reads `scanAnswersDir`);
+  `roleJudgementCalls` rewritten from the new README's "or" calls; the dry run on the dog and the elephant; the scan
+  harness prints and asserts its privacy count and writes to `build/eval/photos-dir` when `KRITZEL_PHOTOS_DIR` is
+  set (adjustment: keeps a real-set run out of `docs/`). Test photo checks: 17 photos, 73 actors, 92 items, quarter
+  turns 0/1/3 stand upright (the real-set count check skips without the setting). Paid scans (Muse Ember 1.1
+  minimal, German, no parts): probe 0.0005 USD (dog) + run **0.0119 USD**, 17/17 valid, privacy count 0; actors
+  @0.5 54/73, @0.3 61/73, items @0.5 66/92, roles 123/138. **Spent so far 0.0124 USD.** Answers in
+  `test/fixtures/drawings/photos/scan-answers/`.
+- T3 done: model masks recorded with `scripts/cut_out_sam.py --findings` (EfficientSAM-S, onnxruntime 1.32.0 in
+  `build/sam_venv`, 0 USD) from the new answers: 157 masks for 157 findings, every one at its photo's working size,
+  `manifest.json` with the bundled model's hashes (`model_masks_manifest_test` passes); `modelMasksDir` =
+  `$photosDir/model-masks`. `mouths.json` filtered with `askedCutouts` (the mouths eval's own rule, ≥ 200 px and
+  cut): 65 entries → 40; pencil-robots-sideways #0–#2 have no cut (open outlines; `cutInBox` finds nothing, no
+  exception: a known gap, not an app error), beach-day keeps none (all actors under 200 px). Device copies
+  `integration_test/fixtures/{test_photos,photo_truth,photo_scan_answers}.dart` for the six counterparts (1.28 MB of
+  base64); the two copy tests renamed and passing (skipped on another `KRITZEL_PHOTOS_DIR`).
+- T4 in progress: Decision 17 addition from the coordinator done before T7: 2,225 evaluation records of groups A/B (ai-scan model folders, story-generation, story-modifiers, lighting raw and pictures, looks raw/written and pictures, cut-out-quality, background-clean-up, inpainting-models) copied to the main checkout's `samples/eval-records/` with their `docs/evaluations`-relative paths, 2,225 of 2,225 equal by SHA-256, row added to `samples/README.md`. Paper, segmenter, figure cutter and cut-out quality tests re-tuned (numbers in T8's table); the story eval inputs rewritten on the eight pack photos.
+- T4 done (code; device run noted below): every test, harness, tool and device test on the made-up set. Re-tuned
+  (Decision 5, bars unchanged, floors = measured, misses skipped by name): paper 11/17 (6 gaps), candidates 15/17 (2
+  gaps), taps A 16/73 and B 20/73 (57/53 gaps), cut-out quality floors 21/22 (fallback) and 30/31 (model path),
+  cut assist 42 actors and 38 items (3 actors the assist loses are gaps; on the real set 18/18 and 19/36). Decisions:
+  `recordsDir()` sends every harness's records to `build/eval/photos-dir/` on another `KRITZEL_PHOTOS_DIR` (keeps a
+  real-set run out of `docs/`); tests that only replayed removed records (effects inventory, story bundle, the
+  writer-looks rounds, the light/glow and hints recordings) skip with a reason or print an empty table (the records
+  are in `samples/eval-records/`); the toolkit eval's eight stored scenes became written scenes on the made-up photos;
+  the story eval's path is dog → elephant → knights (tanks → dog → elephant was 11,140 characters, over the limit);
+  `figure_proposals_use_case_test` runs on the tanks: on the knights the use case and the eval's assisted run differ
+  by one pixel on finding 4 with the fallback (7736 vs 7737 px), a follow-up for the owner; the review device test
+  separates the kitchen's boy and cat and cuts the dog off its rug (host run: the line divides it from 0.725 to 0.75 of
+  the height, the test uses 0.74). Evaluation pictures regenerated at 0 USD in `docs/evaluations/made-up-drawings/`
+  (30 files: cut-out regions and overlays, lighting truth sheets, six counterparts; checked by eye). Full suite on
+  this machine: 9:47 (the old suite 9:26), green after the fixes except the T5/T6 test files.
+- T4 device check: the nine changed integration test files on an Android emulator (Pixel_7, phone, cold boot,
+  animations off; suite APK built once, each file by `flutter drive --use-application-binary`): scan, segmentation,
+  cut_out_model, review, plates, one_tap_story, stage_preview, stage_sets_from_image, wide_stage_sets: 9 passed
+  (20–124 s each). CI runs phone and tablet.
+- T5 done: sample pack 2 in `assets/samples/` (pack-1 files removed by the tool's clean write): 8 drawings (69
+  cut-outs; the boats keep 10 of 11 findings), 9 stage sets, 22 stories, home story `sample-story-knights-{de,en}`;
+  16 MB (pack 1: 11 MB; the eight photos are larger and hold more figures). Writer Muse Ember 1.1 at low: run 1 27
+  requests, 0.0358 USD, voyage-de `AuthorInvalid` once; its retry (`KRITZEL_SAMPLES_ONLY`) 1 request, 0.0013 USD,
+  valid. Privacy count 0 in both. **Spent so far 0.0495 USD.** Answers and raw responses in
+  `../kritzel-theater-evaldata/samples-2/`. Privacy check: the eight contact sheets read (only made-up pictures) and
+  `texts.txt` (no pack-1 or real names, nothing from the old stories). Polish: English role names for five English
+  stories whose writer kept the German scan names (knights, dog, robots, kitchen, spell); no line changed; the unused
+  `_line` helper removed. `sample_pack_build_test` and `test/app/` pass.
+- T5 device check: a fresh profile developer build on the Android emulator (data cleared) installs pack 2 (8
+  pictures, 9 stage sets, 22 stories; the stories appear about two minutes after the first start, after the eight
+  drawings' plates) and "Play the sample show" plays `sample-story-knights-en` with the English role names.
+- T6 done: the 30 old test stories, `runs.json`, `test-set-path` and the two recorded answers archived to
+  `../kritzel-theater-evaldata/test-pack/real-archive/` (34 of 34 files equal by SHA-256; also in the main checkout's
+  `samples/test_pack/`), then removed. 17 jobs, Muse Ember 1.1 at low: 17 requests, 0.0202 USD, all valid, privacy
+  count 0; `way-invite` written again (1 request, 0.0012 USD) after `test-set-way` was changed to stand on the shipped
+  knights plate (`alsoOut: {5}`, the sun out, as `sample-set-knights`; the first answer, written with the sun on the
+  plate, is kept beside the answers in `superseded/`). **Spent so far 0.0709 USD.** Adjustment: the path is dog →
+  elephant → knights (the plan's tanks → dog → elephant is over the request limit, as in T4). Kept stories in
+  `test/fixtures/test_stories/` (17, 228 KB), dry fixtures `test/tool/fixtures/test_pack_2/muse/` (dog-ball,
+  elephant-night). Emulator: "Load test stories" → 17 loaded, 0 can't play.
+- T6b done: "Load demo pack" (`installDemoPack`/`loadDemoPack` in `lib/app/developer/test_pack_install.dart`, the
+  manifest's files checked by size and SHA-256 and installed through `installSamples` with a forgetting memory;
+  refuses `test-` ids), `demoPackFolders()`, strings in both ARB files, a second section on the developer screen;
+  `scripts/push_test_pack.py --demo [--pack]` (default the main checkout's `samples/demo_pack`, found through
+  `git rev-parse --git-common-dir`); `demo_pack` added to `check_release_bundle.py`'s asset words (self-test passes).
+  Decision: no file-backed `AssetBundle` and no change to `installSamples` (the verified file map serves as its
+  `files` port, as "Load test stories" does). Found and fixed: an explicit `--pack` was rebuilt from the repository's
+  kept stories when they were newer; it is now pushed as it is (the owner's local `samples/test_pack/pack` was
+  overwritten once by this and rebuilt from `samples/test_pack/kept`, 30 stories, 0 USD). Tests: widget test at four
+  sizes (phone and tablet, portrait and landscape) and a unit test with the tiny made-up pack. Emulator: demo pack →
+  "6 drawings, 18 stories; 0 can't play", a pack-1 story plays (checked by its caption, no screenshot of a real
+  drawing taken or kept); the old test pack → 30 loaded, 0 can't play. Probe `KRITZEL_PHOTOS_DIR=<main
+  checkout>/samples/real-set flutter test test/support/test_photos_test.dart` → 11 passed (the real-set check runs);
+  without the setting 10 passed, 1 skipped.
+- T7 done: removed `test/fixtures/drawings/real/` (54 files) and the evaluation records and pictures of groups A/B
+  (2,225 files: `ai-scan/` 219, `story-generation/` 363, `story-modifiers/` 1,514, `lighting/` 50, `looks/` 16,
+  `cut-out-quality/` 39, `background-clean-up/` 12, `inpainting-models/` 12; copies in the main checkout's
+  `samples/eval-records/`); the four `integration_test/fixtures` real files went with T4's commit `5fa66d5`, the old
+  test stories and answers with T6. The eight evaluation pages that lost pictures or records carry the dated note, their
+  links to removed files are plain text (pictures as "picture removed: <caption>"), and they link to
+  `made-up-drawings.md`. Guard `test/architecture/no_real_drawings_guard_test.dart` (a self-check of what it finds,
+  then the whole `git ls-files`): passes; the same search over the tree finds 0 files outside the records. Contact
+  sheets of every tracked image under `docs/`, `test/`, `integration_test/` and `assets/` (599: 18 test photos and
+  sheet, 86 sample-pack pictures, 103 evaluation pictures, 392 masks) checked by eye: only made-up drawings and the
+  built-in demo figures (fox, owl, hedgehog); the looks and lighting pictures that stay show only the demo figures.
+  OKF validator: conformant (the link to `made-up-drawings.md` waits for T8).
+- Merged `origin/main` (`7da9a92`: the plan PR #187 and the review-fix plans PR #188) into the branch before T8, no
+  conflicts.
+- T8 done: [Made-up drawings](../evaluations/made-up-drawings.md) (why, the rule, the set, the recordings, the
+  before/after table of every changed assertion, pack 2, the test stories, the pictures, cost, gaps), listed in the
+  evaluations index; `drawings.md` (fixture paths, the made-up numbers beside the real set's), `stories.md` (pack 2),
+  `theater.md` (the lighting lab's sheets), architecture §8 (samples line, the demo pack and the guard), ADR-0029
+  amendment "the demo pack" (it carries drawings, unlike the test pack; impact check: the ADR said the developer
+  material holds no drawings), CLAUDE.md (hard rule "No real drawings in the repository", status paragraph),
+  FIRST_DRAFT.md (the decision, the 2026-12-19 exceptions marked withdrawn), `TASKS.md` (line ticked at revision 2,
+  final sample check at pack 2's numbers, three follow-ups), `docs/log.md`. Impact check (document-with-okf, done by
+  hand over the bundle): no other page names the old fixtures, pack 1's numbers or the old test pack; two stale code
+  comments fixed. OKF validator: conformant (3 tolerated warnings, links outside the bundle). Guard passes.
+- T9 finding before the gates: the history scan for the purge list found AI text from the old story answers still in
+  the tree, outside the six names' pattern: `docs/evaluations/effects/inventory.json` (171 effect steps and 141 stage
+  wishes quoted from the story spike's answers on the real drawings) and the quoted wishes in
+  `story_effects_inventory.dart`'s overrides. Decision (Decision 8, group B and C): the inventory left the tree, the 23
+  overrides moved beside the answers as `story-generation/wish_overrides.json` (read when present; empty without
+  them), both copied to the main checkout's `samples/eval-records/` (SHA-256 equal; README row updated); `effects.md`
+  carries a dated note at the paragraph.
+- T9 purge list refreshed (2026-12-23, at `0f018eb`, `git log --all` over 1,954 commits and 5,131 historical paths,
+  the six names, pack 1's ids and the nicknames as the pattern): **by path** 11 folders (`test/fixtures/drawings/real/`,
+  `docs/evaluations/{ai-scan,story-generation,story-modifiers,background-clean-up,inpainting-models,cut-out-quality}/`,
+  `docs/evaluations/lighting/raw/`, `docs/evaluations/looks/{raw,written}/`, `test/tool/fixtures/test_pack/`) and
+  185 files: the 104 pack-1 drawing files and 25 stage set and story files in `assets/samples/`, the 31 old test story
+  files under `test/fixtures/test_stories/`, the 16 lighting and looks pictures (truth sheets, `glows-family`,
+  `glows-girl`, `night-curve`, `weather-sheet`, `boring`, `magic`, `moods`, `night`, `seasons`, `times`), the four
+  `integration_test/fixtures` real files, `test/support/real_photos{,_test}.dart`, the two real copy tests and
+  `docs/evaluations/effects/inventory.json` (new, see above); together 2,498 historical paths, none in the tree, and
+  no historical path naming a real photo or a pack-1 id is left out; every deleted image in the history is covered.
+  **By blob id** 258 blobs from 48 paths: every old version of the plan's named files (manifest, `runs.json`, the
+  recipes and polish, `story_inputs`, `one_tap_eval`, `story_effects_inventory`, `own_lines_test`, the fixtures
+  README), the versions of the other files in the tree whose text named a real photo or a pack-1 id (the integration
+  tests, the eval harnesses, the lighting and looks labs, the moved drawings tests at their old paths), and the first
+  versions of `looks/sky.jpg` and `looks/crayon.jpg` (retaken the same day; kept out to be safe, not looked at). The
+  exact lists (`purge-paths.txt` for `--invert-paths --paths-from-file`, `purge-blobs.txt` for
+  `--strip-blobs-with-ids`, the blobs by path) and the scripts that made them are in the main checkout's
+  `samples/history-rewrite/` (local only); run `purge.py` and `purge_lists.py` there again after the merge, since
+  `main` may have moved. The owner's steps stay as in "After the merge: history rewrite".
+- T9 code review (`/code-review` at medium on `origin/main...feat/replace-real-drawings`), 5 findings, 4 fixed:
+  (1) five `tool/made_up_drawings/__pycache__/*.pyc` files had been committed in T1, and they carry absolute local
+  paths. Removed, `__pycache__/` and `*.pyc` added to `.gitignore`, and the files added to the purge list.
+  (2) The guard missed pack 1's `sample-set-<drawing>` and `sample-story-<drawing>` ids. They are added, with a
+  self-test case. The wider guard then found `translation_eval_dry_run_test.dart` still on pack-1 stories
+  (owl, cat), which is now switched to elephant and dog.
+  (3) The six paper-corner gaps are now held to their measured error plus one point, instead of only being printed.
+  (5) The story evals named the made-up photos and threw on `KRITZEL_PHOTOS_DIR`. They now skip with a reason, via
+  `storyInputsSkip`. The free-models eval's own lines still spoke of the real set's cat and hearts; they are rewritten
+  for the dog.
+  Not changed: (4) the device floor of 11 of 18 in `cut_out_model_test` is the count measured on the emulator in T4
+  (`build/screenshots/results.txt`), as Decision 5 asks. Comment and docs now say so.
+- T9 gates, first run: format, analyze, boundaries, SPDX, licences and the release-bundle self-test were clean.
+  `flutter test` took 11:08 (3,914 passed, 22 skipped, 2 failed). Both failures came from `l10n_words_test`:
+  T6b's demo-pack strings said "drawing" / "Zeichnung", and the placeholder was named `drawings`. Now they say
+  "picture" / "Bild", and the placeholder is `pictures`.
+- T9 gates, final run at `391aad4`. `flutter test`: 10:31, 3,916 passed, 22 skipped. Format and analyze are clean.
+  Also passing: boundaries (0 violations), SPDX, licences, the release-bundle self-test, and the OKF validator
+  (3 tolerated warnings). `flutter build apk --release` passed, and `check_release_bundle.py` on it says "OK: no
+  developer code, no test material". The APK holds 196 pack-2 sample files and no pack-1 id. Purge list rerun with
+  the wider ids and the `.pyc` files: 11 folders and 190 files by path (2,503 historical paths), 262 blobs from 50
+  paths. The lists are in the main checkout's `samples/history-rewrite/`.
+- Push intent: push `feat/replace-real-drawings` to `origin` and open the PR with `pr-summary`. Not merging, per the
+  orchestrator's instruction: the orchestrator merges after CI and the owner's go.
+- Pushed `fa19883` and opened PR #190 (https://github.com/AlSherif/kritzel-theater/pull/190). CI runs: CI
+  51337992826, Platform 51337992838; CLA 51337991752 already completed. Not merged, per the orchestrator. This note
+  is committed locally only and not pushed, so that it doesn't restart the Platform run.
+- CI on `fa19883`: Platform passed (every Android phone and tablet shard). `checks` (run 51337992826) failed on two
+  host tests whose numbers differ on the Linux runner (OpenCV gives different values on Linux and macOS):
+  - the cut assist eval measured items 37/92 (38 on macOS) and actors 43/73 (42 on macOS);
+  - the figure cutter's taps B left pony-under-a-rainbow/pony at 0.41 (acceptable on macOS).
+  Fix (Decision 5, both platforms): the items floor is now 37, the lower of the two, and the pony is a named gap in B
+  with both numbers. Both platforms' numbers are recorded in the fixture README, the evaluation's before/after table
+  and `drawings.md`. Local check: both test files and the guard pass (77), analyze is clean, the validator conformant.
+- Push intent: push the CI fix together with the held-back notes commit `bcaf3cd`, update the PR body's head-commit
+  links, and hand back the new head SHA and run IDs. Not merging.

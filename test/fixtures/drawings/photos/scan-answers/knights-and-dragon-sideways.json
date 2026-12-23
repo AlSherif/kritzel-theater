@@ -1,0 +1,517 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "knights-and-dragon-sideways",
+  "latencyMs": 2854,
+  "costUsd": 0.0007553,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3865,
+  "outputTokens": 1385,
+  "reasoningTokens": 200,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "Vor einer Burg auf einer Wiese",
+      "stageSetTitle": "Die Ritter und der Drache",
+      "summary": "Drei Ritter mit Schild und Schwert stehen auf einer grünen Wiese neben einer Burg. Rechts schaut ein grüner Drache zu ihnen, und oben rechts scheint die Sonne.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "curious"
+        ],
+        "setting": [
+          "meadow",
+          "castle"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "scribbly",
+          "colourful"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ],
+        "theme": [
+          "knights",
+          "dragon",
+          "friendship"
+        ]
+      },
+      "title": "Ritter und Drache"
+    },
+    "figures": [
+      {
+        "box": [
+          0.065,
+          0.275,
+          0.305,
+          0.83
+        ],
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Ritter Rot",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein großer Ritter mit Helm, einem Schild mit einem Kreuz und einem Schild in der Hand. Er lächelt und hält ein Schwert hoch.",
+        "tags": {
+          "character": [
+            "brave",
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "knight"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "proud"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "großer Ritter"
+      },
+      {
+        "box": [
+          0.29,
+          0.315,
+          0.495,
+          0.8
+        ],
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Ritter Gelb",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Ritter mit Helm, einem Kleid mit Kreuz und einem gelben Schild. Er lächelt mit zwei Zähnchen und hält ein Schwert hoch.",
+        "tags": {
+          "character": [
+            "brave",
+            "cheerful",
+            "kind"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "knight"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "Ritter mit gelbem Schild"
+      },
+      {
+        "box": [
+          0.475,
+          0.405,
+          0.665,
+          0.795
+        ],
+        "colours": [
+          "grey",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "kleiner Ritter",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner Ritter mit Helm, Schild und Schwert. Er schaut mit offenem Mund zum Drachen.",
+        "tags": {
+          "character": [
+            "curious",
+            "brave",
+            "gentle"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "knight"
+          ],
+          "light": [],
+          "mood": [
+            "surprised",
+            "curious"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "kleiner Ritter"
+      },
+      {
+        "box": [
+          0.61,
+          0.39,
+          1.0,
+          0.825
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "grüner Drache",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "Ein großer grüner Drache mit langem Hals, runden Körper, Flügel und kleinen Füßen. Er schaut zu den Rittern und zeigt kleine Zähne.",
+        "tags": {
+          "character": [
+            "friendly",
+            "curious",
+            "gentle"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "dragon"
+          ],
+          "light": [],
+          "mood": [
+            "curious",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "grüner Drache"
+      },
+      {
+        "box": [
+          0.0,
+          0.34,
+          0.105,
+          0.875
+        ],
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Burg",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Ein Teil einer Burg mit Zinnen, kleinen Fenstern, einer Tür und einer roten Flagge oben.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "building",
+            "castle"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Burg mit Flagge"
+      },
+      {
+        "box": [
+          0.835,
+          0.0,
+          1.0,
+          0.215
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine gelbe Sonne oben rechts mit Strahlen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Sonne"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.0007553,
+    "language": "de",
+    "drawing": {
+      "title": "Ritter und Drache",
+      "summary": "Drei Ritter mit Schild und Schwert stehen auf einer grünen Wiese neben einer Burg. Rechts schaut ein grüner Drache zu ihnen, und oben rechts scheint die Sonne.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:scribbly",
+        "style:colourful",
+        "mood:cheerful",
+        "mood:curious",
+        "theme:knights",
+        "theme:dragon",
+        "theme:friendship",
+        "setting:meadow",
+        "setting:castle",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Die Ritter und der Drache",
+      "setting": "Vor einer Burg auf einer Wiese"
+    },
+    "figures": [
+      {
+        "box": [
+          0.065,
+          0.275,
+          0.305,
+          0.83
+        ],
+        "what": "großer Ritter",
+        "name": "Ritter Rot",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "Ein großer Ritter mit Helm, einem Schild mit einem Kreuz und einem Schild in der Hand. Er lächelt und hält ein Schwert hoch.",
+        "tags": [
+          "kind:person",
+          "kind:knight",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:proud",
+          "character:brave",
+          "character:cheerful",
+          "character:friendly",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.29,
+          0.315,
+          0.495,
+          0.8
+        ],
+        "what": "Ritter mit gelbem Schild",
+        "name": "Ritter Gelb",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Ritter mit Helm, einem Kleid mit Kreuz und einem gelben Schild. Er lächelt mit zwei Zähnchen und hält ein Schwert hoch.",
+        "tags": [
+          "kind:person",
+          "kind:knight",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:brave",
+          "character:cheerful",
+          "character:kind",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.475,
+          0.405,
+          0.665,
+          0.795
+        ],
+        "what": "kleiner Ritter",
+        "name": "kleiner Ritter",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey",
+          "black",
+          "white"
+        ],
+        "summary": "Ein kleiner Ritter mit Helm, Schild und Schwert. Er schaut mit offenem Mund zum Drachen.",
+        "tags": [
+          "kind:person",
+          "kind:knight",
+          "form:rectangular",
+          "mood:surprised",
+          "mood:curious",
+          "character:curious",
+          "character:brave",
+          "character:gentle",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.61,
+          0.39,
+          1.0,
+          0.825
+        ],
+        "what": "grüner Drache",
+        "name": "grüner Drache",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein großer grüner Drache mit langem Hals, runden Körper, Flügel und kleinen Füßen. Er schaut zu den Rittern und zeigt kleine Zähne.",
+        "tags": [
+          "kind:animal",
+          "kind:dragon",
+          "form:oval",
+          "form:round",
+          "mood:curious",
+          "mood:friendly",
+          "character:friendly",
+          "character:curious",
+          "character:gentle",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.34,
+          0.105,
+          0.875
+        ],
+        "what": "Burg mit Flagge",
+        "name": "die Burg",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "Ein Teil einer Burg mit Zinnen, kleinen Fenstern, einer Tür und einer roten Flagge oben.",
+        "tags": [
+          "kind:building",
+          "kind:castle",
+          "form:rectangular",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.835,
+          0.0,
+          1.0,
+          0.215
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne oben rechts mit Strahlen.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "light:sun",
+          "glow:golden"
+        ]
+      }
+    ]
+  }
+}

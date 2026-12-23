@@ -1,0 +1,797 @@
+{
+ "format": 1,
+ "id": "sample-kitchen",
+ "analysis": {
+  "analysedAt": "2026-12-23T00:00:00.000Z",
+  "result": {
+   "version": 3,
+   "formatVersion": 3,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Geburtstagskuchen in der Küche",
+    "summary": "Ein Kind steht fröhlich neben einem Tisch mit Geburtstagskuchen und Kerze. In der Küche sind Kühlschrank, Herd, Fenster mit Mond, Uhr und Regal mit Tassen zu sehen, und eine orange Katze steht daneben.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "bright",
+      "cute"
+     ],
+     "setting": [
+      "kitchen"
+     ],
+     "style": [
+      "simple",
+      "colourful",
+      "line_drawing"
+     ],
+     "technique": [
+      "felt_pen",
+      "coloured_pencil"
+     ],
+     "theme": [
+      "birthday",
+      "family",
+      "animals"
+     ]
+    },
+    "stageSetTitle": "Geburtstag in der Küche",
+    "setting": "Küche",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.385,
+      0.445,
+      0.755,
+      0.902
+     ],
+     "name": "das fröhliche Kind",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Kind mit Geburtstagskuchen",
+     "summary": "Ein Kind mit runden Kopf, Strichhaaren, grünem Oberteil und blauen Hosen steht mit einem Arm hoch und dem anderen am Kuchen.",
+     "tags": {
+      "character": [
+       "cheerful",
+       "friendly"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "person",
+       "child"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing",
+       "waving"
+      ]
+     },
+     "colours": [
+      "green",
+      "blue",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.74,
+      0.735,
+      0.947,
+      0.89
+     ],
+     "name": "die orange Katze",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "orange Katze",
+     "summary": "Eine orange Katze mit runden Körper, Ohren und hochstehendem Schwanz schaut nach vorne.",
+     "tags": {
+      "character": [
+       "curious",
+       "friendly"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "cat"
+      ],
+      "mood": [
+       "curious",
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "orange",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.262,
+      0.575,
+      0.4,
+      0.728
+     ],
+     "name": "der Geburtstagskuchen",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Geburtstagskuchen mit Kerze",
+     "summary": "Ein rosafarbener Kuchen mit Zackenlinie und einer leuchtenden Kerze auf einem kleinen Tisch.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "glow": [
+       "warm",
+       "optional"
+      ],
+      "kind": [
+       "food",
+       "cake"
+      ],
+      "light": [
+       "candle"
+      ],
+      "mood": [
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "pink",
+      "orange",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.202,
+      0.717,
+      0.462,
+      0.902
+     ],
+     "name": "der kleine Tisch",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "kleiner Tisch",
+     "summary": "Ein einfacher Tisch mit brauner Tischplatte, auf dem der Kuchen steht.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "furniture",
+       "table"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "brown",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.0,
+      0.408,
+      0.183,
+      0.9
+     ],
+     "name": "der Kühlschrank",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Kühlschrank",
+     "summary": "Ein großer, hellblauer Kühlschrank mit zwei Türen am linken Bildrand.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "furniture",
+       "fridge"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "blue",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.9,
+      0.608,
+      1.0,
+      0.887
+     ],
+     "name": "der Herd",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Herd mit Topf",
+     "summary": "Ein Herd am rechten Rand mit Topf, Knöpfen und aufsteigendem Dampf.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "furniture",
+       "stove"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "black",
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.398,
+      0.0,
+      0.527,
+      0.145
+     ],
+     "name": "die Lampe",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Deckenlampe mit Licht",
+     "summary": "Eine Deckenlampe mit gelben Lichtstrahlen, die nach unten leuchtet.",
+     "tags": {
+      "form": [
+       "triangular"
+      ],
+      "glow": [
+       "golden",
+       "warm"
+      ],
+      "kind": [
+       "furniture",
+       "lamp"
+      ],
+      "light": [
+       "lamp"
+      ],
+      "mood": [
+       "bright"
+      ]
+     },
+     "colours": [
+      "yellow",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.055,
+      0.118,
+      0.309,
+      0.297
+     ],
+     "name": "das Fenster",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Fenster mit Mond",
+     "summary": "Ein Fenster mit vier Scheiben, zwei blau ausgemalt, und einem gelben Mond oben rechts.",
+     "tags": {
+      "form": [
+       "square"
+      ],
+      "glow": [
+       "optional",
+       "white"
+      ],
+      "kind": [
+       "building",
+       "window"
+      ],
+      "light": [
+       "window"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "blue",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.22,
+      0.137,
+      0.269,
+      0.187
+     ],
+     "name": "der Mond",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "tiny",
+     "what": "gelber Mond",
+     "summary": "Ein kleiner gelber Halbmond im Fenster.",
+     "tags": {
+      "form": [
+       "curved"
+      ],
+      "glow": [
+       "golden",
+       "warm"
+      ],
+      "kind": [
+       "moon"
+      ],
+      "light": [
+       "moon"
+      ],
+      "mood": [
+       "calm",
+       "dreamy"
+      ]
+     },
+     "colours": [
+      "yellow"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.485,
+      0.127,
+      0.63,
+      0.242
+     ],
+     "name": "die Uhr",
+     "role": "movable",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "runde Wanduhr",
+     "summary": "Eine runde Wanduhr mit Zeigern und kleinen Punkten an den Seiten.",
+     "tags": {
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "object",
+       "clock"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.706,
+      0.103,
+      0.998,
+      0.275
+     ],
+     "name": "das Regal mit Tassen",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Regal mit bunten Tassen",
+     "summary": "Ein Regal mit zwei Ebenen und fünf bunten Tassen in Rot, Blau, Gelb, Grün und Lila.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "furniture",
+       "shelf"
+      ],
+      "mood": [
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "red",
+      "blue",
+      "yellow"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.698,
+      0.669,
+      0.836,
+      0.891
+     ],
+     "name": "der Stuhl",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Stuhl",
+     "summary": "Ein schmaler Stuhl neben der Katze, nur Rückenlehne und Bein sind gut zu sehen.",
+     "tags": {
+      "form": [
+       "long"
+      ],
+      "kind": [
+       "furniture",
+       "chair"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.764,
+      0.913,
+      0.868,
+      0.956
+     ],
+     "name": "die Schüssel",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "kleine Schüssel",
+     "summary": "Eine kleine Schüssel auf dem braunen Boden in der rechten unteren Ecke.",
+     "tags": {
+      "form": [
+       "oval"
+      ],
+      "kind": [
+       "object",
+       "bowl"
+      ],
+      "mood": [
+       "neutral"
+      ]
+     },
+     "colours": [
+      "red",
+      "brown",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-kitchen-0",
+   "box": [
+    469,
+    709,
+    440,
+    720
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-kitchen-1",
+   "box": [
+    901,
+    1179,
+    202,
+    228
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-kitchen-2",
+   "box": [
+    320,
+    920,
+    161,
+    235
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-kitchen-3",
+   "box": [
+    245,
+    1142,
+    312,
+    282
+   ],
+   "defaultRole": "fixed",
+   "name": null,
+   "makesSounds": false,
+   "view": "none",
+   "headingDeg": null,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-kitchen-4",
+   "box": [
+    0,
+    652,
+    219,
+    773
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-kitchen-5",
+   "box": [
+    1086,
+    971,
+    121,
+    432
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  },
+  {
+   "id": "sample-kitchen-6",
+   "box": [
+    479,
+    0,
+    171,
+    241
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 6
+  },
+  {
+   "id": "sample-kitchen-7",
+   "box": [
+    67,
+    191,
+    307,
+    279
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 7
+  },
+  {
+   "id": "sample-kitchen-8",
+   "box": [
+    268,
+    219,
+    53,
+    79
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 8
+  },
+  {
+   "id": "sample-kitchen-9",
+   "box": [
+    590,
+    205,
+    167,
+    175
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 9
+  },
+  {
+   "id": "sample-kitchen-10",
+   "box": [
+    853,
+    164,
+    352,
+    269
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 10
+  },
+  {
+   "id": "sample-kitchen-11",
+   "box": [
+    845,
+    1064,
+    139,
+    346
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 11
+  },
+  {
+   "id": "sample-kitchen-12",
+   "box": [
+    926,
+    1452,
+    118,
+    63
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 12
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-kitchen-plate-0-1-2-9-12",
+   "removed": [
+    "sample-kitchen-0",
+    "sample-kitchen-1",
+    "sample-kitchen-12",
+    "sample-kitchen-2",
+    "sample-kitchen-9"
+   ]
+  }
+ ]
+}
