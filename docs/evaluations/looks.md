@@ -7,6 +7,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T23:00:00Z }
 ---
 
 # Looks: a darker night, times of day, seasons, mood looks, effect variants, magic glows and the effect toolkit
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: built and measured 2026-12-21 with plan [looks-spike](../plans/m4-lighting-looks-1-looks-spike.md) (plan 1 of
 the batch "Lighting & looks"). Its defaults bind plans 2–6 unless the owner changes them before plan 3 starts
 (Decision 7); the owner's look at this page and the lab is optional ([Owner's review points](#owners-review-points)).
@@ -60,7 +66,7 @@ Pictures: the lab's tour (`LOOKS_LAB_AUTO=tour`) on the iPhone simulator, 715 ×
 paper and two of the six real sheets (girl in her room, family on the meadow); paper look unless a label says crayon.
 
 ### 1 The night, darker
-![The night: the lighting spike's night (0.59) and soft, normal, strong on the demo meadow and two real sheets; strong in crayon](looks/night.jpg)
+*(picture removed: The night: the lighting spike's night (0.59) and soft, normal, strong on the demo meadow and two real sheets; strong in crayon)*
 
 The lighting spike's normal night ("old") against `soft`, `normal` and `strong`. The night keeps the curve 0.7
 (lighter colours darken more) and up to three light pools; the darkness alone (0.66 / 0.78 / 0.88) could only pull a
@@ -74,7 +80,7 @@ spooky look over a strong night otherwise left the figures as shadows. The crayo
 for a deep or spooky night, `soft` for a bedtime evening.
 
 ### 2 Times of day
-![Times of day on the demo meadow, paper and the girl's room; sunset in crayon](looks/times.jpg)
+*(picture removed: Times of day on the demo meadow, paper and the girl's room; sunset in crayon)*
 
 `sunrise` and `sunset` grade the sky region (the top 52–56 % of the stage, a soft edge, the lower part keeping half)
 peach-pink or orange, warm the whole scene a little (warm hue band, split tone) and darken it a little (night share
@@ -85,7 +91,7 @@ big full moon (× 1.4) with a strong glow (× 1.8), softer stars and moonlight f
 crayon and the real sheets all read; the girl's room keeps its lamp glowing at night.
 
 ### 3 Seasons
-![Seasons on the demo meadow and the family sheet, and with weather and time](looks/seasons.jpg)
+*(picture removed: Seasons on the demo meadow and the family sheet, and with weather and time)*
 
 The season grades work on the hue bands: `winter` cools (blue saturation × 1.35, warm × 0.62, green × 0.72, a blue
 split tone), `spring` lifts the greens (× 1.35) with a little yellow, `summer` warms and saturates (warm × 1.3, a
@@ -94,7 +100,7 @@ golden tint), `autumn` greys a little (saturation 0.84) and pushes the warm colo
 winter picks the light snow and the snow clouds, spring the drizzle, autumn the rain clouds.
 
 ### 4 Mood looks
-![The nine mood looks by day, four at night, four in the girl's room](looks/moods.jpg)
+*(picture removed: The nine mood looks by day, four at night, four in the girl's room)*
 
 Each mood look is a grade (saturation, contrast, level, tint, split tone, vignette) plus its effect tweaks. The first
 values (tint 4–14 %, split 6–18 %) were too timid on white paper (finding K3); the second round roughly doubled tint
@@ -105,7 +111,7 @@ low contrast and wide glows, `serious` muted with firm contrast and dark edges, 
 the real sheet too, and at night they still colour the dark.
 
 ### 5 Unbearably boring
-![Boring against cheerful in the sun; boring in cloud, with its lightning, at night, on paper, in the girl's room](looks/boring.jpg)
+*(picture removed: Boring against cheerful in the sun; boring in cloud, with its lightning, at night, on paper, in the girl's room)*
 
 What reads as the joke: the lame lightning (one small yellow zigzag that barely flashes, beside the clouds), the
 plain grey clouds that hardly move, the sun without its glow and with five drooping rays, glows that are only dots
@@ -139,7 +145,7 @@ K9). The **rainbow** glows along its bands (`bright`), as a glowing double arc (
 thin (`pale`).
 
 ### 7 Magic glows and optional lights
-![Magic glows in ten hints at night and golden by day; the girl's windows without and with their optional light](looks/magic.jpg)
+*(picture removed: Magic glows in ten hints at night and golden by day; the girl's windows without and with their optional light)*
 
 `MagicGlow` puts a halo, a bright core and (for some hints) sparkles around a figure, pulsing slowly; `changing`
 walks six colours at 0.25 Hz. At night the first tour lost it under the grade (finding K4): a magic glow is a light,
@@ -219,7 +225,7 @@ Both models land close together; round 2's rules removed every fault that came f
 the wrong storm, doubled effects). The remaining points come from the renderers (K14, K15) and from the drawings
 (faint pencil at night), not from the models' choices.
 
-Raw answers: [`looks/raw/`](looks/raw/) (`<model>-r<round>.answers.json` with the scores' problems, and the lab's
+Raw answers: `looks/raw/` (`<model>-r<round>.answers.json` with the scores' problems, and the lab's
 `….lab.json`). Key usage before 3.5278 USD, after 3.5624 USD (+0.0346); the first round told the models the stage was
 1920 units wide (it is 1600), fixed afterwards; no answer's speed or reach depended on it.
 
@@ -330,7 +336,7 @@ season, opening and closing; each scene's look and transition; the toolkit's was
 Runs: one story per eval input (nine prompts; `library-frog` is too much material as before, so the library input ran
 as the one-idea type `library-c-de`), each of the eight tones on the girl's room without a prompt (one screen: Decision
 9), one change round, on both models of the `story` slot (Muse Ember 1.1 and Haiku 5.5, effort low). Results:
-[`looks/written/round-1.json`](looks/written/round-1.json) and [`round-2.json`](looks/written/round-2.json).
+`looks/written/round-1.json` and `round-2.json`.
 
 **Before the first round, Anthropic refused the answer's grammar** ("The compiled grammar is too large"): the first
 schema had the transitions and the scene look as objects, a toolkit entry with one field per setting and `to` and
@@ -428,7 +434,7 @@ the sample pack's drawings and stage sets, which every device has: the six one-p
 (the animals' party, the cat's hearts, the meadow storm, the owl's night, the princess's heart, the room's box), the
 path invitation on one extra stage set (`test-set-path`: the animals, the cat and the owl as three screens), and the
 room without a prompt in each of the eight tones; 15 jobs on each model of the `story` slot (Muse Ember 1.1 and Haiku
-5.5, effort low). Kept in [`test/fixtures/test_stories/`](../../test/fixtures/test_stories/runs.json) (30 stories,
+5.5, effort low). Kept in `test/fixtures/test_stories/` (30 stories,
 the stage set and `runs.json` with each story's model, cost, tokens, sends and wishes; 328 KB, text only).
 
 | Count | Muse Ember 1.1 | Haiku 5.5 |

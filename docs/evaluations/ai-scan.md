@@ -7,6 +7,12 @@ generated: { by: test/eval/ai_scan_eval_test.dart, at: 2026-12-16T01:14:33Z }
 ---
 
 # AI scan: vision models on the six real photos
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: measured 2026-12-16 with plan [ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a credit-limited key of the owner); findings and recommendation: T5; the owner's decision and a confirmation run with English tags at the top of the findings. The cut assist measured offline on 2026-12-17 (plan [ai-cut-assist](../plans/m3-ai-scan-4-ai-cut-assist.md)) and the parts on the cut-out figures the same day (plan [figure-parts](../plans/m3-ai-scan-7-figure-parts.md)), first in the findings.
 
 ## Findings

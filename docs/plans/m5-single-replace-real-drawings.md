@@ -621,3 +621,15 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   drawing taken or kept); the old test pack → 30 loaded, 0 can't play. Probe `KRITZEL_PHOTOS_DIR=<main
   checkout>/samples/real-set flutter test test/support/test_photos_test.dart` → 11 passed (the real-set check runs);
   without the setting 10 passed, 1 skipped.
+- T7 done: removed `test/fixtures/drawings/real/` (54 files) and the evaluation records and pictures of groups A/B
+  (2,225 files: `ai-scan/` 219, `story-generation/` 363, `story-modifiers/` 1,514, `lighting/` 50, `looks/` 16,
+  `cut-out-quality/` 39, `background-clean-up/` 12, `inpainting-models/` 12; copies in the main checkout's
+  `samples/eval-records/`); the four `integration_test/fixtures` real files went with T4's commit `5fa66d5`, the old
+  test stories and answers with T6. The eight evaluation pages that lost pictures or records carry the dated note, their
+  links to removed files are plain text (pictures as "picture removed: <caption>"), and they link to
+  `made-up-drawings.md`. Guard `test/architecture/no_real_drawings_guard_test.dart` (a self-check of what it finds,
+  then the whole `git ls-files`): passes; the same search over the tree finds 0 files outside the records. Contact
+  sheets of every tracked image under `docs/`, `test/`, `integration_test/` and `assets/` (599: 18 test photos and
+  sheet, 86 sample-pack pictures, 103 evaluation pictures, 392 masks) checked by eye: only made-up drawings and the
+  built-in demo figures (fox, owl, hedgehog); the looks and lighting pictures that stay show only the demo figures.
+  OKF validator: conformant (the link to `made-up-drawings.md` waits for T8).

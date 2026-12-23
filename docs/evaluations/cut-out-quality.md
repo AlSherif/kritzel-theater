@@ -7,6 +7,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T18:00:00Z }
 ---
 
 # Cut-out quality: whole figures on the six real photos
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: measured 2026-12-19 with plan [cut-out-quality-spike](../plans/m4-single-cut-out-quality-spike.md) (single
 plan alongside the batch "Story writing"). The owner chose EfficientSAM-S on 2026-12-19; plan
 [cut-out-fix](../plans/m4-single-cut-out-fix.md) built it (see "Fix" at the end, [ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md)).
@@ -43,7 +49,7 @@ The owl's lower region points were checked and the overlays re-rendered for the 
 ## Method
 - **Ground truth:** `test/fixtures/drawings/real/expected.json` version 2: per actor a `regions` object with a `head`,
   `middle` and `lower` point on the figure's own strokes (54 points, drafted from crops of each actor;
-  [overlays](cut-out-quality/regions/): boxes, seeds and the three points with the finger radius). The loader reads
+  overlays: boxes, seeds and the three points with the finger radius). The loader reads
   versions 1 and 2. The check is `checkWholeFigure` in `test/support/real_photos.dart`; the rules are in
   `test/fixtures/drawings/real/README.md`, "Whole-figure check".
 - **Adjustments to the plan's check (Decision 2):** the height slack adds the boxes' 1 % sheet margin (without it the
@@ -57,7 +63,7 @@ The owl's lower region points were checked and the overlays re-rendered for the 
   `prompts.json` (the prompts for the model). Helpers in `test/eval/cut_out/`.
 - **Recorded answers:** the AI scan evaluation's answers of Muse Ember 1.1 at `minimal` (default), its free variant and
   Claude Haiku 5.5 at `medium` (`docs/evaluations/ai-scan/raw/`); the hints answers in
-  [cut-out-quality/raw/](cut-out-quality/raw/).
+  cut-out-quality/raw/.
 - **Model:** `scripts/cut_out_sam.py` (not run in CI) runs EfficientSAM's ONNX encoder and decoder on the host with
   ONNX Runtime 1.32 (Python, a throwaway venv; numpy, opencv-python-headless) on the working images and the prompts,
   and writes masks to `build/eval/cut-out/sam/`, which the eval scores like every other path. The device bench is
@@ -145,16 +151,16 @@ targets actors; items mostly fail where the scan finds no box (fences, small hea
 - **The owner's F5 cases** (the story spike's viewing, [story-generation](story-generation.md)): the frog with parts
   missing, the princess with the bag holding parts of other figures and the girl with parts missing are the frog,
   large princess and girl rows above. The tiny house (an item, no region points) is whole with today's code and the
-  default answers (height and clean pass; [its cut-out](cut-out-quality/cut-outs/animals-in-enclosures__house.jpg)
+  default answers (height and clean pass; its cut-out
   shows the whole house); the half-cut house of the story spike's bundle doesn't reproduce here.
-- **Before and after:** [cut-out strips](cut-out-quality/cut-outs/) per actor (today, repaired, EfficientSAM-S),
-  e.g. [frog](cut-out-quality/cut-outs/animals-in-enclosures__1.jpg),
-  [girl](cut-out-quality/cut-outs/girl-in-her-room__0.jpg),
-  [large princess](cut-out-quality/cut-outs/pencil-princesses-sideways__3.jpg),
-  [child](cut-out-quality/cut-outs/pencil-princesses-sideways__2.jpg),
-  [cat](cut-out-quality/cut-outs/cat-by-tree-sideways__0.jpg),
-  [tallest person](cut-out-quality/cut-outs/family-on-meadow-sideways__0.jpg),
-  [house](cut-out-quality/cut-outs/animals-in-enclosures__house.jpg).
+- **Before and after:** cut-out strips per actor (today, repaired, EfficientSAM-S),
+  e.g. frog,
+  girl,
+  large princess,
+  child,
+  cat,
+  tallest person,
+  house.
 - **What the repair doesn't clean:** pieces of the fence the frog touches, the family's sky scribble behind the
   figures (as before); EfficientSAM-S leaves both out.
 
@@ -257,8 +263,8 @@ one too and cuts cleaner, but costs 106 MB, about 1.4 s per photo on a fast CPU 
    tap), which the tap-to-segment spike should measure.
 
 ## Owner decisions
-1. Confirm the 54 region points on the [overlays](cut-out-quality/regions/) (draft ground truth until then).
-2. Look at the before and after cut-outs (the [strips](cut-out-quality/cut-outs/)): is "repaired" good enough, and do
+1. Confirm the 54 region points on the overlays (draft ground truth until then).
+2. Look at the before and after cut-outs (the strips): is "repaired" good enough, and do
    the remaining fence bits and sky scribble matter?
 3. The recommendation: the model-free repair now and no model in the app (or EfficientSAM-S, +106 MB, after the SA-1B
    question).
@@ -271,7 +277,7 @@ are the app's own `assistCut` (`test/features/drawings/review/cut_out_quality_ev
 
 - **The owl's region points:** the animals' owl's lower point lies on its pencil foot (kept); the painted owl's lay in
   the light fork between two toes and moved to the darkest stroke within 8 px, (0.407, 0.816) → (0.411, 0.811). The
-  [overlays](cut-out-quality/regions/) now draw large ringed, labelled markers (H, M, L), with a 5× zoom of each owl's
+  overlays now draw large ringed, labelled markers (H, M, L), with a 5× zoom of each owl's
   lower point (`*__owl-lower.jpg`). No result changed.
 - **int8:** `scripts/quantize_cut_out_model.py` (onnxruntime 1.32 `quantize_dynamic`, int8 weights) scored with the
   app's pipeline on host masks:
@@ -305,10 +311,10 @@ are the app's own `assistCut` (`test/features/drawings/review/cut_out_quality_ev
   2 px before the share rule (a sliver along a finding's edge is no figure). `ai_cut_assist_eval_test.dart`: actors
   acceptable 17 → 18, items acceptable 20 → 19 (the background rule gives one piece back to the background).
 - **The owl:** on the model path the painted owl keeps its feet and holds none of the items (the hearts are the
-  hearts'); a thin outline stroke of the large heart stays on it (top right of its [strip](cut-out-quality/cut-outs/painted-owl-on-branch__0.jpg)).
+  hearts'); a thin outline stroke of the large heart stays on it (top right of its strip).
   The fallback's painted owl holds the top-left heart's leftover piece, the spider and the pink leaf: its box is the
   whole sheet, a known limit of the fallback.
-- **The [strips](cut-out-quality/cut-outs/)** now show before the fix, the fallback and EfficientSAM-S.
+- **The strips** now show before the fix, the fallback and EfficientSAM-S.
 - **On the simulators** (`integration_test/cut_out_model_test.dart`: the 1000 px photos, the recorded answers, the real
   model through the review's own loading): iPhone 18 Pro (iOS 27.2) **18/18**, all 43 findings cut by the model,
   2.9–4.4 s per review load, peak memory 1,669 MB; iPad Pro 13" (M5) 18/18, 2.8–4.8 s, 1,660 MB. Simulators run on the
