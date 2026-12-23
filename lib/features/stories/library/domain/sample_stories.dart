@@ -24,8 +24,9 @@ abstract interface class SampleStories {
       {required Iterable<String> stageSets, required Iterable<String> stories});
 
   /// Deletes every stored story whose marks contain [mark] and every stored stage set whose id
-  /// starts with [stageSetIdPrefix]; returns how many of each went. A story or stage set that
-  /// can't be deleted is skipped and left as it is. Refuses ([ArgumentError]) a reserved mark
+  /// starts with [stageSetIdPrefix]; returns how many of each went. A delete that fails throws
+  /// (what was deleted before it stays deleted), so the caller doesn't install over test
+  /// material that stayed. Refuses ([ArgumentError]) a reserved mark
   /// the app gives itself ([SystemMark.known]: `sample`, `draft`) and an empty prefix: test
   /// material only (ADR-0029; a guard test keeps its callers in the composition root's
   /// developer tools).

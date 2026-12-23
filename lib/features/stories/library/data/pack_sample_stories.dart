@@ -72,25 +72,20 @@ final class PackSampleStories implements SampleStories {
       throw ArgumentError.value(
           stageSetIdPrefix, 'stageSetIdPrefix', 'must not be empty');
     }
+    // A failed delete is not skipped: it throws, so the caller fails visibly instead of
+    // installing over a test story or stage set that stayed (a sample install never
+    // overwrites a stored one; code review).
     var stories = 0;
     for (final summary in await _library.stories()) {
       if (!summary.marks.contains(mark)) continue;
-      try {
-        await _library.delete(summary.id);
-        stories++;
-      } on Object {
-        // Skipped and left as it is.
-      }
+      await _library.delete(summary.id);
+      stories++;
     }
     var stageSets = 0;
     for (final set in await _stageSetLibrary.stageSets()) {
       if (!set.id.value.startsWith(stageSetIdPrefix)) continue;
-      try {
-        await _stageSetLibrary.delete(set.id);
-        stageSets++;
-      } on Object {
-        // Skipped and left as it is.
-      }
+      await _stageSetLibrary.delete(set.id);
+      stageSets++;
     }
     return (stories: stories, stageSets: stageSets);
   }

@@ -17,6 +17,8 @@ import 'package:kritzel_theater/features/stories/library/data/pack_sample_storie
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart'
+    show StageSetLibrary;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../../fixtures/samples/test_pack.dart';
@@ -104,6 +106,17 @@ void main() {
           (stories: 0, stageSets: 0));
     });
 
+    test('a failed delete throws instead of leaving test material behind',
+        () async {
+      await stageSets.save(stageSet('test-a'));
+      final failing = PackSampleStories(PackSampleStageSets(stageSets), library,
+          stageSetLibrary: _UndeletableStageSets(stageSets),
+          figures: _Figures(const {}));
+      await expectLater(failing.removeMarked(_test, stageSetIdPrefix: 'test-'),
+          throwsStateError);
+      expect(await stageSets.stageSets(), hasLength(1));
+    });
+
     test('refuses the reserved marks and an empty prefix', () async {
       await library.save(testSampleStory(testStory, 'de'));
       for (final mark in SystemMark.known) {
@@ -143,6 +156,22 @@ void main() {
 final class _FailingFigures implements FigureCatalog {
   @override
   Future<Figure?> figure(FigureId id) async => throw StateError('broken');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A stage set library whose delete fails (it lists what [_inner] holds).
+final class _UndeletableStageSets implements StageSetLibrary {
+  _UndeletableStageSets(this._inner);
+
+  final StageSetLibrary _inner;
+
+  @override
+  Future<List<StageSet>> stageSets() => _inner.stageSets();
+
+  @override
+  Future<void> delete(StageSetId id) async => throw StateError('locked');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
