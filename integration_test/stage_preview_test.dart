@@ -24,19 +24,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
-import 'fixtures/real_photos.dart';
+import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
 
-/// The whole M2 loop on a real device with the real OpenCV, in English: the owner's real
-/// photo `girl-in-her-room.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
-/// review the room's largest figure is named "Mia" and the sheet's figures "Fox", "Owl" and
-/// "Tree" (no role questions); then default roles are set as in the figure sheet: Mia, the fox
-/// and the owl act, the rest is fixed. A stage set is composed on the room's background plate
-/// (ADR-0015) with the fox (an actor by its default role), a room element made movable and the
+/// The whole M2 loop on a real device with the real OpenCV, in English: the made-up test
+/// photo `boy-in-the-kitchen.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
+/// review the kitchen's largest figure is named "Ben" and the sheet's figures "Fox", "Owl" and
+/// "Tree" (no role questions); then default roles are set as in the figure sheet: Ben, the fox
+/// and the owl act, the rest is fixed. A stage set is composed on the kitchen's background plate
+/// (ADR-0015) with the fox (an actor by its default role), a kitchen element made movable and the
 /// sheet's tree, fixed and making sounds, with a title and a setting; it is duplicated and the
-/// owl added to the copy. The room's drawing opens "try on stage"; on paper the tree is cast and
+/// owl added to the copy. The kitchen's drawing opens "try on stage"; on paper the tree is cast and
 /// wiggles (ADR-0011) and the owl, drawn from above (ADR-0012), turns round; the stage set is
 /// tried on stage: the tree says its line with the speaker cue and has no motion step.
 /// Screenshots `stage-set-editor-en`, `try-on-stage-en`, `top-view-turn-en`,
@@ -173,7 +173,7 @@ void main() {
       drawingLibraryProvider.overrideWithValue(library),
       stageSetLibraryProvider.overrideWithValue(stageSets),
       photoSourceProvider.overrideWithValue(_Source([
-        _Photo(realPhotos['girl-in-her-room']!),
+        _Photo(testPhotos['boy-in-the-kitchen']!),
         _Photo(sheetPhoto),
       ])),
     ]);
@@ -187,7 +187,7 @@ void main() {
     await tapKey(tester, 'scanReviewFigures');
     expect(find.byType(FigureReviewScreen), findsOneWidget);
 
-    // The room: the largest figure is Mia. Roles are not set in the review (plan
+    // The kitchen: the largest figure is Ben. Roles are not set in the review (plan
     // default-roles): the family sets default roles in the figure sheet, done below through
     // the library.
     var controller = controllerOf(tester);
@@ -196,7 +196,7 @@ void main() {
     final byArea = [...controller.session!.figures]
       ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
     expect(byArea.length, greaterThanOrEqualTo(4));
-    controller.setName(byArea.first.key, 'Mia');
+    controller.setName(byArea.first.key, 'Ben');
     await tester.pumpAndSettle();
     await tapKey(tester, 'reviewSave');
 
@@ -217,14 +217,14 @@ void main() {
     await tapKey(tester, 'reviewSave');
     expect(find.byType(FigureReviewScreen), findsNothing);
 
-    // Default roles as the family sets them in the figure sheet: Mia, the fox and the owl act,
-    // the room's other figures and the tree are fixed.
+    // Default roles as the family sets them in the figure sheet: Ben, the fox and the owl act,
+    // the kitchen's other figures and the tree are fixed.
     for (final f in [
       ...await library.figures(drawing: room.id),
       ...await library.figures(drawing: sheet.id),
     ]) {
       await library.updateFigure(f.id,
-          defaultRole: const {'Mia', 'Fox', 'Owl'}.contains(f.name)
+          defaultRole: const {'Ben', 'Fox', 'Owl'}.contains(f.name)
               ? DefaultRole.actor
               : DefaultRole.fixed);
     }
@@ -245,7 +245,7 @@ void main() {
       final look = (await library.figureMetadata(figure.id))?.measured;
       expect(look, isNotNull, reason: '${figure.name} measured');
       expect(look!.heightShare, greaterThan(0));
-      // The sheet's crayon figures have colours; a real photo's pale scenery may have none.
+      // The sheet's crayon figures have colours; a photo's pale scenery may have none.
       if (figure.drawing == sheet.id) {
         expect(look.colours, isNotEmpty, reason: '${figure.name} colours');
       }
@@ -258,7 +258,7 @@ void main() {
     }
     await tapKey(tester, 'library');
 
-    // The room's automatic background plate (ADR-0015): the review's save started painting it
+    // The kitchen's automatic background plate (ADR-0015): the review's save started painting it
     // in the background. Not polled for a fixed time: a debug build on a CI emulator paints the
     // real photo for most of a minute, and longer on a slow runner (PRs #136, #137: still none
     // after 60 s). Joining the painting that runs (the plates share one run per drawing) waits
@@ -283,7 +283,7 @@ void main() {
     }
     expect(plate, isNotNull, reason: 'the room has its automatic plate');
 
-    // A stage set on the room's plate: the fox acts, a room element is movable, the sheet's
+    // A stage set on the kitchen's plate: the fox acts, a kitchen element is movable, the sheet's
     // tree is fixed and makes sounds (it speaks but never moves).
     await tapKey(tester, 'libraryTab-stageSets');
     await tapKey(tester, 'newStageSet');
@@ -346,7 +346,7 @@ void main() {
     expect((await stageSets.stageSet(garden.id))!.screens.single.figures,
         hasLength(3));
 
-    // Try on stage from the room's drawing ("Open as scene" is gone, plan default-roles).
+    // Try on stage from the kitchen's drawing ("Open as scene" is gone, plan default-roles).
     await tapKey(tester, 'libraryTab-images');
     await tapKey(tester, 'openDrawing-${room.id.value}');
     expect(find.byKey(const ValueKey('drawingOpenAsScene')), findsNothing);

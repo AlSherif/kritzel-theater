@@ -6,15 +6,15 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import 'light_tags.dart';
 
 /// The light-source tags (plan lighting-spike, Decision 2), offline: the variant's request and
 /// scoring, the ground truth, and the recorded answers' scores (printed as the report's table).
 ///
-/// `KRITZEL_LIGHT_SHEETS=1` also writes, from the six real photos: the ground truth drawn over
-/// each straightened sheet, small, as `docs/evaluations/lighting/truth-<photo>.jpg` (for the
-/// owner to confirm), and the straightened sheets with `lights.json` into
+/// `KRITZEL_LIGHT_SHEETS=1` also writes, from the test photos: the ground truth drawn over
+/// each straightened sheet, small, as `docs/evaluations/made-up-drawings/lighting-truth-<photo>.jpg`
+/// (on the committed set; on another photos dir in `build/eval/lighting/`), and the straightened sheets with `lights.json` into
 /// `build/eval/lighting/` for the developer player's lighting lab (local only).
 void main() {
   test('the variant adds light and shining to every figure', () {
@@ -59,7 +59,7 @@ void main() {
 
   test('scoring: hits, wrong kinds, misses, optional marks and false alarms',
       () {
-    final truth = loadLights()['girl-in-her-room']!;
+    final truth = loadLights()['boy-in-the-kitchen']!;
     MarkedLight mark(int i, String kind, List<double> b,
             {bool shining = true}) =>
         (
@@ -71,13 +71,13 @@ void main() {
         );
     final score = scoreLights([
       // The ceiling lamp, a tighter box (centre inside).
-      mark(0, 'lamp', [0.45, 0.08, 0.51, 0.14]),
-      // The bedside lamp, called a candle.
-      mark(1, 'candle', [0.0, 0.53, 0.1, 0.64]),
-      // A window: optional.
-      mark(2, 'window', [0.2, 0.21, 0.3, 0.31]),
-      // The girl: a false alarm.
-      mark(3, 'star', [0.45, 0.37, 0.63, 0.64]),
+      mark(0, 'lamp', [0.43, 0.04, 0.52, 0.14]),
+      // The candle on the cake, called a lamp.
+      mark(1, 'lamp', [0.3, 0.58, 0.38, 0.65]),
+      // The window: optional.
+      mark(2, 'window', [0.1, 0.15, 0.3, 0.3]),
+      // The boy: a false alarm.
+      mark(3, 'star', [0.381, 0.439, 0.75, 0.888]),
     ], truth);
     expect(score.hits, 1);
     expect(score.shiningRight, 1);
@@ -88,7 +88,7 @@ void main() {
     expect(scoreLights(const [], truth).misses, 2);
   });
 
-  test('the ground truth names every real photo, with boxes in 0..1', () {
+  test('the ground truth names every test photo, with boxes in 0..1', () {
     final lights = loadLights();
     expect(lights.keys.toSet(), loadTruth().map((t) => t.name).toSet());
     for (final photo in lights.values) {
@@ -107,6 +107,9 @@ void main() {
     }
   });
 
+  // The recorded paid runs were made on the real drawings and left the repository (plan
+  // replace-real-drawings): on the committed set this prints an empty table, and the
+  // scoring is checked by the hand-made cases above. A new run records into lightRawDir.
   test('the recorded answers, scored (the report\'s table)', () {
     final truth = loadLights();
     final runs = Directory(lightRawDir).existsSync()
@@ -158,7 +161,7 @@ void main() {
     final lights = loadLights();
     const build = 'build/eval/lighting';
     Directory('$build/sheets').createSync(recursive: true);
-    File('$realDir/lights.json').copySync('$build/lights.json');
+    File('$photosDir/lights.json').copySync('$build/lights.json');
     for (final truth in loadTruth()) {
       final sheet = cv.imdecode(truth.straightened(), cv.IMREAD_COLOR);
       try {
@@ -212,7 +215,9 @@ void main() {
         final (ok2, out) = cv.imencode('.jpg', view,
             params: cv.VecI32.fromList([cv.IMWRITE_JPEG_QUALITY, 80]));
         expect(ok2, isTrue);
-        File('docs/evaluations/lighting/truth-${truth.name}.jpg')
+        File(onCommittedPhotos
+            ? 'docs/evaluations/made-up-drawings/lighting-truth-${truth.name}.jpg'
+            : '$build/truth-${truth.name}.jpg')
           ..createSync(recursive: true)
           ..writeAsBytesSync(out);
         view.dispose();

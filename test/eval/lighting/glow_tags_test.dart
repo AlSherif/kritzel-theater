@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/figure_assessment_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import 'glow_tags.dart';
 import 'light_tags.dart';
 
@@ -29,51 +27,49 @@ void main() {
       };
 
   test('scores an app answer: kinds, sky bodies, optional marks', () {
-    final truth = loadLights()['girl-in-her-room']!;
+    final truth = loadLights()['boy-in-the-kitchen']!;
     final score = scoreAppAnswer({
       'figures': [
-        figure('Deckenlampe', [0.43, 0.0, 0.53, 0.14],
+        figure('Deckenlampe', [0.4, 0.0, 0.55, 0.17],
             light: ['lamp'], glow: ['warm']),
-        figure('Nachttischlampe', [0.0, 0.53, 0.1, 0.64],
-            light: ['Candle'], glow: ['warm']),
-        figure('Fenster', [0.2, 0.21, 0.3, 0.31],
+        figure('Kuchen mit Kerze', [0.29, 0.56, 0.39, 0.66],
+            light: ['Lamp'], glow: ['warm']),
+        figure('Fenster', [0.08, 0.14, 0.33, 0.31],
             light: ['window'], glow: ['optional', 'warm']),
-        figure('Fernseher', [0.31, 0.44, 0.44, 0.6],
-            light: ['other_light'], glow: ['blue']),
         figure('Stern', [0.8, 0.0, 0.85, 0.05],
             role: 'movable', light: ['star'], glow: ['silver']),
-        figure('Mädchen', [0.45, 0.37, 0.63, 0.64], role: 'actor'),
+        figure('Junge', [0.381, 0.439, 0.75, 0.888], role: 'actor'),
       ],
     }, truth);
     expect(score.lights.hits, 1);
-    expect(score.lights.wrongKind, 1, reason: 'a candle for the lamp');
-    expect(score.lights.optional, 2);
+    expect(score.lights.wrongKind, 1, reason: 'a lamp for the candle');
+    expect(score.lights.optional, 1);
     expect(score.lights.falseAlarms, 1, reason: 'the star');
-    expect((score.optionalMarked, score.optionalAsOptional), (2, 1));
+    expect((score.optionalMarked, score.optionalAsOptional), (1, 1));
     expect((score.skyBodies, score.skyBodiesFixed), (1, 0));
     expect(score.glows, contains('window: optional+warm'));
   });
 
   test('a drawn sun found as a fixed figure', () {
-    final truth = loadLights()['family-on-meadow-sideways']!;
+    final truth = loadLights()['pony-under-a-rainbow']!;
     final score = scoreAppAnswer({
       'figures': [
-        figure('Sonne', [0.72, 0.02, 0.98, 0.38],
+        figure('Sonne', [0.69, 0.01, 0.99, 0.22],
             light: ['sun'], glow: ['golden']),
-        figure('Regenbogen', [0.1, 0.0, 0.6, 0.3],
+        figure('Regenbogen', [0.02, 0.5, 0.87, 0.81],
             light: ['rainbow'], glow: ['changing']),
       ],
     }, truth);
     expect(score.lights.hits, 1);
     expect((score.suns, score.sunsFixed), (1, 1));
     expect(score.rainbows, 1);
-    // The rainbow over the cloud is an optional entry of lights.json.
+    // The rainbow over the pony is an optional entry of lights.json.
     expect(score.lights.optional, 1);
     expect(score.lights.falseAlarms, 0);
     expect((score.optionalMarked, score.optionalAsOptional), (1, 0));
   });
 
-  test('the assessed figures name real photos and boxes in 0..1', () {
+  test('the assessed figures name test photos and boxes in 0..1', () {
     final photos = {for (final t in loadTruth()) t.name};
     for (final f in assessedFigures) {
       expect(photos, contains(f.photo), reason: f.id);
@@ -83,6 +79,9 @@ void main() {
     }
   });
 
+  // The recorded paid runs were made on the real drawings and left the repository (plan
+  // replace-real-drawings): on the committed set this prints an empty table, and the
+  // scoring is checked by the hand-made cases above. A new run records into lightRawDir.
   test('the recorded answers, scored (the report\'s table)', () {
     final truth = loadLights();
     final out = StringBuffer();
@@ -135,6 +134,5 @@ void main() {
     out.writeln('Cost of the recorded answers: \$${cost.toStringAsFixed(4)}');
     // ignore: avoid_print
     print(out);
-    expect(Directory(lightRawDir).existsSync(), isTrue);
   });
 }

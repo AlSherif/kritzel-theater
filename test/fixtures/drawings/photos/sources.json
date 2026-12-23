@@ -1,0 +1,121 @@
+{
+ "note": "No picture was loaded, traced, embedded or used as a reference for these images. Every pixel is computed by tool/made_up_drawings/*.py from fixed seeds.",
+ "third_party_pixels": "none: no image file is read by the generator (it calls no image loader on anything but its own output), so no image contains pixels from any other work",
+ "licence": "CC0 1.0 Universal for all images, masks and overlays (LICENSE-images.md; owner, 2026-12-22)",
+ "images": [
+  {
+   "file": "knights-and-dragon-sideways.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "dog-on-a-rug-sideways.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "painted-elephant-with-balloons.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "pencil-robots-sideways.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "sea-animals-in-tanks.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "boy-in-the-kitchen.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "night-camp-with-moon.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "tadpole-family.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "birthday-table.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "snail-garden-watercolour.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "finger-paint-caterpillar-sideways.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "pony-under-a-rainbow.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "boats-on-the-lake.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "street-with-cars-sideways.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "kite-over-the-meadow.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "beach-day.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  },
+  {
+   "file": "road-by-the-river-sideways.jpg",
+   "made_by": "tool/made_up_drawings/scenes.py",
+   "third_party_sources": []
+  }
+ ],
+ "measurements": [
+  {
+   "file": "refstats.json of the design rounds (not in this repository)",
+   "use": "the design rounds' numbers for paper tooth coverage and grain size per medium, looked at for orientation only; the media here were tuned by eye, not fitted to them (their reference pictures were not opened here)"
+  },
+  {
+   "file": "kz-core.js of the design rounds (not in this repository)",
+   "use": "read for the idea of a stroke as a bundle of thin lines bitten by a tooth mask; re-implemented in numpy/OpenCV, no code copied"
+  }
+ ],
+ "real_drawings": "The six real photos were not opened. Only their README, expected.json, lights.json, mouths.json and the mask files' format were read, for the difficulty profile and the file shapes.",
+ "services": "none (no image-generation API, no AI service, no network access)",
+ "software": [
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "licence": "BSD-3-Clause"
+  },
+  {
+   "name": "opencv-python-headless",
+   "version": "5.1.0",
+   "licence": "Apache-2.0 (OpenCV), MIT (packaging)"
+  },
+  {
+   "name": "Pillow",
+   "licence": "MIT-CMU (HPND)",
+   "note": "installed in .venv, not used"
+  }
+ ]
+}

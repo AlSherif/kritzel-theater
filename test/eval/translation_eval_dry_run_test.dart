@@ -18,8 +18,8 @@ import 'translation_eval.dart';
 const _fakeKey = 'sk-or-v1-dry-run-key-0123456789';
 
 const _words = {
-  'die Eule': 'the owl',
-  'the owl': 'die Eule',
+  'der blaue Elefant': 'Blue Elephant',
+  'Blue Elephant': 'der blaue Elefant',
   'Igel': 'Hedgehog'
 };
 
@@ -142,9 +142,9 @@ void main() {
     final config = TranslationEvalConfig(
       apiKey: _fakeKey,
       samples: const [
-        'sample-story-owl-de',
-        'sample-story-owl-en',
-        'sample-story-cat-de',
+        'sample-story-elephant-de',
+        'sample-story-elephant-en',
+        'sample-story-dog-de',
       ],
       // Three translations (0.004 each) and one story fit, the second story doesn't.
       budgetUsd: 0.024,
@@ -156,24 +156,26 @@ void main() {
 
     expect(translations, 3);
     expect(stories, 1);
-    final [owlDe, owlEn, catDe] = runs.translations;
-    expect((owlDe.to, owlDe.valid, owlDe.failure), ('en', true, null));
-    expect(owlDe.names.first, ('die Eule', 'the owl'));
-    expect(owlDe.namesChanged, owlDe.names.length);
-    expect((owlEn.to, owlEn.valid), ('de', true));
-    expect(owlEn.costUsd, closeTo(0.004, 1e-9));
-    expect((catDe.to, catDe.valid), ('en', true));
+    final [elephantDe, elephantEn, dogDe] = runs.translations;
+    expect((elephantDe.to, elephantDe.valid, elephantDe.failure),
+        ('en', true, null));
+    expect(elephantDe.names.first, ('der blaue Elefant', 'Blue Elephant'));
+    expect(elephantDe.namesChanged, elephantDe.names.length);
+    expect((elephantEn.to, elephantEn.valid), ('de', true));
+    expect(elephantEn.costUsd, closeTo(0.004, 1e-9));
+    expect((dogDe.to, dogDe.valid), ('en', true));
     final [hedgehog, fox] = runs.roleNames;
     expect(hedgehog.cast['Igel'], 'Hedgehog');
     expect(hedgehog.translatedOf(roleNameCases['hedgehog-and-owl']!), 1);
     expect(fox.failure, 'skipped: budget');
     final report = File(config.reportPath).readAsStringSync();
-    expect(report, contains('| sample-story-owl-de | en | '));
-    expect(report, contains('die Eule → the owl'));
+    expect(report, contains('| sample-story-elephant-de | en | '));
+    expect(report, contains('der blaue Elefant → Blue Elephant'));
     expect(report, contains('| hedgehog-and-owl | Igel → Hedgehog; '));
     expect(report, contains('Translations valid: 3 of 3'));
     expect(report, isNot(contains(_fakeKey)));
-    expect(File('${out.path}/raw/sample-story-owl-de.en.json').existsSync(),
+    expect(
+        File('${out.path}/raw/sample-story-elephant-de.en.json').existsSync(),
         isTrue);
   }, timeout: const Timeout(Duration(minutes: 2)));
 }

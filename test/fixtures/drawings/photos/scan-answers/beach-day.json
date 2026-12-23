@@ -1,0 +1,576 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "beach-day",
+  "latencyMs": 2487,
+  "costUsd": 0.0004891,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3268,
+  "outputTokens": 1214,
+  "reasoningTokens": 204,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "am Meer unter der Sonne",
+      "stageSetTitle": "Ein Tag am Meer",
+      "summary": "Auf dem Meer fährt ein Segelboot, ein Delfin springt aus dem Wasser und eine Person schwimmt mit erhobenen Armen. Oben leuchten die Sonne und ziehen eine Wolke und zwei Vögel vorbei.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright",
+          "calm"
+        ],
+        "setting": [
+          "sea",
+          "beach"
+        ],
+        "style": [
+          "colourful",
+          "simple"
+        ],
+        "technique": [
+          "coloured_pencil"
+        ],
+        "theme": [
+          "sea",
+          "animals",
+          "friendship",
+          "summer"
+        ]
+      },
+      "title": "Segelboot und Delfin am Meer"
+    },
+    "figures": [
+      {
+        "box": [
+          0.33,
+          0.485,
+          0.59,
+          0.965
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "der Delfin",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "Ein grauer Delfin springt in einem Bogen aus dem blauen Meer. Sein Kopf zeigt nach unten, mit einem kleinen Auge und einem lächelnden Mund.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "playful",
+            "friendly",
+            "lively"
+          ],
+          "form": [
+            "curved",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "dolphin"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "jumping"
+          ]
+        },
+        "view": "side_right",
+        "what": "springender Delfin"
+      },
+      {
+        "box": [
+          0.0,
+          0.348,
+          0.202,
+          0.898
+        ],
+        "colours": [
+          "red",
+          "white",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Segelboot",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "Ein Boot mit rotem Rumpf, einem gelben und einem weißen Segel segelt auf dem Meer.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "sailboat"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "side_left",
+        "what": "Segelboot mit rotem Rumpf"
+      },
+      {
+        "box": [
+          0.67,
+          0.785,
+          0.835,
+          1.0
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die Schwimmerin",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Im Wasser ist ein fröhlicher Kopf mit dunklen Haaren und zwei erhobenen Armen zu sehen. Die Person lächelt.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "playful",
+            "friendly"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "waving",
+            "arms_out"
+          ]
+        },
+        "view": "front",
+        "what": "schwimmende Person mit Armen"
+      },
+      {
+        "box": [
+          0.795,
+          0.015,
+          0.998,
+          0.415
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine gelbe Sonne mit kurzen Strahlen scheint oben rechts am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ],
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful",
+            "cosy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "gelbe Sonne mit Strahlen"
+      },
+      {
+        "box": [
+          0.01,
+          0.098,
+          0.212,
+          0.292
+        ],
+        "colours": [
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Wolke",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine weiße, weiche Wolke schwebt oben links am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "nature",
+            "cloud"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "gentle",
+            "dreamy"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "weiße Wolke"
+      },
+      {
+        "box": [
+          0.305,
+          0.155,
+          0.415,
+          0.27
+        ],
+        "colours": [
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "der Vogel",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner schwarzer Vogel in Form einer geschwungenen Linie fliegt am Himmel.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively"
+          ],
+          "form": [
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "none",
+        "what": "Vogel als Linie"
+      },
+      {
+        "box": [
+          0.63,
+          0.238,
+          0.735,
+          0.325
+        ],
+        "colours": [
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "der Vogel",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner schwarzer Vogel in Form einer geschwungenen Linie fliegt am Himmel.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively"
+          ],
+          "form": [
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "none",
+        "what": "Vogel als Linie"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.0004891,
+    "language": "de",
+    "drawing": {
+      "title": "Segelboot und Delfin am Meer",
+      "summary": "Auf dem Meer fährt ein Segelboot, ein Delfin springt aus dem Wasser und eine Person schwimmt mit erhobenen Armen. Oben leuchten die Sonne und ziehen eine Wolke und zwei Vögel vorbei.",
+      "tags": [
+        "style:colourful",
+        "style:simple",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:calm",
+        "theme:sea",
+        "theme:animals",
+        "theme:friendship",
+        "theme:summer",
+        "setting:sea",
+        "setting:beach",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Ein Tag am Meer",
+      "setting": "am Meer unter der Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.33,
+          0.485,
+          0.59,
+          0.965
+        ],
+        "what": "springender Delfin",
+        "name": "der Delfin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein grauer Delfin springt in einem Bogen aus dem blauen Meer. Sein Kopf zeigt nach unten, mit einem kleinen Auge und einem lächelnden Mund.",
+        "tags": [
+          "kind:animal",
+          "kind:dolphin",
+          "form:curved",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:playful",
+          "character:friendly",
+          "character:lively",
+          "pose:jumping"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.348,
+          0.202,
+          0.898
+        ],
+        "what": "Segelboot mit rotem Rumpf",
+        "name": "das Segelboot",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "white",
+          "yellow"
+        ],
+        "summary": "Ein Boot mit rotem Rumpf, einem gelben und einem weißen Segel segelt auf dem Meer.",
+        "tags": [
+          "kind:vehicle",
+          "kind:sailboat",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:bright"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.785,
+          0.835,
+          1.0
+        ],
+        "what": "schwimmende Person mit Armen",
+        "name": "die Schwimmerin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Im Wasser ist ein fröhlicher Kopf mit dunklen Haaren und zwei erhobenen Armen zu sehen. Die Person lächelt.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:playful",
+          "character:friendly",
+          "pose:waving",
+          "pose:arms_out"
+        ]
+      },
+      {
+        "box": [
+          0.795,
+          0.015,
+          0.998,
+          0.415
+        ],
+        "what": "gelbe Sonne mit Strahlen",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne mit kurzen Strahlen scheint oben rechts am Himmel.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "mood:cosy",
+          "light:sun",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.01,
+          0.098,
+          0.212,
+          0.292
+        ],
+        "what": "weiße Wolke",
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "white"
+        ],
+        "summary": "Eine weiße, weiche Wolke schwebt oben links am Himmel.",
+        "tags": [
+          "kind:nature",
+          "kind:cloud",
+          "form:oval",
+          "form:round",
+          "mood:calm",
+          "mood:gentle",
+          "mood:dreamy",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.305,
+          0.155,
+          0.415,
+          0.27
+        ],
+        "what": "Vogel als Linie",
+        "name": "der Vogel",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleiner schwarzer Vogel in Form einer geschwungenen Linie fliegt am Himmel.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:wavy",
+          "mood:cheerful",
+          "mood:calm",
+          "character:cheerful",
+          "character:lively",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.63,
+          0.238,
+          0.735,
+          0.325
+        ],
+        "what": "Vogel als Linie",
+        "name": "der Vogel",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein kleiner schwarzer Vogel in Form einer geschwungenen Linie fliegt am Himmel.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:wavy",
+          "mood:cheerful",
+          "mood:calm",
+          "character:cheerful",
+          "character:lively",
+          "pose:flying"
+        ]
+      }
+    ]
+  }
+}

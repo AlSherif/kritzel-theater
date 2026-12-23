@@ -1,0 +1,525 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-boats-de",
+  "title": "Die Ente und das Wettrennen",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-boats"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die Ente und der Fisch machen ein Wettrennen über den See. Wind kommt auf, das Segelboot saust vorbei, und am Ende gewinnt das langsame Ruderboot.",
+   "ownLines": [],
+   "tone": "funny",
+   "genre": "fable",
+   "seed": null,
+   "stageSets": [
+    "sample-set-boats"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "ente",
+      "name": "die Ente",
+      "figure": "sample-boats-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "fisch",
+      "name": "der Fisch",
+      "figure": "sample-boats-5",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "moewe",
+      "name": "die Möwe",
+      "figure": "sample-boats-9",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "segelboot",
+      "name": "das Segelboot",
+      "figure": "sample-boats-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ruderboot",
+      "name": "das Ruderboot",
+      "figure": "sample-boats-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "schiff",
+      "name": "das große Schiff",
+      "figure": "sample-boats-1",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "ente",
+        "at": {
+         "x": 0.34,
+         "y": 0.91
+        },
+        "facing": "left",
+        "scale": 0.11724137931034484,
+        "figure": null
+       },
+       {
+        "role": "fisch",
+        "at": {
+         "x": 0.74,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "moewe",
+        "at": {
+         "x": 0.45,
+         "y": 0.15
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf dem See sagt die Ente: Heute bin ich die Schnellste!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ente"
+        },
+        "text": "Ich mache ein Wettrennen mit dem Fisch. Los gehts!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "fisch",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "moewe"
+        },
+        "text": "Auf die Plätze, fertig … Patsch-plitsch!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "ente",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "ente",
+        "at": {
+         "x": 0.34,
+         "y": 0.91
+        },
+        "facing": "right",
+        "scale": 0.11724137931034484,
+        "figure": null
+       },
+       {
+        "role": "fisch",
+        "at": {
+         "x": 0.74,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "moewe",
+        "at": {
+         "x": 0.45,
+         "y": 0.15
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-boats/sample-set-boats-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "ente",
+        "fisch",
+        "moewe"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Dann kommt Wind auf, und alle Blätter und Wellen tanzen.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "ente",
+          "to": {
+           "x": 0.58,
+           "y": 0.91
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "fisch",
+          "to": {
+           "x": 0.82,
+           "y": 0.82
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "enter",
+        "role": "segelboot",
+        "to": {
+         "x": 0.86,
+         "y": 0.63
+        },
+        "from": "left",
+        "scale": 0.7229885057471265,
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "moewe"
+        },
+        "text": "Huiii! Das Segelboot saust vorbei!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "ente",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ente"
+        },
+        "text": "Ich dachte, schnell heißt laut platschen. Patsch-plitsch!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-boats/sample-set-boats-0"
+      },
+      "onStage": [
+       {
+        "role": "ente",
+        "at": {
+         "x": 0.58,
+         "y": 0.91
+        },
+        "facing": "right",
+        "scale": 0.11724137931034484,
+        "figure": null
+       },
+       {
+        "role": "fisch",
+        "at": {
+         "x": 0.82,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "moewe",
+        "at": {
+         "x": 0.45,
+         "y": 0.15
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "ruderboot",
+        "at": {
+         "x": 0.3,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 0.21300492610837438,
+        "figure": null
+       },
+       {
+        "role": "segelboot",
+        "at": {
+         "x": 0.9,
+         "y": 0.63
+        },
+        "facing": "right",
+        "scale": 0.7229885057471265,
+        "figure": null
+       },
+       {
+        "role": "schiff",
+        "at": {
+         "x": 0.72,
+         "y": 0.54
+        },
+        "facing": "left",
+        "scale": 0.39517241379310347,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "ruderboot",
+        "to": {
+         "x": 0.68,
+         "y": 0.89
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "schiff"
+        },
+        "text": "Das Ruderboot ist langsam, aber es rudert und rudert.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rainbow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": "rainbow.bright"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "moewe"
+        },
+        "text": "Alle rufen mit: Patsch-plitsch! Das Ruderboot gewinnt!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "ente",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Langsam und stetig ans Ziel – das ist der Trick.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

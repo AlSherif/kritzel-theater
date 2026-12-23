@@ -1,0 +1,488 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-elephant-en",
+  "title": "The Windy Balloon Mystery",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-elephant"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "On a windy night the balloons fly away. The elephant finds out who did it: it is only the wind.",
+   "ownLines": [],
+   "tone": "spooky",
+   "genre": "detective",
+   "seed": null,
+   "stageSets": [
+    "sample-set-elephant"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "elephant",
+      "name": "Blue Elephant",
+      "figure": "sample-elephant-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "yellowballoon",
+      "name": "Yellow Balloon",
+      "figure": "sample-elephant-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blueballoon",
+      "name": "Blue Balloon",
+      "figure": "sample-elephant-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "redballoon",
+      "name": "Red Balloon",
+      "figure": "sample-elephant-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-elephant/sample-set-elephant-0"
+      },
+      "onStage": [
+       {
+        "role": "elephant",
+        "at": {
+         "x": 0.52,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "yellowballoon",
+        "at": {
+         "x": 0.36,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 1.1896419881821345,
+        "figure": null
+       },
+       {
+        "role": "blueballoon",
+        "at": {
+         "x": 0.47,
+         "y": 0.27
+        },
+        "facing": "right",
+        "scale": 0.5630865484880084,
+        "figure": null
+       },
+       {
+        "role": "redballoon",
+        "at": {
+         "x": 0.66,
+         "y": 0.23
+        },
+        "facing": "right",
+        "scale": 0.32756343413277716,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "A creak... a whistle... Who is there in the windy night?",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elephant"
+        },
+        "text": "My balloons! They are flying away. Hello? Who took you?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "yellowballoon",
+        "to": {
+         "x": 0.58,
+         "y": 0.28
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "exit",
+        "role": "blueballoon",
+        "toward": "up",
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "redballoon",
+        "to": {
+         "x": 0.8,
+         "y": 0.16
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "elephant",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elephant"
+        },
+        "text": "Wait! I will follow the strings and find out together.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "foggy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "clouds": "clouds.storm",
+        "moon": "moon.full"
+       },
+       "mood": "spooky",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-elephant/sample-set-elephant-0"
+      },
+      "onStage": [
+       {
+        "role": "elephant",
+        "at": {
+         "x": 0.62,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Shh... listen. A soft whistle goes whoo, whoo through the fog.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "enter",
+        "role": "yellowballoon",
+        "to": {
+         "x": 0.3,
+         "y": 0.82
+        },
+        "from": "down",
+        "scale": 1.1896419881821345,
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "elephant",
+        "to": {
+         "x": 0.42,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "yellowballoon",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elephant"
+        },
+        "text": "Ah, a clue! Yellow Balloon is tangled here, safe and sound.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elephant"
+        },
+        "text": "The string points up. Something playful is stirring the night.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "foggy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "clouds": "clouds.storm",
+        "moon": "moon.full"
+       },
+       "mood": "spooky",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-elephant/sample-set-elephant-0"
+      },
+      "onStage": [
+       {
+        "role": "elephant",
+        "at": {
+         "x": 0.48,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "yellowballoon",
+        "at": {
+         "x": 0.36,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 1.1896419881821345,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Whoo! Whoo! A big gust comes dancing down the path.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "blueballoon",
+        "to": {
+         "x": 0.55,
+         "y": 0.3
+        },
+        "from": "up",
+        "scale": 0.5630865484880084,
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "redballoon",
+        "to": {
+         "x": 0.7,
+         "y": 0.25
+        },
+        "from": "up",
+        "scale": 0.32756343413277716,
+        "durationMs": 2000
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "wind"
+       },
+       {
+        "type": "bounce",
+        "role": "redballoon",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elephant"
+        },
+        "text": "It was only the wind! Playing, not hiding. Thank you, Wind!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "elephant",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now we are together again, cosy under the moon.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "foggy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "clouds": "clouds.storm",
+        "moon": "moon.full"
+       },
+       "mood": "spooky",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "spooky",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

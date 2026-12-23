@@ -1,0 +1,73 @@
+{
+ "format": 1,
+ "id": "sample-set-elephant",
+ "title": "Elefant mit Luftballons",
+ "setting": "im Freien unter der Sonne",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-elephant-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-elephant-plate-0-1-2-3"
+   },
+   "figures": [
+    {
+     "id": "sample-set-elephant-0-0",
+     "figure": "sample-elephant-0",
+     "x": 0.5166514598540146,
+     "y": 0.8961881589618816,
+     "scale": 2.0090371915189436,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "der blaue Elefant",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-elephant-0-1",
+     "figure": "sample-elephant-2",
+     "x": 0.36313868613138683,
+     "y": 0.48661800486618007,
+     "scale": 1.091414668057004,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "gelber Ballon",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-elephant-0-2",
+     "figure": "sample-elephant-3",
+     "x": 0.4680656934306569,
+     "y": 0.2733171127331711,
+     "scale": 0.7507820646506779,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "blauer Ballon",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-elephant-0-3",
+     "figure": "sample-elephant-1",
+     "x": 0.6580748175182483,
+     "y": 0.23357664233576642,
+     "scale": 0.5746726914610126,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "roter Ballon",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

@@ -1,0 +1,517 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-knights-storm",
+  "title": "[Muse] Picknick der Ritter im Gewitter",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-knights"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Ein Picknick der Ritter auf dem Hügel, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-knights"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "drache",
+      "name": "grüner Drache",
+      "figure": "sample-knights-3",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rot",
+      "name": "Ritter Rot",
+      "figure": "sample-knights-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gelb",
+      "name": "Ritter Gelb",
+      "figure": "sample-knights-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "kleiner Ritter",
+      "figure": "sample-knights-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       },
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf der Wiese vor der Burg machen die Ritter ein Picknick.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Kommt, wir setzen uns zusammen hin. Ich habe Brot dabei!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gelb"
+        },
+        "text": "Und ich habe saftige Äpfel. Wer mag einen?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich! Ein Picknick mit dem Drachen ist so schön.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "Mmm, das riecht lecker. Ich bleibe brav bei euch sitzen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       },
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Plötzlich werden die Wolken dunkel. Ein Gewitter zieht auf.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "thunder",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Oh, es donnert! Schnell, wir packen das Essen ein!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rain",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gelb"
+        },
+        "text": "Kommt unter mein Schild, dann bleiben wir trocken.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "Ein bisschen Regen macht mir nichts aus. Bleibt bei mir!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Wir warten hier, bis das Gewitter vorbei ist.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       },
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffectEnd",
+        "kind": "rain"
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "clouds"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da hört der Regen auf, und die Sonne kommt wieder heraus.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rainbow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Seht nur, ein Regenbogen! Die Sonne ist wieder da!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Dann essen wir weiter. Das Picknick geht noch weiter!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import 'story_spike_records.dart';
 
+import '../support/test_photos.dart' show recordsDir;
+
 // The effects spike's inventory (plan effects-spike, T1): every `effect` step and every non-empty
 // `stageWish` in the story spike's committed answers (`docs/evaluations/story-generation/raw/`),
 // mapped to the kinds the effect prototypes play, with counts per kind, language and model, the
@@ -15,7 +17,7 @@ import 'story_spike_records.dart';
 // committed answers; no request is made.
 
 /// Where the inventory is written.
-const inventoryOut = 'docs/evaluations/effects/inventory.json';
+final inventoryOut = recordsDir('docs/evaluations/effects/inventory.json');
 
 /// The kinds an effect request or a stage wish maps to. The first eight are the prototype stage
 /// effects; `figure-*` the figure effects; the rest stay unmapped (what the stage can't show
@@ -76,45 +78,20 @@ const effectTable = <String, List<String>>{
   'wacht auf': ['figure-stretch'],
 };
 
-/// Stage wishes whose keywords mislead [wishKinds], hand-checked (trimmed text → kinds).
-const wishOverrides = <String, List<String>>{
-  // Scenery the drawing should show, not an effect.
-  'A cosy tea party on the paper.': ['prop'],
-  'The little house and the painted sun stay quietly in place; the friends hide around them.':
-      ['prop'],
-  'summary': ['other'],
-  // Drawn objects that glow: a sparkle on that figure.
-  'Die Regenbogenwolke sollte bunt über der Wiese leuchten.': [
-    'sparkle',
-    'rainbow'
-  ],
-  'Die bunten Herbstblätter leuchten am Ast.': ['light'],
-  'Der Bildschirm flackert fröhlich auf, wenn er spricht.': ['sparkle'],
-  'Der Bildschirm leuchtet hell und freundlich.': ['sparkle'],
-  'Das Licht im Zimmer wird heller, wenn der Bildschirm lacht.': ['light'],
-  'Das Herz leuchtet sanft, wenn es gefunden ist.': ['sparkle'],
-  // Evening light is warm light, not night.
-  'Warmes Abendlicht fällt durch die Fenster in das Zimmer.': ['light'],
-  'The light grows soft and dim, as if evening is coming.': ['night'],
-  'The room light becomes soft and dim as evening comes.': ['night'],
-  // Moving figures: steps, not effects.
-  'Die Wiese zieht langsam am Stand vorbei.': ['motion'],
-  'Die drei roten Herzen schweben sanft zur Seite.': ['motion'],
-  'Die drei kleinen Herzen schweben wieder dicht bei der Katze.': ['motion'],
-  'Die Herzen fliegen leicht wie Luftballons nach oben in den Himmel davon.': [
-    'motion'
-  ],
-  'Ein sanftes Windpusten weht die Herzen davon.': ['wind', 'motion'],
-  'Eine kleine Kiste öffnet sich im Zimmer.': ['prop'],
-  'Ein Weg führt von links zum Zaun.': ['prop'],
-  // Drawn things: the rainbow cloud and the grey line are part of the drawing.
-  'The big sun and the rainbow cloud glow extra bright and sprinkle sparkles over the meadow.':
-      ['sparkle', 'day', 'rainbow'],
-  'Soft sleepy light falls gently over the grey line.': ['night'],
-  // Stars that rise from a box are sparkles, not night.
-  'Kleine bunte Glitzersterne steigen aus der Kiste auf.': ['sparkle'],
-  'ein kleines Glöckchen erscheint in der offenen Kiste': ['prop'],
-};
+/// Stage wishes whose keywords mislead [wishKinds], hand-checked (trimmed text → kinds). The
+/// table quotes the answers, which were written on the real drawings, so it lives beside them
+/// (`$storyOut/wish_overrides.json`, in the owner's `samples/eval-records/`; plan
+/// replace-real-drawings) and is empty without them.
+final Map<String, List<String>> wishOverrides = () {
+  final file = File('$storyOut/wish_overrides.json');
+  if (!file.existsSync()) return const <String, List<String>>{};
+  return {
+    for (final MapEntry(:key, :value)
+        in (jsonDecode(file.readAsStringSync()) as Map<String, dynamic>)
+            .entries)
+      key: [for (final kind in value as List) kind as String],
+  };
+}();
 
 /// Keyword rules for stage wishes (German and English), several kinds per wish.
 const _wishRules = <String, String>{
@@ -235,7 +212,8 @@ typedef Answer = ({
 });
 
 /// Every answer in `raw/`, sorted by path.
-List<Answer> readAnswers([String dir = '$storyOut/raw']) {
+List<Answer> readAnswers([String? folder]) {
+  final dir = folder ?? '$storyOut/raw';
   final files = Directory(dir)
       .listSync(recursive: true)
       .whereType<File>()

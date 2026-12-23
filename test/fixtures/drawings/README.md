@@ -17,9 +17,14 @@ Generated at test time, so it needs no binary files and its masks are exact:
 - `iou` and `bestIou` compare candidates with the known masks. The quality bar (plan `figure-segmentation`) is
   checked in `test/features/drawings/review/opencv_segmenter_test.dart`.
 
-## Real set (`real/`)
-Six photos of real children's drawings with the expected results per photo in `real/README.md`. The tests turn each
-photo upright and crop it with the scan code (as the family would), segment it and check the README's automatic part:
-no error, within the time bound, at least as many candidates as listed actors and at most 24. The "ideal" and
-"acceptable" lines become pass criteria in the refinement session with the owner. The candidate outlines per photo
-are written as images (host test: `build/segmentation/`; integration test: screenshots `segmentation-<photo>`).
+## Photo set (`photos/`)
+17 made-up photos of children's drawings (CC0, made by `tool/made_up_drawings/`), with exact ground truth, recorded
+scan answers and model masks; the expected results per photo are in `photos/README.md`. The tests turn each photo
+upright and crop it with the scan code (as the family would), segment it and check the README's measured criteria:
+no error, within the time bound, at least as many candidates as listed actors and at most 24, and the acceptable
+cut-outs per actor. The candidate outlines per photo are written as images (host test: `build/segmentation/`;
+integration test: screenshots `segmentation-<photo>`).
+
+No real child's drawing, nor anything made from one, is committed (CLAUDE.md, "No real drawings in the repository"). Real drawings for
+demos, spikes, evaluations and fine-tuning stay in the local, git-ignored `samples/` folder; the harnesses read them
+with `KRITZEL_PHOTOS_DIR=<checkout>/samples/real-set` (see `photos/README.md`, "The real set, locally").

@@ -1,0 +1,388 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-dog-ball",
+  "title": "[Muse] Der kleine Hund und sein Ball",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-dog"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Der kleine Hund verliert seinen Ball und sucht ihn überall.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-dog"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "hund",
+      "name": "der Hund",
+      "figure": "sample-dog-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ball",
+      "name": "der Ball",
+      "figure": "sample-dog-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.5,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf der Wiese spielt der bunte Hund – aber wo ist sein Ball?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Huch, mein Ball ist weg! Wo bist du?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.25,
+         "y": 0.82
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "flip",
+        "role": "hund",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Links ist nur der Knochen. Kein Ball ist zu sehen.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.75,
+         "y": 0.82
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Auch hier nicht. Ich suche einfach überall weiter!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.75,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 1.7949412183826152,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Hund sucht weiter. Vielleicht ist der Ball beim Napf?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.82,
+         "y": 0.85
+        },
+        "durationMs": 1500
+       },
+       {
+        "type": "wiggle",
+        "role": "hund",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Unter dem Napf? Nein, da ist er auch nicht.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.3,
+         "y": 0.7
+        },
+        "durationMs": 2500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Beim Knochen schaut er noch einmal ganz genau hin.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Wo kann mein Ball nur sein? Ich gebe nicht auf!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.3,
+         "y": 0.7
+        },
+        "facing": "right",
+        "scale": 1.7949412183826152,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "enter",
+        "role": "ball",
+        "to": {
+         "x": 0.85,
+         "y": 0.72
+        },
+        "from": "down",
+        "scale": 0.1,
+        "durationMs": 1500
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.62,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Da bist du! Ich habe dich gefunden! Hurra!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hund",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "hund",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt spielen Hund und Ball wieder fröhlich auf der Wiese.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "normal",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

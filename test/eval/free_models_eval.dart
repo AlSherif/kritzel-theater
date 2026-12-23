@@ -27,7 +27,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart';
 
 // The free-model spike (plan free-scan-model-spike): do the free vision models on OpenRouter do
@@ -1369,7 +1369,7 @@ Map<String, Object?>? _candidate(Map<String, Object?> candidates, String id) {
 
 /// Whether [entry]'s probe on the synthetic drawing (the strict one for the app's strict mode)
 /// answered under `data_collection: deny` in `candidates.json` ([candidates]): the gate before
-/// any real photo goes to the model (Decision 1).
+/// any test photo goes to the model (Decision 1).
 bool probeAnswered(Map<String, Object?> candidates, FreeModelEntry entry) {
   final probes = _candidate(candidates, entry.id)?['probes'];
   if (probes is! Map) return false;

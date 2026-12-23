@@ -1,0 +1,615 @@
+{
+ "photo": {
+  "file": "beach-day.jpg",
+  "width": 1250,
+  "height": 930
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 731
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "child with a bucket",
+   "kind": "actor",
+   "what": "child",
+   "typical_height_m": 1.2,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "crab",
+   "kind": "actor",
+   "what": "crab",
+   "typical_height_m": 0.1,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "dolphin",
+   "kind": "actor",
+   "what": "dolphin",
+   "typical_height_m": 2.5,
+   "moves": "swims"
+  },
+  {
+   "index": 3,
+   "name": "child with a swim ring",
+   "kind": "actor",
+   "what": "child",
+   "typical_height_m": 1.2,
+   "moves": "swims"
+  },
+  {
+   "index": 4,
+   "name": "sailing boat",
+   "kind": "actor",
+   "what": "sailing boat",
+   "typical_height_m": 6.0,
+   "moves": "floats"
+  },
+  {
+   "index": 5,
+   "name": "gull left",
+   "kind": "actor",
+   "what": "gull",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 6,
+   "name": "gull right",
+   "kind": "actor",
+   "what": "gull",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 7,
+   "name": "sandcastle",
+   "kind": "scenery",
+   "what": "sandcastle",
+   "typical_height_m": 0.5,
+   "moves": "fixed"
+  },
+  {
+   "index": 8,
+   "name": "parasol",
+   "kind": "scenery",
+   "what": "parasol",
+   "typical_height_m": 2.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 9,
+   "name": "ball",
+   "kind": "prop",
+   "what": "beach ball",
+   "typical_height_m": 0.3,
+   "moves": "fixed"
+  },
+  {
+   "index": 10,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 11,
+   "name": "cloud",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.325,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.315
+    ],
+    [
+     0.0,
+     0.315
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "water",
+   "label": "sea",
+   "polygon": [
+    [
+     0.0,
+     0.33
+    ],
+    [
+     1.0,
+     0.33
+    ],
+    [
+     1.0,
+     0.61
+    ],
+    [
+     0.0,
+     0.61
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "sand",
+   "polygon": [
+    [
+     0.0,
+     0.625
+    ],
+    [
+     1.0,
+     0.625
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "child with a bucket",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "crab",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "dolphin",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "child with a swim ring",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "sailing boat",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "gull left",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "gull right",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "sandcastle",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "parasol",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "ball",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/11.png",
+   "name": "cloud",
+   "kind": "scenery"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.042,
+    0.019
+   ],
+   [
+    0.992,
+    0.072
+   ],
+   [
+    0.962,
+    0.976
+   ],
+   [
+    0.0,
+    0.949
+   ]
+  ],
+  "actors": [
+   {
+    "name": "child with a bucket",
+    "box": [
+     0.141,
+     0.632,
+     0.308,
+     0.965
+    ],
+    "seed": [
+     0.211,
+     0.81
+    ],
+    "regions": {
+     "head": [
+      0.204,
+      0.651
+     ],
+     "middle": [
+      0.211,
+      0.81
+     ],
+     "lower": [
+      0.195,
+      0.948
+     ]
+    }
+   },
+   {
+    "name": "crab",
+    "box": [
+     0.417,
+     0.785,
+     0.573,
+     0.943
+    ],
+    "seed": [
+     0.494,
+     0.88
+    ],
+    "regions": {
+     "head": [
+      0.436,
+      0.811
+     ],
+     "middle": [
+      0.494,
+      0.904
+     ],
+     "lower": [
+      0.55,
+      0.922
+     ]
+    }
+   },
+   {
+    "name": "dolphin",
+    "box": [
+     0.447,
+     0.301,
+     0.67,
+     0.537
+    ],
+    "seed": [
+     0.565,
+     0.384
+    ],
+    "regions": {
+     "head": [
+      0.564,
+      0.321
+     ],
+     "middle": [
+      0.559,
+      0.372
+     ],
+     "lower": [
+      0.479,
+      0.514
+     ]
+    }
+   },
+   {
+    "name": "child with a swim ring",
+    "box": [
+     0.724,
+     0.465,
+     0.876,
+     0.611
+    ],
+    "seed": [
+     0.799,
+     0.525
+    ],
+    "regions": {
+     "head": [
+      0.799,
+      0.486
+     ],
+     "middle": [
+      0.797,
+      0.544
+     ],
+     "lower": [
+      0.799,
+      0.588
+     ]
+    }
+   },
+   {
+    "name": "sailing boat",
+    "box": [
+     0.168,
+     0.234,
+     0.347,
+     0.539
+    ],
+    "seed": [
+     0.247,
+     0.495
+    ],
+    "regions": {
+     "head": [
+      0.249,
+      0.253
+     ],
+     "middle": [
+      0.248,
+      0.424
+     ],
+     "lower": [
+      0.246,
+      0.472
+     ]
+    }
+   },
+   {
+    "name": "gull left",
+    "box": [
+     0.336,
+     0.106,
+     0.452,
+     0.17
+    ],
+    "seed": [
+     0.394,
+     0.15
+    ],
+    "regions": {
+     "head": [
+      0.376,
+      0.124
+     ],
+     "middle": [
+      0.396,
+      0.152
+     ],
+     "lower": [
+      0.438,
+      0.153
+     ]
+    }
+   },
+   {
+    "name": "gull right",
+    "box": [
+     0.649,
+     0.162,
+     0.765,
+     0.221
+    ],
+    "seed": [
+     0.709,
+     0.205
+    ],
+    "regions": {
+     "head": [
+      0.686,
+      0.176
+     ],
+     "middle": [
+      0.707,
+      0.202
+     ],
+     "lower": [
+      0.75,
+      0.204
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "sea under the sailing boat",
+    "seed": [
+     0.141,
+     0.56
+    ]
+   },
+   {
+    "name": "sea by the dolphin",
+    "seed": [
+     0.452,
+     0.52
+    ]
+   },
+   {
+    "name": "sand under the child",
+    "seed": [
+     0.211,
+     0.975
+    ]
+   },
+   {
+    "name": "sky",
+    "seed": [
+     0.537,
+     0.12
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "sandcastle",
+    "kind": "scenery",
+    "box": [
+     0.66,
+     0.632,
+     0.84,
+     0.917
+    ],
+    "seed": [
+     0.751,
+     0.829
+    ]
+   },
+   {
+    "name": "parasol",
+    "kind": "scenery",
+    "box": [
+     0.82,
+     0.592,
+     1.0,
+     0.944
+    ],
+    "seed": [
+     0.912,
+     0.647
+    ]
+   },
+   {
+    "name": "ball",
+    "kind": "prop",
+    "box": [
+     0.316,
+     0.86,
+     0.391,
+     0.963
+    ],
+    "seed": [
+     0.353,
+     0.911
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.787,
+     0.0,
+     1.0,
+     0.27
+    ],
+    "seed": [
+     0.901,
+     0.12
+    ]
+   },
+   {
+    "name": "cloud",
+    "kind": "scenery",
+    "box": [
+     0.065,
+     0.069,
+     0.291,
+     0.21
+    ],
+    "seed": [
+     0.229,
+     0.135
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "painted sun with rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.787,
+     0.0,
+     1.0,
+     0.27
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a black painted smile"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a black smile"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "a black mouth line"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "a black smile"
+  },
+  {
+   "actor": 5,
+   "mouth": false,
+   "note": "two wing strokes, no face"
+  },
+  {
+   "actor": 6,
+   "mouth": false,
+   "note": "two wing strokes, no face"
+  }
+ ],
+ "profile": [
+  "movement: all kinds (walks on sand, swims, floats, flies)",
+  "scenery: beach with sea, sand and sky as painted bands",
+  "painted figures on painted ground, no paper between them",
+  "table on all sides: paper-crop case",
+  "light source: sun"
+ ],
+ "media": "poster paint",
+ "age": "about 5 to 6",
+ "seed": 167
+}

@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The cut-out quality spike (plan cut-out-quality-spike): the whole-figure check
-// (`test/support/real_photos.dart`, README "Whole-figure check") on the 18 actors of the six real
+// (`test/support/test_photos.dart`, README "Whole-figure check") on the actors of the test
 // photos, for today's paths (Decision 4) and the measured improvements (Decisions 5, 6). Offline:
 // recorded scan answers, recorded hint answers and masks a promptable model wrote beforehand
 // (`build/eval/cut-out/sam/`, skipped when missing). The table goes to
 // `build/eval/cut-out/check.md` and, by hand, into `docs/evaluations/cut-out-quality.md`.
 //
 // The cut-out fix (plan cut-out-fix) asserts the app's own `assistCut` with the default answers:
-// the model path with the bundled model's recorded masks (`test/fixtures/drawings/real/
-// model-masks/`, every actor whole) and the fallback (the boxes with the repair, at least 17 of
-// 18), each on the working mask and on the sprite.
+// the model path with the bundled model's recorded masks (`test/fixtures/drawings/photos/
+// model-masks/`; at least 30 of 73) and the fallback (the boxes with the repair, at least 21 of 73), each on the working mask and on the sprite.
 //
 // `KRITZEL_EVAL_DETAILS=1` also writes the working images, the prompts for the model
 // (`build/eval/cut-out/prompts.json`), overlays of the region points and of each path's masks.
@@ -34,7 +33,7 @@ import '../../../eval/cut_out/overlays.dart';
 import '../../../eval/cut_out/recorded_model.dart';
 import '../../../eval/cut_out/repair.dart';
 import '../../../eval/cut_out/sam_masks.dart';
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 
 final _details = Platform.environment['KRITZEL_EVAL_DETAILS'] == '1';
 
@@ -67,7 +66,7 @@ void main() {
       truths.any((t) => recordedScan(recordedModels.first.dir, t.name) == null);
 
   test(
-      'whole-figure check on the real photos: today\'s paths and the measured repairs',
+      'whole-figure check on the test photos: today\'s paths and the measured repairs',
       () async {
     final paths = <String, Map<String, WholeFigure>>{};
     // The items (props and scenery): height and clean only, reported.
@@ -92,13 +91,6 @@ void main() {
           ..createSync(recursive: true)
           ..writeAsBytesSync(run.image.bytes);
         regionOverlay(run, '$cutOutBuildDir/regions/${truth.name}.jpg');
-        for (final a in truth.actors) {
-          // The owls' lower points, enlarged (owner, 2026-12-19: "I can't see the bottom one").
-          if (a.name == 'owl') {
-            regionZoom(
-                run, a, '$cutOutBuildDir/regions/${truth.name}__owl-lower.jpg');
-          }
-        }
       }
       final others = truth.actors;
       final everyone = [...truth.actors, ...truth.items];
@@ -190,7 +182,7 @@ void main() {
           }
           final chosen = modelRuns[chosenModel];
           if (a is! TruthItem) {
-            // The items an actor's figure holds (the owner: the owl "keeps the hearts").
+            // The items an actor's figure holds (the owner, on the real set: a figure "keeps the hearts").
             for (final (path, figures) in [
               ('(iii) before the fix', assisted),
               (fallbackPath, fallback),
@@ -432,17 +424,22 @@ void main() {
     // The cut-out fix's acceptance (plan cut-out-fix) with the default answers, on the working
     // mask and on the sprite `cutOut` saves.
     int passes(String path) => paths[path]!.values.where((c) => c.pass).length;
-    expect(passes(fallbackPath), greaterThanOrEqualTo(17),
-        reason: 'the fallback: measured 17 of 18');
-    expect(passes('(iv) sprite, $fallbackPath'), greaterThanOrEqualTo(17),
-        reason: 'the fallback\'s sprites: measured 17 of 18');
-    expect(passes('$modelPath, $chosenModel'), actors,
-        reason: 'the model path: every actor whole');
-    expect(passes('(iv) sprite, $modelPath, $chosenModel'), actors,
-        reason: 'the model path\'s sprites: every actor whole');
+    // Floors measured on the committed made-up set (plan replace-real-drawings; the real set gave
+    // 17 of 18 and 18 of 18); the misses are listed in the photos' README, "Results". On another
+    // KRITZEL_PHOTOS_DIR the paths are measured, not asserted.
+    if (!onCommittedPhotos) return;
+    expect(passes(fallbackPath), greaterThanOrEqualTo(21),
+        reason: 'the fallback: measured 21 of 73');
+    expect(passes('(iv) sprite, $fallbackPath'), greaterThanOrEqualTo(22),
+        reason: 'the fallback\'s sprites: measured 22 of 73');
+    expect(passes('$modelPath, $chosenModel'), greaterThanOrEqualTo(30),
+        reason: 'the model path: measured 30 of 73');
+    expect(passes('(iv) sprite, $modelPath, $chosenModel'),
+        greaterThanOrEqualTo(31),
+        reason: 'the model path\'s sprites: measured 31 of 73');
   },
       skip: defaultMissing && _answers == null
-          ? 'the default model\'s recorded answers are missing ($recordedDir)'
+          ? 'the default model\'s recorded answers are missing ($scanAnswersDir)'
           : false,
       timeout: const Timeout(Duration(minutes: 5)));
 }

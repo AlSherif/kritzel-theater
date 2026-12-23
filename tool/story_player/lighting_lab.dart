@@ -41,7 +41,7 @@ import 'bench_summary.dart';
 /// screen recording), with `LIGHTING_MOTION` lines.
 const _autoDefine = String.fromEnvironment('LIGHTING_LAB_AUTO');
 
-/// The folder with the six real sheets and `lights.json`
+/// The folder with the test photos' sheets and `lights.json`
 /// (`KRITZEL_LIGHT_SHEETS=1 flutter test test/eval/lighting/light_tags_test.dart` writes it to
 /// `build/eval/lighting`); without it, `lighting/` in the app's documents folder.
 const _dirDefine = String.fromEnvironment('LIGHTING_DIR');
@@ -56,7 +56,7 @@ const _onlyDefine = String.fromEnvironment('LIGHTING_TOUR_ONLY');
 /// drawing).
 typedef _Source = ({LightSourceKind kind, bool shining, ui.Rect box});
 
-/// A backdrop choice: the demo meadow, paper, or a real sheet.
+/// A backdrop choice: the demo meadow, paper, or a test photo's sheet.
 typedef _Backdrop = ({String label, String? demo, String? sheet});
 
 /// The lab's figures: three demo figures standing at a quarter, the middle and three quarters.
@@ -173,7 +173,7 @@ class LightingLabGame extends FlameGame {
 }
 
 /// The lighting lab (plan lighting-spike, T2–T5): the owner's lighting ideas of 2026-12-19 as
-/// prototypes on the demo meadow, paper or the six real sheets, with three demo figures; frame
+/// prototypes on the demo meadow, paper or the test photos' sheets, with three demo figures; frame
 /// times under the stage.
 class LightingLab extends StatefulWidget {
   const LightingLab({super.key, this.measured});
@@ -1027,12 +1027,12 @@ class _LightingLabState extends State<LightingLab> {
       await hold(name);
     }
 
-    // 1 Glows per kind, day and night, paper and crayon (the demo meadow's sun; the girl's
-    // lamps; the corner moon and stars).
+    // 1 Glows per kind, day and night, paper and crayon (the demo meadow's sun; the kitchen's
+    // lamp and candle; the night camp's fire, moon and stars).
     for (final backdrop in [
       'Demo meadow',
-      'girl-in-her-room',
-      'family-on-meadow-sideways'
+      'boy-in-the-kitchen',
+      'night-camp-with-moon'
     ]) {
       if (!_backdrops.any((b) => b.label == backdrop)) continue;
       await _setBackdrop(backdrop);
@@ -1072,8 +1072,8 @@ class _LightingLabState extends State<LightingLab> {
     // 3 Night by brightness: flat multiply vs. by brightness, paper and crayon.
     for (final backdrop in [
       'Demo meadow',
-      'animals-in-enclosures',
-      'girl-in-her-room'
+      'sea-animals-in-tanks',
+      'boy-in-the-kitchen'
     ]) {
       if (!_backdrops.any((b) => b.label == backdrop)) continue;
       await _setBackdrop(backdrop);
@@ -1134,7 +1134,7 @@ class _LightingLabState extends State<LightingLab> {
       }, settle: 2.6);
     }
     final sheet = _backdrops
-        .where((b) => b.label.startsWith('family-on-meadow'))
+        .where((b) => b.label.startsWith('pony-under-a-rainbow'))
         .firstOrNull;
     if (sheet != null) {
       await _setBackdrop(sheet.label);

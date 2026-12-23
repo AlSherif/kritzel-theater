@@ -19,8 +19,8 @@ import '../ai_scan_eval.dart' show RecordingClient;
 
 // The toolkit with the AI (plan looks-spike, Decision 5): can the writer's models pick a
 // scene's looks from the draft definitions' ids and fill the toolkit's parameters so that the
-// result fits the scene? Twelve scene descriptions, text only (eight scenes of the story spike's
-// and the modifiers spike's stored stories, four written here), one request per scene and model
+// result fits the scene? Twelve scene descriptions, text only (written here: eight on the made-up
+// test photos, four on the demo meadow), one request per scene and model
 // through the app's own gateway and client (`data_collection: deny`, the kid-safe preamble);
 // the key comes from the environment only and is never written. Each answer is scored
 // automatically (valid, ids known, toolkit values within the ranges, at most two toolkit uses)
@@ -44,60 +44,97 @@ typedef LookScene = ({
   String text,
 });
 
-/// The stored scenes: (id, file, scene index: 0 first, -1 last, else that index, tone).
-const _stored = [
-  (
-    'storm',
-    'docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/meadow-storm-c.story.json',
-    1,
-    'exciting'
-  ),
-  (
-    'lamp-box',
-    'docs/evaluations/story-generation/scripts/meta-muse-ember-1.1-high/room-box-c.story.json',
-    -1,
-    'funny'
-  ),
-  (
-    'spooky-fence',
-    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/animals-in-enclosures__tone-spooky-c.story.json',
-    0,
-    'spooky'
-  ),
-  (
-    'bedtime',
-    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/girl-in-her-room__tone-calm-c.story.json',
-    0,
-    'calm'
-  ),
-  (
-    'dance',
-    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/family-on-meadow-sideways__tone-funny-c.story.json',
-    0,
-    'funny'
-  ),
-  (
-    'owl-branch',
-    'docs/evaluations/story-modifiers/scripts/meta-muse-ember-1.1-low/painted-owl-on-branch__tone-exciting-c.story.json',
-    0,
-    'exciting'
-  ),
-  (
-    'cat-song',
-    'docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__tone-sadHopeful-r2-write.story.json',
-    -1,
-    'sadHopeful'
-  ),
-  (
-    'grey-day',
-    'docs/evaluations/story-modifiers/round-2/scripts/anthropic-claude-haiku-5.5-low/cat-by-tree-sideways__tone-unbearablyBoring-r2-write.story.json',
-    0,
-    'unbearablyBoring'
-  ),
-];
-
-/// The four scenes written for the spike (Decision 5).
+/// The scenes written for the spike (Decision 5): eight on the made-up test photos (they replaced
+/// the eight scenes taken from stored stories on the real drawings; plan replace-real-drawings)
+/// and four on the demo meadow.
 const List<LookScene> writtenScenes = [
+  (
+    id: 'storm',
+    source: 'written',
+    tone: 'exciting',
+    backdrop: 'knights-and-dragon-sideways',
+    roles: ['Ritter Rot', 'Ritter Gelb', 'Drache'],
+    text: 'Erzähler: Dunkle Wolken ziehen über die Burg, der Wind heult. Ritter Rot: '
+        '"Ein Gewitter! Schnell, unter das Tor!" Erzähler: Ein Blitz zuckt, der '
+        'Donner kracht. Drache: "Keine Angst, ich halte meine Flügel über euch!" '
+        'Ritter Gelb: "Der Drache ist ja ein Regenschirm!"',
+  ),
+  (
+    id: 'lamp-box',
+    source: 'written',
+    tone: 'funny',
+    backdrop: 'boy-in-the-kitchen',
+    roles: ['Ben', 'Mieze'],
+    text: 'Erzähler: Ben findet eine Kiste unter dem Küchentisch. Ben: "Was ist da '
+        'drin?" Erzähler: Er hebt den Deckel, und die Deckenlampe geht flackernd an '
+        'und aus. Mieze: "Miau! Das war ich, ich bin auf den Schalter gesprungen!" '
+        'Ben: "Du Lichtzauberin!"',
+  ),
+  (
+    id: 'spooky-fence',
+    source: 'written',
+    tone: 'spooky',
+    backdrop: 'sea-animals-in-tanks',
+    roles: ['Krake', 'Krebs', 'Seestern'],
+    text: 'Erzähler: Im Aquarium wird es dunkel, nur das Wasser schimmert grün. Krebs '
+        '(flüstert): "Hast du das gehört? Da klopft etwas an die Scheibe." Krake: '
+        '"Ich schaue mit allen acht Armen nach." Seestern: "Hu, mir ist ganz '
+        'gruselig."',
+  ),
+  (
+    id: 'bedtime',
+    source: 'written',
+    tone: 'calm',
+    backdrop: 'boy-in-the-kitchen',
+    roles: ['Ben', 'Mieze'],
+    text: 'Erzähler: Draußen scheint der Mond durch das Küchenfenster. Ben gähnt und '
+        'trinkt seine warme Milch. Ben: "Gute Nacht, Mieze." Mieze: "Schnurr, gute '
+        'Nacht, Ben." Erzähler: Die Lampe wird leiser und leiser, bis nur noch der '
+        'Mond leuchtet.',
+  ),
+  (
+    id: 'dance',
+    source: 'written',
+    tone: 'funny',
+    backdrop: 'pony-under-a-rainbow',
+    roles: ['Pony', 'Sonne'],
+    text: 'Erzähler: Die Sonne lacht über der Wiese. Pony: "Heute tanze ich unter dem '
+        'Regenbogen!" Erzähler: Das Pony hüpft von links nach rechts und stolpert '
+        'über eine Blume. Sonne: "Hoppla! Noch einmal, mit Schwung!" Pony: "Tralala, '
+        'ich bin ein Tanzpony!"',
+  ),
+  (
+    id: 'balloon-ride',
+    source: 'written',
+    tone: 'exciting',
+    backdrop: 'painted-elephant-with-balloons',
+    roles: ['Emil', 'Vogel'],
+    text: 'Erzähler: Emil der Elefant hält fünf bunte Ballons. Ein Windstoß kommt, und '
+        'seine Füße heben vom Boden ab. Emil: "Hilfe, ich fliege!" Vogel: "Halt dich '
+        'fest, ich zeige dir den Weg zurück!" Erzähler: Die Ballons tragen Emil hoch '
+        'über das Gras.',
+  ),
+  (
+    id: 'dog-song',
+    source: 'written',
+    tone: 'sadHopeful',
+    backdrop: 'dog-on-a-rug-sideways',
+    roles: ['Bello'],
+    text: 'Erzähler: Bello liegt auf seinem Teppich, der Napf ist leer und der Ball '
+        'verschwunden. Bello: "Niemand spielt heute mit mir." Erzähler: Da rollt der '
+        'Ball langsam unter dem Sofa hervor. Bello: "Da bist du ja! Vielleicht wird '
+        'es doch noch ein schöner Tag."',
+  ),
+  (
+    id: 'grey-day',
+    source: 'written',
+    tone: 'unbearablyBoring',
+    backdrop: 'dog-on-a-rug-sideways',
+    roles: ['Bello'],
+    text: 'Erzähler: Bello liegt auf dem Teppich. Bello: "Ich zähle die Streifen. Eins. '
+        'Zwei. Drei." Erzähler: Draußen ist es grau. Der Knochen liegt da, wo er '
+        'gestern lag. Bello: "Vier. Fünf. Immer noch fünf Streifen."',
+  ),
   (
     id: 'magic-burst',
     source: 'written',
@@ -141,65 +178,8 @@ const List<LookScene> writtenScenes = [
   ),
 ];
 
-/// The sheet the lab shows for a stored story's drawing.
-String _backdropOf(String drawing) {
-  final m = RegExp(r'^plate:([a-z-]+)').firstMatch(drawing);
-  if (m != null) return m.group(1)!;
-  final s = RegExp(r'^([a-z-]+)/').firstMatch(drawing);
-  return s?.group(1) ?? 'Demo meadow';
-}
-
-/// The twelve scenes: the eight stored ones, read from their story files, and the four written.
-List<LookScene> lookScenes() => [
-      for (final (id, file, index, tone) in _stored)
-        _storedScene(id, file, index, tone),
-      ...writtenScenes,
-    ];
-
-LookScene _storedScene(String id, String file, int index, String tone) {
-  final json =
-      jsonDecode(File(file).readAsStringSync()) as Map<String, Object?>;
-  final story = (json['story'] ?? json) as Map<String, Object?>;
-  final script = (story['content']! as Map)['script'] as Map<String, Object?>;
-  final scenes = script['scenes']! as List;
-  final scene = scenes[index < 0 ? scenes.length + index : index]!
-      as Map<String, Object?>;
-  final names = {
-    for (final c in script['cast']! as List)
-      (c as Map)['id'] as String: c['name'] as String,
-  };
-  final backdrop = scene['backdrop'] as Map<String, Object?>?;
-  final drawing = '${backdrop?['drawing'] ?? backdrop?['screen'] ?? ''}';
-  final lines = <String>[];
-  for (final step in scene['timeline']! as List) {
-    final s = step as Map<String, Object?>;
-    switch (s['type']) {
-      case 'say':
-        final speaker = s['speaker'] as Map<String, Object?>?;
-        final who = speaker?['type'] == 'role'
-            ? names[speaker!['role']] ?? 'Someone'
-            : 'Narrator';
-        lines.add('$who: ${s['text']}');
-      case 'stageEffect':
-        lines.add('(stage: ${s['kind']})');
-    }
-    if (lines.length >= 10) break;
-  }
-  final onStage = [
-    for (final r in (scene['onStage'] as List?) ?? const [])
-      names[(r as Map)['role']] ?? '${r['role']}',
-  ];
-  return (
-    id: id,
-    source: file,
-    tone: tone,
-    backdrop: _backdropOf(drawing),
-    roles: onStage.isEmpty
-        ? names.values.take(3).toList()
-        : onStage.take(3).toList(),
-    text: lines.join('\n'),
-  );
-}
+/// The twelve scenes, all written.
+List<LookScene> lookScenes() => writtenScenes;
 
 /// The renderers the writer may pick a variant for.
 const variantRenderers = [

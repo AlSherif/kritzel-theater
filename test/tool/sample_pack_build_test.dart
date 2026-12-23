@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The sample pack's build tool (tool/sample_stories) as a dry run: one real photo, a fake
+// The sample pack's build tool (tool/sample_stories) as a dry run: one made-up photo, a fake
 // writer (no request leaves the machine), the pack written to a temporary folder and installed
 // by the app's sample install into fresh libraries.
 
@@ -47,40 +47,40 @@ final class _Memory implements SampleMemory {
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
-  test('builds a pack from a real photo that the app installs', () async {
+  test('builds a pack from a test photo that the app installs', () async {
     final temp = await Directory.systemTemp.createTemp('sample_pack_build');
     final libs = await SampleLibraries.open(Directory('${temp.path}/build'));
-    final cat = photoRecipe('sample-cat');
+    final dog = photoRecipe('sample-dog');
     const set = StageSetRecipe(
-        'sample-set-cat', [(drawing: 'sample-cat', alsoOut: {})]);
+        'sample-set-dog', [(drawing: 'sample-dog', alsoOut: {})]);
     const story = StoryRecipe('sample-story-test',
-        stageSet: 'sample-set-cat',
+        stageSet: 'sample-set-dog',
         tone: 'calm',
         prompts: {
-          'de': 'Die Katze schläft ein.',
-          'en': 'The cat falls asleep.'
+          'de': 'Der Hund schläft ein.',
+          'en': 'The dog falls asleep.'
         });
     final out = Directory('${temp.path}/pack');
     try {
-      final drawings = await buildSampleDrawings(photos: [cat]);
+      final drawings = await buildSampleDrawings(photos: [dog]);
       final drawing = drawings.single;
       // The recorded scan's four findings, each cut out under its fixed id.
       expect([for (final c in drawing.cutOuts) c.id.value],
-          ['sample-cat-0', 'sample-cat-1', 'sample-cat-2', 'sample-cat-3']);
-      // The cat set takes out every cut-out: its plate is the automatic one.
-      expect(drawing.plates.single.id.value, 'sample-cat-plate');
+          ['sample-dog-0', 'sample-dog-1', 'sample-dog-2', 'sample-dog-3']);
+      // The dog set takes out every cut-out: its plate is the automatic one.
+      expect(drawing.plates.single.id.value, 'sample-dog-plate');
 
       await installDrawings(libs, drawings);
       // Named by the recorded scan when installed, as the review names them.
-      expect((await libs.drawings.figure(const FigureId('sample-cat-0')))?.name,
-          'die kleine Katze');
+      expect((await libs.drawings.figure(const FigureId('sample-dog-0')))?.name,
+          'der Hund');
       final sets = await makeStageSets(libs, recipes: [set]);
       final screen = sets.single.screens.single;
       expect(screen.figures, hasLength(4));
       expect((screen.base as PlateScreenBase).plate,
-          const FigureRef('sample-cat-plate'));
+          const FigureRef('sample-dog-plate'));
 
-      final author = FakeScriptAuthor(title: 'Gute Nacht, Katze');
+      final author = FakeScriptAuthor(title: 'Gute Nacht, Hund');
       final answers = Directory('${temp.path}/answers');
       final spent = await writeStories(libs, author, answers, recipes: [story]);
       expect(author.requests, hasLength(2));
@@ -94,7 +94,7 @@ void main() {
           ['sample-story-test-de', 'sample-story-test-en']);
       expect(stories.first.marks, [SystemMark.sample]);
       expect(stories.first.origin, ResourceOrigin.demo);
-      expect(stories.first.sources, [const DrawingId('sample-cat')]);
+      expect(stories.first.sources, [const DrawingId('sample-dog')]);
 
       writePack(out,
           drawings: drawings,
@@ -132,11 +132,11 @@ void main() {
         expect(done, manifest.ids);
         expect(
             await drawingLibrary.figures(
-                drawing: const DrawingId('sample-cat')),
+                drawing: const DrawingId('sample-dog')),
             hasLength(4));
         final installed =
             await storyLibrary.story(const StoryId('sample-story-test-en'));
-        expect(installed?.title, 'Gute Nacht, Katze');
+        expect(installed?.title, 'Gute Nacht, Hund');
       } finally {
         await drawingLibrary.close();
         await stageSets.close();

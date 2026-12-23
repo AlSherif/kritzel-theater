@@ -13,11 +13,11 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart'
     show FigureParts, PartFinding;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'mouths_eval.dart';
 
-/// The mouths' live check's dry run (plan mouths, T5): the whole harness on one real photo
+/// The mouths' live check's dry run (plan mouths, T5): the whole harness on one test photo
 /// against a fake OpenRouter (a per-figure answer with a mouth, a per-drawing answer without
 /// one, the recorded scan for the chain), checking the privacy field, the counts against a
 /// truth, the choice and the report. Runs in every `flutter test`; nothing leaves the machine.
@@ -27,9 +27,9 @@ http.Response _json(Object body) => http.Response(jsonEncode(body), 200,
     headers: {'content-type': 'application/json; charset=utf-8'});
 
 String _recordedScan(String photo) {
-  final record = jsonDecode(
-      File('docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal/$photo.json')
-          .readAsStringSync()) as Map<String, Object?>;
+  final record =
+      jsonDecode(File('$scanAnswersDir/$photo.json').readAsStringSync())
+          as Map<String, Object?>;
   final raw = record['raw'];
   return raw is String ? raw : jsonEncode(raw);
 }
@@ -45,7 +45,8 @@ Map<String, Object?> _part(String label) => {
 
 void main() {
   test('the mouths check\'s harness against a fake OpenRouter', () async {
-    final cat = loadTruth().firstWhere((p) => p.name == 'cat-by-tree-sideways');
+    final dog =
+        loadTruth().firstWhere((p) => p.name == 'dog-on-a-rug-sideways');
     final schemas = <String>[];
     final fake = MockClient((request) async {
       expect(request.headers['Authorization'], 'Bearer $_fakeKey');
@@ -55,7 +56,7 @@ void main() {
           as Map)['name']! as String;
       schemas.add(schema);
       final content = switch (schema) {
-        'drawing_analysis' => _recordedScan('cat-by-tree-sideways'),
+        'drawing_analysis' => _recordedScan('dog-on-a-rug-sideways'),
         'figure_parts' => jsonEncode({
             'parts': [_part('tail'), _part('ear')],
             'mouth': [0.4, 0.3, 0.55, 0.36],
@@ -89,7 +90,7 @@ void main() {
     addTearDown(() => out.delete(recursive: true));
     final config = MouthsEvalConfig(
       apiKey: _fakeKey,
-      photos: [cat],
+      photos: [dog],
       rounds: 1,
       reportPath: '${out.path}/mouths.md',
       rawDir: '${out.path}/raw',
@@ -97,15 +98,15 @@ void main() {
     final result = await runMouthsEvaluation(config,
         http: () => RecordingClient(fake, _fakeKey),
         truth: {
-          'cat-by-tree-sideways': {0: true},
+          'dog-on-a-rug-sideways': {0: true},
         });
 
-    // One cut-out actor (the cat), asked per figure and per drawing, then the chain.
+    // One cut-out actor (the dog), asked per figure and per drawing, then the chain.
     expect(result.perFigure.answers, hasLength(1));
     expect(result.perFigure.answers.single.hasMouth, isTrue);
     expect(result.perDrawing.answers.single.hasMouth, isFalse);
     final f = mouthCounts(result.perFigure, {
-      'cat-by-tree-sideways': {0: true}
+      'dog-on-a-rug-sideways': {0: true}
     });
     expect((f.found, f.missed, f.inside), (1, 0, 1));
     // Per drawing missed the one mouth and found half the parts: per figure stays.

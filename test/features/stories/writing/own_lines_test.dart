@@ -7,9 +7,9 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 void main() {
   group('parseOwnLines', () {
     test('Name: text lines, in order, blank lines left out', () {
-      expect(parseOwnLines('Hoppel: Wer spielt mit?\n\n  Quaki:  Ich!  \n'), [
+      expect(parseOwnLines('Hoppel: Wer spielt mit?\n\n  Flitzi:  Ich!  \n'), [
         const OwnLine('Hoppel', 'Wer spielt mit?'),
-        const OwnLine('Quaki', 'Ich!'),
+        const OwnLine('Flitzi', 'Ich!'),
       ]);
     });
 

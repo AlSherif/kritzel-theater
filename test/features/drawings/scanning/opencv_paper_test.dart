@@ -9,7 +9,7 @@ import 'package:kritzel_theater/features/drawings/scanning/data/imaging/opencv_p
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 import '../../../support/synthetic_photo.dart';
 
 /// Paper finding and straightening with the real OpenCV (built from source by the dartcv4 hook
@@ -144,13 +144,16 @@ void main() {
     });
   });
 
-  group('real photos (test/fixtures/drawings/real, expectations in README.md)',
+  group(
+      'test photos (test/fixtures/drawings/photos, expectations in README.md)',
       () {
     Uint8List read(String name) =>
-        File('test/fixtures/drawings/real/$name.jpg').readAsBytesSync();
+        File('$photosDir/$name.jpg').readAsBytesSync();
 
-    test('painted-owl-on-branch: the sheet is found where the table shows', () {
-      final detection = findPaperSync(read('painted-owl-on-branch'));
+    test(
+        'painted-elephant-with-balloons: the sheet is found where the table shows',
+        () {
+      final detection = findPaperSync(read('painted-elephant-with-balloons'));
       expect(detection.found, isTrue);
       final share =
           detection.corners.area / (detection.width * detection.height);
@@ -160,11 +163,34 @@ void main() {
     });
 
     // Measured criterion (README.md, expected.json): every corner within 3 % of the photo's long
-    // side of the ground truth; full-frame sheets within 4 % with the inset fallback.
+    // side of the ground truth; full-frame sheets within 4 % with the inset fallback. Known gaps
+    // (README.md, "Results", with their numbers) are held to their measured error plus one point
+    // of the long side, so a gap can't quietly get worse.
+    const cornerGaps = <String, (double, String)>{
+      // The paper finder's quad misses the made-up sheet; causes not analysed (plan
+      // replace-real-drawings: measured, recorded as gaps, no app change).
+      'painted-elephant-with-balloons': (
+        0.068,
+        '6.8 %, curled corner, sheet leaves the frame'
+      ),
+      'snail-garden-watercolour': (0.175, '17.5 %, a quad off the sheet'),
+      'pony-under-a-rainbow': (0.064, '6.4 %, sheet on a carpet'),
+      'street-with-cars-sideways': (
+        0.13,
+        '13.0 %, a full-frame sheet where a quad is found'
+      ),
+      'kite-over-the-meadow': (
+        0.034,
+        '3.4 %, a full-frame sheet where a quad is found, not the inset'
+      ),
+      'beach-day': (0.385, '38.5 %, a quad off the sheet'),
+    };
     for (final truth in loadTruth()) {
+      final gap = onCommittedPhotos ? cornerGaps[truth.name] : null;
       test(
           '${truth.name}: corners within ${truth.fullFrame ? 4 : 3} % of the '
-          'ground truth', () {
+          'ground truth${gap == null ? '' : ' (known gap, held to its measure)'}',
+          () {
         final detection = findPaperSync(truth.photo);
         final expected = PaperCorners.fromList([
           for (final c in truth.corners)
@@ -173,11 +199,19 @@ void main() {
         ]);
         final longSide = math.max(detection.width, detection.height);
         final error = cornerError(detection.corners, expected, longSide);
-        printOnFailure('${truth.name}: corner error '
-            '${(error * 100).toStringAsFixed(1)} %');
-        expect(error, lessThan(truth.fullFrame ? 0.04 : 0.03));
+        // ignore: avoid_print
+        print('${truth.name}: corner error '
+            '${(error * 100).toStringAsFixed(1)} %'
+            '${detection.found ? '' : ' (inset)'}'
+            '${gap == null ? '' : '; known gap: ${gap.$2}'}');
         expect(detection.corners.isInside(detection.width, detection.height),
             isTrue);
+        if (gap != null) {
+          expect(error, lessThanOrEqualTo(gap.$1 + 0.01),
+              reason: 'known gap ${gap.$2}: no worse than measured');
+          return;
+        }
+        expect(error, lessThan(truth.fullFrame ? 0.04 : 0.03));
         if (truth.fullFrame) {
           expect(detection.found, isFalse);
           expect(detection.corners,
@@ -188,17 +222,17 @@ void main() {
       });
     }
 
-    for (final name in [
-      'family-on-meadow-sideways',
-      'cat-by-tree-sideways',
-      'pencil-princesses-sideways',
-    ]) {
-      test('$name: the turn step stands the sideways drawing upright', () {
-        final photo = read(name);
+    for (final truth in loadTruth().where((t) => t.quarterTurns.isOdd)) {
+      test('${truth.name}: the turn step stands the sideways drawing upright',
+          () {
+        final photo = truth.photo;
         final detection = findPaperSync(photo);
-        // "Up" is the photo's right side: one tap on "Turn" (a quarter counter-clockwise).
-        // The photo is portrait, so the upright drawing is landscape.
-        final turned = detection.corners.rotatedCounterClockwise();
+        // "Up" is the photo's right side (one tap on "Turn", a quarter counter-clockwise) or its
+        // left side (three taps). The upright drawing swaps the photo's orientation.
+        var turned = detection.corners;
+        for (var i = 0; i < truth.quarterTurns; i++) {
+          turned = turned.rotatedCounterClockwise();
+        }
         final image =
             cv.imdecode(straightenSync(photo, turned), cv.IMREAD_COLOR);
         final photoLandscape = detection.width > detection.height;

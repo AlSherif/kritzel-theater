@@ -2,18 +2,19 @@
 
 import 'package:kritzel_theater/features/stories/stories.dart';
 
-// The sample pack's recipe (plan sample-stories, Decision 1): which real photos, under which
-// fixed ids, the stage sets made from them and the stories written on them, with the polish
-// each story gets after the writer (the editor's pure edit operations, recorded as code).
+// The sample pack's recipe (plan sample-stories, Decision 1; pack 2 since plan
+// replace-real-drawings): which made-up test photos, under which fixed ids, the stage sets made
+// from them and the stories written on them, with the polish each story gets after the writer
+// (the editor's pure edit operations, recorded as code).
 
 /// The sample pack's version: raise it when samples are added (a newer pack installs only its
 /// new ids; a sample already installed is never replaced).
-const samplePackVersion = 1;
+const samplePackVersion = 2;
 
 /// When the samples were made (their creation time in the libraries).
-final sampleDate = DateTime.utc(2026, 12, 20);
+final sampleDate = DateTime.utc(2026, 12, 23);
 
-/// One real photo of `test/fixtures/drawings/real` and its sample drawing's fixed [id].
+/// One made-up photo of `test/fixtures/drawings/photos` and its sample drawing's fixed [id].
 /// [familyNames]: names the family gives figures by finding index (the AI left them empty).
 final class PhotoRecipe {
   const PhotoRecipe(this.photo, this.id, {this.familyNames = const {}});
@@ -27,19 +28,19 @@ final class PhotoRecipe {
 }
 
 const photoRecipes = [
-  PhotoRecipe('family-on-meadow-sideways', 'sample-meadow', familyNames: {
-    // The AI left these empty; neutral names that match the figures (finding 1: a girl with a
-    // high ponytail, 2: a child in a blue top, 3 and 4: two small girls in pink).
-    1: 'das Mädchen mit dem hohen Zopf',
-    2: 'das Kind in Blau',
-    3: 'die kleine Schwester',
-    4: 'die ganz kleine Schwester',
+  PhotoRecipe('knights-and-dragon-sideways', 'sample-knights'),
+  PhotoRecipe('dog-on-a-rug-sideways', 'sample-dog'),
+  PhotoRecipe('painted-elephant-with-balloons', 'sample-elephant'),
+  PhotoRecipe('pencil-robots-sideways', 'sample-robots'),
+  PhotoRecipe('sea-animals-in-tanks', 'sample-tanks'),
+  PhotoRecipe('boy-in-the-kitchen', 'sample-kitchen'),
+  PhotoRecipe('boats-on-the-lake', 'sample-boats'),
+  PhotoRecipe('street-with-cars-sideways', 'sample-street', familyNames: {
+    // The AI left these empty; neutral names that match the figures (finding 9: a child on a
+    // bike, 10: a girl on the pavement).
+    9: 'das Kind auf dem Rad',
+    10: 'das Mädchen am Weg',
   }),
-  PhotoRecipe('cat-by-tree-sideways', 'sample-cat'),
-  PhotoRecipe('painted-owl-on-branch', 'sample-owl'),
-  PhotoRecipe('pencil-princesses-sideways', 'sample-princesses'),
-  PhotoRecipe('animals-in-enclosures', 'sample-animals'),
-  PhotoRecipe('girl-in-her-room', 'sample-room'),
 ];
 
 PhotoRecipe photoRecipe(String id) =>
@@ -63,27 +64,30 @@ final class StageSetRecipe {
 }
 
 const stageSetRecipes = [
-  // The sun is painted (fixed) but taken out: it plays a role (rises, sets).
-  StageSetRecipe('sample-set-meadow', [
-    (drawing: 'sample-meadow', alsoOut: {5}),
+  // The sun is drawn (fixed) but taken out: it plays a role (sets, rises).
+  StageSetRecipe('sample-set-knights', [
+    (drawing: 'sample-knights', alsoOut: {5}),
   ]),
-  StageSetRecipe('sample-set-cat', [(drawing: 'sample-cat', alsoOut: {})]),
-  StageSetRecipe('sample-set-owl', [(drawing: 'sample-owl', alsoOut: {})]),
+  StageSetRecipe('sample-set-dog', [(drawing: 'sample-dog', alsoOut: {})]),
   StageSetRecipe(
-      'sample-set-princesses', [(drawing: 'sample-princesses', alsoOut: {})]),
+      'sample-set-elephant', [(drawing: 'sample-elephant', alsoOut: {})]),
   StageSetRecipe(
-      'sample-set-animals', [(drawing: 'sample-animals', alsoOut: {})]),
-  StageSetRecipe('sample-set-room', [(drawing: 'sample-room', alsoOut: {})]),
-  // A journey over three screens.
+      'sample-set-robots', [(drawing: 'sample-robots', alsoOut: {})]),
+  StageSetRecipe('sample-set-tanks', [(drawing: 'sample-tanks', alsoOut: {})]),
   StageSetRecipe(
-      'sample-set-journey',
+      'sample-set-kitchen', [(drawing: 'sample-kitchen', alsoOut: {})]),
+  StageSetRecipe('sample-set-boats', [(drawing: 'sample-boats', alsoOut: {})]),
+  StageSetRecipe(
+      'sample-set-street', [(drawing: 'sample-street', alsoOut: {})]),
+  // A voyage over two screens: through the street, then out on the lake.
+  StageSetRecipe(
+      'sample-set-voyage',
       [
-        (drawing: 'sample-meadow', alsoOut: {5}),
-        (drawing: 'sample-animals', alsoOut: {}),
-        (drawing: 'sample-room', alsoOut: {}),
+        (drawing: 'sample-street', alsoOut: {}),
+        (drawing: 'sample-boats', alsoOut: {}),
       ],
-      title: 'Die große Reise',
-      setting: 'von der Wiese zu den Tieren und nach Hause'),
+      title: 'Die große Fahrt',
+      setting: 'durch die Stadt bis an den See'),
 ];
 
 /// A sample story, written once per language of [prompts] (or [ownLines]) on [stageSet] with
@@ -132,17 +136,17 @@ final class StoryRecipe {
 }
 
 const storyRecipes = [
-  StoryRecipe('sample-story-meadow',
-      stageSet: 'sample-set-meadow',
+  StoryRecipe('sample-story-knights',
+      stageSet: 'sample-set-knights',
       tone: 'dreamy',
       genre: 'fairyTale',
       prompts: {
-        'de': 'Die große Sonne geht am Abend unter, es wird Nacht und Sterne '
-            'funkeln. Die fünf Freunde wünschen sich etwas. Am Morgen geht die '
-            'Sonne wieder auf und es wird ein heller Tag.',
-        'en': 'The big sun sets in the evening, night falls and stars sparkle. '
-            'The five friends make a wish. In the morning the sun rises again '
-            'and it becomes a bright day.',
+        'de': 'Die Ritter und der Drache spielen bis zum Abend. Die Sonne geht '
+            'unter, es wird Nacht und Sterne funkeln. Alle wünschen sich etwas. '
+            'Am Morgen geht die Sonne wieder auf und es wird ein heller Tag.',
+        'en': 'The knights and the dragon play until evening. The sun sets, night '
+            'falls and stars sparkle. Everyone makes a wish. In the morning the sun '
+            'rises again and it becomes a bright day.',
       },
       showcases: [
         'night',
@@ -151,132 +155,169 @@ const storyRecipes = [
         'light',
         'fixed figure as a role'
       ]),
-  StoryRecipe('sample-story-cat',
-      stageSet: 'sample-set-cat',
+  StoryRecipe('sample-story-dog',
+      stageSet: 'sample-set-dog',
       tone: 'calm',
       genre: 'rhyme',
       prompts: {
-        'de':
-            'Die kleine Katze wird müde. Wolken ziehen auf, es schneit leise, '
-                'und die Herzen schweben um sie herum, bis sie einschläft.',
-        'en': 'The little cat gets sleepy. Clouds drift in, snow falls softly, '
-            'and the hearts float around her until she falls asleep.',
+        'de': 'Der kleine Hund wird müde. Wolken ziehen auf, es schneit leise, '
+            'und sein Ball rollt zu ihm, bis er auf dem Teppich einschläft.',
+        'en':
+            'The little dog gets sleepy. Clouds drift in, snow falls softly, and '
+                'his ball rolls up to him until he falls asleep on the rug.',
       },
       showcases: [
         'clouds',
         'snow',
         'figure effects'
       ]),
-  StoryRecipe('sample-story-owl',
-      stageSet: 'sample-set-owl',
+  StoryRecipe('sample-story-elephant',
+      stageSet: 'sample-set-elephant',
       tone: 'spooky',
       genre: 'detective',
       prompts: {
-        'de': 'In einer windigen Nacht fallen die Blätter vom Ast. Die Eule '
-            'findet heraus, wer das war: Es ist nur der Wind.',
-        'en': 'On a windy night the leaves fall from the branch. The owl finds '
-            'out who did it: it is only the wind.',
+        'de':
+            'In einer windigen Nacht fliegen die Luftballons davon. Der Elefant '
+                'findet heraus, wer das war: Es ist nur der Wind.',
+        'en':
+            'On a windy night the balloons fly away. The elephant finds out who '
+                'did it: it is only the wind.',
       },
       showcases: [
         'night',
         'wind',
         'figure effects'
       ]),
-  StoryRecipe('sample-story-princesses',
-      stageSet: 'sample-set-princesses',
+  StoryRecipe('sample-story-robots',
+      stageSet: 'sample-set-robots',
       tone: 'funny',
       genre: 'slapstick',
       prompts: {
-        'de': 'Die ganz kleine Figur kommt von oben hereingeflogen und will '
-            'zaubern. Der Zauber geht schief: Eine Prinzessin wird riesig, '
-            'das große Herz kommt von unten herauf, und alle lachen.',
-        'en': 'The very small figure flies in from above and wants to do magic. '
-            'The spell goes wrong: a princess becomes huge, the big heart comes '
-            'up from below, and everyone laughs.',
+        'de': 'Der kleine Roboter-Hund kommt von oben hereingeflogen und will '
+            'zaubern. Der Zauber geht schief: Der Roboter wird riesig, die Rakete '
+            'kommt von unten herauf, und alle lachen.',
+        'en': 'The little robot dog flies in from above and wants to do magic. The '
+            'spell goes wrong: the robot becomes huge, the rocket comes up from '
+            'below, and everyone laughs.',
       },
       showcases: [
         'transformation',
         'entrance from above at a size',
         'entrance from below'
       ]),
-  StoryRecipe('sample-story-animals',
-      stageSet: 'sample-set-animals',
+  StoryRecipe('sample-story-tanks',
+      stageSet: 'sample-set-tanks',
       tone: 'exciting',
       genre: 'fable',
       prompts: {
-        'de': 'Ein Gewitter zieht auf: Regen und Wind. Hoppel hüpft aus dem '
-            'Gehege, und die anderen Tiere bringen ihn gemeinsam zurück, bevor '
-            'der Regen stärker wird.',
-        'en': 'A storm comes up: rain and wind. Hoppel hops out of the '
-            'enclosure, and the other animals bring him back together before '
-            'the rain gets stronger.',
+        'de': 'Im Aquarium flackert die Lampe, und es wird dunkel. Der Krebs '
+            'krabbelt aus seinem Becken, und die anderen Tiere bringen ihn '
+            'gemeinsam zurück, bevor das Licht wieder angeht.',
+        'en': 'In the aquarium the lamp flickers and it gets dark. The crab climbs '
+            'out of its tank, and the other animals bring it back together before '
+            'the light comes on again.',
       },
       showcases: [
-        'rain',
-        'wind'
+        'light',
+        'night',
+        'together'
       ]),
-  StoryRecipe('sample-story-room',
-      stageSet: 'sample-set-room',
+  StoryRecipe('sample-story-kitchen',
+      stageSet: 'sample-set-kitchen',
       tone: 'sadHopeful',
       genre: 'musical',
       prompts: {
-        'de': 'Das Mädchen ist traurig, weil es draußen regnet. Es singt ein '
-            'Lied, die kleine Lampe geht an, und am Ende scheint wieder die '
-            'Sonne durchs Fenster.',
-        'en': 'The girl is sad because it is raining outside. She sings a song, '
-            'the little lamp turns on, and in the end the sun shines through '
-            'the window again.',
+        'de': 'Das Kind ist traurig, weil es draußen regnet und niemand zum '
+            'Kuchenessen kommt. Es singt ein Lied mit der Katze, die Lampe geht '
+            'an, und am Ende scheint der Mond durchs Fenster.',
+        'en': 'The child is sad because it is raining outside and nobody comes to '
+            'eat cake. It sings a song with the cat, the lamp turns on, and in the '
+            'end the moon shines through the window.',
       },
       showcases: [
         'rain',
         'light',
-        'day'
+        'night'
       ]),
-  StoryRecipe('sample-story-journey',
-      stageSet: 'sample-set-journey',
+  StoryRecipe('sample-story-boats',
+      stageSet: 'sample-set-boats',
+      tone: 'funny',
+      genre: 'fable',
+      prompts: {
+        'de': 'Die Ente und der Fisch machen ein Wettrennen über den See. Wind '
+            'kommt auf, das Segelboot saust vorbei, und am Ende gewinnt das '
+            'langsame Ruderboot.',
+        'en': 'The duck and the fish race across the lake. The wind comes up, the '
+            'sailing boat whizzes past, and in the end the slow rowing boat wins.',
+      },
+      showcases: [
+        'wind',
+        'floating',
+        'race'
+      ]),
+  StoryRecipe('sample-story-street',
+      stageSet: 'sample-set-street',
+      tone: 'exciting',
+      genre: 'detective',
+      prompts: {
+        'de': 'Das Kind auf dem Rad und das Mädchen am Weg wollen den gelben Bus '
+            'erwischen. Der Bus fährt los, das rote Auto hupt, und am Ende steigen '
+            'beide gerade noch ein.',
+        'en': 'The child on the bike and the girl by the road want to catch the '
+            'yellow bus. The bus pulls away, the red car honks, and in the end both '
+            'just make it on board.',
+      },
+      showcases: [
+        'driving',
+        'entrance from the side'
+      ]),
+  StoryRecipe('sample-story-voyage',
+      stageSet: 'sample-set-voyage',
       tone: 'serious',
       genre: 'ballad',
       prompts: {
-        'de': 'Die große Schwester macht sich auf eine Reise: von der Wiese zu '
-            'den Tieren im Gehege und dann nach Hause in ihr Zimmer.',
-        'en': 'The big sister sets off on a journey: from the meadow to the '
-            'animals in their enclosure and then home to her room.',
+        'de':
+            'Das Kind auf dem Rad macht sich auf eine Reise: durch die Stadt bis '
+                'an den See, und dort steigt es ins Ruderboot.',
+        'en':
+            'The child on the bike sets off on a journey: through the town to the '
+                'lake, and there it gets into the rowing boat.',
       },
       showcases: [
         'travel',
         'journey',
         'change of screen'
       ]),
-  // The princesses' story makes a princess huge (a scale); this one asks for the writer's
+  // The robots' story makes the robot huge (a scale); this one asks for the writer's
   // transformation (a role turning into another figure).
-  StoryRecipe('sample-story-magic',
-      stageSet: 'sample-set-princesses',
+  StoryRecipe('sample-story-spell',
+      stageSet: 'sample-set-robots',
       tone: 'funny',
       genre: 'fairyTale',
       prompts: {
-        'de': 'Die ganz kleine Figur ist eine Zauberin. Sie zaubert, und die '
-            'Prinzessin mit Tasche verwandelt sich in das große Herz. Alle '
-            'staunen. Dann zaubert sie die Prinzessin wieder zurück.',
-        'en': 'The very small figure is a sorceress. She casts a spell and the '
-            'princess with the bag turns into the big heart. Everyone is amazed. '
-            'Then she turns the princess back again.',
+        'de': 'Das Alien mit den drei Augen kann zaubern. Es zaubert, und der '
+            'Roboter verwandelt sich in die Rakete. Alle staunen. Dann zaubert es '
+            'den Roboter wieder zurück.',
+        'en': 'The alien with three eyes can do magic. It casts a spell and the robot '
+            'turns into the rocket. Everyone is amazed. Then it turns the robot back '
+            'again.',
       },
       showcases: [
         'transformation'
       ]),
-  StoryRecipe('sample-story-own-lines',
-      stageSet: 'sample-set-animals',
+  StoryRecipe('sample-story-our-lines',
+      stageSet: 'sample-set-tanks',
       tone: 'unbearablyBoring',
       ownLines: {
         'de': [
-          'Hoppel: Ich habe meine Karotte verloren.',
-          'Quaki: Quak! Ich helfe dir suchen.',
-          'Hoppel: Da ist sie ja, in der rosa Kiste!',
+          'Krake: Ich habe meinen Stein verloren.',
+          'Krebs: Ich helfe dir suchen.',
+          'Krake: Da ist er ja, neben der Burg!',
         ],
         'en': [
-          'Hoppel: I have lost my carrot.',
-          'Quaki: Croak! I will help you look.',
-          'Hoppel: There it is, in the pink box!',
+          'Octopus: I have lost my stone.',
+          'Crab: I will help you look.',
+          'Octopus: There it is, next to the castle!',
         ],
       },
       showcases: [

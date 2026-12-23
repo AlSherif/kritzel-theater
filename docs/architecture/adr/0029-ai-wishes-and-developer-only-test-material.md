@@ -79,3 +79,14 @@ lived only in `build/`.
   AAB and IPA.
 - Wishes from the AI scan are not counted yet (`drawings` can't depend on `stories`; a shared model is decided when
   needed).
+
+## Amendment (2026-12-23, plan [replace-real-drawings](../../plans/m5-single-replace-real-drawings.md)): the demo pack
+The real children's drawings left the repository (the owner, 2026-12-22 and 2026-12-23), so the first sample pack,
+built on them, is kept only in the owner's local `samples/demo_pack/`. A developer build's second action, "Load demo
+pack", installs such a pack from the pushed `demo_pack` folder (`scripts/push_test_pack.py --demo`, the same push
+paths as point 5): it checks every manifest file's size and SHA-256 first, refuses a pack with `test-` ids, and
+installs through the shell's sample install with a forgetful memory, so the shipped pack's memory is untouched and a
+second load installs nothing twice. Unlike the test pack it carries drawings, because its stories need them; the
+material stays outside the repository and outside every build. The guard layers of point 6 cover it: the action sits
+in `lib/app/developer/`, and `check_release_bundle.py` counts `demo_pack` among the test-material words. The test pack
+keeps its refusal of drawings.

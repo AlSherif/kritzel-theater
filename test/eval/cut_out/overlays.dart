@@ -11,7 +11,7 @@ import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_fig
 import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import 'cut_out_paths.dart';
 
 final _yellow = cv.Scalar(0, 210, 255),

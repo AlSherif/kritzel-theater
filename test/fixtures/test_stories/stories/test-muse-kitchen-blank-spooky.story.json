@@ -1,0 +1,556 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-kitchen-blank-spooky",
+  "title": "[Muse] Das Geburtstagsgeheimnis",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-kitchen"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [],
+   "tone": "spooky",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-kitchen"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "kind",
+      "name": "das fröhliche Kind",
+      "figure": "sample-kitchen-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die orange Katze",
+      "figure": "sample-kitchen-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kuchen",
+      "name": "der Geburtstagskuchen",
+      "figure": "sample-kitchen-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "uhr",
+      "name": "die Uhr",
+      "figure": "sample-kitchen-9",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In der Küche ist es Nacht. Das Kind sitzt beim Geburtstagskuchen und hört ein leises Klopfen.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "uhr",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack, tick, tack … Wer klopft denn da so leise?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Pst! Habt ihr das gehört? Vielleicht ist ein Gespenst da!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "katze",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Miau! Es kommt von dort … ganz leise … husch, husch!",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Wir schauen zusammen nach. Mutig und langsam, Schritt für Schritt.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "foggy",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "spooky",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "left",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Kind und die Katze gehen leise zum Kuchen. Die Kerze flackert warm.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "kind",
+        "to": {
+         "x": 0.38,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.48,
+         "y": 0.89
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kuchen"
+        },
+        "strength": "normal",
+        "colour": "warm"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Oh! Die Kerze leuchtet. Hat das Gespenst sie angezündet?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Psst … dahinter … tickt es … noch leiser … und leiser …",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "kind",
+        "times": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Da ist gar kein Gespenst! Nur die Uhr. Sie hat alles vorbereitet!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack! Überraschung! Morgen ist doch Geburtstag!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": "kuchen",
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "spooky",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "right",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "look",
+        "weather": null,
+        "time": "day",
+        "nightStrength": "normal",
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "normal"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am Morgen strahlt die Sonne. Der Kuchen steht bereit und alle lachen.",
+        "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kuchen"
+        },
+        "strength": "normal",
+        "colour": "warm"
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": null,
+        "to": null,
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.spriteConfetti",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "bounce",
+        "role": "kind",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Kein Gespenst! Nur eine Geburtstagsüberraschung. Hurra!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Miau! Alles gut. Jetzt feiern wir zusammen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack, hurra! Happy Birthday, heute bist du da!",
+        "recording": null
+       },
+       {
+        "type": "lightingEnd",
+        "kind": "particles",
+        "target": null
+       },
+       {
+        "type": "lightingEnd",
+        "kind": "glow",
+        "target": {
+         "type": "role",
+         "role": "kuchen"
+        }
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "spooky",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

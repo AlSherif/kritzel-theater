@@ -4,7 +4,7 @@
 // request that also asks per figure whether it is a light source, of which kind, and whether it
 // is drawn shining. The app's request is untouched; the variant lives here, in the evaluation,
 // and its answers are recorded under `docs/evaluations/lighting/raw/`. Scored against
-// `test/fixtures/drawings/real/lights.json`.
+// `lights.json` of the photo set.
 
 import 'dart:convert';
 import 'dart:io';
@@ -14,10 +14,10 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 
-import '../../support/real_photos.dart' show NormBox, realDir;
+import '../../support/test_photos.dart' show NormBox, photosDir, recordsDir;
 
 /// Where the answers are recorded: `<run>/<model>/<photo>.json`.
-const lightRawDir = 'docs/evaluations/lighting/raw';
+final lightRawDir = recordsDir('docs/evaluations/lighting/raw');
 
 /// The light-source kinds the variant offers (the spike's list), and `none`.
 const lightKinds = [
@@ -115,7 +115,7 @@ typedef PhotoLights = ({List<TruthLight> lights, List<TruthLight> optional});
 /// `lights.json` by photo name.
 Map<String, PhotoLights> loadLights([String? source]) {
   final json =
-      jsonDecode(source ?? File('$realDir/lights.json').readAsStringSync())
+      jsonDecode(source ?? File('$photosDir/lights.json').readAsStringSync())
           as Map<String, dynamic>;
   if (json['version'] != 1) {
     throw FormatException('lights.json version ${json['version']}');

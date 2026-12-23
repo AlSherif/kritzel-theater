@@ -129,7 +129,7 @@ void main() {
   });
 
   test('the marker and test material are named only in lib/app/developer/', () {
-    // Comments may point at fixtures (e.g. the real photos' expectations); code may not.
+    // Comments may point at fixtures (e.g. the test photos' expectations); code may not.
     final offenders = [
       for (final MapEntry(key: path, value: text) in lib.entries)
         if (!_inDeveloper(path))

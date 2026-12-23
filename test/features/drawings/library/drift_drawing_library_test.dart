@@ -570,9 +570,9 @@ void main() {
     final real = open(DrawingsDatabase(NativeDatabase.memory()),
         inspect: inspectDrawing);
     addTearDown(real.close);
-    final owl =
-        await File('test/fixtures/drawings/real/painted-owl-on-branch.jpg')
-            .readAsBytes();
+    final owl = await File(
+            'test/fixtures/drawings/photos/painted-elephant-with-balloons.jpg')
+        .readAsBytes();
 
     final drawing = await real.addDrawing(owl);
 

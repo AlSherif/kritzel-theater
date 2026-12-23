@@ -17,7 +17,7 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_con
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fixtures/real_photos.dart';
+import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
@@ -102,16 +102,19 @@ void main() {
       Widget app() => kritzelApp(overrides: [
             drawingLibraryProvider.overrideWithValue(library),
             photoSourceProvider.overrideWithValue(
-                _Source([_Photo(realPhotos['cat-by-tree-sideways']!)])),
+                _Source([_Photo(testPhotos['dog-on-a-rug-sideways']!)])),
           ]);
       await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app()));
       await tester.pumpAndSettle();
 
-      // Scan (turned upright) and save the found figures.
+      // Scan (turned upright: the dog's up is the photo's left side, three quarter turns) and
+      // save the found figures.
       await tapKey(tester, 'scanDrawing');
       await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
-      await tapKey(tester, 'scanRotate');
+      for (var i = 0; i < 3; i++) {
+        await tapKey(tester, 'scanRotate');
+      }
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));

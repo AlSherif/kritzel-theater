@@ -15,12 +15,12 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.
 import 'package:kritzel_theater/features/drawings/ai_scan/data/imaging/opencv_ai_image.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import '../ai_scan_eval.dart' show CallRecord, RecordingClient;
 import 'light_tags.dart';
 
 /// The light-source tags' paid run (plan lighting-spike, Decision 2): the scan request with a
-/// light kind and "shining" per figure (`lightRequest`), on the six real photos, through the
+/// light kind and "shining" per figure (`lightRequest`), on the test photos, through the
 /// app's gateway and client (`data_collection: deny`, only the straightened paper), for the
 /// default model and Haiku. Skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets
 /// it. `KRITZEL_EVAL_BUDGET_USD` caps the run (default 0.10); `KRITZEL_EVAL_RUN` names the run
@@ -30,7 +30,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
 
-  test('light-source tags on the real photos', () async {
+  test('light-source tags on the test photos', () async {
     HttpOverrides.global = null; // real network for this run only
     final budget = double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.10');
     final run = env['KRITZEL_EVAL_RUN'] ?? 'run-1';

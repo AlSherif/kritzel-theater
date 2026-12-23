@@ -1,0 +1,629 @@
+{
+ "photo": {
+  "file": "sea-animals-in-tanks.jpg",
+  "width": 1220,
+  "height": 910
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 730
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "octopus",
+   "kind": "actor",
+   "what": "octopus",
+   "typical_height_m": 0.6,
+   "moves": "swims"
+  },
+  {
+   "index": 1,
+   "name": "striped fish",
+   "kind": "actor",
+   "what": "fish",
+   "typical_height_m": 0.15,
+   "moves": "swims"
+  },
+  {
+   "index": 2,
+   "name": "starfish",
+   "kind": "actor",
+   "what": "starfish",
+   "typical_height_m": 0.15,
+   "moves": "walks"
+  },
+  {
+   "index": 3,
+   "name": "crab",
+   "kind": "actor",
+   "what": "crab",
+   "typical_height_m": 0.1,
+   "moves": "walks"
+  },
+  {
+   "index": 4,
+   "name": "blue fish",
+   "kind": "actor",
+   "what": "fish",
+   "typical_height_m": 0.1,
+   "moves": "swims"
+  },
+  {
+   "index": 5,
+   "name": "green fish",
+   "kind": "actor",
+   "what": "fish",
+   "typical_height_m": 0.1,
+   "moves": "swims"
+  },
+  {
+   "index": 6,
+   "name": "big tank",
+   "kind": "scenery",
+   "what": "aquarium",
+   "typical_height_m": 0.8,
+   "moves": "fixed"
+  },
+  {
+   "index": 7,
+   "name": "small tank",
+   "kind": "scenery",
+   "what": "aquarium",
+   "typical_height_m": 0.5,
+   "moves": "fixed"
+  },
+  {
+   "index": 8,
+   "name": "lamp over the tank",
+   "kind": "scenery",
+   "what": "lamp",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 9,
+   "name": "sea plant",
+   "kind": "scenery",
+   "what": "water plant",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 10,
+   "name": "rock",
+   "kind": "prop",
+   "what": "rock",
+   "typical_height_m": 0.2,
+   "moves": "fixed"
+  },
+  {
+   "index": 11,
+   "name": "castle",
+   "kind": "prop",
+   "what": "toy castle",
+   "typical_height_m": 0.15,
+   "moves": "fixed"
+  }
+ ],
+ "horizon_y": null,
+ "zones": [
+  {
+   "kind": "water",
+   "label": "water in the big tank",
+   "polygon": [
+    [
+     0.022,
+     0.344
+    ],
+    [
+     0.64,
+     0.348
+    ],
+    [
+     0.638,
+     0.916
+    ],
+    [
+     0.026,
+     0.906
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "sand in the big tank",
+   "polygon": [
+    [
+     0.025,
+     0.901
+    ],
+    [
+     0.638,
+     0.911
+    ],
+    [
+     0.638,
+     0.957
+    ],
+    [
+     0.026,
+     0.946
+    ]
+   ]
+  },
+  {
+   "kind": "water",
+   "label": "water in the small tank",
+   "polygon": [
+    [
+     0.702,
+     0.498
+    ],
+    [
+     0.98,
+     0.501
+    ],
+    [
+     0.976,
+     0.902
+    ],
+    [
+     0.7,
+     0.897
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "sand in the small tank",
+   "polygon": [
+    [
+     0.7,
+     0.893
+    ],
+    [
+     0.976,
+     0.898
+    ],
+    [
+     0.976,
+     0.935
+    ],
+    [
+     0.7,
+     0.93
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "octopus",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "striped fish",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "starfish",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "crab",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "blue fish",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "green fish",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "big tank",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "small tank",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "lamp over the tank",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "sea plant",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "rock",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/11.png",
+   "name": "castle",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.0,
+    0.028
+   ],
+   [
+    1.0,
+    0.059
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "octopus",
+    "box": [
+     0.027,
+     0.463,
+     0.258,
+     0.902
+    ],
+    "seed": [
+     0.146,
+     0.574
+    ],
+    "regions": {
+     "head": [
+      0.139,
+      0.489
+     ],
+     "middle": [
+      0.188,
+      0.642
+     ],
+     "lower": [
+      0.049,
+      0.862
+     ]
+    }
+   },
+   {
+    "name": "striped fish",
+    "box": [
+     0.295,
+     0.402,
+     0.529,
+     0.599
+    ],
+    "seed": [
+     0.382,
+     0.514
+    ],
+    "regions": {
+     "head": [
+      0.337,
+      0.471
+     ],
+     "middle": [
+      0.416,
+      0.503
+     ],
+     "lower": [
+      0.382,
+      0.581
+     ]
+    }
+   },
+   {
+    "name": "starfish",
+    "box": [
+     0.243,
+     0.704,
+     0.413,
+     0.809
+    ],
+    "seed": [
+     0.317,
+     0.77
+    ],
+    "regions": {
+     "head": [
+      0.34,
+      0.74
+     ],
+     "middle": [
+      0.329,
+      0.756
+     ],
+     "lower": [
+      0.26,
+      0.793
+     ]
+    }
+   },
+   {
+    "name": "crab",
+    "box": [
+     0.416,
+     0.689,
+     0.669,
+     0.948
+    ],
+    "seed": [
+     0.53,
+     0.823
+    ],
+    "regions": {
+     "head": [
+      0.513,
+      0.704
+     ],
+     "middle": [
+      0.582,
+      0.855
+     ],
+     "lower": [
+      0.465,
+      0.923
+     ]
+    }
+   },
+   {
+    "name": "blue fish",
+    "box": [
+     0.707,
+     0.574,
+     0.835,
+     0.672
+    ],
+    "seed": [
+     0.761,
+     0.622
+    ],
+    "regions": {
+     "head": [
+      0.769,
+      0.592
+     ],
+     "middle": [
+      0.782,
+      0.638
+     ],
+     "lower": [
+      0.771,
+      0.656
+     ]
+    }
+   },
+   {
+    "name": "green fish",
+    "box": [
+     0.846,
+     0.722,
+     0.974,
+     0.814
+    ],
+    "seed": [
+     0.918,
+     0.767
+    ],
+    "regions": {
+     "head": [
+      0.905,
+      0.74
+     ],
+     "middle": [
+      0.9,
+      0.786
+     ],
+     "lower": [
+      0.917,
+      0.801
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "water scribble in the big tank",
+    "seed": [
+     0.447,
+     0.414
+    ]
+   },
+   {
+    "name": "sand scribble",
+    "seed": [
+     0.418,
+     0.928
+    ]
+   },
+   {
+    "name": "big tank wall by the octopus",
+    "seed": [
+     0.021,
+     0.654
+    ]
+   },
+   {
+    "name": "big tank wall by the crab",
+    "seed": [
+     0.641,
+     0.723
+    ]
+   },
+   {
+    "name": "water scribble in the small tank",
+    "seed": [
+     0.841,
+     0.582
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "big tank",
+    "kind": "scenery",
+    "box": [
+     0.007,
+     0.305,
+     0.661,
+     0.978
+    ],
+    "seed": [
+     0.334,
+     0.321
+    ]
+   },
+   {
+    "name": "small tank",
+    "kind": "scenery",
+    "box": [
+     0.677,
+     0.474,
+     0.993,
+     0.952
+    ],
+    "seed": [
+     0.975,
+     0.696
+    ]
+   },
+   {
+    "name": "lamp over the tank",
+    "kind": "scenery",
+    "box": [
+     0.26,
+     0.009,
+     0.391,
+     0.325
+    ],
+    "seed": [
+     0.326,
+     0.16
+    ]
+   },
+   {
+    "name": "sea plant",
+    "kind": "scenery",
+    "box": [
+     0.428,
+     0.554,
+     0.52,
+     0.962
+    ],
+    "seed": [
+     0.478,
+     0.749
+    ]
+   },
+   {
+    "name": "rock",
+    "kind": "prop",
+    "box": [
+     0.241,
+     0.778,
+     0.425,
+     0.973
+    ],
+    "seed": [
+     0.333,
+     0.875
+    ]
+   },
+   {
+    "name": "castle",
+    "kind": "prop",
+    "box": [
+     0.786,
+     0.786,
+     0.894,
+     0.944
+    ],
+    "seed": [
+     0.839,
+     0.874
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "lamp over the big tank with yellow rays",
+    "kind": "lamp",
+    "shining": true,
+    "box": [
+     0.26,
+     0.009,
+     0.391,
+     0.325
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a small open mouth at the front"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "a wide smile"
+  },
+  {
+   "actor": 4,
+   "mouth": false,
+   "note": "an eye only, no mouth drawn"
+  },
+  {
+   "actor": 5,
+   "mouth": true,
+   "note": "a short smile line"
+  }
+ ],
+ "profile": [
+  "many figures in separate areas (two tanks)",
+  "outlines of the areas touch or pass behind figures",
+  "a figure partly hidden by a prop",
+  "actors on scribbled ground",
+  "light source: lamp"
+ ],
+ "media": "felt-tip pens with coloured pencil and wax crayon fills",
+ "age": "about 6",
+ "seed": 55
+}

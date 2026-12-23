@@ -1,0 +1,595 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-tanks-party",
+  "title": "[Muse] Flitzi kommt zu spät",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-tanks"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die Meerestiere feiern ein Fest, aber Flitzi kommt zu spät. Alle Tiere sollen etwas sagen.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-tanks"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "oktopus",
+      "name": "der orange Oktopus",
+      "figure": "sample-tanks-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "krebs",
+      "name": "der rote Krebs",
+      "figure": "sample-tanks-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "streifenfisch",
+      "name": "der gelbe Streifenfisch",
+      "figure": "sample-tanks-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "seestern",
+      "name": "der kleine Seestern",
+      "figure": "sample-tanks-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "flitzi",
+      "name": "Flitzi",
+      "figure": "sample-tanks-7",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gruenfisch",
+      "name": "der grüne Fisch",
+      "figure": "sample-tanks-8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "oktopus",
+        "at": {
+         "x": 0.22,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "krebs",
+        "at": {
+         "x": 0.53,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       },
+       {
+        "role": "streifenfisch",
+        "at": {
+         "x": 0.43,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.2581418581418582,
+        "figure": null
+       },
+       {
+        "role": "seestern",
+        "at": {
+         "x": 0.36,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "gruenfisch",
+        "at": {
+         "x": 0.83,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "wash",
+        "spec": {
+         "preset": "wash.underwater",
+         "colours": [
+          "#FFFFD36B",
+          "#FFFF9FC8"
+         ],
+         "region": "stage",
+         "target": null,
+         "motion": "still",
+         "blend": "tint",
+         "speed": 3.0,
+         "angleDeg": 0.0
+        },
+        "strength": 0.2
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Heute feiern die Meerestiere ein Fest im Aquarium.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "oktopus"
+        },
+        "text": "Willkommen! Bald fängt unser Fest an.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krebs"
+        },
+        "text": "Ich habe meine Scheren schon geputzt!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "seestern"
+        },
+        "text": "Und ich schmücke meinen Stein mit Muscheln.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "streifenfisch"
+        },
+        "text": "Nur Flitzi fehlt noch. Wo bleibt er bloß?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gruenfisch"
+        },
+        "text": "Vielleicht schwimmt er gleich um die Ecke!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "oktopus",
+        "at": {
+         "x": 0.22,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "krebs",
+        "at": {
+         "x": 0.53,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       },
+       {
+        "role": "streifenfisch",
+        "at": {
+         "x": 0.43,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.2581418581418582,
+        "figure": null
+       },
+       {
+        "role": "seestern",
+        "at": {
+         "x": 0.36,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "gruenfisch",
+        "at": {
+         "x": 0.83,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da kommt Flitzi ganz schnell angeschwommen.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "flitzi",
+        "to": {
+         "x": 0.72,
+         "y": 0.68
+        },
+        "from": "right",
+        "scale": 0.22644022644022643,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "flitzi"
+        },
+        "text": "Entschuldigung, ich bin zu spät! Der Weg war lang.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "flitzi",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "oktopus"
+        },
+        "text": "Kein Problem, Flitzi! Wir haben auf dich gewartet.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "krebs",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "oktopus",
+        "at": {
+         "x": 0.22,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "krebs",
+        "at": {
+         "x": 0.53,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       },
+       {
+        "role": "streifenfisch",
+        "at": {
+         "x": 0.43,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.2581418581418582,
+        "figure": null
+       },
+       {
+        "role": "seestern",
+        "at": {
+         "x": 0.36,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "flitzi",
+        "at": {
+         "x": 0.72,
+         "y": 0.68
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "gruenfisch",
+        "at": {
+         "x": 0.83,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt kann das Fest beginnen!",
+        "recording": null
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": null,
+        "to": null,
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.hearts",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "oktopus",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "krebs",
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "streifenfisch",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "seestern",
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "flitzi",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "gruenfisch",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krebs"
+        },
+        "text": "Lasst uns tanzen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "streifenfisch"
+        },
+        "text": "Hurra, das Fest ist toll!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "flitzi"
+        },
+        "text": "Ich bin froh, dass ich noch gekommen bin!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "normal",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

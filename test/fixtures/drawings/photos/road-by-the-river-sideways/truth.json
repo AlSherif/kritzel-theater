@@ -1,0 +1,694 @@
+{
+ "photo": {
+  "file": "road-by-the-river-sideways.jpg",
+  "width": 1160,
+  "height": 1560
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 740
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "cow",
+   "kind": "actor",
+   "what": "cow",
+   "typical_height_m": 1.4,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "sheep",
+   "kind": "actor",
+   "what": "sheep",
+   "typical_height_m": 0.8,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "tractor",
+   "kind": "actor",
+   "what": "tractor",
+   "typical_height_m": 2.8,
+   "moves": "drives"
+  },
+  {
+   "index": 3,
+   "name": "lorry",
+   "kind": "actor",
+   "what": "lorry",
+   "typical_height_m": 3.5,
+   "moves": "drives"
+  },
+  {
+   "index": 4,
+   "name": "angler",
+   "kind": "actor",
+   "what": "man",
+   "typical_height_m": 1.8,
+   "moves": "walks"
+  },
+  {
+   "index": 5,
+   "name": "canoe with two paddlers",
+   "kind": "actor",
+   "what": "canoe",
+   "typical_height_m": 1.0,
+   "moves": "floats"
+  },
+  {
+   "index": 6,
+   "name": "duck family",
+   "kind": "actor",
+   "what": "duck",
+   "typical_height_m": 0.3,
+   "moves": "swims"
+  },
+  {
+   "index": 7,
+   "name": "fish",
+   "kind": "actor",
+   "what": "fish",
+   "typical_height_m": 0.3,
+   "moves": "swims"
+  },
+  {
+   "index": 8,
+   "name": "heron",
+   "kind": "actor",
+   "what": "heron",
+   "typical_height_m": 1.0,
+   "moves": "flies"
+  },
+  {
+   "index": 9,
+   "name": "tree",
+   "kind": "scenery",
+   "what": "tree",
+   "typical_height_m": 8.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 10,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 11,
+   "name": "cloud",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.27,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky",
+   "polygon": [
+    [
+     0.753,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.236
+    ],
+    [
+     0.0,
+     0.249
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "meadow",
+   "polygon": [
+    [
+     0.0,
+     0.284
+    ],
+    [
+     1.0,
+     0.27
+    ],
+    [
+     1.0,
+     0.506
+    ],
+    [
+     0.0,
+     0.532
+    ]
+   ]
+  },
+  {
+   "kind": "road",
+   "label": "road",
+   "polygon": [
+    [
+     0.0,
+     0.541
+    ],
+    [
+     1.0,
+     0.514
+    ],
+    [
+     1.0,
+     0.672
+    ],
+    [
+     0.0,
+     0.707
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "river bank",
+   "polygon": [
+    [
+     0.0,
+     0.713
+    ],
+    [
+     1.0,
+     0.678
+    ],
+    [
+     1.0,
+     0.756
+    ],
+    [
+     0.0,
+     0.795
+    ]
+   ]
+  },
+  {
+   "kind": "water",
+   "label": "river",
+   "polygon": [
+    [
+     0.0,
+     0.804
+    ],
+    [
+     1.0,
+     0.764
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "cow",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "sheep",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "tractor",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "lorry",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "angler",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "canoe with two paddlers",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "duck family",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "fish",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "heron",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "tree",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/11.png",
+   "name": "cloud",
+   "kind": "scenery"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 3,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.004,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.05,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "cow",
+    "box": [
+     0.074,
+     0.305,
+     0.358,
+     0.534
+    ],
+    "seed": [
+     0.239,
+     0.415
+    ],
+    "regions": {
+     "head": [
+      0.091,
+      0.316
+     ],
+     "middle": [
+      0.228,
+      0.459
+     ],
+     "lower": [
+      0.181,
+      0.519
+     ]
+    }
+   },
+   {
+    "name": "sheep",
+    "box": [
+     0.401,
+     0.385,
+     0.556,
+     0.533
+    ],
+    "seed": [
+     0.492,
+     0.447
+    ],
+    "regions": {
+     "head": [
+      0.434,
+      0.415
+     ],
+     "middle": [
+      0.49,
+      0.495
+     ],
+     "lower": [
+      0.504,
+      0.516
+     ]
+    }
+   },
+   {
+    "name": "tractor",
+    "box": [
+     0.231,
+     0.486,
+     0.428,
+     0.715
+    ],
+    "seed": [
+     0.371,
+     0.611
+    ],
+    "regions": {
+     "head": [
+      0.375,
+      0.5
+     ],
+     "middle": [
+      0.3,
+      0.646
+     ],
+     "lower": [
+      0.379,
+      0.695
+     ]
+    }
+   },
+   {
+    "name": "lorry",
+    "box": [
+     0.646,
+     0.476,
+     0.896,
+     0.692
+    ],
+    "seed": [
+     0.757,
+     0.572
+    ],
+    "regions": {
+     "head": [
+      0.73,
+      0.492
+     ],
+     "middle": [
+      0.735,
+      0.636
+     ],
+     "lower": [
+      0.759,
+      0.674
+     ]
+    }
+   },
+   {
+    "name": "angler",
+    "box": [
+     0.795,
+     0.57,
+     0.975,
+     0.886
+    ],
+    "seed": [
+     0.933,
+     0.607
+    ],
+    "regions": {
+     "head": [
+      0.932,
+      0.609
+     ],
+     "middle": [
+      0.925,
+      0.73
+     ],
+     "lower": [
+      0.943,
+      0.758
+     ]
+    }
+   },
+   {
+    "name": "canoe with two paddlers",
+    "box": [
+     0.206,
+     0.782,
+     0.541,
+     1.0
+    ],
+    "seed": [
+     0.422,
+     0.916
+    ],
+    "regions": {
+     "head": [
+      0.311,
+      0.797
+     ],
+     "middle": [
+      0.367,
+      0.907
+     ],
+     "lower": [
+      0.368,
+      0.949
+     ]
+    }
+   },
+   {
+    "name": "duck family",
+    "box": [
+     0.595,
+     0.837,
+     0.863,
+     0.96
+    ],
+    "seed": [
+     0.684,
+     0.916
+    ],
+    "regions": {
+     "head": [
+      0.641,
+      0.849
+     ],
+     "middle": [
+      0.689,
+      0.888
+     ],
+     "lower": [
+      0.672,
+      0.941
+     ]
+    }
+   },
+   {
+    "name": "fish",
+    "box": [
+     0.914,
+     0.921,
+     1.0,
+     1.0
+    ],
+    "seed": [
+     0.962,
+     0.961
+    ],
+    "regions": {
+     "head": [
+      0.96,
+      0.932
+     ],
+     "middle": [
+      0.994,
+      0.959
+     ],
+     "lower": [
+      0.962,
+      0.988
+     ]
+    }
+   },
+   {
+    "name": "heron",
+    "box": [
+     0.233,
+     0.029,
+     0.502,
+     0.169
+    ],
+    "seed": [
+     0.395,
+     0.084
+    ],
+    "regions": {
+     "head": [
+      0.359,
+      0.043
+     ],
+     "middle": [
+      0.392,
+      0.143
+     ],
+     "lower": [
+      0.488,
+      0.154
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "river scribble under the canoe",
+    "seed": [
+     0.235,
+     0.997
+    ]
+   },
+   {
+    "name": "road scribble under the lorry",
+    "seed": [
+     0.766,
+     0.661
+    ]
+   },
+   {
+    "name": "meadow scribble under the cow",
+    "seed": [
+     0.228,
+     0.507
+    ]
+   },
+   {
+    "name": "river bank line",
+    "seed": [
+     0.542,
+     0.778
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "tree",
+    "kind": "scenery",
+    "box": [
+     0.588,
+     0.12,
+     0.798,
+     0.515
+    ],
+    "seed": [
+     0.692,
+     0.254
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.852,
+     0.0,
+     1.0,
+     0.232
+    ],
+    "seed": [
+     0.952,
+     0.104
+    ]
+   },
+   {
+    "name": "cloud",
+    "kind": "scenery",
+    "box": [
+     0.016,
+     0.047,
+     0.241,
+     0.188
+    ],
+    "seed": [
+     0.127,
+     0.116
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "sun with rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.852,
+     0.0,
+     1.0,
+     0.232
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a mouth line on the muzzle"
+  },
+  {
+   "actor": 1,
+   "mouth": false,
+   "note": "two eyes, no mouth drawn"
+  },
+  {
+   "actor": 4,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 5,
+   "mouth": true,
+   "note": "two smiles"
+  },
+  {
+   "actor": 6,
+   "mouth": true,
+   "note": "orange beaks"
+  },
+  {
+   "actor": 7,
+   "mouth": false,
+   "note": "an eye, no mouth drawn"
+  },
+  {
+   "actor": 8,
+   "mouth": true,
+   "note": "a long beak"
+  }
+ ],
+ "profile": [
+  "sideways (up is the photo's left side)",
+  "movement: walks, drives, floats, swims, flies in one picture",
+  "scenery in bands: sky, meadow, road, river bank, river",
+  "pencil outlines on scribbled ground",
+  "table at two edges; light source: sun"
+ ],
+ "media": "graphite pencil outlines with coloured pencil fills",
+ "age": "about 9",
+ "seed": 178
+}

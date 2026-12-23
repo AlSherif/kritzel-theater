@@ -13,7 +13,7 @@ import 'dart:io';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 
-import '../../support/real_photos.dart' show NormBox;
+import '../../support/test_photos.dart' show NormBox;
 import 'light_tags.dart';
 
 /// The app's default vision model (`assets/ai_access/models.json`), as the scan sends it.
@@ -33,29 +33,29 @@ const appAssessRun = 'app-assess';
 /// `expected.json`), with the words expected back (`light` null: none).
 const assessedFigures = [
   (
-    id: 'meadow-sun',
-    photo: 'family-on-meadow-sideways',
-    box: (x0: 0.705, y0: 0.0, x1: 1.0, y1: 0.41),
+    id: 'knights-sun',
+    photo: 'knights-and-dragon-sideways',
+    box: (x0: 0.828, y0: 0.0, x1: 1.0, y1: 0.243),
     light: 'sun',
     optional: false,
   ),
   (
-    id: 'room-ceiling-lamp',
-    photo: 'girl-in-her-room',
-    box: (x0: 0.42, y0: 0.0, x1: 0.535, y1: 0.145),
+    id: 'kitchen-ceiling-lamp',
+    photo: 'boy-in-the-kitchen',
+    box: (x0: 0.394, y0: 0.0, x1: 0.551, y1: 0.174),
     light: 'lamp',
     optional: false,
   ),
   (
-    id: 'room-window-left',
-    photo: 'girl-in-her-room',
-    box: (x0: 0.195, y0: 0.21, x1: 0.3, y1: 0.31),
+    id: 'kitchen-window',
+    photo: 'boy-in-the-kitchen',
+    box: (x0: 0.072, y0: 0.133, x1: 0.331, y1: 0.319),
     light: 'window',
     optional: true,
   ),
   (
-    id: 'cat',
-    photo: 'cat-by-tree-sideways',
+    id: 'dog',
+    photo: 'dog-on-a-rug-sideways',
     box: null,
     light: null,
     optional: false,

@@ -24,15 +24,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
-import 'fixtures/real_photos.dart';
+import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
-/// A wide stage set on a real device with the real OpenCV (plan wide-stage-sets): the owner's
-/// real photo `girl-in-her-room.jpg` and a synthetic sheet are scanned, so each drawing gets its
+/// A wide stage set on a real device with the real OpenCV (plan wide-stage-sets): a made-up
+/// test photo `boy-in-the-kitchen.jpg` and a synthetic sheet are scanned, so each drawing gets its
 /// automatic background plate (ADR-0015). In the editor a stage set gets three screens: the
-/// room's plate with the room's largest figure (an actor), to the right the whole sheet, added
-/// through the "Add scene" dialog from its image, with the same figure, then down the room's plate, reached over the sheet's plate as
+/// kitchen's plate with its largest figure (an actor), to the right the whole sheet, added
+/// through the "Add scene" dialog from its image, with the same figure, then down the kitchen's plate, reached over the sheet's plate as
 /// a repeating tile for two screens (a way down, format v2) (screenshot `wide-stage-set-editor-<locale>`). Saved, it
 /// shows "3 screens" in the Stage sets tab and plays through: the stage pans (screenshot
 /// `wide-stage-set-pan-<locale>`) and travels; the played script has the figure as one role in
@@ -140,7 +140,7 @@ void main() {
         stageSetLibraryProvider.overrideWithValue(stageSets),
         storyLibraryProvider.overrideWithValue(stories),
         photoSourceProvider.overrideWithValue(_Source([
-          _Photo(realPhotos['girl-in-her-room']!),
+          _Photo(testPhotos['boy-in-the-kitchen']!),
           _Photo(sheetPhoto),
         ])),
       ]);
@@ -152,21 +152,21 @@ void main() {
       await tapKey(tester, 'scanSave');
       await tapKey(tester, 'scanSave');
       await tapKey(tester, 'scanReviewFigures');
-      // The room is reviewed first, then the sheet.
+      // The kitchen is reviewed first, then the sheet.
       final room = controllerOf(tester).drawing;
       await tapKey(tester, 'reviewSave');
       final sheet = controllerOf(tester).drawing;
       expect(sheet.id, isNot(room.id));
       await tapKey(tester, 'reviewSave');
       expect(find.byType(FigureReviewScreen), findsNothing);
-      // The room's largest cut-out plays the traveller; an actor by default here.
+      // The kitchen's largest cut-out plays the traveller; an actor by default here.
       final cutOuts = await library.figures(drawing: room.id);
       final traveller = ([...cutOuts]..sort((a, b) =>
               (b.box.width * b.box.height)
                   .compareTo(a.box.width * a.box.height)))
           .first;
       await library.updateFigure(traveller.id,
-          name: 'Mia', defaultRole: DefaultRole.actor);
+          name: 'Ben', defaultRole: DefaultRole.actor);
       final roomPlate = await automaticPlate(tester, library, room.id);
       final sheetPlate = await automaticPlate(tester, library, sheet.id);
 
@@ -179,11 +179,11 @@ void main() {
       await tapKey(tester, 'libraryTab-stageSets');
       await tapKey(tester, 'newStageSet');
 
-      // Screen 1: the room's plate with Mia.
+      // Screen 1: the kitchen's plate with Ben.
       await tapBase(tester, roomPlate);
       await tapKey(tester, 'stageSetAdd-${traveller.id.value}');
       // Screen 2, to the right, from the sheet's image through the "Add scene" dialog (nothing
-      // taken out: the whole sheet), Mia again.
+      // taken out: the whole sheet), Ben again.
       await tapKey(tester, 'stageSetAddScreen');
       await tapKey(tester, 'addSceneRight');
       await tapKey(tester, 'addSceneImage');
@@ -252,15 +252,15 @@ void main() {
           .script
           .script;
       expect(script.scenes, hasLength(3));
-      final mia = script.cast
+      final ben = script.cast
           .singleWhere((m) => m.figure == FigureRef(traveller.id.value))
           .id;
-      expect([for (final p in script.scenes[0].onStage) p.role], [mia]);
-      // Mia stands at her stage set size from the start (a placement scale, format v2).
+      expect([for (final p in script.scenes[0].onStage) p.role], [ben]);
+      // Ben stands at his stage set size from the start (a placement scale, format v2).
       expect(script.scenes[0].onStage.single.scale,
           closeTo(set.screens[0].figures.single.scale, 1e-9));
       expect(script.scenes[0].timeline.whereType<ScaleStep>(), isEmpty);
-      expect([for (final p in script.scenes[1].onStage) p.role], [mia],
+      expect([for (final p in script.scenes[1].onStage) p.role], [ben],
           reason: 'the same figure glides across the pan');
       expect(script.scenes[1].transition, isA<Pan>());
       expect(script.scenes[2].travel!.screens, 2);

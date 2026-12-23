@@ -1,0 +1,464 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-dog-en",
+  "title": "The Sleepy Little Dog",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-dog"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The little dog gets sleepy. Clouds drift in, snow falls softly, and his ball rolls up to him until he falls asleep on the rug.",
+   "ownLines": [],
+   "tone": "calm",
+   "genre": "rhyme",
+   "seed": null,
+   "stageSets": [
+    "sample-set-dog"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "dog",
+      "name": "the Dog",
+      "figure": "sample-dog-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ball",
+      "name": "the Ball",
+      "figure": "sample-dog-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "dog",
+        "at": {
+         "x": 0.5,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       },
+       {
+        "role": "ball",
+        "at": {
+         "x": 0.82,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The little dog looks up at the sky.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dog"
+        },
+        "text": "Sleepy clouds are drifting by.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "dog",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "He yawns a little yawn, so slow.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dog"
+        },
+        "text": "It's time for bed, I softly know.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "calm",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "dog",
+        "at": {
+         "x": 0.5,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       },
+       {
+        "role": "ball",
+        "at": {
+         "x": 0.82,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The clouds turn soft and white and deep,",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": "snow.light"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dog"
+        },
+        "text": "And snowflakes fall, as if to sleep.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "ball",
+        "to": {
+         "x": 0.62,
+         "y": 0.78
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "spin",
+        "role": "ball",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "His little ball rolls near his feet.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dog"
+        },
+        "text": "That rolling sound is soft and sweet.",
+        "recording": null
+       },
+       {
+        "type": "light",
+        "from": {
+         "type": "lightSource",
+         "kind": "moon",
+         "index": 0
+        },
+        "to": {
+         "type": "role",
+         "role": "dog"
+        },
+        "colour": "silver",
+        "strength": "soft"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The moon looks down with gentle light,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dog"
+        },
+        "text": "It winks and says, 'Good night, good night.'",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "calm",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "dog",
+        "at": {
+         "x": 0.5,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       },
+       {
+        "role": "ball",
+        "at": {
+         "x": 0.62,
+         "y": 0.78
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "snow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The snow stops falling, hush, be still.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "dog",
+        "to": {
+         "x": 0.46,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dog"
+        },
+        "text": "I'll rest here on my rug, I will.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "dog",
+        "kind": "fallOver",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 900
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "His ball stays close, so round and small.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "dog"
+        },
+        "text": "Good night, dear meadow, good night, all.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "dog",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       }
+      ],
+      "stageWish": "A soft rug appears under the dog for him to sleep on.",
+      "look": {
+       "weather": "clear",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "calm",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "none",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "normal",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

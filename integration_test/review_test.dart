@@ -21,8 +21,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
-import 'fixtures/real_photos.dart';
-import 'fixtures/real_truth.dart';
+import 'fixtures/test_photos.dart';
+import 'fixtures/photo_truth.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
@@ -30,11 +30,11 @@ import 'support/start_app.dart';
 /// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
 /// parts are merged back, named and turned, saved straight away (no role questions: each figure
 /// keeps its pre-sorted default role, plan default-roles), and "My drawings" opens the saved
-/// figures again. (b) The owner's real cat photo: scanned (turned upright), the cat is cut off
-/// the ground scribble it merged with, named, saved. (c) An erase keeps the erased part as a new
+/// figures again. (b) The made-up dog photo: scanned (turned upright), the dog is cut off
+/// the rug scribble it merged with, named, saved. (c) An erase keeps the erased part as a new
 /// figure, which is merged back; leaving with unsaved changes asks, and "Discard" saves nothing.
 /// Screenshots `review-tools-<locale>` and `review-<locale>` (name and orientation); seed taps
-/// separating the two red birds on the real animals photo with `seed-taps-<locale>`.
+/// separating the boy and the cat on the made-up kitchen photo with `seed-taps-<locale>`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -183,12 +183,12 @@ void main() {
     await settle(tester);
   }
 
-  Future<void> scanIntoReview(WidgetTester tester, {bool turn = false}) async {
+  Future<void> scanIntoReview(WidgetTester tester, {int turns = 0}) async {
     await tester.tap(find.byKey(const ValueKey('scanDrawing')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
     await settle(tester);
-    if (turn) {
+    for (var i = 0; i < turns; i++) {
       await tester.tap(find.byKey(const ValueKey('scanRotate')));
       await tester.pumpAndSettle();
     }
@@ -367,20 +367,18 @@ void main() {
   });
 
   for (final locale in const [Locale('en'), Locale('de')]) {
-    // The device copy of the photo (1000 px) segments a little differently from the original:
-    // the frog and the owl already come out as separate figures there (the frog's seed even
-    // lies in a gap of its outline), while the two red birds share one figure with their
-    // house. So the birds prove the taps on the device (`opencv_figure_cutter_test.dart`
-    // checks the same on the host).
+    // On the device copy of the kitchen photo (1000 px) the boy and the cat share one figure, so
+    // the two taps prove the separation on the device
+    // (`opencv_figure_cutter_test.dart` checks the same on the host).
     testWidgets(
-        'real animals photo: tap the two red birds, separate them '
+        'kitchen photo: tap the boy and the cat, separate them '
         '(${locale.languageCode})', (tester) async {
-      await startApp(tester, locale, [realPhotos['animals-in-enclosures']!]);
+      await startApp(tester, locale, [testPhotos['boy-in-the-kitchen']!]);
       await scanIntoReview(tester);
       final controller = controllerOf(tester);
       final image = controller.image!;
       final truth =
-          realTruth.singleWhere((t) => t.name == 'animals-in-enclosures');
+          photoTruth.singleWhere((t) => t.name == 'boy-in-the-kitchen');
       (int, int) seedOf(String actor) {
         final seed = truth.actors.singleWhere((a) => a.name == actor).seed;
         return (
@@ -389,12 +387,12 @@ void main() {
         );
       }
 
-      final left = seedOf('red bird left'), right = seedOf('red bird right');
+      final left = seedOf('boy'), right = seedOf('cat');
       ReviewFigure? under((int, int) p) =>
           controllerOf(tester).session!.figureAt(p.$1, p.$2);
       expect(under(left), isNotNull);
       expect(under(right)?.key, under(left)!.key,
-          reason: 'the two birds start in one figure');
+          reason: 'the boy and the cat start in one figure');
       final before = controllerOf(tester).session!.figures.length;
 
       await tapKey(tester, 'tool-tapFigures');
@@ -408,15 +406,15 @@ void main() {
 
       await tapKey(tester, 'reviewSeparate');
       await settle(tester);
-      // Each bird ends in its own figure, which holds no other actor's seed; the hint says so.
+      // Each ends in its own figure, which holds no other actor's seed; the hint says so.
       expect(controllerOf(tester).note, ReviewNote.separated);
       expect(controllerOf(tester).separatedParts, greaterThanOrEqualTo(2));
       expect(under(left)!.key, isNot(under(right)!.key));
-      for (final (bird, other) in [(left, right), (right, left)]) {
-        final mask = under(bird)!.mask;
+      for (final (actor, other) in [(left, right), (right, left)]) {
+        final mask = under(actor)!.mask;
         expect(mask.isSet(other.$1, other.$2), isFalse);
         for (final a in truth.actors) {
-          if (a.name.startsWith('red bird')) continue;
+          if (a.name == 'boy' || a.name == 'cat') continue;
           final (x, y) = seedOf(a.name);
           expect(mask.isSet(x, y), isFalse, reason: a.name);
         }
@@ -426,40 +424,36 @@ void main() {
       binding.reportData = {
         ...?binding.reportData,
         'summary': [
-          'seed taps animals (${locale.languageCode}): red birds separated, '
+          'seed taps kitchen (${locale.languageCode}): boy and cat separated, '
               '$before → $after figures',
         ],
       };
     });
   }
 
-  testWidgets('real cat photo: cut the cat off the ground, name it, save',
+  testWidgets('dog photo: cut the dog off the rug, name it, save',
       (tester) async {
     final library = await startApp(
-        tester, const Locale('en'), [realPhotos['cat-by-tree-sideways']!]);
-    await scanIntoReview(tester, turn: true);
+        tester, const Locale('en'), [testPhotos['dog-on-a-rug-sideways']!]);
+    // The dog's up is the photo's left side: three quarter turns.
+    await scanIntoReview(tester, turns: 3);
     final controller = controllerOf(tester);
     final image = controller.image!;
     final w = image.width, h = image.height;
     // Positions as shares of the upright drawing (from the host run at the same size): the
-    // cat's face, and the line under its feet and tail that runs through the ground scribble.
-    final face = ((980 / 1400 * w).floor(), (400 / 1067 * h).floor());
-    ReviewFigure? cat() =>
-        controllerOf(tester).session!.figureAt(face.$1, face.$2);
-    expect(cat(), isNotNull);
-    final groundLevel = 0.66 * h;
-    final merged = cat()!.mask.bounds!;
+    // dog's seed, and a line under its paws through the rug scribble its figure holds (the
+    // host run divides the figure with this line from 0.725 to 0.75 of the height).
+    final body = ((0.494 * w).floor(), (0.496 * h).floor());
+    ReviewFigure? dog() =>
+        controllerOf(tester).session!.figureAt(body.$1, body.$2);
+    expect(dog(), isNotNull);
+    final groundLevel = 0.76 * h;
+    final merged = dog()!.mask.bounds!;
     if (merged.y + merged.height > groundLevel) {
       await tapKey(tester, 'tool-cut');
       final line = [
-        for (final (x, y) in const [
-          (880.0, 640.0),
-          (940.0, 668.0),
-          (1040.0, 668.0),
-          (1120.0, 640.0),
-          (1180.0, 600.0),
-        ])
-          at(tester, x / 1400 * w, y / 1067 * h),
+        for (final x in const [0.15, 0.3, 0.45, 0.6, 0.75, 0.85])
+          at(tester, x * w, 0.74 * h),
       ];
       final gesture = await tester.startGesture(line.first);
       for (final point in line.skip(1)) {
@@ -470,30 +464,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(controllerOf(tester).note, isNull);
     }
-    final catBox = cat()!.mask.bounds!;
-    expect(catBox.y + catBox.height, lessThanOrEqualTo(groundLevel));
+    final dogBox = dog()!.mask.bounds!;
+    expect(dogBox.y + dogBox.height, lessThanOrEqualTo(groundLevel));
 
-    await selectOnly(tester, cat()!);
+    await selectOnly(tester, dog()!);
     final opened = await openFigure(tester);
-    await tester.enterText(find.byKey(const ValueKey('figureName')), 'Cat');
+    await tester.enterText(find.byKey(const ValueKey('figureName')), 'Dog');
     await tester.pumpAndSettle();
     await hideKeyboard(tester);
     await closeFigure(tester, opened);
-    final catRole = cat()!.defaultRole;
+    final dogRole = dog()!.defaultRole;
 
     // Every piece keeps its pre-sorted default role; saving asks nothing.
     await tapSave(tester);
     expect(find.byType(FigureReviewScreen), findsNothing);
     final drawing = (await library.drawings()).single;
     final saved = await library.figures(drawing: drawing.id);
-    final savedCat = saved.singleWhere((f) => f.name == 'Cat');
-    expect(savedCat.defaultRole, catRole);
-    expect(savedCat.box.y + savedCat.box.height,
-        lessThanOrEqualTo(0.67 * drawing.heightPx));
+    final savedDog = saved.singleWhere((f) => f.name == 'Dog');
+    expect(savedDog.defaultRole, dogRole);
+    expect(savedDog.box.y + savedDog.box.height,
+        lessThanOrEqualTo(0.77 * drawing.heightPx));
     binding.reportData = {
       ...?binding.reportData,
       'summary': [
-        'review cat: ${saved.length} figures saved, cat box ${savedCat.box} '
+        'review dog: ${saved.length} figures saved, dog box ${savedDog.box} '
             'in ${drawing.widthPx} × ${drawing.heightPx}',
       ],
     };

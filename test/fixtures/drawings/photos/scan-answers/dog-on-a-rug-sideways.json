@@ -1,0 +1,333 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "dog-on-a-rug-sideways",
+  "latencyMs": 1672,
+  "costUsd": 0.000261242,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4080,
+  "outputTokens": 699,
+  "reasoningTokens": 137,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "draußen auf einer Wiese",
+      "stageSetTitle": "Ein Hund und sein Knochen",
+      "summary": "Ein gefleckter Hund steht auf einer Wiese und schaut zu einem Knochen. Daneben liegen ein Ball und ein Futternapf.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "calm"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "simple",
+          "sketchy"
+        ],
+        "technique": [
+          "pencil"
+        ],
+        "theme": [
+          "animals",
+          "dog"
+        ]
+      },
+      "title": "Der gefleckte Hund"
+    },
+    "figures": [
+      {
+        "box": [
+          0.22,
+          0.24,
+          0.75,
+          0.7
+        ],
+        "colours": [
+          "grey",
+          "black",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "der Hund",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein großer Hund mit runden Flecken, langen Beinen und hochstehender Schwanzspitze. Er trägt ein kleines rotes Halsband und schaut nach links.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful",
+            "curious"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "dog"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "Hund mit Flecken"
+      },
+      {
+        "box": [
+          0.02,
+          0.26,
+          0.185,
+          0.33
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Knochen",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Ein einfacher Knochen mit dicken Enden, der links vor dem Hund schwebt.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "bone"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "side_left",
+        "what": "Knochen"
+      },
+      {
+        "box": [
+          0.89,
+          0.61,
+          0.985,
+          0.72
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Ball",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Ein runder kleiner Ball rechts neben dem Hund auf dem Papier.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "ball"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Ball"
+      },
+      {
+        "box": [
+          0.775,
+          0.84,
+          0.895,
+          0.94
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Napf",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Eine kleine Schüssel unten rechts, mit zwei kleinen Hügeln darin.",
+        "tags": {
+          "character": [],
+          "form": [
+            "wide"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "bowl"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Futternapf"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000261242,
+    "language": "de",
+    "drawing": {
+      "title": "Der gefleckte Hund",
+      "summary": "Ein gefleckter Hund steht auf einer Wiese und schaut zu einem Knochen. Daneben liegen ein Ball und ein Futternapf.",
+      "tags": [
+        "style:simple",
+        "style:sketchy",
+        "mood:cheerful",
+        "mood:calm",
+        "theme:animals",
+        "theme:dog",
+        "setting:meadow",
+        "technique:pencil"
+      ],
+      "stageSetTitle": "Ein Hund und sein Knochen",
+      "setting": "draußen auf einer Wiese"
+    },
+    "figures": [
+      {
+        "box": [
+          0.22,
+          0.24,
+          0.75,
+          0.7
+        ],
+        "what": "Hund mit Flecken",
+        "name": "der Hund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "grey",
+          "black",
+          "red"
+        ],
+        "summary": "Ein großer Hund mit runden Flecken, langen Beinen und hochstehender Schwanzspitze. Er trägt ein kleines rotes Halsband und schaut nach links.",
+        "tags": [
+          "kind:animal",
+          "kind:dog",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "mood:curious",
+          "character:friendly",
+          "character:cheerful",
+          "character:curious",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.02,
+          0.26,
+          0.185,
+          0.33
+        ],
+        "what": "Knochen",
+        "name": "der Knochen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein einfacher Knochen mit dicken Enden, der links vor dem Hund schwebt.",
+        "tags": [
+          "kind:toy",
+          "kind:bone",
+          "form:long",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.89,
+          0.61,
+          0.985,
+          0.72
+        ],
+        "what": "Ball",
+        "name": "der Ball",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Ein runder kleiner Ball rechts neben dem Hund auf dem Papier.",
+        "tags": [
+          "kind:toy",
+          "kind:ball",
+          "form:round",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.775,
+          0.84,
+          0.895,
+          0.94
+        ],
+        "what": "Futternapf",
+        "name": "der Napf",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "Eine kleine Schüssel unten rechts, mit zwei kleinen Hügeln darin.",
+        "tags": [
+          "kind:furniture",
+          "kind:bowl",
+          "form:wide",
+          "mood:calm"
+        ]
+      }
+    ]
+  }
+}

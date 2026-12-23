@@ -7,6 +7,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:00:00Z }
 ---
 
 # Lighting: glows, the night by brightness, focus, directed light, scene weather and transitions without curtains
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: built and measured 2026-12-19 with plan [lighting-spike](../plans/m4-single-lighting-spike.md) (single plan
 alongside the batch "Story writing", after its plan 2). **Owner's choices open** (see [Owner's choices](#owners-choices)):
 the looks below, the light-source ground truth on the overlays, and the defaults of the transitions. Nothing here is
@@ -54,16 +60,16 @@ wired into the show; the next batch's "Lighting and light sources" builds it wit
 on purpose): 4 expected light sources (the sun with rays on the meadow, the pale sun of the enclosures, the ceiling
 lamp with a lit bulb and the bedside lamp with yellow rays in the girl's room) and 7 optional judgement calls (the
 owl sheet's black spider or star, the stars drawn on two princesses' dresses, the girl's two windows, the TV and the
-orange thing in her hand). The overlays for the owner to confirm: [meadow](lighting/truth-family-on-meadow-sideways.jpg),
-[enclosures](lighting/truth-animals-in-enclosures.jpg), [girl's room](lighting/truth-girl-in-her-room.jpg),
-[owl](lighting/truth-painted-owl-on-branch.jpg), [princesses](lighting/truth-pencil-princesses-sideways.jpg),
-[cat](lighting/truth-cat-by-tree-sideways.jpg).
+orange thing in her hand). The overlays for the owner to confirm: meadow,
+enclosures, girl's room,
+owl, princesses,
+cat.
 
 The variant (`test/eval/lighting/light_tags.dart`) is the app's scan request with two more fields per figure after
 the box (`light` from the fixed list or `none`, and `shining`), and one sentence asking that every drawn sun, moon,
 star, lamp, candle or fire be a figure of its own, even a small one. It runs through the app's gateway and client
 (`data_collection: deny`, only the straightened paper, the kid-safe preamble), with the key from the environment only
-(`light_tags_eval_test.dart`, skipped in CI); the answers are under [lighting/raw/](lighting/raw/). A mark counts on an
+(`light_tags_eval_test.dart`, skipped in CI); the answers are under lighting/raw/. A mark counts on an
 expected light source when its box's centre lies inside the source's box (grown by 2 % of the sheet) or the boxes
 overlap with an IoU of at least 0.3; `flutter test test/eval/lighting/light_tags_test.dart` scores the recorded
 answers.
@@ -103,8 +109,8 @@ The real sheets' pictures are derivatives of the owner's photos (allowed by the 
 
 ### 1 Glows per light-source kind
 ![Demo meadow: day paper, day crayon; night paper, night crayon; night with the glow from the drawn shape, night strong](lighting/glows-meadow.jpg)
-![Girl's room (real sheet): day, night paper, night crayon, the drawn shape, soft and strong at night](lighting/glows-girl.jpg)
-![Family on the meadow (real sheet): day paper and crayon, night paper and from the drawn shape](lighting/glows-family.jpg)
+*(picture removed: Girl's room (real sheet): day, night paper, night crayon, the drawn shape, soft and strong at night)*
+*(picture removed: Family on the meadow (real sheet): day paper and crayon, night paper and from the drawn shape)*
 
 - **Paper:** a soft coloured halo over the paper (it shows by day) and light added in its middle (it shows at night);
   the sun has twelve soft rays, a star a four-point sparkle, candles and fire breathe (0.8 Hz), stars twinkle
@@ -129,7 +135,7 @@ clouds or fog. When a drawn light source sits in the top-right corner the moon t
 effects spike).
 
 ### 3 The night by brightness
-![Night curve 0 (today's flat multiply), 0.7 and 1 on the demo meadow, the girl's room and the enclosures; bottom row crayon at 0.7](lighting/night-curve.jpg)
+*(picture removed: Night curve 0 (today's flat multiply), 0.7 and 1 on the demo meadow, the girl's room and the enclosures; bottom row crayon at 0.7)*
 
 `nightFactor(L, d) = 1 − d · ((1 − c) + c · L)`: with the curve c = 0 every colour loses the same share (the effects
 spike's multiply, the left column), at c = 1 black keeps its value. Paper and sky (light) take the whole darkness at
@@ -195,7 +201,7 @@ still: the lab's "Start", "Next scene" and "End" play each one.
 ### 11 Scene weather and moods
 ![Scene weather by day on the demo meadow: neutral, clear, sunny, cloudy, foggy, rainy, snowy, stormy](lighting/weather.jpg)
 ![More weather: sunny, cloudy and foggy in crayon; at night clear, cloudy, foggy, rainy; weather looks off: foggy, rainy](lighting/weather-more.jpg)
-![On a real sheet: clear, sunny, cloudy, foggy](lighting/weather-sheet.jpg)
+*(picture removed: On a real sheet: clear, sunny, cloudy, foggy)*
 ![Mood presets: cheerful (sunny), exciting (clear, strong), calm (clear, soft), spooky-but-kind (foggy)](lighting/moods.jpg)
 
 See [Scene weather and mood looks](#scene-weather-and-mood-looks) for the values.
@@ -403,7 +409,7 @@ every drawn sun, moon and star as a figure of its own with the role `fixed`) on 
 "Ask the AI again" (the assessment at format 2) on four figures, all with the `vision` slot's default model (Muse Ember
 1.1, `minimal`), through the app's gateway and client (`data_collection: deny`, only the straightened paper; for the
 assessment the figure's box cut from the straightened sheet, the paper around it left as it is, where the app sends
-the sprite on white). Answers under [lighting/raw/app-run-1/](lighting/raw/app-run-1/), `app-run-2/` and
+the sprite on white). Answers under lighting/raw/app-run-1/, `app-run-2/` and
 `app-assess/`; `flutter test test/eval/lighting/glow_tags_test.dart` scores them with the spike's rules
 (`light_tags.dart`) on the kinds the app answers. `lights.json` gained one optional entry: the rainbow over the cloud
 on the meadow sheet (a light since this plan; optional because the spike's kinds have no rainbow).

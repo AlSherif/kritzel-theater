@@ -1,0 +1,490 @@
+{
+ "photo": {
+  "file": "pencil-robots-sideways.jpg",
+  "width": 1150,
+  "height": 1290
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 778
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "big robot",
+   "kind": "actor",
+   "what": "robot",
+   "typical_height_m": 2.0,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "round robot",
+   "kind": "actor",
+   "what": "robot",
+   "typical_height_m": 1.6,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "alien",
+   "kind": "actor",
+   "what": "alien",
+   "typical_height_m": 1.4,
+   "moves": "walks"
+  },
+  {
+   "index": 3,
+   "name": "robot dog",
+   "kind": "actor",
+   "what": "robot dog",
+   "typical_height_m": 0.5,
+   "moves": "walks"
+  },
+  {
+   "index": 4,
+   "name": "rocket",
+   "kind": "scenery",
+   "what": "rocket",
+   "typical_height_m": 12.0,
+   "moves": "flies"
+  },
+  {
+   "index": 5,
+   "name": "planet with a ring",
+   "kind": "scenery",
+   "what": "planet",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 6,
+   "name": "star left",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 7,
+   "name": "star middle",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 8,
+   "name": "star right",
+   "kind": "prop",
+   "what": "star",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 9,
+   "name": "flag",
+   "kind": "prop",
+   "what": "flag",
+   "typical_height_m": 1.0,
+   "moves": "fixed"
+  }
+ ],
+ "horizon_y": 0.798,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "space above the ground line",
+   "polygon": [
+    [
+     0.0,
+     0.002
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.788
+    ],
+    [
+     0.0,
+     0.788
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "moon ground below the line",
+   "polygon": [
+    [
+     0.0,
+     0.799
+    ],
+    [
+     1.0,
+     0.798
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "big robot",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "round robot",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "alien",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "robot dog",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "rocket",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "planet with a ring",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "star left",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "star middle",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "star right",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "flag",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 1,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.138,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    0.932,
+    1.0
+   ],
+   [
+    0.088,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "big robot",
+    "box": [
+     0.0,
+     0.115,
+     0.318,
+     0.812
+    ],
+    "seed": [
+     0.124,
+     0.483
+    ],
+    "regions": {
+     "head": [
+      0.126,
+      0.211
+     ],
+     "middle": [
+      0.168,
+      0.518
+     ],
+     "lower": [
+      0.07,
+      0.798
+     ]
+    }
+   },
+   {
+    "name": "round robot",
+    "box": [
+     0.238,
+     0.242,
+     0.503,
+     0.813
+    ],
+    "seed": [
+     0.359,
+     0.575
+    ],
+    "regions": {
+     "head": [
+      0.364,
+      0.31
+     ],
+     "middle": [
+      0.373,
+      0.537
+     ],
+     "lower": [
+      0.341,
+      0.784
+     ]
+    }
+   },
+   {
+    "name": "alien",
+    "box": [
+     0.46,
+     0.228,
+     0.684,
+     0.809
+    ],
+    "seed": [
+     0.577,
+     0.424
+    ],
+    "regions": {
+     "head": [
+      0.574,
+      0.334
+     ],
+     "middle": [
+      0.598,
+      0.622
+     ],
+     "lower": [
+      0.558,
+      0.776
+     ]
+    }
+   },
+   {
+    "name": "robot dog",
+    "box": [
+     0.631,
+     0.544,
+     0.843,
+     0.804
+    ],
+    "seed": [
+     0.736,
+     0.69
+    ],
+    "regions": {
+     "head": [
+      0.803,
+      0.587
+     ],
+     "middle": [
+      0.736,
+      0.654
+     ],
+     "lower": [
+      0.747,
+      0.784
+     ]
+    }
+   }
+  ],
+  "background": [],
+  "items": [
+   {
+    "name": "rocket",
+    "kind": "scenery",
+    "box": [
+     0.822,
+     0.192,
+     1.0,
+     0.732
+    ],
+    "seed": [
+     0.916,
+     0.58
+    ]
+   },
+   {
+    "name": "planet with a ring",
+    "kind": "scenery",
+    "box": [
+     0.322,
+     0.061,
+     0.497,
+     0.202
+    ],
+    "seed": [
+     0.418,
+     0.129
+    ]
+   },
+   {
+    "name": "star left",
+    "kind": "prop",
+    "box": [
+     0.0,
+     0.047,
+     0.072,
+     0.171
+    ],
+    "seed": [
+     0.027,
+     0.111
+    ]
+   },
+   {
+    "name": "star middle",
+    "kind": "prop",
+    "box": [
+     0.638,
+     0.102,
+     0.714,
+     0.195
+    ],
+    "seed": [
+     0.674,
+     0.149
+    ]
+   },
+   {
+    "name": "star right",
+    "kind": "prop",
+    "box": [
+     0.762,
+     0.253,
+     0.825,
+     0.339
+    ],
+    "seed": [
+     0.795,
+     0.297
+    ]
+   },
+   {
+    "name": "flag",
+    "kind": "prop",
+    "box": [
+     0.241,
+     0.675,
+     0.298,
+     0.811
+    ],
+    "seed": [
+     0.263,
+     0.703
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "pencil star, top left",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.0,
+     0.047,
+     0.072,
+     0.171
+    ]
+   },
+   {
+    "name": "pencil star by the alien",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.638,
+     0.102,
+     0.714,
+     0.195
+    ]
+   },
+   {
+    "name": "small pencil star by the rocket",
+    "kind": "star",
+    "shining": false,
+    "box": [
+     0.762,
+     0.253,
+     0.825,
+     0.339
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a grid mouth with teeth"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a straight line mouth"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "a wide smile"
+  },
+  {
+   "actor": 3,
+   "mouth": false,
+   "note": "two eyes and an ear, no mouth drawn"
+  }
+ ],
+ "profile": [
+  "sideways (up is the photo's right side)",
+  "thin crossing pencil lines",
+  "open outlines",
+  "several figures close together",
+  "crumpled sheet, table at two edges, one paper corner outside the photo",
+  "optional lights: stars"
+ ],
+ "media": "graphite pencil, outlines only",
+ "age": "about 7",
+ "seed": 44
+}
