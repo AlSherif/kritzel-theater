@@ -527,7 +527,8 @@ result, `aiAnalyzeCutFound`; `StoredAnalysis.findingsToCut`): a "Cut more" round
 figures that show one (a background finding on a saved background figure is not counted: it is that figure; a
 finding whose cut fails stays open and offered). If a split or a cut fails, the review loads as without the assist.
 On the six real photos with the default model's answers: actors acceptable without a tap
-2 → 15 of 18 (17 of 18 with the own-area seeds, plan scan-follow-ups) ([evaluation](../evaluations/ai-scan.md), "Cut assist", `test/features/drawings/ai_cut_assist_eval_test.dart`). Saving stores the values before the AI in the record and applies the findings to the saved figures
+2 → 15 of 18 (17 of 18 with the own-area seeds, plan scan-follow-ups); on the 17 made-up photos that replaced them in the
+repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md), [evaluation](../evaluations/made-up-drawings.md)) 42 of 73 actors and 38 of 92 items ([evaluation](../evaluations/ai-scan.md), "Cut assist", `test/features/drawings/ai_cut_assist_eval_test.dart`). Saving stores the values before the AI in the record and applies the findings to the saved figures
 (`applyAnalysisTo`); typed names and picked orientations of new figures are marked as the family's.
 
 **The cut-out model** (plan [cut-out-fix](../plans/m4-single-cut-out-fix.md), [ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md)):
@@ -551,8 +552,9 @@ smallest; never one holding another finding's centre; `withLeftovers`), holes fi
 closes them; its licence is on the licence page (`registerCutOutModelLicence`, called from `lib/main.dart`). On the
 six real photos with the default model's answers ([evaluation](../evaluations/cut-out-quality.md), "Fix"): the model
 path 18 of 18 actors whole, the fallback 17 of 18 (`checkWholeFigure`, sprite included,
-`test/features/drawings/review/cut_out_quality_eval_test.dart` with the recorded model masks in
-`test/fixtures/drawings/real/model-masks/`; the real model on the device in `integration_test/cut_out_model_test.dart`).
+`test/features/drawings/review/cut_out_quality_eval_test.dart` with the recorded model masks, now on the made-up set
+in `test/fixtures/drawings/photos/model-masks/`: the model path 30 of 73, the fallback 21 of 73, the misses listed in its
+README; the real model on the device in `integration_test/cut_out_model_test.dart`, at least 11 of 18 on the six made-up device copies).
 
 **Checking the results** (plan [ai-results-review](../plans/m3-ai-scan-5-ai-results-review.md), ADR-0017's third
 amendment): `AiResultsPager` (`ai_scan/presentation/ai_results_pager.dart`) pages through each picture and its cut-outs (left
@@ -711,8 +713,11 @@ flowchart LR
 **Quality bar** (plan [figure-segmentation](../plans/m2-capture-extract-6-figure-segmentation.md)), checked on the host against a synthetic
 set with exact masks (`test/fixtures/drawings/`): separate figures are each found with IoU ≥ 0.85 and none is
 missing; touching pairs are split in two with IoU ≥ 0.7 in at least 80 % of cases; noisy sheets give the right count
-±1. At the time of writing: separate 0.97–0.99, touching 20 of 20 (IoU mostly ≥ 0.9), noisy counts exact. The six
-real photos (`test/fixtures/drawings/real/`, ground truth in `expected.json`, plan
+±1. At the time of writing: separate 0.97–0.99, touching 20 of 20 (IoU mostly ≥ 0.9), noisy counts exact. The test
+photos are the 17 made-up ones in `test/fixtures/drawings/photos/` since plan
+[replace-real-drawings](../plans/m5-single-replace-real-drawings.md) (2026-12-23; `test/support/test_photos.dart` reads
+another folder of the same layout from `KRITZEL_PHOTOS_DIR`, e.g. the real set kept locally); the numbers below are the
+six real photos' (then `test/fixtures/drawings/real/`, ground truth in `expected.json`, plan
 [segmentation-refinement](../plans/m2.5-figure-model-library-3-segmentation-refinement.md)) are measured: paper corners within 3 % of the photo's
 long side (full-frame sheets 4 % with the inset), *ideal* (a candidate with box IoU ≥ 0.7 holding no other actor's
 seed) reported per photo, *acceptable* (after seed taps, a part with box IoU ≥ 0.6 holding only its own seed) asserted
@@ -721,7 +726,9 @@ for every actor except the known gaps listed with their numbers in the photos' R
 figures (owner, 2026-12-11): ideal 2/18, acceptable A 3/18, B 7/18 (with the earlier, too tight boxes 1/18, 5/18,
 6/18). Items (props and scenery, 36, confirmed by the owner on 2026-12-11) are measured the same way
 and reported only: ideal 7/36, acceptable A 15/36, B 15/36. Colour and
-stroke-width cues were measured and left out (they raised no count).
+stroke-width cues were measured and left out (they raised no count). On the made-up set: paper corners 11 of 17 within
+the bound, candidates at least the actors on 15 of 17, ideal 14/73, acceptable A 16/73, B 20/73, items A 21/92, B
+17/92; every miss is a named gap in the set's README ([evaluation](../evaluations/made-up-drawings.md)).
 **Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
 test fails above 10 s and reports the measured time.
 

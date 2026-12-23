@@ -25,6 +25,6 @@ no error, within the time bound, at least as many candidates as listed actors an
 cut-outs per actor. The candidate outlines per photo are written as images (host test: `build/segmentation/`;
 integration test: screenshots `segmentation-<photo>`).
 
-No real child's drawing, nor anything made from one, is committed (CLAUDE.md, "Kids' privacy"). Real drawings for
+No real child's drawing, nor anything made from one, is committed (CLAUDE.md, "No real drawings in the repository"). Real drawings for
 demos, spikes, evaluations and fine-tuning stay in the local, git-ignored `samples/` folder; the harnesses read them
 with `KRITZEL_PHOTOS_DIR=<checkout>/samples/real-set` (see `photos/README.md`, "The real set, locally").

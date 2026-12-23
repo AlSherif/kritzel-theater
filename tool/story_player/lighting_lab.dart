@@ -56,7 +56,7 @@ const _onlyDefine = String.fromEnvironment('LIGHTING_TOUR_ONLY');
 /// drawing).
 typedef _Source = ({LightSourceKind kind, bool shining, ui.Rect box});
 
-/// A backdrop choice: the demo meadow, paper, or a real sheet.
+/// A backdrop choice: the demo meadow, paper, or a test photo's sheet.
 typedef _Backdrop = ({String label, String? demo, String? sheet});
 
 /// The lab's figures: three demo figures standing at a quarter, the middle and three quarters.

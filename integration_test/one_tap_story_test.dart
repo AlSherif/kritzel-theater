@@ -39,7 +39,7 @@ import 'support/start_app.dart';
 
 /// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
 /// model the build carries and a fake AI (no key, no request leaves the device): the scan
-/// answers with the default model's recorded answer for the real photo, the writer with a
+/// answers with the default model's recorded answer for the test photo, the writer with a
 /// recorded story that casts the first figure under the name the prompt gives. (a) home →
 /// "Create a story" → "One picture, one tap" → the prompt "Der Hund heißt Bello" → a made-up test photo
 /// → the review shows a story with "Bello" → it plays; the Stories, Figures and Stage sets tabs
