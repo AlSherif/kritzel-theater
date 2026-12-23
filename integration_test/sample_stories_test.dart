@@ -168,13 +168,17 @@ void main() {
     await binding.takeScreenshot('sample-stories');
 
     // The story editor's stage shows a scene's start with its look (plan editor-scene-looks):
-    // the elephant story's first scene is a moonlit night on a stage set with drawn lights.
-    const elephant = 'sample-story-elephant-en';
+    // the kitchen story's third scene is a moonlit night.
+    const kitchen = 'sample-story-kitchen-en';
+    // Back to the top of the list first (the kitchen story may sit above the English one).
+    await tester.fling(list, const Offset(0, 4000), 4000);
+    await settle(tester);
     await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('story-$elephant')), 200,
+        find.byKey(const ValueKey('story-$kitchen')), 200,
         scrollable: list);
     await settle(tester);
-    await tapKey(tester, 'editStory-$elephant');
+    await tapKey(tester, 'editStory-$kitchen');
+    await tapKey(tester, 'editorScene-2');
     await tapKey(tester, 'editorShowStage');
     final editorStage = find.byKey(const ValueKey('editorStage'));
     TheaterGame editor() => tester
@@ -196,6 +200,12 @@ void main() {
     await tester.pageBack();
     await settle(tester);
     await waitFor(tester, find.byKey(const ValueKey('libraryStories')));
+    await tester.fling(list, const Offset(0, 4000), 4000);
+    await settle(tester);
+    await tester.scrollUntilVisible(
+        find.byKey(ValueKey('story-${english.value}')), 200,
+        scrollable: list);
+    await settle(tester);
 
     // The English sample is deleted behind the parent gate.
     await tapKey(tester, 'deleteStory-${english.value}');
