@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M5 · Single plan · Replace the real drawings with made-up ones"
-description: "The repository is public. The owner's child's six real photos and everything derived from them leave the tree: the shipped sample pack, the test fixtures with their ground truth, recorded model masks and scan answers, the device copies embedded in Dart, the evaluation pictures, and the AI answers and stories written on them. In their place comes a set of 17 made-up photos of children's drawings (CC0 images, with a generator under AGPL committed in tool/made_up_drawings). The default scan answers and the model masks are recorded again on the new set, the sample pack (pack 2, new ids) and the developer test stories are rebuilt on it, and the tests that measure real-photo quality switch to it with their thresholds re-measured, before and after in a new evaluation page. Up to 0.10 USD. The history rewrite runs after the merge, by the orchestrating session with the owner's steps; this plan hands over its path list."
+description: "The repository is public. The owner's child's six real photos and everything derived from them leave the tree: the shipped sample pack, the test fixtures with their ground truth, recorded model masks and scan answers, the device copies embedded in Dart, the evaluation pictures, and the AI answers and stories written on them. In their place comes a set of 17 made-up photos of children's drawings (CC0 images, with a generator under AGPL committed in tool/made_up_drawings). The default scan answers and the model masks are recorded again on the new set, the sample pack (pack 2, new ids) and the developer test stories are rebuilt on it, and the tests that measure real-photo quality switch to it with their thresholds re-measured, before and after in a new evaluation page. The real material is not lost: it moves to the local, git-ignored samples/ folder (photos, ground truth, recorded answers, masks, pack 1 and the old test stories), where demos, spikes, evaluations and any fine-tuning keep using it: the eval harnesses and spike tools read their photo folder from one setting, and a developer build installs pack 1 from the host as a local demo pack. Up to 0.10 USD. The history rewrite runs after the merge, by the orchestrating session with the owner's steps; this plan hands over its path list."
 tags: [plan, privacy, samples, drawings, fixtures, evaluation, tool, m5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-22T23:30:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-23T10:00:00Z }
 contract_version: 3
 plan_id: replace-real-drawings
 milestone: M5
 batch: "Single plan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 3b0842b
 ---
@@ -29,6 +29,11 @@ beta (owner, 2026-12-22)", widened by this plan to the whole repository.
   5. the generator is committed with the images (a `tool/` folder, AGPL for the code), the images are published as
      CC0 with the licence file next to them;
   6. the realism is good enough, no polishing.
+- Approving this plan, 2026-12-23: "i approve ideally you still use the real pictures locally for spikes etc. and also
+  for demo stories. the generated stories can go into the tests. but for anything that flows into our development,
+  finetuning, spikes etc. please use the local stories, can we do that?" Revision 2 does that (Decisions 7, 17, 18;
+  T1, T6b): **committed tests and the shipped pack use the made-up set; demos, spikes, evaluations and fine-tuning use
+  the real drawings from the local `samples/` folder, and nothing of those runs but numbers is committed.**
 - Earlier the same day, for the set's movement images: "add pictures with boats, cars, and maybe birds or butterflies
   etc. to have all types of movement, also add fitting backgrounds".
 
@@ -61,6 +66,15 @@ after this plan's merge **and** the history rewrite.
   repository.
 - A guard test fails when a tracked file outside the allowed records names one of the six photos or an old sample id,
   and the local `samples/` folder is ignored by git.
+- The real material lives on locally (Decision 17): `samples/` in the owner's checkout (git-ignored) holds the six
+  photos, their ground truth (`expected.json`, `lights.json`, `mouths.json`, `README.md`), the default scan answers,
+  the model masks, pack 1 as built (`demo_pack/`) and the 30 old test stories with their recorded answers
+  (`test_pack/`), copied there and checked before T7 deletes anything.
+- Every eval harness and spike tool that reads test photos takes its folder from `KRITZEL_PHOTOS_DIR` (default: the
+  committed made-up set); pointed at `samples/real-set`, the same harnesses measure the real drawings. Their raw output
+  goes outside the repository.
+- A developer build (`KRITZEL_DEV`) installs pack 1 from the host as a local demo pack ("Load demo pack"), so demo
+  stories keep the real drawings on the owner's test devices (Decision 18).
 - The plan ends with the handover in "After the merge: history rewrite" refreshed by the executor (the exact paths
   and blob ids to purge).
 
@@ -80,11 +94,13 @@ after this plan's merge **and** the history rewrite.
 - The history rewrite itself, deleting GitHub Actions artifacts or caches, contacting GitHub Support (owner steps
   after the merge, see the handover).
 - App code that reads `what`, `typical_height_m`, `moves`, `horizon_y` or `zones` (the later spike).
-- No app behaviour change except the shipped pack; no new module, module dependency, interface or persisted format.
+- No app behaviour change except the shipped pack and the developer-build "Load demo pack" (T6b); no new module, module dependency, interface or persisted format.
 - Re-running the paid evaluations whose records go (model comparisons, story modifiers, background clean-up with
   image models, the lighting and looks live checks). Their pages keep their tables as dated records.
 - Removing pack-1 samples from devices that installed them (Q4).
 - The Haiku half of the test stories (Q3).
+- Rebuilding the local demo pack with new recipes (it is the pack-1 build as it is; its stories load through the
+  format migrations). Annotating the real photos with sizes and zones (the later spike does that locally).
 
 ## Repository and architecture
 Evidence at `3b0842b`:
@@ -135,8 +151,12 @@ Evidence at `3b0842b`:
 - `test/fixtures/drawings/records/` is hand-written (README; checked: none of the real answers' names in it) and
   stays. `test/fixtures/ai_scan/` and `test/fixtures/stories/llm/` use generic hand-written names ("Hoppel" the hare)
   and stay.
-- The local, untracked `samples/` folder in the owner's checkout holds the real photos (PNG) and is not in
-  `.gitignore`.
+- The local, untracked `samples/` folder in the owner's checkout
+  (`/Users/patric.sherif/private/development/kritzel-theater/samples/`) holds the real photos (PNG) and is not in
+  `.gitignore`. The batch worktree has no `samples/`; tools reach it by absolute path.
+- The developer test pack (`lib/app/developer/test_pack_install.dart`, `scripts/push_test_pack.py`) refuses a pack that
+  holds drawings on purpose (it must not shadow a sample); the sample installer (`lib/app/sample_install.dart`,
+  `installSamples`, `loadSampleManifest(AssetBundle)`) reads pack 1 from the asset bundle.
 
 **The made-up set** (`/Users/patric.sherif/private/development/kritzel-theater-work/synthetic-samples/`, read-only
 input): `out/<name>.jpg` (17 photos, 7.7 MB, JPEG q92, no metadata), `out/<name>/masks/<n>.png` (true masks at the
@@ -238,16 +258,18 @@ developer test pack loader is unchanged. So no ADR and no `isaqb-software-archit
 | 4 | Model masks | Recorded on the host with `scripts/cut_out_sam.py --findings` from the new answers (0 USD) | The same method as the real set's masks (plan cut-out-fix) | owner (answer 2), repo |
 | 5 | Re-tuning thresholds | For every assertion whose number was measured on the real photos: measure on the made-up set, set the floor (or ceiling) to the measured value, and list the misses by photo and figure as known gaps in the fixture README (skipped by name with their reason, as `opencv_figure_cutter_test.dart` does today). Thresholds that are product bounds stay as they are: time limits (3 s / 10 s segmentation, 60 s fill), candidate range (actors..24), corner error (3 % / 4 % inset), IoU bars (0.7 / 0.6 / 0.85), `minPartsLongSide`. Every changed number goes into the before/after table | Keeps each test a regression guard on data it can see, without pretending the new set is as easy or as hard as the old one. Rejected: keeping the real-set numbers (meaningless on other photos) or lowering bars (would hide regressions). A miss that shows an app error (exception, timeout, wrong orientation) is a bug: stop and report, no app fix in this plan | coordinator brief, repo pattern |
 | 6 | The shipped pack | Pack 2: the eight drawings of Design 5, a stage set per drawing plus a two-screen voyage (`sample-set-voyage`: street, then boats), 11 story recipes (one per drawing, `sample-story-voyage`, `sample-story-spell` for magic, `sample-story-our-lines` for the family's own lines) in German and English = 22 stories; home story `sample-story-knights-{de,en}`; `samplePackVersion` 2 | New ids are required: the installer never reinstalls an id it installed before (`installSamples`), and new ids keep the purge path-safe. Eight drawings keep the pack near today's size and cover walking, flying, floating and driving; all 17 stay test fixtures. Q2 lets the owner pick another number | owner ("the shipped sample pack becomes the made-up drawings"), repo |
-| 7 | Test stories on a test phone | **Rewritten** on pack 2 with Muse Ember only (17 jobs, about 0.02 USD) and committed as today; the 30 old ones and their answers are archived outside the repository (`../kritzel-theater-evaldata/test-pack/real-archive/`); the developer loader stays as it is. Demos with the real drawings use the owner's local `samples/` folder through the app's own scan (push the photos to the device's gallery, `adb push` + media scan or `xcrun simctl addmedia`, then "Scan a drawing" → gallery); nothing of it is committed | The old test stories are themselves derived from the real drawings (cast names the AI gave, texts about the real figures), so they must leave the repository either way. A loader that installs drawings from a host folder would undo the guard plan ai-wishes-and-test-stories added on purpose (a pack carries no drawings and can't shadow a sample) and would need a second sample build from real photos with real recipes kept outside the repository. Rewriting fits the budget. The old stories still play on a device that keeps its pack-1 samples (Q4) | owner (local `samples/` for demos), budget, repo |
+| 7 | Test stories on a test phone | **Rewritten** on pack 2 with Muse Ember only (17 jobs, about 0.02 USD) and committed as today ("the generated stories can go into the tests"); the 30 old ones, `runs.json`, `test-set-path` and their recorded answers move to `samples/test_pack/` (Decision 17) with a built pack ready for `scripts/push_test_pack.py --pack`; they play beside the local demo pack (Decision 18) | The old test stories are derived from the real drawings (cast names the AI gave, texts about the real figures), so they leave the repository, but they are kept locally for demos | owner (2026-12-23), budget, repo |
 | 8 | What counts as derived | Removed now and purged after the merge: (A) every picture of or from the real drawings, base64 copies included; (B) every record made from them: ground truth, recorded AI answers, AI-written stories on their figures, the test pack's recorded answers; (C) the old versions of files that stay but held their text (recipes, `story_inputs.dart`, `one_tap_eval.dart`, `story_effects_inventory.dart`, `own_lines_test.dart`, the pack and test-story manifests): their current content is rewritten, their history versions are purged by blob id. **Stay** as dated records (the allowlist of the guard): `docs/plans/**`, `docs/log.md`, `TASKS.md`, `FIRST_DRAFT.md`, `docs/evaluations/*.md` (the pages keep their result tables with the photo names as labels, plus a note), and the guard itself | The owner: "everything derived from them must leave the repo"; the dated pages are the record of past decisions and name the photos only as labels with short descriptions. Q1 asks whether the names should also be rewritten out of the history | owner, planning |
 | 9 | Evaluation pictures | Removed (Decision 8). Regenerated on the made-up set, in `docs/evaluations/made-up-drawings/`, only where a committed tool makes them at 0 USD: the cut-out quality region and cut-out overlays (`KRITZEL_EVAL_DETAILS=1`) and the lighting truth sheets (`KRITZEL_LIGHT_SHEETS=1`), for the six counterparts. The other pages get a one-line note where a picture was ("picture removed on <date>: it showed a real drawing") | Pictures from the developer player's labs or from paid image models would need a simulator session or money for a dated record | planning |
 | 10 | The generator in the repository | `tool/made_up_drawings/` (`build.py`, `engine.py`, `kit.py`, `photo.py`, `scenes.py`, `semantics.py`, `finalize.py` without its page part, `requirements.txt` pinning numpy 2.5.5 and opencv-python-headless 5.1.0.95, `README.md`), every `.py` with the SPDX header (`scripts/check_spdx.py` checks Python). It writes into `build/made_up_drawings/` by default and into the fixture folder with `--out`. `page.py`, `__pycache__`, the artifact site and the `../design4` references stay out. Not shipped, so outside `scripts/check_licenses.sh` (which checks the app's Dart dependencies), like the `cut_out_sam.py` venv | Owner (answer 5). The committed images are authoritative; a rebuild is checked once for byte equality and the result recorded (a difference from library versions is not a blocker) | owner, repo |
 | 11 | The new truth fields | `figures` (`what`, `typical_height_m`, `moves`, `sky_body`), `horizon_y` and `zones` are committed in `truth.json` per photo and `zones.json`, read by no code in this plan | Input for the approved spike after the history rewrite | owner (brief) |
 | 12 | Architecture | No ADR, no architecture round: no module, dependency, interface or persisted-format change | The contract's triggers don't apply; the privacy rule is a product decision (FIRST_DRAFT.md) and a hard rule line (CLAUDE.md) | CLAUDE.md |
-| 13 | Rules | CLAUDE.md "Kids' privacy" gains: "No real child's drawing, nor anything made from one (photos, crops, masks, AI answers, stories), is committed; tests, evaluations and the sample pack use the made-up set in `test/fixtures/drawings/photos/` (owner, 2026-12-22)." `FIRST_DRAFT.md` records the decision (dated, with the quotes) and marks the 2026-12-19 exception for the six photos as withdrawn. `.gitignore` gains `/samples/` | Makes the rule durable for every later session; the owner's decision covers this hard-rule change | owner |
+| 13 | Rules | CLAUDE.md "Kids' privacy" gains: "No real child's drawing, nor anything made from one (photos, crops, masks, AI answers, stories), is committed; committed tests and the sample pack use the made-up set in `test/fixtures/drawings/photos/`; demos, spikes, evaluations and fine-tuning use the real drawings from the local, git-ignored `samples/` folder, and only their numbers are committed (owner, 2026-12-22 and 2026-12-23)." `FIRST_DRAFT.md` records the decision (dated, with the quotes) and marks the 2026-12-19 exception for the six photos as withdrawn. `.gitignore` gains `/samples/` | Makes the rule durable for every later session; the owner's decision covers this hard-rule change | owner |
 | 14 | `mouths.json` filter | Keep an actor when its cut-out's long side, in pixels of the straightened drawing as `SheetRun` stores it, is at least `DrawingAnalysis.minPartsLongSide` (200) and the model path cuts it; the description says so | The same rule as the real file (owner, answer 4) | owner, repo |
 | 15 | Budget and order | Cap **0.10 USD** on the eval key, in this order: scans (expected 0.015–0.02), sample stories (expected about 0.035), test stories (expected about 0.02). Each run uses its tool's budget variable: the scan harness 0.04; the sample tool counts `KRITZEL_SAMPLES_SPENT` (the scans' spend) into its cap of 0.075 for scans and samples together; the test pack tool gets what is left of 0.10 minus 0.005 and writes job by job until it is used | The scans gate everything else; the test stories are the part that can shrink | owner (answer 2), measured costs |
 | 16 | Pack-1 samples on devices | Left alone (Q4): only the owner's test devices have them; the app has not shipped | No app code for a one-off; the owner can delete them in the library | planning |
+| 17 | The real set, locally | Before T7: copy `test/fixtures/drawings/real/` (photos, truth files, README, `model-masks/`) to `samples/real-set/` with the same layout, plus the default model's answers as `samples/real-set/scan-answers/`; pack 1 (`assets/samples/` as at the baseline) to `samples/demo_pack/`; the old test stories and answers to `samples/test_pack/`; a `samples/README.md` that says what each folder is, that it must never be committed or uploaded, and how to use it. Check every copy by SHA-256 before deleting the originals. `.gitignore` gains `/samples/`; the guard fails on any tracked `samples/` path. `KRITZEL_PHOTOS_DIR` (read in `test/support/test_photos.dart`, the one place `photosDir` is defined) points every harness and spike tool at another folder of the same layout; default the committed made-up set, so CI and `flutter test` never need the real one. A run on the real set writes its raw output only to `../kritzel-theater-evaldata/` or `build/`; committed evaluation pages from such runs carry numbers, with the photo names as labels, and no pictures, answers or stories (pictures may go to the owner's private canvas) | The owner, 2026-12-23: real drawings "for anything that flows into our development, finetuning, spikes"; the same layout keeps one code path for both sets. The owner's checkout is the one place that already holds the photos; the main worktree's `samples/` is reached by absolute path from other worktrees. Rejected: keeping the real set in the repository behind a flag (public repo) | owner |
+| 18 | Demo stories with the real drawings | A developer-build action "Load demo pack" (Settings → Developer, `KRITZEL_DEV` only, beside "Load test stories") installs a pushed pack-1 folder through `installSamples` from a file-backed asset bundle (`demo_pack` folder, found like `test_pack`); `scripts/push_test_pack.py --demo` pushes `samples/demo_pack/` there. Its ids are pack 1's, so a device that kept pack 1 (Q4) needs nothing, and the archived test stories play on it. The test pack's refusal of drawings stays. The developer marker keeps both actions out of store builds (`scripts/check_release_bundle.py`) | Demo stories keep the real drawings without a byte of them in the repository; reuses the sample installer instead of a second install path (CLAUDE.md "Reuse screens and flows"). Rejected: pushing photos to the gallery and scanning them each time (no ready stories); a rebuild of pack 1 from recipes kept outside the repository (a recipe loader the tool doesn't have; pack 1 as built is enough for demos) | owner (2026-12-23), repo |
 
 ## Tasks
 Each task ends with a commit on `feat/replace-real-drawings` and a line in "Execution notes (nonbinding)". The key is
@@ -261,15 +283,21 @@ printed.
   T4). Not copied: `overlay.jpg`, `zones.jpg`, `meta.json` (regenerable by the generator; the README's sections come
   from `meta.json`). Copy the generator into `tool/made_up_drawings/` (Decision 10) with SPDX headers, `--out`, and a
   README on how to rebuild (a throwaway venv under `build/`, `pip install -r requirements.txt`). Add `/samples/` to
-  `.gitignore`.
-- Paths: `test/fixtures/drawings/photos/**`, `tool/made_up_drawings/**`, `.gitignore`.
+  `.gitignore`. Then the local copies of Decision 17 into
+  `/Users/patric.sherif/private/development/kritzel-theater/samples/` (`real-set/`, `demo_pack/`, `test_pack/`,
+  `README.md`), from the baseline's files; the owner's six PNGs stay where they are.
+- Paths: `test/fixtures/drawings/photos/**`, `tool/made_up_drawings/**`, `.gitignore`; outside the repository:
+  `samples/{real-set,demo_pack,test_pack}/`, `samples/README.md`.
 - Check: the generator into `build/made_up_drawings/` in a throwaway venv; compare SHA-256 of photos and masks with
-  the copied ones; record "identical" or the differing files. `python3 scripts/check_spdx.py` → 0.
+  the copied ones; record "identical" or the differing files. `python3 scripts/check_spdx.py` → 0. The local copies:
+  SHA-256 of every copied file equals its source; `git -C <main checkout> status --short` shows no `samples/` entry
+  once `.gitignore` is merged (until then the folder stays untracked, as today).
 - Stop if: an image in the set shows anything that is not plainly made up (it can't, per `sources.json`; a look at the
   contact sheet is enough).
 
 ### T2: point the photo support at the new set and record the default answers (paid)
-- Behaviour: Design 2 and 3: `test/support/test_photos.dart` reads `photosDir`; `TruthPhoto` reads `quarterTurns` 3;
+- Behaviour: Design 2 and 3: `test/support/test_photos.dart` reads `photosDir` (`KRITZEL_PHOTOS_DIR` or the
+  committed set, Decision 17); `TruthPhoto` reads `quarterTurns` 3;
   `scanAnswersDir`; every user of `realDir`, `recordedDir`, `storyScanAnswers`, `cutoutScanDir` and the literal
   `docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal` path switches. Then the live scan:
   `KRITZEL_EVAL_MODELS=meta/muse-ember-1.1@minimal KRITZEL_EVAL_PARTS=0 KRITZEL_EVAL_OUT=build/eval/rescan
@@ -349,6 +377,22 @@ printed.
   emulator "Load test stories" reports the count and 0 that can't play.
 - Stop if: the remaining budget covers fewer than 8 jobs (write those, record the rest as a follow-up).
 
+### T6b: the local demo pack and the real set for spikes (Decisions 17, 18)
+- Behaviour: "Load demo pack" in the developer settings (strings in `app_en.arb`/`app_de.arb`), installing a pushed
+  `demo_pack` folder through `installSamples` with a file-backed bundle; `scripts/push_test_pack.py --demo [--pack
+  <folder>]` (default `samples/demo_pack` of the main checkout). Document `KRITZEL_PHOTOS_DIR` and the local folders in
+  `test/fixtures/drawings/photos/README.md` and `samples/README.md`. Probe the real set once through the setting:
+  `KRITZEL_PHOTOS_DIR=<main checkout>/samples/real-set flutter test test/support/test_photos_test.dart` with its
+  real-set counts (an environment-dependent check skipped without the setting), 0 USD.
+- Paths: `lib/app/developer/**`, `lib/app/sample_install.dart` (only if the bundle needs a seam),
+  `lib/core/l10n/app_{en,de}.arb`, `scripts/push_test_pack.py`, their tests (widget test at phone and tablet sizes,
+  unit test of the file bundle and the installer with a temp folder holding a tiny made-up pack), the README files.
+- Check: the tests pass; on the Android emulator: push `samples/demo_pack`, "Load demo pack" installs its drawings,
+  stage sets and stories, a pack-1 story plays; push `samples/test_pack`, "Load test stories" reports 30 and 0 that
+  can't play. No screenshot of it is committed. `scripts/check_release_bundle.py` on the release APK: OK.
+- Stop if: installing from a folder needs a change to `installSamples`' public shape beyond an optional bundle
+  argument (record and ask).
+
 ### T7: remove the real material and everything derived from it
 - Behaviour: delete Decision 8 (A) and (B) from the tree: `test/fixtures/drawings/real/`, the four
   `integration_test/fixtures` files, the old support files, `test/tool/fixtures/test_pack/`, the evaluation pictures
@@ -396,10 +440,13 @@ Dart-only and assets; no `ios/` or plugin change, so no local iOS run is require
 of the new pack.
 
 ## Authority
-- Repository edits: the paths of T1–T9, adjacent tests and generated files (`*.g.dart` if any, l10n untouched).
+- Repository edits: the paths of T1–T9 and T6b, adjacent tests and generated files (`*.g.dart` if any; the l10n
+  files only for T6b's strings).
 - **Agreed extensions (approved with this plan):**
   - read the made-up set from `/Users/patric.sherif/private/development/kritzel-theater-work/synthetic-samples/`
     (read-only);
+  - write the local copies into `/Users/patric.sherif/private/development/kritzel-theater/samples/` (new subfolders
+    and `README.md` only; the owner's six PNGs untouched), never staged or committed;
   - paid OpenRouter requests through the eval harness and the two tools, with `data_collection: deny`, up to
     **0.10 USD** in all on the eval key (`~/.config/kritzel-eval/openrouter.key`, never printed);
   - write raw answers and the archive outside the repository in `../kritzel-theater-evaldata/` (`samples-2/`,
@@ -408,7 +455,7 @@ of the new pack.
   - the Android emulator for the device checks;
   - VCS and GitHub per CLAUDE.md "Batch pipeline": branch, commits, push, PR, merge after green CI and the code review,
     branch cleanup. Every `gh` call with `GH_CONFIG_DIR="$HOME/.config/gh-private"`.
-- **Not authorized:** the history rewrite, force pushes, deleting Actions artifacts or caches, repository settings,
+- **Not authorized:** committing, uploading or publishing anything from `samples/`; the history rewrite, force pushes, deleting Actions artifacts or caches, repository settings,
   contacting GitHub; any other paid call.
 - Irreversible effects: none inside this plan (the deletions are in git; the old material stays in the history until
   the owner's rewrite, and in the local archive).
@@ -483,3 +530,6 @@ held answers inline (the executor adds any further file the guard's grep finds i
 ## Review
 Revision 1, self-review (stranger test) done; not independently reviewed. Submitted for the owner's approval with
 Q1–Q4 and their defaults.
+Revision 2 (2026-12-23): approved by the owner with the condition quoted at the top (real drawings locally for demos,
+spikes, evaluations and fine-tuning; made-up ones in the committed tests); Decisions 7, 17, 18, T1, T6b and the
+authority changed accordingly; Q1–Q4 at their defaults ("i approve").
