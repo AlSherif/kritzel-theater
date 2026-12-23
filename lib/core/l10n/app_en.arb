@@ -1885,10 +1885,10 @@
   "@developerTestPackLoaded": {"description": "Developer screen: what loading the test pack did.", "placeholders": {"stories": {"type": "int"}, "removed": {"type": "int"}, "cannotPlay": {"type": "int"}}},
   "developerLoadDemoPack": "Load demo pack",
   "@developerLoadDemoPack": {"description": "Developer screen: installs the pushed demo pack (a sample pack kept outside the app) into the libraries."},
-  "developerDemoPackHow": "A demo pack is a sample pack kept on your computer, e.g. with your own drawings. Push it with scripts/push_test_pack.py --demo, then load it here. What is already in the library stays.",
+  "developerDemoPackHow": "A demo pack is a sample pack kept on your computer, e.g. with your own pictures. Push it with scripts/push_test_pack.py --demo, then load it here. What is already in the library stays.",
   "@developerDemoPackHow": {"description": "Developer screen: how the demo pack gets here."},
-  "developerDemoPackLoaded": "Demo pack loaded: {drawings, plural, =1{1 drawing} other{{drawings} drawings}}, {stories, plural, =1{1 story} other{{stories} stories}}; {cannotPlay} can't play (a figure is missing).",
-  "@developerDemoPackLoaded": {"description": "Developer screen: what loading the demo pack did.", "placeholders": {"drawings": {"type": "int"}, "stories": {"type": "int"}, "cannotPlay": {"type": "int"}}},
+  "developerDemoPackLoaded": "Demo pack loaded: {pictures, plural, =1{1 picture} other{{pictures} pictures}}, {stories, plural, =1{1 story} other{{stories} stories}}; {cannotPlay} can't play (a figure is missing).",
+  "@developerDemoPackLoaded": {"description": "Developer screen: what loading the demo pack did.", "placeholders": {"pictures": {"type": "int"}, "stories": {"type": "int"}, "cannotPlay": {"type": "int"}}},
   "developerTestPackFailed": "Not loaded: {reason}",
   "@developerTestPackFailed": {"description": "Developer screen: the pack was refused or loading failed (reason in English).", "placeholders": {"reason": {"type": "String"}}}
 }

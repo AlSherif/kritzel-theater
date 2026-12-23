@@ -683,3 +683,7 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   for the dog.
   Not changed: (4) the device floor of 11 of 18 in `cut_out_model_test` is the count measured on the emulator in T4
   (`build/screenshots/results.txt`), as Decision 5 asks. Comment and docs now say so.
+- T9 gates, first run: format, analyze, boundaries, SPDX, licences and the release-bundle self-test were clean.
+  `flutter test` took 11:08 (3,914 passed, 22 skipped, 2 failed). Both failures came from `l10n_words_test`:
+  T6b's demo-pack strings said "drawing" / "Zeichnung", and the placeholder was named `drawings`. Now they say
+  "picture" / "Bild", and the placeholder is `pictures`.
