@@ -286,13 +286,20 @@ void main() {
       expect(sun(), lessThan(clear * 0.5));
     });
 
-    test('without the scene looks the layers show but nothing glows', () async {
+    test(
+        'with the empty catalog (no definitions) the lights glow by their kind '
+        'and every layer shows', () async {
+      // One stage mode (review F6): the empty catalog has no time of day, so the night
+      // plays the neutral time, where every sky body shows; the glows take the fallbacks.
       final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
       final game = await stage(scenes, looks: false);
       await play(game, 0, scenes[0]);
-      expect(game.lights.active, isFalse);
-      expect(source(game, 'sun').shown, 1);
-      expect(game.lights.sources.where((s) => s.glows), isEmpty);
+      expect(game.lookState.defined, isFalse);
+      for (final word in ['sun', 'moon', 'star', 'lamp', 'rainbow']) {
+        expect(source(game, word), (shown: 1.0, glows: true), reason: word);
+      }
+      // An optional light still glows only when the story says so.
+      expect(source(game, 'window').glows, isFalse);
       expect(game.lights.corner, isNull);
     });
 

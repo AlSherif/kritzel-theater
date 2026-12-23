@@ -194,7 +194,7 @@ void main() {
     var game = await playSampleShow();
     // The show plays the theater's scene looks (the bundled definitions).
     final firstGame = game;
-    await waitFor('scene looks', () => firstGame.look.active,
+    await waitFor('scene looks', () => firstGame.look.defined,
         limit: const Duration(seconds: 10));
     final glow = await freezeOn(
         game,
@@ -220,7 +220,7 @@ void main() {
     await waitFor(
         'crayon effects', () => shownGame.effectsStyle == StoryStyle.crayon,
         limit: const Duration(seconds: 10));
-    await waitFor('scene looks', () => shownGame.look.active,
+    await waitFor('scene looks', () => shownGame.look.defined,
         limit: const Duration(seconds: 10));
     expect(shownGame.look.graded, isFalse);
     report('weather looks off: ${shownGame.look}');

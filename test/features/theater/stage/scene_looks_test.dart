@@ -45,14 +45,18 @@ extension on TheaterGame {
 }
 
 void main() {
-  testWithGame<TheaterGame>('without definitions the stage plays no looks',
+  testWithGame<TheaterGame>(
+      'without definitions the empty catalog plays the neutral looks',
       () => lookGame(useLooks: false), (game) async {
     await game.beginScene(
         0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
     game.update(0.1);
-    expect(game.looks.active, isFalse);
+    // One stage mode (review F6): an unknown weather plays the neutral one.
+    expect(game.looks.defined, isFalse);
+    expect(game.lookState.defined, isFalse);
     expect(game.grade.active, isFalse);
     expect(game.effects.playing, isEmpty);
+    expect(game.stageLook.thunder, isFalse);
     // Thunder and the rainbow still draw, with their default variants.
     final thunder =
         Tracked(game.effect(const StageEffectStep(StageEffectKind.thunder)));

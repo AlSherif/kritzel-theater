@@ -262,7 +262,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// Plays the scene looks from [catalog] (before the show starts; a scene already playing
   /// changes to its look): each scene's weather, season, time of day and mood look (plan
   /// scene-looks); [weatherLooks] false is the family's stage setting "Weather looks: off".
-  /// Without it the stage plays no looks (the editor's views, tests).
+  /// Until then the stage plays the empty catalog's neutral looks (review F6: one mode).
   void useLooks(LookCatalog catalog, {bool weatherLooks = true}) {
     _looks.use(catalog, weatherLooks: weatherLooks);
     _lighting.use(catalog);
@@ -271,9 +271,9 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The scene look playing now (tests and the probe).
   StageLook get stageLook => _looks.look;
 
-  /// Whether the stage plays scene looks, and whether a rainbow step plays now (the probe).
-  ({bool active, bool rainbow}) get lookState =>
-      (active: _looks.active, rainbow: _looks.rainbowShown);
+  /// Whether the stage has look definitions, and whether a rainbow step plays now (the probe).
+  ({bool defined, bool rainbow}) get lookState =>
+      (defined: _looks.defined, rainbow: _looks.rainbowShown);
 
   /// The grade (tests).
   @visibleForTesting

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/looks/looks.dart'
+    show lookCatalogProvider;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +62,7 @@ ValidScript _show() {
 }
 
 typedef _Look = ({
-  bool active,
+  bool defined,
   double darkness,
   bool graded,
   Map<String, String> variants,
@@ -112,7 +114,7 @@ void main() {
       final looks = await playLooks(tester, size);
       final sunny = looks[0]!, storm = looks[1]!, sunset = looks[2]!;
       final moonlit = looks[3]!, strong = looks[4]!, boring = looks[5]!;
-      expect(sunny.active, isTrue);
+      expect(sunny.defined, isTrue);
       expect(sunny.darkness, 0);
       expect(sunny.graded, isTrue);
       expect(storm.thunder, isTrue);
@@ -140,5 +142,52 @@ void main() {
     expect(looks.values.every((l) => !l.graded), isTrue);
     expect(looks[1]!.thunder, isTrue);
     expect(looks[4]!.darkness, closeTo(0.88, 1e-6));
+  });
+
+  testWidgets(
+      'an unreadable definitions file plays the neutral looks and is reported',
+      (tester) async {
+    // One stage mode (review F6): the show plays the empty catalog's neutral looks.
+    tester.view.physicalSize = screens['phone landscape']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final reported = <FlutterErrorDetails>[];
+    final onError = FlutterError.onError;
+    FlutterError.onError = reported.add;
+    addTearDown(() => FlutterError.onError = onError);
+    TheaterProbe? probe;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        lookCatalogProvider
+            .overrideWith((ref) => Future.error(StateError('unreadable'))),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TheaterScreen(
+          script: _show(),
+          language: 'en-US',
+          images: const NoImages(),
+          voice: FakeVoice(CallLog()),
+          weatherLooks: WeatherLooks.automatic,
+          onProbe: (p) => probe = p,
+        ),
+      ),
+    ));
+    for (var i = 0; i < 40 && probe?.sceneIndex == null; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    FlutterError.onError = onError;
+    expect(probe?.sceneIndex, 0);
+    final look = probe!.look;
+    expect(look.defined, isFalse);
+    expect(look.darkness, 0);
+    expect(look.thunder, isFalse);
+    expect(reported.map((d) => d.context?.toDescription()),
+        contains('while reading the look definitions'));
+    // Close the show so its timers end with the test.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }

@@ -46,8 +46,9 @@ typedef _GradeFrame = ({
 ///   pick, else the definition's default: the diagonal lightning);
 /// - [playStream] plays a rain, snow or clouds step with its variant.
 ///
-/// Without definitions ([use] not called: previews, tests) the grade stays neutral and the
-/// weather plays as before; thunder and the rainbow still draw, with their default variants.
+/// The stage always plays looks (review "Lighting & looks", F6): until [use] gives the
+/// definitions it holds the empty catalog, whose looks are each axis's neutral one and whose
+/// variants are the renderers' defaults (ADR-0028's fallbacks).
 class SceneLookLayer {
   SceneLookLayer({
     required this.grade,
@@ -57,7 +58,10 @@ class SceneLookLayer {
     StoryMood mood = StoryMood.cheerful,
   })  : _onShake = onShake,
         _story = story,
-        _mood = mood;
+        _mood = mood {
+    // The grade is driven by this layer's own fades.
+    grade.fadeSeconds = 0;
+  }
 
   /// The grade over the scenery, the effects' back layer and the figures (mounted by the
   /// stage).
@@ -76,7 +80,7 @@ class SceneLookLayer {
   final PositionComponent front = PositionComponent(
       size: Vector2(StageGeometry.width, StageGeometry.height), priority: 30);
 
-  LookCatalog? _catalog;
+  LookCatalog _catalog = LookCatalog.empty();
   bool _weatherLooks = true;
   EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
@@ -105,8 +109,8 @@ class SceneLookLayer {
   static const double stormGap = 11;
   static const double stormFirst = 2;
 
-  /// Whether the stage plays looks (definitions given).
-  bool get active => _catalog != null;
+  /// Whether [use] gave definitions (false: the empty catalog's neutral looks play).
+  bool get defined => !_catalog.isEmpty;
 
   /// The look playing now.
   StageLook get look => _look;
@@ -124,8 +128,6 @@ class SceneLookLayer {
       {bool weatherLooks = true, double fadeSeconds = 0.6}) {
     _catalog = catalog;
     _weatherLooks = weatherLooks;
-    // The grade is driven by this layer's own fades.
-    grade.fadeSeconds = 0;
     if (_began) _apply(fadeSeconds: fadeSeconds, streams: true);
   }
 
@@ -145,29 +147,26 @@ class SceneLookLayer {
     _timeBeforeEffect = null;
     _stepStreams.clear();
     _began = true;
-    if (!active) return;
     _apply(fadeSeconds: fadeSeconds, streams: true);
   }
 
-  /// Whether [play] plays [step]: a look change, thunder and the rainbow (and their ends)
-  /// always; with definitions also the night, the day, rain, snow and clouds.
+  /// Whether [play] plays [step]: a look change, thunder, the rainbow, the night, the day, rain,
+  /// snow and clouds (and the ends of thunder and the rainbow).
   bool plays(TimelineStep step) => switch (step) {
         LookStep() => true,
         StageEffectStep(
-          kind: StageEffectKind.thunder || StageEffectKind.rainbow
+          kind: StageEffectKind.thunder ||
+              StageEffectKind.rainbow ||
+              StageEffectKind.night ||
+              StageEffectKind.day ||
+              StageEffectKind.rain ||
+              StageEffectKind.snow ||
+              StageEffectKind.clouds
         ) ||
         StageEffectEnd(
           kind: StageEffectKind.thunder || StageEffectKind.rainbow
         ) =>
           true,
-        StageEffectStep(
-          kind: StageEffectKind.night ||
-              StageEffectKind.day ||
-              StageEffectKind.rain ||
-              StageEffectKind.snow ||
-              StageEffectKind.clouds
-        ) =>
-          active,
         _ => false,
       };
 
@@ -217,7 +216,6 @@ class SceneLookLayer {
         kind == StageEffectKind.day) {
       endTime();
     }
-    if (!active) return;
     if (kind == null) {
       _stepStreams.clear();
       _startStreams(_look);
@@ -229,10 +227,6 @@ class SceneLookLayer {
 
   /// Crossfades to the look after [step] over its pace (at once under reduced motion).
   void change(LookStep step) {
-    if (!active) {
-      _current = lookAfter(_current, step);
-      return;
-    }
     // A look step that sets the time keeps it past a night or day effect's end.
     if (step.time != null) _timeBeforeEffect = null;
     _current = lookAfter(_current, step);
@@ -264,14 +258,11 @@ class SceneLookLayer {
   /// A rainbow step: a rainbow of its variant behind the figures until it ends.
   void rainbow(StageEffectStep step) {
     _rainbow?.stop();
-    final catalog = _catalog;
     final rainbow = PaperRainbow(
         style: style,
         strength: _strengthOf(step.intensity),
-        look: catalog == null
-            ? _look.rainbow
-            : catalog.rainbowOf(
-                stepVariant(catalog, _look, 'rainbow', step.variant)));
+        look: _catalog
+            .rainbowOf(stepVariant(_catalog, _look, 'rainbow', step.variant)));
     _rainbow = rainbow;
     back.add(rainbow);
   }
@@ -282,11 +273,9 @@ class SceneLookLayer {
     _rainbow = null;
   }
 
-  /// Plays a rain, snow or clouds [step] (its [effect] look) with its variant; false when the
-  /// stage plays no looks (the caller plays it as before).
-  bool playStream(StageEffectStep step, EffectLook effect, {ui.Rect? area}) {
+  /// Plays a rain, snow or clouds [step] (its [effect] look) with its variant.
+  void playStream(StageEffectStep step, EffectLook effect, {ui.Rect? area}) {
     final catalog = _catalog;
-    if (catalog == null) return false;
     final kind = step.kind.name;
     _stepStreams.add(_streamKinds[step.kind]!);
     final variant = stepVariant(catalog, _look, kind, step.variant);
@@ -305,13 +294,12 @@ class SceneLookLayer {
           recipe: streamRecipe(effect.kind, s, style),
           tint: graded ? s.tint : 0);
     }
-    return true;
   }
 
   // --- Applying a look ----------------------------------------------------------------------
 
   void _apply({required double fadeSeconds, required bool streams}) {
-    final catalog = _catalog!;
+    final catalog = _catalog;
     final next = resolveSceneLook(_current,
         story: _story,
         storyMood: _mood,
@@ -471,10 +459,8 @@ class SceneLookLayer {
   }
 
   LightningLook _lightningOf(LookId? chosen) {
-    final catalog = _catalog;
-    if (catalog == null) return _look.lightning;
-    return catalog
-        .lightningOf(stepVariant(catalog, _look, 'lightning', chosen));
+    return _catalog
+        .lightningOf(stepVariant(_catalog, _look, 'lightning', chosen));
   }
 
   void _flash(LightningLook lightning, LightStrength strength) {
