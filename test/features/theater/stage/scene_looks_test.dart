@@ -68,6 +68,24 @@ void main() {
   });
 
   testWithGame<TheaterGame>(
+      'without definitions a night step darkens with its own light',
+      () => lookGame(useLooks: false), (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook()));
+    game.update(0.1);
+    final night =
+        Tracked(game.effect(const StageEffectStep(StageEffectKind.night)));
+    game.update(0.1);
+    // The empty catalog has no night for the grade: the effect lights the stage itself.
+    expect(game.stageLook.night, isFalse);
+    expect(game.effects.playing, contains(EffectKind.night));
+    expect(game.effects.front.children, hasLength(1));
+    game.effect(const StageEffectEnd(StageEffectKind.night));
+    expect(game.effects.playing, isNot(contains(EffectKind.night)));
+    await advance(game, const Duration(seconds: 3));
+    expect(night.done, isTrue);
+  });
+
+  testWithGame<TheaterGame>(
       'a sunny summer day: warmer, more colourful, a golden shimmer, no night',
       () => lookGame(look: const StoryLook(season: LookId('summer'))),
       (game) async {

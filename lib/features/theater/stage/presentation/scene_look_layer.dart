@@ -190,9 +190,17 @@ class SceneLookLayer {
       case StageEffectStep(kind: StageEffectKind.rainbow):
         rainbow(step);
       case StageEffectStep(kind: StageEffectKind.night || StageEffectKind.day):
-        // The grade darkens; the effect keeps only its sky cut-outs.
-        effects.play(effectLook(step), light: false);
-        setTime(night: step.kind == StageEffectKind.night);
+        final night = step.kind == StageEffectKind.night;
+        final time = night ? LookIds.night : LookIds.day;
+        if (_catalog.find(DefinitionAxis.time, time.id) == null) {
+          // No definition of that time (the empty catalog): the grade can't change it, so the
+          // effect keeps its own light.
+          effects.play(effectLook(step));
+        } else {
+          // The grade darkens; the effect keeps only its sky cut-outs.
+          effects.play(effectLook(step), light: false);
+          setTime(night: night);
+        }
       case StageEffectStep(:final target):
         final around = target == null ? null : boundsOf(target);
         if (target == null || around != null) {
