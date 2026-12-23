@@ -216,8 +216,8 @@ void main() {
             of: editorStage, matching: find.byType(GameWidget<TheaterGame>))),
         tester.view.devicePixelRatio,
         editor().grade.pools);
-    debugPrint('editor stage upright: $editorUpright, filter input flipped: '
-        '${await filterInputFlipped()}');
+    debugPrint('editor stage upright: $editorUpright, filter flip: '
+        '${await measureFilterFlip()}');
 
     // The show from this scene: the same night, graded the right way up.
     // The theater never settles: a plain tap.

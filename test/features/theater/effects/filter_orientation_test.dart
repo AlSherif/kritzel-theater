@@ -3,14 +3,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/filter_orientation.dart';
 
-/// The filter input's orientation (plan editor-scene-looks): measured once on a device (the
-/// Android emulator's check is `integration_test/sample_stories_test.dart`); where shader
-/// filters are missing, as in the widget tests, nothing is flipped.
+/// The filter's orientation (plan editor-scene-looks): measured once on a device (the Android
+/// emulator's and the iOS simulators' check is `integration_test/sample_stories_test.dart`);
+/// where shader filters are missing, as in the widget tests, nothing is flipped.
 void main() {
   test('without shader filters nothing is flipped, measured once', () async {
-    final first = filterInputFlipped();
-    expect(identical(first, filterInputFlipped()), isTrue);
-    expect(await first, isFalse);
-    expect(filterFlipY, 0);
+    final first = measureFilterFlip();
+    expect(identical(first, measureFilterFlip()), isTrue);
+    expect(await first, (coordinates: 0.0, input: 0.0));
+    expect(filterFlip, (coordinates: 0.0, input: 0.0));
   });
 }

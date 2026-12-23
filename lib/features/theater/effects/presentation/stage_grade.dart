@@ -12,10 +12,10 @@ import 'filter_orientation.dart';
 import 'stage_geometry.dart';
 
 /// Loads the grade shader (`shaders/stage_grade.frag`), once the filter input's orientation is
-/// measured ([filterInputFlipped]); null where it can't load.
+/// measured ([measureFilterFlip]); null where it can't load.
 Future<ui.FragmentProgram?> loadGradeShader() async {
   try {
-    await filterInputFlipped();
+    await measureFilterFlip();
     return await ui.FragmentProgram.fromAsset('shaders/stage_grade.frag');
   } on Object {
     return null;
@@ -302,7 +302,8 @@ class StageGrade extends PositionComponent {
     set(vc.r);
     set(vc.g);
     set(vc.b);
-    set(filterFlipY);
+    set(filterFlip.coordinates);
+    set(filterFlip.input);
   }
 
   /// The scene's air as a colour matrix (saturation, contrast, tint), for the fallback.
