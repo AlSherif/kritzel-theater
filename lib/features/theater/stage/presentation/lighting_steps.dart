@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' as script
-    show ParticleSource, ParticleSpec, WashSpec;
+    show ParticleSpec, WashSpec;
 import 'package:kritzel_theater/features/stories/stories.dart'
     show
         FigureRef,
@@ -22,6 +22,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart' show LookCatalog;
+import 'script_twins.dart';
 import 'stage_lights.dart';
 
 /// The lighting steps of format v5 on the stage (plan lights-and-toolkit, Decision 7);
@@ -194,7 +195,7 @@ class LightingSteps extends PositionComponent {
     final strength = lightStrengthOf(step.strength.name);
     final box = lights.boundsOf(step.target);
     if (strength == null || box == null) return;
-    final hint = FocusHint.values.byName(step.hint.name);
+    final hint = focusHintOf(step.hint);
     _focusTarget = step.target;
     if (hint == FocusHint.spotlight) {
       final s = speakerShade(ShadeCue.spotlight, strength);
@@ -271,7 +272,7 @@ class LightingSteps extends PositionComponent {
       final at = from?.center ??
           const ui.Offset(StageGeometry.width / 2, StageGeometry.height / 2);
       particles = DirectedParticles(
-        kind: DirectedKind.values.byName(step.kind.name),
+        kind: directedKindOf(step.kind),
         from: at,
         to: to?.center,
         directionDeg: step.directionDeg ??
@@ -310,9 +311,7 @@ class LightingSteps extends PositionComponent {
     final toward = norm(to);
     final preset =
         spec.preset == null ? null : catalog?.particles(spec.preset!.id);
-    final source = spec.source == script.ParticleSource.target
-        ? ParticleSource.point
-        : ParticleSource.values.byName(spec.source.name);
+    final source = particleSourceOf(spec.source);
     if (preset != null) {
       return ParticleSpec(
         shape: preset.shape,
@@ -338,7 +337,7 @@ class LightingSteps extends PositionComponent {
       );
     }
     return ParticleSpec(
-      shape: ToolkitShape.values.byName(spec.shape.name),
+      shape: toolkitShapeOf(spec.shape),
       colours: spec.colours.isEmpty ? palette() : spec.colours,
       source: source,
       at: at,
@@ -380,9 +379,9 @@ class LightingSteps extends PositionComponent {
     if (spec.region.name == 'target' && target == null) return null;
     return ColourWashSpec(
       colours: preset?.colours ?? spec.colours,
-      region: preset?.region ?? WashRegion.values.byName(spec.region.name),
-      motion: preset?.motion ?? WashMotion.values.byName(spec.motion.name),
-      blend: preset?.blend ?? WashBlend.values.byName(spec.blend.name),
+      region: preset?.region ?? washRegionOf(spec.region),
+      motion: preset?.motion ?? washMotionOf(spec.motion),
+      blend: preset?.blend ?? washBlendOf(spec.blend),
       strength: strength,
       speed: preset?.speed ?? spec.speed,
       angleDeg: preset?.angleDeg ?? spec.angleDeg,
