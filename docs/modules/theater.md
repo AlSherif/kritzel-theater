@@ -44,9 +44,20 @@ flowchart LR
 | Part | Holds | Uses |
 | --- | --- | --- |
 | `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `scene_time.dart`, `look_style.dart`, `effect_variants.dart`, `toolkit.dart`, `light_rules.dart`, `light_sources.dart`; the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `LightGlow`, `CornerSky`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` with the variants' recipes, `PaperShapes`, `ThunderFlash`, `PaperRainbow`, `PaperFog`, `GoldenShimmer`, `FigureEffectLayer`, `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
-| `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v1.schema.json`; `presentation/`: `bundledLookCatalog`, `lookCatalogProvider`, `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
+| `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v1.schema.json`; `presentation/`: `lookCatalogProvider` (the one way to the catalog), `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
 | `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (with `StageLightSource`, `LightWords`), `TheaterClips`, sprite turn, stage style (`WeatherLooks` among them), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `SceneLookLayer`, `StageLights`, `LightingSteps`, the components (`FigureLightGlow` among them), `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `effects`, `looks` |
 | `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`), `RecordedClips` (`recorded_clips.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `effects`, `looks` |
+
+**Size** (2026-12-23, hand-written lines, `*.g.dart` left out): `theater` 17,661; `stage` 7,708, `effects` 7,397,
+`performance` 1,319, `looks` 1,193; `theater_game.dart` 1,353. Rules from now on (review "Lighting & looks" F6;
+[architecture §11](../architecture/architecture.md#11-risks-and-technical-debt)): the lighting wiring leaves
+`theater_game.dart` for `StageLights` and `LightingSteps` the next time a plan touches the file (planned: plan
+[editor-scene-looks](../plans/m4-single-editor-scene-looks.md), back under 1,250 lines); a new stage feature comes as
+its own layer or component, not into the game; `stage` is revisited when it passes about 9,000 lines (the candidate: a
+part `lighting` with `StageLights`, `LightingSteps`, `FigureLightGlow` and `SceneLookLayer`). The script's lighting
+enums reach the stage through exhaustive switches (`stage/presentation/script_twins.dart`, review F8), so a value the
+script adds fails the theater's build; `twin_enums_test.dart` also pins the four pairs `theater_game.dart` still maps by
+name (mood, style, the figure and stage effect kinds).
 
 ## Performance
 The part `performance` holds the shows the family starts ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
@@ -295,8 +306,10 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note stays on the catalog (`LookCatalog.notes`, for the tests and the labs), nothing is logged.
 - **Sources.** `LookSource` (`files()`) is the port; `LookCatalog.merge` reads the sources in order, the bundled one
   (`BundledLookSource`, the asset files) first and authoritative: a later source may add ids, never replace a built-in.
-  Only the bundled source exists; uploads come with the extensibility spike. `bundledLookCatalog()` reads it once per
-  app run; `lookCatalogProvider` hands it to the theater screen.
+  Only the bundled source exists; uploads come with the extensibility spike. `lookCatalogProvider` is the one way to
+  the catalog (review "Lighting & looks" F5): its private loader reads the bundled files once per app run; the theater
+  screen reads the provider before a show, the stage settings' preview gets it from its caller
+  (`StageSettingsSection`), and the writer's vocabulary reads it through `TheaterLookVocabulary.of`.
 - **Resolution.** `resolveSceneLook` (pure) turns a scene's `SceneLook` (with the story's `StoryLook` for the mood and
   season the scene doesn't name) into the effects' `StageLook`: the night's darkness by its strength (soft 0.66, normal
   0.78, strong 0.88, a time's own `night` factor, a spooky look's extra darkening under the cap), the grade combined in
@@ -320,8 +333,9 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
 - **The setting.** "Weather looks" (`theater.weatherLooks`: as the story says, or off) in the stage settings, with the
   live preview in a rainy autumn look; read when a show starts.
 - **For the writer.** `TheaterLookVocabulary` implements `stories`' `LookVocabulary` from the catalog (labels, writer
-  hint, axis; a variant names its stage effect kind: lightning is `thunder`); `lib/app/stage_wiring.dart` wires it in
-  `appOverrides()`.
+  hint, axis; a variant names its stage effect kind: lightning is `thunder`); `lib/app/stage_wiring.dart` wires
+  `TheaterLookVocabulary.of` (on `lookCatalogProvider`) in `appOverrides()`, so an override of the provider reaches the
+  stage and the writer alike.
 
 ## Lights
 The drawn lights and the lighting steps of format v5 (plan
@@ -332,7 +346,10 @@ The drawn lights and the lighting steps of format v5 (plan
 - **Sources.** `TheaterImages.lights(DrawingRef)` gives a scene drawing's light sources (sealed `StageLightSource`:
   `PlateLight(SpriteBox box, LightWords)`, painted on the drawing, its box in 0..1 of the image; `LayerLight(FigureRef,
   LightWords, x, y, scale, facing)`, a stage set screen's light figure the flat image left out); `FigureImage.light`
-  gives a figure's light words (`LightWords`: the `light` word, the `glow` words with `optional` and a colour hint).
+  gives a figure's light words (`LightWords`, a typedef of `resources`' `LightTags` since review "Lighting & looks"
+  F2, the one reading of the words in `drawings`, `stories` and `theater`: the first `light` word as `kind`, the `glow`
+  words with `optional` and a colour hint; `lightWordsOf(tags)` is `LightTags.of`). What a kind does on stage
+  (`lightKindOf`) stays the theater's rule.
   `StageTheaterImages` answers a stored flat image's lights through `StageSetCatalog.flatLights`, Play through's
   previews through the play-through's `lights`, a whole drawing's through `FigureCatalog.lights` and a figure's words
   through its description's tags. The stage reads them once before the show and loads the layers' sprites with the

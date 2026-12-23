@@ -29,6 +29,11 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   description for stage sets, so identical for two kinds; moved from `drawings` by plan
   [theater-performance](../plans/m4-story-writing-2-theater-performance.md)
   ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)).
+- `LightTags` (`light_tags.dart`, review "Lighting & looks" F2): the one reading of the light and glow words: `kind`
+  (the first light word, as stored), `glow` (the glow words, as stored), `optional`, `colour` (the first glow word that
+  isn't `optional`), value equality; `LightTags.of(TagSet?)` for a figure's tags, `LightTags.fromWords(light, glow)` for
+  a scan finding's lists. Identical for two kinds (a figure's tags, a drawing's plate lights) and read by `drawings`,
+  `stories` and `theater`; what a kind does on stage stays the theater's rule.
 - `ResourceOrigin` (`madeHere`, `imported`, `demo`): where a resource came from; stories record it first (story
   storage format v2, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md)), drawings and recordings follow
   with their import.
@@ -56,7 +61,8 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
 **Depends on:** nothing (no module, no package).
 **Used by:** `drawings` (figure and saved backdrop tags, the AI scan's `TagSet`s, the tag editor, the library's tag counts, "Used in" and
 "By story"), `stories` (stage set tags and their AI descriptions' `TagSet`s, the editor's tag suggestions, a story's origin, the story store's uses and its
-`ResourceUsage`); `audio` (references).
+`ResourceUsage`, the light words through `LightTags`); `theater` (a figure's and a screen's light words through
+`LightTags`); `audio` (references).
 **Invariants:** the admission rule: only what is identical for at least two kinds; no kind-specific field, no storage,
 no Flutter, no dependencies. Shared widgets for these rules go to `lib/core`, parameterised, never here. Stored tags
 are text normalized by these rules; changing a rule that changes stored tags needs a migration in every owner.
