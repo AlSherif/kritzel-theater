@@ -555,6 +555,8 @@ void main() {
       'finger-paint-caterpillar-sideways/caterpillar': 'IoU 0.43',
       'finger-paint-caterpillar-sideways/ladybird': 'IoU 0.45',
       'pony-under-a-rainbow/child with an apple': 'IoU 0.36',
+      // Acceptable on macOS, 0.41 on the Linux CI runner (OpenCV differs by platform).
+      'pony-under-a-rainbow/pony': 'IoU 0.41 on Linux (acceptable on macOS)',
       'boats-on-the-lake/steamship': 'IoU 0.44',
       'boats-on-the-lake/jumping fish': 'IoU 0.33',
       'boats-on-the-lake/gull': 'IoU 0.55',

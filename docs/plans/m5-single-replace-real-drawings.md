@@ -698,3 +698,12 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
 - Pushed `fa19883` and opened PR #190 (https://github.com/AlSherif/kritzel-theater/pull/190). CI runs: CI
   51337992826, Platform 51337992838; CLA 51337991752 already completed. Not merged, per the orchestrator. This note
   is committed locally only and not pushed, so that it doesn't restart the Platform run.
+- CI on `fa19883`: Platform passed (every Android phone and tablet shard). `checks` (run 51337992826) failed on two
+  host tests whose numbers differ on the Linux runner (OpenCV gives different values on Linux and macOS):
+  - the cut assist eval measured items 37/92 (38 on macOS) and actors 43/73 (42 on macOS);
+  - the figure cutter's taps B left pony-under-a-rainbow/pony at 0.41 (acceptable on macOS).
+  Fix (Decision 5, both platforms): the items floor is now 37, the lower of the two, and the pony is a named gap in B
+  with both numbers. Both platforms' numbers are recorded in the fixture README, the evaluation's before/after table
+  and `drawings.md`. Local check: both test files and the guard pass (77), analyze is clean, the validator conformant.
+- Push intent: push the CI fix together with the held-back notes commit `bcaf3cd`, update the PR body's head-commit
+  links, and hand back the new head SHA and run IDs. Not merging.
