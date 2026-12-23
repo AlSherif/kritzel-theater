@@ -27,7 +27,7 @@ final class LibraryTrip {
 /// Decision 10): opens the library in its trip form ("Back to my story", "Add to my story")
 /// and completes with what was collected when the family goes back. The story maker defines
 /// it; the app shell implements it with the library screen ([visitLibraryOverrides]), so the
-/// library knows nothing of the writer and `writing` nothing of the library's screens. The
+/// library knows nothing of the writer and `maker` nothing of the library's screens. The
 /// maker stays below on the navigation stack, so its session lives through the trip.
 typedef VisitLibrary = Future<LibraryTrip> Function(BuildContext context);
 

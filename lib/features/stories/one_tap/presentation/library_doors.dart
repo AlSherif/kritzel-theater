@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart' show StoryId;
 import '../../stage_sets/stage_sets.dart' show StageSetId;
-import '../../writing/writing.dart'
+import '../../maker/maker.dart'
     show
         LibraryTripCollector,
         makeNewStoryFrom,
@@ -19,7 +19,7 @@ import 'create_story_screen.dart';
 /// The story doors of the library's tabs (plan review-fixes-one-tap-story, review E6: the
 /// trip's rules live in `stories`, not in the composition root, which only hands them to the
 /// tabs; in the part `one_tap` since plan write-story-one-tap-part, because the home form hands
-/// the tabs the "Create a story" chooser, while the trip's collector and bar stay `writing`'s). Opened from the home ([LibraryStoryDoors.home]) every door goes to the writer
+/// the tabs the "Create a story" chooser, while the trip's collector and bar stay `maker`'s). Opened from the home ([LibraryStoryDoors.home]) every door goes to the writer
 /// (plan prompt-screen, Decision 1). On a trip from the story maker ([LibraryStoryDoors.trip])
 /// "Add to my story" takes the place of "Make a story" in the Figures and Stage sets tabs and
 /// collects into the trip (the library stays open, a snack bar says so), and the doors that

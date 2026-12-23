@@ -9,11 +9,7 @@ import 'package:flutter/foundation.dart' show ChangeNotifier;
 import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
-import '../domain/own_lines.dart';
-import '../domain/script_author.dart';
-import '../domain/story_request.dart';
-import '../domain/story_session.dart';
-import '../domain/write_story_use_case.dart';
+import '../../writing/writing.dart';
 
 /// Why the session can't go on as asked (shown with a friendly message, Decision 7).
 sealed class MakerProblem {

@@ -45,7 +45,7 @@ enum _VersionAction { open, edit, makeNewFrom, translate, delete }
 /// ([onTranslate]); deleting is behind the
 /// parent gate, which says how many stories were made from it (they are rebased). A story of a
 /// newer app version or a damaged one shows, but doesn't play. Without stories it says where
-/// they come from. The writer's doors come from the app shell: this part doesn't use `writing`.
+/// they come from. The writer's doors come from the app shell: this part doesn't use `maker` or `writing`.
 class StoriesTab extends ConsumerStatefulWidget {
   const StoriesTab(
       {super.key,

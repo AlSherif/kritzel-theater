@@ -9,7 +9,6 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../ai_wishes/ai_wishes.dart' show aiWishLogProvider;
 import '../../stage_sets/stage_sets.dart';
 import '../../library/library.dart';
-import '../data/create_story_choices.dart';
 import '../data/openrouter_script_author.dart';
 import '../data/openrouter_story_translator.dart';
 import '../data/story_material.dart';
@@ -57,11 +56,6 @@ Map<String, String> fixedTagLabelsIn(String language) {
       key: value(l10n),
   };
 }
-
-/// The way of creating a story chosen last on this device, and each way's library switch (the
-/// maker's included).
-final createStoryChoicesProvider =
-    Provider<CreateStoryChoices>((ref) => CreateStoryChoices());
 
 /// The translator (plan versions-and-translation): on `ai_access`'s gateway, the story slot.
 final storyTranslatorProvider = Provider<StoryTranslator>(

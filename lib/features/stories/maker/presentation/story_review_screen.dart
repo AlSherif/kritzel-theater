@@ -13,12 +13,10 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
-import '../domain/story_request.dart';
-import '../domain/story_session.dart';
+import '../../writing/writing.dart';
 import 'story_maker_controller.dart';
 import 'story_maker_screen.dart';
 import 'translate_story_screen.dart';
-import 'writing_providers.dart';
 import 'writing_widgets.dart';
 
 /// The review of a written story (plan prompt-screen, Decision 4): its title (editable), the

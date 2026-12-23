@@ -11,8 +11,9 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../writing/writing.dart'
-    show StoryMaking, createStoryChoicesProvider, openStoryMaker, writingColumn;
+import '../../maker/maker.dart'
+    show createStoryChoicesProvider, openStoryMaker, writingColumn;
+import '../../writing/writing.dart' show StoryMaking;
 import 'one_tap_screen.dart';
 
 /// One way to create a story in the chooser: its icon, title, line and what it opens. The list
