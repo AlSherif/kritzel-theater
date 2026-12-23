@@ -645,3 +645,10 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   final sample check at pack 2's numbers, three follow-ups), `docs/log.md`. Impact check (document-with-okf, done by
   hand over the bundle): no other page names the old fixtures, pack 1's numbers or the old test pack; two stale code
   comments fixed. OKF validator: conformant (3 tolerated warnings, links outside the bundle). Guard passes.
+- T9 finding before the gates: the history scan for the purge list found AI text from the old story answers still in
+  the tree, outside the six names' pattern: `docs/evaluations/effects/inventory.json` (171 effect steps and 141 stage
+  wishes quoted from the story spike's answers on the real drawings) and the quoted wishes in
+  `story_effects_inventory.dart`'s overrides. Decision (Decision 8, group B and C): the inventory left the tree, the 23
+  overrides moved beside the answers as `story-generation/wish_overrides.json` (read when present; empty without
+  them), both copied to the main checkout's `samples/eval-records/` (SHA-256 equal; README row updated); `effects.md`
+  carries a dated note at the paragraph.

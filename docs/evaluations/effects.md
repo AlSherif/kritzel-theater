@@ -38,9 +38,11 @@ repaired answer where there is one), every `effect` step (who, text, scene, plac
 scene start, what it plays together with) and every non-empty `stageWish`, and maps them to kinds: every effect text
 by a hand-checked table (all 30 distinct texts), the wishes by German and English keyword rules with hand-checked
 overrides for the 17 the keywords got wrong (a drawn rainbow cloud, evening light that is warm light and not night,
-hearts that float away: a step, not an effect). It writes [effects/inventory.json](effects/inventory.json) (text only,
+hearts that float away: a step, not an effect). It writes effects/inventory.json (text only,
 from committed answers); `flutter test test/eval/story_effects_inventory_test.dart` checks that file is current and
-reproduces the story evaluation's counts.
+reproduces the story evaluation's counts. *(Removed 2026-12-23: the answers were written on the real children's
+drawings, so the inventory, which quotes them, and the overrides' quoted texts left the repository with them (plan
+[replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); the counts below stay as the record.)*
 
 **The evaluation's counts reproduce** (flow c, 120 stories: sparkle 44, light 16, weather 16, other 2, figure 19,
 wishes 65). Counted by target as written, two sparkles move from the stage to a figure (42 and 21): their role was over

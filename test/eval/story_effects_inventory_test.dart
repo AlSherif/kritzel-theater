@@ -17,8 +17,8 @@ import 'story_spike_records.dart' show storyOut;
 /// ```
 void main() {
   // The recorded story answers were written on the real drawings and left the repository (plan
-  // replace-real-drawings; the owner keeps them in `samples/eval-records/`): without them the
-  // committed inventory stays as the record and nothing is checked.
+  // replace-real-drawings; the owner keeps them, the inventory and the wish overrides in
+  // `samples/eval-records/`): without them nothing is checked.
   if (!Directory('$storyOut/raw').existsSync()) {
     test('the effects inventory', () {},
         skip: 'No recorded story answers in $storyOut/raw');
