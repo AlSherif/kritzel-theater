@@ -582,3 +582,7 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   the height, the test uses 0.74). Evaluation pictures regenerated at 0 USD in `docs/evaluations/made-up-drawings/`
   (30 files: cut-out regions and overlays, lighting truth sheets, six counterparts; checked by eye). Full suite on
   this machine: 9:47 (the old suite 9:26), green after the fixes except the T5/T6 test files.
+- T4 device check: the nine changed integration test files on an Android emulator (Pixel_7, phone, cold boot,
+  animations off; suite APK built once, each file by `flutter drive --use-application-binary`): scan, segmentation,
+  cut_out_model, review, plates, one_tap_story, stage_preview, stage_sets_from_image, wide_stage_sets: 9 passed
+  (20–124 s each). CI runs phone and tablet.
