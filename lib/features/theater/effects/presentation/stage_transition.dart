@@ -80,9 +80,12 @@ class StageTransition extends PositionComponent {
 
   double get _plainCover => coverAt(_t, look, phase: phase.name);
 
-  /// Whether it draws through the shader.
+  /// Whether it draws through the shader: only where the shader filters work
+  /// ([shaderFiltersWork]).
   bool get usesShader =>
-      program != null && ui.ImageFilter.isShaderFilterSupported;
+      program != null &&
+      ui.ImageFilter.isShaderFilterSupported &&
+      shaderFiltersWork;
 
   /// Seconds it plays.
   double get seconds => look.pace.seconds;

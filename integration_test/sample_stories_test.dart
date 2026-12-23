@@ -209,15 +209,19 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await tester.pump();
     }
+    final filters = 'shader filters work: $shaderFiltersWork, flip: '
+        '${await measureFilterFlip()}, grade by shader: '
+        '${editor().grade.usesShader}';
+    debugPrint('editor stage: $filters');
     final editorShot = await binding.takeScreenshot('editor-stage-night');
     final editorUpright = await expectGradeUpright(
         editorShot,
         tester.getRect(find.descendant(
             of: editorStage, matching: find.byType(GameWidget<TheaterGame>))),
         tester.view.devicePixelRatio,
-        editor().grade.pools);
-    debugPrint('editor stage upright: $editorUpright, filter flip: '
-        '${await measureFilterFlip()}');
+        editor().grade.pools,
+        about: filters);
+    debugPrint('editor stage upright: $editorUpright');
 
     // The show from this scene: the same night, graded the right way up.
     // The theater never settles: a plain tap.
@@ -262,7 +266,8 @@ void main() {
         showShot,
         tester.getRect(find.byKey(const ValueKey('stage'))),
         tester.view.devicePixelRatio,
-        show.grade.pools);
+        show.grade.pools,
+        about: 'grade by shader: ${show.grade.usesShader}');
     debugPrint('show stage upright: $showUpright');
     show.resumeEngine();
     await closeShow(tester);

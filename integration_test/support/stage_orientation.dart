@@ -16,10 +16,14 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
 /// (Impeller on OpenGL ES did); a widget test can't see that, a device screenshot can.
 ///
 /// [png] is the screenshot, [stage] the stage's rectangle on screen (logical pixels),
-/// [devicePixelRatio] the screen's. Returns both brightnesses (0..255) for the test's report.
+/// [devicePixelRatio] the screen's, [about] what the report names (the device's filter check).
+/// Where it can't measure (a blank stage in the screenshot, no pool to compare), it fails with
+/// "could not measure", never with "upside down". Returns both brightnesses (0..255).
 Future<({double pool, double mirrored})> expectGradeUpright(List<int> png,
-    ui.Rect stage, double devicePixelRatio, List<LightPool> pools) async {
-  expect(pools, isNotEmpty, reason: 'the graded stage has no light pool');
+    ui.Rect stage, double devicePixelRatio, List<LightPool> pools,
+    {String about = ''}) async {
+  expect(pools, isNotEmpty,
+      reason: 'could not measure: the graded stage has no light pool ($about)');
   // The pool whose mirror image lies farthest away (a pool near the middle line can't tell).
   final pool = pools.reduce((a, b) =>
       (a.at.dy - StageGeometry.height / 2).abs() >=
@@ -28,7 +32,8 @@ Future<({double pool, double mirrored})> expectGradeUpright(List<int> png,
           : b);
   final mirroredY = StageGeometry.height - pool.at.dy;
   expect((pool.at.dy - mirroredY).abs(), greaterThan(pool.radius),
-      reason: 'the pool at ${pool.at} is too close to the middle line to tell');
+      reason: 'could not measure: the pool at ${pool.at} is too close to the '
+          'middle line to tell ($about)');
   final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
   final image = (await codec.getNextFrame()).image;
   final data = (await image.toByteData())!;
@@ -49,7 +54,8 @@ Future<({double pool, double mirrored})> expectGradeUpright(List<int> png,
     return onStage(x, pool.at.dy + d.dy) && onStage(x, mirroredY + d.dy);
   }).toList();
   expect(ring.length, greaterThanOrEqualTo(3),
-      reason: 'the pool at ${pool.at} has too little of its ring on the stage');
+      reason: 'could not measure: the pool at ${pool.at} has too little of its '
+          'ring on the stage ($about)');
   double brightness(double y) {
     var sum = 0.0;
     var n = 0;
@@ -66,16 +72,37 @@ Future<({double pool, double mirrored})> expectGradeUpright(List<int> png,
           0.0722 * data.getUint8(o + 2);
       n++;
     }
-    expect(n, greaterThan(0), reason: 'the ring at y $y is off the screenshot');
+    expect(n, greaterThan(0),
+        reason: 'could not measure: the ring at y $y is off the screenshot');
     return sum / n;
   }
 
+  // A blank stage (a capture or a driver that drew nothing) can't tell up from down.
+  var darkest = 255.0, brightest = 0.0;
+  for (var gx = 1; gx < 8; gx++) {
+    for (var gy = 1; gy < 5; gy++) {
+      final px =
+          ((stage.left + stage.width * gx / 8) * devicePixelRatio).round();
+      final py =
+          ((stage.top + stage.height * gy / 5) * devicePixelRatio).round();
+      if (px < 0 || py < 0 || px >= image.width || py >= image.height) continue;
+      final o = (py * image.width + px) * 4;
+      final l = 0.2126 * data.getUint8(o) +
+          0.7152 * data.getUint8(o + 1) +
+          0.0722 * data.getUint8(o + 2);
+      darkest = math.min(darkest, l);
+      brightest = math.max(brightest, l);
+    }
+  }
+  expect(brightest - darkest, greaterThan(20),
+      reason: 'could not measure: the stage is blank in the screenshot '
+          '(brightness ${darkest.round()}..${brightest.round()}; $about)');
   final lit = brightness(pool.at.dy);
   final mirrored = brightness(mirroredY);
   image.dispose();
   expect(lit, greaterThan(mirrored + 15),
       reason:
           'the light pool at ${pool.at} is darker ($lit) than its mirror image '
-          '($mirrored): the graded stage is drawn upside down');
+          '($mirrored): the graded stage is drawn upside down ($about)');
   return (pool: lit, mirrored: mirrored);
 }

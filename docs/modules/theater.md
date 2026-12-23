@@ -290,9 +290,11 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   stage darkened around the speaker or a focus, the scene weather's saturation, contrast and tint; a multiply and colour-matrix fallback without Impeller), `LightGlow` and
   `CornerSky`, `DirectedLight`, `DirectedParticles` (magic, impact, smoke, from the shared `ParticleBudget`),
   `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
-  cross-fade, paper dissolve, iris, paper wipe). Both filters turn their coordinates and their input only where `filter_orientation.dart`
-  measured them upside down (`shaders/filter_probe.frag`, once, before either shader loads; a failed measurement is
-  tried again), not by a fixed rule for OpenGL ES: the flip dart:ui's docs ask for there turned the stage upside down with Flutter 3.50's Impeller (plan
+  cross-fade, paper dissolve, iris, paper wipe). Both filters run only where `filter_orientation.dart` found them working
+  (`shaders/filter_probe.frag`, once, before either shader loads: a red top over a blue bottom at about a phone stage's
+  size; the CI's x86_64 emulator drew the graded stage black, so there the plain fallback draws it) and turn their
+  coordinates and their input only where the probe saw them upside down (a failed measurement is tried again), not by a
+  fixed rule for OpenGL ES: the flip dart:ui's docs ask for there turned the stage upside down with Flutter 3.50's Impeller (plan
   [editor-scene-looks](../plans/m4-single-editor-scene-looks.md); `sample_stories_test` checks it on a device). The developer player's lighting lab (`tool/story_player/lighting_lab.dart`)
   shows them on the demo meadow, paper or the test photos' sheets with light sources (the made-up set since plan replace-real-drawings).
 - **Looks** from the looks spike, on the stage since plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)
