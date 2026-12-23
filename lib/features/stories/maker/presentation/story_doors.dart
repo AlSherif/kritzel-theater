@@ -11,14 +11,13 @@ import '../../../../core/widgets/full_sheet.dart';
 import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
-import '../domain/story_making.dart';
-import '../domain/story_session.dart';
+import '../../writing/writing.dart';
+import 'maker_providers.dart';
 import 'story_maker_screen.dart';
 import 'story_review_screen.dart';
-import 'writing_providers.dart';
 
 /// The ways into the writer (plan prompt-screen, Decision 1: one screen, four doors). The
-/// library's tabs don't use `writing` (the Stories and Stage sets tabs are other parts, the
+/// library's tabs don't use `maker` (the Stories and Stage sets tabs are other parts, the
 /// Figures and Images tabs another module): the composition root passes these to them.
 
 /// "Make a story" (the Stories tab, a stage set, picked figures, a picture): opens the maker

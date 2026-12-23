@@ -15,12 +15,11 @@ import '../../../../core/widgets/full_sheet.dart';
 import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
-import '../domain/story_modifiers.dart';
-import '../domain/story_session.dart';
+import '../../writing/writing.dart';
 import 'library_trip.dart';
+import 'maker_providers.dart';
 import 'story_maker_controller.dart';
 import 'story_review_screen.dart';
-import 'writing_providers.dart';
 import 'writing_widgets.dart';
 
 /// "Make a story" (plan prompt-screen, Decision 3): the picked stage sets and figures as chips

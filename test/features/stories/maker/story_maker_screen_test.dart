@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/stories/library/library.dart'
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/maker/maker.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,8 +21,8 @@ import '../../audio/dictation/dictation_fakes.dart';
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
-import 'fake_script_author.dart';
-import 'look_vocabulary_fixture.dart';
+import '../writing/fake_script_author.dart';
+import '../writing/look_vocabulary_fixture.dart';
 
 /// Records what it was asked to play.
 final class _Stage implements StoryStage {

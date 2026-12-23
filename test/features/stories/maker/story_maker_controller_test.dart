@@ -23,13 +23,12 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart'
     show StageSetLibrary;
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
-import 'package:kritzel_theater/features/stories/writing/domain/story_session.dart';
-import 'package:kritzel_theater/features/stories/writing/presentation/story_maker_controller.dart';
+import 'package:kritzel_theater/features/stories/maker/presentation/story_maker_controller.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
-import 'fake_script_author.dart';
-import 'writing_fixtures.dart';
-import 'look_vocabulary_fixture.dart';
+import '../writing/fake_script_author.dart';
+import '../writing/writing_fixtures.dart';
+import '../writing/look_vocabulary_fixture.dart';
 
 final class _Catalog implements FigureCatalog {
   @override

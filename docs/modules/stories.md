@@ -13,15 +13,23 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
 **Public interface:** `lib/features/stories/stories.dart`: the script model whole ([Script (part)](#script-part)); the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory`; the stage set model the theater plays (`StageSet`, `StageSetId`, `StageScreen`, `ScreenId`, `PlacedFigure`, `StageRole`, `ScreenWay`, `ScreenDirection`, the screen bases, `StageSetLimits`); the library's tab bodies `StageSetsTab` (with `TryStageSet` and `MakeStoryOnStageSet` callbacks) and `StoriesTab` (the stored stories: make, filter, list, play, open a draft, make a new story from one, delete; `OpenStory` callbacks), hosted by the shell's `LibraryHomeScreen`; the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` with `StoryMakerScreen` and `scriptAuthorProvider` ([Make a story](#make-a-story-and-the-review)), which the shell passes to the tabs; `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts`; the port its screens open shows on (`StoryStage` with `ShowStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`; [Playing through the theater](#playing-through-the-theater)); what the theater reads (`playableStoriesProvider` with `PlayableStories` and `PlayableStory`, `stageSetCatalogProvider` with `StageSetCatalog` and `StageSetShowImages`, `stageSetCasting` with `StageSetCasting` and `ShowFigure`, `StageSetCanvas` and `ScreenCountBadge` for the Try on stage chooser); the editor's background chooser `showScreenChooser`; "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); the story store (`StoryLibrary`, `storyLibraryProvider`, `StoryNotSaved`, `StoryUnreadable`) and the port that opens the story editor (`StoryEditing`, `UnwiredStoryEditing`, `storyEditingProvider`, `storyEditingOverrides`; [Editing](#editing-through-the-editor)); the sample install's ports (`SampleStories`, `sampleStoriesProvider`, `SampleStageSets`, `sampleStageSetsProvider`; [Samples](#story-store)), with the developer entry's two narrow operations on `SampleStories` (`removeMarked`, `castOnDevice`; ADR-0029; the stage set write port `StageSetLibrary` stays inside the module since review "Lighting & looks" F4); "What the AI asked for" for the settings hub (`AiWishesScreen`, [AI wishes](#ai-wishes-part)); the looks the writer may name (`LookVocabulary` with `lookVocabularyProvider`, `UnwiredLookVocabulary` and `lookVocabularyOverrides` with `lookVocabularyOverridesFrom` in `writing/presentation/look_vocabulary_provider.dart`; the theater's `TheaterLookVocabulary.of` behind it, on the theater's look catalog provider, wired by the shell in `appOverrides()`; plan scene-looks, review "Lighting & looks" F5). The storage codecs and the database in the parts' `data/` are private.
 **Depends on:** `resources` (the family's tag rules, `TagSet` and `TagCategory`, "where used"), `drawings` (figures through the narrow `FigureCatalog` port (`figureCatalogProvider`; ADR-0018), sprites, background plates and the chosen plate's delete (`BackgroundPlates`), `FlatImages`, `ContactSheets`, the `BackdropHandover`, the shared library widgets, `AiTagChips`; `.story` import/export later), `audio` (the dictation button for the story wish, `DictationButton`; the screens' spoken hints, `ScreenHint`), `ai_access` (only from the adapters of its AI ports: `StageSetAnalyzer` and `ScriptAuthor`); on-device speech-to-text and the share sheet later. Not `theater` and not `editor` (ADR-0023): it reaches them only through the `StoryStage` and `StoryEditing` ports the app shell wires.
 **Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired; a story a newer app version wrote is listed, read as far as understood and never overwritten (an edit becomes a new story based on it, ADR-0026); a stored story plays with the voices of its own language ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: the parts' `domain/` use only the script's and `resources`' types (`FigureRef`, `Fill`, the tag rules, `TagSet`), never `drawings` types (checked over the whole import closure, ADR-0023); a placed figure starts with its figure's default role, read in `presentation/`, and placed from the chooser at its start size; the stage set analysis never overwrites a value the family set; a stored description a newer app version wrote is never replaced (analysis, edit and undo throw a `StateError` and write nothing; the describe dialog asks `canStoreDescription` before it sends, so nothing is paid for, and shows "That didn't work" without "try again", `StageSetAnalysisProblem.notStored`; architecture review A8), while a broken one may be; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
-**Internal layout:** six parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
+**Internal layout:** seven parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
 - `script/`: `domain/` only, the script model and its validation ([Script (part)](#script-part)).
 - `stage_sets/`: `domain/` the stage set model (`stage_set.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), who plays in a stage set's show (`stage_set_show.dart`: `stageSetCasting`, `StageSetCasting`, `ShowFigure`), what the theater reads (`stage_set_catalog.dart`: the `StageSetCatalog` port with `LibraryStageSetCatalog`, `stageSetShowImages`), start sizes (`start_size.dart`: `StartSize`, `startSizeOf`, `startScale`, `placedStartScale`), the draft rules (`stage_set_drafts.dart`: `DraftHint`, `draftHintOf`, `draftRun`, `draftTitleAndSetting`), the use case `StageSetFromPictures` (`stage_set_from_pictures_use_case.dart`: `choose` a plate per picture with `PlateChoice`, `takenOutFigures` and `startingRole`, `draft`, `save` with the flat images; ADR-0015 note of 2026-12-20), which stage sets show a picture (`picture_stage_sets.dart`: `stageSetsShowing`), the stage set analysis (`stage_set_analysis.dart`: `StageSetAnalyzer` port, `StageSetAnalysis`, `StageSetDescription`, `applyStageSetAnalysis`, `undoStageSetField`, `redoStageSetField`); `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart` and `stories_database.steps.dart`, schema dump in `drift_schemas/stories/`; exported to other parts' `data/` only by `stage_sets_data.dart`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore` (on `FigureCatalog` and `BackgroundPlates`), `BackdropImport` (the handover), `stage_set_description_codec.dart`, `ai/` (`OpenRouterStageSetAnalyzer`, which lays the scenes out with `drawings`' `ContactSheets`, `stage_set_request.dart` with its schema from `ai_access`' `PortableSchema`, its stored field limits and its parser on `AnswerReader` and `TagSet.fromAnswer`, `stage_set_input.dart`); `presentation/` the providers (`stage_sets_providers.dart`: `storiesDatabaseProvider` (the one shared database), `stageSetLibraryProvider`, `stageSetUsageProvider` (unwired: fails, so a delete doesn't go ahead), `stageSetFlatsProvider`, `stageSetFromPicturesProvider`, `stageSetCatalogProvider`, `plateTidierProvider`, `stageSetAnalyzerProvider`, `stageSetAnalysisInputProvider`), `StageSetsTab`, `StageSetEditorScreen` (the screen state; its panels in `editor/`: the layout, the toolbar, the figure tools and panel, the figure and base pickers, the stage set fields, the dialogs, `PaperPreset`) with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), the `ShowStage` port (`show_stage.dart`: `ShowStage`, `UnwiredShowStage`, `showStageProvider`), `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts` and `draftHints` (`stage_set_from_images.dart`; the screens call `StageSetFromPictures`), `describeStageSetWithAi` (`stage_set_ai.dart`).
 - `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`), `PlayableStories` with `PlayableStory` (`playable_story.dart`); `data/` the story storage codec (`story_storage_codec.dart`, the entry, with `story_format_json.dart`, `story_format_reader.dart`, `story_format_writer.dart`, `story_format_lighting_reader.dart`, `story_format_lighting_writer.dart` and `story_format_migrations.dart`) with its JSON Schemas (`schema/story.v1.schema.json` to `story.v5.schema.json`), the story's audience (`domain/story_audience.dart`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, the `StoryStage` port (`story_stage.dart`: `StoryStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`), the `StoryEditing` port (`story_editing.dart`), the providers (`story_providers.dart`: `storyLibraryProvider`, `playableStoriesProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
-- `writing/` ([Writing (part)](#writing-part)): `domain/` the `ScriptAuthor` port with `AuthoredStory`, `ChangeRequest`, `OutlineEntry`, `AuthorProblem` and the change round's `mergeChangedScenes` (`script_author.dart`), `StoryRequest` and `buildStoryRequest` with `FigureFacts`, `StoryPlace`, `StoryFigure` (optional ones from the library), `suggestedLook`, `figuresTakenFromBackground`, `usedOptional`, `scriptUses` (`story_request.dart`), the library's candidates (`library_candidates.dart`: `libraryCandidates`, `FigureCandidate`, `StageSetCandidate`, `LibraryChoice`), the modifier list (`story_modifiers.dart`), own lines (`own_lines.dart`); `data/` `OpenRouterScriptAuthor`, `StoryMaterial` (a brief → its request, from `FigureCatalog` and the `StageSetLibrary`), `llm/` (the writer's format: schema, instructions, reader, mapping to format v3 and back); the maker's session (`story_session.dart`: `MakerInputs`, `briefOf`, `draftOf`, `finishedOf`, `newVersionOf`, `changeRequestsOf`, `takenOutOfBackground`, `surpriseSeed`; `newStoryId` moved to `library/domain/story.dart`, which the store uses for the copy of a newer story); `presentation/` `scriptAuthorProvider`, `storyMaterialProvider`, `writeStoryProvider` for the one write path `WriteStory` (`domain/write_story_use_case.dart`, review E2: the request, the writer, the story's drawings, the draft and its store, the change round, a new version), `StoryMakerController` (`story_maker_controller.dart`, the screen state only), `StoryMakerScreen`, `StoryReviewScreen` with `openStoryInReview`, the shared cover and problem card (`writing_widgets.dart`) and the doors (`story_doors.dart`: `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom`; `library_trip.dart`: the trip into the library, `VisitLibrary`, `LibraryTrip`, `visitLibraryProvider`, the trip's
-`LibraryTripCollector` and `LibraryTripBar`, review E6), the remembered choices (`data/create_story_choices.dart`,
-`createStoryChoicesProvider`: the last way and each way's library switch, the maker's included), translation.
+- `writing/` ([Writing (part)](#writing-part)): the writer and the translator, no screens. `domain/` the `ScriptAuthor` port with `AuthoredStory`, `ChangeRequest`, `OutlineEntry`, `AuthorProblem` and the change round's `mergeChangedScenes` (`script_author.dart`), `StoryRequest` and `buildStoryRequest` with `FigureFacts`, `StoryPlace`, `StoryFigure` (optional ones from the library), `suggestedLook`, `figuresTakenFromBackground`, `usedOptional`, `scriptUses` (`story_request.dart`), the library's candidates (`library_candidates.dart`: `libraryCandidates`, `FigureCandidate`, `StageSetCandidate`, `LibraryChoice`), the modifier list (`story_modifiers.dart`), own lines (`own_lines.dart`), `StoryMaking` (`story_making.dart`), the maker session's pure rules (`story_session.dart`: `MakerInputs`, `briefOf`, `draftOf`, `finishedOf`, `storyWith`, `newVersionOf`, `changeRequestsOf`, `takenOutOfBackground`, `surpriseSeed`, the maker's limits; `newStoryId` moved to `library/domain/story.dart`, which the store uses for the copy of a newer story), the one write path `WriteStory` (`write_story_use_case.dart`, review E2: the request, the writer, the story's drawings, the draft and its store, the change round, a new version), the `StoryTranslator` port and `TranslateStory` (`story_translator.dart`, `translate_story_use_case.dart`); `data/` `OpenRouterScriptAuthor`, `OpenRouterStoryTranslator`, `StoryMaterial` (a brief → its request, from `FigureCatalog` and the `StageSetLibrary`), `llm/` (the writer's format: schema, instructions, reader, mapping to the script and back; the translation format); `presentation/` the providers only (`writing_providers.dart`: `scriptAuthorProvider`, `storyMaterialProvider`, `writeStoryProvider`, `storyTranslatorProvider`, `translateStoryProvider`; `look_vocabulary_provider.dart`).
+- `maker/` ([Maker (part)](#maker-part), review "Lighting & looks" F1): `data/` the remembered choices
+  (`create_story_choices.dart`: the last way and each way's library switch, the maker's included; key and format
+  unchanged); `presentation/` `StoryMakerController` with the `MakerProblem`s and `makerProblemOf`
+  (`story_maker_controller.dart`, the screen state only, over `WriteStory`), `StoryMakerScreen`, `StoryReviewScreen`
+  with `storyReviewRoute` and `openStoryInReview`, the shared cover and problem card (`writing_widgets.dart`: `WritingProblemCard`,
+  `writingColumn`, …), the doors (`story_doors.dart`: `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom`), the
+  trip into the library (`library_trip.dart`: `VisitLibrary`, `LibraryTrip`, `visitLibraryProvider`, the trip's
+  `LibraryTripCollector` and `LibraryTripBar`, review E6), "Translate this story"'s screen
+  (`translate_story_screen.dart`: `TranslateStoryScreen`, `openTranslateStory`, `translateStoryFrom`), and
+  `createStoryChoicesProvider` (`maker_providers.dart`).
 - `one_tap/` ([One tap (part)](#one-tap-part), review E1): `domain/` `OneTapSession` and the use case `OneTapStory`
-  (`one_tap_story_use_case.dart`, writing through `writing`'s `WriteStory`); `presentation/` the "Create a story"
+  (`one_tap_story_use_case.dart`, writing through `writing`'s `WriteStory`); `presentation/` (on `maker`'s widgets, problems, doors and trip) the "Create a story"
   chooser (`create_story_screen.dart`), `OneTapController`, `OneTapScreen`, `oneTapStoryProvider`
   (`one_tap_providers.dart`) and the library tabs' story doors `LibraryStoryDoors` (`library_doors.dart`, from the
   home or on the trip).
@@ -53,11 +61,13 @@ flowchart LR
     stage_sets["stage_sets<br/>StageSet model, StageSetLibrary: drift_stage_set_library, stories_database<br/>flats, plates, casting, drafts, start size, analysis + ai/<br/>StageSetFromPictures (use case), stageSetsShowing<br/>editor (panels in editor/), tab, from an image, StageSetCatalog, ShowStage port"]
     script["script<br/>script model, validateScript, limits<br/>(pure, domain only)"]
     ai_wishes["ai_wishes<br/>AiWish, wishOf (privacy filter), AiWishLog port<br/>PreferencesAiWishLog (stories.aiWishes), AiWishesScreen"]
-    writing["writing<br/>ScriptAuthor port, StoryRequest builder, modifiers, own lines, change merge<br/>WriteStory (use case), maker session, translation<br/>data/: OpenRouterScriptAuthor, LLM format (schema, instructions, parser, mapping)<br/>Make a story, review, doors, the trip"]
+    writing["writing<br/>ScriptAuthor port, StoryRequest builder, modifiers, own lines, change merge<br/>WriteStory (use case), maker session rules, TranslateStory, StoryTranslator port<br/>data/: OpenRouterScriptAuthor, OpenRouterStoryTranslator, LLM formats (schema, instructions, parser, mapping)<br/>no screens"]
+    maker["maker<br/>StoryMakerScreen, StoryReviewScreen, StoryMakerController, Maker problems<br/>writing widgets, doors, the library trip<br/>TranslateStoryScreen, CreateStoryChoices"]
     one_tap["one_tap<br/>Create a story chooser, OneTapStory (use case), OneTapSession<br/>OneTapController, OneTapScreen, LibraryStoryDoors"]
     sharing["sharing (later)<br/>.story export and import"]
   end
-  one_tap -- "WriteStory, the maker and review doors, problems, widgets, the trip" --> writing
+  one_tap -- "the maker and review doors, problems, widgets, the trip, the remembered choice" --> maker
+  one_tap -- "WriteStory, StoryToWrite, MakerInputs" --> writing
   one_tap -- "StoryBrief, Story" --> library
   one_tap -- "StageSetFromPictures, limits" --> stage_sets
   one_tap -- "DrawingRef" --> script
@@ -65,7 +75,12 @@ flowchart LR
   library -- "screens to resolve, stage sets' uses, shared database, ShowStage" --> stage_sets
   library -- "script model, validate" --> script
   stage_sets -- "FigureRef, Fill, Facing" --> script
-  writing -- "StoryBrief, StoryLibrary, StoryStage" --> library
+  maker -- "WriteStory, TranslateStory, session rules, providers" --> writing
+  maker -- "StoryBrief, StoryLibrary, StoryStage" --> library
+  maker -- "StageSet, StageSetLibrary, limits" --> stage_sets
+  maker -- "script model" --> script
+  maker -- "FigureCatalog, pictures, choosers" --> drawings
+  writing -- "StoryBrief, StoryLibrary" --> library
   writing -- "StageSet, screen refs, library" --> stage_sets
   writing -- "script model, validate" --> script
   writing -- "FigureCatalog (facts, from data/)" --> drawings
@@ -219,7 +234,9 @@ classDiagram
 ## Writing (part)
 Plan [script-author](../plans/m4-story-writing-5-script-author.md) (2026-12-19). The writer turns a story's brief
 (`StoryBrief`: the family's prompt, own lines, tone, genre, story idea, chosen stage sets and figures) into a valid
-script of format v3, and changes a written story in a round.
+script of format v3, and changes a written story in a round. The part has no screens: "Make a story", the review,
+"Translate this story"'s screen, the doors and the trip are the part [`maker`](#maker-part)'s (plan
+[story-maker-part](../plans/m4-single-story-maker-part.md), 2026-12-23).
 
 **Request (text only, Decision 3):** `StoryMaterial` reads what the brief names (the stage sets as stored now, gone
 ones left out; per figure, chosen or placed on a chosen screen, its name, default role, "makes sounds", what it is, its
@@ -311,14 +328,13 @@ through `test/eval/story_spike_records.dart`. Since plan writer-looks the reques
 photos' lights, and each job records its staging counts (`stagingCounts`, the unknown ids before and after the repair;
 [evaluation](../evaluations/looks.md#written-plan-writer-looks-2026-12-22)).
 
-**Size (D9):** `writing` has 10,048 hand-written lines (2026-12-23, plan
-[review-fixes-lighting-looks](../plans/m4-single-review-fixes-lighting-looks.md): `find lib/features/stories/writing
--name '*.dart' ! -name '*.g.dart' ! -name '*.steps.dart' | xargs wc -l`; 9,763 after plan writer-looks by an earlier
-count before its last commits, review "Lighting & looks" F7), past D9's mark of about 8,000. The step is the part
-`maker` above `writing` (review F1, the owner's decision of 2026-12-23): plan
-[story-maker-part](../plans/m4-single-story-maker-part.md) moves "Make a story", its review and controller, the doors,
-the trip and "Translate this story"'s screen there (about 2,750 lines); `writing` keeps the writer and the translator.
-The easy AI access batch's plan 1 (the gateway takes over the send-retry-repair loops) lowers it further.
+**Size (D9):** settled on 2026-12-23 by plan [story-maker-part](../plans/m4-single-story-maker-part.md) (review
+"Lighting & looks" F1, the owner's decision of 2026-12-23): `writing` had 10,048 hand-written lines, past D9's mark of
+about 8,000; the maker's screens and screen state (2,742 lines) moved to the part [`maker`](#maker-part), and `writing`
+now has 7,283 (`find lib/features/stories/writing -name '*.dart' ! -name '*.g.dart' ! -name '*.steps.dart' | xargs wc
+-l`), `maker` 2,790, `one_tap` 1,886. The next mark for `writing` is about 8,000 lines again, revisited by the
+architecture review after the easy AI access batch, whose plan 1 (the gateway takes over the send-retry-repair loops)
+lowers it first.
 
 **One write path (`WriteStory`, review E2, plan
 [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md)):** the use case
@@ -332,6 +348,18 @@ change round (`Changed`, `ChangedLate` for the caller to place, `ChangeFailed`),
 story, `saveAgain` and `newVersion` store a draft or a new version. **The sources rule** lives only here: the pictures,
 then the drawings behind the brief's stage sets, then those of the library's candidates the story uses
 (`usedOptional`), each once in that order (a failing read of the candidates' drawings keeps the rest).
+
+## Maker (part)
+The part `maker` (`lib/features/stories/maker/`, entry `maker/maker.dart`; review "Lighting & looks" F1, plan
+[story-maker-part](../plans/m4-single-story-maker-part.md), 2026-12-23) holds the screens and the screen state around
+the writer: "Make a story" and its review with their controller and its problems, the shared writing widgets, the doors
+the library's tabs are given, the trip into the library, "Translate this story"'s screen and the way of creating a
+story remembered on the device. It sits above `writing`: its screens call the writer (`WriteStory`) and the translator
+(`TranslateStory`) and use the maker session's pure rules, which stay in `writing` because `WriteStory` uses them. Two
+couplings decide the cut: the translate screen opens the review and the review opens it, so the screen sits with the
+review while the translation's port, use case, format and adapter stay in `writing`; `WritingProblemCard` takes a
+`MakerProblem`, so the widgets move with the controller's problems. `one_tap` sits above both. The names stay as they
+were (`writing_widgets.dart`, `WritingProblemCard`, `writingColumn`, …).
 
 ### Make a story and the review
 Plan [prompt-screen](../plans/m4-story-writing-7-prompt-screen.md) (2026-12-20). One screen, four doors (Decision 1):
@@ -421,7 +449,7 @@ things from the family's library that the family didn't pick:
   (`LibraryTripBar`), "Add to my story" on the Figures tab's pick bar and the stage set sheet (collected each once in
   order by `LibraryTripCollector`, a short note, the library stays open), no "Create a story", "Make a story", "Make a
   new story from this" or "Translate" doors (a draft plays instead of opening its review). These rules are `stories`'
-  (`writing`'s collector and bar, the doors in `one_tap/presentation/library_doors.dart`; plans
+  (`maker`'s collector and bar, the doors in `one_tap/presentation/library_doors.dart`; plans
   [review-fixes-one-tap-story](../plans/m4-single-review-fixes-one-tap-story.md), review E6, and
   [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md)); the shell's screen only composes the tabs with the doors it is given. Everything else in the library works as always, scanning a new picture and making a stage
   set included. Back in the builder (still on the stack below, its inputs alive), the collected stage sets and figures
@@ -432,6 +460,8 @@ Plan [versions-and-translation](../plans/m4-one-tap-story-5-versions-and-transla
 into English" / "Ins Deutsche übersetzen" in a story card's menu (and its versions sheet) and in the review opens
 `TranslateStoryScreen` (`translateStoryFrom`, `openTranslateStory`; hint `translate`): the explanation, the send
 notice with the estimate, one big button, `ensureAiSend`, the writer's busy cover and problem card with "Try again".
+The screen is `maker`'s (`maker/presentation/translate_story_screen.dart`); the use case, the port and the adapter are
+`writing`'s.
 - **Use case** `TranslateStory` (`writing/domain/translate_story_use_case.dart`): reads the story, sends its
   `storyTexts` and title through the port `StoryTranslator`, puts the answer back with `withTexts`, and keeps a new
   story: `newVersionOf(original)` (new id, `basedOn` the original, the `draft` mark, the other marks and unknown
@@ -457,9 +487,10 @@ The part `one_tap` (`lib/features/stories/one_tap/`, entry `one_tap/one_tap.dart
 [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md), 2026-12-21) holds the ways to start a
 story: the "Create a story" chooser, "One picture, one tap", "One idea, one tap" ([story types b and
 c](#more-from-the-library-story-types-b-and-c)) and the story doors the library's tabs are given (`LibraryStoryDoors`:
-from the home every door goes to the writer, the chooser included; on the trip the collecting doors of `writing`'s
-`LibraryTripCollector`). It sits above `writing`: it writes through `WriteStory`, opens the maker and the review, and
-reads the remembered choices (`createStoryChoicesProvider`) from there. Owns no data.
+from the home every door goes to the writer, the chooser included; on the trip the collecting doors of `maker`'s
+`LibraryTripCollector`). It sits above `maker` and `writing`: it writes through `writing`'s `WriteStory`, opens
+`maker`'s maker and review, shares its widgets and problems, and reads the remembered choices
+(`createStoryChoicesProvider`) from `maker`. Owns no data.
 
 ### Create a story and the one-tap story
 Plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md) (2026-12-20). The home shows "Play a story" (the
@@ -677,7 +708,7 @@ loads and resolves the screens, then `validateScript`, `TheaterScreen` with the 
 the app language); a story that can't be read or breaks a rule shows "This story can't be played"; deleting is behind
 the parent gate, which says how many stories were made from it (they are rebased, not deleted). Without stories it
 says where they come from and offers "Make a story". The shell passes the writer's doors (`onMakeStory`,
-`onOpenDraft`, `onMakeNewFrom`, `onTranslate`): `library` doesn't use `writing`.
+`onOpenDraft`, `onMakeNewFrom`, `onTranslate`): `library` doesn't use `maker` or `writing`.
 
 **Samples** (plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): `stories` installs its part of
 the app's sample pack through two ports, called by the shell's sample install (`lib/app/sample_install.dart`) after

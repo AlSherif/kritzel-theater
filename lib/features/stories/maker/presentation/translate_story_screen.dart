@@ -9,11 +9,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
-import '../domain/story_translator.dart';
-import '../domain/translate_story_use_case.dart';
+import '../../writing/writing.dart';
 import 'story_maker_controller.dart';
 import 'story_review_screen.dart';
-import 'writing_providers.dart';
 import 'writing_widgets.dart';
 
 /// "Translate into English" / "Ins Deutsche übersetzen" for a story's [language].

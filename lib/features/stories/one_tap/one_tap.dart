@@ -5,8 +5,9 @@
 /// the device), "One picture, one tap" and "One idea, one tap" (the use case [OneTapStory] with
 /// its session [OneTapSession], [OneTapScreen] over its controller; plans one-tap-story and
 /// story-types-b-c) and the story doors the library's tabs are given ([LibraryStoryDoors]).
-/// It writes through `writing`'s one write path (`WriteStory`, review E2) and opens its maker
-/// and review; uses the parts `writing`, `library`, `stage_sets` and `script`.
+/// It writes through `writing`'s one write path (`WriteStory`, review E2) and opens `maker`'s
+/// maker and review (sharing its widgets, problems, doors, trip and remembered choice); uses
+/// the parts `maker`, `writing`, `library`, `stage_sets` and `script`.
 ///
 /// The entry the other parts of `stories` use (the module's own public entry is `stories.dart`;
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "One tap (part)".

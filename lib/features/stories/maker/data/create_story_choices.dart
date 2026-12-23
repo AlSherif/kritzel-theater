@@ -2,7 +2,7 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../domain/story_making.dart';
+import '../../writing/writing.dart' show StoryMaking;
 
 /// The way of creating a story the family chose last on this device (`shared_preferences`, key
 /// `stories.createStory.last`; plan one-tap-story, Decision 13): "Create a story" marks it and

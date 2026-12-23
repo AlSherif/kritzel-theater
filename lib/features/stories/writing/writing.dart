@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// `writing`, a part of `stories` (ADR-0018): the writer. The [ScriptAuthor] port (write a
-/// story, change it in a round) with its adapter on `ai_access`'s gateway (`data/`: the LLM
-/// format, its schema, instructions, parser and mapping to format v3); the [StoryRequest] the
-/// writer is asked, built from a story's brief over the chosen stage sets and the library's
-/// figure facts (text only); the modifier list (tones, genres, story seeds); the family's own
-/// lines; the change round's merge that keeps untouched scenes; the [StoryTranslator] port and
-/// "Translate this story" ([TranslateStory], plan versions-and-translation); "Make a story" and the review
-/// (plan prompt-screen: the maker's session, its screens and the doors the library's tabs are
-/// given). Uses the parts `script`, `stage_sets` and `library`.
+/// `writing`, a part of `stories` (ADR-0018): the writer and the translator, no screens. The
+/// [ScriptAuthor] port (write a story, change it in a round) with its adapter on `ai_access`'s
+/// gateway (`data/`: the LLM format, its schema, instructions, parser and mapping to the script);
+/// the [StoryRequest] the writer is asked, built from a story's brief over the chosen stage sets
+/// and the library's figure facts (text only); the modifier list (tones, genres, story seeds);
+/// the family's own lines; the change round's merge that keeps untouched scenes; the one write
+/// path [WriteStory] with the maker session's pure rules ([MakerInputs], [briefOf], ...); the
+/// [StoryTranslator] port and [TranslateStory] (plan versions-and-translation); the writer's
+/// providers. Uses the parts `script`, `stage_sets`, `library` and `ai_wishes`. Its screens
+/// ("Make a story", the review, "Translate this story", the doors, the library trip) are the
+/// part `maker`'s (review "Lighting & looks" F1).
 ///
 /// The entry the other parts of `stories` use (the module's own public entry is `stories.dart`;
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "Writing (part)".
@@ -71,11 +73,22 @@ export 'domain/story_request.dart'
 export 'domain/story_session.dart'
     show
         MakerInputs,
+        backgroundFigureName,
         briefOf,
         canWrite,
+        changeRequestsOf,
+        finishedOf,
+        keepInBackgroundRequest,
+        linesOf,
+        maxMakerLineLength,
+        maxMakerOwnLines,
         maxMakerPromptLength,
         newVersionOf,
-        surpriseSeed;
+        speakerName,
+        storyWith,
+        surpriseSeed,
+        takenOutOfBackground,
+        withinMakerLimits;
 export 'domain/story_request_source.dart' show StoryRequestSource;
 export 'domain/story_translator.dart'
     show
@@ -100,38 +113,8 @@ export 'domain/write_story_use_case.dart'
         WrittenLate;
 export 'domain/translate_story_use_case.dart'
     show TranslateStory, TranslationNotStored, withoutRecordings;
-export 'presentation/library_trip.dart'
-    show
-        LibraryTrip,
-        LibraryTripBar,
-        LibraryTripCollector,
-        VisitLibrary,
-        visitLibraryOverrides,
-        visitLibraryProvider;
-export 'presentation/story_doors.dart'
-    show makeNewStoryFrom, openStoryDraft, openStoryMaker;
-export 'presentation/story_maker_screen.dart' show StoryMakerScreen;
-export 'presentation/story_maker_controller.dart'
-    show MakerFailed, MakerNotSaved, MakerProblem, MakerTooMuch, makerProblemOf;
-export 'presentation/story_review_screen.dart'
-    show StoryReviewScreen, storyReviewRoute;
-export 'presentation/translate_story_screen.dart'
-    show
-        TranslateStoryScreen,
-        openTranslateStory,
-        translateLabel,
-        translateStoryFrom;
-export 'presentation/writing_widgets.dart'
-    show
-        WritingProblemCard,
-        openWritingAiSettings,
-        withLibrarySwitch,
-        writingButtonHeight,
-        writingColumn,
-        writingHeading;
 export 'presentation/writing_providers.dart'
     show
-        createStoryChoicesProvider,
         scriptAuthorProvider,
         storyMaterialProvider,
         storyTranslatorProvider,

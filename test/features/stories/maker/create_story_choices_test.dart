@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/stories/writing/data/create_story_choices.dart';
+import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

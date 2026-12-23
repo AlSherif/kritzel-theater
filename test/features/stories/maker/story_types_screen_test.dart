@@ -18,16 +18,17 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
-import 'package:kritzel_theater/features/stories/writing/data/create_story_choices.dart';
+import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
+import 'package:kritzel_theater/features/stories/maker/maker.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
-import 'fake_find_figures.dart';
-import 'fake_script_author.dart';
-import 'look_vocabulary_fixture.dart';
+import '../writing/fake_find_figures.dart';
+import '../writing/fake_script_author.dart';
+import '../writing/look_vocabulary_fixture.dart';
 
 void main() {
   final h = LibraryTabHarness.install();

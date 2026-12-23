@@ -166,3 +166,23 @@ recommended"):
 - **Sizes** (hand-written lines, 2026-12-21): `writing` 9,422 → about 7,810, below D9's mark of about 8,000; `one_tap`
   about 1,890; `stories` about 24,020. The mark stays: `stories` is revisited when `writing` passes about 8,000 lines
   again (with "Lighting & looks" plan 6 or the `sharing` part).
+
+## Amendment: the part `maker` (2026-12-23, plan [story-maker-part](../../plans/m4-single-story-maker-part.md))
+Review "Lighting & looks" F1, decided by the owner 2026-12-23 ("f1: yes ... plan in all of the fixes as recommended"):
+`writing` had passed D9's mark again (10,048 hand-written lines after the batch "Lighting & looks").
+- **A seventh part `maker`** above `writing` (`maker → writing, library, stage_sets, script`; `one_tap → maker` too):
+  "Make a story" and its review with their controller and the `Maker…` problems, the shared writing widgets, the
+  doors (`openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom`), the library trip, "Translate this story"'s screen and
+  the remembered way to create a story (`CreateStoryChoices`, its preference key and format unchanged: the remembered
+  choice survives the update, no migration). `writing` keeps the writer and the translator: the ports, the request, the
+  LLM formats and adapters, `WriteStory`, `TranslateStory`, `StoryMaking` and the maker session's pure rules
+  (`story_session.dart`, which `WriteStory` uses), and its providers; it has no screens. No `maker → ai_wishes` (the
+  wishes stay inside `WriteStory`).
+- **Two couplings decided the cut:** the translate screen opens the review and the review opens it, so the screen
+  moved with the review (a callback seam was rejected); `WritingProblemCard` takes a `MakerProblem`, so the widgets
+  moved with the controller's problems. Names stay (`writing_widgets.dart`, `WritingProblemCard`, …); only folders
+  changed. No new module, no module arrow, no table, no format change; `stories.dart` exports the same names.
+- **Sizes** (hand-written lines, 2026-12-23): `writing` 10,048 → 7,283, below the mark; `maker` 2,790; `one_tap` 1,886;
+  `stories` 29,370. The next mark for `writing` is about 8,000 lines again, revisited by the architecture review after
+  the easy AI access batch, whose plan 1 moves the writer's send-retry-repair loops to the gateway first. With `maker`,
+  `stories` has seven parts (eight with the planned `sharing`).

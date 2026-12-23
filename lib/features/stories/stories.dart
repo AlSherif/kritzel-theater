@@ -35,9 +35,10 @@
 /// `ai_wishes` (what the writer's AI asked for that the app lacks, counted on the device),
 /// `stage_sets` (stage sets, their database, editor, tab and AI) and `library` (the Story model,
 /// its storage format, the story store and the Stories tab), `writing` (the writer, the one
-/// write path `WriteStory`, "Make a story" and the review, translation, the trip), `one_tap`
-/// (the "Create a story" chooser, the one-tap ways and the library tabs' story doors), later
-/// `sharing`; each
+/// write path `WriteStory`, the translator; no screens), `maker` ("Make a story" and the
+/// review, the doors, the library trip, "Translate this story"'s screen; review "Lighting &
+/// looks" F1), `one_tap` (the "Create a story" chooser, the one-tap ways and the library tabs'
+/// story doors), later `sharing`; each
 /// a folder with its own layers and an entry `<part>/<part>.dart` that the other parts use;
 /// `scripts/check_boundaries.py` enforces them. See docs/modules/stories.md, "Structure (level
 /// 2)".
@@ -114,7 +115,7 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
         stageSetsFocusProvider;
 export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
 export 'one_tap/presentation/library_doors.dart' show LibraryStoryDoors;
-export 'writing/presentation/library_trip.dart'
+export 'maker/presentation/library_trip.dart'
     show
         LibraryTrip,
         LibraryTripBar,
@@ -128,9 +129,8 @@ export 'writing/presentation/look_vocabulary_provider.dart'
         lookVocabularyOverrides,
         lookVocabularyOverridesFrom,
         lookVocabularyProvider;
-export 'writing/presentation/story_doors.dart'
+export 'maker/presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
-export 'writing/presentation/story_maker_screen.dart' show StoryMakerScreen;
-export 'writing/presentation/translate_story_screen.dart'
-    show translateStoryFrom;
+export 'maker/presentation/story_maker_screen.dart' show StoryMakerScreen;
+export 'maker/presentation/translate_story_screen.dart' show translateStoryFrom;
 export 'writing/presentation/writing_providers.dart' show scriptAuthorProvider;

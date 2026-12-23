@@ -11,24 +11,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
-import '../../writing/writing.dart'
+import '../../maker/maker.dart'
     show
         MakerFailed,
         MakerNotSaved,
         MakerTooMuch,
-        StoryMaking,
         WritingProblemCard,
         createStoryChoicesProvider,
         makerProblemOf,
-        maxMakerPromptLength,
         openStoryMaker,
         openWritingAiSettings,
-        scriptAuthorProvider,
         storyReviewRoute,
         withLibrarySwitch,
         writingButtonHeight,
         writingColumn,
         writingHeading;
+import '../../writing/writing.dart'
+    show StoryMaking, maxMakerPromptLength, scriptAuthorProvider;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
 import 'one_tap_controller.dart';

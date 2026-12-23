@@ -38,7 +38,8 @@
       "stage_sets": ["script"],
       "library": ["script", "stage_sets"],
       "writing": ["script", "library", "stage_sets", "ai_wishes"],
-      "one_tap": ["script", "library", "stage_sets", "writing"],
+      "maker": ["script", "library", "stage_sets", "writing"],
+      "one_tap": ["script", "library", "stage_sets", "writing", "maker"],
       "sharing": ["script", "library", "stage_sets"]
     },
     "theater": {
