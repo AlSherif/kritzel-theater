@@ -707,3 +707,6 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   and `drawings.md`. Local check: both test files and the guard pass (77), analyze is clean, the validator conformant.
 - Push intent: push the CI fix together with the held-back notes commit `bcaf3cd`, update the PR body's head-commit
   links, and hand back the new head SHA and run IDs. Not merging.
+- Pushed `2203155` (the CI fix plus the notes commit `bcaf3cd`) and updated the PR body's links to `2203155`. New
+  runs: CI 51344197126, Platform 51344197281; CLA 51344193030 completed. This note is committed locally only, not
+  pushed. Not merged.
