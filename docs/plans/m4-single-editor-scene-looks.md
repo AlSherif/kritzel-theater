@@ -1,0 +1,253 @@
+---
+type: Plan
+title: "M4 · Single plan · The scene's look in the editor and one stage mode"
+description: "The third of three single plans for the architecture review of the batch 'Lighting & looks' (owner, 2026-12-23: 'F6: sure why not. plan in all of the fixes as recommended'): the story editor's stage view shows each scene's start with its look (the colours of its time, season, weather and mood, the drawn lights' glows, sky bodies by time, the corner sky) as the show's first frame after a cut; the stage then always plays looks, so its mode without looks goes (an unreadable definitions file plays the empty catalog's neutral looks); the lighting wiring leaves theater_game.dart for a StageLighting helper, back under 1,250 lines (F6's rule); the three older byName twins there become exhaustive switches (rest of F8). A product change in the editor (FIRST_DRAFT.md, 2026-12-23); no format change, no new module, part or module dependency."
+tags: [plan, review-fixes, theater, editor, looks, lighting, stage, m4]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-23T10:00:00Z }
+contract_version: 3
+plan_id: editor-scene-looks
+milestone: M4
+batch: "Single plan"
+revision: 1
+mode: detailed
+baseline: aa0574f1f505fbaec78e33e8f86e2a14f19267f7
+---
+# M4 · Single plan · The scene's look in the editor and one stage mode
+
+Ticket: none. Source: [architecture review "Lighting & looks"](../evaluations/architecture-review-lighting-looks.md)
+(PR #186), finding F6 and its product question: "should a scene's start in the editor show its look? If yes, the mode
+without looks can go." **The owner's decision**, 2026-12-23: "f1: yes F6: sure why not. plan in all of the fixes as
+recommended". That is a yes to the look in the editor, and so to removing the mode without looks, with F6's rules. It
+is the third of three single plans:
+1. [review-fixes-lighting-looks](m4-single-review-fixes-lighting-looks.md): F2–F5, F7, F8, and F6's rules written down;
+2. [story-maker-part](m4-single-story-maker-part.md): F1;
+3. this plan.
+
+**Why this is a plan of its own** (the planning session's call): F6 is the only user-visible behaviour change among
+the findings. It changes the stage's construction contract, and it touches about a dozen theater test files whose
+expectations may move once looks always play. It also triggers F6's rule for `theater_game.dart` (the lighting wiring
+moves out), so it needs its own device check in the editor. Kept apart, plan 1 stays "no behaviour change except F4"
+at about a day, as the review sized it, and this change can be reviewed, checked and reverted alone. Plan 1's F5 (one
+catalog source) comes first, so the editor reads the same catalog as the show.
+
+Mode **detailed**: a product behaviour change (the editor), the removal of a stage mode that tests and the failure path
+rely on, and a structural move inside the theater's biggest file. No persisted format change, no new module, part or
+module dependency, no change to `theater.dart`'s exported names. Runs in the worktree `../kritzel-theater-next`,
+branch `feat/editor-scene-looks` from `origin/main` after plan 2 merges. The baseline above predates plans 1 and 2;
+the executor works on `main` as it is (T0).
+
+## Outcome and scope
+1. **The editor shows the scene's look.** The story editor's "Stage" view (`SceneStartView` in
+   `editor/presentation/story_editor_screen.dart`) shows the scene's start as the show draws its first frame after a cut:
+   - the scene look's colours: night and its strength, time of day, season, weather tint, the story's mood look;
+   - the drawn lights: glows by kind and time, sky bodies hidden or shown by time, the corner sky, the time's light;
+   - the weather's streams (rain, snow, fog) as their first, pre-warmed frame, standing still like the rest of the
+     view.
+
+   The family's stage setting "Weather looks" applies as in the show. Not shown: the scene's look *steps* (the view
+   shows the start), the speaker's light (no line plays), thunder flashes and the shake (no time passes), and the
+   opening's cover. Gestures, targets and the refused-edit behaviour stay as they are. The look is not editable here.
+2. **One stage mode.**
+   - `SceneLookLayer`, `StageLights` and `LightingSteps` always hold a catalog: `LookCatalog.empty()` until `useLooks`
+     gives the definitions.
+   - Their `active` getters and every "without looks" branch go.
+   - The theater screen, on a definitions file it can't read, keeps the empty catalog. It plays the neutral looks with
+     the fallback glows instead of the old "no looks", and still reports the error.
+   - The probe's `active` becomes `defined` (the catalog has definitions).
+3. **F6's rule for `theater_game.dart`.**
+   - The lighting wiring moves into a new `StageLighting` (`stage/presentation/stage_lighting.dart`). It covers
+     building `StageLights` and `LightingSteps`, reading each scene drawing's light sources and each figure's light
+     words before the show, and passing the style, reduced motion and catalog on.
+   - `theater_game.dart` delegates to it and ends below 1,250 lines.
+   - The three older `values.byName` twins there (`EffectMood`, `EffectStyle` both ways, `EffectKind` from
+     `FigureEffectKind`/`StageEffectKind`) become exhaustive switches in plan 1's `script_twins.dart`.
+4. **Product record:** `FIRST_DRAFT.md` holds the decision (with the owner's quote and the date). That is written by the
+   PR that adds this plan; this plan marks it built.
+
+**Out of scope:** editing a scene's look in the editor; showing look steps or a timeline scrubber; the `stage` split
+into a part `lighting` (F6's mark: about 9,000 lines; this plan only measures); any story format change.
+
+## Repository and architecture
+- **The editor's view:** `lib/features/editor/presentation/story_editor_screen.dart:394–418` (`_stageView`). It builds
+  `SceneStartView(key: ValueKey('editorStage'), cast, scene: Scene(id, backdrop: _c.shownBackdrop(scene), onStage), images: ref.watch(theaterImagesProvider), …)`.
+  The scene copy drops `look` (and every other field) today.
+- **The view:** `lib/features/theater/stage/presentation/scene_start_view.dart` (403 lines, a `StatefulWidget`). It
+  builds `TheaterGame(cast, scenes: [start.scene], images)..paused = true` with no `look`/`mood`, calls `beginScene`,
+  then draws frames with `stepEngine(stepTime: 0)` twice. It rebuilds the game when the cast, figures or images change.
+- **The game:** `lib/features/theater/stage/presentation/theater_game.dart` (1,353 lines):
+  - constructor with `mood`, `style`, `look` (`StoryLook`), `opening`;
+  - `useLooks(LookCatalog, {weatherLooks})` (:276) hands the catalog to `_looks.use`, `_lights.use` and
+    `_steps.catalog`;
+  - the lighting wiring: the `_lights`/`_steps` fields (:116–135), `_sceneLights`/`_lightWords` (:139–140),
+    `_loadLights` (:427), `_figureBytes` noting `image.light` (:474), the style and reduced-motion passing in
+    `useStyle`/`onLoad`, and the layer lights in the flat image's build (:993);
+  - `lookState` (:286), read by `theater_probe.dart:105`.
+  Callers of `TheaterGame(`: `theater_screen.dart:106` (`useLooks` after `_readStyles` reads `lookCatalogProvider`; on
+  an error it plays without looks), `stage_preview.dart:79` (always `useLooks`), `scene_start_view.dart:127` (never),
+  and tests:
+  - `test/features/theater/stage/{speaker_cue,scenery,scene_start_view,format_v2_stage,entrances,theater_game,scene_looks,talking,orientation,stage_lights,speaker_head_build}_test.dart`.
+- **The gates to remove:**
+  - `SceneLookLayer.active` (`scene_look_layer.dart:109`; checks at :148, :220, :232, …; `_catalog` nullable at :79);
+  - `StageLights.active` (`stage_lights.dart:159`; `_catalog` nullable at :126; the `_target`/`_refreshCorner`/
+    `_refreshTimeLight` uses);
+  - `LightingSteps.catalog` nullable (`lighting_steps.dart:66`; the `warm` fallback at :238).
+  `LookCatalog.empty()` exists (`looks/domain/look_catalog.dart:21`). A first frame snaps glows and sky bodies to their
+  targets (`StageLights._snap`), and the grade starts at once on a cut.
+- **Tests that name the mode:**
+  - `scene_looks_test.dart:49–54` ("no looks" case);
+  - `stage_lights_test.dart:112` (`if (looks) game.useLooks`) and `:293` (`lights.active` false);
+  - `integration_test/speaker_cues_test.dart:197,223` (`look.active` waits).
+  `test/features/theater/effects/{looks,lighting}_test.dart`'s `grade.active` is the grade's own state, not the mode:
+  it stays.
+- **Docs that describe the mode:** `docs/modules/theater.md:319` ("`useLooks` not called: the editor's views, the
+  tests … the stage plays as before"), `:342` ("only with the scene looks, `useLooks`"); ADR-0028 (no line on it; a
+  note is added).
+
+```mermaid
+flowchart LR
+  subgraph editor_["editor"]
+    ESS["StoryEditorScreen._stageView (changed: passes the scene's look, the story's look and mood)"]
+  end
+  subgraph theater_["theater"]
+    SSV["SceneStartView (changed: reads lookCatalogProvider and Weather looks, waits for them)"]
+    TG["TheaterGame (changed: always a catalog; delegates lighting; < 1,250 lines)"]
+    SLG["StageLighting (new): StageLights + LightingSteps,<br/>scene light sources, figure light words"]
+    SLL["SceneLookLayer (changed: no active gate)"]
+    LCP["lookCatalogProvider (plan 1: the one source)"]
+    TW["script_twins.dart (changed: + EffectMood, EffectStyle, EffectKind)"]
+  end
+  ESS --> SSV
+  SSV --> LCP
+  SSV --> TG
+  TG --> SLG
+  TG --> SLL
+  TG --> TW
+```
+
+## Decisions
+| # | Decision | Choice | Why / alternative rejected |
+| --- | --- | --- | --- |
+| 1 | What the editor shows | Outcome 1: the scene's start with its look, as the show's first frame after a cut; the "Weather looks" setting applies; no steps, speaker's light, thunder or opening cover; still, as today. | The owner's yes to the review's question; "as the show draws it" is the view's existing contract (`scene_start_view.dart`'s doc). A still frame keeps the editor calm and its frames cheap (the view draws only on change). Rejected: animating the look in the editor (a running game in an editing screen; battery, and the gestures' frames would compete). |
+| 2 | How the view gets the look | `SceneStartView` becomes a `ConsumerStatefulWidget` and gains `StoryLook look = StoryLook.plain` and `StoryMood mood = StoryMood.cheerful` (the story's). It builds `TheaterGame(…, look: look, mood: mood, style: …)` as the theater screen does. Before the first frame it awaits `ref.read(lookCatalogProvider.future)` (an error → `LookCatalog.empty()`, reported like the theater screen does) and `StagePreferences().weatherLooks()` (or a `weatherLooks` constructor override for tests), calls `useLooks`, then `beginScene` and draws. `_ready` turns true only after that, so the view never flashes from neutral to the look. A change of the scene's look (`_Start.same` compares it) begins the scene again; a change of the story's look or mood rebuilds the game. The editor passes `look: script.look`, `mood: script.mood` and the scene with its `look` kept (only the backdrop replaced). | The theater owns reading its definitions and the stage setting (ADR-0028; the editor composes the theater's widget, ADR-0023). Reading through the provider follows plan 1's one source. Rejected: the editor passing a catalog (it can't see `lookCatalogProvider`, and shouldn't). |
+| 3 | One mode | The three layers hold a non-null catalog, starting with `LookCatalog.empty()`; `useLooks` replaces it (and still fades a running scene, for the settings preview). Remove `active` and every branch it guards; behaviour "with looks" becomes the only behaviour. `TheaterScreen._lookCatalog()` returns `LookCatalog.empty()` on an error (it still reports it). The probe's `active` becomes `defined` (`catalog.isEmpty` false, or the equivalent the catalog offers; add an `isEmpty` getter to `LookCatalog` if there is none). `TheaterProbe` is exported by `theater.dart`; its only users are integration tests, so the rename is an intended change inside the app (isaqb G4). | The review's "if yes, the mode without looks can go". An empty catalog plays each axis's neutral look and the fallback glows (ADR-0026's fallbacks), so a broken file degrades instead of switching the stage into another mode. Rejected: keeping the mode for tests (the review's point is that two modes hide differences). |
+| 4 | Tests whose expectations move | Tests that built a game without `useLooks` now play with the empty catalog: drawn lights glow by default, sky bodies follow the time, the corner sky and the time's light show. Each changed expectation is listed in the execution notes and the PR with its cause ("looks now play: …"). An expectation that moves for any other reason is a bug: stop and find it. The "no looks" cases (`scene_looks_test.dart:49`, `stage_lights_test.dart:293`, the `looks` switch at `:112`) become "empty catalog" cases that check the neutral look and the fallback glows. | Honest accounting of the one intended change. |
+| 5 | `StageLighting` | A new `final class StageLighting` in `stage/presentation/stage_lighting.dart`. Constructor: what `StageLights` and `LightingSteps` need from the game, as callbacks (grade, effects budget, sprites, palette, figures on stage, the role → figure lookup, the look layer's look). It owns: `lights` (`StageLights`), `steps` (`LightingSteps`), `use(LookCatalog)`, `style`/`reduceMotion` setters that pass on, `Future<void> load(Iterable<DrawingRef> drawings, TheaterImages images)` (the scene drawings' light sources), `noteFigure(FigureRef, LightTags? light)`, `layerLights(DrawingRef)` (for the flat image's build) and `figureLight(FigureRef)`. `TheaterGame` keeps one `late final StageLighting _lighting` and its `lights`/`lightingSteps` getters (tests and the probe use them). Behaviour unchanged. `StageLighting` stays inside the `stage` part (not exported by `stage/stage.dart` or `theater.dart`); the theater's level-2 diagram doesn't change (isaqb G6). | F6's rule ("the lighting wiring leaves `theater_game.dart` for `StageLights`/`LightingSteps` the next time a plan touches it, back under 1,250") and "a new stage feature comes as its own layer". Rejected: moving it into `StageLights` itself (983 lines already; the light reading isn't drawing). |
+| 6 | The remaining twins | `script_twins.dart` (plan 1) gains `effectMoodOf(StoryMood)`, `effectStyleOf(StoryStyle)`, `storyStyleOf(EffectStyle)`, `effectKindOf(FigureEffectKind)`, `effectKindOfStage(StageEffectKind)`, exhaustive. `theater_game.dart`'s seven `byName` calls use them. Plan 1's `twin_enums_test.dart` stays as the guard. | Finishes F8 in the file this plan touches anyway. |
+| 7 | Docs and records | `docs/modules/theater.md`: the "as before" lines replaced by "the stage always plays looks; an unreadable file plays the empty catalog's neutral looks"; the editor's view shows the look; `StageLighting`; sizes. ADR-0028: a dated note "One stage mode (review F6)". Architecture §11: the `theater` bullet's `theater_game.dart` size and that the first rule is done; `stage`'s size against the 9,000 mark. `docs/modules/editor.md`: the stage view shows the look. `FIRST_DRAFT.md`: the decision's status "built". `TASKS.md`: tick F6. `docs/log.md`. `CLAUDE.md` "Batches": this plan done is noted by the close of the three plans (the last one closes them: Decision 8). | The review's F6 rules and the owner's product decision. |
+| 8 | Closing the three plans | This plan is the last of the three: after its merge it closes on a `docs/close-review-fixes-lighting-looks` branch (its `Done` line, `CLAUDE.md` "Batches" pointing to the M5 batch), pushed, opened as a docs-only PR and merged once green, as `CLAUDE.md`'s batch pipeline describes for a batch's last plan. No architecture review follows (these are review fixes, not a batch). | Keeps `main`'s resume pointer right without a notes-only push on the green head. |
+
+Nonblocking assumption: the editor's widget tests (`test/features/editor/story_editor_stage_test.dart`,
+`story_editor_screen_test.dart`) run under a `ProviderScope` already (the screen is a `ConsumerStatefulWidget`). Where
+they don't override `lookCatalogProvider`, the bundled files load in the test as they do for `StagePreview`'s tests.
+
+## Tasks
+Commit after each task (Conventional Commits, scope `theater`, `editor` or `docs`; no Co-Authored-By or session lines)
+and append a line to the execution notes.
+
+### T0 — Start
+- Behavior: close plan 2 on this branch if its notes commit is unpushed (cherry-pick, `Done` line, `-D` after checking
+  that only its plan file differed). Create `feat/editor-scene-looks` from `origin/main`. Measure `theater_game.dart`,
+  `stage` and `theater` (hand-written lines) and note them.
+- Check: `python3 scripts/check_boundaries.py` → 0 violations; `script_twins.dart` and `lookCatalogProvider` as plan 1
+  left them.
+
+### T1 — `StageLighting` (structure only)
+- Behavior: Decision 5; no behaviour change. Move the wiring out of `theater_game.dart`.
+- Paths: `lib/features/theater/stage/presentation/stage_lighting.dart` (new), `theater_game.dart`, adjacent tests
+  (constructor-level only), a new `test/features/theater/stage/stage_lighting_test.dart` (load reads every scene
+  drawing's light sources once, a failing read gives none, `noteFigure`/`figureLight`, style and reduced motion reach
+  both).
+- Check: `flutter test test/features/theater` → pass unchanged; `wc -l theater_game.dart` noted (lower than at T0).
+
+### T2 — The remaining twins
+- Behavior: Decision 6.
+- Paths: `script_twins.dart`, `theater_game.dart`.
+- Check: `grep -n "byName" lib/features/theater/stage/presentation/theater_game.dart` → nothing; `flutter test test/features/theater/stage/twin_enums_test.dart` → pass.
+
+### T3 — One stage mode
+- Behavior: Decisions 3–4.
+- Paths: `scene_look_layer.dart`, `stage_lights.dart`, `lighting_steps.dart`, `stage_lighting.dart`, `theater_game.dart`
+  (`useLooks` doc, `lookState`), `theater_probe.dart`, `theater_screen.dart` (`_lookCatalog`),
+  `looks/domain/look_catalog.dart` (`isEmpty` if needed), the theater tests listed under "Repository and architecture",
+  `integration_test/speaker_cues_test.dart` (wait for `defined`).
+- Check: `flutter test test/features/theater test/app` → pass, every changed expectation listed with its cause;
+  `grep -rn "\.active\b" lib/features/theater/stage/presentation/{scene_look_layer,stage_lights}.dart` → nothing.
+- Stop if: an expectation moves for a reason other than looks now playing.
+
+### T4 — The editor shows the look
+- Behavior: Decisions 1–2.
+- Paths: `lib/features/theater/stage/presentation/scene_start_view.dart`, `lib/features/editor/presentation/story_editor_screen.dart`,
+  tests:
+  - `test/features/theater/stage/scene_start_view_test.dart`: a night scene's start shows the night grade, which the
+    plain look doesn't; a drawn sun is hidden at night; "Weather looks: off" drops the weather tint; a catalog error
+    still shows the scene, neutral; gestures as before; a change of the scene's look begins it again;
+  - `test/features/editor/story_editor_stage_test.dart`: the editor passes the scene's look and the story's look and
+    mood (the view's widget properties);
+  - phone and tablet sizes, portrait and landscape, as the existing tests do.
+- Check: `flutter test test/features/theater/stage/scene_start_view_test.dart test/features/editor` → pass.
+
+### T5 — Docs and records
+- Behavior: Decision 7. Measure `theater_game.dart` (below 1,250), `stage` and `theater`, and write them with the date.
+- Paths: `docs/modules/theater.md`, `docs/modules/editor.md`, `docs/architecture/adr/0028-looks-are-data.md`,
+  `docs/architecture/architecture.md` (§11, and §6 if a runtime view names the editor's stage),
+  `FIRST_DRAFT.md` (status line), `TASKS.md`, `docs/log.md`.
+- Check: boundary check 0 violations; docs validator conformant.
+
+### T6 — Documentation impact (document-with-okf)
+- Run `document-with-okf` as an impact check on the branch diff; apply its targeted updates.
+- Check: docs validator; boundary check.
+
+### T7 — Gates, review, device run, delivery, close
+- Local gates: as in `CLAUDE.md` "Build & test".
+- `/code-review` at medium effort; fix confirmed findings.
+- Device run (Android; no native change):
+  - an own clone of the `Pixel_7` AVD, cold boot, animations off, `DEVICE_SETTLE`;
+  - build once, then run `manual_adjustment_test`, `speaker_cues_test`, `stage_preview_test`, `sample_show_test`,
+    `sample_stories_test`, `app_test`;
+  - take one screenshot of the editor's stage view on a night scene with a drawn light, phone and tablet, from the
+    integration run's screenshot step or a small added `takeScreenshot` in `manual_adjustment_test`. Use a sample-pack
+    story: after replace-real-drawings it is drawn from the made-up set, so the picture may be committed to the PR;
+    never a real drawing;
+  - stop only the processes this session started, and delete the clone.
+- Delivery:
+  - note the intent in the execution notes;
+  - push `feat/editor-scene-looks`;
+  - open the PR: title `feat(theater): the scene's look in the editor and one stage mode`, body from `pr-summary`,
+    head-commit links, no "Generated with" line;
+  - note the PR URL and run ids.
+  Don't merge. After the coordinator merges it: Decision 8's close-out.
+
+## Verification
+| Acceptance | Check |
+| --- | --- |
+| The editor shows the look | `scene_start_view_test.dart`'s new cases; `story_editor_stage_test.dart`; the device run's screenshots (phone, tablet) |
+| One mode | no `active` gate left (T3 grep); the empty-catalog cases; the theater screen's error path test (an unreadable catalog plays neutral looks) |
+| F6's rule | `theater_game.dart` below 1,250 lines (T5); `stage_lighting_test.dart` |
+| Twins | no `byName` in `theater_game.dart`; `twin_enums_test.dart` |
+| Docs | boundary check, validator, the sizes in §11 |
+| All | `CLAUDE.md` gates; `/code-review`; CI `checks` and `platform` (Android) green (pending at hand-back) |
+
+Pending manual acceptance for the owner: the editor's stage view on a real phone and tablet with a story whose scenes
+have a night, a storm and a sunset look.
+
+iOS: no native change; the nightly run covers it.
+
+## Authority
+- Edits: the repository paths above, plus adjacent tests and generated files.
+- Checks: the local checks above; the Android emulator clone, created and deleted by this session.
+- VCS: branch `feat/editor-scene-looks`, commits, push, one PR; after the merge, the close-out branch and its docs-only
+  PR (Decision 8). No merge of the feature PR by this session.
+- Not allowed: dependency changes, money, accounts, repo settings.
+
+Blocking questions: none.
+
+## Open questions (with the default used if the owner doesn't answer)
+- **Q1 · Moving weather in the still editor view:** Default: rain, snow and fog show their first, pre-warmed frame,
+  still. The alternative is colours and lights only, with no streams in the editor: calmer, but the editor then shows
+  less than the show.
+- **Q2 · When it runs:** Default: right after plan 2, before the M5 batch (the owner's "sooner"; M5 touches neither
+  `theater` nor `editor`). The alternative is after M5 plan 1, alongside the batch, to start M5 a day earlier.
+
+## Review
+Revision 1 — self-review done (stranger test). `isaqb-software-architect` check in planning mode on 2026-12-23 over the three plans: sound, no new module, module arrow, cycle or data ownership change; `stories` stays at seven enforced parts (eight with the planned `sharing`). Six low findings, all folded in: G1 `removeMarked` refuses reserved marks and a guard test keeps it in `lib/app/developer` (plan 1, Decision 4); G2 `LightTags`' admission named by its two kinds (plan 1, Decision 1); G3 the writer's light source kinds named once in `stories/script` later (a `TASKS.md` line); G4 the exported `TheaterLookVocabulary` constructor and `TheaterProbe.active` changes recorded as intended (plans 1 and 3); G5 the remembered way to create a story keeps its preference key (plan 2, Decision 1); G6 `StageLighting` stays inside `stage` (plan 3, Decision 5). Approved by the owner's decision of
+2026-12-23 quoted above; the open questions have defaults and block nothing.
