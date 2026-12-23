@@ -150,7 +150,7 @@ void main() {
     expect(l10n.developerTestPackLoaded(1, 0, 0),
         startsWith('1 Test-Geschichte geladen'));
     expect(l10n.developerDemoPackLoaded(6, 18, 0),
-        startsWith('Demo-Paket geladen: 6 Zeichnungen, 18 Geschichten'));
+        startsWith('Demo-Paket geladen: 6 Bilder, 18 Geschichten'));
     await tester.tap(find.byKey(const ValueKey('settingsDeveloper')));
     await tester.pumpAndSettle();
     expect(find.byType(DeveloperScreen), findsOneWidget);
