@@ -43,9 +43,10 @@ float paper(vec2 p) {
 
 void main() {
   vec2 uv = FlutterFragCoord().xy / uSize;
-#ifdef IMPELLER_TARGET_OPENGLES
-  uv.y = 1.0 - uv.y;
-#endif
+  // No y flip on OpenGL ES (dart:ui's ImageFilter.shader docs still ask for one): with Flutter
+  // 3.50's Impeller the filter input is the right way up on every backend, and a flip turned the
+  // stage upside down on OpenGL ES (plan editor-scene-looks; guarded on the Android emulator by
+  // integration_test/sample_stories_test.dart).
   // Stage units (1600 wide), so the grain keeps its size on any screen.
   vec2 p = uv * vec2(1600.0, 900.0);
   float s = max(uSoft, 0.005);

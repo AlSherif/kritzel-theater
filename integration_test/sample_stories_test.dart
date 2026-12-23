@@ -25,6 +25,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
 
 /// The sample stories on a real device (plan sample-stories): a fresh install (empty
@@ -32,8 +33,9 @@ import 'support/start_app.dart';
 /// the samples under "Samples"; one plays; the home's "Play the sample show" plays the English
 /// sample story; deleting it behind the parent gate keeps it deleted when the install runs
 /// again (the next start), and the home then plays the built-in show. The story editor's stage
-/// shows a moonlit sample scene with its look (plan editor-scene-looks). Screenshots
-/// `sample-stories` and `editor-stage-night`.
+/// shows a moonlit sample scene with its look, and "Play from this scene" plays it; both
+/// screenshots show the night grade the right way up (plan editor-scene-looks). Screenshots
+/// `sample-stories`, `editor-stage-night` and `show-stage-night`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -196,7 +198,62 @@ void main() {
     final glowing = editor().lights.sources.where((s) => s.glows).length;
     debugPrint('editor stage: ${editor().lights.sources.length} drawn lights, '
         '$glowing glowing, corner ${editor().lights.corner != null}');
-    await binding.takeScreenshot('editor-stage-night');
+    final editorShot = await binding.takeScreenshot('editor-stage-night');
+    final editorUpright = await expectGradeUpright(
+        editorShot,
+        tester.getRect(find.descendant(
+            of: editorStage, matching: find.byType(GameWidget<TheaterGame>))),
+        tester.view.devicePixelRatio,
+        editor().grade.pools);
+    debugPrint('editor stage upright: $editorUpright');
+
+    // The show from this scene: the same night, graded the right way up.
+    // The theater never settles: a plain tap.
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('editorPlayFromScene')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('editorPlayFromScene')));
+    await tester.pump();
+    await waitFor(tester, find.byType(TheaterScreen));
+    final showGame = find.descendant(
+        of: find.byType(TheaterScreen),
+        matching: find.byType(GameWidget<TheaterGame>));
+    await waitFor(tester, showGame);
+    final show = tester.widget<GameWidget<TheaterGame>>(showGame).game!;
+    // Frozen once the night has held for 3 s (the scene's transition is over).
+    final held = Stopwatch();
+    var paused = false;
+    show.pauseWhen(() {
+      final grade = show.grade;
+      final night = grade.darknessTarget > 0.3 &&
+          (grade.darkness - grade.darknessTarget).abs() < 0.02 &&
+          grade.pools.isNotEmpty;
+      if (!night) {
+        held
+          ..stop()
+          ..reset();
+        return false;
+      }
+      held.start();
+      return held.elapsed > const Duration(seconds: 3);
+    }).then((_) => paused = true);
+    final clock = Stopwatch()..start();
+    while (!paused) {
+      expect(clock.elapsed, lessThan(const Duration(seconds: 60)),
+          reason: 'the show never held its night');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+    }
+    await tester.pump();
+    final showShot = await binding.takeScreenshot('show-stage-night');
+    final showUpright = await expectGradeUpright(
+        showShot,
+        tester.getRect(find.byKey(const ValueKey('stage'))),
+        tester.view.devicePixelRatio,
+        show.grade.pools);
+    debugPrint('show stage upright: $showUpright');
+    show.resumeEngine();
+    await closeShow(tester);
     await tester.pageBack();
     await settle(tester);
     await waitFor(tester, find.byKey(const ValueKey('libraryStories')));

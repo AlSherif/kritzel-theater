@@ -67,9 +67,10 @@ float pool(vec4 p, vec2 uv) {
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 uv = frag / uSize;
-#ifdef IMPELLER_TARGET_OPENGLES
-  uv.y = 1.0 - uv.y;
-#endif
+  // No y flip on OpenGL ES (dart:ui's ImageFilter.shader docs still ask for one): with Flutter
+  // 3.50's Impeller the filter input is the right way up on every backend, and a flip turned the
+  // stage upside down on OpenGL ES (plan editor-scene-looks; guarded on the Android emulator by
+  // integration_test/sample_stories_test.dart).
   vec4 c = texture(uTexture, uv);
   // Brightness of the un-premultiplied colour.
   vec3 rgb = c.a > 0.0 ? c.rgb / c.a : vec3(0.0);
