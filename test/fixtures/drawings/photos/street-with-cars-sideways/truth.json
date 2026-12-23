@@ -1,0 +1,605 @@
+{
+ "photo": {
+  "file": "street-with-cars-sideways.jpg",
+  "width": 1180,
+  "height": 1660
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 728
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "red car",
+   "kind": "actor",
+   "what": "car",
+   "typical_height_m": 1.5,
+   "moves": "drives"
+  },
+  {
+   "index": 1,
+   "name": "yellow bus",
+   "kind": "actor",
+   "what": "bus",
+   "typical_height_m": 3.0,
+   "moves": "drives"
+  },
+  {
+   "index": 2,
+   "name": "child on a bike",
+   "kind": "actor",
+   "what": "child on a bike",
+   "typical_height_m": 1.4,
+   "moves": "drives"
+  },
+  {
+   "index": 3,
+   "name": "woman with a dog",
+   "kind": "actor",
+   "what": "woman",
+   "typical_height_m": 1.7,
+   "moves": "walks"
+  },
+  {
+   "index": 4,
+   "name": "house with a red roof",
+   "kind": "scenery",
+   "what": "house",
+   "typical_height_m": 8.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 5,
+   "name": "block of flats",
+   "kind": "scenery",
+   "what": "block of flats",
+   "typical_height_m": 14.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 6,
+   "name": "tree",
+   "kind": "scenery",
+   "what": "tree",
+   "typical_height_m": 7.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 7,
+   "name": "street lamp",
+   "kind": "scenery",
+   "what": "street lamp",
+   "typical_height_m": 5.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 8,
+   "name": "traffic light",
+   "kind": "scenery",
+   "what": "traffic light",
+   "typical_height_m": 3.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 9,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 10,
+   "name": "cloud",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 11,
+   "name": "bird",
+   "kind": "prop",
+   "what": "bird",
+   "typical_height_m": 0.2,
+   "moves": "flies"
+  }
+ ],
+ "horizon_y": 0.588,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky above the houses",
+   "polygon": [
+    [
+     0.931,
+     0.0
+    ],
+    [
+     1.0,
+     0.002
+    ],
+    [
+     1.0,
+     0.308
+    ],
+    [
+     0.0,
+     0.27
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "far side in front of the houses",
+   "polygon": [
+    [
+     0.0,
+     0.532
+    ],
+    [
+     1.0,
+     0.573
+    ],
+    [
+     1.0,
+     0.611
+    ],
+    [
+     0.0,
+     0.571
+    ]
+   ]
+  },
+  {
+   "kind": "road",
+   "label": "street",
+   "polygon": [
+    [
+     0.0,
+     0.575
+    ],
+    [
+     1.0,
+     0.608
+    ],
+    [
+     1.0,
+     0.87
+    ],
+    [
+     0.0,
+     0.835
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "pavement in front",
+   "polygon": [
+    [
+     0.0,
+     0.841
+    ],
+    [
+     1.0,
+     0.884
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.53,
+     1.0
+    ],
+    [
+     0.0,
+     0.977
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "red car",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "yellow bus",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "child on a bike",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "woman with a dog",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "house with a red roof",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "block of flats",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "tree",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "street lamp",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "traffic light",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "cloud",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/11.png",
+   "name": "bird",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 1,
+  "fullFrame": true,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "red car",
+    "box": [
+     0.087,
+     0.61,
+     0.32,
+     0.787
+    ],
+    "seed": [
+     0.195,
+     0.68
+    ],
+    "regions": {
+     "head": [
+      0.214,
+      0.62
+     ],
+     "middle": [
+      0.202,
+      0.736
+     ],
+     "lower": [
+      0.147,
+      0.768
+     ]
+    }
+   },
+   {
+    "name": "yellow bus",
+    "box": [
+     0.423,
+     0.593,
+     0.743,
+     0.822
+    ],
+    "seed": [
+     0.659,
+     0.699
+    ],
+    "regions": {
+     "head": [
+      0.577,
+      0.614
+     ],
+     "middle": [
+      0.575,
+      0.742
+     ],
+     "lower": [
+      0.497,
+      0.798
+     ]
+    }
+   },
+   {
+    "name": "child on a bike",
+    "box": [
+     0.773,
+     0.592,
+     0.956,
+     0.875
+    ],
+    "seed": [
+     0.855,
+     0.701
+    ],
+    "regions": {
+     "head": [
+      0.857,
+      0.607
+     ],
+     "middle": [
+      0.856,
+      0.75
+     ],
+     "lower": [
+      0.82,
+      0.85
+     ]
+    }
+   },
+   {
+    "name": "woman with a dog",
+    "box": [
+     0.335,
+     0.77,
+     0.575,
+     1.0
+    ],
+    "seed": [
+     0.378,
+     0.897
+    ],
+    "regions": {
+     "head": [
+      0.375,
+      0.808
+     ],
+     "middle": [
+      0.409,
+      0.885
+     ],
+     "lower": [
+      0.384,
+      0.975
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "road scribble under the car",
+    "seed": [
+     0.202,
+     0.793
+    ]
+   },
+   {
+    "name": "road scribble under the bus",
+    "seed": [
+     0.593,
+     0.815
+    ]
+   },
+   {
+    "name": "road edge",
+    "seed": [
+     0.349,
+     0.587
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "house with a red roof",
+    "kind": "scenery",
+    "box": [
+     0.011,
+     0.215,
+     0.255,
+     0.594
+    ],
+    "seed": [
+     0.13,
+     0.404
+    ]
+   },
+   {
+    "name": "block of flats",
+    "kind": "scenery",
+    "box": [
+     0.28,
+     0.158,
+     0.479,
+     0.605
+    ],
+    "seed": [
+     0.381,
+     0.38
+    ]
+   },
+   {
+    "name": "tree",
+    "kind": "scenery",
+    "box": [
+     0.467,
+     0.203,
+     0.657,
+     0.608
+    ],
+    "seed": [
+     0.562,
+     0.349
+    ]
+   },
+   {
+    "name": "street lamp",
+    "kind": "scenery",
+    "box": [
+     0.654,
+     0.277,
+     0.752,
+     0.609
+    ],
+    "seed": [
+     0.722,
+     0.31
+    ]
+   },
+   {
+    "name": "traffic light",
+    "kind": "scenery",
+    "box": [
+     0.932,
+     0.322,
+     1.0,
+     0.623
+    ],
+    "seed": [
+     0.968,
+     0.451
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.757,
+     0.0,
+     0.972,
+     0.25
+    ],
+    "seed": [
+     0.853,
+     0.11
+    ]
+   },
+   {
+    "name": "cloud",
+    "kind": "scenery",
+    "box": [
+     0.044,
+     0.012,
+     0.281,
+     0.172
+    ],
+    "seed": [
+     0.162,
+     0.092
+    ]
+   },
+   {
+    "name": "bird",
+    "kind": "prop",
+    "box": [
+     0.479,
+     0.059,
+     0.588,
+     0.12
+    ],
+    "seed": [
+     0.54,
+     0.093
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "street lamp, not lit",
+    "kind": "lamp",
+    "shining": false,
+    "box": [
+     0.654,
+     0.277,
+     0.752,
+     0.609
+    ]
+   },
+   {
+    "name": "sun with rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.757,
+     0.0,
+     0.972,
+     0.25
+    ]
+   }
+  ],
+  "optional": [
+   {
+    "name": "traffic light with three lamps",
+    "box": [
+     0.932,
+     0.322,
+     1.0,
+     0.623
+    ]
+   }
+  ]
+ },
+ "mouths": [
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "two small faces in the windows, one with a smile"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "a smile"
+  }
+ ],
+ "profile": [
+  "sideways (up is the photo's right side)",
+  "movement: drives on a road, walks on a pavement",
+  "scenery: street with houses, sky",
+  "vehicles stand in a grey road scribble",
+  "lights: sun, street lamp, traffic light (optional)"
+ ],
+ "media": "wax crayon",
+ "age": "about 5 to 6",
+ "seed": 145
+}

@@ -1,0 +1,408 @@
+{
+ "photo": {
+  "file": "snail-garden-watercolour.jpg",
+  "width": 1260,
+  "height": 920
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 729
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "snail",
+   "kind": "actor",
+   "what": "snail",
+   "typical_height_m": 0.04,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "butterfly",
+   "kind": "actor",
+   "what": "butterfly",
+   "typical_height_m": 0.04,
+   "moves": "flies"
+  },
+  {
+   "index": 2,
+   "name": "ladybird",
+   "kind": "actor",
+   "what": "ladybird",
+   "typical_height_m": 0.01,
+   "moves": "walks"
+  },
+  {
+   "index": 3,
+   "name": "red flower",
+   "kind": "scenery",
+   "what": "flower",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 4,
+   "name": "yellow flower",
+   "kind": "scenery",
+   "what": "flower",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 5,
+   "name": "blue flower",
+   "kind": "scenery",
+   "what": "flower",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 6,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 7,
+   "name": "cloud",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.759,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.745
+    ],
+    [
+     0.0,
+     0.743
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "grass",
+   "polygon": [
+    [
+     0.0,
+     0.753
+    ],
+    [
+     1.0,
+     0.755
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "snail",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "butterfly",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "ladybird",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "red flower",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "yellow flower",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "blue flower",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "cloud",
+   "kind": "scenery"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.01,
+    0.0
+   ],
+   [
+    1.0,
+    0.026
+   ],
+   [
+    0.99,
+    0.985
+   ],
+   [
+    0.0,
+    0.973
+   ]
+  ],
+  "actors": [
+   {
+    "name": "snail",
+    "box": [
+     0.185,
+     0.441,
+     0.612,
+     0.774
+    ],
+    "seed": [
+     0.408,
+     0.598
+    ],
+    "regions": {
+     "head": [
+      0.207,
+      0.565
+     ],
+     "middle": [
+      0.406,
+      0.646
+     ],
+     "lower": [
+      0.393,
+      0.757
+     ]
+    }
+   },
+   {
+    "name": "butterfly",
+    "box": [
+     0.645,
+     0.174,
+     0.853,
+     0.4
+    ],
+    "seed": [
+     0.703,
+     0.258
+    ],
+    "regions": {
+     "head": [
+      0.727,
+      0.188
+     ],
+     "middle": [
+      0.741,
+      0.295
+     ],
+     "lower": [
+      0.782,
+      0.384
+     ]
+    }
+   },
+   {
+    "name": "ladybird",
+    "box": [
+     0.799,
+     0.588,
+     0.909,
+     0.714
+    ],
+    "seed": [
+     0.867,
+     0.639
+    ],
+    "regions": {
+     "head": [
+      0.82,
+      0.623
+     ],
+     "middle": [
+      0.862,
+      0.639
+     ],
+     "lower": [
+      0.858,
+      0.7
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "grass wash under the snail",
+    "seed": [
+     0.435,
+     0.799
+    ]
+   },
+   {
+    "name": "grass wash under the ladybird",
+    "seed": [
+     0.86,
+     0.79
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "red flower",
+    "kind": "scenery",
+    "box": [
+     0.055,
+     0.37,
+     0.193,
+     0.774
+    ],
+    "seed": [
+     0.103,
+     0.469
+    ]
+   },
+   {
+    "name": "yellow flower",
+    "kind": "scenery",
+    "box": [
+     0.549,
+     0.422,
+     0.687,
+     0.775
+    ],
+    "seed": [
+     0.604,
+     0.516
+    ]
+   },
+   {
+    "name": "blue flower",
+    "kind": "scenery",
+    "box": [
+     0.874,
+     0.348,
+     1.0,
+     0.775
+    ],
+    "seed": [
+     0.956,
+     0.438
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.0,
+     0.0,
+     0.236,
+     0.316
+    ],
+    "seed": [
+     0.105,
+     0.133
+    ]
+   },
+   {
+    "name": "cloud",
+    "kind": "scenery",
+    "box": [
+     0.363,
+     0.083,
+     0.614,
+     0.236
+    ],
+    "seed": [
+     0.448,
+     0.16
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "watercolour sun with rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.0,
+     0.0,
+     0.236,
+     0.316
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a pencil smile"
+  },
+  {
+   "actor": 1,
+   "mouth": false,
+   "note": "feelers and a body, no face drawn"
+  },
+  {
+   "actor": 2,
+   "mouth": null,
+   "note": "the face is too small to tell"
+  }
+ ],
+ "profile": [
+  "watercolour washes with soft, uneven edges",
+  "colour runs over the pencil outline",
+  "a figure stands in a ground wash",
+  "cockled paper, table visible at the sides",
+  "light source: sun"
+ ],
+ "media": "pencil outlines with watercolour over them",
+ "age": "about 8",
+ "seed": 101
+}

@@ -1,0 +1,562 @@
+{
+ "photo": {
+  "file": "boats-on-the-lake.jpg",
+  "width": 1240,
+  "height": 920
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 744
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "sailing boat",
+   "kind": "actor",
+   "what": "sailing boat",
+   "typical_height_m": 6.0,
+   "moves": "floats"
+  },
+  {
+   "index": 1,
+   "name": "rowing boat with a rower",
+   "kind": "actor",
+   "what": "rowing boat",
+   "typical_height_m": 1.2,
+   "moves": "floats"
+  },
+  {
+   "index": 2,
+   "name": "steamship",
+   "kind": "actor",
+   "what": "ship",
+   "typical_height_m": 15.0,
+   "moves": "floats"
+  },
+  {
+   "index": 3,
+   "name": "duck",
+   "kind": "actor",
+   "what": "duck",
+   "typical_height_m": 0.3,
+   "moves": "swims"
+  },
+  {
+   "index": 4,
+   "name": "jumping fish",
+   "kind": "actor",
+   "what": "fish",
+   "typical_height_m": 0.3,
+   "moves": "swims"
+  },
+  {
+   "index": 5,
+   "name": "gull",
+   "kind": "actor",
+   "what": "gull",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 6,
+   "name": "lighthouse",
+   "kind": "scenery",
+   "what": "lighthouse",
+   "typical_height_m": 25.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 7,
+   "name": "buoy",
+   "kind": "prop",
+   "what": "buoy",
+   "typical_height_m": 1.0,
+   "moves": "floats"
+  },
+  {
+   "index": 8,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 9,
+   "name": "cloud",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.339,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky",
+   "polygon": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.996,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.27
+    ],
+    [
+     0.0,
+     0.27
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "far shore",
+   "polygon": [
+    [
+     0.0,
+     0.297
+    ],
+    [
+     0.227,
+     0.268
+    ],
+    [
+     0.482,
+     0.301
+    ],
+    [
+     0.736,
+     0.262
+    ],
+    [
+     1.0,
+     0.298
+    ],
+    [
+     1.0,
+     0.339
+    ],
+    [
+     0.0,
+     0.339
+    ]
+   ]
+  },
+  {
+   "kind": "water",
+   "label": "lake",
+   "polygon": [
+    [
+     0.0,
+     0.343
+    ],
+    [
+     1.0,
+     0.343
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "sailing boat",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "rowing boat with a rower",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "steamship",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "duck",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "jumping fish",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "gull",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "lighthouse",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "buoy",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "cloud",
+   "kind": "scenery"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.0,
+    0.015
+   ],
+   [
+    0.983,
+    0.0
+   ],
+   [
+    1.0,
+    0.965
+   ],
+   [
+    0.0,
+    0.992
+   ]
+  ],
+  "actors": [
+   {
+    "name": "sailing boat",
+    "box": [
+     0.117,
+     0.334,
+     0.335,
+     0.643
+    ],
+    "seed": [
+     0.256,
+     0.493
+    ],
+    "regions": {
+     "head": [
+      0.219,
+      0.351
+     ],
+     "middle": [
+      0.229,
+      0.5
+     ],
+     "lower": [
+      0.215,
+      0.626
+     ]
+    }
+   },
+   {
+    "name": "rowing boat with a rower",
+    "box": [
+     0.395,
+     0.622,
+     0.671,
+     0.894
+    ],
+    "seed": [
+     0.535,
+     0.782
+    ],
+    "regions": {
+     "head": [
+      0.53,
+      0.641
+     ],
+     "middle": [
+      0.532,
+      0.762
+     ],
+     "lower": [
+      0.528,
+      0.825
+     ]
+    }
+   },
+   {
+    "name": "steamship",
+    "box": [
+     0.636,
+     0.194,
+     0.932,
+     0.558
+    ],
+    "seed": [
+     0.798,
+     0.47
+    ],
+    "regions": {
+     "head": [
+      0.744,
+      0.339
+     ],
+     "middle": [
+      0.773,
+      0.469
+     ],
+     "lower": [
+      0.773,
+      0.542
+     ]
+    }
+   },
+   {
+    "name": "duck",
+    "box": [
+     0.222,
+     0.778,
+     0.389,
+     0.907
+    ],
+    "seed": [
+     0.312,
+     0.863
+    ],
+    "regions": {
+     "head": [
+      0.272,
+      0.794
+     ],
+     "middle": [
+      0.325,
+      0.875
+     ],
+     "lower": [
+      0.303,
+      0.892
+     ]
+    }
+   },
+   {
+    "name": "jumping fish",
+    "box": [
+     0.728,
+     0.745,
+     0.876,
+     0.882
+    ],
+    "seed": [
+     0.802,
+     0.785
+    ],
+    "regions": {
+     "head": [
+      0.786,
+      0.762
+     ],
+     "middle": [
+      0.804,
+      0.812
+     ],
+     "lower": [
+      0.819,
+      0.851
+     ]
+    }
+   },
+   {
+    "name": "gull",
+    "box": [
+     0.36,
+     0.064,
+     0.534,
+     0.179
+    ],
+    "seed": [
+     0.436,
+     0.148
+    ],
+    "regions": {
+     "head": [
+      0.408,
+      0.081
+     ],
+     "middle": [
+      0.445,
+      0.164
+     ],
+     "lower": [
+      0.46,
+      0.165
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "water scribble by the sailing boat",
+    "seed": [
+     0.069,
+     0.601
+    ]
+   },
+   {
+    "name": "water scribble under the rowing boat",
+    "seed": [
+     0.528,
+     0.9
+    ]
+   },
+   {
+    "name": "far shore line",
+    "seed": [
+     0.482,
+     0.301
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "lighthouse",
+    "kind": "scenery",
+    "box": [
+     0.0,
+     0.038,
+     0.166,
+     0.315
+    ],
+    "seed": [
+     0.074,
+     0.258
+    ]
+   },
+   {
+    "name": "buoy",
+    "kind": "prop",
+    "box": [
+     0.346,
+     0.632,
+     0.422,
+     0.756
+    ],
+    "seed": [
+     0.384,
+     0.72
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.823,
+     0.0,
+     1.0,
+     0.256
+    ],
+    "seed": [
+     0.906,
+     0.108
+    ]
+   },
+   {
+    "name": "cloud",
+    "kind": "scenery",
+    "box": [
+     0.105,
+     0.057,
+     0.323,
+     0.204
+    ],
+    "seed": [
+     0.214,
+     0.13
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "lighthouse lamp with rays",
+    "kind": "lamp",
+    "shining": true,
+    "box": [
+     0.0,
+     0.038,
+     0.166,
+     0.315
+    ]
+   },
+   {
+    "name": "sun with rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.823,
+     0.0,
+     1.0,
+     0.256
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "an orange beak"
+  },
+  {
+   "actor": 4,
+   "mouth": false,
+   "note": "an eye, no mouth drawn"
+  },
+  {
+   "actor": 5,
+   "mouth": true,
+   "note": "a small beak"
+  }
+ ],
+ "profile": [
+  "movement: floats and swims on water, flies",
+  "scenery: lake, far shore, sky",
+  "figures sit in a water scribble",
+  "light sources: sun, lighthouse lamp",
+  "table at two edges"
+ ],
+ "media": "felt-tip pens with coloured pencil fills",
+ "age": "about 7",
+ "seed": 134
+}

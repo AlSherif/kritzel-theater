@@ -1,0 +1,570 @@
+{
+ "photo": {
+  "file": "birthday-table.jpg",
+  "width": 1250,
+  "height": 925
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 758
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "girl with plaits",
+   "kind": "actor",
+   "what": "girl",
+   "typical_height_m": 1.3,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "boy singing",
+   "kind": "actor",
+   "what": "boy",
+   "typical_height_m": 1.3,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "child with the tongue out",
+   "kind": "actor",
+   "what": "child",
+   "typical_height_m": 1.3,
+   "moves": "walks"
+  },
+  {
+   "index": 3,
+   "name": "boy with teeth",
+   "kind": "actor",
+   "what": "boy",
+   "typical_height_m": 1.3,
+   "moves": "walks"
+  },
+  {
+   "index": 4,
+   "name": "dog under the table",
+   "kind": "actor",
+   "what": "dog",
+   "typical_height_m": 0.5,
+   "moves": "walks"
+  },
+  {
+   "index": 5,
+   "name": "table",
+   "kind": "scenery",
+   "what": "table",
+   "typical_height_m": 0.75,
+   "moves": "fixed"
+  },
+  {
+   "index": 6,
+   "name": "cake with five candles",
+   "kind": "prop",
+   "what": "cake",
+   "typical_height_m": 0.25,
+   "moves": "fixed"
+  },
+  {
+   "index": 7,
+   "name": "present",
+   "kind": "prop",
+   "what": "present",
+   "typical_height_m": 0.2,
+   "moves": "fixed"
+  },
+  {
+   "index": 8,
+   "name": "two cups",
+   "kind": "prop",
+   "what": "cups",
+   "typical_height_m": 0.1,
+   "moves": "fixed"
+  },
+  {
+   "index": 9,
+   "name": "garland",
+   "kind": "scenery",
+   "what": "garland",
+   "typical_height_m": 0.3,
+   "moves": "fixed"
+  },
+  {
+   "index": 10,
+   "name": "red balloon",
+   "kind": "prop",
+   "what": "balloon",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 11,
+   "name": "yellow balloon",
+   "kind": "prop",
+   "what": "balloon",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 12,
+   "name": "blue balloon",
+   "kind": "prop",
+   "what": "balloon",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  }
+ ],
+ "horizon_y": null,
+ "zones": [
+  {
+   "kind": "ground",
+   "label": "floor line",
+   "polygon": [
+    [
+     0.0,
+     0.977
+    ],
+    [
+     1.0,
+     0.922
+    ],
+    [
+     1.0,
+     0.999
+    ],
+    [
+     0.976,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "kind": "surface",
+   "label": "table top",
+   "polygon": [
+    [
+     0.156,
+     0.632
+    ],
+    [
+     0.857,
+     0.606
+    ],
+    [
+     0.858,
+     0.635
+    ],
+    [
+     0.156,
+     0.662
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "girl with plaits",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "boy singing",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "child with the tongue out",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "boy with teeth",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "dog under the table",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "table",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "cake with five candles",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "present",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "two cups",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "garland",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "red balloon",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/11.png",
+   "name": "yellow balloon",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/12.png",
+   "name": "blue balloon",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": true,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "girl with plaits",
+    "box": [
+     0.0,
+     0.502,
+     0.192,
+     1.0
+    ],
+    "seed": [
+     0.059,
+     0.683
+    ],
+    "regions": {
+     "head": [
+      0.065,
+      0.557
+     ],
+     "middle": [
+      0.068,
+      0.751
+     ],
+     "lower": [
+      0.059,
+      0.978
+     ]
+    }
+   },
+   {
+    "name": "boy singing",
+    "box": [
+     0.219,
+     0.27,
+     0.429,
+     0.662
+    ],
+    "seed": [
+     0.336,
+     0.445
+    ],
+    "regions": {
+     "head": [
+      0.335,
+      0.314
+     ],
+     "middle": [
+      0.323,
+      0.474
+     ],
+     "lower": [
+      0.339,
+      0.645
+     ]
+    }
+   },
+   {
+    "name": "child with the tongue out",
+    "box": [
+     0.593,
+     0.263,
+     0.793,
+     0.65
+    ],
+    "seed": [
+     0.68,
+     0.431
+    ],
+    "regions": {
+     "head": [
+      0.685,
+      0.307
+     ],
+     "middle": [
+      0.697,
+      0.462
+     ],
+     "lower": [
+      0.686,
+      0.632
+     ]
+    }
+   },
+   {
+    "name": "boy with teeth",
+    "box": [
+     0.844,
+     0.474,
+     1.0,
+     0.955
+    ],
+    "seed": [
+     0.952,
+     0.653
+    ],
+    "regions": {
+     "head": [
+      0.95,
+      0.528
+     ],
+     "middle": [
+      0.946,
+      0.71
+     ],
+     "lower": [
+      0.95,
+      0.927
+     ]
+    }
+   },
+   {
+    "name": "dog under the table",
+    "box": [
+     0.386,
+     0.749,
+     0.62,
+     0.973
+    ],
+    "seed": [
+     0.51,
+     0.869
+    ],
+    "regions": {
+     "head": [
+      0.438,
+      0.789
+     ],
+     "middle": [
+      0.531,
+      0.914
+     ],
+     "lower": [
+      0.54,
+      0.953
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "table",
+    "seed": [
+     0.663,
+     0.668
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "table",
+    "kind": "scenery",
+    "box": [
+     0.143,
+     0.615,
+     0.875,
+     0.988
+    ],
+    "seed": [
+     0.509,
+     0.675
+    ]
+   },
+   {
+    "name": "cake with five candles",
+    "kind": "prop",
+    "box": [
+     0.425,
+     0.445,
+     0.6,
+     0.668
+    ],
+    "seed": [
+     0.512,
+     0.588
+    ]
+   },
+   {
+    "name": "present",
+    "kind": "prop",
+    "box": [
+     0.731,
+     0.514,
+     0.829,
+     0.651
+    ],
+    "seed": [
+     0.782,
+     0.594
+    ]
+   },
+   {
+    "name": "two cups",
+    "kind": "prop",
+    "box": [
+     0.192,
+     0.592,
+     0.294,
+     0.674
+    ],
+    "seed": [
+     0.268,
+     0.625
+    ]
+   },
+   {
+    "name": "garland",
+    "kind": "scenery",
+    "box": [
+     0.0,
+     0.022,
+     1.0,
+     0.249
+    ],
+    "seed": [
+     0.411,
+     0.183
+    ]
+   },
+   {
+    "name": "red balloon",
+    "kind": "prop",
+    "box": [
+     0.104,
+     0.243,
+     0.213,
+     0.547
+    ],
+    "seed": [
+     0.158,
+     0.339
+    ]
+   },
+   {
+    "name": "yellow balloon",
+    "kind": "prop",
+    "box": [
+     0.457,
+     0.237,
+     0.576,
+     0.498
+    ],
+    "seed": [
+     0.517,
+     0.318
+    ]
+   },
+   {
+    "name": "blue balloon",
+    "kind": "prop",
+    "box": [
+     0.774,
+     0.222,
+     0.888,
+     0.517
+    ],
+    "seed": [
+     0.831,
+     0.303
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "five lit candles on the cake",
+    "kind": "candle",
+    "shining": true,
+    "box": [
+     0.437,
+     0.453,
+     0.584,
+     0.541
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a wide open round mouth"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "a mouth line with the tongue out"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "a grin with teeth"
+  },
+  {
+   "actor": 4,
+   "mouth": true,
+   "note": "an open mouth with the tongue"
+  }
+ ],
+ "profile": [
+  "faces with clear mouths (smile, open, tongue, teeth)",
+  "light source: candles",
+  "figures touch furniture",
+  "felt-tip fills in strong colours",
+  "several figures in a row"
+ ],
+ "media": "felt-tip pens",
+ "age": "about 8",
+ "seed": 99
+}

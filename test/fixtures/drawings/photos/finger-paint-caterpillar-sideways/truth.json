@@ -1,0 +1,325 @@
+{
+ "photo": {
+  "file": "finger-paint-caterpillar-sideways.jpg",
+  "width": 1150,
+  "height": 1560
+ },
+ "sheet": {
+  "width": 1024,
+  "height": 730
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "caterpillar",
+   "kind": "actor",
+   "what": "caterpillar",
+   "typical_height_m": 0.03,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "ladybird",
+   "kind": "actor",
+   "what": "ladybird",
+   "typical_height_m": 0.01,
+   "moves": "flies"
+  },
+  {
+   "index": 2,
+   "name": "pink flower",
+   "kind": "scenery",
+   "what": "flower",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 3,
+   "name": "blue flower",
+   "kind": "scenery",
+   "what": "flower",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 4,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 5,
+   "name": "cloud",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.793,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.727
+    ],
+    [
+     0.0,
+     0.734
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "grass strokes",
+   "polygon": [
+    [
+     0.0,
+     0.734
+    ],
+    [
+     1.0,
+     0.727
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "caterpillar",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "ladybird",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "pink flower",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "blue flower",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "cloud",
+   "kind": "scenery"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 3,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.0,
+    0.002
+   ],
+   [
+    0.951,
+    0.0
+   ],
+   [
+    0.983,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "caterpillar",
+    "box": [
+     0.031,
+     0.409,
+     0.726,
+     0.788
+    ],
+    "seed": [
+     0.427,
+     0.628
+    ],
+    "regions": {
+     "head": [
+      0.062,
+      0.441
+     ],
+     "middle": [
+      0.411,
+      0.679
+     ],
+     "lower": [
+      0.367,
+      0.673
+     ]
+    }
+   },
+   {
+    "name": "ladybird",
+    "box": [
+     0.761,
+     0.23,
+     0.884,
+     0.366
+    ],
+    "seed": [
+     0.833,
+     0.299
+    ],
+    "regions": {
+     "head": [
+      0.786,
+      0.303
+     ],
+     "middle": [
+      0.834,
+      0.297
+     ],
+     "lower": [
+      0.835,
+      0.351
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "green finger strokes under the caterpillar",
+    "seed": [
+     0.399,
+     0.845
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "pink flower",
+    "kind": "scenery",
+    "box": [
+     0.731,
+     0.56,
+     0.864,
+     0.914
+    ],
+    "seed": [
+     0.799,
+     0.7
+    ]
+   },
+   {
+    "name": "blue flower",
+    "kind": "scenery",
+    "box": [
+     0.867,
+     0.601,
+     1.0,
+     0.921
+    ],
+    "seed": [
+     0.898,
+     0.703
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.0,
+     0.0,
+     0.209,
+     0.331
+    ],
+    "seed": [
+     0.066,
+     0.138
+    ]
+   },
+   {
+    "name": "cloud",
+    "kind": "scenery",
+    "box": [
+     0.381,
+     0.045,
+     0.614,
+     0.24
+    ],
+    "seed": [
+     0.472,
+     0.151
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "finger-painted sun with smeared rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.0,
+     0.0,
+     0.209,
+     0.331
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a black smile drawn with a fingertip"
+  },
+  {
+   "actor": 1,
+   "mouth": false,
+   "note": "two eye dots, no mouth"
+  }
+ ],
+ "profile": [
+  "sideways (up is the photo's left side)",
+  "a figure made of touching dabs, no outlines",
+  "thick paint with ridges",
+  "table at two edges",
+  "light source: sun"
+ ],
+ "media": "finger paint",
+ "age": "about 3 to 4",
+ "seed": 112
+}

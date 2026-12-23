@@ -1,0 +1,401 @@
+{
+ "photo": {
+  "file": "tadpole-family.jpg",
+  "width": 1284,
+  "height": 1700
+ },
+ "sheet": {
+  "width": 773,
+  "height": 1024
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "big blue one",
+   "kind": "actor",
+   "what": "person",
+   "typical_height_m": 1.7,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "red one",
+   "kind": "actor",
+   "what": "person",
+   "typical_height_m": 1.7,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "small green one",
+   "kind": "actor",
+   "what": "child",
+   "typical_height_m": 1.1,
+   "moves": "walks"
+  },
+  {
+   "index": 3,
+   "name": "purple one",
+   "kind": "actor",
+   "what": "child",
+   "typical_height_m": 1.1,
+   "moves": "walks"
+  },
+  {
+   "index": 4,
+   "name": "many-legged animal",
+   "kind": "actor",
+   "what": "dog",
+   "typical_height_m": 0.5,
+   "moves": "walks"
+  },
+  {
+   "index": 5,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 6,
+   "name": "scribble knot",
+   "kind": "prop",
+   "what": "scribble",
+   "typical_height_m": 0.3,
+   "moves": "fixed"
+  }
+ ],
+ "horizon_y": 0.983,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "air above the ground line",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.682
+    ],
+    [
+     0.986,
+     0.98
+    ],
+    [
+     0.0,
+     0.963
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "below the green ground line",
+   "polygon": [
+    [
+     0.0,
+     0.974
+    ],
+    [
+     0.985,
+     0.992
+    ],
+    [
+     0.985,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "big blue one",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "red one",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "small green one",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "purple one",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "many-legged animal",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "scribble knot",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": true,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "big blue one",
+    "box": [
+     0.0,
+     0.167,
+     0.617,
+     0.651
+    ],
+    "seed": [
+     0.298,
+     0.306
+    ],
+    "regions": {
+     "head": [
+      0.279,
+      0.224
+     ],
+     "middle": [
+      0.276,
+      0.415
+     ],
+     "lower": [
+      0.224,
+      0.629
+     ]
+    }
+   },
+   {
+    "name": "red one",
+    "box": [
+     0.438,
+     0.147,
+     0.974,
+     0.541
+    ],
+    "seed": [
+     0.695,
+     0.299
+    ],
+    "regions": {
+     "head": [
+      0.721,
+      0.203
+     ],
+     "middle": [
+      0.704,
+      0.365
+     ],
+     "lower": [
+      0.664,
+      0.521
+     ]
+    }
+   },
+   {
+    "name": "small green one",
+    "box": [
+     0.333,
+     0.567,
+     0.753,
+     0.846
+    ],
+    "seed": [
+     0.539,
+     0.635
+    ],
+    "regions": {
+     "head": [
+      0.524,
+      0.592
+     ],
+     "middle": [
+      0.542,
+      0.705
+     ],
+     "lower": [
+      0.499,
+      0.826
+     ]
+    }
+   },
+   {
+    "name": "purple one",
+    "box": [
+     0.648,
+     0.553,
+     1.0,
+     0.803
+    ],
+    "seed": [
+     0.836,
+     0.646
+    ],
+    "regions": {
+     "head": [
+      0.82,
+      0.59
+     ],
+     "middle": [
+      0.823,
+      0.687
+     ],
+     "lower": [
+      0.849,
+      0.785
+     ]
+    }
+   },
+   {
+    "name": "many-legged animal",
+    "box": [
+     0.007,
+     0.726,
+     0.402,
+     0.957
+    ],
+    "seed": [
+     0.213,
+     0.818
+    ],
+    "regions": {
+     "head": [
+      0.074,
+      0.753
+     ],
+     "middle": [
+      0.217,
+      0.769
+     ],
+     "lower": [
+      0.19,
+      0.929
+     ]
+    }
+   }
+  ],
+  "background": [],
+  "items": [
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.748,
+     0.0,
+     1.0,
+     0.204
+    ],
+    "seed": [
+     0.915,
+     0.032
+    ]
+   },
+   {
+    "name": "scribble knot",
+    "kind": "prop",
+    "box": [
+     0.571,
+     0.828,
+     0.787,
+     0.956
+    ],
+    "seed": [
+     0.658,
+     0.875
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "sun with rays in the corner",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.748,
+     0.0,
+     1.0,
+     0.204
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a wide smile"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "an open round mouth"
+  },
+  {
+   "actor": 2,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "a straight line mouth"
+  },
+  {
+   "actor": 4,
+   "mouth": false,
+   "note": "two eyes, no mouth drawn"
+  }
+ ],
+ "profile": [
+  "faces with clear mouths",
+  "tadpole people (head with legs)",
+  "open, overlapping outlines",
+  "light source: sun",
+  "broad crayon lines"
+ ],
+ "media": "wax crayon",
+ "age": "about 3 to 4",
+ "seed": 88
+}
