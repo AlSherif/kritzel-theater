@@ -9,7 +9,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-22T23:30:00Z }
 # Architecture review of the M4 batch "Lighting & looks"
 Status: review done 2026-12-22 on `main` at 3b0842b (the batch's plans 1–6 and close-out PR #178 merged, then the
 single plans ai-wishes-and-test-stories and tablet-effects), with the `isaqb-software-architect` lens. It reports
-findings only; which of them go into `TASKS.md` or into the plans of the next batch is the owner's call.
+findings only; which of them go into `TASKS.md` or into the plans of the next batch is the owner's call. The owner
+decided on 2026-12-23: all fixes as recommended (see [The owner's decisions](#the-owners-decisions-2026-12-23)).
 Scope: `git diff 97ca607..3b0842b` for the batch's PRs #172 looks-spike, #173 glow-tags, #174 script-format-v5, #175
 scene-looks, #176 lights-and-toolkit and #177 writer-looks (plans `docs/plans/m4-lighting-looks-*`), and the single
 plans that ran right after it in the same areas: #182 [ai-wishes-and-test-stories](../plans/m4-single-ai-wishes-and-test-stories.md)
@@ -63,6 +64,19 @@ play time, where a mismatch throws on stage (F8).
 | F8 | low | Seven twin enums of the script and the theater's toolkit (`FocusKind`/`FocusHint`, `ParticlesKind`/`DirectedKind`, `ParticleShape`/`ToolkitShape`, `ParticleSource`, `WashRegion`, `WashMotion`, `WashBlend`) are mapped with `values.byName(x.name)` in `lighting_steps.dart`; a value added on one side throws on stage, and no test pins the pairs | XS | The review-fixes plan |
 
 Sizes: XS under an hour, S a few hours, M about a day or one plan task, L a plan of its own.
+
+## The owner's decisions (2026-12-23)
+> "f1: yes F6: sure why not. plan in all of the fixes as recommended"
+
+Placed as follows (three single plans, one after another, after the plan replace-real-drawings and its history
+rewrite, before the M5 batch):
+- **F2, F3, F4, F5, F7, F8 and F6's rules:** single plan [review-fixes-lighting-looks](../plans/m4-single-review-fixes-lighting-looks.md).
+- **F1, the recommended option** (a part `maker` above `writing`): single plan [story-maker-part](../plans/m4-single-story-maker-part.md),
+  before M5 plan 2 at the latest.
+- **F6, yes to the look in the editor**, and so the stage's mode without looks goes: single plan
+  [editor-scene-looks](../plans/m4-single-editor-scene-looks.md). It is kept apart from the first plan because it is
+  the only user-visible change and it touches `theater_game.dart`, where F6's rule moves the lighting wiring out.
+- The lines for the M5 plans' revisions (item 3 of the recommended order) are in `TASKS.md` under this review.
 
 ## Measurements
 - `python3 scripts/check_boundaries.py`: 0 violations across 7 modules, 5 parts in `audio`, 6 in `drawings`, 6 in
