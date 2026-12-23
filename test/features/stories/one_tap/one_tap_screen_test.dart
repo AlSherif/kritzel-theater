@@ -21,7 +21,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show stageSetFlatsProvider;
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/stories/writing/data/create_story_choices.dart';
+import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

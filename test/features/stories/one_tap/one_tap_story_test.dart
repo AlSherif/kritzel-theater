@@ -15,7 +15,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_fro
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
-import 'package:kritzel_theater/features/stories/writing/presentation/story_maker_controller.dart';
+import 'package:kritzel_theater/features/stories/maker/presentation/story_maker_controller.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
