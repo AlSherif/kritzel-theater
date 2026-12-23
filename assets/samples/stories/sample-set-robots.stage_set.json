@@ -1,0 +1,99 @@
+{
+ "format": 1,
+ "id": "sample-set-robots",
+ "title": "Freunde auf einem fremden Planeten",
+ "setting": "auf einem fremden Planeten im Weltall",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-robots-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-robots-plate-0-1-2-3-4-9"
+   },
+   "figures": [
+    {
+     "id": "sample-set-robots-0-0",
+     "figure": "sample-robots-0",
+     "x": 0.23674535603715172,
+     "y": 0.7987616099071206,
+     "scale": 1.9784756007666224,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Roboter",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-robots-0-1",
+     "figure": "sample-robots-2",
+     "x": 0.5589202786377709,
+     "y": 0.7987616099071206,
+     "scale": 1.627598407784166,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "Alien mit drei Augen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-robots-0-2",
+     "figure": "sample-robots-1",
+     "x": 0.4085719814241487,
+     "y": 0.803921568627451,
+     "scale": 1.5804216423411468,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "Alien mit Fühlern",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-robots-0-3",
+     "figure": "sample-robots-4",
+     "x": 0.8079527863777091,
+     "y": 0.7213622291021671,
+     "scale": 1.489016659295297,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "Rakete",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-robots-0-4",
+     "figure": "sample-robots-3",
+     "x": 0.6790828173374613,
+     "y": 0.7997936016511868,
+     "scale": 0.6988058381247236,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Roboter-Hund",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-robots-0-5",
+     "figure": "sample-robots-9",
+     "x": 0.3293343653250774,
+     "y": 0.7977296181630547,
+     "scale": 0.3331859059413239,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "Kleine Flagge",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

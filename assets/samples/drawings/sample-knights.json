@@ -1,0 +1,429 @@
+{
+ "format": 1,
+ "id": "sample-knights",
+ "analysis": {
+  "analysedAt": "2026-12-23T00:00:00.000Z",
+  "result": {
+   "version": 3,
+   "formatVersion": 3,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Ritter und Drache",
+    "summary": "Drei Ritter mit Schild und Schwert stehen auf einer grünen Wiese neben einer Burg. Rechts schaut ein grüner Drache zu ihnen, und oben rechts scheint die Sonne.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "curious"
+     ],
+     "setting": [
+      "meadow",
+      "castle"
+     ],
+     "style": [
+      "simple",
+      "cute",
+      "scribbly",
+      "colourful"
+     ],
+     "technique": [
+      "coloured_pencil",
+      "felt_pen"
+     ],
+     "theme": [
+      "knights",
+      "dragon",
+      "friendship"
+     ]
+    },
+    "stageSetTitle": "Die Ritter und der Drache",
+    "setting": "Vor einer Burg auf einer Wiese",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.065,
+      0.275,
+      0.305,
+      0.83
+     ],
+     "name": "Ritter Rot",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "großer Ritter",
+     "summary": "Ein großer Ritter mit Helm, einem Schild mit einem Kreuz und einem Schild in der Hand. Er lächelt und hält ein Schwert hoch.",
+     "tags": {
+      "character": [
+       "brave",
+       "cheerful",
+       "friendly"
+      ],
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "person",
+       "knight"
+      ],
+      "mood": [
+       "cheerful",
+       "proud"
+      ],
+      "pose": [
+       "standing",
+       "waving"
+      ]
+     },
+     "colours": [
+      "red",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.29,
+      0.315,
+      0.495,
+      0.8
+     ],
+     "name": "Ritter Gelb",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Ritter mit gelbem Schild",
+     "summary": "Ein Ritter mit Helm, einem Kleid mit Kreuz und einem gelben Schild. Er lächelt mit zwei Zähnchen und hält ein Schwert hoch.",
+     "tags": {
+      "character": [
+       "brave",
+       "cheerful",
+       "kind"
+      ],
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "person",
+       "knight"
+      ],
+      "mood": [
+       "cheerful",
+       "friendly"
+      ],
+      "pose": [
+       "standing",
+       "waving"
+      ]
+     },
+     "colours": [
+      "yellow",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.475,
+      0.405,
+      0.665,
+      0.795
+     ],
+     "name": "kleiner Ritter",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "kleiner Ritter",
+     "summary": "Ein kleiner Ritter mit Helm, Schild und Schwert. Er schaut mit offenem Mund zum Drachen.",
+     "tags": {
+      "character": [
+       "curious",
+       "brave",
+       "gentle"
+      ],
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "person",
+       "knight"
+      ],
+      "mood": [
+       "surprised",
+       "curious"
+      ],
+      "pose": [
+       "standing",
+       "waving"
+      ]
+     },
+     "colours": [
+      "grey",
+      "black",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.61,
+      0.39,
+      1.0,
+      0.825
+     ],
+     "name": "grüner Drache",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 180
+     },
+     "sizeClass": "large",
+     "what": "grüner Drache",
+     "summary": "Ein großer grüner Drache mit langem Hals, runden Körper, Flügel und kleinen Füßen. Er schaut zu den Rittern und zeigt kleine Zähne.",
+     "tags": {
+      "character": [
+       "friendly",
+       "curious",
+       "gentle"
+      ],
+      "form": [
+       "oval",
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "dragon"
+      ],
+      "mood": [
+       "curious",
+       "friendly"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "green"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.0,
+      0.34,
+      0.105,
+      0.875
+     ],
+     "name": "die Burg",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "huge",
+     "what": "Burg mit Flagge",
+     "summary": "Ein Teil einer Burg mit Zinnen, kleinen Fenstern, einer Tür und einer roten Flagge oben.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "building",
+       "castle"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "grey",
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.835,
+      0.0,
+      1.0,
+      0.215
+     ],
+     "name": "die Sonne",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "huge",
+     "what": "Sonne",
+     "summary": "Eine gelbe Sonne oben rechts mit Strahlen.",
+     "tags": {
+      "form": [
+       "round"
+      ],
+      "glow": [
+       "golden"
+      ],
+      "kind": [
+       "nature",
+       "sun"
+      ],
+      "light": [
+       "sun"
+      ],
+      "mood": [
+       "bright",
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "yellow"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-knights-0",
+   "box": [
+    106,
+    307,
+    367,
+    596
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-knights-1",
+   "box": [
+    464,
+    355,
+    313,
+    516
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-knights-2",
+   "box": [
+    786,
+    481,
+    236,
+    384
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-knights-3",
+   "box": [
+    1024,
+    433,
+    555,
+    463
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-knights-4",
+   "box": [
+    0,
+    455,
+    122,
+    493
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-knights-5",
+   "box": [
+    1321,
+    0,
+    258,
+    234
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-knights-plate-0-1-2-3-5",
+   "removed": [
+    "sample-knights-0",
+    "sample-knights-1",
+    "sample-knights-2",
+    "sample-knights-3",
+    "sample-knights-5"
+   ]
+  }
+ ]
+}

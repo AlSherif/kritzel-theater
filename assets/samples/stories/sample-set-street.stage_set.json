@@ -1,0 +1,73 @@
+{
+ "format": 1,
+ "id": "sample-set-street",
+ "title": "Verkehr in der Stadt",
+ "setting": "eine Straße in der Stadt mit Häusern, Bäumen und Fahrzeugen",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-street-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-street-plate-7-8-9-10"
+   },
+   "figures": [
+    {
+     "id": "sample-set-street-0-0",
+     "figure": "sample-street-8",
+     "x": 0.5611201298701299,
+     "y": 0.9012987012987013,
+     "scale": 0.7470624613481757,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": true,
+     "name": "der gelbe Bus",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-street-0-1",
+     "figure": "sample-street-9",
+     "x": 0.8204545454545455,
+     "y": 1.0,
+     "scale": 0.9029066171923316,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "das Kind auf dem Rad",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-street-0-2",
+     "figure": "sample-street-7",
+     "x": 0.2472402597402597,
+     "y": 0.8034632034632034,
+     "scale": 0.5219542362399505,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": true,
+     "name": "das rote Auto",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-street-0-3",
+     "figure": "sample-street-10",
+     "x": 0.38749999999999996,
+     "y": 1.0,
+     "scale": 0.49474335188620905,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das Mädchen am Weg",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

@@ -1,0 +1,562 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-voyage-en",
+  "title": "The Brave Ride to the Lake",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-street",
+   "sample-boats"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The child on the bike sets off on a journey: through the town to the lake, and there it gets into the rowing boat.",
+   "ownLines": [],
+   "tone": "serious",
+   "genre": "ballad",
+   "seed": null,
+   "stageSets": [
+    "sample-set-voyage"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "child",
+      "name": "the Child on the Bike",
+      "figure": "sample-street-9",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "girl",
+      "name": "the Girl by the Road",
+      "figure": "sample-street-10",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bus",
+      "name": "the Yellow Bus",
+      "figure": "sample-street-8",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rower",
+      "name": "the Rower",
+      "figure": "sample-boats-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "boat",
+      "name": "the Rowing Boat",
+      "figure": "sample-boats-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "duck",
+      "name": "the Duck",
+      "figure": "sample-boats-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-voyage/sample-set-voyage-0"
+      },
+      "onStage": [
+       {
+        "role": "child",
+        "at": {
+         "x": 0.82,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.39,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       },
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.56,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "A child on a bicycle stood still on the street,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "With a promise to keep, though the way was not sweet.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "The Rower is tired and alone by the shore,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Please ride to the lake and help him row more.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "child",
+        "to": {
+         "x": 0.62,
+         "y": 1.0
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "The road is long and the sky turns grey,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "But a promise is kept when you start on your way.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "child",
+        "to": {
+         "x": 0.15,
+         "y": 1.0
+        },
+        "durationMs": 3000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "serious",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-voyage/sample-set-voyage-1"
+      },
+      "onStage": [
+       {
+        "role": "child",
+        "at": {
+         "x": 0.85,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "rower",
+        "at": {
+         "x": 0.52,
+         "y": 0.76
+        },
+        "facing": "left",
+        "scale": 0.14476190476190479,
+        "figure": null
+       },
+       {
+        "role": "boat",
+        "at": {
+         "x": 0.53,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.21300492610837438,
+        "figure": null
+       },
+       {
+        "role": "duck",
+        "at": {
+         "x": 0.34,
+         "y": 0.91
+        },
+        "facing": "right",
+        "scale": 0.11724137931034484,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-voyage/sample-set-voyage-1"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "child",
+        "rower",
+        "boat",
+        "duck"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Through the town to the lake the brave child rode,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And found the Rower bent low under his load.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "child",
+        "to": {
+         "x": 0.68,
+         "y": 1.0
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "His arms are tired, his rowing is slow,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "The wind is rising, the clouds hanging low.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "rower",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "serious",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-voyage/sample-set-voyage-1"
+      },
+      "onStage": [
+       {
+        "role": "child",
+        "at": {
+         "x": 0.68,
+         "y": 1.0
+        },
+        "facing": "left",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "rower",
+        "at": {
+         "x": 0.52,
+         "y": 0.76
+        },
+        "facing": "left",
+        "scale": 0.14476190476190479,
+        "figure": null
+       },
+       {
+        "role": "boat",
+        "at": {
+         "x": 0.53,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.21300492610837438,
+        "figure": null
+       },
+       {
+        "role": "duck",
+        "at": {
+         "x": 0.34,
+         "y": 0.91
+        },
+        "facing": "right",
+        "scale": 0.11724137931034484,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The child left the bicycle safe on the shore,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "And stepped to the boat, though the waves asked for more.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "child",
+        "to": {
+         "x": 0.58,
+         "y": 0.92
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "boat",
+          "to": {
+           "x": 0.68,
+           "y": 0.89
+          },
+          "durationMs": 4000
+         },
+         {
+          "type": "move",
+          "role": "rower",
+          "to": {
+           "x": 0.67,
+           "y": 0.76
+          },
+          "durationMs": 4000
+         },
+         {
+          "type": "move",
+          "role": "child",
+          "to": {
+           "x": 0.73,
+           "y": 0.92
+          },
+          "durationMs": 4000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "Look, together they row to the shore,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "duck"
+        },
+        "text": "As the promise was kept, as it was before.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Then praise the brave child, so steady and true,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Who rode, and who rowed, till the lake was crossed through.",
+        "recording": null
+       }
+      ],
+      "stageWish": "The child on the bike should step into the rowing boat without the bicycle beside them.",
+      "look": {
+       "weather": "cloudy",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "serious",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "serious",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

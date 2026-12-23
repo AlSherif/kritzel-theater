@@ -1,0 +1,735 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-knights-en",
+  "title": "The Knights, the Dragon and the Stars",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-knights"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The knights and the dragon play until evening. The sun sets, night falls and stars sparkle. Everyone makes a wish. In the morning the sun rises again and it becomes a bright day.",
+   "ownLines": [],
+   "tone": "dreamy",
+   "genre": "fairyTale",
+   "seed": null,
+   "stageSets": [
+    "sample-set-knights"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "drache",
+      "name": "Green Dragon",
+      "figure": "sample-knights-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rot",
+      "name": "Red Knight",
+      "figure": "sample-knights-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gelb",
+      "name": "Yellow Knight",
+      "figure": "sample-knights-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "Little Knight",
+      "figure": "sample-knights-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "sonne",
+      "name": "the Sun",
+      "figure": "sample-knights-5",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       },
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.84,
+         "y": 0.21
+        },
+        "facing": "right",
+        "scale": 0.3741546526867628,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Once upon a time, the knights and the dragon played together on the meadow.",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Come on, let us play until the evening comes!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "I will wave my sword, but only just for playing.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "drache",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "And I will dance with my small feet. Look!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gelb"
+        },
+        "text": "The sun is warm, and the sky is turning pink already.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.74,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.22,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.4,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.55,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       },
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.84,
+         "y": 0.3
+        },
+        "facing": "left",
+        "scale": 0.3741546526867628,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The sun is setting. Soon the first stars will come out.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "rot",
+          "to": {
+           "x": 0.34,
+           "y": 0.83
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "gelb",
+          "to": {
+           "x": 0.47,
+           "y": 0.8
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "klein",
+          "to": {
+           "x": 0.58,
+           "y": 0.79
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "drache",
+          "to": {
+           "x": 0.68,
+           "y": 0.82
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now we hold hands. Then a wish can sparkle.",
+        "recording": null
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": {
+         "type": "role",
+         "role": "klein"
+        },
+        "to": {
+         "type": "role",
+         "role": "sonne"
+        },
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.sparksTo",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "I wish for more games tomorrow, with all of you!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gelb"
+        },
+        "text": "I wish that nobody feels lonely in the dark.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "I wish for a gentle night and a bright morning.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.68,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.34,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.47,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.58,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Night fell, and the stars sparkled over the castle meadow.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Our hands are still together, so the sparkle stays.",
+        "recording": null
+       },
+       {
+        "type": "focus",
+        "target": {
+         "type": "role",
+         "role": "drache"
+        },
+        "hint": "spotlight",
+        "strength": "normal"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "Look, the stars are making my wish twinkle back.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Good night, sun. Good night, stars. Good night, friends.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "stars": "stars.twinkling",
+        "moon": "moon.full"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_4",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       },
+       {
+        "role": "sonne",
+        "at": {
+         "x": 0.84,
+         "y": 0.21
+        },
+        "facing": "left",
+        "scale": 0.3741546526867628,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In the morning, the sun rose again with soft pink light.",
+        "recording": null
+       },
+       {
+        "type": "look",
+        "weather": "sunny",
+        "time": "day",
+        "nightStrength": "normal",
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "sonne"
+        },
+        "strength": "soft",
+        "colour": "golden"
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "The sun is back! Our wish came true, we are all here.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gelb"
+        },
+        "text": "And one little sparkle stayed, right here with us.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Happily ever after, and ready to play again.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "sunrise",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "none",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "normal",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

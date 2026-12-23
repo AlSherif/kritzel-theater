@@ -1,0 +1,86 @@
+{
+ "format": 1,
+ "id": "sample-set-knights",
+ "title": "Die Ritter und der Drache",
+ "setting": "Vor einer Burg auf einer Wiese",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-knights-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-knights-plate-0-1-2-3-5"
+   },
+   "figures": [
+    {
+     "id": "sample-set-knights-0-0",
+     "figure": "sample-knights-3",
+     "x": 0.7642201834862385,
+     "y": 0.8220183486238533,
+     "scale": 1.2136304062909569,
+     "facing": "left",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "grüner Drache",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-knights-0-1",
+     "figure": "sample-knights-0",
+     "x": 0.24197247706422018,
+     "y": 0.8284403669724771,
+     "scale": 1.5622542595019662,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Ritter Rot",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-knights-0-2",
+     "figure": "sample-knights-1",
+     "x": 0.41278669724770645,
+     "y": 0.7990825688073395,
+     "scale": 1.3525557011795546,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Ritter Gelb",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-knights-0-3",
+     "figure": "sample-knights-2",
+     "x": 0.5590883027522936,
+     "y": 0.7935779816513762,
+     "scale": 1.0065530799475755,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "kleiner Ritter",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-knights-0-4",
+     "figure": "sample-knights-5",
+     "x": 0.8408543577981651,
+     "y": 0.21467889908256882,
+     "scale": 0.6133682830930538,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die Sonne",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

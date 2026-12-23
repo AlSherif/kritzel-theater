@@ -43,7 +43,7 @@ import 'sample_polish.dart';
 import 'sample_recipe.dart';
 
 // The sample pack's build (plan sample-stories, Decision 1), with the app's own code:
-// 1. drawings: each real photo straightened as the scan does, its recorded AI scan answer of the
+// 1. drawings: each made-up photo straightened as the scan does, its recorded AI scan answer of the
 //    default model, the cut assist with the cut-out model's recorded masks and the review's
 //    drafts (`draftOf`); the plates its stage sets stand on painted with the app's fill;
 // 2. the drawings installed through `drawings`' sample port into libraries in a temporary

@@ -1,0 +1,517 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-robots-de",
+  "title": "Simsalabim, Zauber-Blitz!",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-robots"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Der kleine Roboter-Hund kommt von oben hereingeflogen und will zaubern. Der Zauber geht schief: Der Roboter wird riesig, die Rakete kommt von unten herauf, und alle lachen.",
+   "ownLines": [],
+   "tone": "funny",
+   "genre": "slapstick",
+   "seed": null,
+   "stageSets": [
+    "sample-set-robots"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "hund",
+      "name": "Roboter-Hund",
+      "figure": "sample-robots-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "roboter",
+      "name": "Roboter",
+      "figure": "sample-robots-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "dreiauge",
+      "name": "Alien mit drei Augen",
+      "figure": "sample-robots-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "fuehler",
+      "name": "Alien mit Fühlern",
+      "figure": "sample-robots-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rakete",
+      "name": "Rakete",
+      "figure": "sample-robots-4",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "fuehler",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "dreiauge",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.6529854046881907,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf einem fremden Planeten stehen Roboter und Aliens. Plötzlich kommt jemand von oben geflogen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Wer kommt denn da von oben geflogen?",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "hund",
+        "to": {
+         "x": 0.68,
+         "y": 0.75
+        },
+        "from": "up",
+        "scale": 0.6988058381247236,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Ich bin's! Ich will heute zaubern!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Simsalabim, wackel, wackel, Zauber-Blitz!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "hund",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "scale",
+        "role": "roboter",
+        "factor": 2.7698658410732713,
+        "durationMs": 500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Hoppla! Ich bin gewachsen! Oder ist der Planet kleiner geworden?",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "dreiauge",
+          "times": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "fuehler",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Aliens kichern. Der Hund probiert es noch einmal! Simsalabim, wackel, wackel, Zauber-Blitz!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "hund",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "scale",
+        "role": "roboter",
+        "factor": 3.0,
+        "durationMs": 500
+       },
+       {
+        "type": "figureEffect",
+        "role": "roboter",
+        "kind": "fallOver",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 900
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Ich bin riesig! Ich passe kaum noch ins Bild!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "roboter",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Oh oh! Einmal noch – nur ein kleiner Zauber, versprochen!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.35,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "fuehler",
+        "at": {
+         "x": 0.6,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "dreiauge",
+        "at": {
+         "x": 0.7,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.82,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.4891640866873065,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Noch einmal schwingt der Hund den Zauberstab. Simsalabim, wackel, wackel, Zauber-Blitz!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Simsalabim, wackel, wackel, Zauber-Blitz!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "hund",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "enter",
+        "role": "rakete",
+        "to": {
+         "x": 0.85,
+         "y": 0.78
+        },
+        "from": "down",
+        "scale": 2.2186348223499923,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Statt zu landen, steigt die Rakete von unten herauf!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "roboter",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "spin",
+          "role": "dreiauge",
+          "turns": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "hund",
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "fuehler",
+          "times": 2,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Alle lachen: Ha, ha, ha! Was für ein Zauber!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Jetzt ist alles ein bisschen zauber-verrückt – und genau richtig!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Zaubern ist lustig, wenn alles schiefgeht!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und alle lachen weiter auf ihrem fremden Planeten.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

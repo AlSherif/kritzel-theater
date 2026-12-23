@@ -1,0 +1,280 @@
+{
+ "format": 1,
+ "id": "sample-dog",
+ "analysis": {
+  "analysedAt": "2026-12-23T00:00:00.000Z",
+  "result": {
+   "version": 3,
+   "formatVersion": 3,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Der gefleckte Hund",
+    "summary": "Ein gefleckter Hund steht auf einer Wiese und schaut zu einem Knochen. Daneben liegen ein Ball und ein Futternapf.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "calm"
+     ],
+     "setting": [
+      "meadow"
+     ],
+     "style": [
+      "simple",
+      "sketchy"
+     ],
+     "technique": [
+      "pencil"
+     ],
+     "theme": [
+      "animals",
+      "dog"
+     ]
+    },
+    "stageSetTitle": "Ein Hund und sein Knochen",
+    "setting": "draußen auf einer Wiese",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.22,
+      0.24,
+      0.75,
+      0.7
+     ],
+     "name": "der Hund",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 180
+     },
+     "sizeClass": "medium",
+     "what": "Hund mit Flecken",
+     "summary": "Ein großer Hund mit runden Flecken, langen Beinen und hochstehender Schwanzspitze. Er trägt ein kleines rotes Halsband und schaut nach links.",
+     "tags": {
+      "character": [
+       "friendly",
+       "cheerful",
+       "curious"
+      ],
+      "form": [
+       "oval",
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "dog"
+      ],
+      "mood": [
+       "cheerful",
+       "curious"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey",
+      "black",
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.02,
+      0.26,
+      0.185,
+      0.33
+     ],
+     "name": "der Knochen",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 180
+     },
+     "sizeClass": "small",
+     "what": "Knochen",
+     "summary": "Ein einfacher Knochen mit dicken Enden, der links vor dem Hund schwebt.",
+     "tags": {
+      "form": [
+       "long"
+      ],
+      "kind": [
+       "toy",
+       "bone"
+      ],
+      "mood": [
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "grey",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.89,
+      0.61,
+      0.985,
+      0.72
+     ],
+     "name": "der Ball",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Ball",
+     "summary": "Ein runder kleiner Ball rechts neben dem Hund auf dem Papier.",
+     "tags": {
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "toy",
+       "ball"
+      ],
+      "mood": [
+       "cheerful"
+      ]
+     },
+     "colours": [
+      "grey",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.775,
+      0.84,
+      0.895,
+      0.94
+     ],
+     "name": "der Napf",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "Futternapf",
+     "summary": "Eine kleine Schüssel unten rechts, mit zwei kleinen Hügeln darin.",
+     "tags": {
+      "form": [
+       "wide"
+      ],
+      "kind": [
+       "furniture",
+       "bowl"
+      ],
+      "mood": [
+       "calm"
+      ]
+     },
+     "colours": [
+      "grey",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-dog-0",
+   "box": [
+    358,
+    301,
+    860,
+    564
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-dog-1",
+   "box": [
+    34,
+    313,
+    261,
+    79
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-dog-2",
+   "box": [
+    1406,
+    739,
+    145,
+    129
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-dog-3",
+   "box": [
+    1231,
+    1010,
+    206,
+    119
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-dog-plate",
+   "removed": [
+    "sample-dog-0",
+    "sample-dog-1",
+    "sample-dog-2",
+    "sample-dog-3"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,389 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-our-lines-en",
+  "title": "A Very Boring Day in the Aquarium",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-tanks"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [
+    "Octopus: I have lost my stone.",
+    "Crab: I will help you look.",
+    "Octopus: There it is, next to the castle!"
+   ],
+   "tone": "unbearablyBoring",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-tanks"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "octopus",
+      "name": "Orange Octopus",
+      "figure": "sample-tanks-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "crab",
+      "name": "Red Crab",
+      "figure": "sample-tanks-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "octopus",
+        "at": {
+         "x": 0.22,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "crab",
+        "at": {
+         "x": 0.53,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "This is a pebble. It is small and grey, and it is lying where it was.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Let us count it slowly. One pebble. And again, one pebble.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "octopus",
+        "to": {
+         "x": 0.3,
+         "y": 0.92
+        },
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "clouds": "clouds.plainGrey",
+        "sun": "sun.lame"
+       },
+       "mood": "boring",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "octopus",
+        "at": {
+         "x": 0.3,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "crab",
+        "at": {
+         "x": 0.53,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "A strange noise might happen. It does not. Let us count again. One pebble.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "octopus"
+        },
+        "text": "I have lost my stone.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "crab"
+        },
+        "text": "I will help you look.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "crab",
+        "to": {
+         "x": 0.65,
+         "y": 0.96
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They looked and found nothing. That is looking too.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "clouds": "clouds.plainGrey"
+       },
+       "mood": "boring",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "octopus",
+        "at": {
+         "x": 0.3,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "crab",
+        "at": {
+         "x": 0.65,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now they look next to the castle.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "octopus",
+        "to": {
+         "x": 0.75,
+         "y": 0.92
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "octopus"
+        },
+        "text": "There it is, next to the castle!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "They found it. One stone. And again, one stone.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rainbow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": "rainbow.pale"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oh! Something exciting is happening! But everyone has dozed off while counting. Shh.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "You saw it instead. The end. Again, one stone.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "clouds": "clouds.plainGrey"
+       },
+       "mood": "boring",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "boring",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "normal",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}
