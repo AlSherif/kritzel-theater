@@ -16,6 +16,12 @@ part cycles. "partDiagrams": {"<module>": "<file or folder>"} compares a Mermaid
 A part may also have a model entry "<part>/<part>_model.dart" ("partModelEntry"): it exports only the
 part's domain/ files, so other parts' domain code can use the part's model without its widgets.
 
+Outside the modules (Dart): a file under lib/ that lies in no module and no "shared" path (the
+composition root, lib/app/…) may import a module only through its public entry "<module>/<module>.dart".
+"harness": ["tool", ...] names folders of harness code (labs, benches, pack builders; never shipped):
+their files may import module internals, are exempt from every module rule, and the checker prints how
+many such imports they hold ("harness tool: N imports of module internals in M files"), never a violation.
+
 Domain purity of the import closure: a domain/ file must not reach a "domainForbidden" library through
 any chain of imports inside the project either (a barrel that also exports widgets, a part entry, …).
 The chain follows `show` lists: importing `x.dart show A` follows only those of x.dart's exports that
@@ -161,6 +167,9 @@ class Checker:
         self.allowed = cfg.get("allowedDependencies")
         self.shared = [dict(s, parts=Path(s["path"]).parts) for s in cfg.get("shared", [])]
         self.comp_roots = {Path(c).as_posix() for c in cfg.get("compositionRoots", [])}
+        # harness code (tool/): internals allowed, counted ({path: [imports, files]})
+        self.harness = [Path(h).parts for h in cfg.get("harness", [])]
+        self.harness_counts = {Path(h).as_posix(): [0, 0] for h in cfg.get("harness", [])}
         w = cfg.get("wiringEntry")
         self.wiring = w.rsplit(".", 1)[0] if w else None
         # parts: {module key: {part: [parts it may use]}}
@@ -218,6 +227,11 @@ class Checker:
         if rest[1] == self.part_data_entry.replace("{part}", part):
             return "data"
         return None
+
+    def harness_of(self, rel_parts):
+        """The harness path (posix) [rel_parts] lies under, or None."""
+        h = next((h for h in self.harness if tuple(rel_parts[:len(h)]) == h), None)
+        return Path(*h).as_posix() if h else None
 
     def shared_of(self, rel_parts):
         return next((s for s in self.shared if tuple(rel_parts[:len(s["parts"])]) == s["parts"]), None)
@@ -326,6 +340,11 @@ class Checker:
         src_group_facade = bool(self.nested and src and not src["module"] and self.is_entry(src["rest"][0], src["group"]))
         src_shared = self.shared_of(rel.parts)
         comp = rel.as_posix() in self.comp_roots
+        if self.lang == "dart" and self.harness_of(rel.parts):
+            self.count_harness(f, rel)
+            return
+        # Dart code under lib/ outside the modules and the shared folders (the composition root)
+        outside = bool(self.lang == "dart" and not src and not src_shared and rel.parts[:1] == ("lib",))
         if src and src["module"]:
             self.module_graph.setdefault(src["key"], set())
             self.check_part_file(rel, src)
@@ -356,6 +375,11 @@ class Checker:
                     self.report(where, f"shared code ({src_shared['path']}) imports '{tgt['key']}'")
                 if src_layer and src_layer == self.inner and tgt_shared and not tgt_shared.get("domainMayImport"):
                     self.report(where, f"{self.inner}/ imports shared technical code ({tgt_shared['path']}); pass it in through a port")
+                if outside and tgt and tgt["module"]:
+                    rest = tgt["rest"]
+                    if not (len(rest) == 1 and self.is_entry(rest[0], tgt["module"])):
+                        self.report(where, f"outside the modules, imports {tgt['key']}'s internal "
+                                           f"{'/'.join(rest)}; use {tgt['module']}.dart")
                 if not src or not tgt:
                     continue
                 self.check_edge(where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp)
@@ -364,6 +388,19 @@ class Checker:
             if chain:
                 self.report(rel, f"{self.inner}/ reaches technical library '{chain[-1]}' through "
                                  f"{' -> '.join(chain[:-1])}; import pure files or name what it uses (show)")
+
+    def count_harness(self, f, rel):
+        """Counts [f]'s imports of module internals for its harness path; no rule applies to it."""
+        n = 0
+        for d in self.dart_directives(f):
+            target, _ = self.resolve_dart(f, d)
+            tgt = self.locate(target.parts) if target is not None else None
+            if tgt and tgt["module"] and not (len(tgt["rest"]) == 1 and self.is_entry(tgt["rest"][0], tgt["module"])):
+                n += 1
+        if n:
+            counts = self.harness_counts[self.harness_of(rel.parts)]
+            counts[0] += n
+            counts[1] += 1
 
     def check_edge(self, where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp):
         rest = tgt["rest"]
@@ -533,6 +570,8 @@ class Checker:
             print("ARCH VIOLATION", v)
         scope = (f"{len(self.group_graph)} group(s), " if self.nested else "") + f"{len(self.module_graph)} module(s)"
         scope += "".join(f", {len(g)} part(s) in {k}" for k, g in sorted(self.part_graph.items()))
+        for path, (imports, files) in sorted(self.harness_counts.items()):
+            print(f"harness {path}: {imports} imports of module internals in {files} files")
         print(f"{len(self.violations)} violation(s) across {scope}")
         return 1 if self.violations else 0
 
@@ -653,6 +692,33 @@ def _self_test():
                run({"lib/features/m/a/domain/t.dart": f"import 'package:{package}';\nclass T {{}}\n"},
                    cfg_changes={"domainForbidden": real["domainForbidden"]}),
                f"domain/ imports technical library 'package:{package}'")
+    # Outside the modules (review "Lighting & looks", F3): the composition root uses module entries only;
+    # harness code (tool/) may use internals and is counted.
+    expect("the composition root imports a module's internal file",
+           run({"lib/app/wiring.dart": "import '../features/m/a/data/d.dart';\nfinal x = d();\n"}),
+           "lib/app/wiring.dart:1: outside the modules, imports m's internal a/data/d.dart; use m.dart")
+    expect("the composition root imports a module's entry",
+           run({"lib/app/wiring.dart": "import 'package:demo/features/m/m.dart';\nT? t;\n",
+                "lib/main.dart": "import 'features/n/n.dart';\n"}))
+    expect("shared code is not the composition root",
+           run({"lib/core/x.dart": "class X {}\n"}, cfg_changes={"shared": [{"path": "lib/core"}]}))
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        files = dict(base, **{"tool/lab.dart": "import 'package:demo/features/m/a/data/d.dart';\n"
+                                               "import 'package:demo/features/m/m.dart';\nfinal x = d();\n",
+                              "tool/bench.dart": "import 'package:demo/features/n/n.dart';\n",
+                              "pubspec.yaml": "name: demo\n"})
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        (root / "rules.json").write_text(json.dumps(dict(cfg, harness=["tool"])))
+        checker = Checker(root / "rules.json")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            checker.run()
+        expect("harness code may import internals", checker.violations)
+        assert checker.harness_counts == {"tool": [1, 1]}, checker.harness_counts
+        assert "harness tool: 1 imports of module internals in 1 files" in out.getvalue(), out.getvalue()
     expect("modules without parts are unchanged",
            run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
            "imports internals of 'm' (a/domain/t.dart)")

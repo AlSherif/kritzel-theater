@@ -172,6 +172,8 @@ it uses no module.
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
 `presentation → data → domain`, and `domain/` imports no Flutter, plugin, database or HTTP package and no `lib/core`;
 `data/` is never exported; `lib/core` imports no module. Allowed module dependencies are exactly the arrows above; no cycles.
+The app shell (`lib/main.dart`, `lib/app/`, any Dart file under `lib/` outside the modules and `lib/core`) uses a module
+only through its barrel file too, checked since review "Lighting & looks" (F3); `tool/` is harness code (§8).
 A module may have **parts** (`drawings` since plan
 [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md), `stories` since plan
 [stories-parts](../plans/m4-story-foundations-2-stories-parts.md), `audio` since plan
@@ -282,7 +284,10 @@ sequenceDiagram
   stories" reads a test pack pushed from the computer (`python3 scripts/push_test_pack.py --android [<serial>]`, into
   the app's external files folder, every build mode; `--ios-simulator <udid>` into Documents; `--ios-device <id>` with
   `devicectl` for development-signed installs), checks every file's size and SHA-256 first, replaces the stories with
-  the `test` mark (and the `test-` stage sets) and installs the pack's stories (marks `sample` and `test`, ids `test-…`) through the sample install.
+  the `test` mark (and the `test-` stage sets) through `stories`' narrow `SampleStories.removeMarked` (review "Lighting
+  & looks" F4; the stage set write port stays inside `stories`, and a guard test,
+  `test/architecture/test_material_guard_test.dart`, keeps its callers in `lib/app/developer/`) and installs the pack's
+  stories (marks `sample` and `test`, ids `test-…`) through the sample install.
   The pack is generated (`build/test_pack/`) from the kept test stories in `test/fixtures/test_stories/` (text on the
   sample pack's ids, written by `tool/test_pack/`, checked by a format test). Three guard layers keep it out of store
   builds: nothing ships (no test asset), nothing is reachable without the define (a compile-time constant), and no
@@ -294,6 +299,11 @@ sequenceDiagram
   checks and `installSamples`, with a memory that forgets, so it never touches the shipped pack's memory; the guard
   `test/architecture/no_real_drawings_guard_test.dart` keeps the real drawings' names and the local `samples/` folder
   out of the tracked files.
+- **Harness code** (`tool/`, review "Lighting & looks" F3): the labs, benches and pack builders (`tool/story_player/`,
+  `tool/sample_stories/`, `tool/test_pack/`, …) may import module internals to measure renderers or build packs
+  directly; they never ship. `architecture-rules.json` declares `tool` a `harness`: `scripts/check_boundaries.py`
+  applies no module rule to it and prints how many imports of module internals it holds (98 in 12 files on
+  2026-12-23), never a violation.
 - **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
   `AiGateway`; it refuses a request without the parent's current consent (versioned, bound to the provider) before
   anything is sent, checks the request limits, opens every system message with a fixed kid-safe preamble, adds
