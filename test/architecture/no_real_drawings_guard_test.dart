@@ -21,19 +21,28 @@ const realPhotoNames = [
   'girl-in-her-room',
 ];
 
-/// The first sample pack's ids (its drawings, figures, plates, stage set and stories start
+/// The first sample pack's ids (its drawings, figures, plates, stage sets and stories start
 /// with these), matched as whole ids: `sample-cat` and `sample-cat-0`, never `sample-catalog`.
-const packOneIds = [
-  'sample-meadow',
-  'sample-cat',
-  'sample-owl',
-  'sample-princesses',
-  'sample-animals',
-  'sample-room',
+final packOneIds = [
+  for (final drawing in _packOneDrawings) ...[
+    'sample-$drawing',
+    'sample-set-$drawing',
+    'sample-story-$drawing',
+  ],
   'sample-set-journey',
   'sample-story-journey',
   'sample-story-magic',
   'sample-story-own-lines',
+];
+
+/// The first sample pack's six drawings (one per real photo).
+const _packOneDrawings = [
+  'meadow',
+  'cat',
+  'owl',
+  'princesses',
+  'animals',
+  'room',
 ];
 
 /// The dated records that keep the names as labels (Decision 8), and this guard.
@@ -71,6 +80,7 @@ void main() {
           'lib/a.dart': "const id = 'sample-cat-0';",
           'test/b.dart': 'girl-in-her-room.jpg',
           'tool/c.dart': 'sample-catalog sample-knights sample-story-voyage',
+          'tool/d.json': '"sample-set-cat" sample-story-owl-en sample-set-way',
           'docs/evaluations/ai-scan.md': 'sample-owl, girl-in-her-room',
           'docs/evaluations/ai-scan/raw.md': 'sample-owl',
           'docs/plans/x.md': 'sample-meadow',
@@ -80,6 +90,8 @@ void main() {
         [
           'lib/a.dart: sample-cat',
           'test/b.dart: girl-in-her-room',
+          'tool/d.json: sample-set-cat',
+          'tool/d.json: sample-story-owl',
           'docs/evaluations/ai-scan/raw.md: sample-owl',
           'samples/real-set/expected.json: in samples/',
         ]);

@@ -267,14 +267,15 @@ void main() {
         'placeholders): ${missing.join(', ')}');
     expect(stories, isNotEmpty);
   },
-      skip: !Directory('$storyOut/raw').existsSync()
-          // The recorded story answers were written on the real drawings and left the
-          // repository (plan replace-real-drawings); the owner keeps them locally in
-          // `samples/eval-records/`.
-          ? 'No recorded story answers in $storyOut/raw'
-          : run
-              ? false
-              : 'Set KRITZEL_STORY_BUNDLE=1 (local, cuts six photos)',
+      skip: storyInputsSkip ??
+          (!Directory('$storyOut/raw').existsSync()
+              // The recorded story answers were written on the real drawings and left the
+              // repository (plan replace-real-drawings); the owner keeps them locally in
+              // `samples/eval-records/`.
+              ? 'No recorded story answers in $storyOut/raw'
+              : run
+                  ? false
+                  : 'Set KRITZEL_STORY_BUNDLE=1 (local, cuts six photos)'),
       timeout: const Timeout(Duration(minutes: 10)));
 }
 

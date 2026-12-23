@@ -214,8 +214,12 @@ void main() {
         expect(summary.privacyViolations, 0);
         expect(summary.costUsd, 0);
       case 'story':
+        if (storyInputsSkip case final reason?) {
+          markTestSkipped(reason);
+          return;
+        }
         final transports = <FreeTransport>[];
-        final cat = storyPrompts.firstWhere((p) => p.id == 'dog-ball');
+        final dogBall = storyPrompts.firstWhere((p) => p.id == 'dog-ball');
         final jobs = await runStoryEvaluation(
           StoryEvalConfig(
             apiKey: key!,
@@ -225,10 +229,10 @@ void main() {
                   storyPrompts.firstWhere((p) => p.id == 'kitchen-cake')),
               WriterPrompt.of(
                   storyPrompts.firstWhere((p) => p.id == 'tanks-lines')),
-              WriterPrompt.of(cat)
+              WriterPrompt.of(dogBall)
                   .copyWith(id: 'dog-ball__own-lines', ownLines: const [
-                'Erzähler: Es war einmal eine kleine Katze unter einem Baum.',
-                'Katze: Wo sind nur meine Herzen geblieben?',
+                'Erzähler: Es war einmal ein kleiner Hund auf seinem Teppich.',
+                'Hund: Wo ist nur mein Ball geblieben?',
               ]),
             ],
             flows: const [Flow.write],

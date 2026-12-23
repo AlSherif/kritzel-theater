@@ -61,7 +61,7 @@ scenery.
 | cut_out_quality_eval_test fallback pass (working mask / sprite) | 17/18, 17/18 (floor 17) | 21/73, 22/73 | floors 21 and 22 |
 | cut_out_quality_eval_test model path pass (working mask / sprite) | 18/18 (every actor) | 30/73, 31/73 | floors 30 and 31; 43 misses listed in the README |
 | ai_cut_assist_eval_test, assisted (default answers) | actors 18/18, items 19/36 | actors 42/73, items 38/92; 3 actors the assist leaves below 0.6 that were acceptable with the presort alone (boats' rowing boat 0.58, kite 0.50, the road's duck family 0.39) | floors 42 and 38; no actor acceptable before the assist may be lost except the three |
-| integration_test/cut_out_model_test (device, 1000 px copies) | at least 17 of 18 whole | at least 11 of 18 whole on the six counterparts (the device's count is reported) | floor 11 |
+| integration_test/cut_out_model_test (device, 1000 px copies) | at least 17 of 18 whole | 11 of 18 whole on the six counterparts on an Android emulator (misses: a tall knight's lower half, the tops of five tank animals, the kitchen's cat) | floor 11 (= measured) |
 | light and glow tags (recorded scores) | a candle for the lamp, 2 optional lights | a lamp for the candle, 1 optional light | — |
 | figure_proposals_use_case_test | the six real photos | the tanks (on the knights the use case and the eval differ by one pixel on finding 4 with the fallback: 7736 against 7737 px, a follow-up) | — |
 | integration_test/review_test, a cut line | — | the dog cut off its rug by a line at 0.74 of the height (on the host it divides between 0.725 and 0.75) | — |

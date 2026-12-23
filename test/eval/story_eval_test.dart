@@ -132,8 +132,9 @@ void main() {
     );
     expect(jobs, isNotEmpty);
   },
-      skip: key == null || key.isEmpty
-          ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY (costs money; run by the owner)'
-          : false,
+      skip: storyInputsSkip ??
+          (key == null || key.isEmpty
+              ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY (costs money; run by the owner)'
+              : false),
       timeout: Timeout.none);
 }

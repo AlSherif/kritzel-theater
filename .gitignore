@@ -29,3 +29,7 @@ CLAUDE.local.md
 /integration_test/suite_entry.dart
 # Real children's drawings and everything made from them: local only, never committed (CLAUDE.md, "Kids' privacy")
 /samples/
+
+# Python bytecode (the made-up drawings generator, the scripts)
+__pycache__/
+*.pyc
