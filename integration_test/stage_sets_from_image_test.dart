@@ -18,6 +18,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
+    show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/theater/theater.dart'
     show TryOnStageScreen;
 import 'package:material_ui/material_ui.dart';

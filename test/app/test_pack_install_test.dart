@@ -128,10 +128,8 @@ void main() {
             (throw PathNotFoundException(path, const OSError())),
         drawings: PackSampleDrawings(
             drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
-        stories: PackSampleStories(PackSampleStageSets(stageSets), stories),
-        library: stories,
-        stageSets: stageSets,
-        catalog: drawings,
+        stories: PackSampleStories(PackSampleStageSets(stageSets), stories,
+            stageSetLibrary: stageSets, figures: drawings),
       );
 
   Directory folder(String name) => Directory('${temp.path}/$name/test_pack');

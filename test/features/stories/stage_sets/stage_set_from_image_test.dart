@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_fro
     show takenOutFigures;
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart'
+    show StageSetLibrary;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/whole_title.dart';

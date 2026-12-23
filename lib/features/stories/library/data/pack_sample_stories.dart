@@ -2,6 +2,8 @@
 
 import 'dart:convert';
 
+import 'package:kritzel_theater/features/drawings/drawings.dart'
+    show FigureCatalog, FigureId;
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceOrigin, SampleFiles, SystemMark;
 
@@ -17,12 +19,20 @@ String sampleStoryFile(String id) => '$id.story.json';
 /// [SampleStories] on the stage set part's [SampleStageSets] and the [StoryLibrary]: a sample
 /// story is read in the storage format ([decodeStory], migrated like any stored story), must
 /// carry the `sample` mark and origin demo, and is saved under its id (the store checks its
-/// script) unless one is stored.
+/// script) unless one is stored. [removeMarked] deletes through the [StageSetLibrary] and the
+/// [StoryLibrary]; [castOnDevice] looks the cast's figures up in `drawings`' [FigureCatalog]
+/// (a `FigureRef` names the drawings `FigureId` with the same string).
 final class PackSampleStories implements SampleStories {
-  PackSampleStories(this._stageSets, this._library);
+  PackSampleStories(this._stageSets, this._library,
+      {required StageSetLibrary stageSetLibrary,
+      required FigureCatalog figures})
+      : _stageSetLibrary = stageSetLibrary,
+        _figures = figures;
 
   final SampleStageSets _stageSets;
   final StoryLibrary _library;
+  final StageSetLibrary _stageSetLibrary;
+  final FigureCatalog _figures;
 
   @override
   Future<Set<String>> install(SampleFiles files,
@@ -50,6 +60,57 @@ final class PackSampleStories implements SampleStories {
       }
     }
     return there;
+  }
+
+  @override
+  Future<({int stories, int stageSets})> removeMarked(SystemMark mark,
+      {required String stageSetIdPrefix}) async {
+    if (SystemMark.known.contains(mark)) {
+      throw ArgumentError.value(mark.name, 'mark', 'reserved by the app');
+    }
+    if (stageSetIdPrefix.isEmpty) {
+      throw ArgumentError.value(
+          stageSetIdPrefix, 'stageSetIdPrefix', 'must not be empty');
+    }
+    var stories = 0;
+    for (final summary in await _library.stories()) {
+      if (!summary.marks.contains(mark)) continue;
+      try {
+        await _library.delete(summary.id);
+        stories++;
+      } on Object {
+        // Skipped and left as it is.
+      }
+    }
+    var stageSets = 0;
+    for (final set in await _stageSetLibrary.stageSets()) {
+      if (!set.id.value.startsWith(stageSetIdPrefix)) continue;
+      try {
+        await _stageSetLibrary.delete(set.id);
+        stageSets++;
+      } on Object {
+        // Skipped and left as it is.
+      }
+    }
+    return (stories: stories, stageSets: stageSets);
+  }
+
+  @override
+  Future<bool> castOnDevice(StoryId id) async {
+    try {
+      if ((await _library.story(id))?.content
+          case ScriptedStory(:final script)) {
+        for (final member in script.cast) {
+          if (await _figures.figure(FigureId(member.figure.id)) == null) {
+            return false;
+          }
+        }
+        return true;
+      }
+      return false;
+    } on Object {
+      return false;
+    }
   }
 
   /// Whether a story with [id] is stored, also one this version can't read.

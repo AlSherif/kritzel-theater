@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/picture_stage
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart'
+    show StageSetLibrary;
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
 

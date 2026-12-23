@@ -18,7 +18,8 @@
 /// sets (ADR-0015) live in `stories.sqlite`: the library's Stage sets tab ([StageSetsTab]) and a
 /// stage set made from an image ([StageSetFromImageScreen]). What the theater reads: a stored
 /// story made ready to play ([playableStoriesProvider]), the stage sets through the narrow
-/// [StageSetCatalog] ([stageSetCatalogProvider]), who plays in a stage set's show
+/// [StageSetCatalog] ([stageSetCatalogProvider]; the only stage set port for other modules: the
+/// stage set write port stays inside, review "Lighting & looks" F4), who plays in a stage set's show
 /// ([stageSetCasting], [ShowFigure]) and the stage set canvas for its chooser. The writer's
 /// doors ([openStoryMaker], [openStoryDraft], [makeNewStoryFrom], plan prompt-screen; "Create a
 /// story", [openCreateStory], plan one-tap-story; "Translate this story", [translateStoryFrom],
@@ -102,9 +103,8 @@ export 'stage_sets/presentation/stage_set_from_image_screen.dart'
     show StageSetFromImageScreen;
 export 'stage_sets/presentation/stage_set_from_images.dart'
     show makeStageSetDrafts, makeStageSetFromImages;
-export 'stage_sets/domain/stage_set_library.dart' show StageSetLibrary;
 export 'stage_sets/presentation/stage_sets_providers.dart'
-    show stageSetCatalogProvider, stageSetLibraryProvider;
+    show stageSetCatalogProvider;
 export 'stage_sets/presentation/stage_sets_tab.dart'
     show
         MakeStoryOnStageSet,
