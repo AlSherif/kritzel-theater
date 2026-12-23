@@ -1,0 +1,470 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-robots-star",
+  "title": "[Muse] Roboter suchen einen Stern",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-robots"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die Roboter suchen einen verlorenen Stern. Der Planet mit dem Ring gibt ihnen Tipps.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-robots"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "roboter",
+      "name": "Roboter",
+      "figure": "sample-robots-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hund",
+      "name": "Roboter-Hund",
+      "figure": "sample-robots-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "dreiaugen",
+      "name": "Alien mit drei Augen",
+      "figure": "sample-robots-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "fuehler",
+      "name": "Alien mit Fühlern",
+      "figure": "sample-robots-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rakete",
+      "name": "Rakete",
+      "figure": "sample-robots-4",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "fuehler",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "dreiaugen",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.4891640866873065,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Auf einem fremden Planeten suchen der große Roboter und sein kleiner Freund einen verlorenen Stern.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Wir finden den Stern! Er muss irgendwo hier leuchten.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Ich höre ein leises Funkeln. Komm, wir suchen zusammen!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "wiggle",
+          "role": "dreiaugen",
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "fuehler",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.74,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.4891640866873065,
+        "figure": null
+       },
+       {
+        "role": "dreiaugen",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.6529854046881907,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-robots/sample-set-robots-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "roboter",
+        "hund",
+        "dreiaugen"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Planet mit dem Ring flüstert: Sucht hinter der Rakete, wo die kleine Flagge steht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Hinter der Rakete? Dann los, schnell dorthin!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "roboter",
+        "to": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": "Der große Planet mit dem Ring ist in Gedanken über dem Schauplatz zu sehen und flüstert seinen Tipp.",
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.5,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.4891640866873065,
+        "figure": null
+       },
+       {
+        "role": "rakete",
+        "at": {
+         "x": 0.81,
+         "y": 0.72
+        },
+        "facing": "right",
+        "scale": 2.2186348223499923,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Da! Ein kleiner Stern liegt hinter der Rakete und leuchtet!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Wir haben ihn gefunden! Hurra, wir bringen ihn nach Hause!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "roboter",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "hund",
+          "times": 3,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Freunde jubeln, und der helle Stern leuchtet mit ihnen.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Ein kleiner leuchtender Stern liegt am Boden hinter der Rakete.",
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "exciting",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

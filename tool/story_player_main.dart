@@ -63,7 +63,7 @@ import 'story_player/measure_all.dart';
 import 'story_player/story_overlay.dart';
 
 /// Plays the first story whose file path contains this text at once (for checks without a tap,
-/// e.g. `room-box-c`).
+/// e.g. `kitchen-cake`).
 const _playDefine = String.fromEnvironment('STORY_PLAYER_PLAY');
 
 /// Opens the effects lab at once (`1`; also with EFFECTS_LAB_AUTO=bench or tour).

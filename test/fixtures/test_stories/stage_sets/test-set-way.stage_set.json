@@ -1,0 +1,218 @@
+{
+ "format": 1,
+ "id": "test-set-way",
+ "title": "Der Weg zum Fest",
+ "setting": "vom Teppich über den Elefanten bis zu den Rittern",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "test-set-way-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-dog-plate"
+   },
+   "figures": [
+    {
+     "id": "test-set-way-0-0",
+     "figure": "sample-dog-0",
+     "x": 0.4992986284289277,
+     "y": 0.7190357439733999,
+     "scale": 1.3395083719273246,
+     "facing": "left",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "der Hund",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-0-1",
+     "figure": "sample-dog-3",
+     "x": 0.7545978802992519,
+     "y": 0.9384871155444722,
+     "scale": 0.2826267664172901,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "der Napf",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-0-2",
+     "figure": "sample-dog-1",
+     "x": 0.20776184538653367,
+     "y": 0.3258520365752286,
+     "scale": 0.18762617266357914,
+     "facing": "left",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "der Knochen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-0-3",
+     "figure": "sample-dog-2",
+     "x": 0.8221633416458853,
+     "y": 0.7215295095594347,
+     "scale": 0.30637691485571783,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "der Ball",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  },
+  {
+   "id": "test-set-way-1",
+   "base": {
+    "type": "plate",
+    "figure": "sample-elephant-plate-0-1-2-3"
+   },
+   "figures": [
+    {
+     "id": "test-set-way-1-0",
+     "figure": "sample-elephant-0",
+     "x": 0.5166514598540146,
+     "y": 0.8961881589618816,
+     "scale": 2.0090371915189436,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "der blaue Elefant",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-1-1",
+     "figure": "sample-elephant-2",
+     "x": 0.36313868613138683,
+     "y": 0.48661800486618007,
+     "scale": 1.091414668057004,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "gelber Ballon",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-1-2",
+     "figure": "sample-elephant-3",
+     "x": 0.4680656934306569,
+     "y": 0.2733171127331711,
+     "scale": 0.7507820646506779,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "blauer Ballon",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-1-3",
+     "figure": "sample-elephant-1",
+     "x": 0.6580748175182483,
+     "y": 0.23357664233576642,
+     "scale": 0.5746726914610126,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "roter Ballon",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": {
+    "toward": "right",
+    "loop": [],
+    "loopScreens": 0
+   }
+  },
+  {
+   "id": "test-set-way-2",
+   "base": {
+    "type": "plate",
+    "figure": "sample-knights-plate-0-1-2-3-5"
+   },
+   "figures": [
+    {
+     "id": "test-set-way-2-0",
+     "figure": "sample-knights-3",
+     "x": 0.7642201834862385,
+     "y": 0.8220183486238533,
+     "scale": 1.2136304062909569,
+     "facing": "left",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "grüner Drache",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-2-1",
+     "figure": "sample-knights-0",
+     "x": 0.24197247706422018,
+     "y": 0.8284403669724771,
+     "scale": 1.5622542595019662,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Ritter Rot",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-2-2",
+     "figure": "sample-knights-1",
+     "x": 0.41278669724770645,
+     "y": 0.7990825688073395,
+     "scale": 1.3525557011795546,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "Ritter Gelb",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-2-3",
+     "figure": "sample-knights-2",
+     "x": 0.5590883027522936,
+     "y": 0.7935779816513762,
+     "scale": 1.0065530799475755,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "kleiner Ritter",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "test-set-way-2-4",
+     "figure": "sample-knights-5",
+     "x": 0.8408543577981651,
+     "y": 0.21467889908256882,
+     "scale": 0.6133682830930538,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die Sonne",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": {
+    "toward": "right",
+    "loop": [],
+    "loopScreens": 0
+   }
+  }
+ ]
+}

@@ -14,15 +14,15 @@ import 'ai_wishes_report.dart';
 void main() {
   test('the table counts stories per wish and names the models', () {
     final table = wishesTable({
-      'anthropic/claude-haiku-5.5@low|owl-night|write': const [
+      'anthropic/claude-haiku-5.5@low|elephant-night|write': const [
         AiWish(AiWishKind.weather, 'aurora'),
         AiWish(AiWishKind.effect, null),
       ],
-      'meta/muse-ember-1.1@low|owl-night|write': const [
+      'meta/muse-ember-1.1@low|elephant-night|write': const [
         AiWish(AiWishKind.weather, 'aurora'),
         AiWish(AiWishKind.weather, 'aurora'),
       ],
-      'test-muse-cat-hearts': const [AiWish(AiWishKind.action, 'dance')],
+      'test-muse-dog-ball': const [AiWish(AiWishKind.action, 'dance')],
     });
     final lines = table.split('\n');
     expect(lines[0], '| Kind | Word | Stories | Models |');
