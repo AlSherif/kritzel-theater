@@ -6,7 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import 'light_tags.dart';
 
 /// The light-source tags (plan lighting-spike, Decision 2), offline: the variant's request and
@@ -158,7 +158,7 @@ void main() {
     final lights = loadLights();
     const build = 'build/eval/lighting';
     Directory('$build/sheets').createSync(recursive: true);
-    File('$realDir/lights.json').copySync('$build/lights.json');
+    File('$photosDir/lights.json').copySync('$build/lights.json');
     for (final truth in loadTruth()) {
       final sheet = cv.imdecode(truth.straightened(), cv.IMREAD_COLOR);
       try {

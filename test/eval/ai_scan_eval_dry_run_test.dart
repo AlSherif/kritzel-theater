@@ -11,10 +11,10 @@ import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysi
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart';
 
-/// The evaluation's dry run (plan ai-scan-contract, Decision 7): the whole harness on two real
+/// The evaluation's dry run (plan ai-scan-contract, Decision 7): the whole harness on two test
 /// photos against a fake OpenRouter (two scan answers, one malformed; one parts answer, one
 /// broken; a free model refused for the data policy), checking the metrics, the report, the raw
 /// answers and the overlays. Runs in every `flutter test`; nothing leaves the machine.
@@ -25,7 +25,7 @@ http.Response _json(Object body, [int status = 200]) =>
         headers: {'content-type': 'application/json; charset=utf-8'});
 
 /// A fake OpenRouter: the model list, and per schema a sequence of answers.
-MockClient _fakeOpenRouter(TruthPhoto cat) {
+MockClient _fakeOpenRouter(TruthPhoto dog) {
   var scans = 0, parts = 0;
   return MockClient((request) async {
     expect(request.headers['Authorization'],
@@ -76,15 +76,15 @@ MockClient _fakeOpenRouter(TruthPhoto cat) {
     String content;
     if (schema == 'drawing_analysis') {
       scans++;
-      final catBox = cat.actors.single.box;
-      final heart = cat.items.firstWhere((i) => i.name == 'heart top').box;
+      final dogBox = dog.actors.single.box;
+      final ball = dog.items.firstWhere((i) => i.name == 'ball').box;
       content = scans == 1
           ? jsonEncode({
               'figures': [
                 {
-                  'what': 'cat',
-                  'box': [catBox.x0, catBox.y0, catBox.x1, catBox.y1],
-                  'name': 'Minka',
+                  'what': 'dog',
+                  'box': [dogBox.x0, dogBox.y0, dogBox.x1, dogBox.y1],
+                  'name': 'Bello',
                   'role': 'actor',
                   'view': 'side_left',
                   'sizeClass': 'small',
@@ -94,8 +94,8 @@ MockClient _fakeOpenRouter(TruthPhoto cat) {
                   },
                 },
                 {
-                  'what': 'heart',
-                  'box': [heart.x0, heart.y0, heart.x1, heart.y1],
+                  'what': 'ball',
+                  'box': [ball.x0, ball.y0, ball.x1, ball.y1],
                   'role': 'movable',
                 },
                 {
@@ -110,14 +110,14 @@ MockClient _fakeOpenRouter(TruthPhoto cat) {
                 },
               ],
               'drawing': {
-                'title': 'A cat with hearts',
+                'title': 'A dog with a ball',
                 'tags': {
                   'theme': ['animals'],
                   'technique': ['pencil'],
                 },
               },
             })
-          : 'Sorry, here is a cat: {';
+          : 'Sorry, here is a dog: {';
     } else {
       parts++;
       content = parts == 1
@@ -156,8 +156,9 @@ MockClient _fakeOpenRouter(TruthPhoto cat) {
 
 void main() {
   final truth = loadTruth();
-  final cat = truth.firstWhere((p) => p.name == 'cat-by-tree-sideways');
-  final owl = truth.firstWhere((p) => p.name == 'painted-owl-on-branch');
+  final dog = truth.firstWhere((p) => p.name == 'dog-on-a-rug-sideways');
+  final elephant =
+      truth.firstWhere((p) => p.name == 'painted-elephant-with-balloons');
 
   late Directory dir;
   setUp(() => dir = Directory.systemTemp.createTempSync('ai_scan_eval_'));
@@ -166,7 +167,7 @@ void main() {
   EvalConfig config({double budgetUsd = 2.0}) => EvalConfig(
         apiKey: _fakeKey,
         models: ['test/paid', 'test/free:free', 'test/broken'],
-        photos: [cat, owl],
+        photos: [dog, elephant],
         budgetUsd: budgetUsd,
         language: 'en',
         minValidForParts: 1,
@@ -178,7 +179,7 @@ void main() {
   test('the dry run measures, reports and draws', () async {
     final clients = <RecordingClient>[];
     final runs = await runEvaluation(config(), http: () {
-      final client = RecordingClient(_fakeOpenRouter(cat), _fakeKey);
+      final client = RecordingClient(_fakeOpenRouter(dog), _fakeKey);
       clients.add(client);
       return client;
     });
@@ -202,13 +203,13 @@ void main() {
         (brokenLinks: 1, attachOutside: 1, withoutBox: 0));
     expect(paid.costUsd, closeTo(0.008, 1e-9));
 
-    final score = PhotoScore(cat, paid.scans.first.scan);
+    final score = PhotoScore(dog, paid.scans.first.scan);
     expect((score.actors05, score.actors03, score.actors), (1, 1, 1));
     expect((score.items05, score.items03), (1, 1));
     expect(score.unmatched, 2, reason: 'the speck and the cloud without box');
     expect(score.withoutBox, 1);
     expect((score.roleAgreements, score.roleChecks), (2, 2));
-    expect(PhotoScore(owl, null).actors03, 0);
+    expect(PhotoScore(elephant, null).actors03, 0);
 
     final report = File('${dir.path}/docs/ai-scan.md').readAsStringSync();
     expect(report, startsWith('---\ntype: Evaluation\n'));
@@ -218,8 +219,8 @@ void main() {
     expect(report, contains('refused: No endpoints found'));
     expect(report, contains('## Summary: the parts'));
     expect(report, contains('tail (joint → body)'));
-    expect(report, contains('### cat-by-tree-sideways'));
-    expect(report, contains('cat · Minka · actor · small · side'));
+    expect(report, contains('### dog-on-a-rug-sideways'));
+    expect(report, contains('dog · Bello · actor · small · side'));
     expect(report, contains('theme:animals'));
     expect(report, contains('2/4 (1 without box)'));
     expect(report, contains('cloud · – · fixed · – · – · no box'));
@@ -235,16 +236,16 @@ void main() {
     expect(report, isNot(contains(_fakeKey)));
 
     final raw =
-        File('${dir.path}/docs/ai-scan/test-paid/cat-by-tree-sideways.json');
+        File('${dir.path}/docs/ai-scan/test-paid/dog-on-a-rug-sideways.json');
     final rawJson = jsonDecode(raw.readAsStringSync()) as Map<String, Object?>;
     expect((rawJson['parsed']! as Map)['figures'], hasLength(4));
     expect(rawJson['finishReason'], 'stop');
     expect(
-        File('${dir.path}/docs/ai-scan/test-paid/painted-owl-on-branch.json')
+        File('${dir.path}/docs/ai-scan/test-paid/painted-elephant-with-balloons.json')
             .readAsStringSync(),
         contains('AiInvalidOutput'));
     expect(
-        File('${dir.path}/docs/ai-scan/test-paid/cat-by-tree-sideways-parts.json')
+        File('${dir.path}/docs/ai-scan/test-paid/dog-on-a-rug-sideways-parts.json')
             .existsSync(),
         isTrue);
     for (final file
@@ -255,11 +256,11 @@ void main() {
     }
 
     expect(
-        File('${dir.path}/build/ai-scan-parts/test-paid/cat-by-tree-sideways-0.png')
+        File('${dir.path}/build/ai-scan-parts/test-paid/dog-on-a-rug-sideways-0.png')
             .existsSync(),
         isTrue);
     expect(
-        File('${dir.path}/build/ai-scan-boxes/test-paid/cat-by-tree-sideways.png')
+        File('${dir.path}/build/ai-scan-boxes/test-paid/dog-on-a-rug-sideways.png')
             .existsSync(),
         isTrue);
   }, timeout: const Timeout(Duration(minutes: 2)));
@@ -272,14 +273,14 @@ void main() {
         EvalConfig(
           apiKey: _fakeKey,
           models: ['test/paid'],
-          photos: [cat, owl],
+          photos: [dog, elephant],
           language: 'de',
           partsOnCutouts: true,
           reportPath: '${dir.path}/build/ai-scan-parts-cutout.md',
           rawDir: '${dir.path}/build/ai-scan',
           overlayDir: base.overlayDir,
         ),
-        http: () => RecordingClient(_fakeOpenRouter(cat), _fakeKey));
+        http: () => RecordingClient(_fakeOpenRouter(dog), _fakeKey));
     final paid = runs.single;
     expect(paid.scans, isEmpty);
     expect(paid.parts.map((c) => c.failure), [null, 'AnalysisInvalidOutput']);
@@ -300,19 +301,19 @@ void main() {
     expect(report, contains('tail (joint → body)'));
     expect(report, isNot(contains(_fakeKey)));
     final raw = jsonDecode(File(
-            '${dir.path}/build/ai-scan/test-paid/cat-by-tree-sideways-parts.json')
+            '${dir.path}/build/ai-scan/test-paid/dog-on-a-rug-sideways-parts.json')
         .readAsStringSync()) as Map<String, Object?>;
     expect((raw['actors']! as List).single,
         containsPair('cutFrom', isA<String>()));
     expect(
-        File('${dir.path}/build/ai-scan-parts/test-paid/cat-by-tree-sideways-0.png')
+        File('${dir.path}/build/ai-scan-parts/test-paid/dog-on-a-rug-sideways-0.png')
             .existsSync(),
         isTrue);
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('the budget guard stops new requests', () async {
     final runs = await runEvaluation(config(budgetUsd: 0.001),
-        http: () => RecordingClient(_fakeOpenRouter(cat), _fakeKey));
+        http: () => RecordingClient(_fakeOpenRouter(dog), _fakeKey));
     final paid = runs.firstWhere((r) => r.model == 'test/paid');
     expect(paid.scans.map((c) => c.failure), [null, 'skipped: budget']);
     expect(paid.parts.every((c) => c.failure == 'skipped: budget'), isTrue);
@@ -331,13 +332,15 @@ void main() {
     });
 
     test('roles: the README judgement calls count either way', () {
-      final girl = truth.firstWhere((p) => p.name == 'girl-in-her-room');
-      final toy = girl.items.firstWhere((i) => i.name == 'toy');
-      final bed = girl.items.firstWhere((i) => i.name == 'bed');
-      expect(expectedRoles(girl.name, toy),
-          {DefaultRole.movable, DefaultRole.actor});
-      expect(expectedRoles(girl.name, bed), {DefaultRole.fixed});
-      expect(expectedRoles(girl.name, girl.actors.single), {DefaultRole.actor});
+      final tanks = truth.firstWhere((p) => p.name == 'sea-animals-in-tanks');
+      final rock = tanks.items.firstWhere((i) => i.name == 'rock');
+      final castle = tanks.items.firstWhere((i) => i.name == 'castle');
+      final plant = tanks.items.firstWhere((i) => i.name == 'sea plant');
+      expect(expectedRoles(tanks.name, rock),
+          {DefaultRole.movable, DefaultRole.fixed});
+      expect(expectedRoles(tanks.name, castle), {DefaultRole.movable});
+      expect(expectedRoles(tanks.name, plant), {DefaultRole.fixed});
+      expect(expectedRoles(tanks.name, tanks.actors.first), {DefaultRole.actor});
       for (final key in roleJudgementCalls.keys) {
         final [photo, item] = key.split('/');
         expect(

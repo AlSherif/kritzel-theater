@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import 'glow_tags.dart';
 import 'light_tags.dart';
 

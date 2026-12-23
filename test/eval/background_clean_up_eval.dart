@@ -35,7 +35,7 @@ import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../fixtures/drawings/synthetic.dart';
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'cut_out/cut_out_paths.dart';
 import 'cut_out/recorded_model.dart';
 
@@ -142,7 +142,7 @@ typedef LightSource = ({String name, String kind, NormBox box});
 /// `optional` entries named as a star.
 Map<String, List<LightSource>> removableLights() {
   final json =
-      jsonDecode(File('$realDir/lights.json').readAsStringSync()) as Map;
+      jsonDecode(File('$photosDir/lights.json').readAsStringSync()) as Map;
   NormBox box(List b) => (
         x0: (b[0] as num).toDouble(),
         y0: (b[1] as num).toDouble(),

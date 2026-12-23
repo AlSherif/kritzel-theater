@@ -27,7 +27,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart';
 
 // The free-model spike (plan free-scan-model-spike): do the free vision models on OpenRouter do

@@ -14,7 +14,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../../fixtures/drawings/synthetic.dart';
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 
 // The hole-filling evaluation (plan background-plates, T4; docs/evaluations/background-fill.md):
 // the remover's fill against Telea alone on synthetic cases (with thresholds) and on the real

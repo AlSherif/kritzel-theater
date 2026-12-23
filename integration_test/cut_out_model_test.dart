@@ -23,7 +23,7 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_con
 import 'package:kritzel_theater/features/drawings/scanning/data/imaging/opencv_paper.dart';
 
 import '../test/eval/cut_out/cut_out_paths.dart' show findingFor;
-import '../test/support/real_photos.dart';
+import '../test/support/test_photos.dart';
 import 'fixtures/real_photos.dart';
 import 'fixtures/real_scan_answers.dart';
 import 'fixtures/real_truth.dart';
@@ -35,7 +35,7 @@ import 'fixtures/real_truth.dart';
 /// the model cut every actor's finding (and every other finding with a box, except a
 /// background finding a background element already covers, as the cut assist leaves those out),
 /// at least 17 of the 18 actors pass the whole-figure
-/// check (`test/support/real_photos.dart`; the smaller copies differ from the full-size photos
+/// check (`test/support/test_photos.dart`; the smaller copies differ from the full-size photos
 /// the eval measures, so the device's exact count is reported), and the painted owl's figure
 /// holds none of the hearts. Times per photo and the peak memory go into the job summary.
 void main() {

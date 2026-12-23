@@ -20,7 +20,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../../../fixtures/drawings/synthetic.dart';
 import '../../../../integration_test/fixtures/real_photos.dart' show realPhotos;
 import '../../../../integration_test/fixtures/real_truth.dart' show realTruth;
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 import '../../../support/masks.dart';
 
 double iou(Mask a, Mask b) {

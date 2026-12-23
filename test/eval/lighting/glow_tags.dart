@@ -13,7 +13,7 @@ import 'dart:io';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 
-import '../../support/real_photos.dart' show NormBox;
+import '../../support/test_photos.dart' show NormBox;
 import 'light_tags.dart';
 
 /// The app's default vision model (`assets/ai_access/models.json`), as the scan sends it.

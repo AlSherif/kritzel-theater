@@ -9,7 +9,7 @@ import 'package:kritzel_theater/features/drawings/scanning/data/imaging/opencv_p
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 import '../../../support/synthetic_photo.dart';
 
 /// Paper finding and straightening with the real OpenCV (built from source by the dartcv4 hook

@@ -20,7 +20,7 @@ import 'package:kritzel_theater/features/drawings/review/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import 'cut_out_paths.dart';
 import 'hints.dart';
 

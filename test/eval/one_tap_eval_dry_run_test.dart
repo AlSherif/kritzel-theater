@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'one_tap_eval.dart';
 
@@ -24,7 +24,7 @@ http.Response _json(Object body, [int status = 200]) =>
 /// The default model's recorded scan answer for [photo], as the model wrote it.
 String _recordedScan(String photo) {
   final record = jsonDecode(
-      File('docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal/$photo.json')
+      File('$scanAnswersDir/$photo.json')
           .readAsStringSync()) as Map<String, Object?>;
   final raw = record['raw'];
   return raw is String ? raw : jsonEncode(raw);

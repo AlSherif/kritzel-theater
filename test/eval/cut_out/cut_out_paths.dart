@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Today's cut paths on the six real photos (plan cut-out-quality-spike, Decision 4), as the
-// review makes them, for the whole-figure check (`test/support/real_photos.dart`): the local
+// review makes them, for the whole-figure check (`test/support/test_photos.dart`): the local
 // presort, the seed taps, the cut assist with recorded scan answers, and the sprite `cutOut`
 // saves (what the stage shows). Offline: recorded answers only, no network.
 
@@ -20,21 +20,18 @@ import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import '../../support/sync_cutter.dart';
 
 /// Where the spike's local outputs go (gitignored).
 const cutOutBuildDir = 'build/eval/cut-out';
 
-/// The recorded scan answers (plan ai-scan-contract) the cut assist is measured with: the
-/// default first.
+/// The recorded scan answers (plan ai-scan-contract) the cut assist is measured with: only the
+/// default model's, recorded on the test photos (`scanAnswersDir`; plan replace-real-drawings:
+/// the other models' recordings were made on the real photos and are not in the repository).
 const recordedModels = [
   (dir: 'meta-muse-ember-1.1-minimal', label: 'Muse Ember 1.1 (default)'),
-  (dir: 'meta-muse-ember-1.1-free-minimal', label: 'Muse Ember 1.1 free'),
-  (dir: 'anthropic-claude-haiku-5.5-medium', label: 'Haiku 5.5'),
 ];
-
-const recordedDir = 'docs/evaluations/ai-scan';
 
 /// One photo as the review starts it: the straightened drawing, its working image and the
 /// local presort.
@@ -121,9 +118,12 @@ final class SheetRun {
   }
 }
 
-/// The recorded scan answer of [dir] for [photo], or null if it is missing or failed.
+/// The recorded scan answer of the model [dir] (one of [recordedModels]) for [photo], or null if
+/// it is missing or failed.
 DrawingAnalysis? recordedScan(String dir, String photo) =>
-    recordedScanIn('$recordedDir/$dir', photo);
+    dir == recordedModels.first.dir
+        ? recordedScanIn(scanAnswersDir, photo)
+        : null;
 
 /// The recorded scan answer in [folder] (any folder of `<photo>.json` files with the answer as
 /// `raw`, e.g. a free model's run of plan free-scan-model-spike) for [photo], or null.

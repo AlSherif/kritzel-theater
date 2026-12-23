@@ -11,7 +11,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../../fixtures/drawings/synthetic.dart';
 import '../../../support/candidate_outlines.dart';
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 
 /// Segmentation with the real OpenCV (built from source by the dartcv4 hook for the test host)
 /// against the synthetic set with known masks (quality bar of plan figure-segmentation) and the

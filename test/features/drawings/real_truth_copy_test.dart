@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../integration_test/fixtures/real_truth.dart';
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 
 /// The device copy of the real photos' ground truth matches expected.json, region points included
 /// (the copy is generated from it; plan cut-out-fix regenerated it with the points).

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/candidate_outlines.dart';
-import '../test/support/real_photos.dart';
+import '../test/support/test_photos.dart';
 import 'fixtures/real_photos.dart';
 import 'fixtures/real_truth.dart';
 

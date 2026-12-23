@@ -38,7 +38,7 @@ import '../../test/eval/cut_out/cut_out_paths.dart';
 import '../../test/eval/cut_out/recorded_model.dart';
 import '../../test/features/stories/writing/look_vocabulary_fixture.dart'
     show shippedVocabulary;
-import '../../test/support/real_photos.dart';
+import '../../test/support/test_photos.dart';
 import 'sample_polish.dart';
 import 'sample_recipe.dart';
 

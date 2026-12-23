@@ -1,0 +1,916 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "night-camp-with-moon",
+  "latencyMs": 4343,
+  "costUsd": 0.00095229,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3700,
+  "outputTokens": 2451,
+  "reasoningTokens": 359,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "Wiese bei Nacht mit Mond und Sternen",
+      "stageSetTitle": "Zelten unterm Sternenhimmel",
+      "summary": "Bei Nacht stehen ein Mädchen in einem roten Kleö und ein Junge in blauer Kleidung auf einer grünen Wiese. Davor ist ein Lagerfeuer, dahinter ein gelbes Zelt. Eine orange Katze sitzt daneben, und am dunkelblauen Himmel leuchten Mond und Sterne.",
+      "tags": {
+        "mood": [
+          "cosy",
+          "cheerful",
+          "calm",
+          "magical"
+        ],
+        "setting": [
+          "meadow",
+          "campsite",
+          "night"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "scribbly",
+          "playful"
+        ],
+        "technique": [
+          "felt_pen"
+        ],
+        "theme": [
+          "camping",
+          "friendship",
+          "night"
+        ]
+      },
+      "title": "Eine Nacht am Lagerfeuer"
+    },
+    "figures": [
+      {
+        "box": [
+          0.07,
+          0.06,
+          0.15,
+          0.21
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Mond",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Ein gelber, sichelförmiger Mond am dunklen Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sky",
+            "moon"
+          ],
+          "light": [
+            "moon"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Mond"
+      },
+      {
+        "box": [
+          0.28,
+          0.07,
+          0.32,
+          0.14
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "ein Stern",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein kleiner gelber Stern am dunkelblauen Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sky",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.47,
+          0.12,
+          0.51,
+          0.17
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "ein Stern",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein kleiner gelber Stern am dunkelblauen Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sky",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.58,
+          0.05,
+          0.64,
+          0.12
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "ein Stern",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein gelber Stern mit fünf Spitzen am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sky",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.77,
+          0.16,
+          0.81,
+          0.22
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "ein Stern",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein gelber Stern mit fünf Spitzen am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sky",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.89,
+          0.05,
+          0.94,
+          0.11
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "ein Stern",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein gelber Stern mit fünf Spitzen am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sky",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.33,
+          0.26,
+          0.55,
+          0.52
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Zelt",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein gelbes Dreieckszelt mit einer kleinen Öffnung in der Mitte.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "building",
+            "tent"
+          ],
+          "light": [],
+          "mood": [
+            "cosy",
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Zelt"
+      },
+      {
+        "box": [
+          0.14,
+          0.42,
+          0.28,
+          0.8
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "das Mädchen",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Mädchen mit rundem Kopf und rotem Kleid steht und lächelt. Sie hält eine kleine Laterne in der Hand.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "gentle",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cosy"
+          ],
+          "pose": [
+            "standing",
+            "held"
+          ]
+        },
+        "view": "front",
+        "what": "Mädchen in rotem Kleid"
+      },
+      {
+        "box": [
+          0.28,
+          0.55,
+          0.33,
+          0.64
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Laterne",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Eine kleine gelbe Laterne, die das Mädchen in der Hand hält.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "warm"
+          ],
+          "kind": [
+            "thing",
+            "lantern"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "cosy",
+            "magical"
+          ],
+          "pose": [
+            "held"
+          ]
+        },
+        "view": "front",
+        "what": "Laterne"
+      },
+      {
+        "box": [
+          0.52,
+          0.44,
+          0.79,
+          0.8
+        ],
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "der Junge",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Junge in blauer Kleidung mit struppigen Haaren steht und hält einen Stock ins Lagerfeuer.",
+        "tags": {
+          "character": [
+            "friendly",
+            "curious",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "boy"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "standing",
+            "held"
+          ]
+        },
+        "view": "front",
+        "what": "Junge mit Stock"
+      },
+      {
+        "box": [
+          0.83,
+          0.59,
+          0.97,
+          0.8
+        ],
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die Katze",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Eine orange Katze mit spitzen Ohren und langem Schwanz sitzt auf der Wiese.",
+        "tags": {
+          "character": [
+            "calm",
+            "gentle",
+            "friendly"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cosy"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "orange Katze"
+      },
+      {
+        "box": [
+          0.43,
+          0.6,
+          0.55,
+          0.8
+        ],
+        "colours": [
+          "orange",
+          "red",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "das Lagerfeuer",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Ein Feuer mit roten und orangefarbenen Flammen über gekreuzten Stöcken.",
+        "tags": {
+          "character": [],
+          "form": [
+            "jagged"
+          ],
+          "glow": [
+            "warm"
+          ],
+          "kind": [
+            "thing",
+            "campfire"
+          ],
+          "light": [
+            "fire"
+          ],
+          "mood": [
+            "cosy",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Lagerfeuer"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00095229,
+    "language": "de",
+    "drawing": {
+      "title": "Eine Nacht am Lagerfeuer",
+      "summary": "Bei Nacht stehen ein Mädchen in einem roten Kleö und ein Junge in blauer Kleidung auf einer grünen Wiese. Davor ist ein Lagerfeuer, dahinter ein gelbes Zelt. Eine orange Katze sitzt daneben, und am dunkelblauen Himmel leuchten Mond und Sterne.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:scribbly",
+        "style:playful",
+        "mood:cosy",
+        "mood:cheerful",
+        "mood:calm",
+        "mood:magical",
+        "theme:camping",
+        "theme:friendship",
+        "theme:night",
+        "setting:meadow",
+        "setting:campsite",
+        "setting:night",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Zelten unterm Sternenhimmel",
+      "setting": "Wiese bei Nacht mit Mond und Sternen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.07,
+          0.06,
+          0.15,
+          0.21
+        ],
+        "what": "Mond",
+        "name": "der Mond",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelber, sichelförmiger Mond am dunklen Himmel.",
+        "tags": [
+          "kind:sky",
+          "kind:moon",
+          "form:curved",
+          "mood:calm",
+          "mood:dreamy",
+          "light:moon",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.07,
+          0.32,
+          0.14
+        ],
+        "what": "Stern",
+        "name": "ein Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein kleiner gelber Stern am dunkelblauen Himmel.",
+        "tags": [
+          "kind:sky",
+          "kind:star",
+          "form:star_shaped",
+          "mood:dreamy",
+          "light:star",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.47,
+          0.12,
+          0.51,
+          0.17
+        ],
+        "what": "Stern",
+        "name": "ein Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein kleiner gelber Stern am dunkelblauen Himmel.",
+        "tags": [
+          "kind:sky",
+          "kind:star",
+          "form:star_shaped",
+          "mood:dreamy",
+          "light:star",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.58,
+          0.05,
+          0.64,
+          0.12
+        ],
+        "what": "Stern",
+        "name": "ein Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelber Stern mit fünf Spitzen am Himmel.",
+        "tags": [
+          "kind:sky",
+          "kind:star",
+          "form:star_shaped",
+          "mood:dreamy",
+          "light:star",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.77,
+          0.16,
+          0.81,
+          0.22
+        ],
+        "what": "Stern",
+        "name": "ein Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelber Stern mit fünf Spitzen am Himmel.",
+        "tags": [
+          "kind:sky",
+          "kind:star",
+          "form:star_shaped",
+          "mood:dreamy",
+          "light:star",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.89,
+          0.05,
+          0.94,
+          0.11
+        ],
+        "what": "Stern",
+        "name": "ein Stern",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelber Stern mit fünf Spitzen am Himmel.",
+        "tags": [
+          "kind:sky",
+          "kind:star",
+          "form:star_shaped",
+          "mood:dreamy",
+          "light:star",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.33,
+          0.26,
+          0.55,
+          0.52
+        ],
+        "what": "Zelt",
+        "name": "das Zelt",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Ein gelbes Dreieckszelt mit einer kleinen Öffnung in der Mitte.",
+        "tags": [
+          "kind:building",
+          "kind:tent",
+          "form:triangular",
+          "mood:cosy",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.14,
+          0.42,
+          0.28,
+          0.8
+        ],
+        "what": "Mädchen in rotem Kleid",
+        "name": "das Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit rundem Kopf und rotem Kleid steht und lächelt. Sie hält eine kleine Laterne in der Hand.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:round",
+          "mood:cheerful",
+          "mood:cosy",
+          "character:cheerful",
+          "character:gentle",
+          "character:friendly",
+          "pose:standing",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.28,
+          0.55,
+          0.33,
+          0.64
+        ],
+        "what": "Laterne",
+        "name": "die Laterne",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine kleine gelbe Laterne, die das Mädchen in der Hand hält.",
+        "tags": [
+          "kind:thing",
+          "kind:lantern",
+          "form:rectangular",
+          "mood:cosy",
+          "mood:magical",
+          "pose:held",
+          "light:lamp",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.52,
+          0.44,
+          0.79,
+          0.8
+        ],
+        "what": "Junge mit Stock",
+        "name": "der Junge",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "Ein Junge in blauer Kleidung mit struppigen Haaren steht und hält einen Stock ins Lagerfeuer.",
+        "tags": [
+          "kind:person",
+          "kind:boy",
+          "form:round",
+          "mood:cheerful",
+          "mood:curious",
+          "character:friendly",
+          "character:curious",
+          "character:cheerful",
+          "pose:standing",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.83,
+          0.59,
+          0.97,
+          0.8
+        ],
+        "what": "orange Katze",
+        "name": "die Katze",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "Eine orange Katze mit spitzen Ohren und langem Schwanz sitzt auf der Wiese.",
+        "tags": [
+          "kind:animal",
+          "kind:cat",
+          "form:triangular",
+          "mood:calm",
+          "mood:cosy",
+          "character:calm",
+          "character:gentle",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.43,
+          0.6,
+          0.55,
+          0.8
+        ],
+        "what": "Lagerfeuer",
+        "name": "das Lagerfeuer",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "red",
+          "yellow"
+        ],
+        "summary": "Ein Feuer mit roten und orangefarbenen Flammen über gekreuzten Stöcken.",
+        "tags": [
+          "kind:thing",
+          "kind:campfire",
+          "form:jagged",
+          "mood:cosy",
+          "mood:bright",
+          "light:fire",
+          "glow:warm"
+        ]
+      }
+    ]
+  }
+}

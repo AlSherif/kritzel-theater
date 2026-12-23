@@ -2,7 +2,7 @@
 // GENERATED from test/fixtures/drawings/real/expected.json (integration tests run on the device and
 // can't read the repository); test/features/drawings/real_truth_copy_test.dart checks it matches.
 
-import '../../test/support/real_photos.dart';
+import '../../test/support/test_photos.dart';
 
 /// The ground truth of the real photos (expected.json) as Dart, with the region points.
 final List<TruthPhoto> realTruth = [

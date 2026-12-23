@@ -8,10 +8,28 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/drawings/scanning/data/imaging/opencv_paper.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
-/// Ground truth for the owner's real photos (test/fixtures/drawings/real/expected.json, described
-/// in the README there) and the measured pass criteria built on it.
+/// Ground truth for the test photos (test/fixtures/drawings/photos/expected.json, described in the
+/// README there: made-up drawings, plan replace-real-drawings) and the measured pass criteria built
+/// on it.
 
-const realDir = 'test/fixtures/drawings/real';
+/// The committed made-up set: what `flutter test` and CI use.
+const committedPhotosDir = 'test/fixtures/drawings/photos';
+
+/// The photo folder every test, eval harness and spike tool reads: `KRITZEL_PHOTOS_DIR` (another
+/// folder of the same layout, e.g. the real drawings in the local, git-ignored `samples/real-set`;
+/// photos, expected.json, lights.json, mouths.json, scan-answers/, model-masks/) or the committed
+/// made-up set. A run on the real set writes its raw output only to `build/` or outside the
+/// repository (CLAUDE.md, "Kids' privacy").
+final String photosDir =
+    Platform.environment['KRITZEL_PHOTOS_DIR'] ?? committedPhotosDir;
+
+/// Whether [photosDir] is the committed made-up set (tests whose numbers are tuned to it skip
+/// otherwise).
+bool get onCommittedPhotos => photosDir == committedPhotosDir;
+
+/// The default model's recorded scan answers (Muse Ember 1.1 minimal), one `<photo>.json` per
+/// photo in the eval harness's raw answer format.
+final String scanAnswersDir = '$photosDir/scan-answers';
 
 /// A normalized box (0..1) as x0, y0, x1, y1.
 typedef NormBox = ({double x0, double y0, double x1, double y1});
@@ -76,7 +94,7 @@ final class TruthPhoto {
   /// The inanimate items and background elements (`items` in expected.json).
   final List<TruthItem> items;
 
-  Uint8List get photo => File('$realDir/$name.jpg').readAsBytesSync();
+  Uint8List get photo => File('$photosDir/$name.jpg').readAsBytesSync();
 
   /// The drawing as the app makes it: paper found, turned upright, straightened.
   Uint8List straightened() {
@@ -91,7 +109,7 @@ final class TruthPhoto {
 
 /// All photos of expected.json, in file order.
 List<TruthPhoto> loadTruth() =>
-    parseTruth(File('$realDir/expected.json').readAsStringSync());
+    parseTruth(File('$photosDir/expected.json').readAsStringSync());
 
 /// [source] (expected.json, version 1 or 2) as photos, in file order. Version 2 adds an optional
 /// `regions` object per actor (`head`, `middle`, `lower`, each `[x, y]`).

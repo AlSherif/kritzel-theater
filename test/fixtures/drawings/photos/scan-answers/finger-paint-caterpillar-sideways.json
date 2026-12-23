@@ -1,0 +1,521 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "finger-paint-caterpillar-sideways",
+  "latencyMs": 2466,
+  "costUsd": 0.00050534,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3955,
+  "outputTokens": 1123,
+  "reasoningTokens": 215,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "Wiese",
+      "stageSetTitle": "Die bunte Raupe auf der Wiese",
+      "summary": "Eine fröhliche, bunte Raupe kriecht über grünes Gras neben zwei Blumen. Darüber scheinen die gelbe Sonne und eine blaue Wolke, und ein roter Marienkäfer fliegt vorbei.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright",
+          "cute"
+        ],
+        "setting": [
+          "meadow"
+        ],
+        "style": [
+          "cute",
+          "colourful",
+          "simple",
+          "playful"
+        ],
+        "technique": [
+          "felt_pen",
+          "crayon"
+        ],
+        "theme": [
+          "animals",
+          "nature",
+          "friendship"
+        ]
+      },
+      "title": "Bunte Raupe und Marienkäfer"
+    },
+    "figures": [
+      {
+        "box": [
+          0.023,
+          0.378,
+          0.74,
+          0.815
+        ],
+        "colours": [
+          "red",
+          "green",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die bunte Raupe",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Eine lange Raupe mit rotem Kopf, schwarzen Fühlern und einem lächelnden Gesicht. Ihr Körper besteht aus grünen und gelben runden Teilen mit kleinen Beinen.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "curious"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "caterpillar"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "friendly"
+          ],
+          "pose": [
+            "walking"
+          ]
+        },
+        "view": "side_right",
+        "what": "bunte Raupe mit rotem Kopf"
+      },
+      {
+        "box": [
+          0.778,
+          0.202,
+          0.897,
+          0.362
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Marienkäfer",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner roter Marienkäfer mit schwarzem Kopf und schwarzen Punkten auf dem runden Rücken.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "curious",
+            "gentle"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "ladybird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "top",
+        "what": "roter Marienkäfer"
+      },
+      {
+        "box": [
+          0.0,
+          0.0,
+          0.19,
+          0.292
+        ],
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine gelbe Sonne mit kurzen orangefarbenen Strahlen in der oberen linken Ecke.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "rayed"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ],
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "gelbe Sonne"
+      },
+      {
+        "box": [
+          0.38,
+          0.03,
+          0.615,
+          0.215
+        ],
+        "colours": [
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die blaue Wolke",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Eine blaue Wolke aus mehreren runden Flecken am oberen Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "curved"
+          ],
+          "glow": [],
+          "kind": [
+            "nature",
+            "cloud"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute",
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "blaue Wolke"
+      },
+      {
+        "box": [
+          0.75,
+          0.54,
+          0.87,
+          0.912
+        ],
+        "colours": [
+          "pink",
+          "yellow",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die rosa Blume",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Eine Blume mit rosa Blütenblättern und gelber Mitte auf einem langen grünen Stiel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "heart_shaped"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "bright"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "rosa Blume"
+      },
+      {
+        "box": [
+          0.89,
+          0.588,
+          1.0,
+          0.925
+        ],
+        "colours": [
+          "blue",
+          "yellow",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die blaue Blume",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Eine Blume mit blauen Blütenblättern und gelber Mitte auf einem grünen Stiel am rechten Rand.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "bright"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "blaue Blume"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00050534,
+    "language": "de",
+    "drawing": {
+      "title": "Bunte Raupe und Marienkäfer",
+      "summary": "Eine fröhliche, bunte Raupe kriecht über grünes Gras neben zwei Blumen. Darüber scheinen die gelbe Sonne und eine blaue Wolke, und ein roter Marienkäfer fliegt vorbei.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "style:simple",
+        "style:playful",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:cute",
+        "theme:animals",
+        "theme:nature",
+        "theme:friendship",
+        "setting:meadow",
+        "technique:felt_pen",
+        "technique:crayon"
+      ],
+      "stageSetTitle": "Die bunte Raupe auf der Wiese",
+      "setting": "Wiese"
+    },
+    "figures": [
+      {
+        "box": [
+          0.023,
+          0.378,
+          0.74,
+          0.815
+        ],
+        "what": "bunte Raupe mit rotem Kopf",
+        "name": "die bunte Raupe",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "green",
+          "yellow"
+        ],
+        "summary": "Eine lange Raupe mit rotem Kopf, schwarzen Fühlern und einem lächelnden Gesicht. Ihr Körper besteht aus grünen und gelben runden Teilen mit kleinen Beinen.",
+        "tags": [
+          "kind:animal",
+          "kind:caterpillar",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "character:curious",
+          "pose:walking"
+        ]
+      },
+      {
+        "box": [
+          0.778,
+          0.202,
+          0.897,
+          0.362
+        ],
+        "what": "roter Marienkäfer",
+        "name": "der Marienkäfer",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein kleiner roter Marienkäfer mit schwarzem Kopf und schwarzen Punkten auf dem runden Rücken.",
+        "tags": [
+          "kind:animal",
+          "kind:ladybird",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:curious",
+          "character:gentle",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.0,
+          0.19,
+          0.292
+        ],
+        "what": "gelbe Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine gelbe Sonne mit kurzen orangefarbenen Strahlen in der oberen linken Ecke.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "form:rayed",
+          "mood:bright",
+          "mood:cheerful",
+          "mood:cute",
+          "light:sun",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.38,
+          0.03,
+          0.615,
+          0.215
+        ],
+        "what": "blaue Wolke",
+        "name": "die blaue Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Eine blaue Wolke aus mehreren runden Flecken am oberen Himmel.",
+        "tags": [
+          "kind:nature",
+          "kind:cloud",
+          "form:round",
+          "form:curved",
+          "mood:calm",
+          "mood:cute",
+          "mood:dreamy"
+        ]
+      },
+      {
+        "box": [
+          0.75,
+          0.54,
+          0.87,
+          0.912
+        ],
+        "what": "rosa Blume",
+        "name": "die rosa Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "yellow",
+          "green"
+        ],
+        "summary": "Eine Blume mit rosa Blütenblättern und gelber Mitte auf einem langen grünen Stiel.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:heart_shaped",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:bright",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.89,
+          0.588,
+          1.0,
+          0.925
+        ],
+        "what": "blaue Blume",
+        "name": "die blaue Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "yellow",
+          "green"
+        ],
+        "summary": "Eine Blume mit blauen Blütenblättern und gelber Mitte auf einem grünen Stiel am rechten Rand.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:bright",
+          "pose:growing"
+        ]
+      }
+    ]
+  }
+}

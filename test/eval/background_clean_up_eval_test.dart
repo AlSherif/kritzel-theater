@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'background_clean_up_eval.dart';
 
 /// The background clean-up spike's runs (plan background-clean-up-spike;

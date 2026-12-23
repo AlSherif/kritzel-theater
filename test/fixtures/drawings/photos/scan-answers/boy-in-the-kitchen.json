@@ -1,0 +1,939 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "boy-in-the-kitchen",
+  "latencyMs": 3896,
+  "costUsd": 0.00083784,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4080,
+  "outputTokens": 2048,
+  "reasoningTokens": 429,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "Küche",
+      "stageSetTitle": "Geburtstag in der Küche",
+      "summary": "Ein Kind steht fröhlich neben einem Tisch mit Geburtstagskuchen und Kerze. In der Küche sind Kühlschrank, Herd, Fenster mit Mond, Uhr und Regal mit Tassen zu sehen, und eine orange Katze steht daneben.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright",
+          "cute"
+        ],
+        "setting": [
+          "kitchen"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "line_drawing"
+        ],
+        "technique": [
+          "felt_pen",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "birthday",
+          "family",
+          "animals"
+        ]
+      },
+      "title": "Geburtstagskuchen in der Küche"
+    },
+    "figures": [
+      {
+        "box": [
+          0.385,
+          0.445,
+          0.755,
+          0.902
+        ],
+        "colours": [
+          "green",
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "das fröhliche Kind",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Kind mit runden Kopf, Strichhaaren, grünem Oberteil und blauen Hosen steht mit einem Arm hoch und dem anderen am Kuchen.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "Kind mit Geburtstagskuchen"
+      },
+      {
+        "box": [
+          0.74,
+          0.735,
+          0.947,
+          0.89
+        ],
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die orange Katze",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Eine orange Katze mit runden Körper, Ohren und hochstehendem Schwanz schaut nach vorne.",
+        "tags": {
+          "character": [
+            "curious",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "light": [],
+          "mood": [
+            "curious",
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "orange Katze"
+      },
+      {
+        "box": [
+          0.262,
+          0.575,
+          0.4,
+          0.728
+        ],
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Geburtstagskuchen",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Ein rosafarbener Kuchen mit Zackenlinie und einer leuchtenden Kerze auf einem kleinen Tisch.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "warm",
+            "optional"
+          ],
+          "kind": [
+            "food",
+            "cake"
+          ],
+          "light": [
+            "candle"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Geburtstagskuchen mit Kerze"
+      },
+      {
+        "box": [
+          0.202,
+          0.717,
+          0.462,
+          0.902
+        ],
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der kleine Tisch",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Ein einfacher Tisch mit brauner Tischplatte, auf dem der Kuchen steht.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "table"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "kleiner Tisch"
+      },
+      {
+        "box": [
+          0.0,
+          0.408,
+          0.183,
+          0.9
+        ],
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Kühlschrank",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein großer, hellblauer Kühlschrank mit zwei Türen am linken Bildrand.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "fridge"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Kühlschrank"
+      },
+      {
+        "box": [
+          0.9,
+          0.608,
+          1.0,
+          0.887
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Herd",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein Herd am rechten Rand mit Topf, Knöpfen und aufsteigendem Dampf.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "stove"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Herd mit Topf"
+      },
+      {
+        "box": [
+          0.398,
+          0.0,
+          0.527,
+          0.145
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Lampe",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Eine Deckenlampe mit gelben Lichtstrahlen, die nach unten leuchtet.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [
+            "golden",
+            "warm"
+          ],
+          "kind": [
+            "furniture",
+            "lamp"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Deckenlampe mit Licht"
+      },
+      {
+        "box": [
+          0.055,
+          0.118,
+          0.309,
+          0.297
+        ],
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Fenster",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein Fenster mit vier Scheiben, zwei blau ausgemalt, und einem gelben Mond oben rechts.",
+        "tags": {
+          "character": [],
+          "form": [
+            "square"
+          ],
+          "glow": [
+            "optional",
+            "white"
+          ],
+          "kind": [
+            "building",
+            "window"
+          ],
+          "light": [
+            "window"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Fenster mit Mond"
+      },
+      {
+        "box": [
+          0.22,
+          0.137,
+          0.269,
+          0.187
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Mond",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein kleiner gelber Halbmond im Fenster.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved"
+          ],
+          "glow": [
+            "golden",
+            "warm"
+          ],
+          "kind": [
+            "moon"
+          ],
+          "light": [
+            "moon"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "gelber Mond"
+      },
+      {
+        "box": [
+          0.485,
+          0.127,
+          0.63,
+          0.242
+        ],
+        "colours": [
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die Uhr",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "Eine runde Wanduhr mit Zeigern und kleinen Punkten an den Seiten.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "object",
+            "clock"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "runde Wanduhr"
+      },
+      {
+        "box": [
+          0.706,
+          0.103,
+          0.998,
+          0.275
+        ],
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Regal mit Tassen",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein Regal mit zwei Ebenen und fünf bunten Tassen in Rot, Blau, Gelb, Grün und Lila.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "shelf"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Regal mit bunten Tassen"
+      },
+      {
+        "box": [
+          0.698,
+          0.669,
+          0.836,
+          0.891
+        ],
+        "colours": [
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Stuhl",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Ein schmaler Stuhl neben der Katze, nur Rückenlehne und Bein sind gut zu sehen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "chair"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Stuhl"
+      },
+      {
+        "box": [
+          0.764,
+          0.913,
+          0.868,
+          0.956
+        ],
+        "colours": [
+          "red",
+          "brown",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Schüssel",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Eine kleine Schüssel auf dem braunen Boden in der rechten unteren Ecke.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "object",
+            "bowl"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "kleine Schüssel"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00083784,
+    "language": "de",
+    "drawing": {
+      "title": "Geburtstagskuchen in der Küche",
+      "summary": "Ein Kind steht fröhlich neben einem Tisch mit Geburtstagskuchen und Kerze. In der Küche sind Kühlschrank, Herd, Fenster mit Mond, Uhr und Regal mit Tassen zu sehen, und eine orange Katze steht daneben.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:line_drawing",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:cute",
+        "theme:birthday",
+        "theme:family",
+        "theme:animals",
+        "setting:kitchen",
+        "technique:felt_pen",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Geburtstag in der Küche",
+      "setting": "Küche"
+    },
+    "figures": [
+      {
+        "box": [
+          0.385,
+          0.445,
+          0.755,
+          0.902
+        ],
+        "what": "Kind mit Geburtstagskuchen",
+        "name": "das fröhliche Kind",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "blue",
+          "black"
+        ],
+        "summary": "Ein Kind mit runden Kopf, Strichhaaren, grünem Oberteil und blauen Hosen steht mit einem Arm hoch und dem anderen am Kuchen.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "character:cheerful",
+          "character:friendly",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.74,
+          0.735,
+          0.947,
+          0.89
+        ],
+        "what": "orange Katze",
+        "name": "die orange Katze",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "Eine orange Katze mit runden Körper, Ohren und hochstehendem Schwanz schaut nach vorne.",
+        "tags": [
+          "kind:animal",
+          "kind:cat",
+          "form:round",
+          "mood:curious",
+          "mood:cheerful",
+          "character:curious",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.262,
+          0.575,
+          0.4,
+          0.728
+        ],
+        "what": "Geburtstagskuchen mit Kerze",
+        "name": "der Geburtstagskuchen",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein rosafarbener Kuchen mit Zackenlinie und einer leuchtenden Kerze auf einem kleinen Tisch.",
+        "tags": [
+          "kind:food",
+          "kind:cake",
+          "form:rectangular",
+          "mood:cheerful",
+          "light:candle",
+          "glow:warm",
+          "glow:optional"
+        ]
+      },
+      {
+        "box": [
+          0.202,
+          0.717,
+          0.462,
+          0.902
+        ],
+        "what": "kleiner Tisch",
+        "name": "der kleine Tisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Ein einfacher Tisch mit brauner Tischplatte, auf dem der Kuchen steht.",
+        "tags": [
+          "kind:furniture",
+          "kind:table",
+          "form:rectangular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.408,
+          0.183,
+          0.9
+        ],
+        "what": "Kühlschrank",
+        "name": "der Kühlschrank",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "Ein großer, hellblauer Kühlschrank mit zwei Türen am linken Bildrand.",
+        "tags": [
+          "kind:furniture",
+          "kind:fridge",
+          "form:rectangular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.9,
+          0.608,
+          1.0,
+          0.887
+        ],
+        "what": "Herd mit Topf",
+        "name": "der Herd",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "Ein Herd am rechten Rand mit Topf, Knöpfen und aufsteigendem Dampf.",
+        "tags": [
+          "kind:furniture",
+          "kind:stove",
+          "form:rectangular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.398,
+          0.0,
+          0.527,
+          0.145
+        ],
+        "what": "Deckenlampe mit Licht",
+        "name": "die Lampe",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Eine Deckenlampe mit gelben Lichtstrahlen, die nach unten leuchtet.",
+        "tags": [
+          "kind:furniture",
+          "kind:lamp",
+          "form:triangular",
+          "mood:bright",
+          "light:lamp",
+          "glow:golden",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.055,
+          0.118,
+          0.309,
+          0.297
+        ],
+        "what": "Fenster mit Mond",
+        "name": "das Fenster",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "summary": "Ein Fenster mit vier Scheiben, zwei blau ausgemalt, und einem gelben Mond oben rechts.",
+        "tags": [
+          "kind:building",
+          "kind:window",
+          "form:square",
+          "mood:calm",
+          "light:window",
+          "glow:optional",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.22,
+          0.137,
+          0.269,
+          0.187
+        ],
+        "what": "gelber Mond",
+        "name": "der Mond",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein kleiner gelber Halbmond im Fenster.",
+        "tags": [
+          "kind:moon",
+          "form:curved",
+          "mood:calm",
+          "mood:dreamy",
+          "light:moon",
+          "glow:golden",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.485,
+          0.127,
+          0.63,
+          0.242
+        ],
+        "what": "runde Wanduhr",
+        "name": "die Uhr",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine runde Wanduhr mit Zeigern und kleinen Punkten an den Seiten.",
+        "tags": [
+          "kind:object",
+          "kind:clock",
+          "form:round",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.706,
+          0.103,
+          0.998,
+          0.275
+        ],
+        "what": "Regal mit bunten Tassen",
+        "name": "das Regal mit Tassen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "summary": "Ein Regal mit zwei Ebenen und fünf bunten Tassen in Rot, Blau, Gelb, Grün und Lila.",
+        "tags": [
+          "kind:furniture",
+          "kind:shelf",
+          "form:rectangular",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.698,
+          0.669,
+          0.836,
+          0.891
+        ],
+        "what": "Stuhl",
+        "name": "der Stuhl",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black"
+        ],
+        "summary": "Ein schmaler Stuhl neben der Katze, nur Rückenlehne und Bein sind gut zu sehen.",
+        "tags": [
+          "kind:furniture",
+          "kind:chair",
+          "form:long",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.764,
+          0.913,
+          0.868,
+          0.956
+        ],
+        "what": "kleine Schüssel",
+        "name": "die Schüssel",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "brown",
+          "black"
+        ],
+        "summary": "Eine kleine Schüssel auf dem braunen Boden in der rechten unteren Ecke.",
+        "tags": [
+          "kind:object",
+          "kind:bowl",
+          "form:oval",
+          "mood:neutral"
+        ]
+      }
+    ]
+  }
+}

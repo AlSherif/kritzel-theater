@@ -19,7 +19,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
 import 'ai_wishes_report.dart' show askedJson, wishesTable;
 import 'cut_out/cut_out_paths.dart';

@@ -1,0 +1,791 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "pencil-robots-sideways",
+  "latencyMs": 3866,
+  "costUsd": 0.00083084,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4045,
+  "outputTokens": 2035,
+  "reasoningTokens": 249,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "auf einem fremden Planeten im Weltall",
+      "stageSetTitle": "Freunde auf einem fremden Planeten",
+      "summary": "Ein Roboter und zwei freundliche Außerirdische stehen auf einem Planeten. Daneben steht ein kleines Roboter-Tierchen und eine Rakete. Am Himmel leuchten Sterne und ein Planet mit Ring.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "curious",
+          "friendly"
+        ],
+        "setting": [
+          "space",
+          "planet",
+          "outer space"
+        ],
+        "style": [
+          "simple",
+          "line_drawing",
+          "cute"
+        ],
+        "technique": [
+          "pencil"
+        ],
+        "theme": [
+          "space",
+          "robots",
+          "aliens",
+          "friendship",
+          "adventure"
+        ]
+      },
+      "title": "Roboter und Außerirdische im Weltall"
+    },
+    "figures": [
+      {
+        "box": [
+          0.005,
+          0.105,
+          0.295,
+          0.8
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Roboter",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "Ein großer, eckiger Roboter mit quadratischem Kopf, lächelndem Gesicht und Zackenarmen. Er hat Räder an den Füßen und Knöpfe auf dem Körper.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "robot",
+            "character"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Roboter"
+      },
+      {
+        "box": [
+          0.245,
+          0.235,
+          0.49,
+          0.8
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Alien mit Fühlern",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Außerirdischer mit rundem Kopf, zwei Fühlern und einem梯förmigen Körper. Er steht mit beiden Beinen auf dem Boden und streckt die Arme aus.",
+        "tags": {
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "alien",
+            "creature"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "curious"
+          ],
+          "pose": [
+            "standing",
+            "arms_out"
+          ]
+        },
+        "view": "front",
+        "what": "Außerirdischer mit Fühlern"
+      },
+      {
+        "box": [
+          0.475,
+          0.225,
+          0.685,
+          0.795
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Alien mit drei Augen",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein fröhlicher Außerirdischer mit großem rundem Kopf, drei Augen und einem Fühler mit Kreis. Er lächelt breit und hat mehrere dünne Beine.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "playful"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "alien",
+            "creature"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "Außerirdischer mit drei Augen"
+      },
+      {
+        "box": [
+          0.655,
+          0.555,
+          0.85,
+          0.795
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Roboter-Hund",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleines eckiges Tier mit quadratischem Kopf, einem Blitzzahn und vier kurzen Beinen. Es steht neben der Rakete.",
+        "tags": {
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "glow": [],
+          "kind": [
+            "robot",
+            "animal"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_right",
+        "what": "kleines Roboter-Tier"
+      },
+      {
+        "box": [
+          0.85,
+          0.195,
+          1.0,
+          0.715
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Rakete",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "Eine lange Rakete mit spitzer Spitze, zwei runden Fenstern und Flossen an den Seiten. Unten sind Striche, die aussehen wie Feuer beim Start.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long",
+            "pointed"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "vehicle",
+            "rocket"
+          ],
+          "light": [
+            "fire"
+          ],
+          "mood": [
+            "excited"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Rakete"
+      },
+      {
+        "box": [
+          0.33,
+          0.055,
+          0.495,
+          0.18
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Planet mit Ring",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Ein runder Planet am Himmel mit einem schrägen Ring darum.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "optional",
+            "white"
+          ],
+          "kind": [
+            "planet",
+            "space object"
+          ],
+          "light": [
+            "other_light"
+          ],
+          "mood": [
+            "dreamy",
+            "mysterious"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "Planet mit Ring"
+      },
+      {
+        "box": [
+          0.66,
+          0.11,
+          0.715,
+          0.18
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein fünfzackiger Stern am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "optional",
+            "white"
+          ],
+          "kind": [
+            "object",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.785,
+          0.26,
+          0.835,
+          0.33
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein kleiner fünfzackiger Stern am Himmel über der Rakete.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "optional",
+            "white"
+          ],
+          "kind": [
+            "object",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.0,
+          0.035,
+          0.045,
+          0.145
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Ein Stern am linken oberen Rand des Bildes.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "optional",
+            "white"
+          ],
+          "kind": [
+            "object",
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "Stern"
+      },
+      {
+        "box": [
+          0.24,
+          0.68,
+          0.285,
+          0.8
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Kleine Flagge",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Eine winzige Flagge auf einem Stiel, die im Boden steckt.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "object",
+            "flag"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_right",
+        "what": "kleine Flagge"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00083084,
+    "language": "de",
+    "drawing": {
+      "title": "Roboter und Außerirdische im Weltall",
+      "summary": "Ein Roboter und zwei freundliche Außerirdische stehen auf einem Planeten. Daneben steht ein kleines Roboter-Tierchen und eine Rakete. Am Himmel leuchten Sterne und ein Planet mit Ring.",
+      "tags": [
+        "style:simple",
+        "style:line_drawing",
+        "style:cute",
+        "mood:cheerful",
+        "mood:curious",
+        "mood:friendly",
+        "theme:space",
+        "theme:robots",
+        "theme:aliens",
+        "theme:friendship",
+        "theme:adventure",
+        "setting:space",
+        "setting:planet",
+        "setting:outer space",
+        "technique:pencil"
+      ],
+      "stageSetTitle": "Freunde auf einem fremden Planeten",
+      "setting": "auf einem fremden Planeten im Weltall"
+    },
+    "figures": [
+      {
+        "box": [
+          0.005,
+          0.105,
+          0.295,
+          0.8
+        ],
+        "what": "Roboter",
+        "name": "Roboter",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein großer, eckiger Roboter mit quadratischem Kopf, lächelndem Gesicht und Zackenarmen. Er hat Räder an den Füßen und Knöpfe auf dem Körper.",
+        "tags": [
+          "kind:robot",
+          "kind:character",
+          "form:rectangular",
+          "mood:cheerful",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.245,
+          0.235,
+          0.49,
+          0.8
+        ],
+        "what": "Außerirdischer mit Fühlern",
+        "name": "Alien mit Fühlern",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Außerirdischer mit rundem Kopf, zwei Fühlern und einem梯förmigen Körper. Er steht mit beiden Beinen auf dem Boden und streckt die Arme aus.",
+        "tags": [
+          "kind:alien",
+          "kind:creature",
+          "form:oval",
+          "mood:calm",
+          "mood:curious",
+          "character:friendly",
+          "character:curious",
+          "pose:standing",
+          "pose:arms_out"
+        ]
+      },
+      {
+        "box": [
+          0.475,
+          0.225,
+          0.685,
+          0.795
+        ],
+        "what": "Außerirdischer mit drei Augen",
+        "name": "Alien mit drei Augen",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein fröhlicher Außerirdischer mit großem rundem Kopf, drei Augen und einem Fühler mit Kreis. Er lächelt breit und hat mehrere dünne Beine.",
+        "tags": [
+          "kind:alien",
+          "kind:creature",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "character:cheerful",
+          "character:friendly",
+          "character:playful",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.655,
+          0.555,
+          0.85,
+          0.795
+        ],
+        "what": "kleines Roboter-Tier",
+        "name": "Roboter-Hund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleines eckiges Tier mit quadratischem Kopf, einem Blitzzahn und vier kurzen Beinen. Es steht neben der Rakete.",
+        "tags": [
+          "kind:robot",
+          "kind:animal",
+          "form:rectangular",
+          "form:square",
+          "mood:calm",
+          "mood:curious",
+          "character:friendly",
+          "character:curious",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.85,
+          0.195,
+          1.0,
+          0.715
+        ],
+        "what": "Rakete",
+        "name": "Rakete",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine lange Rakete mit spitzer Spitze, zwei runden Fenstern und Flossen an den Seiten. Unten sind Striche, die aussehen wie Feuer beim Start.",
+        "tags": [
+          "kind:vehicle",
+          "kind:rocket",
+          "form:long",
+          "form:pointed",
+          "mood:excited",
+          "pose:standing",
+          "light:fire",
+          "glow:optional",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.33,
+          0.055,
+          0.495,
+          0.18
+        ],
+        "what": "Planet mit Ring",
+        "name": "Planet mit Ring",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein runder Planet am Himmel mit einem schrägen Ring darum.",
+        "tags": [
+          "kind:planet",
+          "kind:space object",
+          "form:round",
+          "mood:dreamy",
+          "mood:mysterious",
+          "pose:floating",
+          "light:other_light",
+          "glow:optional",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.66,
+          0.11,
+          0.715,
+          0.18
+        ],
+        "what": "Stern",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein fünfzackiger Stern am Himmel.",
+        "tags": [
+          "kind:object",
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "pose:floating",
+          "light:star",
+          "glow:optional",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.785,
+          0.26,
+          0.835,
+          0.33
+        ],
+        "what": "Stern",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein kleiner fünfzackiger Stern am Himmel über der Rakete.",
+        "tags": [
+          "kind:object",
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "pose:floating",
+          "light:star",
+          "glow:optional",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.035,
+          0.045,
+          0.145
+        ],
+        "what": "Stern",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Ein Stern am linken oberen Rand des Bildes.",
+        "tags": [
+          "kind:object",
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "pose:floating",
+          "light:star",
+          "glow:optional",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.24,
+          0.68,
+          0.285,
+          0.8
+        ],
+        "what": "kleine Flagge",
+        "name": "Kleine Flagge",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "grey"
+        ],
+        "summary": "Eine winzige Flagge auf einem Stiel, die im Boden steckt.",
+        "tags": [
+          "kind:object",
+          "kind:flag",
+          "form:triangular",
+          "mood:neutral",
+          "pose:standing"
+        ]
+      }
+    ]
+  }
+}

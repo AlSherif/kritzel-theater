@@ -12,7 +12,7 @@ import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/parts_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'free_models_eval.dart';
 
 /// The free-model spike's dry run (plan free-scan-model-spike, T1): the JSON-mode body keeps
@@ -402,8 +402,7 @@ void main() {
     test(
         'recorded answers of the default model (strict mode, scan format 2) match',
         () {
-      final dir =
-          Directory('docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal');
+      final dir = Directory(scanAnswersDir);
       final files = dir
           .listSync()
           .whereType<File>()

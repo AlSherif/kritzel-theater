@@ -13,7 +13,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart'
     show FigureParts, PartFinding;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'mouths_eval.dart';
 
@@ -28,7 +28,7 @@ http.Response _json(Object body) => http.Response(jsonEncode(body), 200,
 
 String _recordedScan(String photo) {
   final record = jsonDecode(
-      File('docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal/$photo.json')
+      File('$scanAnswersDir/$photo.json')
           .readAsStringSync()) as Map<String, Object?>;
   final raw = record['raw'];
   return raw is String ? raw : jsonEncode(raw);

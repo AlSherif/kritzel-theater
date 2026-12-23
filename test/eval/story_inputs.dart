@@ -10,16 +10,14 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 
 // The story spike's inputs (plan story-generation-spike, Decision 1): stage sets built offline
 // from the six real photos with the default scan model's recorded answers
-// (`docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal/`), described as text the way a story
+// (`scanAnswersDir`), described as text the way a story
 // request would carry them. No network, no image is sent: the photos only give the sheets'
 // sizes (for the places on the stage) and, in the developer player's bundle, the cut-outs.
 
-/// The recorded scan answers the inputs are built from (the confirmed default model).
-const storyScanAnswers = 'docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal';
 
 /// A figure of the inputs: one finding of a photo's recorded scan answer, with the metadata the
 /// app keeps for it and where it stands on a stage that shows its photo contained and centred.
@@ -104,7 +102,7 @@ final class InputPhoto {
 List<InputPhoto> loadInputPhotos() => [
       for (final truth in loadTruth())
         () {
-          final file = File('$storyScanAnswers/${truth.name}.json');
+          final file = File('$scanAnswersDir/${truth.name}.json');
           final json =
               jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
           final analysis = parseScan(json['raw']! as Map<String, Object?>,

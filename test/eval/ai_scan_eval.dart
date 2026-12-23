@@ -30,10 +30,10 @@ import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dar
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 
 // The AI scan's evaluation (plan ai-scan-contract, Decision 7): the scan request and its parser
-// on the six real photos for several vision models, measured against expected.json, then the
+// on the test photos for several vision models, measured against expected.json, then the
 // parts request on every expected actor, drawn as overlays for the owner. The requests go through
 // the app's own gateway (`PolicyGateway`: kid-safe preamble, limits, output check) and client
 // (`OpenRouterClient`: `data_collection: deny`), with the key from the environment only; it is
@@ -325,39 +325,32 @@ Set<DefaultRole> expectedRoles(String photo, TruthActor target) {
   return target.kind == 'prop' ? {DefaultRole.movable} : {DefaultRole.fixed};
 }
 
-/// The judgement calls of test/fixtures/drawings/real/README.md: either role counts.
+/// The judgement calls of test/fixtures/drawings/photos/README.md: either role counts.
 final roleJudgementCalls = <String, Set<DefaultRole>>{
-  // "The small round toy figure by the TV stand may be an actor or a prop."
-  'girl-in-her-room/toy': {DefaultRole.movable, DefaultRole.actor},
-  // "the brown box the bunny peeks over (or background element)"
-  'animals-in-enclosures/box': {DefaultRole.movable, DefaultRole.fixed},
-  // "Props or decoration: three small red hearts."
-  for (final heart in ['heart top', 'heart left', 'heart right'])
-    'cat-by-tree-sideways/$heart': {DefaultRole.movable, DefaultRole.fixed},
-  // "props or decoration: three red hearts, the pink leaf, the black spider or star"
-  for (final item in [
-    'heart top left',
-    'heart bottom left',
-    'large heart',
-    'pink leaf',
-    'spider'
-  ])
-    'painted-owl-on-branch/$item': {DefaultRole.movable, DefaultRole.fixed},
-  // "Props or background elements: the picture frame …, the cupcake …, the small box …, the
-  // tick mark, the squiggle, the tree …"
-  for (final item in [
-    'picture frame',
-    'cupcake',
-    'flower pot',
-    'squiggle',
-    'tick mark',
-    'tree',
-    'wavy line'
-  ])
-    'pencil-princesses-sideways/$item': {
+  // "props or decoration: three balloons (red, yellow, blue) with strings, the black bird"
+  for (final item in ['red balloon', 'yellow balloon', 'blue balloon', 'bird'])
+    'painted-elephant-with-balloons/$item': {
       DefaultRole.movable,
       DefaultRole.fixed
     },
+  // "Props or background elements: the rocket, the planet with a ring, three stars, the small
+  // flag"
+  for (final item in [
+    'rocket',
+    'planet with a ring',
+    'star left',
+    'star middle',
+    'star right',
+    'flag'
+  ])
+    'pencil-robots-sideways/$item': {DefaultRole.movable, DefaultRole.fixed},
+  // "the rock the starfish looks over (or background element)"
+  'sea-animals-in-tanks/rock': {DefaultRole.movable, DefaultRole.fixed},
+  // "props or decoration: five yellow stars"
+  for (var i = 1; i <= 5; i++)
+    'night-camp-with-moon/star $i': {DefaultRole.movable, DefaultRole.fixed},
+  // "props or decoration: the orange scribble knot"
+  'tadpole-family/scribble knot': {DefaultRole.movable, DefaultRole.fixed},
 };
 
 NormBox toNormBox(NormRect r) => (x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1);
@@ -977,11 +970,11 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
   final out = StringBuffer()
     ..writeln('---')
     ..writeln('type: Evaluation')
-    ..writeln('title: "AI scan: vision models on the six real photos"')
+    ..writeln('title: "AI scan: vision models on the test photos"')
     ..writeln(
         'description: The AI scan request (one straightened drawing in; per figure a rough box, name, '
         'default role, orientation, size class, description and tags) and the parts request (one cut-out '
-        'figure in; its movable parts with attach points and links) run on the six real photos for '
+        'figure in; its movable parts with attach points and links) run on the test photos for '
         'several paid and free vision models through OpenRouter with data_collection deny; boxes measured '
         'against expected.json, roles, names and tags side by side, parts drawn as local overlays; cost '
         'and time per model.')
@@ -991,7 +984,7 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
         'generated: { by: test/eval/ai_scan_eval_test.dart, at: ${now.toIso8601String().split('.').first}Z }')
     ..writeln('---')
     ..writeln()
-    ..writeln('# AI scan: vision models on the six real photos')
+    ..writeln('# AI scan: vision models on the test photos')
     ..writeln('Status: measured $date with plan '
         '[ai-scan-contract](../plans/m3-ai-scan-2-ai-scan-contract.md) (T4 harness, run with a '
         'credit-limited key of the owner); findings and recommendation: T5.')
@@ -1009,7 +1002,7 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
         '${config.concurrency} models side by side.')
     ..writeln(
         '- **Boxes:** greedy one-to-one matching on box IoU against the actors and the items of '
-        '`test/fixtures/drawings/real/expected.json` (all targets together, best pairs first), at IoU ≥ 0.5 '
+        '`$photosDir/expected.json` (all targets together, best pairs first), at IoU ≥ 0.5 '
         'and ≥ 0.3. Recall counts every photo run, an invalid answer as nothing found. "Unmatched" are '
         'answer figures without a target at ≥ 0.3 (unlisted things, bad boxes, or no usable box: the '
         'parser keeps those figures without a box, owner 2026-12-15). Mean IoU over the matches '
@@ -1285,7 +1278,7 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
 
 /// The recorded scan whose findings the cut assist uses and whose name and "what" go along
 /// with each figure, as the app would have them after a scan with the default model.
-const cutoutScanDir = 'docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal';
+String get cutoutScanDir => scanAnswersDir;
 
 /// One expected actor as the app would send it: [sent] is the stored sprite laid on white and
 /// scaled exactly as `OpenRouterDrawingAnalyzer` prepares a `PartsInput`; [longSide] the

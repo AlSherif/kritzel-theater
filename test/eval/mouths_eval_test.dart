@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart'
     show PartsAsking;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
 import 'mouths_eval.dart';
 

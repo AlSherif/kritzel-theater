@@ -24,7 +24,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
     show DefaultRole;
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_figure_cutter.dart';
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart'
     show Cutout, PreparedPhoto, RecordingClient, actorCutouts;
 import 'cut_out/cut_out_paths.dart' show SheetRun;

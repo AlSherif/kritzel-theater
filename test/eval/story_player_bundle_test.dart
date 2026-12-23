@@ -18,7 +18,7 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import '../support/sync_cutter.dart';
 import 'story_effects_inventory.dart';
 import 'story_eval.dart' show inputsById;

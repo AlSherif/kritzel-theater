@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../integration_test/fixtures/real_scan_answers.dart';
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 
 /// The device copy of the default model's recorded scan answers matches the recordings in
 /// `docs/evaluations/ai-scan/meta-muse-ember-1.1-minimal/` (plan cut-out-fix).

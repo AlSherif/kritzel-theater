@@ -1,0 +1,811 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "street-with-cars-sideways",
+  "latencyMs": 3394,
+  "costUsd": 0.00062399,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3910,
+  "outputTokens": 1471,
+  "reasoningTokens": 97,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "eine Straße in der Stadt mit Häusern, Bäumen und Fahrzeugen",
+      "stageSetTitle": "Verkehr in der Stadt",
+      "summary": "Auf einer Straße in der Stadt stehen ein Haus mit rotem Dach und ein hohes lila Haus. Ein Baum, eine Straßenlaterne, die Sonne und eine Wolke sind zu sehen. Auf der Straße fahren ein rotes Auto und ein gelber Bus, während ein Kind mit dem Fahrrad fährt und ein Mädchen am Rand steht.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright"
+        ],
+        "setting": [
+          "street",
+          "city"
+        ],
+        "style": [
+          "colourful",
+          "playful"
+        ],
+        "technique": [
+          "felt_pen"
+        ],
+        "theme": [
+          "city traffic",
+          "street",
+          "vehicles"
+        ]
+      },
+      "title": "Straße in der Stadt"
+    },
+    "figures": [
+      {
+        "box": [
+          0.75,
+          0.0,
+          0.98,
+          0.26
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine gelbe Sonne mit Strahlen oben rechts im Bild.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden",
+            "warm"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Sonne"
+      },
+      {
+        "box": [
+          0.035,
+          0.005,
+          0.24,
+          0.15
+        ],
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Wolke",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Eine Wolke mit blauer Umrandung oben links im Bild.",
+        "tags": {
+          "character": [],
+          "form": [
+            "wavy",
+            "curved"
+          ],
+          "glow": [],
+          "kind": [
+            "cloud"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Wolke"
+      },
+      {
+        "box": [
+          0.45,
+          0.055,
+          0.545,
+          0.095
+        ],
+        "colours": [
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Eine kleine schwarze Well-Linie, wie ein Vogel in der Luft.",
+        "tags": {
+          "character": [],
+          "form": [
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "none",
+        "what": "kleiner Vogel"
+      },
+      {
+        "box": [
+          0.012,
+          0.208,
+          0.215,
+          0.588
+        ],
+        "colours": [
+          "red",
+          "yellow",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Haus mit rotem Dach",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Ein Haus mit rotem Dach, gelben Wänden, blauen Fenstern und einer braunen Tür.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "triangular"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "building",
+            "house"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "Haus mit rotem Dach"
+      },
+      {
+        "box": [
+          0.26,
+          0.158,
+          0.435,
+          0.618
+        ],
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das hohe Haus",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Ein hohes lila Haus mit vielen Fenstern.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "building",
+            "house"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "hohes lila Haus"
+      },
+      {
+        "box": [
+          0.442,
+          0.21,
+          0.628,
+          0.652
+        ],
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Baum",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein Baum mit großer grüner Krone und einem braunen Stamm.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "tree"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Baum"
+      },
+      {
+        "box": [
+          0.643,
+          0.295,
+          0.733,
+          0.655
+        ],
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Straßenlaterne",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Eine hohe schwarze Straßenlaterne mit einem kleinen gelben Licht.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "lamp",
+            "street lamp"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "side_right",
+        "what": "Straßenlaterne"
+      },
+      {
+        "box": [
+          0.072,
+          0.615,
+          0.29,
+          0.81
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "das rote Auto",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "Ein rotes Auto mit schwarzen Rädern auf der Straße.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "car"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "side_right",
+        "what": "rotes Auto"
+      },
+      {
+        "box": [
+          0.408,
+          0.635,
+          0.748,
+          0.905
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "der gelbe Bus",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "Ein gelber Bus mit Fenstern, in denen kleine lächelnde Gesichter sind, und schwarzen Rädern.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "bus"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "funny"
+          ],
+          "pose": []
+        },
+        "view": "side_right",
+        "what": "gelber Bus"
+      },
+      {
+        "box": [
+          0.808,
+          0.677,
+          1.0,
+          0.998
+        ],
+        "colours": [
+          "orange",
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein lächelndes Strichmännchen mit orangefarbenem Hemd fährt auf einem blauen Fahrrad.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "rectangular",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "side_right",
+        "what": "Kind auf Fahrrad"
+      },
+      {
+        "box": [
+          0.322,
+          0.825,
+          0.392,
+          0.998
+        ],
+        "colours": [
+          "purple",
+          "brown",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Mädchen mit braunen Haaren und einem lila Kleid steht lächelnd am Straßenrand und hält etwas an der Hand.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Mädchen"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00062399,
+    "language": "de",
+    "drawing": {
+      "title": "Straße in der Stadt",
+      "summary": "Auf einer Straße in der Stadt stehen ein Haus mit rotem Dach und ein hohes lila Haus. Ein Baum, eine Straßenlaterne, die Sonne und eine Wolke sind zu sehen. Auf der Straße fahren ein rotes Auto und ein gelber Bus, während ein Kind mit dem Fahrrad fährt und ein Mädchen am Rand steht.",
+      "tags": [
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:bright",
+        "theme:city traffic",
+        "theme:street",
+        "theme:vehicles",
+        "setting:street",
+        "setting:city",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Verkehr in der Stadt",
+      "setting": "eine Straße in der Stadt mit Häusern, Bäumen und Fahrzeugen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.75,
+          0.0,
+          0.98,
+          0.26
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne mit Strahlen oben rechts im Bild.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "light:sun",
+          "glow:golden",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.035,
+          0.005,
+          0.24,
+          0.15
+        ],
+        "what": "Wolke",
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine Wolke mit blauer Umrandung oben links im Bild.",
+        "tags": [
+          "kind:cloud",
+          "form:wavy",
+          "form:curved",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.45,
+          0.055,
+          0.545,
+          0.095
+        ],
+        "what": "kleiner Vogel",
+        "name": null,
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "Eine kleine schwarze Well-Linie, wie ein Vogel in der Luft.",
+        "tags": [
+          "kind:bird",
+          "form:wavy",
+          "mood:calm",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.012,
+          0.208,
+          0.215,
+          0.588
+        ],
+        "what": "Haus mit rotem Dach",
+        "name": "das Haus mit rotem Dach",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "yellow",
+          "brown"
+        ],
+        "summary": "Ein Haus mit rotem Dach, gelben Wänden, blauen Fenstern und einer braunen Tür.",
+        "tags": [
+          "kind:building",
+          "kind:house",
+          "form:rectangular",
+          "form:triangular",
+          "mood:cheerful",
+          "glow:optional",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.26,
+          0.158,
+          0.435,
+          0.618
+        ],
+        "what": "hohes lila Haus",
+        "name": "das hohe Haus",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "summary": "Ein hohes lila Haus mit vielen Fenstern.",
+        "tags": [
+          "kind:building",
+          "kind:house",
+          "form:rectangular",
+          "mood:calm",
+          "glow:optional",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.442,
+          0.21,
+          0.628,
+          0.652
+        ],
+        "what": "Baum",
+        "name": "der Baum",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "Ein Baum mit großer grüner Krone und einem braunen Stamm.",
+        "tags": [
+          "kind:plant",
+          "kind:tree",
+          "form:round",
+          "mood:calm",
+          "mood:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.643,
+          0.295,
+          0.733,
+          0.655
+        ],
+        "what": "Straßenlaterne",
+        "name": "die Straßenlaterne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "summary": "Eine hohe schwarze Straßenlaterne mit einem kleinen gelben Licht.",
+        "tags": [
+          "kind:lamp",
+          "kind:street lamp",
+          "form:long",
+          "form:thin",
+          "mood:calm",
+          "light:lamp",
+          "glow:optional",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.072,
+          0.615,
+          0.29,
+          0.81
+        ],
+        "what": "rotes Auto",
+        "name": "das rote Auto",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Ein rotes Auto mit schwarzen Rädern auf der Straße.",
+        "tags": [
+          "kind:vehicle",
+          "kind:car",
+          "form:rectangular",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.408,
+          0.635,
+          0.748,
+          0.905
+        ],
+        "what": "gelber Bus",
+        "name": "der gelbe Bus",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Ein gelber Bus mit Fenstern, in denen kleine lächelnde Gesichter sind, und schwarzen Rädern.",
+        "tags": [
+          "kind:vehicle",
+          "kind:bus",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:funny"
+        ]
+      },
+      {
+        "box": [
+          0.808,
+          0.677,
+          1.0,
+          0.998
+        ],
+        "what": "Kind auf Fahrrad",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "blue",
+          "black"
+        ],
+        "summary": "Ein lächelndes Strichmännchen mit orangefarbenem Hemd fährt auf einem blauen Fahrrad.",
+        "tags": [
+          "kind:person",
+          "form:rectangular",
+          "form:round",
+          "mood:cheerful",
+          "character:cheerful",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.322,
+          0.825,
+          0.392,
+          0.998
+        ],
+        "what": "Mädchen",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "brown",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit braunen Haaren und einem lila Kleid steht lächelnd am Straßenrand und hält etwas an der Hand.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:triangular",
+          "mood:cheerful",
+          "character:cheerful",
+          "character:friendly",
+          "pose:standing"
+        ]
+      }
+    ]
+  }
+}
