@@ -710,3 +710,7 @@ indirect source, the merged spike as four assess-and-adjust rounds, the budget, 
 `1c69bff9` (replace-real-drawings, PRs #190 and #191: the real material is local, the paths above are checked against
 it); self-review done; checked again with `isaqb-software-architect` in planning mode (H1–H7 folded in);
 submitted for the owner's approval.
+Approved by the owner on 2026-12-23 with Q1 "okay" (only the shadow area here, the plan "Shadows" right after),
+Q2 "leave it until plan B" (the scan's request and answer keep the word `light`; the app reads it as `lightsource`;
+the scan's wording changes and is measured once, in plan B) and Q3 "ok" (cast shadows by default from placed lights,
+for the plan "Shadows"), and the cap: "cap is ok" (0.80 USD).
