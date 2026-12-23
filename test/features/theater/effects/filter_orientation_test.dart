@@ -13,6 +13,7 @@ void main() {
     expect(identical(first, measureFilterFlip()), isTrue);
     expect(await first, (coordinates: 0.0, input: 0.0));
     expect(filterFlip, (coordinates: 0.0, input: 0.0));
-    expect(shaderFiltersWork, isFalse);
+    expect(gradeFilterWorks, isFalse);
+    expect(transitionFilterWorks, isFalse);
   });
 }

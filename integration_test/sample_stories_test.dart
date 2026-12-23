@@ -209,9 +209,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await tester.pump();
     }
-    final filters = 'shader filters work: $shaderFiltersWork, flip: '
-        '${await measureFilterFlip()}, grade by shader: '
-        '${editor().grade.usesShader}';
+    final filters = 'filter flip: ${await measureFilterFlip()}, grade filter '
+        'works: $gradeFilterWorks, transition filter works: '
+        '$transitionFilterWorks, grade by shader: ${editor().grade.usesShader}';
     debugPrint('editor stage: $filters');
     final editorShot = await binding.takeScreenshot('editor-stage-night');
     final editorUpright = await expectGradeUpright(

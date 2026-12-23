@@ -94,12 +94,15 @@ Future<({double pool, double mirrored})> expectGradeUpright(List<int> png,
       brightest = math.max(brightest, l);
     }
   }
-  expect(brightest - darkest, greaterThan(20),
-      reason: 'could not measure: the stage is blank in the screenshot '
-          '(brightness ${darkest.round()}..${brightest.round()}; $about)');
   final lit = brightness(pool.at.dy);
   final mirrored = brightness(mirroredY);
   image.dispose();
+  // The rings count too: a dark night may be even wherever the grid falls.
+  darkest = math.min(darkest, math.min(lit, mirrored));
+  brightest = math.max(brightest, math.max(lit, mirrored));
+  expect(brightest - darkest, greaterThan(20),
+      reason: 'could not measure: the stage is blank in the screenshot '
+          '(brightness ${darkest.round()}..${brightest.round()}; $about)');
   expect(lit, greaterThan(mirrored + 15),
       reason:
           'the light pool at ${pool.at} is darker ($lit) than its mirror image '
