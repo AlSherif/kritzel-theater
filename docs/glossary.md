@@ -14,7 +14,7 @@ clear. Columns:
 - **Code:** the type that holds it.
 
 A word marked **planned** is decided but not yet in the UI; until the change lands, the column also shows the
-current word. None is planned at the moment.
+current word. Planned: "Light source" / "Lichtquelle" (plan [effects-round-2](plans/m4-single-effects-round-2.md)).
 
 ## Images and figures (`drawings`)
 | English | German | Meaning | Code |
@@ -67,6 +67,11 @@ current word. None is planned at the moment.
 | Speaker cue | Wer spricht gerade? | How the speaking figure is marked: nothing, glow, wiggle, spotlight, breathe, hop. | `SpeakerCueStyle` |
 | Caption | Text auf der Bühne | Band at the bottom or speech bubble. | `CaptionStyle` |
 | Sample show | Beispiel-Theater | The built-in demo show. | `lib/app/demo/` |
+| Effects look | Wie sehen die Effekte aus? | Stage setting: effects drawn as the story chose (automatic), always as paper cut-outs, or always in crayon. | `EffectsLook` |
+| Weather looks | Wetterstimmung | Stage setting: the story's weather, season and mood colour the stage ("As the story says"), or no tints ("Off"; rain, snow, thunder and the night stay). | `WeatherLooks` |
+| Light (tag category); **planned:** Light source | Licht; **geplant:** Lichtquelle | What kind of light a figure is (sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light): it glows on stage and the writer can name it. Plan effects-round-2 renames the category `light:` to `lightsource:` and the label to "Light source" / "Lichtquelle", so it can't be confused with a light effect. | `TagCategory.light` (planned `lightsource`) |
+| Glow (tag category) | Leuchten | How a light glows: `optional` (only when the story says so) and a colour hint. | `TagCategory.glow` |
+| Effect, look, change of light, scene change | – (not shown as words) | Terms of the [effects catalog](effects-catalog.md): an *effect* plays on the stage or a figure (rain, sparkle, a bow); a *look* is a scene's weather, time of day, season and mood; a *change of light* (planned, `transition:*`) changes the time within a scene (night falls, a sunset); a *scene change* is how one scene turns into the next (cut, pan, fade, iris …). A *light effect* (planned, `light:*`) lights from a source; the *directed light* (`light` step) is a beam onto a target. | `StageEffectStep`, `SceneLook`, `SceneTransition`, `LightStep` |
 
 ## Settings and AI (`app`, `ai_access`)
 | English | German | Meaning | Code |
