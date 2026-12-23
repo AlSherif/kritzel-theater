@@ -2,7 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show TagCategory, TagSet;
+    show LightTags, TagCategory, TagSet;
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/field_row.dart';
@@ -80,7 +80,9 @@ class LightFields extends StatelessWidget {
                         // `optional` goes with one colour hint: a hint replaces the others.
                         for (final w in glow)
                           if (w != word &&
-                              (!on || word == _optional || w == _optional))
+                              (!on ||
+                                  word == LightTags.optionalWord ||
+                                  w == LightTags.optionalWord))
                             w,
                         if (on) word,
                       ])),
@@ -88,8 +90,6 @@ class LightFields extends StatelessWidget {
       ],
     );
   }
-
-  static const _optional = 'optional';
 
   /// The fixed words of [category], then the words of [words] outside the list (as written).
   static List<String> _shown(TagCategory category, List<String> words) => [

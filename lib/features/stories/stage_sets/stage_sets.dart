@@ -31,7 +31,6 @@ export 'domain/stage_set_drafts.dart' show DraftCutOut, DraftHint, draftHintOf;
 export 'domain/screen_lights.dart'
     show
         LightLookup,
-        LightWords,
         PlacedScreenLight,
         PlateScreenLight,
         ScreenLight,

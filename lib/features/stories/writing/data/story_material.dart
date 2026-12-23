@@ -105,14 +105,14 @@ final class StoryMaterial implements StoryRequestSource {
       if (facts.containsKey(ref)) continue;
       if (await factsOf(ref, drawings) case final f?) facts[ref] = f;
     }
-    final lights = <ScreenRef, List<LightWords>>{};
+    final lights = <ScreenRef, List<LightTags>>{};
     if (_lights case final lookup?) {
       for (final set in [...sets, ...choice.stageSets.map((c) => c.stageSet)]) {
         for (final screen in set.screens) {
           final found = await screenLights(screen, lookup);
           if (found.isEmpty) continue;
           lights[screenRefOf(set.id, screen.id)] = [
-            for (final l in found) (kind: l.kind, glow: l.glow),
+            for (final l in found) l.light,
           ];
         }
       }
@@ -257,6 +257,7 @@ FigureFacts factsOfEntry(
   final description = metadata?.description;
   final plate = figure.plate != null;
   final sizeClass = description?.sizeClass?.name;
+  final light = LightTags.of(description?.tags);
   return FigureFacts(
     name: figure.name,
     role: switch (figure.defaultRole) {
@@ -273,8 +274,8 @@ FigureFacts factsOfEntry(
       for (final tag in [...?description?.tags.prefixed, ...figure.tags])
         if (!_lightTag.hasMatch(tag)) tag,
     ],
-    light: description?.tags.words[TagCategory.light]?.firstOrNull,
-    glow: description?.tags.words[TagCategory.glow] ?? const [],
+    light: light?.kind,
+    glow: light?.glow ?? const [],
     looks: switch (figure.orientation.view) {
       FigureView.side => figure.orientation.drawnLook.name,
       FigureView.top => 'top',

@@ -1,40 +1,42 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
+
 import 'description_vocabulary.dart';
 import 'drawing_analysis.dart';
 import 'finding_match.dart';
 
 /// A light source the AI scan found that a drawing's background plate still shows (plan
-/// glow-tags, Decision 6): its [box] in the drawing (0..1), what [kind] of light it is (its
-/// first light word, as stored: `sun`, `lamp`, … or a word outside the list), its [glow] words
-/// (`optional`, a colour hint) and the [finding]'s index in the scan record. The stage lights it
-/// on the flat image (plan 5); the record stays the drawings' (ADR-0004).
+/// glow-tags, Decision 6): its [box] in the drawing (0..1), its [light] words (`resources`'
+/// one reading, [LightTags]: what [kind] of light it is, its first light word as stored, and
+/// its [glow] words) and the [finding]'s index in the scan record. The stage lights it on the
+/// flat image (plan 5); the record stays the drawings' (ADR-0004).
 final class DrawingLight {
-  DrawingLight(
-      {required this.box,
-      required this.kind,
-      List<String> glow = const [],
-      required this.finding})
-      : glow = List.unmodifiable(glow);
+  DrawingLight({required this.box, required this.light, required this.finding});
 
   final NormRect box;
-  final String kind;
-  final List<String> glow;
+  final LightTags light;
   final int finding;
 
+  /// What kind of light it is ([LightTags.kind]).
+  String get kind => light.kind;
+
+  /// Its glow words ([LightTags.glow]).
+  List<String> get glow => light.glow;
+
   /// Whether it glows only when the story says so.
-  bool get optional => glow.contains('optional');
+  bool get optional => light.optional;
 
   @override
   bool operator ==(Object other) =>
       other is DrawingLight &&
       other.box == box &&
-      other.kind == kind &&
-      other.finding == finding &&
-      other.glow.join('\n') == glow.join('\n');
+      other.light == light &&
+      other.finding == finding;
 
   @override
-  int get hashCode => Object.hash(box, kind, finding, Object.hashAll(glow));
+  int get hashCode => Object.hash(box, light, finding);
 
   @override
   String toString() => 'DrawingLight($kind $glow at $box, finding $finding)';
@@ -56,12 +58,11 @@ List<DrawingLight> plateLights(
   ]).values.toSet();
   return [
     for (final (i, f) in analysis.figures.indexed)
-      if (f.box case final box?
-          when f.lightWords.isNotEmpty &&
-              !cut.contains(i) &&
+      if ((f.box, LightTags.fromWords(f.lightWords, f.glowWords))
+          case (final box?, final light?)
+          when !cut.contains(i) &&
               !figures.any((figure) => _share(box, figure) >= heldShare))
-        DrawingLight(
-            box: box, kind: f.lightWords.first, glow: f.glowWords, finding: i),
+        DrawingLight(box: box, light: light, finding: i),
   ];
 }
 

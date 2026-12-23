@@ -23,16 +23,8 @@ final class LibraryLightLookup implements LightLookup {
   static const double screenAspect = 16 / 9;
 
   @override
-  Future<LightWords?> figureLight(FigureRef figure) async {
-    final tags =
-        (await _library.figureMetadata(FigureId(figure.id)))?.description?.tags;
-    final light = tags?.words[TagCategory.light];
-    if (tags == null || light == null || light.isEmpty) return null;
-    return (
-      kind: light.first,
-      glow: tags.words[TagCategory.glow] ?? const <String>[]
-    );
-  }
+  Future<LightTags?> figureLight(FigureRef figure) async => LightTags.of(
+      (await _library.figureMetadata(FigureId(figure.id)))?.description?.tags);
 
   @override
   Future<List<PlateScreenLight>> plateLights(FigureRef plate) async {
@@ -63,8 +55,7 @@ final class LibraryLightLookup implements LightLookup {
             top: sy(light.box.y0).clamp(0.0, 1.0),
             right: sx(light.box.x1).clamp(0.0, 1.0),
             bottom: sy(light.box.y1).clamp(0.0, 1.0),
-            kind: light.kind,
-            glow: light.glow,
+            light: light.light,
           ),
     ];
   }

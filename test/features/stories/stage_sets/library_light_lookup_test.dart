@@ -31,8 +31,7 @@ class _Catalog implements FigureCatalog {
   Future<List<DrawingLight>> lights(DrawingId id) async => [
         DrawingLight(
             box: NormRect(0, 0, 0.5, 0.5),
-            kind: 'lamp',
-            glow: const ['optional'],
+            light: LightTags('lamp', glow: const ['optional']),
             finding: 0),
       ];
 
@@ -81,8 +80,8 @@ void main() {
     expect(lamp.right, closeTo(0.5, 1e-9));
     expect(lamp.top, closeTo(top, 1e-9));
     expect(lamp.bottom, closeTo(top + h / 2, 1e-9));
-    expect(lamp.kind, 'lamp');
-    expect(lamp.glow, ['optional']);
+    expect(lamp.light.kind, 'lamp');
+    expect(lamp.light.glow, ['optional']);
     expect(await lookup.plateLights(const FigureRef('gone')), isEmpty);
   });
 }

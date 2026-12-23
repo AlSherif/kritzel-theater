@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
+
 import '../../library/library.dart' show StoryBrief;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart'
     show
-        LightWords,
         PlacedFigure,
         PlacedFigureId,
         PlateScreenBase,
@@ -108,7 +110,7 @@ final class StoryPlace {
 
   /// The screen's light sources in the stage's order (its plate's, then its light figures;
   /// plan lights-and-toolkit): what a lighting step names by kind and number.
-  final List<LightWords> lights;
+  final List<LightTags> lights;
 
   /// The screen's place in its stage set's path, 1 first.
   final int number;
@@ -327,7 +329,7 @@ StoryRequestBuild buildStoryRequest(
   List<StageSet> optionalStageSets = const [],
   List<FigureRef> optionalFigures = const [],
   LookChoices? looks,
-  Map<ScreenRef, List<LightWords>> lights = const {},
+  Map<ScreenRef, List<LightTags>> lights = const {},
   int limit = maxStoryInputCharacters,
 }) {
   final refs = <FigureRef>{
@@ -599,10 +601,7 @@ String _describe(
           '${d.role.name}; ${d.makesSounds ? 'speaks' : 'silent'}; '
           '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}; '
           '${d.summary ?? ''}; ${d.tags.join(', ')}'
-          '${d.light == null ? '' : '; a light: ${_lightText((
-                  kind: d.light!,
-                  glow: d.glow
-                ))}'}');
+          '${d.light == null ? '' : '; a light: ${_lightText(LightTags(d.light!, glow: d.glow))}'}');
     }
   }
   if (only != null) {
@@ -738,7 +737,7 @@ List<BackgroundFigure> figuresTakenFromBackground(
 
 /// A place's [lights] as text: `lamp; window 1 (optional); window 2`, a kind numbered only when
 /// it is there more than once.
-String describeLights(List<LightWords> lights) {
+String describeLights(List<LightTags> lights) {
   final counts = <String, int>{};
   for (final l in lights) {
     counts.update(lightKindWord(l.kind), (n) => n + 1, ifAbsent: () => 1);
@@ -750,19 +749,20 @@ String describeLights(List<LightWords> lights) {
         final kind = lightKindWord(l.kind);
         final n = seen.update(kind, (n) => n + 1, ifAbsent: () => 1);
         final name = counts[kind]! > 1 ? '$kind $n' : kind;
-        return _lightText((kind: name, glow: l.glow), named: true);
+        return _lightText(l, name: name);
       }(),
   ].join('; ');
 }
 
-String _lightText(LightWords light, {bool named = false}) {
-  final optional = light.glow.contains('optional');
+/// [light] as text: its kind as a lighting step names it ([name] when given), whether it is
+/// optional and its colour words (every glow word but `optional`).
+String _lightText(LightTags light, {String? name}) {
   final colour = [
     for (final g in light.glow)
-      if (g != 'optional') g
+      if (g != LightTags.optionalWord) g
   ];
-  return '${named ? light.kind : lightKindWord(light.kind)}'
-      '${optional ? ' (optional: glows only with a glow step)' : ''}'
+  return '${name ?? lightKindWord(light.kind)}'
+      '${light.optional ? ' (optional: glows only with a glow step)' : ''}'
       '${colour.isEmpty ? '' : ' (${colour.join(', ')})'}';
 }
 

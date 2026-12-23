@@ -35,8 +35,7 @@ class _Library implements FigureCatalog {
       ? [
           DrawingLight(
               box: NormRect(0.7, 0, 0.9, 0.3),
-              kind: 'sun',
-              glow: const [],
+              light: LightTags('sun'),
               finding: 2)
         ]
       : const [];
@@ -56,15 +55,13 @@ class _StageSets implements StageSetCatalog {
                   y: 0.3,
                   scale: 0.5,
                   facing: Facing.left,
-                  kind: 'sun',
-                  glow: const ['golden']),
+                  light: LightTags('sun', glow: const ['golden'])),
               PlateScreenLight(
                   left: 0.1,
                   top: 0.5,
                   right: 0.2,
                   bottom: 0.7,
-                  kind: 'window',
-                  glow: const ['optional']),
+                  light: LightTags('window', glow: const ['optional'])),
             ]
           : const [];
 
@@ -96,7 +93,7 @@ void main() {
             y: 0.2,
             scale: 0.4,
             facing: Facing.right,
-            kind: 'moon')
+            light: LightTags('moon'))
       ],
     });
     final [sun, window] = await images.lights(const DrawingRef('flat'));

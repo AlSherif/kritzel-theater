@@ -25,7 +25,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/ids.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/stored_analysis.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show TagCategory, TagSet;
+    show LightTags, TagCategory, TagSet;
 
 String fixture(String name) =>
     File('test/fixtures/drawings/records/$name.json').readAsStringSync().trim();
@@ -235,13 +235,11 @@ void main() {
       expect(lights, [
         DrawingLight(
             box: NormRect(0.7, 0, 1, 0.4),
-            kind: 'sun',
-            glow: ['golden'],
+            light: LightTags('sun', glow: const ['golden']),
             finding: 0),
         DrawingLight(
             box: NormRect(0.05, 0.3, 0.2, 0.45),
-            kind: 'window',
-            glow: ['optional', 'warm'],
+            light: LightTags('window', glow: const ['optional', 'warm']),
             finding: 4),
       ]);
       expect(lights.last.optional, isTrue);
