@@ -11,6 +11,7 @@ Architecture and code documentation of Kritzel-Theater. Start with the architect
 * [Plans](plans/) - implementation plans, kept as a record.
 * [Evaluations](evaluations/) - research and measured spikes that prepare an owner decision.
 * [Glossary](glossary.md) - the app's terms in English and German, what they mean and which code type holds them.
+* [Effects catalog](effects-catalog.md) - every effect, look, light, scene change and prop capability the stage has, with ids, settings and code, beside every wanted one with evidence and status.
 
 ## Sources
 
