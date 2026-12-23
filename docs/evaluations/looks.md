@@ -10,8 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T23:00:00Z }
 Status: built and measured 2026-12-21 with plan [looks-spike](../plans/m4-lighting-looks-1-looks-spike.md) (plan 1 of
 the batch "Lighting & looks"). Its defaults bind plans 2–6 unless the owner changes them before plan 3 starts
 (Decision 7); the owner's look at this page and the lab is optional ([Owner's review points](#owners-review-points)).
-Nothing here is wired into the show; plan 3 makes the parameters format v5, plan 4 ships the definitions. Plan 6
-(writer-looks) adds the writer's live check with the looks: [Written](#written-plan-writer-looks-2026-12-22).
+Plan 3 made the parameters format v5, plan 4 shipped the definitions and plan 5 the lights and the toolkit (all on the
+stage since 2026-12-22); plan 6 (writer-looks) added the writer's live check with the looks:
+[Written](#written-plan-writer-looks-2026-12-22). **Current state (2026-12-23):** the shipped looks are listed in the
+[effects catalog](../effects-catalog.md).
 
 ## Summary
 - **Definitions, not code:** every look of this page comes from six draft JSON files

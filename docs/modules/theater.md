@@ -107,8 +107,8 @@ and only then is the caption cleared and the next step started. `WaitStep` waits
 `StagePort.animate`; `StageEffectStep` and `StageEffectEnd` go to `StagePort.effect`, which completes after the
 step's own time (a lasting kind's 1 s fade-in, a sparkle's burst, an end at once) while a lasting effect plays on.
 The lighting steps of format v5 (`LookStep`, `GlowStep`, `FocusStep`, `LightStep`, `ParticlesStep`, `WashStep`,
-`LightingEnd`) and the stage effects thunder and rainbow go to `StagePort.effect` too; until plans scene-looks and
-lights-and-toolkit draw them, `TheaterGame` completes them at once.
+`LightingEnd`) and the stage effects thunder and rainbow go to `StagePort.effect` too; `SceneLookLayer`, `StageLights`
+and `LightingSteps` draw them (see "Looks" and "Lights"; a lighting step takes no time, a look step its pace).
 A figure effect's duration is exact (the mood's pace doesn't stretch it). The domain has no timers: every wait
 completes on the stage clock. A step this app version can't play (`OpaqueStep`, story format v4, ADR-0026) is skipped: it
 takes no time and makes no port call; the script's other steps play as written.
@@ -224,6 +224,11 @@ pinch beside the figures sizes the `selected` role). When the parent keeps the s
 figure goes back. The chosen role is outlined.
 
 ## Effects
+What the stage can show and what is wanted, with ids, settings and code paths, is listed in the
+[effects catalog](../effects-catalog.md); a change to effects, looks or lights updates it. Planned next:
+[effects-round-2](../plans/m4-single-effects-round-2.md) (open `category:word` effect ids, warm light from a source,
+changes of light, storms, format v6).
+
 The effects spike ([evaluation](../evaluations/effects.md), plan effects-spike) built stage and figure effects as Flame
 components (since plan theater-performance the part `effects`: the pure rules in `effects/domain/`, the components in
 `effects/presentation/`); the M4 script format change

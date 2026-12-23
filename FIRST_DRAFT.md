@@ -1837,6 +1837,72 @@ owner: "F6: sure why not. plan in all of the fixes as recommended".
 - Plan: [editor-scene-looks](docs/plans/m4-single-editor-scene-looks.md), after the review fixes and the part `maker`,
   before the M5 batch.
 
+### Effects round 2: open vocabulary, light sources, changes of light, storms, pieces and props (owner, 2026-12-23): **DECIDED, planned**
+After the effects spike's short summary, the owner asked (verbatim):
+> 1. all effects that use images or sprites should be modifiable by adding figures in the effects tab and marking them
+> for an effect (ideally tags). 2. every effect should have some modifiable parameters beside the possible
+> sprite/image - they need to be named well so the ai can use them at will. 3. try to orient the format and content on
+> what the story generators put out, so as to be most accurate and effective (where possible without other drawbacks -
+> ask me when in doubt) 4. please evaluate the findings and compile a list of new effects and features to add based on
+> the most commonly asked types
+
+The effect wishes evaluation (0 USD, 1,041 kept writer answers, counts in the
+[effects catalog](docs/effects-catalog.md)) asked seven questions. The owner's answers (verbatim; the bracketed notes
+say which question an answer refers to):
+> 1.Try to be as open as possible for new input always. warm light means light with warm colors: yellow, red tints etc.
+> it's probably always connected to something, where does the light come from? warm light can come from a lamp or fire
+> or the sun or a candle. it can be a directed or undirected or localized glow effect with warm color tint that can be
+> used for any of the above. if you need to create presets thats fine. Everything you create should be checked against
+> ai for real usage at some point. 2. transition day probably means it changes to daylight, which would imply being
+> dark before. sunset implies darkening with reddish orange tints or similar. i don'T care about migrations, we don'T
+> even have beta now. you have to analyze this with real stories and be as accurate as possible using tags
+> Transition:day-to-night, transition:naight-to-day, transtions:sunset (implies day to night). these would be changes in
+> the scenes color and lighting right, from what i can tell. 3. okay [colourful = a new many-colour palette] 4. alright
+> [settings as words after the effect's kind, not new schema fields] 5. this is good [tags for effect pieces] - we also
+> want to have sets of props for specific usages, we then also add figures that match the props automatically via
+> scan? we can allwo the ai scan to mark figures with those tags and then add them under props? similarly lightsoruces
+> should be marked similarly: lightsource:sun, :moon, :star etc. then we have a standardized tag structure for the
+> story writer to use and light effects could choose a source. Default sources maybe lightsource:scene or
+> lightsource:background, lightsource:sky? does that make sense? see what we can take from that for now and maybe plan
+> a new spike later to reevaluate with models for how they respond and use different effects, props, lights etc. with
+> marked light sources or just by using what's in the scene etc. 6. you need more options: strong wind, lightning
+> storm, rainstorm, snowstorm etc. mayb use the tag format again try to also find accurate aliases so that different
+> descriptions may also lead to the right effect. semantically it should be accurate and correct.
+
+And:
+> make sure documentation is up to date especially make a list of existing effects and props etc. and beside it or in
+> the same list, a list of requested desired props and effects - all with accurate descriptions - to track what we have
+> and where we potentially want to be.
+
+What follows from it:
+- **Open effect vocabulary.** Effects are tag-style ids, `category:word` (`weather:thunderstorm`, `light:candle`,
+  `transition:sunset`), with German and English aliases so that different descriptions lead to the right effect; an
+  unknown id plays as the nearest known one of its category and is reported, never dropped. Every effect has named
+  settings the writer writes as words after the id (strength, place, side, length, colour, and its own, such as a
+  light's source, shape, tint and flicker).
+- **Warm light** comes from a source: a candle, a fire, a lamp, the sun, the moon, or the whole scene or the sky; it
+  may be directed (a beam), undirected (a wash) or localized (a pool or a glow), always in warm colours, with presets.
+  It keeps the stage bright; darkness comes only from night or a change to night.
+- **Light sources are tagged** `lightsource:<word>` (the figure tag category formerly `light:`); the virtual sources are
+  `scene` (from everywhere, the default) and `sky` (from above). `lightsource:background` is not added unless the
+  owner wants it (plan effects-round-2, question 1: a lamp painted in a background is a light source of its own).
+- **Changes of light within a scene:** `transition:day-to-night`, `transition:night-to-day`, `transition:sunset` (day
+  to night through red-orange) and `transition:sunrise`, changes of the scene's colours and lighting; analysed against
+  the real stories first. Scene changes may go through a bright `day` or a `sunset` colour.
+- **Storms:** strong wind, thunderstorm, rainstorm, snowstorm and hailstorm as `weather:` ids with accurate aliases (a
+  bare "storm" / Sturm is a strong wind; a thunderstorm needs thunder or lightning).
+- **Colourful** is a new many-colour palette; yellow and orange join the colour words.
+- **Migrations:** not a concern before the beta (the owner); the story format still gets its version bump, schema and
+  migration as the project's rules ask, which keeps the sample and test stories playing.
+- **Pieces and props (later, plan B):** effects that draw sprites take figures marked with `effect:` tags in an
+  Effects tab; props are `prop:` figures, prop sets `prop-set:` (picnic, birthday, camping, pirate ship); the AI scan
+  may set these tags and the figures show under Props; then a spike on how models use effects, props and lights.
+- **Real use:** everything new is checked against the AI (a live check in plan effects-round-2, the later spike).
+- **Documentation:** the [effects catalog](docs/effects-catalog.md) lists what exists and what is wanted, with
+  evidence and status, and every plan that changes effects keeps it current.
+- Plan: [effects-round-2](docs/plans/m4-single-effects-round-2.md) (plan A), after the review fixes of "Lighting &
+  looks", before the M5 batch; plan B and the spike in `TASKS.md` (M5, before the beta).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

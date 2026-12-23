@@ -10,8 +10,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T09:00:00Z }
 Status: built and measured 2026-12-19 with plan [effects-spike](../plans/m4-story-foundations-3-effects-spike.md)
 (batch "Story foundations", 3/5). **Merged with the recommended looks and parameters** (owner, 2026-12-18, question 6:
 watching is non-blocking); the owner's later choices of look change only presentation code, never the parameters.
-Next: plan 4 ([script-format-change](../plans/m4-story-foundations-4-script-format-change.md)) puts the effect steps
-into the format and wires these components into the stage.
+Plan 4 ([script-format-change](../plans/m4-story-foundations-4-script-format-change.md)) put the effect steps into
+the format and wired these components into the stage (2026-12-19). **Current state (2026-12-23):** what plays today
+and what is wanted is listed in the [effects catalog](../effects-catalog.md); the next change is
+[effects-round-2](../plans/m4-single-effects-round-2.md).
 
 ## Summary
 - **What the stories asked for** (all 184 answers of the story spike): 171 `effect` steps (121 on the stage, 50 on a
