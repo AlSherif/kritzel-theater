@@ -19,6 +19,7 @@ uniform float uCover;   // 0..1
 uniform float uMode;    // 0 fade, 1 dissolve, 2 iris, 3 wipe
 uniform float uSoft;    // edge width 0..1
 uniform vec2 uCentre;   // the iris's centre (0..1); the wipe's direction
+uniform float uFlipY;   // 1: the filter input comes in upside down (filter_orientation.dart)
 
 uniform sampler2D uTexture;
 
@@ -43,10 +44,10 @@ float paper(vec2 p) {
 
 void main() {
   vec2 uv = FlutterFragCoord().xy / uSize;
-  // No y flip on OpenGL ES (dart:ui's ImageFilter.shader docs still ask for one): with Flutter
-  // 3.50's Impeller the filter input is the right way up on every backend, and a flip turned the
-  // stage upside down on OpenGL ES (plan editor-scene-looks; guarded on the Android emulator by
-  // integration_test/sample_stories_test.dart).
+  // The input's flip is measured on the device (filter_probe.frag), not assumed for OpenGL ES:
+  // the fixed flip dart:ui's docs ask for turned the stage upside down there with Flutter 3.50's
+  // Impeller (plan editor-scene-looks; guarded by integration_test/sample_stories_test.dart).
+  if (uFlipY > 0.5) uv.y = 1.0 - uv.y;
   // Stage units (1600 wide), so the grain keeps its size on any screen.
   vec2 p = uv * vec2(1600.0, 900.0);
   float s = max(uSoft, 0.005);

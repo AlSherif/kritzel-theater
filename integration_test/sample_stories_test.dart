@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
+import 'package:kritzel_theater/features/theater/effects/presentation/filter_orientation.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -198,6 +199,16 @@ void main() {
     final glowing = editor().lights.sources.where((s) => s.glows).length;
     debugPrint('editor stage: ${editor().lights.sources.length} drawn lights, '
         '$glowing glowing, corner ${editor().lights.corner != null}');
+    // The still stage's night has reached its darkness and its pools.
+    final graded = Stopwatch()..start();
+    while ((editor().grade.darkness - editor().grade.darknessTarget).abs() >
+            0.02 ||
+        editor().grade.pools.isEmpty) {
+      expect(graded.elapsed, lessThan(const Duration(seconds: 10)),
+          reason: 'the editor stage never reached its night');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+    }
     final editorShot = await binding.takeScreenshot('editor-stage-night');
     final editorUpright = await expectGradeUpright(
         editorShot,
@@ -205,7 +216,8 @@ void main() {
             of: editorStage, matching: find.byType(GameWidget<TheaterGame>))),
         tester.view.devicePixelRatio,
         editor().grade.pools);
-    debugPrint('editor stage upright: $editorUpright');
+    debugPrint('editor stage upright: $editorUpright, filter input flipped: '
+        '${await filterInputFlipped()}');
 
     // The show from this scene: the same night, graded the right way up.
     // The theater never settles: a plain tap.

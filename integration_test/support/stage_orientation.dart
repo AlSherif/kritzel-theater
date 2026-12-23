@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -9,7 +10,8 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
 
 /// Checks on a device screenshot that a graded stage is drawn the right way up (plan
 /// editor-scene-looks): the grade's light pool farthest from the stage's middle line is
-/// brighter where it belongs than at the same place mirrored top to bottom. The grade shader
+/// brighter where it belongs than at the same place mirrored top to bottom (measured on a ring
+/// inside the pool, around the light source's own glow). The grade shader
 /// samples its input by its own coordinates, which a graphics backend can turn upside down
 /// (Impeller on OpenGL ES did); a widget test can't see that, a device screenshot can.
 ///
@@ -30,36 +32,46 @@ Future<({double pool, double mirrored})> expectGradeUpright(List<int> png,
   final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
   final image = (await codec.getNextFrame()).image;
   final data = (await image.toByteData())!;
-  double brightness(double x, double y) {
-    // The mean brightness of a square a fifth of the pool's radius wide around (x, y).
-    final half = pool.radius / 10;
+  // The mean brightness on a ring around the pool's centre, at 0.55 of its radius: the pool's
+  // lit area, away from the light source's own glow, which is drawn over the grade the right
+  // way up whatever the grade does. Points off the stage are left out, at both places alike.
+  final ring = [
+    for (var k = 0; k < 12; k++)
+      ui.Offset(math.cos(k * math.pi / 6), math.sin(k * math.pi / 6)) *
+          (pool.radius * 0.55),
+  ].where((d) {
+    bool onStage(double x, double y) =>
+        x >= 0 &&
+        y >= 0 &&
+        x <= StageGeometry.width &&
+        y <= StageGeometry.height;
+    final x = pool.at.dx + d.dx;
+    return onStage(x, pool.at.dy + d.dy) && onStage(x, mirroredY + d.dy);
+  }).toList();
+  expect(ring.length, greaterThanOrEqualTo(3),
+      reason: 'the pool at ${pool.at} has too little of its ring on the stage');
+  double brightness(double y) {
     var sum = 0.0;
     var n = 0;
-    for (var dy = -2; dy <= 2; dy++) {
-      for (var dx = -2; dx <= 2; dx++) {
-        final sx = stage.left +
-            (x + dx * half / 2) / StageGeometry.width * stage.width;
-        final sy = stage.top +
-            (y + dy * half / 2) / StageGeometry.height * stage.height;
-        final px = (sx * devicePixelRatio).round();
-        final py = (sy * devicePixelRatio).round();
-        if (px < 0 || py < 0 || px >= image.width || py >= image.height) {
-          continue;
-        }
-        final o = (py * image.width + px) * 4;
-        sum += 0.2126 * data.getUint8(o) +
-            0.7152 * data.getUint8(o + 1) +
-            0.0722 * data.getUint8(o + 2);
-        n++;
-      }
+    for (final d in ring) {
+      final sx =
+          stage.left + (pool.at.dx + d.dx) / StageGeometry.width * stage.width;
+      final sy = stage.top + (y + d.dy) / StageGeometry.height * stage.height;
+      final px = (sx * devicePixelRatio).round();
+      final py = (sy * devicePixelRatio).round();
+      if (px < 0 || py < 0 || px >= image.width || py >= image.height) continue;
+      final o = (py * image.width + px) * 4;
+      sum += 0.2126 * data.getUint8(o) +
+          0.7152 * data.getUint8(o + 1) +
+          0.0722 * data.getUint8(o + 2);
+      n++;
     }
-    expect(n, greaterThan(0),
-        reason: 'the point ($x, $y) is off the screenshot');
+    expect(n, greaterThan(0), reason: 'the ring at y $y is off the screenshot');
     return sum / n;
   }
 
-  final lit = brightness(pool.at.dx, pool.at.dy);
-  final mirrored = brightness(pool.at.dx, mirroredY);
+  final lit = brightness(pool.at.dy);
+  final mirrored = brightness(mirroredY);
   image.dispose();
   expect(lit, greaterThan(mirrored + 15),
       reason:

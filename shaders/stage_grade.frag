@@ -40,6 +40,7 @@ uniform vec4 uSplitHi;    // rgb: the highlights' tone; a: -
 uniform vec4 uSky;        // rgb: the sky region's colour; a: how much
 uniform vec4 uSkyShape;   // the region's height (share of the stage), its soft share, how much brightness it keeps, -
 uniform vec4 uVig;        // a vignette: amount, then rgb of its colour
+uniform float uFlipY;     // 1: the filter input comes in upside down (filter_orientation.dart)
 
 uniform sampler2D uTexture;
 
@@ -67,10 +68,10 @@ float pool(vec4 p, vec2 uv) {
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 uv = frag / uSize;
-  // No y flip on OpenGL ES (dart:ui's ImageFilter.shader docs still ask for one): with Flutter
-  // 3.50's Impeller the filter input is the right way up on every backend, and a flip turned the
-  // stage upside down on OpenGL ES (plan editor-scene-looks; guarded on the Android emulator by
-  // integration_test/sample_stories_test.dart).
+  // The input's flip is measured on the device (filter_probe.frag), not assumed for OpenGL ES:
+  // the fixed flip dart:ui's docs ask for turned the stage upside down there with Flutter 3.50's
+  // Impeller (plan editor-scene-looks; guarded by integration_test/sample_stories_test.dart).
+  if (uFlipY > 0.5) uv.y = 1.0 - uv.y;
   vec4 c = texture(uTexture, uv);
   // Brightness of the un-premultiplied colour.
   vec3 rgb = c.a > 0.0 ? c.rgb / c.a : vec3(0.0);
