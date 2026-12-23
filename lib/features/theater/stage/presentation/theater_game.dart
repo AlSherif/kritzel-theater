@@ -8,7 +8,6 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
@@ -24,8 +23,10 @@ import 'figure_component.dart';
 import 'placeholder_sprite.dart';
 import 'scene_change.dart';
 import 'scene_drawings.dart';
+import 'stage_image_loading.dart';
 import 'lighting_steps.dart';
 import 'scene_look_layer.dart';
+import 'stage_lighting.dart';
 import 'stage_lights.dart';
 import 'stage_tween.dart';
 import 'stage_vignette.dart';
@@ -114,30 +115,20 @@ class TheaterGame extends FlameGame implements StagePort {
     mood: _storyMood,
   );
 
-  /// The drawn lights (plan lights-and-toolkit): the scene drawings' light sources glow, sky
-  /// bodies follow the time, the corner sky, the time's light and the speaker's light.
-  late final StageLights _lights = StageLights(
+  /// The drawn lights and the lighting steps of format v5 (plan lights-and-toolkit; review
+  /// "Lighting & looks" F6: their wiring lives in [StageLighting]).
+  late final StageLighting _lighting = StageLighting(
     grade: _grade,
-    lightsOf: (drawing) => _sceneLights[drawing] ?? const [],
-    figureLight: (figure) => _lightWords[figure],
-    figures: () => _onStage,
-    roleLight: (role) => _lightWords[_figureRefOf(role)],
-    lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
-  );
-
-  /// The lighting steps of format v5 (plan lights-and-toolkit, Decision 7).
-  late final LightingSteps _steps = LightingSteps(
-    lights: _lights,
     budget: effects.budget,
     sprite: (figure) => _sprites[figure]?.image,
     palette: () => [for (final c in _drawingColours(_scene)) c.argb],
     mood: _mood,
+    figures: () => _onStage,
+    figureOf: _figureRefOf,
+    lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
   );
-
-  /// The light sources of each scene drawing and the light words of each figure, read once
-  /// before the show.
-  final Map<DrawingRef, List<StageLightSource>> _sceneLights = {};
-  final Map<FigureRef, LightWords?> _lightWords = {};
+  late final StageLights _lights = _lighting.lights;
+  late final LightingSteps _steps = _lighting.steps;
 
   /// The main colours of the scene drawings (ARGB), read once before the show; absent or null =
   /// a paper scene's fallback colours.
@@ -176,8 +167,7 @@ class TheaterGame extends FlameGame implements StagePort {
     effects.reduceMotion = reduce;
     _change.reduceMotion = reduce;
     _looks.reduceMotion = reduce;
-    _lights.reduceMotion = reduce;
-    _steps.reduceMotion = reduce;
+    _lighting.reduceMotion = reduce;
     for (final figure in _onStage.values) {
       figure.reduceMotion = reduce;
     }
@@ -257,8 +247,7 @@ class TheaterGame extends FlameGame implements StagePort {
     if (next == _style) return;
     _style = next;
     _looks.style = next;
-    _lights.style = next;
-    _steps.style = next;
+    _lighting.style = next;
     if (next == EffectStyle.crayon) {
       await _loadCrayonLight();
     } else {
@@ -275,8 +264,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// Without it the stage plays no looks (the editor's views, tests).
   void useLooks(LookCatalog catalog, {bool weatherLooks = true}) {
     _looks.use(catalog, weatherLooks: weatherLooks);
-    _lights.use(catalog);
-    _steps.catalog = catalog;
+    _lighting.use(catalog);
   }
 
   /// The scene look playing now (tests and the probe).
@@ -321,12 +309,7 @@ class TheaterGame extends FlameGame implements StagePort {
     _looks
       ..reduceMotion = _reduceMotion
       ..style = _style;
-    _lights
-      ..reduceMotion = _reduceMotion
-      ..style = _style
-      ..stepPools = (() => _steps.pools)
-      ..stepShade = (() => _steps.shade);
-    _steps
+    _lighting
       ..reduceMotion = _reduceMotion
       ..style = _style;
     // The grade holds what the looks colour: the scenery (a letterboxed drawing's paper
@@ -358,7 +341,7 @@ class TheaterGame extends FlameGame implements StagePort {
     _drawings.request(first);
     await Future.wait([
       for (final figure in _roleFigures())
-        _loadSprite(() => _figureBytes(figure))
+        decodeSprite(() => _figureBytes(figure))
             .then((sprite) => _keep(sprite, () => _sprites[figure] = sprite)),
       for (final drawing in _sceneDrawings())
         _images.palette(drawing).then((colours) => _palettes[drawing] = colours,
@@ -374,79 +357,22 @@ class TheaterGame extends FlameGame implements StagePort {
     }
   }
 
-  /// The scenery images [scene] shows: its backdrop's and its travel tile's (drawings, and canvas
-  /// item figures that are not cast sprites).
-  Set<SceneryImage> _sceneryOf(Scene? scene) {
-    if (scene == null) return const {};
-    final cast = {for (final member in _cast.values) member.figure};
-    return {
-      for (final backdrop in [
-        scene.backdrop,
-        if (scene.travel case final travel?) travel.tile,
-      ])
-        ...switch (backdrop) {
-          ImageBackdrop(:final drawing) => [drawingImage(drawing)],
-          ScreenBackdrop() => const <SceneryImage>[],
-          CanvasBackdrop(:final items) => [
-              for (final item in items)
-                if (!cast.contains(item.figure)) figureImage(item.figure),
-            ],
-        },
-    };
-  }
+  /// The scenery images [scene] shows (its backdrop's and its travel tile's).
+  Set<SceneryImage> _sceneryOf(Scene? scene) =>
+      sceneryOf(scene, {for (final member in _cast.values) member.figure});
 
   /// Every figure a role plays with: cast figures, placements' figures, transformations' figures.
-  Set<FigureRef> _roleFigures() {
-    final found = {for (final member in _cast.values) member.figure};
-    void walk(List<TimelineStep> steps) {
-      for (final step in steps) {
-        switch (step) {
-          case TransformStep(:final to):
-            found.add(to);
-          // A custom particle's cut-out (plan lights-and-toolkit).
-          case ParticlesStep(spec: ParticleSpec(:final sprite?)):
-            found.add(sprite);
-          case TogetherStep(:final steps):
-            walk(steps);
-          default:
-            break;
-        }
-      }
-    }
+  Set<FigureRef> _roleFigures() => roleFiguresOf(
+      [for (final member in _cast.values) member.figure], _scenes);
 
-    for (final scene in _scenes) {
-      for (final placement in scene.onStage) {
-        if (placement.figure case final figure?) found.add(figure);
-      }
-      walk([...?scene.travel?.during, ...scene.timeline]);
-    }
-    return found;
-  }
-
-  /// The scene drawings' light sources (their tiles' included) and the sprites of their light
-  /// layers (small; kept for the stage's lifetime like the cast's).
+  /// The scene drawings' light sources and the sprites of their light layers (small; kept for
+  /// the stage's lifetime like the cast's).
   Future<void> _loadLights() async {
-    final drawings = {
-      for (final scene in _scenes)
-        for (final backdrop in [
-          scene.backdrop,
-          if (scene.travel case final travel?) travel.tile,
-        ])
-          if (backdrop case ImageBackdrop(:final drawing)) drawing,
-    };
-    await Future.wait([
-      for (final drawing in drawings)
-        _images.lights(drawing).then((lights) => _sceneLights[drawing] = lights,
-            onError: (Object _) => _sceneLights[drawing] = const []),
-    ]);
-    final layers = {
-      for (final lights in _sceneLights.values)
-        for (final light in lights)
-          if (light case LayerLight(:final figure)) figure,
-    }..removeAll(_roleFigures());
+    final layers = (await _lighting.load(_scenes, _images))
+      ..removeAll(_roleFigures());
     await Future.wait([
       for (final figure in layers)
-        _loadSprite(() => _figureBytes(figure))
+        decodeSprite(() => _figureBytes(figure))
             .then((sprite) => _keep(sprite, () => _sprites[figure] = sprite)),
     ]);
   }
@@ -462,16 +388,16 @@ class TheaterGame extends FlameGame implements StagePort {
       _scenes.isEmpty ? null : _scenes[(index + 1) % _scenes.length];
 
   Future<Sprite?> _decodeScenery(SceneryImage image) => image.drawing
-      ? _loadSprite(() => _images.drawing(DrawingRef(image.id)),
+      ? decodeSprite(() => _images.drawing(DrawingRef(image.id)),
           maxSide: maxDrawingSide)
-      : _loadSprite(() => _figureBytes(FigureRef(image.id)));
+      : decodeSprite(() => _figureBytes(FigureRef(image.id)));
 
   /// The sprite bytes of [figure]; notes its orientation.
   Future<Uint8List?> _figureBytes(FigureRef figure) async {
     final image = await _images.figure(figure);
     if (image != null) {
       _orientations[figure] = image.orientation;
-      _lightWords[figure] = image.light;
+      _lighting.noteFigure(figure, image.light);
       if (image.mouth case final mouth?) _mouths[figure] = mouth;
     }
     return image?.bytes;
@@ -551,36 +477,6 @@ class TheaterGame extends FlameGame implements StagePort {
       sprite?.image.dispose();
     } else {
       store();
-    }
-  }
-
-  /// Decodes the image [bytes] gives, at most [maxSide] pixels on its longer side.
-  Future<Sprite?> _loadSprite(Future<Uint8List?> Function() bytes,
-      {int? maxSide}) async {
-    ui.ImageDescriptor? descriptor;
-    ui.Codec? codec;
-    try {
-      final data = await bytes();
-      if (data == null) return null;
-      if (maxSide == null) return Sprite(await decodeImageFromList(data));
-      final buffer = await ui.ImmutableBuffer.fromUint8List(data);
-      try {
-        descriptor = await ui.ImageDescriptor.encoded(buffer);
-      } finally {
-        buffer.dispose();
-      }
-      final factor = math.min(
-          1.0, maxSide / math.max(descriptor.width, descriptor.height));
-      codec = await descriptor.instantiateCodec(
-        targetWidth: math.max(1, (descriptor.width * factor).round()),
-        targetHeight: math.max(1, (descriptor.height * factor).round()),
-      );
-      return Sprite((await codec.getNextFrame()).image);
-    } on Object {
-      return null; // A missing or broken image shows the placeholder (or plain paper).
-    } finally {
-      codec?.dispose();
-      descriptor?.dispose();
     }
   }
 
@@ -988,12 +884,7 @@ class TheaterGame extends FlameGame implements StagePort {
         figureOrientation: (figure) =>
             _orientations[figure] ?? SpriteOrientation.sideRight,
         drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
-        layers: switch (backdrop) {
-          ImageBackdrop(:final drawing) => [
-              ...?_sceneLights[drawing]?.whereType<LayerLight>(),
-            ],
-          _ => const [],
-        },
+        layers: _lighting.layerLights(backdrop),
       );
 
   @override
