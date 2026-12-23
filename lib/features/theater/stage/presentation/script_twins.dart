@@ -2,10 +2,14 @@
 
 import 'package:kritzel_theater/features/stories/stories.dart' as script
     show
+        FigureEffectKind,
         FocusKind,
         ParticleShape,
         ParticleSource,
         ParticlesKind,
+        StageEffectKind,
+        StoryMood,
+        StoryStyle,
         WashBlend,
         WashMotion,
         WashRegion;
@@ -13,6 +17,9 @@ import 'package:kritzel_theater/features/stories/stories.dart' as script
 import '../../effects/effects.dart'
     show
         DirectedKind,
+        EffectKind,
+        EffectMood,
+        EffectStyle,
         FocusHint,
         ParticleSource,
         ToolkitShape,
@@ -20,10 +27,65 @@ import '../../effects/effects.dart'
         WashMotion,
         WashRegion;
 
-// The theater's twins of the script's lighting enums (review "Lighting & looks", F8): each an
+// The theater's twins of the script's enums (review "Lighting & looks", F8): each an
 // exhaustive `switch` without a default, so a value added on the script's side fails the
-// theater's build, not the show. `lighting_steps.dart` plays the steps through them;
+// theater's build, not the show. `lighting_steps.dart` plays the lighting steps through them,
+// `theater_game.dart` the mood, the style and the effect kinds;
 // test/features/theater/stage/twin_enums_test.dart maps every value.
+
+/// The effects' pace and colours for the story's [mood].
+EffectMood effectMoodOf(script.StoryMood mood) => switch (mood) {
+      script.StoryMood.calm => EffectMood.calm,
+      script.StoryMood.cheerful => EffectMood.cheerful,
+      script.StoryMood.exciting => EffectMood.exciting,
+      script.StoryMood.spookyButKind => EffectMood.spookyButKind,
+    };
+
+/// The effects' look for the story's [style].
+EffectStyle effectStyleOf(script.StoryStyle style) => switch (style) {
+      script.StoryStyle.paper => EffectStyle.paper,
+      script.StoryStyle.crayon => EffectStyle.crayon,
+    };
+
+/// The story's style the effects play in ([style]'s way back).
+script.StoryStyle storyStyleOf(EffectStyle style) => switch (style) {
+      EffectStyle.paper => script.StoryStyle.paper,
+      EffectStyle.crayon => script.StoryStyle.crayon,
+    };
+
+/// The figure effect a figure effect step's [kind] plays. `rest` is no effect: the stage
+/// returns the figure from a kept pose itself, so asking for it is an error it never reaches.
+EffectKind effectKindOf(script.FigureEffectKind kind) => switch (kind) {
+      script.FigureEffectKind.bow => EffectKind.bow,
+      script.FigureEffectKind.stretch => EffectKind.stretch,
+      script.FigureEffectKind.squash => EffectKind.squash,
+      script.FigureEffectKind.tilt => EffectKind.tilt,
+      script.FigureEffectKind.shake => EffectKind.shake,
+      script.FigureEffectKind.wobble => EffectKind.wobble,
+      script.FigureEffectKind.hop => EffectKind.hop,
+      script.FigureEffectKind.fallOver => EffectKind.fallOver,
+      script.FigureEffectKind.grow => EffectKind.grow,
+      script.FigureEffectKind.shrink => EffectKind.shrink,
+      script.FigureEffectKind.rest => throw ArgumentError.value(
+          kind, 'kind', 'rest returns a figure from a kept pose'),
+    };
+
+/// The stage effect a stage effect step's [kind] plays. Thunder and the rainbow play as scene
+/// looks (`SceneLookLayer` takes them first), so asking for them is an error the stage never
+/// reaches.
+EffectKind effectKindOfStage(script.StageEffectKind kind) => switch (kind) {
+      script.StageEffectKind.sparkle => EffectKind.sparkle,
+      script.StageEffectKind.night => EffectKind.night,
+      script.StageEffectKind.day => EffectKind.day,
+      script.StageEffectKind.light => EffectKind.light,
+      script.StageEffectKind.rain => EffectKind.rain,
+      script.StageEffectKind.wind => EffectKind.wind,
+      script.StageEffectKind.clouds => EffectKind.clouds,
+      script.StageEffectKind.snow => EffectKind.snow,
+      script.StageEffectKind.thunder ||
+      script.StageEffectKind.rainbow =>
+        throw ArgumentError.value(kind, 'kind', 'plays as a scene look'),
+    };
 
 /// The focus look a focus step's [hint] asks for.
 FocusHint focusHintOf(script.FocusKind hint) => switch (hint) {

@@ -26,6 +26,7 @@ import 'scene_drawings.dart';
 import 'stage_image_loading.dart';
 import 'lighting_steps.dart';
 import 'scene_look_layer.dart';
+import 'script_twins.dart';
 import 'stage_lighting.dart';
 import 'stage_lights.dart';
 import 'stage_tween.dart';
@@ -77,8 +78,8 @@ class TheaterGame extends FlameGame implements StagePort {
         _cueStyle = cueStyle,
         _scenes = List.unmodifiable(scenes),
         _images = images,
-        _mood = EffectMood.values.byName(mood.name),
-        _style = EffectStyle.values.byName(style.name),
+        _mood = effectMoodOf(mood),
+        _style = effectStyleOf(style),
         super(
           camera: CameraComponent.withFixedResolution(
             width: StageGeometry.width,
@@ -243,7 +244,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// script-author Decision 14, applied before the show starts): the crayon light shader is
   /// loaded when needed, paper drops it.
   Future<void> useStyle(StoryStyle style) async {
-    final next = EffectStyle.values.byName(style.name);
+    final next = effectStyleOf(style);
     if (next == _style) return;
     _style = next;
     _looks.style = next;
@@ -256,7 +257,7 @@ class TheaterGame extends FlameGame implements StagePort {
   }
 
   /// The style the effects play in.
-  StoryStyle get style => StoryStyle.values.byName(_style.name);
+  StoryStyle get style => storyStyleOf(_style);
 
   /// Plays the scene looks from [catalog] (before the show starts; a scene already playing
   /// changes to its look): each scene's weather, season, time of day and mood look (plan
@@ -959,7 +960,7 @@ class TheaterGame extends FlameGame implements StagePort {
           _ => StageSide.right,
         };
     return figure.effect(EffectLook(
-      kind: EffectKind.values.byName(step.kind.name),
+      kind: effectKindOf(step.kind),
       intensity: step.strength.clamp(0, 1).toDouble(),
       mood: _mood,
       style: _style,
@@ -1038,7 +1039,7 @@ class TheaterGame extends FlameGame implements StagePort {
             effects.stop(lasting);
           }
         } else {
-          effects.stop(EffectKind.values.byName(kind.name));
+          effects.stop(effectKindOfStage(kind));
         }
         _looks.end(kind);
         return Future.value();
@@ -1050,7 +1051,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// How [step] looks on this stage: its kind, intensity and place, the story's mood and style,
   /// and its colours (its own colour first, then the scene drawing's by the kind's rule).
   EffectLook _look(StageEffectStep step) {
-    final kind = EffectKind.values.byName(step.kind.name);
+    final kind = effectKindOfStage(step.kind);
     final colours = _drawingColours(_scene);
     final at = step.at;
     return EffectLook(
