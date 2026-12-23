@@ -30,7 +30,7 @@ import 'story_inputs.dart';
 ///   `KRITZEL_FREE_PROBE_ONLY` (ids) probes only these again (the others keep their probes);
 ///   `KRITZEL_FREE_PROBE_HOURS` repeats it every 30 minutes for those still undecided.
 ///   The `scan` step refuses a model whose probe didn't answer under deny.
-/// - `scan`: the scans and parts requests on the six real photos for `KRITZEL_EVAL_MODELS`
+/// - `scan`: the scans and parts requests on the test photos for `KRITZEL_EVAL_MODELS`
 ///   (comma-separated; `<id>#strict` in the app's strict mode), run `KRITZEL_FREE_RUN` (default
 ///   1), pending calls tried again for up to `KRITZEL_FREE_HOURS` (default 24); optional
 ///   `KRITZEL_EVAL_PHOTOS`, `KRITZEL_EVAL_PARTS=0`, `KRITZEL_FREE_UNFENCE=1` (a fenced JSON
@@ -47,7 +47,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
   final step = env['KRITZEL_FREE_STEP'] ?? '';
-  const rawRoot = 'docs/evaluations/free-models/raw';
+  final rawRoot = recordsDir('docs/evaluations/free-models/raw');
   const local = 'build/eval/free-models';
   List<String> list(String? value) => [
         for (final v in (value ?? '').split(','))
@@ -173,7 +173,7 @@ void main() {
           await Future<void>.delayed(const Duration(minutes: 30));
         }
       case 'scan':
-        // No real photo goes to a model whose probe on the synthetic drawing didn't answer
+        // No test photo goes to a model whose probe on the synthetic drawing didn't answer
         // under data_collection: deny (Decision 1).
         final probes =
             jsonDecode(File('$rawRoot/candidates.json').readAsStringSync())

@@ -380,7 +380,8 @@ void main() {
   });
 
   group('schema check', () {
-    final cat = loadTruth().firstWhere((t) => t.name == 'cat-by-tree-sideways');
+    final cat =
+        loadTruth().firstWhere((t) => t.name == 'dog-on-a-rug-sideways');
 
     test('a complete answer matches; problems name the path', () {
       expect(schemaProblems(_scan(cat.actors.single.box), scanSchema), isEmpty);
@@ -467,7 +468,7 @@ void main() {
     checkRequestLimits(repair); // throws when beyond the limits
   });
 
-  test('the probe gate: real photos only after an answered probe under deny',
+  test('the probe gate: test photos only after an answered probe under deny',
       () {
     final candidates = {
       'candidates': [
@@ -553,7 +554,8 @@ void main() {
 
   test('one photo\'s run against a fake OpenRouter: repair, resume, tables',
       () async {
-    final cat = loadTruth().firstWhere((t) => t.name == 'cat-by-tree-sideways');
+    final cat =
+        loadTruth().firstWhere((t) => t.name == 'dog-on-a-rug-sideways');
     final root = Directory.systemTemp.createTempSync('free-models-dry-run');
     addTearDown(() => root.deleteSync(recursive: true));
     var scans = 0, parts = 0;
@@ -593,7 +595,7 @@ void main() {
     }
     final dir = '${root.path}/google-gemma-4-31b-it-free/run-1';
     final scan =
-        jsonDecode(File('$dir/cat-by-tree-sideways.json').readAsStringSync())
+        jsonDecode(File('$dir/dog-on-a-rug-sideways.json').readAsStringSync())
             as Map<String, Object?>;
     expect(scan['outcome'], 'valid after repair');
     expect((scan['attempts']! as List), hasLength(2));
@@ -604,7 +606,7 @@ void main() {
     // The parts answer came in a code fence: not one JSON object for the app's client, so the
     // repair ran (and got a fenced answer again).
     final part = jsonDecode(
-            File('$dir/cat-by-tree-sideways-parts-0.json').readAsStringSync())
+            File('$dir/dog-on-a-rug-sideways-parts-0.json').readAsStringSync())
         as Map<String, Object?>;
     expect(part['outcome'], 'invalid');
     expect(((part['attempts']! as List).first as Map)['shape'], 'fenced');

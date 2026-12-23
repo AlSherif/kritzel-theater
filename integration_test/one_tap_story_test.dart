@@ -31,8 +31,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
-import 'fixtures/real_photos.dart';
-import 'fixtures/real_scan_answers.dart';
+import 'fixtures/test_photos.dart';
+import 'fixtures/photo_scan_answers.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
@@ -41,8 +41,8 @@ import 'support/start_app.dart';
 /// model the build carries and a fake AI (no key, no request leaves the device): the scan
 /// answers with the default model's recorded answer for the real photo, the writer with a
 /// recorded story that casts the first figure under the name the prompt gives. (a) home →
-/// "Create a story" → "One picture, one tap" → the prompt "Die Katze heißt Mimi" → a real photo
-/// → the review shows a story with "Mimi" → it plays; the Stories, Figures and Stage sets tabs
+/// "Create a story" → "One picture, one tap" → the prompt "Der Hund heißt Bello" → a made-up test photo
+/// → the review shows a story with "Bello" → it plays; the Stories, Figures and Stage sets tabs
 /// list what was made; the actors' parts and mouths were asked for after the cut, one request
 /// for the picture (plan mouths), and stored. (b) "Stop" while the story is written keeps the
 /// figures and the stage set and keeps the story that still arrives as a draft. (c) A failed
@@ -169,9 +169,9 @@ void main() {
     await waitFor(tester, find.byType(OneTapScreen));
   }
 
-  /// The real cat photo, its paper's corners confirmed when the app doesn't find them.
-  Future<void> pickCat(WidgetTester tester, {bool settled = true}) async {
-    source.next = [realPhotos['cat-by-tree-sideways']!];
+  /// The dog photo, its paper's corners confirmed when the app doesn't find them.
+  Future<void> pickDog(WidgetTester tester, {bool settled = true}) async {
+    source.next = [testPhotos['dog-on-a-rug-sideways']!];
     await tapKey(tester, 'oneTapPickPhotos', settled: false);
     final clock = Stopwatch()..start();
     while (clock.elapsed < const Duration(seconds: 60)) {
@@ -188,7 +188,7 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('de')]) {
     testWidgets(
-        'one picture, one tap: the prompt names the cat, the review shows the '
+        'one picture, one tap: the prompt names the dog, the review shows the '
         'story, it plays, the library lists it (${locale.languageCode})',
         (tester) async {
       final l10n = lookupAppLocalizations(locale);
@@ -196,10 +196,10 @@ void main() {
       await openOneTap(tester);
       expect(find.text(l10n.createFromPicture), findsWidgets);
       await typeInto(tester, find.byKey(const ValueKey('oneTapPrompt')),
-          'Die Katze heißt Mimi');
+          'Der Hund heißt Bello');
       await tapKey(tester, 'oneTapLanguage-de');
       await binding.takeScreenshot('one-tap-${locale.languageCode}');
-      await pickCat(tester);
+      await pickDog(tester);
       await waitFor(tester, find.byKey(const ValueKey('storyReview')),
           limit: const Duration(seconds: 240));
       await settle(tester);
@@ -207,9 +207,9 @@ void main() {
 
       // The prompt reached the scan as its hint and the writer as the wish.
       expect(gateway.scans, 1);
-      expect(gateway.scanTexts.single, contains('Die Katze heißt Mimi'));
+      expect(gateway.scanTexts.single, contains('Der Hund heißt Bello'));
       expect(gateway.writes, 1);
-      expect(find.textContaining('Mimi'), findsWidgets);
+      expect(find.textContaining('Bello'), findsWidgets);
       final story = (await stories.stories()).single;
       expect(story.isDraft, isTrue);
       expect(story.marks,
@@ -254,7 +254,7 @@ void main() {
     await start(tester, const Locale('en'));
     gateway.holdWrites = Completer<void>();
     await openOneTap(tester);
-    await pickCat(tester, settled: false);
+    await pickDog(tester, settled: false);
     final clock = Stopwatch()..start();
     while (gateway.writes == 0) {
       expect(clock.elapsed, lessThan(const Duration(seconds: 240)));
@@ -289,7 +289,7 @@ void main() {
       // Plan mouths: a failed parts request still ends in the review.
       ..failParts = true;
     await openOneTap(tester);
-    await pickCat(tester);
+    await pickDog(tester);
     await waitFor(tester, find.byKey(const ValueKey('storyReview')),
         limit: const Duration(seconds: 240));
     expect(gateway.scans, 1);
@@ -352,7 +352,7 @@ void main() {
   });
 }
 
-/// The AI: a scan answers with the default model's recorded answer for the cat photo (or fails
+/// The AI: a scan answers with the default model's recorded answer for the dog photo (or fails
 /// with [failScans]); a drawing's parts request (the one-tap chain asks per drawing, plan
 /// mouths) with a head and a mouth for every actor it lists (or fails with [failParts]); a story
 /// casts the first figure, named after the prompt's "heißt …".
@@ -418,7 +418,7 @@ class _Gateway implements AiGateway {
       scans++;
       scanTexts.add(text);
       if (failScans) throw const AiOffline();
-      final recorded = realScanAnswers['cat-by-tree-sideways']!;
+      final recorded = photoScanAnswers['dog-on-a-rug-sideways']!;
       return AiResult(
           json: jsonDecode(recorded.raw) as Map<String, Object?>,
           model: recorded.model,
@@ -428,7 +428,7 @@ class _Gateway implements AiGateway {
     writes++;
     final hold = holdWrites;
     if (hold != null) await hold.future;
-    final name = RegExp(r'heißt (\w+)').firstMatch(text)?.group(1) ?? 'the cat';
+    final name = RegExp(r'heißt (\w+)').firstMatch(text)?.group(1) ?? 'the dog';
     Map<String, Object?> step(String who, String line) => {
           'action': 'say',
           'who': who,
@@ -449,7 +449,7 @@ class _Gateway implements AiGateway {
           {'scene': 1, 'id': '', 'place': 'p1', 'summary': '$name spielt.'},
         ],
         'cast': [
-          {'role': 'cat', 'name': name, 'figure': 'f1', 'voice': 'normal'},
+          {'role': 'dog', 'name': name, 'figure': 'f1', 'voice': 'normal'},
         ],
         'scenes': [
           {
@@ -460,7 +460,7 @@ class _Gateway implements AiGateway {
             'journey': false,
             'start': [
               {
-                'role': 'cat',
+                'role': 'dog',
                 'figure': 'f1',
                 'x': 0.5,
                 'y': 0.85,
@@ -470,7 +470,7 @@ class _Gateway implements AiGateway {
             ],
             'steps': [
               step('narrator', 'Es war einmal $name.'),
-              step('cat', 'Miau!'),
+              step('dog', 'Wuff!'),
             ],
             'stageWish': '',
           },

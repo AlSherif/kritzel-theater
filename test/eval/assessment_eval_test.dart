@@ -9,7 +9,7 @@ import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'assessment_eval.dart';
 
-/// The live check of "Ask the AI again" on the six real photos (plan ask-the-ai-again,
+/// The live check of "Ask the AI again" on the test photos (plan ask-the-ai-again,
 /// Decision 6). It costs money (at most `KRITZEL_EVAL_BUDGET_USD`, default 0.05) and is
 /// skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets it. Run from the
 /// repository root:
@@ -31,7 +31,7 @@ void main() {
       .where((p) => p.isNotEmpty)
       .toSet();
 
-  test('asking again for the real photos\' actors', () async {
+  test('asking again for the test photos\' actors', () async {
     HttpOverrides.global = null; // real network for this run only
     final out = env['KRITZEL_EVAL_OUT'] ?? 'build/eval/assessment';
     final config = AssessmentEvalConfig(

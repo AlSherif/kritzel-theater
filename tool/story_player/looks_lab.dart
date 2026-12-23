@@ -56,7 +56,7 @@ const _autoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 /// the host and reopen the lab on a simulator).
 const _looksDirDefine = String.fromEnvironment('LOOKS_DIR');
 
-/// The six real sheets (as the lighting lab: `build/eval/lighting`).
+/// The test photos' sheets (as the lighting lab: `build/eval/lighting`).
 const _sheetsDefine = String.fromEnvironment('LIGHTING_DIR');
 
 /// Where the tour writes its pictures.
@@ -86,7 +86,7 @@ typedef _ToolUse = ({
 });
 
 /// The looks lab (plan looks-spike, T4): every look of round 2 from the theater's definitions
-/// (`assets/theater/looks/*.json`, since plan scene-looks) on the demo meadow, paper or the six real sheets, with
+/// (`assets/theater/looks/*.json`, since plan scene-looks) on the demo meadow, paper or the test photos' sheets, with
 /// the three demo figures: the time of day and the night's strength, the season, the weather,
 /// the mood look, the effect variants, the glows, the rainbow, a magic glow, optional lights and
 /// the toolkit's colour wash and particles; frame times under the stage.
@@ -572,7 +572,7 @@ class _LooksLabState extends State<LooksLab> {
         ));
       }
     }
-    // Optional lights (the girl's windows) only when the writer says so.
+    // Optional lights (the kitchen's window) only when the writer says so.
     if (_optionalLights) {
       for (final (i, s) in _optional.indexed) {
         final box = _game.onStage(s.box);
@@ -1100,7 +1100,7 @@ class _LooksLabState extends State<LooksLab> {
     }
 
     final sheets = [
-      for (final b in ['girl-in-her-room', 'family-on-meadow-sideways'])
+      for (final b in ['boy-in-the-kitchen', 'night-camp-with-moon'])
         if (_backdrops.any((x) => x.label == b)) b
     ];
     // 1 The night: the lighting spike's darkness against the three new strengths.
@@ -1275,12 +1275,12 @@ class _LooksLabState extends State<LooksLab> {
       _magicOn = 1;
       _magicHint = 'glow.golden';
     });
-    if (_backdrops.any((b) => b.label == 'girl-in-her-room')) {
+    if (_backdrops.any((b) => b.label == 'boy-in-the-kitchen')) {
       for (final on in [false, true]) {
         await show('optional-lights-${on ? 'on' : 'off'}', () {
           _time = 'night';
           _optionalLights = on;
-        }, backdrop: 'girl-in-her-room');
+        }, backdrop: 'boy-in-the-kitchen');
       }
     }
     // 8 The toolkit: the colour wash presets and the particle presets in flight.

@@ -15,7 +15,7 @@ import 'story_modifiers.dart'
     show modifierPrompts, modifierRunsFrom, round2Prompts, round2RunsFrom;
 
 /// The writer's live check (plan script-author, T5; the story spike's run before it): real,
-/// paid text requests through the app's writer on the inputs built from the six real photos'
+/// paid text requests through the app's writer on the inputs built from the test photos'
 /// recorded scan answers. Skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets
 /// it. Run from the repository root (the key never enters a file or a log):
 ///
@@ -46,7 +46,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
 
-  test('the writer on the real photos\' stage sets', () async {
+  test('the writer on the test photos\' stage sets', () async {
     HttpOverrides.global = null; // real network for this run only
     List<String> list(String? value, {String split = ','}) => [
           for (final v in (value ?? '').split(split))

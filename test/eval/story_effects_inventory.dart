@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import 'story_spike_records.dart';
 
+import '../support/test_photos.dart' show recordsDir;
+
 // The effects spike's inventory (plan effects-spike, T1): every `effect` step and every non-empty
 // `stageWish` in the story spike's committed answers (`docs/evaluations/story-generation/raw/`),
 // mapped to the kinds the effect prototypes play, with counts per kind, language and model, the
@@ -15,7 +17,7 @@ import 'story_spike_records.dart';
 // committed answers; no request is made.
 
 /// Where the inventory is written.
-const inventoryOut = 'docs/evaluations/effects/inventory.json';
+final inventoryOut = recordsDir('docs/evaluations/effects/inventory.json');
 
 /// The kinds an effect request or a stage wish maps to. The first eight are the prototype stage
 /// effects; `figure-*` the figure effects; the rest stay unmapped (what the stage can't show
@@ -235,7 +237,8 @@ typedef Answer = ({
 });
 
 /// Every answer in `raw/`, sorted by path.
-List<Answer> readAnswers([String dir = '$storyOut/raw']) {
+List<Answer> readAnswers([String? folder]) {
+  final dir = folder ?? '$storyOut/raw';
   final files = Directory(dir)
       .listSync(recursive: true)
       .whereType<File>()

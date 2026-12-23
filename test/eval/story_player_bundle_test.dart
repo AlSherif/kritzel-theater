@@ -29,9 +29,9 @@ import 'story_modifiers.dart';
 /// The developer player's bundle (plan story-generation-spike, Decision 8): the recorded story
 /// answers (`docs/evaluations/story-generation/raw/`) mapped to format v2 (plan
 /// script-format-change, T6; no requests) with the images they need, built
-/// offline from the six real photos the way the app builds them (presort, cut assist with the
-/// recorded scan answers, cut-outs, plates with the figures painted out). Local only: real photo
-/// derivatives are never committed. Opt-in (it cuts six photos):
+/// offline from the test photos the way the app builds them (presort, cut assist with the
+/// recorded scan answers, cut-outs, plates with the figures painted out). Local only: its
+/// pictures are never committed. Opt-in (it cuts six photos):
 ///
 /// ```sh
 /// KRITZEL_STORY_BUNDLE=1 flutter test test/eval/story_player_bundle_test.dart
@@ -267,7 +267,14 @@ void main() {
         'placeholders): ${missing.join(', ')}');
     expect(stories, isNotEmpty);
   },
-      skip: run ? false : 'Set KRITZEL_STORY_BUNDLE=1 (local, cuts six photos)',
+      skip: !Directory('$storyOut/raw').existsSync()
+          // The recorded story answers were written on the real drawings and left the
+          // repository (plan replace-real-drawings); the owner keeps them locally in
+          // `samples/eval-records/`.
+          ? 'No recorded story answers in $storyOut/raw'
+          : run
+              ? false
+              : 'Set KRITZEL_STORY_BUNDLE=1 (local, cuts six photos)',
       timeout: const Timeout(Duration(minutes: 10)));
 }
 

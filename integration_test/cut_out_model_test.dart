@@ -24,20 +24,21 @@ import 'package:kritzel_theater/features/drawings/scanning/data/imaging/opencv_p
 
 import '../test/eval/cut_out/cut_out_paths.dart' show findingFor;
 import '../test/support/test_photos.dart';
-import 'fixtures/real_photos.dart';
-import 'fixtures/real_scan_answers.dart';
-import 'fixtures/real_truth.dart';
+import 'fixtures/test_photos.dart';
+import 'fixtures/photo_scan_answers.dart';
+import 'fixtures/photo_truth.dart';
 
 /// The cut assist with the on-device model (plan cut-out-fix, ADR-0025) on a real device: the
-/// owner's six real photos (the 1000 px copies) are scanned as the app does, the default AI
+/// six made-up test photos (the 1000 px copies) are scanned as the app does, the default AI
 /// model's recorded answers stand in for the AI (nothing leaves the device), and the review
 /// loads each drawing with the real OpenCV adapters and the bundled EfficientSAM-S. Asserted:
 /// the model cut every actor's finding (and every other finding with a box, except a
 /// background finding a background element already covers, as the cut assist leaves those out),
-/// at least 17 of the 18 actors pass the whole-figure
-/// check (`test/support/test_photos.dart`; the smaller copies differ from the full-size photos
-/// the eval measures, so the device's exact count is reported), and the painted owl's figure
-/// holds none of the hearts. Times per photo and the peak memory go into the job summary.
+/// at least 11 of the 18 actors pass the whole-figure
+/// check (`test/support/test_photos.dart`; measured on the made-up set, plan
+/// replace-real-drawings; the smaller copies differ from the full-size photos the eval measures,
+/// so the device's exact count is reported), and the painted elephant's figure holds none of the
+/// balloons. Times per photo and the peak memory go into the job summary.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -49,8 +50,8 @@ void main() {
   }
 
   testWidgets(
-      'the six real photos: the model cuts every finding, whole figures, the '
-      'owl without the hearts', (tester) async {
+      'the six device photos: the model cuts every finding, whole figures, the '
+      'elephant without the balloons', (tester) async {
     final model = _SpyModel(EfficientSamFigureModel());
     final available = (await tester.runAsync(model.available))!;
     expect(available, isTrue,
@@ -58,7 +59,7 @@ void main() {
             '(python3 scripts/fetch_assets.py)');
     var whole = 0, actors = 0;
     final failures = <String>[];
-    for (final truth in realTruth) {
+    for (final truth in photoTruth) {
       model.lastCall = 'not called';
       final (figures, boxes, cuts, elapsed) = (await tester.runAsync(() async {
         final root = await Directory.systemTemp.createTemp('cut_out_model');
@@ -67,14 +68,14 @@ void main() {
             DrawingFiles(() async => root));
         try {
           const scanner = OpenCvPaper();
-          final photo = realPhotos[truth.name]!;
+          final photo = testPhotos[truth.name]!;
           var corners = (await scanner.findPaper(photo)).corners;
           for (var i = 0; i < truth.quarterTurns; i++) {
             corners = corners.rotatedCounterClockwise();
           }
           final drawing = await library
               .addDrawing(await scanner.straighten(photo, corners));
-          final answer = realScanAnswers[truth.name]!;
+          final answer = photoScanAnswers[truth.name]!;
           final analysis = parseScan(
               jsonDecode(answer.raw) as Map<String, dynamic>,
               model: answer.model,
@@ -126,16 +127,17 @@ void main() {
         } else {
           failures.add('${truth.name}/${actor.name}: ${check.reason}');
         }
-        if (truth.name == 'painted-owl-on-branch' && actor.name == 'owl') {
-          final hearts = [
+        if (truth.name == 'painted-elephant-with-balloons' &&
+            actor.name == 'elephant') {
+          final balloons = [
             for (final item in truth.items)
-              if (item.name.contains('heart') &&
+              if (item.name.contains('balloon') &&
                   mask != null &&
                   holdsNear(mask, item.seed))
                 item.name
           ];
-          expect(hearts, isEmpty,
-              reason: 'the owl keeps none of the hearts (owner)');
+          expect(balloons, isEmpty,
+              reason: 'the elephant keeps none of the balloons');
         }
       }
       report('cut-out model ${truth.name}: $passed/${truth.actors.length} '
@@ -145,7 +147,7 @@ void main() {
     report('cut-out model: $whole/$actors actors whole'
         '${failures.isEmpty ? '' : ' (${failures.join('; ')})'}; peak memory '
         '${(ProcessInfo.maxRss / (1 << 20)).round()} MB');
-    expect(whole, greaterThanOrEqualTo(17), reason: failures.join('; '));
+    expect(whole, greaterThanOrEqualTo(11), reason: failures.join('; '));
   }, timeout: const Timeout(Duration(minutes: 15)));
 }
 

@@ -22,18 +22,18 @@ import 'package:kritzel_theater/features/theater/theater.dart'
     show TryOnStageScreen;
 import 'package:material_ui/material_ui.dart';
 
-import 'fixtures/real_photos.dart';
+import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
 
-/// A stage set from an image on a real device with the real OpenCV (ADR-0015): the owner's
-/// real photo `girl-in-her-room.jpg` is scanned and its figures saved (the largest, the girl,
-/// named "Mia"); in the Images tab "Make a stage set" opens the chooser, the girl and one more
+/// A stage set from an image on a real device with the real OpenCV (ADR-0015): a made-up
+/// test photo `boy-in-the-kitchen.jpg` is scanned and its figures saved (the largest, the boy,
+/// named "Ben"); in the Images tab "Make a stage set" opens the chooser, the boy and one more
 /// part are taken out (screenshot `stage-set-from-image-<locale>`), "Next" paints the
 /// background plate without them and opens the editor with both parts at their places, none
 /// fixed (screenshot `stage-set-from-image-editor-<locale>`); a title and a setting are given,
-/// the stage set is saved and tried on stage. In English, a second image then joins the room in
+/// the stage set is saved and tried on stage. In English, a second image then joins the kitchen in
 /// the Images tab's selection mode (screenshot `images-several-en`): two images make one stage
 /// set with a scene each.
 void main() {
@@ -139,11 +139,11 @@ void main() {
         drawingLibraryProvider.overrideWithValue(library),
         stageSetLibraryProvider.overrideWithValue(stageSets),
         photoSourceProvider.overrideWithValue(
-            _Source([_Photo(realPhotos['girl-in-her-room']!)])),
+            _Source([_Photo(testPhotos['boy-in-the-kitchen']!)])),
       ]);
       await tester.pumpAndSettle();
 
-      // Scan and save the found figures; the largest is the girl.
+      // Scan and save the found figures; the largest is the boy.
       await tapKey(tester, 'scanDrawing');
       await tapKey(tester, 'scanPickPhotos');
       await tapKey(tester, 'scanSave');
@@ -153,18 +153,18 @@ void main() {
       final byArea = [...controller.session!.figures]
         ..sort((a, b) => b.mask.area.compareTo(a.mask.area));
       expect(byArea.length, greaterThanOrEqualTo(3));
-      controller.setName(byArea.first.key, 'Mia');
+      controller.setName(byArea.first.key, 'Ben');
       await tester.pumpAndSettle();
       await tapKey(tester, 'reviewSave');
       expect(find.byType(FigureReviewScreen), findsNothing);
       final drawing = (await library.drawings()).single;
       final cutOuts = await library.figures(drawing: drawing.id);
-      final mia = cutOuts.singleWhere((f) => f.name == 'Mia');
+      final ben = cutOuts.singleWhere((f) => f.name == 'Ben');
       final other = ([...cutOuts]..sort((a, b) => (b.box.width * b.box.height)
               .compareTo(a.box.width * a.box.height)))
-          .firstWhere((f) => f.id != mia.id);
+          .firstWhere((f) => f.id != ben.id);
 
-      // Images tab → Make a stage set: take the girl and one more part out.
+      // Images tab → Make a stage set: take the boy and one more part out.
       while (!shows(find.byKey(const ValueKey('library')))) {
         await tester.pageBack();
         await tester.pumpAndSettle();
@@ -186,7 +186,7 @@ void main() {
       await tapKey(tester, 'drawingMakeStageSet');
       expect(find.byType(StageSetFromImageScreen), findsOneWidget);
       await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
-      await tapFigure(tester, mia.id);
+      await tapFigure(tester, ben.id);
       await tapFigure(tester, other.id);
       await waitFor(tester, find.byKey(const ValueKey('fromImagePreview')));
       await takeScreenshot(tester, 'stage-set-from-image-$lang');
@@ -201,13 +201,13 @@ void main() {
           if (f.plate is ChosenRemoved) f
       ];
       expect(plates, hasLength(1));
-      expect(plates.single.plate, ChosenRemoved({mia.id, other.id}));
+      expect(plates.single.plate, ChosenRemoved({ben.id, other.id}));
       await takeScreenshot(tester, 'stage-set-from-image-editor-$lang');
 
       await typeInto(
-          tester, find.byKey(const ValueKey('stageSetTitle')), 'Mia');
-      await typeInto(
-          tester, find.byKey(const ValueKey('stageSetSetting')), 'In her room');
+          tester, find.byKey(const ValueKey('stageSetTitle')), 'Ben');
+      await typeInto(tester, find.byKey(const ValueKey('stageSetSetting')),
+          'In the kitchen');
       await tapKey(tester, 'stageSetSave');
       final clock = Stopwatch()..start();
       while (shows(find.byType(StageSetEditorScreen)) &&
@@ -220,11 +220,11 @@ void main() {
       expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
       expect(find.byKey(const ValueKey('stageSetSavedOpen')), findsOneWidget);
       final [set] = await stageSets.stageSets();
-      expect((set.title, set.setting), ('Mia', 'In her room'));
+      expect((set.title, set.setting), ('Ben', 'In the kitchen'));
       final screen = set.screens.single;
       expect((screen.base as PlateScreenBase).plate.id, plates.single.id.value);
       expect({for (final f in screen.figures) f.figure.id},
-          {mia.id.value, other.id.value});
+          {ben.id.value, other.id.value});
       expect(screen.figures.every((f) => f.role != StageRole.fixed), isTrue,
           reason: 'taken-out parts stay live');
 
@@ -243,10 +243,10 @@ void main() {
       await tester.pumpAndSettle();
       var several = '';
       if (lang == 'en') {
-        // Several images → one stage set (plan add-scene-dialog): the room with the girl taken
+        // Several images → one stage set (plan add-scene-dialog): the kitchen with the boy taken
         // out, then a second image (no cut-outs) as it is; one scene each, joined to the right.
         final second =
-            await library.addDrawing(realPhotos['cat-by-tree-sideways']!);
+            await library.addDrawing(testPhotos['dog-on-a-rug-sideways']!);
         while (!shows(find.byKey(const ValueKey('libraryTab-images')))) {
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -259,7 +259,7 @@ void main() {
         await tapKey(tester, 'imagesMakeStageSet');
         await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
         expect(find.text('Picture 1 of 2'), findsOneWidget);
-        await tapFigure(tester, mia.id);
+        await tapFigure(tester, ben.id);
         await tapKey(tester, 'fromImageNext');
         await waitFor(tester, find.text('Picture 2 of 2'),
             limit: const Duration(minutes: 2));
@@ -279,7 +279,7 @@ void main() {
         expect([for (final s in made.screens) s.way?.toward],
             [null, ScreenDirection.right]);
         expect([for (final f in made.screens[0].figures) f.figure.id],
-            [mia.id.value]);
+            [ben.id.value]);
         expect(made.screens[1].figures, isEmpty);
         final secondPlate =
             (await library.figures(drawing: second.id, withPlates: true))

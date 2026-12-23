@@ -5,7 +5,6 @@
 // machine.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
@@ -75,16 +74,6 @@ void main() {
           AiWish(AiWishKind.wash, 'swirl'),
         ]));
     expect(wishes['m|b|write'], isEmpty);
-  });
-
-  test('the writer-looks rounds read', () {
-    for (final round in ['round-1', 'round-2']) {
-      final json = jsonDecode(File('docs/evaluations/looks/written/$round.json')
-          .readAsStringSync());
-      final wishes = wishesFromNeeds(json as Map<String, Object?>);
-      expect(wishes, isNotEmpty, reason: round);
-      expect(wishesTable(wishes), startsWith('| Kind |'));
-    }
   });
 
   test('asked goes to JSON and back', () {

@@ -13,11 +13,11 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/candidate_outlines.dart';
 import '../test/support/test_photos.dart';
-import 'fixtures/real_photos.dart';
-import 'fixtures/real_truth.dart';
+import 'fixtures/test_photos.dart';
+import 'fixtures/photo_truth.dart';
 
 /// Segmentation on the device with the real OpenCV: two synthetic 2048 px sheets (counts and the
-/// time bound: under 3 s expected, above 10 s fails) and the owner's six real photos (turned
+/// time bound: under 3 s expected, above 10 s fails) and six made-up test photos (turned
 /// upright and cropped like in the scan flow; README's automatic part). Count and time per
 /// drawing go into the job summary; screenshots `segmentation-<name>` show the candidate outlines.
 void main() {
@@ -78,18 +78,19 @@ void main() {
     }
   });
 
-  // Actors per photo and their ground truth (test/fixtures/drawings/real/README.md and
+  // Actors per photo and their ground truth (test/fixtures/drawings/photos/README.md and
   // expected.json); the "ideal" count is measured and reported, not asserted.
-  for (final truth in realTruth) {
+  for (final truth in photoTruth) {
     final name = truth.name, actorCount = truth.actors.length;
     testWidgets('$name: at least $actorCount candidates, at most 24',
         (tester) async {
       await binding.convertFlutterSurfaceToImage();
       const scanner = OpenCvPaper();
       final drawing = (await tester.runAsync(() async {
-        final photo = realPhotos[name]!;
+        final photo = testPhotos[name]!;
         final detection = await scanner.findPaper(photo);
-        // Sideways photos: "up" is the photo's right side, one tap on "Turn".
+        // Sideways photos: "up" is the photo's right side (one tap on "Turn") or its left
+        // side (three taps).
         var corners = detection.corners;
         for (var i = 0; i < truth.quarterTurns; i++) {
           corners = corners.rotatedCounterClockwise();

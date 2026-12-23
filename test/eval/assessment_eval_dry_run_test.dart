@@ -12,14 +12,15 @@ import 'ai_scan_eval.dart' show RecordingClient;
 import 'assessment_eval.dart';
 
 /// The "Ask the AI again" live check's dry run (plan ask-the-ai-again, T4): the whole harness
-/// on one real photo against a fake OpenRouter that answers with the name it was sent (or a
+/// on one test photo against a fake OpenRouter that answers with the name it was sent (or a
 /// new one), checking the privacy field, the schema, the counts and the report. Runs in every
 /// `flutter test`; nothing leaves the machine.
 const _fakeKey = 'sk-or-v1-dry-run-key-0123456789';
 
 void main() {
   test('the assessment check\'s harness against a fake OpenRouter', () async {
-    final cat = loadTruth().firstWhere((p) => p.name == 'cat-by-tree-sideways');
+    final dog =
+        loadTruth().firstWhere((p) => p.name == 'dog-on-a-rug-sideways');
     final texts = <String>[];
     final fake = MockClient((request) async {
       expect(request.headers['Authorization'], 'Bearer $_fakeKey');
@@ -37,15 +38,15 @@ void main() {
       // The family's name comes back; the scan's is changed once.
       final sent = RegExp(r'"([^"]+)"').firstMatch(text)?.group(1);
       final content = jsonEncode({
-        'name': text.contains('cat') && texts.length == 1 ? 'Mieze' : sent,
+        'name': text.contains('dog') && texts.length == 1 ? 'Bello' : sent,
         'role': 'actor',
         'makesSounds': true,
         'orientation': 'front',
         'sizeClass': 'medium',
-        'what': 'cat',
-        'summary': 'A cat.',
+        'what': 'dog',
+        'summary': 'A dog.',
         'tags': {
-          'kind': ['animal', 'cat']
+          'kind': ['animal', 'dog']
         },
         'glow': 'none',
       });
@@ -71,7 +72,7 @@ void main() {
     addTearDown(() => out.delete(recursive: true));
     final config = AssessmentEvalConfig(
       apiKey: _fakeKey,
-      photos: [cat],
+      photos: [dog],
       reportPath: '${out.path}/assessment.md',
       rawDir: '${out.path}/raw',
     );
@@ -81,11 +82,11 @@ void main() {
     final after = result.passes[AssessmentPass.afterScan]!;
     final family = result.passes[AssessmentPass.familyNames]!;
     final only = result.passes[AssessmentPass.familyNamesOnly]!;
-    // One cut-out actor (the cat), asked once per pass.
+    // One cut-out actor (the dog), asked once per pass.
     expect(after.answers, hasLength(1));
     expect(family.answers, hasLength(1));
-    expect(family.answers.single.nameSent, 'cat');
-    expect(texts[1], contains('"cat"'));
+    expect(family.answers.single.nameSent, 'dog');
+    expect(texts[1], contains('"dog"'));
     expect(only.answers.single.whatSent, isNull);
     expect(assessmentCounts(only).whatRepeated, 0);
     final f = assessmentCounts(family);

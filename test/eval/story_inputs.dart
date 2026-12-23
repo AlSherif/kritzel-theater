@@ -113,8 +113,8 @@ final class InputPhoto {
 /// Loads the photos' recorded answers ([storyPhotoNames]; on another `KRITZEL_PHOTOS_DIR` every
 /// photo there) and the straightened sheets' sizes.
 List<InputPhoto> loadInputPhotos() => [
-      for (final truth in loadTruth().where(
-          (t) => !onCommittedPhotos || storyPhotoNames.contains(t.name)))
+      for (final truth in loadTruth()
+          .where((t) => !onCommittedPhotos || storyPhotoNames.contains(t.name)))
         () {
           final file = File('$scanAnswersDir/${truth.name}.json');
           final json =
@@ -232,10 +232,11 @@ List<StoryInput> buildInputs(List<InputPhoto> photos) {
         figures: live(p),
       ),
   ];
+  // Three screens with few figures (the tanks' ten findings make the request too long).
   final pathPhotos = [
-    photo('sea-animals-in-tanks'),
     photo('dog-on-a-rug-sideways'),
     photo('painted-elephant-with-balloons'),
+    photo('knights-and-dragon-sideways'),
   ];
   final path = StoryInput(
     id: 'way-three-screens',
@@ -454,7 +455,7 @@ const storyPrompts = [
       'The red car and the yellow bus drive through the town, and the child on the bike wants to race them.',
       tests: ['movement on a road', 'unnamed figures']),
   StoryPrompt('way-invite', 'way-three-screens', 'de',
-      'Der Oktopus reist von seinem Aquarium zum Hund und dann zum Elefanten, um alle zu seinem Fest einzuladen.',
+      'Der Hund reist von seinem Teppich zum Elefanten und dann zu den Rittern, um alle zu seinem Fest einzuladen.',
       tests: [
         'several screens',
         'journey (scrolling)'
@@ -462,15 +463,12 @@ const storyPrompts = [
       changes: [
         (
           at: 'first',
-          request: 'Der Oktopus soll sich vorher von Flitzi verabschieden.'
+          request: 'Der Hund soll sich vorher von seinem Ball verabschieden.'
         ),
-        (
-          at: 'last',
-          request: 'Der Elefant soll zuerst nicht aufwachen wollen.'
-        ),
+        (at: 'last', request: 'Der Drache soll zuerst nicht aufwachen wollen.'),
       ]),
   StoryPrompt('way-lost', 'way-three-screens', 'en',
-      'Flitzi gets lost and asks the dog and the elephant for the way home.',
+      'The dog gets lost and asks the elephant and the knights for the way home.',
       tests: ['several screens', 'a role across screens']),
   StoryPrompt('library-fish', 'library-prompt-only', 'de',
       'Eine Geschichte über den Fisch Flitzi, der von einem Ritter einen Zauberstern bekommt und sich in den grünen Drachen verwandelt.',

@@ -31,6 +31,13 @@ bool get onCommittedPhotos => photosDir == committedPhotosDir;
 /// photo in the eval harness's raw answer format.
 final String scanAnswersDir = '$photosDir/scan-answers';
 
+/// Where an eval harness writes (and reads back) its records: [committed] (a folder under
+/// `docs/evaluations/`) on the committed set; on another [photosDir] the same path under
+/// `build/eval/photos-dir/`, so nothing made from those photos lands in the repository.
+String recordsDir(String committed) => onCommittedPhotos
+    ? committed
+    : 'build/eval/photos-dir/${committed.replaceFirst('docs/evaluations/', '')}';
+
 /// A normalized box (0..1) as x0, y0, x1, y1.
 typedef NormBox = ({double x0, double y0, double x1, double y1});
 

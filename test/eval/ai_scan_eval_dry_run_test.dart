@@ -340,7 +340,8 @@ void main() {
           {DefaultRole.movable, DefaultRole.fixed});
       expect(expectedRoles(tanks.name, castle), {DefaultRole.movable});
       expect(expectedRoles(tanks.name, plant), {DefaultRole.fixed});
-      expect(expectedRoles(tanks.name, tanks.actors.first), {DefaultRole.actor});
+      expect(
+          expectedRoles(tanks.name, tanks.actors.first), {DefaultRole.actor});
       for (final key in roleJudgementCalls.keys) {
         final [photo, item] = key.split('/');
         expect(

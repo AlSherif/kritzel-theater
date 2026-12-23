@@ -18,7 +18,8 @@ const reviewUndoSteps = 50;
 const minKeptPartShare = 0.002;
 
 /// Offline pre-sort thresholds (shares of the drawing, or of the figure's box). Tuned on
-/// 2026-12-14 against the segmentation of the real photos (`test/fixtures/drawings/real`,
+/// 2026-12-14 against the segmentation of the real photos (then in the repository; since plan
+/// replace-real-drawings the test photos are made up, `test/fixtures/drawings/photos`;
 /// usability review U5): all 7 matched people come out as actors (3 before; tall people and
 /// people touching the bottom edge read "fixed"), 3 of 4 props as movable, and the six
 /// stroke-like leftovers (hill lines, scribbles) as fixed instead of movable. Scenery is

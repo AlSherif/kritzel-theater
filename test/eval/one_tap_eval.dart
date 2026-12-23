@@ -60,7 +60,10 @@ const oneTapPrompts = <String, ({String prompt, String name})>{
     prompt: 'Die Raupe heißt Rosalie.',
     name: 'Rosalie'
   ),
-  'pony-under-a-rainbow': (prompt: 'Das Pony heißt Pünktchen.', name: 'Pünktchen'),
+  'pony-under-a-rainbow': (
+    prompt: 'Das Pony heißt Pünktchen.',
+    name: 'Pünktchen'
+  ),
   'boats-on-the-lake': (prompt: 'Die Ente heißt Watschel.', name: 'Watschel'),
   'street-with-cars-sideways': (
     prompt: 'Das rote Auto heißt Flitzer.',

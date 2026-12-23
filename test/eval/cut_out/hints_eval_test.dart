@@ -20,7 +20,7 @@ import '../ai_scan_eval.dart' show CallRecord, RecordingClient;
 import 'hints.dart';
 
 /// The scan hints' paid run (plan cut-out-quality-spike, Decision 5): the scan request with a
-/// head point and a lowest point per figure (`hintsRequest`), on the six real photos, through the
+/// head point and a lowest point per figure (`hintsRequest`), on the test photos, through the
 /// app's gateway and client (`data_collection: deny`, only the straightened paper), for the
 /// default model and Haiku. Skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets
 /// it. `KRITZEL_EVAL_BUDGET_USD` caps the run (default 0.30); `KRITZEL_EVAL_PHOTOS` and
@@ -30,7 +30,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
 
-  test('scan hints on the real photos', () async {
+  test('scan hints on the test photos', () async {
     HttpOverrides.global = null; // real network for this run only
     final budget = double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.30');
     final photos = env['KRITZEL_EVAL_PHOTOS']?.split(',').toSet();

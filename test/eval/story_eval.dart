@@ -34,6 +34,7 @@ import '../features/stories/writing/look_vocabulary_fixture.dart'
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
 import 'ai_wishes_report.dart' show askedJson, askedOf, wishesTable;
+import '../support/test_photos.dart' show photosDir;
 import 'story_inputs.dart';
 
 // The writer's evaluation runner (plan script-author, review B8; grown from the story spike's
@@ -308,12 +309,12 @@ _DrawingText _drawingOf(InputPhoto? photo) {
   );
 }
 
-/// The light words of the six real photos (plan writer-looks): the light sources of
-/// `test/fixtures/drawings/real/lights.json` (the lighting spike's truth) as the scan's `light`
+/// The light words of the test photos (plan writer-looks): the light sources of
+/// `lights.json` of the photo set (the lighting truth) as the scan's `light`
 /// words, its windows and screens among the optional finds as `optional` lights (they glow only
 /// with a glow step). The eval's inputs carry no light tags of their own.
 final Map<String, List<LightWords>> photoLights = () {
-  final file = File('test/fixtures/drawings/real/lights.json');
+  final file = File('$photosDir/lights.json');
   final photos = (jsonDecode(file.readAsStringSync())
       as Map<String, Object?>)['photos']! as Map<String, Object?>;
   return {

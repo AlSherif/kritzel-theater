@@ -1369,7 +1369,7 @@ Map<String, Object?>? _candidate(Map<String, Object?> candidates, String id) {
 
 /// Whether [entry]'s probe on the synthetic drawing (the strict one for the app's strict mode)
 /// answered under `data_collection: deny` in `candidates.json` ([candidates]): the gate before
-/// any real photo goes to the model (Decision 1).
+/// any test photo goes to the model (Decision 1).
 bool probeAnswered(Map<String, Object?> candidates, FreeModelEntry entry) {
   final probes = _candidate(candidates, entry.id)?['probes'];
   if (probes is! Map) return false;

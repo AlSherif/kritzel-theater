@@ -209,7 +209,8 @@ void main() {
           throw StateError('${prompt.id}: $characters characters'),
       };
 
-  test('the eleven inputs: one stage set per photo, a path, the library, photos',
+  test(
+      'the eleven inputs: one stage set per photo, a path, the library, photos',
       () {
     expect(inputs, hasLength(11));
     expect(inputs.where((i) => i.kind == InputKind.stageSet), hasLength(8));
@@ -478,7 +479,8 @@ void main() {
         {ModifierRun.revised});
     expect(
         modifierPrompts({ModifierRun.tones},
-            toneIds: {'calm'}, inputIds: {'boy-in-the-kitchen'}).map((p) => p.id),
+            toneIds: {'calm'},
+            inputIds: {'boy-in-the-kitchen'}).map((p) => p.id),
         ['boy-in-the-kitchen__tone-calm']);
     final languages = [
       for (final p in modifierPrompts({ModifierRun.base})) p.language

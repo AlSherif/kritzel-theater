@@ -17,7 +17,7 @@ import '../../../fixtures/drawings/synthetic.dart';
 import '../../../support/test_photos.dart';
 
 // The hole-filling evaluation (plan background-plates, T4; docs/evaluations/background-fill.md):
-// the remover's fill against Telea alone on synthetic cases (with thresholds) and on the real
+// the remover's fill against Telea alone on synthetic cases (with thresholds) and on the test
 // photos (measured, judged by eye). Writes `<case>-before.png`, `-mask.png`, `-telea.png` and
 // `-fill.png` plus `summary.json` to build/background-fill/ (uploaded by CI as the artefact
 // `background-fill`; the masks are also the input of the hole-filling spike).
@@ -431,7 +431,7 @@ void main() {
     });
   });
 
-  group('real photos (test/fixtures/drawings/real, expected.json)', () {
+  group('test photos (test/fixtures/drawings/photos, expected.json)', () {
     for (final truth in loadTruth()) {
       test('${truth.name}: actors painted out within the time bound', () {
         final drawing = truth.straightened();

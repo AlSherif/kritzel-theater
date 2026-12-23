@@ -3,7 +3,7 @@
 // The background clean-up spike (plan background-clean-up-spike; docs/evaluations/
 // background-clean-up.md): the same holes filled by the app's fill and by AI image models.
 //
-// Cases: the six real photos with every expected actor cut out as the review now cuts it (the
+// Cases: the test photos with every expected actor cut out as the review now cuts it (the
 // cut-out fix's recorded EfficientSAM-S masks), the sun or star painted into three of them
 // (the lighting spike's `lights.json`; the owner, 2026-12-20: a painted sun, moon or stars
 // should go at night), and the three synthetic fill cases. Each case's inputs go to
@@ -69,7 +69,7 @@ final class CleanUpCase {
 
   final String name;
 
-  /// `figures` (every actor of a real photo), `light` (a painted sun, moon or star) or
+  /// `figures` (every actor of a test photo), `light` (a painted sun, moon or star) or
   /// `synthetic`.
   final String group;
   final int width, height;

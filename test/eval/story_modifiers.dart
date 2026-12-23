@@ -6,13 +6,15 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart' as app
 import 'story_eval.dart' show WriterPrompt;
 import 'story_inputs.dart';
 
+import '../support/test_photos.dart' show recordsDir;
+
 // The story modifiers spike's candidates and runs (plan story-modifiers-spike, T1): tones,
 // genres and story seeds as the writer would send them, and the prompts each run kind derives
 // from the story spike's inputs. Eval code only: the list the app uses moves to
 // `stories/writing/domain` with the writer (plan script-author).
 
 /// Where the modifiers spike's results go.
-const modifiersOut = 'docs/evaluations/story-modifiers';
+final modifiersOut = recordsDir('docs/evaluations/story-modifiers');
 
 /// The tones tried (Decision 2: the plan's five plus the report's own picks, at most 8).
 const tones = [
@@ -368,7 +370,7 @@ Set<ModifierRun> modifierRunsFrom(Map<String, String> env) {
 // with the app's own writer, and new story ideas. Labels stay the app's for the variants.
 
 /// Where round 2's results go.
-const round2Out = '$modifiersOut/round-2';
+final round2Out = '$modifiersOut/round-2';
 
 /// Round 1's tone texts: the app's list before round 2 (the `-r1` jobs send them, so the runs
 /// stay reproducible after the list took round 2's texts).
