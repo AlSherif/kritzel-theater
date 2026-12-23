@@ -652,3 +652,22 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   overrides moved beside the answers as `story-generation/wish_overrides.json` (read when present; empty without
   them), both copied to the main checkout's `samples/eval-records/` (SHA-256 equal; README row updated); `effects.md`
   carries a dated note at the paragraph.
+- T9 purge list refreshed (2026-12-23, at `0f018eb`, `git log --all` over 1,954 commits and 5,131 historical paths,
+  the six names, pack 1's ids and the nicknames as the pattern): **by path** 11 folders (`test/fixtures/drawings/real/`,
+  `docs/evaluations/{ai-scan,story-generation,story-modifiers,background-clean-up,inpainting-models,cut-out-quality}/`,
+  `docs/evaluations/lighting/raw/`, `docs/evaluations/looks/{raw,written}/`, `test/tool/fixtures/test_pack/`) and
+  185 files: the 104 pack-1 drawing files and 25 stage set and story files in `assets/samples/`, the 31 old test story
+  files under `test/fixtures/test_stories/`, the 16 lighting and looks pictures (truth sheets, `glows-family`,
+  `glows-girl`, `night-curve`, `weather-sheet`, `boring`, `magic`, `moods`, `night`, `seasons`, `times`), the four
+  `integration_test/fixtures` real files, `test/support/real_photos{,_test}.dart`, the two real copy tests and
+  `docs/evaluations/effects/inventory.json` (new, see above); together 2,498 historical paths, none in the tree, and
+  no historical path naming a real photo or a pack-1 id is left out; every deleted image in the history is covered.
+  **By blob id** 258 blobs from 48 paths: every old version of the plan's named files (manifest, `runs.json`, the
+  recipes and polish, `story_inputs`, `one_tap_eval`, `story_effects_inventory`, `own_lines_test`, the fixtures
+  README), the versions of the other files in the tree whose text named a real photo or a pack-1 id (the integration
+  tests, the eval harnesses, the lighting and looks labs, the moved drawings tests at their old paths), and the first
+  versions of `looks/sky.jpg` and `looks/crayon.jpg` (retaken the same day; kept out to be safe, not looked at). The
+  exact lists (`purge-paths.txt` for `--invert-paths --paths-from-file`, `purge-blobs.txt` for
+  `--strip-blobs-with-ids`, the blobs by path) and the scripts that made them are in the main checkout's
+  `samples/history-rewrite/` (local only); run `purge.py` and `purge_lists.py` there again after the merge, since
+  `main` may have moved. The owner's steps stay as in "After the merge: history rewrite".
