@@ -633,3 +633,15 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   sheet, 86 sample-pack pictures, 103 evaluation pictures, 392 masks) checked by eye: only made-up drawings and the
   built-in demo figures (fox, owl, hedgehog); the looks and lighting pictures that stay show only the demo figures.
   OKF validator: conformant (the link to `made-up-drawings.md` waits for T8).
+- Merged `origin/main` (`7da9a92`: the plan PR #187 and the review-fix plans PR #188) into the branch before T8, no
+  conflicts.
+- T8 done: [Made-up drawings](../evaluations/made-up-drawings.md) (why, the rule, the set, the recordings, the
+  before/after table of every changed assertion, pack 2, the test stories, the pictures, cost, gaps), listed in the
+  evaluations index; `drawings.md` (fixture paths, the made-up numbers beside the real set's), `stories.md` (pack 2),
+  `theater.md` (the lighting lab's sheets), architecture §8 (samples line, the demo pack and the guard), ADR-0029
+  amendment "the demo pack" (it carries drawings, unlike the test pack; impact check: the ADR said the developer
+  material holds no drawings), CLAUDE.md (hard rule "No real drawings in the repository", status paragraph),
+  FIRST_DRAFT.md (the decision, the 2026-12-19 exceptions marked withdrawn), `TASKS.md` (line ticked at revision 2,
+  final sample check at pack 2's numbers, three follow-ups), `docs/log.md`. Impact check (document-with-okf, done by
+  hand over the bundle): no other page names the old fixtures, pack 1's numbers or the old test pack; two stale code
+  comments fixed. OKF validator: conformant (3 tolerated warnings, links outside the bundle). Guard passes.

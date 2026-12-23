@@ -79,12 +79,12 @@ or a per-install Kritzel AI key.
   lights-and-toolkit → writer-looks (with the batch close-out); format v5 with the story's `audience` and the codec
   split in plan 3, ADR-0028 "Looks are data"; budget 1.00 USD: 0.50 + 0.10 + 0.40) is done, merged as PRs #172, #173,
   #174, #175, #176 and #177 (with its close-out PR; 0.18 USD spent; the owner's device checks are open, listed in
-  `TASKS.md`); **next: the single plan ai-wishes-and-test-stories** (`docs/plans/m4-single-ai-wishes-and-test-stories.md`,
-  revision 2, approved by the owner 2026-12-22: "yes, approved with Q1, and add the beta task. make sure the stories
-  are kept this time."; the AI's missing options and test stories on a test phone in `KRITZEL_DEV` developer builds;
-  up to 0.10 USD), then the single plan tablet-effects (`docs/plans/m4-single-tablet-effects.md`), then the
-  architecture review of "Lighting & looks";
-  after its review, the M5 batch "Easy AI access & content safety" (approved
+  `TASKS.md`); the single plans ai-wishes-and-test-stories (PR #182) and tablet-effects and the batch's architecture
+  review (PR #186) are done; the single plan replace-real-drawings (`docs/plans/m5-single-replace-real-drawings.md`,
+  revision 2, approved by the owner 2026-12-23; made-up drawings in the repository, the real ones in the local
+  `samples/`; 0.0709 of 0.10 USD) is built, its PR open; **next: its history rewrite (the owner's go), then the three
+  review-fix single plans** in `TASKS.md` (review-fixes-lighting-looks, story-maker-part, editor-scene-looks);
+  then the M5 batch "Easy AI access & content safety" (approved
   by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
   `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
   build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
@@ -173,6 +173,11 @@ or a per-install Kritzel AI key.
   ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
   nor Kritzel AI or purchases (planned in the batch "Easy AI access & content safety").
 - **CLA:** no outside contribution is merged until its author has signed the CLA (needed for App Store builds and dual licensing).
+- **No real drawings in the repository (owner, 2026-12-22 and 2026-12-23):** no real child's drawing, nor anything
+  made from one (photos, crops, masks, AI answers, stories), is committed; committed tests and the sample pack use the
+  made-up set in `test/fixtures/drawings/photos/`; demos, spikes, evaluations and fine-tuning use the real drawings
+  from the local, git-ignored `samples/` folder, and only their numbers are committed. Guard:
+  `test/architecture/no_real_drawings_guard_test.dart`.
 - **Kids' privacy:** drawings stay on device. Only the cropped paper area goes to OpenRouter, only after parent consent,
   never in the background, always with `provider.data_collection: "deny"`. No analytics, no personal accounts (an
   anonymous random install id for Kritzel AI is allowed, ADR-0027), no logging of images, prompts or story text. The key
