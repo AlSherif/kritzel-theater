@@ -558,3 +558,11 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   minimal, German, no parts): probe 0.0005 USD (dog) + run **0.0119 USD**, 17/17 valid, privacy count 0; actors
   @0.5 54/73, @0.3 61/73, items @0.5 66/92, roles 123/138. **Spent so far 0.0124 USD.** Answers in
   `test/fixtures/drawings/photos/scan-answers/`.
+- T3 done: model masks recorded with `scripts/cut_out_sam.py --findings` (EfficientSAM-S, onnxruntime 1.32.0 in
+  `build/sam_venv`, 0 USD) from the new answers: 157 masks for 157 findings, every one at its photo's working size,
+  `manifest.json` with the bundled model's hashes (`model_masks_manifest_test` passes); `modelMasksDir` =
+  `$photosDir/model-masks`. `mouths.json` filtered with `askedCutouts` (the mouths eval's own rule, ≥ 200 px and
+  cut): 65 entries → 40; pencil-robots-sideways #0–#2 have no cut (open outlines; `cutInBox` finds nothing, no
+  exception: a known gap, not an app error), beach-day keeps none (all actors under 200 px). Device copies
+  `integration_test/fixtures/{test_photos,photo_truth,photo_scan_answers}.dart` for the six counterparts (1.28 MB of
+  base64); the two copy tests renamed and passing (skipped on another `KRITZEL_PHOTOS_DIR`).

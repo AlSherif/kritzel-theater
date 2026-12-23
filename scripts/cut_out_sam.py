@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Promptable segmentation on the six real photos (plan cut-out-quality-spike, Decision 6).
+"""Promptable segmentation on the test photos (plan cut-out-quality-spike, Decision 6).
 
 Runs EfficientSAM (Ti and S, the authors' ONNX exports) with ONNX Runtime on the host, prompted
 by the AI scan's boxes (and the scan hints' points), and writes one mask per actor and variant as
