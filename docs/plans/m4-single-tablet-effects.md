@@ -127,3 +127,6 @@ answers above ("Measurements later as suggested."; "otherwise let's continue as 
   executable's path (`Platform.resolvedExecutable` contains `/CoreSimulator/`, shown by the same probe). The probe
   file was deleted, never committed.
 - Intent: push the simulator fix and these notes.
+- Pushed `f97eb2c` (PR #185, body refreshed): runs CI 51167742257, Platform 51167742352 (CLA 51167738574 green). This
+  note is committed locally only (a push would restart the runs). Waiting for CI; then merge as the coordinator decides.
+- Done: merged as PR #185 (2026-12-22) after CI and Platform passed; the measurement on the owner's real iPad is pending (the owner's steps are in `docs/evaluations/effects.md`, "On a tablet"); the notes were carried on `docs/architecture-review-lighting-looks`. Not to be resumed.
