@@ -2,18 +2,18 @@
  "format": "kritzel-theater.story",
  "version": 5,
  "story": {
-  "id": "test-muse-room-box-blank-calm",
-  "title": "[Muse] Mond, gute Nacht",
+  "id": "test-muse-kitchen-blank-calm",
+  "title": "[Muse] Geburtstag in der ruhigen Küche",
   "language": "de",
-  "createdAt": "2026-12-21T23:00:00.000Z",
-  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
   "tags": [],
   "marks": [
    "sample",
    "test"
   ],
   "sources": [
-   "sample-room"
+   "sample-kitchen"
   ],
   "origin": "demo",
   "basedOn": null,
@@ -24,7 +24,7 @@
    "genre": null,
    "seed": null,
    "stageSets": [
-    "sample-set-room"
+    "sample-set-kitchen"
    ],
    "figures": []
   },
@@ -35,20 +35,38 @@
     "style": "crayon",
     "cast": [
      {
-      "id": "maedchen",
-      "name": "das Mädchen",
-      "figure": "sample-room-0",
+      "id": "kind",
+      "name": "das fröhliche Kind",
+      "figure": "sample-kitchen-0",
       "voice": {
        "pitch": 1.25,
        "speed": 1.0
       }
      },
      {
-      "id": "kiste",
-      "name": "die kleine Kiste",
-      "figure": "sample-room-8",
+      "id": "katze",
+      "name": "die orange Katze",
+      "figure": "sample-kitchen-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kuchen",
+      "name": "der Geburtstagskuchen",
+      "figure": "sample-kitchen-2",
       "voice": {
        "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "uhr",
+      "name": "die Uhr",
+      "figure": "sample-kitchen-9",
+      "voice": {
+       "pitch": 0.8,
        "speed": 1.0
       }
      }
@@ -60,7 +78,7 @@
        "type": "fade",
        "durationMs": 1800,
        "change": {
-        "kind": "paperDissolve",
+        "kind": "fade",
         "pace": "slow",
         "colour": "paper",
         "edge": "soft",
@@ -70,26 +88,46 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "kind",
         "at": {
-         "x": 0.51,
-         "y": 0.64
+         "x": 0.53,
+         "y": 0.9
         },
         "facing": "right",
-        "scale": 0.6203593890386344,
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "kiste",
+        "role": "katze",
         "at": {
-         "x": 0.55,
-         "y": 0.62
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
         },
         "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
         "scale": 0.1,
         "figure": null
        }
@@ -101,48 +139,39 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Es ist noch hell im Zimmer, und alles ist ganz leise.",
+        "text": "In der Küche ist es ganz ruhig. Ein Kind steht beim Geburtstagskuchen.",
         "recording": null
-       },
-       {
-        "type": "move",
-        "role": "maedchen",
-        "to": {
-         "x": 0.47,
-         "y": 0.64
-        },
-        "durationMs": 2000
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "kind"
         },
-        "text": "Die kleine Kiste passt gut auf meinen Stern. Ich lege ihn hinein.",
+        "text": "Sieh nur, der Kuchen steht schon bereit. Wie schön und rosa er ist!",
         "recording": null
-       },
-       {
-        "type": "move",
-        "role": "kiste",
-        "to": {
-         "x": 0.58,
-         "y": 0.62
-        },
-        "durationMs": 2000
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "katze"
         },
-        "text": "Heute Abend sage ich dem Mond gute Nacht. Ganz leise.",
+        "text": "Miau. Ich sitze ganz brav hier und schaue zu.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack. Der Tag hat noch Zeit für uns alle.",
         "recording": null
        },
        {
         "type": "wait",
-        "durationMs": 1000
+        "durationMs": 1500
        }
       ],
       "stageWish": null,
@@ -154,7 +183,7 @@
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": null,
+       "mood": "calm",
        "season": null
       }
      },
@@ -162,11 +191,11 @@
       "id": "scene_2",
       "transition": {
        "type": "fade",
-       "durationMs": 1100,
+       "durationMs": 1800,
        "change": {
         "kind": "crossFade",
-        "pace": "normal",
-        "colour": "night",
+        "pace": "slow",
+        "colour": "paper",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -174,24 +203,44 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "kind",
         "at": {
-         "x": 0.49,
-         "y": 0.64
+         "x": 0.53,
+         "y": 0.9
         },
-        "facing": "left",
-        "scale": 0.6203593890386344,
+        "facing": "right",
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "kiste",
+        "role": "katze",
         "at": {
-         "x": 0.56,
-         "y": 0.62
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "left",
         "scale": 0.1,
@@ -205,40 +254,39 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Die Sonne geht langsam unter. Das Licht wird weich und warm.",
+        "text": "Die Sonne sinkt leise. Tick, tack, der Abend kommt ganz sanft.",
         "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "kind"
         },
-        "text": "Pst, pst, gute Nacht, kleiner Stern in der Kiste.",
+        "text": "Ich habe einen kleinen Wunsch: Ich möchte die Kerze noch einmal leuchten sehen, bevor ich schlafe.",
         "recording": null
-       },
-       {
-        "type": "wiggle",
-        "role": "kiste",
-        "durationMs": 1000
-       },
-       {
-        "type": "move",
-        "role": "maedchen",
-        "to": {
-         "x": 0.45,
-         "y": 0.64
-        },
-        "durationMs": 2000
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "katze"
         },
-        "text": "Ich bleibe noch ein bisschen wach und warte auf den Mond.",
+        "text": "Ein schöner Wunsch. Warte, ich höre: tick, tack, ganz leise.",
         "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack. Ich halte den Abend noch ein Weilchen fest, für dich.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1500
        }
       ],
       "stageWish": null,
@@ -250,7 +298,7 @@
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": null,
+       "mood": "calm",
        "season": null
       }
      },
@@ -263,31 +311,51 @@
         "kind": "crossFade",
         "pace": "slow",
         "colour": "night",
-        "edge": "soft",
+        "edge": "dreamy",
         "at": null,
         "toward": null
        }
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "kind",
         "at": {
-         "x": 0.45,
-         "y": 0.64
+         "x": 0.53,
+         "y": 0.9
         },
-        "facing": "left",
-        "scale": 0.6203593890386344,
+        "facing": "right",
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "kiste",
+        "role": "katze",
         "at": {
-         "x": 0.56,
-         "y": 0.62
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "left",
         "scale": 0.1,
@@ -297,18 +365,10 @@
       "travel": null,
       "timeline": [
        {
-        "type": "say",
-        "speaker": {
-         "type": "narrator"
-        },
-        "text": "Da ist der Mond. Er schaut durch das Fenster herein.",
-        "recording": null
-       },
-       {
         "type": "glow",
         "target": {
          "type": "role",
-         "role": "kiste"
+         "role": "kuchen"
         },
         "strength": "soft",
         "colour": "warm"
@@ -317,31 +377,40 @@
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "kind"
         },
-        "text": "Gute Nacht, lieber Mond. Danke, dass du da bist.",
+        "text": "Oh, sie leuchtet! Warm und klein, genau wie ich es mir gewünscht habe.",
         "recording": null
        },
        {
-        "type": "focus",
-        "target": {
+        "type": "say",
+        "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "katze"
         },
-        "hint": "glow",
-        "strength": "soft"
+        "text": "Miau. Das Licht schläft gleich mit uns ein.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack. Gute Nacht, kleiner Kuchen. Gute Nacht, ihr alle.",
+        "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "narrator"
         },
-        "text": "Das helle Licht fühlt sich an wie ein leises Gute Nacht für uns beide.",
+        "text": "Tick, tack, ganz leise. Der Wunsch ist da, und alle ruhen nun aus.",
         "recording": null
        },
        {
         "type": "figureEffect",
-        "role": "kiste",
+        "role": "kind",
         "kind": "rest",
         "strength": 0.6,
         "direction": null,
@@ -349,20 +418,11 @@
        },
        {
         "type": "figureEffect",
-        "role": "maedchen",
+        "role": "katze",
         "kind": "rest",
         "strength": 0.6,
         "direction": null,
         "durationMs": 400
-       },
-       {
-        "type": "say",
-        "speaker": {
-         "type": "role",
-         "role": "maedchen"
-        },
-        "text": "Pst, pst, gute Nacht, kleiner Stern in der Kiste.",
-        "recording": null
        },
        {
         "type": "wait",
@@ -372,16 +432,13 @@
       "stageWish": null,
       "look": {
        "weather": "clear",
-       "time": "moonlitNight",
+       "time": "night",
        "nightStrength": "soft",
-       "lightOn": "maedchen",
+       "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
-       "variants": {
-        "stars": "stars.soft",
-        "moon": "moon.full"
-       },
-       "mood": null,
+       "variants": {},
+       "mood": "calm",
        "season": null
       }
      }
@@ -399,10 +456,10 @@
      "toward": null
     },
     "closing": {
-     "kind": "paperDissolve",
+     "kind": "fade",
      "pace": "slow",
      "colour": "night",
-     "edge": "soft",
+     "edge": "dreamy",
      "at": null,
      "toward": null
     }

@@ -2,53 +2,53 @@
  "format": "kritzel-theater.story",
  "version": 5,
  "story": {
-  "id": "test-muse-room-box-blank-serious",
-  "title": "[Muse] Das Versprechen an die kleine Kiste",
+  "id": "test-muse-dog-ball",
+  "title": "[Muse] Der kleine Hund und sein Ball",
   "language": "de",
-  "createdAt": "2026-12-21T23:00:00.000Z",
-  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
   "tags": [],
   "marks": [
    "sample",
    "test"
   ],
   "sources": [
-   "sample-room"
+   "sample-dog"
   ],
   "origin": "demo",
   "basedOn": null,
   "brief": {
-   "prompt": null,
+   "prompt": "Der kleine Hund verliert seinen Ball und sucht ihn überall.",
    "ownLines": [],
-   "tone": "serious",
+   "tone": null,
    "genre": null,
    "seed": null,
    "stageSets": [
-    "sample-set-room"
+    "sample-set-dog"
    ],
    "figures": []
   },
   "content": {
    "type": "scripted",
    "script": {
-    "mood": "calm",
+    "mood": "cheerful",
     "style": "crayon",
     "cast": [
      {
-      "id": "maedchen",
-      "name": "das Mädchen",
-      "figure": "sample-room-0",
+      "id": "hund",
+      "name": "der Hund",
+      "figure": "sample-dog-0",
       "voice": {
        "pitch": 1.0,
        "speed": 1.0
       }
      },
      {
-      "id": "kiste",
-      "name": "die kleine Kiste",
-      "figure": "sample-room-8",
+      "id": "ball",
+      "name": "der Ball",
+      "figure": "sample-dog-2",
       "voice": {
-       "pitch": 1.0,
+       "pitch": 1.25,
        "speed": 1.0
       }
      }
@@ -58,11 +58,11 @@
       "id": "scene_1",
       "transition": {
        "type": "fade",
-       "durationMs": 1800,
+       "durationMs": 1100,
        "change": {
-        "kind": "paperDissolve",
-        "pace": "slow",
-        "colour": "night",
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "paper",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -70,27 +70,17 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-dog/sample-set-dog-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "hund",
         "at": {
-         "x": 0.51,
-         "y": 0.64
+         "x": 0.5,
+         "y": 0.72
         },
-        "facing": "right",
-        "scale": 0.6203593890386344,
-        "figure": null
-       },
-       {
-        "role": "kiste",
-        "at": {
-         "x": 0.55,
-         "y": 0.62
-        },
-        "facing": "right",
-        "scale": 0.1,
+        "facing": "left",
+        "scale": 1.7949412183826152,
         "figure": null
        }
       ],
@@ -101,15 +91,46 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Am Morgen steht das Mädchen im Zimmer. Neben ihr steht eine kleine Kiste.",
+        "text": "Auf der Wiese spielt der bunte Hund – aber wo ist sein Ball?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Huch, mein Ball ist weg! Wo bist du?",
         "recording": null
        },
        {
         "type": "move",
-        "role": "maedchen",
+        "role": "hund",
         "to": {
-         "x": 0.5,
-         "y": 0.66
+         "x": 0.25,
+         "y": 0.82
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "flip",
+        "role": "hund",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Links ist nur der Knochen. Kein Ball ist zu sehen.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.75,
+         "y": 0.82
         },
         "durationMs": 2000
        },
@@ -117,35 +138,22 @@
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "hund"
         },
-        "text": "Ich verspreche dir: Bis zum Abend öffne ich die Kiste nicht.",
+        "text": "Auch hier nicht. Ich suche einfach überall weiter!",
         "recording": null
-       },
-       {
-        "type": "say",
-        "speaker": {
-         "type": "role",
-         "role": "maedchen"
-        },
-        "text": "Sie bleibt hier stehen, fest verschlossen, bis du oder deine Mutter sie holen.",
-        "recording": null
-       },
-       {
-        "type": "wait",
-        "durationMs": 1000
        }
       ],
       "stageWish": null,
       "look": {
-       "weather": "clear",
-       "time": "sunrise",
+       "weather": "sunny",
+       "time": "day",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": "serious",
+       "mood": "cheerful",
        "season": null
       }
      },
@@ -165,27 +173,17 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-dog/sample-set-dog-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "hund",
         "at": {
-         "x": 0.5,
-         "y": 0.66
+         "x": 0.75,
+         "y": 0.82
         },
         "facing": "right",
-        "scale": 0.6203593890386344,
-        "figure": null
-       },
-       {
-        "role": "kiste",
-        "at": {
-         "x": 0.55,
-         "y": 0.64
-        },
-        "facing": "right",
-        "scale": 0.1,
+        "scale": 1.7949412183826152,
         "figure": null
        }
       ],
@@ -196,65 +194,69 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Am Nachmittag ist es still. In der Kiste klopft etwas ganz leise.",
+        "text": "Der Hund sucht weiter. Vielleicht ist der Ball beim Napf?",
         "recording": null
        },
        {
         "type": "move",
-        "role": "maedchen",
+        "role": "hund",
         "to": {
-         "x": 0.54,
-         "y": 0.66
+         "x": 0.82,
+         "y": 0.85
         },
-        "durationMs": 2000
+        "durationMs": 1500
        },
        {
         "type": "wiggle",
-        "role": "maedchen",
+        "role": "hund",
         "durationMs": 1000
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "hund"
         },
-        "text": "Wenn ich nur kurz hineinschaue, merkt es niemand. Aber ich habe es versprochen.",
+        "text": "Unter dem Napf? Nein, da ist er auch nicht.",
         "recording": null
        },
        {
         "type": "move",
-        "role": "maedchen",
+        "role": "hund",
         "to": {
-         "x": 0.46,
-         "y": 0.66
+         "x": 0.3,
+         "y": 0.7
         },
-        "durationMs": 2000
+        "durationMs": 2500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Beim Knochen schaut er noch einmal ganz genau hin.",
+        "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "hund"
         },
-        "text": "Nein. Das Versprechen gilt auch dann, wenn es schwerfällt. Ich laß sie zu.",
+        "text": "Wo kann mein Ball nur sein? Ich gebe nicht auf!",
         "recording": null
-       },
-       {
-        "type": "wait",
-        "durationMs": 1000
        }
       ],
       "stageWish": null,
       "look": {
-       "weather": "cloudy",
+       "weather": "sunny",
        "time": "day",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": "serious",
+       "mood": "cheerful",
        "season": null
       }
      },
@@ -267,62 +269,46 @@
         "kind": "crossFade",
         "pace": "slow",
         "colour": "paper",
-        "edge": "soft",
+        "edge": "dreamy",
         "at": null,
         "toward": null
        }
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-dog/sample-set-dog-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "hund",
         "at": {
-         "x": 0.46,
-         "y": 0.66
+         "x": 0.3,
+         "y": 0.7
         },
         "facing": "right",
-        "scale": 0.6203593890386344,
-        "figure": null
-       },
-       {
-        "role": "kiste",
-        "at": {
-         "x": 0.55,
-         "y": 0.64
-        },
-        "facing": "right",
-        "scale": 0.1,
+        "scale": 1.7949412183826152,
         "figure": null
        }
       ],
       "travel": null,
       "timeline": [
        {
-        "type": "say",
-        "speaker": {
-         "type": "narrator"
+        "type": "enter",
+        "role": "ball",
+        "to": {
+         "x": 0.85,
+         "y": 0.72
         },
-        "text": "Am Abend wird das Licht warm. An der Tür wird es laut, jemand ist da.",
-        "recording": null
+        "from": "down",
+        "scale": 0.1,
+        "durationMs": 1500
        },
        {
         "type": "move",
-        "role": "maedchen",
+        "role": "hund",
         "to": {
-         "x": 0.44,
-         "y": 0.66
-        },
-        "durationMs": 3000
-       },
-       {
-        "type": "move",
-        "role": "kiste",
-        "to": {
-         "x": 0.4,
-         "y": 0.7
+         "x": 0.62,
+         "y": 0.8
         },
         "durationMs": 2000
        },
@@ -330,55 +316,67 @@
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "hund"
         },
-        "text": "Hier ist sie. Ich habe sie nicht geöffnet. Sie gehört noch dir.",
+        "text": "Da bist du! Ich habe dich gefunden! Hurra!",
         "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hund",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "hund",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
        },
        {
         "type": "say",
         "speaker": {
-         "type": "role",
-         "role": "maedchen"
+         "type": "narrator"
         },
-        "text": "Das Warten war nicht leicht. Aber jetzt bin ich froh, dass ich es geschafft habe.",
+        "text": "Jetzt spielen Hund und Ball wieder fröhlich auf der Wiese.",
         "recording": null
-       },
-       {
-        "type": "wait",
-        "durationMs": 1000
        }
       ],
       "stageWish": null,
       "look": {
-       "weather": "clear",
-       "time": "sunset",
+       "weather": "sunny",
+       "time": "day",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": "serious",
+       "mood": "cheerful",
        "season": null
       }
      }
     ],
     "look": {
-     "mood": "serious",
+     "mood": "cheerful",
      "season": "none"
     },
     "opening": {
-     "kind": "paperDissolve",
-     "pace": "slow",
-     "colour": "night",
+     "kind": "fade",
+     "pace": "normal",
+     "colour": "paper",
      "edge": "soft",
      "at": null,
      "toward": null
     },
     "closing": {
-     "kind": "paperDissolve",
+     "kind": "fade",
      "pace": "slow",
-     "colour": "night",
+     "colour": "paper",
      "edge": "soft",
      "at": null,
      "toward": null

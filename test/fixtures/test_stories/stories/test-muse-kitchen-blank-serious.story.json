@@ -2,29 +2,29 @@
  "format": "kritzel-theater.story",
  "version": 5,
  "story": {
-  "id": "test-haiku-room-box-blank-unbearablyBoring",
-  "title": "[Haiku] Die allerruhigste Kiste",
+  "id": "test-muse-kitchen-blank-serious",
+  "title": "[Muse] Der lange Geburtstag",
   "language": "de",
-  "createdAt": "2026-12-21T23:00:00.000Z",
-  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
   "tags": [],
   "marks": [
    "sample",
    "test"
   ],
   "sources": [
-   "sample-room"
+   "sample-kitchen"
   ],
   "origin": "demo",
   "basedOn": null,
   "brief": {
    "prompt": null,
    "ownLines": [],
-   "tone": "unbearablyBoring",
+   "tone": "serious",
    "genre": null,
    "seed": null,
    "stageSets": [
-    "sample-set-room"
+    "sample-set-kitchen"
    ],
    "figures": []
   },
@@ -35,20 +35,38 @@
     "style": "crayon",
     "cast": [
      {
-      "id": "maedchen",
-      "name": "das Mädchen",
-      "figure": "sample-room-0",
+      "id": "kind",
+      "name": "das fröhliche Kind",
+      "figure": "sample-kitchen-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die orange Katze",
+      "figure": "sample-kitchen-1",
       "voice": {
        "pitch": 1.25,
        "speed": 1.0
       }
      },
      {
-      "id": "kiste",
-      "name": "die kleine Kiste",
-      "figure": "sample-room-8",
+      "id": "kuchen",
+      "name": "der Geburtstagskuchen",
+      "figure": "sample-kitchen-2",
       "voice": {
        "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "uhr",
+      "name": "die Uhr",
+      "figure": "sample-kitchen-9",
+      "voice": {
+       "pitch": 0.8,
        "speed": 1.0
       }
      }
@@ -58,11 +76,11 @@
       "id": "scene_1",
       "transition": {
        "type": "fade",
-       "durationMs": 1800,
+       "durationMs": 1100,
        "change": {
         "kind": "fade",
-        "pace": "slow",
-        "colour": "night",
+        "pace": "normal",
+        "colour": "paper",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -70,24 +88,44 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "kind",
         "at": {
-         "x": 0.51,
-         "y": 0.64
+         "x": 0.53,
+         "y": 0.9
         },
-        "facing": "right",
-        "scale": 0.6203593890386344,
+        "facing": "left",
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "kiste",
+        "role": "katze",
         "at": {
-         "x": 0.55,
-         "y": 0.62
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "right",
         "scale": 0.1,
@@ -101,76 +139,55 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Es ist Morgen in dem Zimmer. Draußen hängen graue Wolken, und sie hängen dort schon sehr lange.",
+        "text": "Heute ist Geburtstag. Der Kuchen steht bereit, aber das Kind hat versprochen zu warten.",
         "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "kind"
         },
-        "text": "Ich halte etwas ganz Geheimes in der Hand.",
-        "recording": null
-       },
-       {
-        "type": "say",
-        "speaker": {
-         "type": "narrator"
-        },
-        "text": "Das Geheimnis ist ein kleiner Knopf. Der Knopf ist klein, grau und rund.",
+        "text": "Ich will den Kuchen erst am Abend anschneiden. Alle sollen dabei sein.",
         "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "katze"
         },
-        "text": "Oh! Eine Kiste!",
-        "recording": null
-       },
-       {
-        "type": "say",
-        "speaker": {
-         "type": "narrator"
-        },
-        "text": "Die Kiste steht auf dem Boden. Sie steht dort seit heute früh und wird nicht umfallen.",
+        "text": "Bis zum Abend ist es noch so lange. Ich habe Hunger.",
         "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "uhr"
         },
-        "text": "Sie hat einen Deckel. Vielleicht geht er auf.",
+        "text": "Ein Versprechen wird nicht leichter, nur weil die Zeit langsam geht.",
         "recording": null
        },
        {
-        "type": "wait",
-        "durationMs": 3000
-       },
-       {
-        "type": "say",
-        "speaker": {
-         "type": "narrator"
+        "type": "move",
+        "role": "kind",
+        "to": {
+         "x": 0.46,
+         "y": 0.88
         },
-        "text": "Der Deckel geht nicht auf. Er bleibt zu. Das ist sehr ruhig.",
-        "recording": null
+        "durationMs": 2000
        }
       ],
       "stageWish": null,
       "look": {
-       "weather": "cloudy",
+       "weather": "clear",
        "time": "day",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
-       "variants": {
-        "clouds": "clouds.plainGrey"
-       },
+       "variants": {},
        "mood": null,
        "season": null
       }
@@ -179,11 +196,11 @@
       "id": "scene_2",
       "transition": {
        "type": "fade",
-       "durationMs": 1800,
+       "durationMs": 1100,
        "change": {
-        "kind": "fade",
-        "pace": "slow",
-        "colour": "night",
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -191,24 +208,44 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "kind",
         "at": {
-         "x": 0.51,
-         "y": 0.64
+         "x": 0.46,
+         "y": 0.88
         },
-        "facing": "right",
-        "scale": 0.6203593890386344,
+        "facing": "left",
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "kiste",
+        "role": "katze",
         "at": {
-         "x": 0.55,
-         "y": 0.62
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "right",
         "scale": 0.1,
@@ -220,59 +257,51 @@
        {
         "type": "say",
         "speaker": {
-         "type": "role",
-         "role": "maedchen"
+         "type": "narrator"
         },
-        "text": "Ich zähle meine Schritte: eins, zwei, drei.",
+        "text": "Das Kind schaut lange auf den Kuchen. Die Wartezeit fühlt sich schwer an.",
         "recording": null
        },
        {
         "type": "move",
-        "role": "maedchen",
+        "role": "kuchen",
         "to": {
-         "x": 0.3,
-         "y": 0.64
+         "x": 0.5,
+         "y": 0.73
         },
-        "durationMs": 4000
+        "durationMs": 2000
        },
        {
         "type": "say",
         "speaker": {
-         "type": "narrator"
+         "type": "role",
+         "role": "kind"
         },
-        "text": "Sie hat neun Schritte gezählt. Das ist sehr genau, aber nicht sehr aufregend.",
+        "text": "Jetzt habe ich ein Stück genommen. Das war falsch. Ich wollte es nicht tun.",
         "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "katze"
         },
-        "text": "Immer noch nichts. Ich seufze.",
+        "text": "Wir haben aufs Warten geschaut, nicht aufs Essen.",
         "recording": null
-       },
-       {
-        "type": "wiggle",
-        "role": "kiste",
-        "durationMs": 1000
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "uhr"
         },
-        "text": "Die Kiste hat gewackelt. Ein kleines bisschen.",
+        "text": "Ehrlich zu sagen, was passiert ist, ist der Anfang.",
         "recording": null
        },
        {
-        "type": "say",
-        "speaker": {
-         "type": "narrator"
-        },
-        "text": "Dann ist sie wieder still. Langweilig, aber ordentlich.",
-        "recording": null
+        "type": "flip",
+        "role": "kind",
+        "durationMs": 300
        }
       ],
       "stageWish": null,
@@ -283,9 +312,7 @@
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
-       "variants": {
-        "clouds": "clouds.plainGrey"
-       },
+       "variants": {},
        "mood": null,
        "season": null
       }
@@ -296,9 +323,9 @@
        "type": "fade",
        "durationMs": 1800,
        "change": {
-        "kind": "fade",
+        "kind": "crossFade",
         "pace": "slow",
-        "colour": "night",
+        "colour": "paper",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -306,24 +333,44 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-room/sample-set-room-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "maedchen",
+        "role": "kind",
         "at": {
-         "x": 0.3,
-         "y": 0.64
+         "x": 0.46,
+         "y": 0.88
         },
         "facing": "right",
-        "scale": 0.6203593890386344,
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "kiste",
+        "role": "katze",
         "at": {
-         "x": 0.55,
-         "y": 0.62
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.5,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "right",
         "scale": 0.1,
@@ -337,83 +384,66 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Es wird Abend. Das Mädchen sitzt da und zählt weiter.",
-        "recording": null
-       },
-       {
-        "type": "say",
-        "speaker": {
-         "type": "role",
-         "role": "maedchen"
-        },
-        "text": "Ich habe jetzt elf Schritte gezählt.",
+        "text": "Am Abend sagt das Kind allen die Wahrheit und wartet mit ihnen.",
         "recording": null
        },
        {
         "type": "glow",
         "target": {
          "type": "role",
-         "role": "kiste"
+         "role": "kuchen"
         },
         "strength": "normal",
-        "colour": "golden"
-       },
-       {
-        "type": "say",
-        "speaker": {
-         "type": "narrator"
-        },
-        "text": "Die Kiste leuchtet kurz golden auf. Das ist das Aufregendste, was heute passiert.",
-        "recording": null
-       },
-       {
-        "type": "wait",
-        "durationMs": 2000
-       },
-       {
-        "type": "stageEffectEnd",
-        "kind": null
+        "colour": "warm"
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "maedchen"
+         "role": "kind"
         },
-        "text": "Zwölf.",
+        "text": "Ich bin traurig über meinen Fehler, aber jetzt teilen wir den Kuchen zusammen.",
         "recording": null
        },
        {
         "type": "say",
         "speaker": {
-         "type": "narrator"
+         "type": "role",
+         "role": "katze"
         },
-        "text": "Das Mädchen hat gerade weitergezählt und hat das Licht nicht gesehen. Ende.",
+        "text": "Jetzt ist es Abend. Wir haben es geschafft zu warten.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Geduld und Ehrlichkeit haben den Abend möglich gemacht.",
         "recording": null
        }
       ],
       "stageWish": null,
       "look": {
-       "weather": "cloudy",
-       "time": "night",
-       "nightStrength": "soft",
+       "weather": "clear",
+       "time": "sunset",
+       "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
-       "variants": {
-        "stars": "stars.dull"
-       },
+       "variants": {},
        "mood": null,
        "season": null
       }
      }
     ],
     "look": {
-     "mood": "boring",
+     "mood": "serious",
      "season": "none"
     },
     "opening": {
-     "kind": "fade",
+     "kind": "paperDissolve",
      "pace": "slow",
      "colour": "night",
      "edge": "soft",

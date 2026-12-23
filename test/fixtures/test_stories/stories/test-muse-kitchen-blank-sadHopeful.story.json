@@ -1,0 +1,598 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-kitchen-blank-sadHopeful",
+  "title": "[Muse] Ein Kuchen für dich",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-kitchen"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [],
+   "tone": "sadHopeful",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-kitchen"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "kind",
+      "name": "das fröhliche Kind",
+      "figure": "sample-kitchen-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die orange Katze",
+      "figure": "sample-kitchen-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kuchen",
+      "name": "der Geburtstagskuchen",
+      "figure": "sample-kitchen-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "uhr",
+      "name": "die Uhr",
+      "figure": "sample-kitchen-9",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "schuessel",
+      "name": "die kleine Schüssel",
+      "figure": "sample-kitchen-12",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "schuessel",
+        "at": {
+         "x": 0.64,
+         "y": 0.95
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In der Küche steht der Geburtstagskuchen. Aber das Kind lächelt nicht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Ich freue mich, aber meine Freundin ist heute nicht da. Ich vermisse sie.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Nicht traurig sein! Wir blasen die Kerze ganz schnell aus!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Es ist genau Zeit für das Geburtstagslied. Los geht es!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Ohne ihr Lachen klingt das Lied traurig leise.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die kleine Schüssel hat die Freundin dem Kind geschenkt. Nun steht sie ganz nah beim Kuchen.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "schuessel",
+        "to": {
+         "x": 0.58,
+         "y": 0.94
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "schuessel",
+        "at": {
+         "x": 0.58,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Sonne geht unter. Katze und Uhr singen noch lauter.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "uhr",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Bitte nicht lauter. Ich möchte nur, dass sie bei mir ist.",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "katze",
+        "durationMs": 300
+       },
+       {
+        "type": "move",
+        "role": "katze",
+        "to": {
+         "x": 0.6,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ich höre dich. Erzähl mir von deiner Freundin.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Mit ihr habe ich in dieser Schüssel Erdbeeren geteilt. Ihr Lachen fehlt mir.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Dann warten wir zusammen. Auch ein leises Lied ist ein Lied.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.6,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "schuessel",
+        "at": {
+         "x": 0.58,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Jetzt singen sie leise und sind ganz nah beieinander.",
+        "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kuchen"
+        },
+        "strength": "normal",
+        "colour": "warm"
+       },
+       {
+        "type": "move",
+        "role": "schuessel",
+        "to": {
+         "x": 0.53,
+         "y": 0.95
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Ein Stück Kuchen wartet in ihrer Schüssel. Dann ist sie ein bisschen bei uns.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "say",
+          "speaker": {
+           "type": "role",
+           "role": "kind"
+          },
+          "text": "Zum Geburtstag singen wir leise und fein.",
+          "recording": null
+         },
+         {
+          "type": "bounce",
+          "role": "katze",
+          "times": 1,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "uhr",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Ich bin noch traurig, aber nicht mehr allein. Danke, dass ihr zugehört habt.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Wir bleiben bei dir, bis die Schüssel wieder voll Lachen ist.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "sadHopeful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "dreamy",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

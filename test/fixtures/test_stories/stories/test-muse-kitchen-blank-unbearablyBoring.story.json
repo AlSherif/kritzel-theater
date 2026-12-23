@@ -2,71 +2,71 @@
  "format": "kritzel-theater.story",
  "version": 5,
  "story": {
-  "id": "test-muse-cat-hearts",
-  "title": "[Muse] Die kleine Katze sucht ihre Herzen",
+  "id": "test-muse-kitchen-blank-unbearablyBoring",
+  "title": "[Muse] Ein sehr langer Geburtstag",
   "language": "de",
-  "createdAt": "2026-12-21T23:00:00.000Z",
-  "updatedAt": "2026-12-21T23:00:00.000Z",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
   "tags": [],
   "marks": [
    "sample",
    "test"
   ],
   "sources": [
-   "sample-cat"
+   "sample-kitchen"
   ],
   "origin": "demo",
   "basedOn": null,
   "brief": {
-   "prompt": "Die kleine Katze verliert ihre Herzen und sucht sie überall.",
+   "prompt": null,
    "ownLines": [],
-   "tone": null,
+   "tone": "unbearablyBoring",
    "genre": null,
    "seed": null,
    "stageSets": [
-    "sample-set-cat"
+    "sample-set-kitchen"
    ],
    "figures": []
   },
   "content": {
    "type": "scripted",
    "script": {
-    "mood": "cheerful",
+    "mood": "calm",
     "style": "crayon",
     "cast": [
      {
+      "id": "kind",
+      "name": "das fröhliche Kind",
+      "figure": "sample-kitchen-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
       "id": "katze",
-      "name": "die kleine Katze",
-      "figure": "sample-cat-0",
+      "name": "die orange Katze",
+      "figure": "sample-kitchen-1",
       "voice": {
        "pitch": 1.25,
        "speed": 1.0
       }
      },
      {
-      "id": "herzoben",
-      "name": "das kleine Herz",
-      "figure": "sample-cat-1",
+      "id": "kuchen",
+      "name": "der Geburtstagskuchen",
+      "figure": "sample-kitchen-2",
       "voice": {
-       "pitch": 1.25,
+       "pitch": 1.0,
        "speed": 1.0
       }
      },
      {
-      "id": "herzlinks",
-      "name": "das kleine Herz",
-      "figure": "sample-cat-2",
+      "id": "uhr",
+      "name": "die Uhr",
+      "figure": "sample-kitchen-9",
       "voice": {
-       "pitch": 1.25,
-       "speed": 1.0
-      }
-     },
-     {
-      "id": "herzrechts",
-      "name": "das kleine Herz",
-      "figure": "sample-cat-3",
-      "voice": {
-       "pitch": 1.25,
+       "pitch": 0.8,
        "speed": 1.0
       }
      }
@@ -80,7 +80,7 @@
        "change": {
         "kind": "paperDissolve",
         "pace": "slow",
-        "colour": "paper",
+        "colour": "night",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -88,44 +88,44 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-cat/sample-set-cat-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "katze",
-        "at": {
-         "x": 0.66,
-         "y": 0.65
-        },
-        "facing": "right",
-        "scale": 1.562315066871819,
-        "figure": null
-       },
-       {
-        "role": "herzoben",
-        "at": {
-         "x": 0.62,
-         "y": 0.2
-        },
-        "facing": "right",
-        "scale": 0.1,
-        "figure": null
-       },
-       {
-        "role": "herzlinks",
+        "role": "kind",
         "at": {
          "x": 0.53,
-         "y": 0.31
+         "y": 0.9
         },
-        "facing": "left",
-        "scale": 0.1,
+        "facing": "right",
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "herzrechts",
+        "role": "katze",
         "at": {
-         "x": 0.73,
-         "y": 0.31
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "right",
         "scale": 0.1,
@@ -139,70 +139,73 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Die kleine Katze sitzt gemütlich da, und über ihr schweben ihre kleinen Herzen.",
+        "text": "Wir sind in der Küche. Graue Wolken hängen da. Der Geburtstagskuchen steht da. Die Uhr hängt da. Die Katze sitzt da.",
         "recording": null
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "katze"
+         "role": "kind"
         },
-        "text": "Guten Morgen, meine Herzen! Heute bleiben wir schön zusammen.",
+        "text": "Wann gibt es denn den Kuchen? Es passiert ja gar nichts.",
         "recording": null
-       },
-       {
-        "type": "move",
-        "role": "herzoben",
-        "to": {
-         "x": 0.25,
-         "y": 0.25
-        },
-        "durationMs": 2000
-       },
-       {
-        "type": "move",
-        "role": "herzlinks",
-        "to": {
-         "x": 0.18,
-         "y": 0.45
-        },
-        "durationMs": 2000
-       },
-       {
-        "type": "move",
-        "role": "herzrechts",
-        "to": {
-         "x": 0.88,
-         "y": 0.3
-        },
-        "durationMs": 2000
        },
        {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "katze"
+         "role": "uhr"
         },
-        "text": "Oh nein, wo seid ihr hin? Ihr schwebt ja gar nicht mehr über mir!",
+        "text": "Ich zähle mit. Eins. Zwei. Eins. Zwei.",
         "recording": null
        },
        {
-        "type": "flip",
+        "type": "wait",
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Sehr interessant: die Uhr zeigt immer noch dieselbe Zeit an der Wand an.",
+        "recording": null
+       },
+       {
+        "type": "move",
         "role": "katze",
-        "durationMs": 300
+        "to": {
+         "x": 0.6,
+         "y": 0.89
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Eins, zwei, drei. Eins, zwei, drei.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kind",
+        "durationMs": 1000
        }
       ],
-      "stageWish": "Die Herzen sollen sanft in der Luft schweben.",
+      "stageWish": null,
       "look": {
-       "weather": "clear",
+       "weather": "cloudy",
        "time": "day",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": null,
+       "mood": "boring",
        "season": null
       }
      },
@@ -210,11 +213,11 @@
       "id": "scene_2",
       "transition": {
        "type": "fade",
-       "durationMs": 1100,
+       "durationMs": 1800,
        "change": {
         "kind": "crossFade",
-        "pace": "normal",
-        "colour": "paper",
+        "pace": "slow",
+        "colour": "night",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -222,44 +225,44 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-cat/sample-set-cat-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
-        "role": "katze",
+        "role": "kind",
         "at": {
-         "x": 0.66,
-         "y": 0.65
-        },
-        "facing": "left",
-        "scale": 1.562315066871819,
-        "figure": null
-       },
-       {
-        "role": "herzoben",
-        "at": {
-         "x": 0.25,
-         "y": 0.25
+         "x": 0.53,
+         "y": 0.9
         },
         "facing": "right",
-        "scale": 0.1,
+        "scale": 1.6700530432437293,
         "figure": null
        },
        {
-        "role": "herzlinks",
+        "role": "katze",
         "at": {
-         "x": 0.18,
-         "y": 0.45
+         "x": 0.6,
+         "y": 0.89
         },
         "facing": "left",
-        "scale": 0.1,
+        "scale": 0.1680841499595433,
         "figure": null
        },
        {
-        "role": "herzrechts",
+        "role": "kuchen",
         "at": {
-         "x": 0.88,
-         "y": 0.3
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "right",
         "scale": 0.1,
@@ -273,17 +276,26 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Die kleine Katze geht suchen. Links, rechts, überall schaut sie nach.",
+        "text": "Pst! Da ist ein Geräusch hinter der kleinen Schüssel. Was ist das denn nun?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Ich schaue nach. Es ist ... die Schüssel. Sie steht einfach da.",
         "recording": null
        },
        {
         "type": "move",
         "role": "katze",
         "to": {
-         "x": 0.3,
-         "y": 0.65
+         "x": 0.56,
+         "y": 0.89
         },
-        "durationMs": 2000
+        "durationMs": 1000
        },
        {
         "type": "say",
@@ -291,64 +303,37 @@
          "type": "role",
          "role": "katze"
         },
-        "text": "Hier links, seid ihr hier? Nein, hier ist nur der graue Bodenstrich.",
+        "text": "Eins, zwei, drei. Eins, zwei, drei.",
         "recording": null
        },
        {
-        "type": "wiggle",
-        "role": "herzlinks",
-        "durationMs": 1000
-       },
-       {
-        "type": "move",
-        "role": "katze",
-        "to": {
-         "x": 0.85,
-         "y": 0.65
-        },
-        "durationMs": 2000
-       },
-       {
         "type": "say",
         "speaker": {
          "type": "role",
-         "role": "katze"
+         "role": "uhr"
         },
-        "text": "Und hier rechts? Seid ihr hier versteckt, meine kleinen Herzen?",
+        "text": "Ja, das war wirklich die Schüssel. Wie aufregend. Ich gähne jetzt.",
         "recording": null
        },
        {
-        "type": "bounce",
-        "role": "herzrechts",
-        "times": 2,
-        "durationMs": 1000
-       },
-       {
-        "type": "bounce",
-        "role": "herzoben",
-        "times": 2,
-        "durationMs": 1000
-       },
-       {
         "type": "say",
         "speaker": {
-         "type": "role",
-         "role": "katze"
+         "type": "narrator"
         },
-        "text": "Ich höre euch! Ihr hüpft da oben. Kommt doch bitte wieder zu mir zurück.",
+        "text": "Wir warten weiter, zählen bis drei und warten weiter. Das ist der ganze Plan.",
         "recording": null
        }
       ],
       "stageWish": null,
       "look": {
-       "weather": "clear",
-       "time": "day",
+       "weather": "cloudy",
+       "time": "sunset",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": null,
+       "mood": "boring",
        "season": null
       }
      },
@@ -360,7 +345,7 @@
        "change": {
         "kind": "crossFade",
         "pace": "slow",
-        "colour": "paper",
+        "colour": "night",
         "edge": "soft",
         "at": null,
         "toward": null
@@ -368,44 +353,44 @@
       },
       "backdrop": {
        "type": "screen",
-       "screen": "sample-set-cat/sample-set-cat-0"
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
       },
       "onStage": [
        {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
         "role": "katze",
         "at": {
-         "x": 0.66,
-         "y": 0.65
-        },
-        "facing": "right",
-        "scale": 1.562315066871819,
-        "figure": null
-       },
-       {
-        "role": "herzoben",
-        "at": {
-         "x": 0.25,
-         "y": 0.25
-        },
-        "facing": "right",
-        "scale": 0.1,
-        "figure": null
-       },
-       {
-        "role": "herzlinks",
-        "at": {
-         "x": 0.18,
-         "y": 0.45
+         "x": 0.56,
+         "y": 0.89
         },
         "facing": "left",
-        "scale": 0.1,
+        "scale": 0.1680841499595433,
         "figure": null
        },
        {
-        "role": "herzrechts",
+        "role": "kuchen",
         "at": {
-         "x": 0.88,
-         "y": 0.3
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
         },
         "facing": "right",
         "scale": 0.1,
@@ -419,40 +404,8 @@
         "speaker": {
          "type": "narrator"
         },
-        "text": "Da kommen die Herzen angeflogen, eins nach dem anderen, ganz fröhlich.",
+        "text": "Jetzt ist es Abend geworden. Alle sind müde. Die Uhr zählt noch ein bisschen vor sich hin.",
         "recording": null
-       },
-       {
-        "type": "together",
-        "steps": [
-         {
-          "type": "move",
-          "role": "herzoben",
-          "to": {
-           "x": 0.62,
-           "y": 0.2
-          },
-          "durationMs": 2000
-         },
-         {
-          "type": "move",
-          "role": "herzlinks",
-          "to": {
-           "x": 0.53,
-           "y": 0.31
-          },
-          "durationMs": 2000
-         },
-         {
-          "type": "move",
-          "role": "herzrechts",
-          "to": {
-           "x": 0.73,
-           "y": 0.31
-          },
-          "durationMs": 2000
-         }
-        ]
        },
        {
         "type": "say",
@@ -460,21 +413,41 @@
          "type": "role",
          "role": "katze"
         },
-        "text": "Da seid ihr ja! Jetzt schwebt ihr wieder über mir. Ich freue mich so!",
+        "text": "Eins, zwei, drei. Eins, zwei, drei.",
         "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kuchen"
+        },
+        "strength": "normal",
+        "colour": "warm"
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "kuchen",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
        },
        {
         "type": "particles",
         "kind": "custom",
         "from": {
          "type": "role",
-         "role": "katze"
+         "role": "kuchen"
         },
         "to": null,
         "directionDeg": null,
         "strength": "normal",
         "spec": {
-         "preset": "particles.hearts",
+         "preset": "particles.spriteConfetti",
          "shape": "star",
          "sprite": null,
          "colours": [],
@@ -493,42 +466,66 @@
         }
        },
        {
-        "type": "bounce",
-        "role": "katze",
-        "times": 3,
-        "durationMs": 1000
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oh! Die Kerze leuchtet und Konfetti fällt! Schnell aufwachen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Eins, zwei, drei ...",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Eins, zwei, drei ...",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
        },
        {
         "type": "say",
         "speaker": {
          "type": "narrator"
         },
-        "text": "Und die kleine Katze sitzt wieder gemütlich da, mit ihren Herzen über dem Kopf.",
+        "text": "Alle haben das Schönste verpasst, weil sie gezählt haben. Gute Nacht, Geburtstagskuchen.",
         "recording": null
        }
       ],
-      "stageWish": "Die Herzen sollen sanft über dem Kopf der Katze schweben.",
+      "stageWish": null,
       "look": {
-       "weather": "clear",
-       "time": "day",
-       "nightStrength": "normal",
+       "weather": "cloudy",
+       "time": "night",
+       "nightStrength": "soft",
        "lightOn": null,
        "lightSources": "auto",
        "skyBodies": "auto",
        "variants": {},
-       "mood": null,
+       "mood": "boring",
        "season": null
       }
      }
     ],
     "look": {
-     "mood": "cheerful",
+     "mood": "boring",
      "season": "none"
     },
     "opening": {
      "kind": "paperDissolve",
      "pace": "slow",
-     "colour": "paper",
+     "colour": "night",
      "edge": "soft",
      "at": null,
      "toward": null
