@@ -940,5 +940,8 @@
   "developerTestPackFolders": "Gelesene Ordner, in dieser Reihenfolge:",
   "developerTestPackMissing": "Kein Test-Paket gefunden. Gesucht in:\n{folders}",
   "developerTestPackLoaded": "{stories, plural, =0{Keine Test-Geschichte geladen} =1{1 Test-Geschichte geladen} other{{stories} Test-Geschichten geladen}}, {removed} vorher entfernt; {cannotPlay} nicht spielbar (eine Figur fehlt).",
+  "developerLoadDemoPack": "Demo-Paket laden",
+  "developerDemoPackHow": "Ein Demo-Paket ist ein Beispielpaket auf deinem Rechner, z. B. mit euren eigenen Zeichnungen. Mit scripts/push_test_pack.py --demo aufspielen und hier laden. Was schon in der Bibliothek ist, bleibt.",
+  "developerDemoPackLoaded": "Demo-Paket geladen: {drawings, plural, =1{1 Zeichnung} other{{drawings} Zeichnungen}}, {stories, plural, =1{1 Geschichte} other{{stories} Geschichten}}; {cannotPlay} nicht spielbar (eine Figur fehlt).",
   "developerTestPackFailed": "Nicht geladen: {reason}"
 }

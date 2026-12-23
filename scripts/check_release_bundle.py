@@ -10,7 +10,7 @@ ADR-0029): the third layer of the store-build guard.
     python3 scripts/check_release_bundle.py --self-test
 
 It reads an APK, an AAB or an IPA (ZIP files) or a built Runner.app folder and fails (exit 1) when
-- a Flutter asset path (`.../flutter_assets/...`) contains `test_pack`, `test_stories`, `fixtures` or `build/`;
+- a Flutter asset path (`.../flutter_assets/...`) contains `test_pack`, `demo_pack`, `test_stories`, `fixtures` or `build/`;
 - any file has the SHA-256 of a file in `test/fixtures/drawings/photos/` or `test/fixtures/test_stories/`;
 - an AOT binary (`libapp.so` on Android, `App.framework/App` on iOS) holds the developer marker (`developerMarker`
   in lib/app/developer/test_pack_install.dart), which only a build with the developer switch keeps.
@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = [ROOT / "test" / "fixtures" / "drawings" / "photos", ROOT / "test" / "fixtures" / "test_stories"]
 MARKER_SOURCE = ROOT / "lib" / "app" / "developer" / "test_pack_install.dart"
-ASSET_WORDS = ("test_pack", "test_stories", "fixtures", "build/")
+ASSET_WORDS = ("test_pack", "demo_pack", "test_stories", "fixtures", "build/")
 EMPTY_SHA = hashlib.sha256(b"").hexdigest()
 
 
