@@ -687,3 +687,11 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   `flutter test` took 11:08 (3,914 passed, 22 skipped, 2 failed). Both failures came from `l10n_words_test`:
   T6b's demo-pack strings said "drawing" / "Zeichnung", and the placeholder was named `drawings`. Now they say
   "picture" / "Bild", and the placeholder is `pictures`.
+- T9 gates, final run at `391aad4`. `flutter test`: 10:31, 3,916 passed, 22 skipped. Format and analyze are clean.
+  Also passing: boundaries (0 violations), SPDX, licences, the release-bundle self-test, and the OKF validator
+  (3 tolerated warnings). `flutter build apk --release` passed, and `check_release_bundle.py` on it says "OK: no
+  developer code, no test material". The APK holds 196 pack-2 sample files and no pack-1 id. Purge list rerun with
+  the wider ids and the `.pyc` files: 11 folders and 190 files by path (2,503 historical paths), 262 blobs from 50
+  paths. The lists are in the main checkout's `samples/history-rewrite/`.
+- Push intent: push `feat/replace-real-drawings` to `origin` and open the PR with `pr-summary`. Not merging, per the
+  orchestrator's instruction: the orchestrator merges after CI and the owner's go.
