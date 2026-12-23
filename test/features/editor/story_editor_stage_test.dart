@@ -300,6 +300,46 @@ void main() {
     });
   }
 
+  for (final (size, label) in sizes) {
+    testWidgets(
+        'on a $label: the stage view shows the scene with its look and the '
+        'story\'s look and mood', (tester) async {
+      final script = switch (editableStory().content) {
+        ScriptedStory(:final script) => script,
+      };
+      final night = SceneLook(time: LookIds.night, weather: LookId('rainy'));
+      const story = StoryLook(season: LookId('winter'));
+      stories.storiesById[const StoryId('s1')] =
+          editableStory().withContent(ScriptedStory(StoryScript(
+        cast: script.cast,
+        mood: StoryMood.spookyButKind,
+        style: StoryStyle.crayon,
+        look: story,
+        scenes: [
+          script.scenes[0],
+          Scene(
+            id: script.scenes[1].id,
+            transition: script.scenes[1].transition,
+            look: night,
+            onStage: script.scenes[1].onStage,
+            timeline: script.scenes[1].timeline,
+          ),
+        ],
+      )));
+      await pump(tester, size);
+      await tap(tester, 'editorScene-1');
+      await tap(tester, 'editorShowStage');
+      final view = tester.widget<SceneStartView>(key('editorStage'));
+      expect(view.scene.look, night);
+      expect(view.scene.onStage, script.scenes[1].onStage);
+      expect(view.look, story);
+      expect(view.mood, StoryMood.spookyButKind);
+      expect(view.style, StoryStyle.crayon);
+      // The stage plays it (the bundled definitions).
+      expect(game(tester).stageLook.night, isTrue);
+    });
+  }
+
   testWidgets('a role that enters later can only be swapped for the story',
       (tester) async {
     stories.storiesById[const StoryId('s1')] =

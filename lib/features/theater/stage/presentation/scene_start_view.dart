@@ -4,10 +4,14 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flame/game.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../effects/effects.dart';
+import '../../looks/looks.dart' show LookCatalog, lookCatalogProvider;
+import '../data/stage_preferences.dart';
+import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
 import 'theater_game.dart';
 
@@ -18,6 +22,14 @@ import 'theater_game.dart';
 /// once the travel has ended (its own backdrop, every placement). The stage stands still: it
 /// draws a frame only when something changes.
 ///
+/// The scene's look plays as in the show (plan editor-scene-looks): the colours of the scene's
+/// time, season, weather and the story's [look] and [mood], the drawn lights' glows, the sky
+/// bodies by time, the corner sky and the time's light, and the weather's streams as their
+/// first frame. It reads the theater's look definitions (`lookCatalogProvider`; unreadable: the
+/// neutral looks, reported) and the family's stage settings "Weather looks" and "Effects look"
+/// before its first frame, so it never shows the scene without its look first. Not shown: the
+/// scene's look steps, the speaker's light, thunder flashes and the opening's cover.
+///
 /// It never edits the script: a tap reports the role under the finger ([onTap], null for none);
 /// dragging a role reports its new start place ([onMove], the foot line in stage shares) and
 /// pinching reports its new start size ([onScale], clamped to the script's range). A pinch that
@@ -26,12 +38,17 @@ import 'theater_game.dart';
 ///
 /// [scene]'s backdrop is shown as given: a [ScreenBackdrop] must be resolved by `stories` first
 /// (unresolved, it shows paper, as in the show).
-class SceneStartView extends StatefulWidget {
+class SceneStartView extends ConsumerStatefulWidget {
   const SceneStartView({
     super.key,
     required this.cast,
     required this.scene,
     required this.images,
+    this.look = StoryLook.plain,
+    this.mood = StoryMood.cheerful,
+    this.style = StoryStyle.paper,
+    this.weatherLooks,
+    this.effectsLook,
     this.selected,
     this.onTap,
     this.onMove,
@@ -43,6 +60,15 @@ class SceneStartView extends StatefulWidget {
   final Scene scene;
   final TheaterImages images;
 
+  /// The story's look, mood and effects style (the scene's own look is [scene]'s).
+  final StoryLook look;
+  final StoryMood mood;
+  final StoryStyle style;
+
+  /// The stage settings "Weather looks" and "Effects look"; null: the family's (tests set them).
+  final WeatherLooks? weatherLooks;
+  final EffectsLook? effectsLook;
+
   /// The role marked as chosen; null = none.
   final RoleId? selected;
   final ValueChanged<RoleId?>? onTap;
@@ -53,8 +79,15 @@ class SceneStartView extends StatefulWidget {
   static const minTarget = 48.0;
 
   @override
-  State<SceneStartView> createState() => _SceneStartViewState();
+  ConsumerState<SceneStartView> createState() => _SceneStartViewState();
 }
+
+/// What the stage reads before its first frame: the look definitions and the stage settings.
+typedef _Settings = ({
+  LookCatalog catalog,
+  WeatherLooks weatherLooks,
+  EffectsLook effectsLook
+});
 
 /// A gesture on a role: where it started and how many fingers took part.
 typedef _Gesture = ({
@@ -66,8 +99,9 @@ typedef _Gesture = ({
   _Start start,
 });
 
-class _SceneStartViewState extends State<SceneStartView> {
+class _SceneStartViewState extends ConsumerState<SceneStartView> {
   late TheaterGame _game;
+  late final Future<_Settings> _settings = _readSettings();
   late Set<FigureRef> _figures;
   var _ready = false;
   _Gesture? _gesture;
@@ -113,6 +147,34 @@ class _SceneStartViewState extends State<SceneStartView> {
     _build();
   }
 
+  /// The look definitions (the empty catalog when they can't be read; the error is reported)
+  /// and the stage settings (constructor overrides first).
+  Future<_Settings> _readSettings() async {
+    // Asked before the first await: the view may be gone once the preferences are read.
+    final definitions = ref.read(lookCatalogProvider.future);
+    final preferences = StagePreferences();
+    final weatherLooks =
+        widget.weatherLooks ?? await preferences.weatherLooks();
+    final effectsLook = widget.effectsLook ?? await preferences.effectsLook();
+    LookCatalog catalog;
+    try {
+      catalog = await definitions;
+    } on Object catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'theater',
+        context: ErrorDescription('while reading the look definitions'),
+      ));
+      catalog = LookCatalog.empty();
+    }
+    return (
+      catalog: catalog,
+      weatherLooks: weatherLooks,
+      effectsLook: effectsLook
+    );
+  }
+
   /// The figures the stage decodes before it shows anything (cast and scene figures).
   Set<FigureRef> _figuresOf(SceneStartView view) => {
         for (final member in view.cast) member.figure,
@@ -128,12 +190,25 @@ class _SceneStartViewState extends State<SceneStartView> {
       cast: widget.cast,
       scenes: [start.scene],
       images: widget.images,
+      look: widget.look,
+      mood: widget.mood,
+      style: widget.style,
     )..paused = true;
-    unawaited(game.loaded.then((_) async {
+    unawaited(Future.wait([game.loaded, _settings]).then((_) async {
       if (_disposed || !identical(game, _game)) return;
+      final settings = await _settings;
+      await game.useStyle(settings.effectsLook.styleFor(widget.style));
+      if (_disposed || !identical(game, _game)) return;
+      game.useLooks(settings.catalog, weatherLooks: settings.weatherLooks.on);
       // The scene may have changed while the stage loaded.
       await _begin(_Start.of(widget.scene));
-      if (!_disposed && identical(game, _game)) setState(() => _ready = true);
+      if (_disposed || !identical(game, _game)) return;
+      setState(() => _ready = true);
+      // The grade's shader loads beside the stage: draw once more when it is there, so the
+      // still view doesn't keep the grade's flat fallback.
+      await loadGradeShader();
+      await Future<void>.delayed(Duration.zero);
+      if (!_disposed && identical(game, _game)) _step();
     }));
   }
 
@@ -145,9 +220,20 @@ class _SceneStartViewState extends State<SceneStartView> {
     _step();
   }
 
-  /// Draws one frame of the still stage (new figures are mounted first).
-  void _step() {
-    _game
+  /// Draws one frame of the still stage (new figures are mounted first). Right after loading
+  /// the game widget attaches the stage only with its next frame (a paused stage steps only
+  /// when attached): the frame is drawn then, so the look shows from the start.
+  void _step([int waited = 0]) {
+    final game = _game;
+    if (!game.isAttached) {
+      if (waited >= 10 || !mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed && identical(game, _game)) _step(waited + 1);
+      });
+      setState(() {});
+      return;
+    }
+    game
       ..stepEngine(stepTime: 0)
       ..stepEngine(stepTime: 0);
     if (mounted) setState(() {});
@@ -158,7 +244,10 @@ class _SceneStartViewState extends State<SceneStartView> {
     super.didUpdateWidget(old);
     if (!_sameCast(old.cast, widget.cast) ||
         !_sameSet(_figuresOf(widget), _figures) ||
-        !identical(old.images, widget.images)) {
+        !identical(old.images, widget.images) ||
+        old.look != widget.look ||
+        old.mood != widget.mood ||
+        old.style != widget.style) {
       _dispose(_game);
       _gesture = null;
       _build();
@@ -352,8 +441,8 @@ class _SceneStartViewState extends State<SceneStartView> {
   }
 }
 
-/// A scene's start as the stage shows it: a cut to its backdrop with its placements (no travel,
-/// no steps), and a value comparison of two starts.
+/// A scene's start as the stage shows it: a cut to its backdrop with its look and placements (no
+/// travel, no steps), and a value comparison of two starts.
 final class _Start {
   _Start._(this.scene);
 
@@ -361,6 +450,7 @@ final class _Start {
         id: scene.id,
         transition: const Cut(),
         backdrop: scene.backdrop,
+        look: scene.look,
         onStage: scene.onStage,
       ));
 
@@ -369,6 +459,7 @@ final class _Start {
   bool same(_Start other) {
     final a = scene.onStage, b = other.scene.onStage;
     if (!_sameBackdrop(scene.backdrop, other.scene.backdrop) ||
+        scene.look != other.scene.look ||
         a.length != b.length) {
       return false;
     }
