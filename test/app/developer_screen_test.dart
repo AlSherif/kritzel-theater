@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The developer screen (plan ai-wishes-and-test-stories, T5): the folders it reads, "Load test
-// stories" and each result's text; phone and tablet, portrait and landscape. Shown in the hub
+// stories", "Load demo pack" (plan replace-real-drawings, Decision 18) and each result's text;
+// phone and tablet, portrait and landscape. Shown in the hub
 // only in a developer build (test/app/settings_screen_test.dart checks it is absent here).
 
 import 'dart:io';
@@ -70,6 +71,7 @@ void main() {
             text,
             switch (result) {
               TestPackLoaded() => l10n.developerTestPackLoaded(30, 2, 1),
+              DemoPackLoaded() => fail('not a test pack result'),
               TestPackMissing(:final folders) =>
                 l10n.developerTestPackMissing(folders.join('\n')),
               TestPackFailed(:final reason) =>
@@ -78,6 +80,59 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('load demo pack: its folders and its result ($label)',
+        (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const locale = Locale('en');
+      final l10n = lookupAppLocalizations(locale);
+      final demo = [Directory('/sdcard/Android/data/app/files/demo_pack')];
+      List<Directory>? asked;
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DeveloperScreen(
+            folders: () async => folders,
+            load: (_) async => fail('the test pack is not loaded'),
+            demoFolders: () async => demo,
+            loadDemo: (f) async {
+              asked = f;
+              return const DemoPackLoaded(
+                  drawings: 6, stories: 18, cannotPlay: 0);
+            },
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.developerDemoPackHow), findsOneWidget);
+      final button = find.byKey(const ValueKey('developerLoadDemoPack'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
+      expect(
+          tester
+              .widget<SelectableText>(
+                  find.byKey(const ValueKey('developerDemoPackFolders')))
+              .data,
+          demo.single.path);
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(asked, demo);
+      expect(
+          tester
+              .widget<Text>(
+                  find.byKey(const ValueKey('developerDemoPackResult')))
+              .data,
+          l10n.developerDemoPackLoaded(6, 18, 0));
+      expect(
+          find.byKey(const ValueKey('developerTestPackResult')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('the entry opens the screen, in German too', (tester) async {
@@ -94,6 +149,8 @@ void main() {
     expect(find.text(l10n.settingsDeveloper), findsOneWidget);
     expect(l10n.developerTestPackLoaded(1, 0, 0),
         startsWith('1 Test-Geschichte geladen'));
+    expect(l10n.developerDemoPackLoaded(6, 18, 0),
+        startsWith('Demo-Paket geladen: 6 Zeichnungen, 18 Geschichten'));
     await tester.tap(find.byKey(const ValueKey('settingsDeveloper')));
     await tester.pumpAndSettle();
     expect(find.byType(DeveloperScreen), findsOneWidget);

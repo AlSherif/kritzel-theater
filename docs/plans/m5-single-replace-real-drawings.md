@@ -595,3 +595,29 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   `texts.txt` (no pack-1 or real names, nothing from the old stories). Polish: English role names for five English
   stories whose writer kept the German scan names (knights, dog, robots, kitchen, spell); no line changed; the unused
   `_line` helper removed. `sample_pack_build_test` and `test/app/` pass.
+- T5 device check: a fresh profile developer build on the Android emulator (data cleared) installs pack 2 (8
+  pictures, 9 stage sets, 22 stories; the stories appear about two minutes after the first start, after the eight
+  drawings' plates) and "Play the sample show" plays `sample-story-knights-en` with the English role names.
+- T6 done: the 30 old test stories, `runs.json`, `test-set-path` and the two recorded answers archived to
+  `../kritzel-theater-evaldata/test-pack/real-archive/` (34 of 34 files equal by SHA-256; also in the main checkout's
+  `samples/test_pack/`), then removed. 17 jobs, Muse Ember 1.1 at low: 17 requests, 0.0202 USD, all valid, privacy
+  count 0; `way-invite` written again (1 request, 0.0012 USD) after `test-set-way` was changed to stand on the shipped
+  knights plate (`alsoOut: {5}`, the sun out, as `sample-set-knights`; the first answer, written with the sun on the
+  plate, is kept beside the answers in `superseded/`). **Spent so far 0.0709 USD.** Adjustment: the path is dog →
+  elephant → knights (the plan's tanks → dog → elephant is over the request limit, as in T4). Kept stories in
+  `test/fixtures/test_stories/` (17, 228 KB), dry fixtures `test/tool/fixtures/test_pack_2/muse/` (dog-ball,
+  elephant-night). Emulator: "Load test stories" → 17 loaded, 0 can't play.
+- T6b done: "Load demo pack" (`installDemoPack`/`loadDemoPack` in `lib/app/developer/test_pack_install.dart`, the
+  manifest's files checked by size and SHA-256 and installed through `installSamples` with a forgetting memory;
+  refuses `test-` ids), `demoPackFolders()`, strings in both ARB files, a second section on the developer screen;
+  `scripts/push_test_pack.py --demo [--pack]` (default the main checkout's `samples/demo_pack`, found through
+  `git rev-parse --git-common-dir`); `demo_pack` added to `check_release_bundle.py`'s asset words (self-test passes).
+  Decision: no file-backed `AssetBundle` and no change to `installSamples` (the verified file map serves as its
+  `files` port, as "Load test stories" does). Found and fixed: an explicit `--pack` was rebuilt from the repository's
+  kept stories when they were newer; it is now pushed as it is (the owner's local `samples/test_pack/pack` was
+  overwritten once by this and rebuilt from `samples/test_pack/kept`, 30 stories, 0 USD). Tests: widget test at four
+  sizes (phone and tablet, portrait and landscape) and a unit test with the tiny made-up pack. Emulator: demo pack →
+  "6 drawings, 18 stories; 0 can't play", a pack-1 story plays (checked by its caption, no screenshot of a real
+  drawing taken or kept); the old test pack → 30 loaded, 0 can't play. Probe `KRITZEL_PHOTOS_DIR=<main
+  checkout>/samples/real-set flutter test test/support/test_photos_test.dart` → 11 passed (the real-set check runs);
+  without the setting 10 passed, 1 skipped.

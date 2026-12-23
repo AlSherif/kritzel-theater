@@ -38,6 +38,11 @@ const testMark = SystemMark('test');
 /// The folder name of a pushed test pack (`scripts/push_test_pack.py`).
 const testPackFolder = 'test_pack';
 
+/// The folder name of a pushed demo pack (`scripts/push_test_pack.py --demo`; plan
+/// replace-real-drawings, Decision 18): a sample pack built elsewhere, e.g. the owner's first
+/// pack with the real drawings, which lives only on the owner's machine and test devices.
+const demoPackFolder = 'demo_pack';
+
 /// What "Load test stories" did.
 sealed class TestPackResult {
   const TestPackResult();
@@ -61,6 +66,19 @@ final class TestPackLoaded extends TestPackResult {
   final int cannotPlay;
 }
 
+/// "Load demo pack" put the pack's [drawings] and [stories] in the libraries (those already
+/// there stay as they are); [cannotPlay] of its stories miss a figure of their cast.
+final class DemoPackLoaded extends TestPackResult {
+  const DemoPackLoaded(
+      {required this.drawings,
+      required this.stories,
+      required this.cannotPlay});
+
+  final int drawings;
+  final int stories;
+  final int cannotPlay;
+}
+
 /// The pack was refused before anything changed, or loading failed ([reason], technical).
 final class TestPackFailed extends TestPackResult {
   const TestPackFailed(this.reason);
@@ -72,22 +90,28 @@ final class TestPackFailed extends TestPackResult {
 /// (`getExternalStorageDirectory()/test_pack`, reached by `adb` and a shell copy in every
 /// build mode; created here so a push right after finds it), then
 /// `getApplicationDocumentsDirectory()/test_pack` (iOS; Android's `run-as` fallback).
-Future<List<Directory>> testPackFolders() async {
+Future<List<Directory>> testPackFolders() => packFolders(testPackFolder);
+
+/// The folders "Load demo pack" reads: [packFolders] of [demoPackFolder].
+Future<List<Directory>> demoPackFolders() => packFolders(demoPackFolder);
+
+/// The folders a pushed pack named [name] is read from, in order (see [testPackFolders]).
+Future<List<Directory>> packFolders(String name) async {
   final folders = <Directory>[];
   if (Platform.isAndroid) {
     try {
       final external = await getExternalStorageDirectory();
       if (external != null) {
         await external.create(recursive: true);
-        folders.add(Directory('${external.path}/$testPackFolder'));
+        folders.add(Directory('${external.path}/$name'));
       }
     } on Object {
       // No external storage: only the documents folder.
     }
   }
   try {
-    folders.add(Directory(
-        '${(await getApplicationDocumentsDirectory()).path}/$testPackFolder'));
+    folders.add(
+        Directory('${(await getApplicationDocumentsDirectory()).path}/$name'));
   } on Object {
     // No documents folder (a test host): nothing more to read.
   }
@@ -201,6 +225,85 @@ Future<TestPackResult> installTestPack({
     }
     return TestPackLoaded(
         stories: loaded.length, removed: removed, cannotPlay: cannotPlay);
+  } on Object catch (error) {
+    return TestPackFailed('loading failed (${error.runtimeType})');
+  }
+}
+
+/// "Load demo pack" with the app's own ports from [container]: see [installDemoPack].
+Future<TestPackResult> loadDemoPack(ProviderContainer container,
+        {required List<Directory> folders}) =>
+    installDemoPack(
+      folders: folders,
+      drawings: container.read(sampleDrawingsProvider),
+      stories: container.read(sampleStoriesProvider),
+      library: container.read(storyLibraryProvider),
+      catalog: container.read(figureCatalogProvider),
+    );
+
+/// Installs the demo pack of the first of [folders] with a `manifest.json` (Decision 18 of plan
+/// replace-real-drawings): a sample pack in the format of the shipped one, read from the folder
+/// instead of the app's assets.
+/// 1. reads the manifest (none → [TestPackMissing]);
+/// 2. checks every listed file's size and SHA-256 and that its path stays inside the folder,
+///    and refuses a test pack (`test-` ids belong to "Load test stories"), before anything
+///    changes (else [TestPackFailed]);
+/// 3. installs it with [installSamples] and a memory that remembers nothing, so what is missing
+///    comes in and what is there stays; the shipped pack's memory is left alone;
+/// 4. counts its stories whose cast figures are not all in [catalog].
+Future<TestPackResult> installDemoPack({
+  required List<Directory> folders,
+  required SampleDrawings drawings,
+  required SampleStories stories,
+  required StoryLibrary library,
+  required FigureCatalog catalog,
+}) async {
+  Directory? folder;
+  for (final f in folders) {
+    if (await File('${f.path}/manifest.json').exists()) {
+      folder = f;
+      break;
+    }
+  }
+  if (folder == null) {
+    return TestPackMissing([for (final f in folders) f.path]);
+  }
+  final SampleManifest manifest;
+  final Map<String, Uint8List> verified;
+  try {
+    final json =
+        jsonDecode(await File('${folder.path}/manifest.json').readAsString());
+    manifest = SampleManifest.fromJson(json);
+    final test = manifest.ids.where((id) => id.startsWith('test-'));
+    if (test.isNotEmpty) {
+      return TestPackFailed('a test pack (${test.first})');
+    }
+    verified = await _verifiedFiles(folder, json);
+  } on _Refused catch (refused) {
+    return TestPackFailed(refused.reason);
+  } on Object catch (error) {
+    return TestPackFailed('unreadable pack (${error.runtimeType})');
+  }
+  try {
+    await installSamples(manifest,
+        files: (path) async =>
+            verified[path] ??
+            (throw FileSystemException('not in the pack', path)),
+        drawings: drawings,
+        stories: stories,
+        memory: const _ForgetfulMemory());
+    final there = <String>[];
+    for (final id in manifest.stories) {
+      if (await library.story(StoryId(id)) != null) there.add(id);
+    }
+    var cannotPlay = 0;
+    for (final id in there) {
+      if (!await _canPlay(library, catalog, StoryId(id))) cannotPlay++;
+    }
+    return DemoPackLoaded(
+        drawings: manifest.drawings.length,
+        stories: there.length,
+        cannotPlay: cannotPlay);
   } on Object catch (error) {
     return TestPackFailed('loading failed (${error.runtimeType})');
   }

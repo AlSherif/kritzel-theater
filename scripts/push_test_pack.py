@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Push the test pack to a phone, emulator or simulator (plan ai-wishes-and-test-stories, Design 8).
+"""Push the test pack (or a demo pack) to a phone, emulator or simulator (plan ai-wishes-and-test-stories, Design 8).
 
     python3 scripts/push_test_pack.py --android [<serial>] [--run-as]
     python3 scripts/push_test_pack.py --ios-simulator <udid>
     python3 scripts/push_test_pack.py --ios-device <id>
-    ... [--pack build/test_pack] [--dry-run]
+    ... [--pack build/test_pack] [--demo] [--dry-run]
+
+--demo (plan replace-real-drawings, Decision 18) pushes a demo pack instead: a sample pack in the shipped format kept
+outside the repository, by default the main checkout's git-ignored samples/demo_pack (the first sample pack, with the
+owner's real drawings), into the folder demo_pack beside test_pack; then Settings → Developer → Load demo pack. It is
+never built here, never committed and never uploaded.
 
 The pack (build/test_pack/, generated from the kept stories in test/fixtures/test_stories/) is built first when its
-manifest is missing or older than the kept stories (the tool's build step, 0 USD, no key). It replaces an older pack:
+manifest is missing or older than the kept stories (the tool's build step, 0 USD, no key). A pack given with --pack is
+pushed as it is, never rebuilt (it may hold other stories, e.g. the owner's local samples/test_pack/pack). It replaces
+an older pack:
 - Android, every build mode: the app's own external files folder
   (/sdcard/Android/data/app.kritzeltheater.kritzel_theater/files/test_pack), pushed to /data/local/tmp and copied
   there by the shell (adb's push itself may not create folders below Android/data); no `run-as`, no debuggable build.
@@ -35,6 +42,8 @@ KEPT = ROOT / "test" / "fixtures" / "test_stories"
 ANDROID_ID = "app.kritzeltheater.kritzel_theater"
 IOS_ID = "app.kritzeltheater.kritzelTheater"
 ANDROID_FILES = f"/sdcard/Android/data/{ANDROID_ID}/files"
+TEST_FOLDER = "test_pack"
+DEMO_FOLDER = "demo_pack"
 
 DRY = False
 
@@ -65,6 +74,16 @@ def newest_kept():
     return max((p.stat().st_mtime for p in KEPT.rglob("*") if p.is_file()), default=0)
 
 
+def main_checkout():
+    """The main checkout (a worktree's shared git folder's parent), where the git-ignored samples/ lives."""
+    try:
+        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT,
+                                check=True, text=True, capture_output=True).stdout.strip()
+        return Path(common).parent
+    except (OSError, subprocess.CalledProcessError):
+        return ROOT
+
+
 def ensure_pack(pack):
     manifest = pack / "manifest.json"
     if manifest.exists() and manifest.stat().st_mtime >= newest_kept():
@@ -80,14 +99,14 @@ def ensure_pack(pack):
         subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
-def push_android(pack, serial, run_as):
+def push_android(pack, serial, run_as, folder=TEST_FOLDER):
     base = [adb()] + (["-s", serial] if serial else [])
+    tmp = f"/data/local/tmp/{folder}"
     if run_as:
-        tmp = "/data/local/tmp/test_pack"
         call(base + ["shell", "rm", "-rf", tmp])
         call(base + ["push", pack, tmp])
         call(base + ["shell", "run-as", ANDROID_ID, "sh", "-c",
-                     f"rm -rf app_flutter/test_pack && cp -r {tmp} app_flutter/test_pack"])
+                     f"rm -rf app_flutter/{folder} && cp -r {tmp} app_flutter/{folder}"])
         call(base + ["shell", "rm", "-rf", tmp])
         return
     there = call(base + ["shell", "ls", ANDROID_FILES], check=False, capture=True)
@@ -95,16 +114,15 @@ def push_android(pack, serial, run_as):
         sys.exit(f"{ANDROID_FILES} is missing: install a developer build and open Settings → Developer once")
     # adb's own push can't create folders below Android/data on newer Android versions ("secure_mkdirs failed"),
     # while the shell may (group ext_data_rw): push to /data/local/tmp, then copy there with the shell.
-    tmp = "/data/local/tmp/test_pack"
-    call(base + ["shell", "rm", "-rf", tmp, f"{ANDROID_FILES}/test_pack"])
+    call(base + ["shell", "rm", "-rf", tmp, f"{ANDROID_FILES}/{folder}"])
     call(base + ["push", pack, tmp])
-    call(base + ["shell", f"cp -r {tmp} {ANDROID_FILES}/test_pack && rm -rf {tmp}"])
+    call(base + ["shell", f"cp -r {tmp} {ANDROID_FILES}/{folder} && rm -rf {tmp}"])
 
 
-def push_ios_simulator(pack, udid):
+def push_ios_simulator(pack, udid, folder=TEST_FOLDER):
     found = call(["xcrun", "simctl", "get_app_container", udid, IOS_ID, "data"], capture=True)
     container = Path((found.stdout or "").strip() or "<container>")
-    target = container / "Documents" / "test_pack"
+    target = container / "Documents" / folder
     show(["rm", "-rf", target])
     show(["cp", "-R", pack, target])
     if not DRY:
@@ -113,9 +131,9 @@ def push_ios_simulator(pack, udid):
         shutil.copytree(pack, target)
 
 
-def push_ios_device(pack, device):
+def push_ios_device(pack, device, folder=TEST_FOLDER):
     call(["xcrun", "devicectl", "device", "copy", "to", "--device", device, "--domain-type", "appDataContainer",
-          "--domain-identifier", IOS_ID, "--source", pack, "--destination", "Documents/test_pack"])
+          "--domain-identifier", IOS_ID, "--source", pack, "--destination", f"Documents/{folder}"])
 
 
 def main():
@@ -126,19 +144,28 @@ def main():
     where.add_argument("--ios-simulator", metavar="UDID", help="an iOS simulator")
     where.add_argument("--ios-device", metavar="ID", help="an iPhone or iPad")
     parser.add_argument("--run-as", action="store_true", help="Android fallback for debug and profile builds")
-    parser.add_argument("--pack", default=str(ROOT / "build" / "test_pack"), help="the pack folder")
+    parser.add_argument("--pack", help="the pack folder (default build/test_pack, with --demo the main checkout's "
+                                       "samples/demo_pack)")
+    parser.add_argument("--demo", action="store_true", help="push a demo pack (Load demo pack) instead of the test pack")
     parser.add_argument("--dry-run", action="store_true", help="print the commands, change nothing")
     args = parser.parse_args()
     DRY = args.dry_run
-    pack = Path(args.pack).resolve()
-    ensure_pack(pack)
-    if args.android is not None:
-        push_android(pack, args.android or None, args.run_as)
-    elif args.ios_simulator:
-        push_ios_simulator(pack, args.ios_simulator)
+    folder = DEMO_FOLDER if args.demo else TEST_FOLDER
+    default = main_checkout() / "samples" / "demo_pack" if args.demo else ROOT / "build" / "test_pack"
+    pack = Path(args.pack or default).resolve()
+    if args.demo or args.pack:
+        if not (pack / "manifest.json").exists():
+            sys.exit(f"no pack in {pack} (a pack folder with manifest.json)")
     else:
-        push_ios_device(pack, args.ios_device)
-    print("Next: in the app (a developer build), Settings → Developer → Load test stories.")
+        ensure_pack(pack)
+    if args.android is not None:
+        push_android(pack, args.android or None, args.run_as, folder)
+    elif args.ios_simulator:
+        push_ios_simulator(pack, args.ios_simulator, folder)
+    else:
+        push_ios_device(pack, args.ios_device, folder)
+    action = "Load demo pack" if args.demo else "Load test stories"
+    print(f"Next: in the app (a developer build), Settings → Developer → {action}.")
     return 0
 
 

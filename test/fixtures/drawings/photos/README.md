@@ -393,9 +393,16 @@ The owner's real drawings are not in the repository. They live only in the owner
 KRITZEL_PHOTOS_DIR=samples/real-set flutter test test/features/drawings/review/cut_out_quality_eval_test.dart
 ```
 
-Tests whose numbers are tuned to this set skip their floors and known gaps on another folder, and every harness then
-writes its records to `build/eval/photos-dir/` instead of `docs/evaluations/`. Nothing from the real set is ever
-committed, pushed or uploaded (CLAUDE.md, "Kids' privacy").
+From another worktree, give the main checkout's folder as an absolute path. Tests whose numbers are tuned to this set
+skip their floors and known gaps on another folder, and every harness then writes its records to
+`build/eval/photos-dir/` instead of `docs/evaluations/`. Nothing from the real set is ever committed, pushed or uploaded
+(CLAUDE.md, "Kids' privacy").
+
+The same checkout keeps the first sample pack, built on the real drawings, as `samples/demo_pack/`: demo stories for
+the owner's test devices. `python3 scripts/push_test_pack.py --demo --android <serial>` (or `--ios-simulator`,
+`--ios-device`) pushes it, and Settings → Developer → Load demo pack installs it in a developer build
+(`scripts/dev_build.py`); `samples/test_pack/` holds the old test stories on it. `samples/README.md` there lists every
+folder.
 
 ## How the tests use these files
 - **Automatic:** the capture and segmentation code runs on every file without errors and within its time bound;
