@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flame/game.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -19,6 +20,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,8 +31,9 @@ import 'support/start_app.dart';
 /// libraries) installs the app's sample pack from its assets, offline. The Stories tab lists
 /// the samples under "Samples"; one plays; the home's "Play the sample show" plays the English
 /// sample story; deleting it behind the parent gate keeps it deleted when the install runs
-/// again (the next start), and the home then plays the built-in show. Screenshot
-/// `sample-stories`.
+/// again (the next start), and the home then plays the built-in show. The story editor's stage
+/// shows a moonlit sample scene with its look (plan editor-scene-looks). Screenshots
+/// `sample-stories` and `editor-stage-night`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -163,6 +166,36 @@ void main() {
     }
     expect(find.byKey(ValueKey('story-${english.value}')), findsOneWidget);
     await binding.takeScreenshot('sample-stories');
+
+    // The story editor's stage shows a scene's start with its look (plan editor-scene-looks):
+    // the elephant story's first scene is a moonlit night on a stage set with drawn lights.
+    const elephant = 'sample-story-elephant-en';
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('story-$elephant')), 200,
+        scrollable: list);
+    await settle(tester);
+    await tapKey(tester, 'editStory-$elephant');
+    await tapKey(tester, 'editorShowStage');
+    final editorStage = find.byKey(const ValueKey('editorStage'));
+    TheaterGame editor() => tester
+        .widget<GameWidget<TheaterGame>>(find.descendant(
+            of: editorStage, matching: find.byType(GameWidget<TheaterGame>)))
+        .game!;
+    await waitFor(
+        tester,
+        find.byWidgetPredicate((w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('sceneStartRole-')));
+    expect(editor().lookState.defined, isTrue);
+    expect(editor().stageLook.night, isTrue);
+    expect(editor().grade.darknessTarget, greaterThan(0.3));
+    final glowing = editor().lights.sources.where((s) => s.glows).length;
+    debugPrint('editor stage: ${editor().lights.sources.length} drawn lights, '
+        '$glowing glowing, corner ${editor().lights.corner != null}');
+    await binding.takeScreenshot('editor-stage-night');
+    await tester.pageBack();
+    await settle(tester);
+    await waitFor(tester, find.byKey(const ValueKey('libraryStories')));
 
     // The English sample is deleted behind the parent gate.
     await tapKey(tester, 'deleteStory-${english.value}');
