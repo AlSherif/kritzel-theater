@@ -84,8 +84,8 @@ or a per-install Kritzel AI key.
   revision 2, approved by the owner 2026-12-23; made-up drawings in the repository, the real ones in the local
   `samples/`; 0.0709 of 0.10 USD) merged as PR #190 (close-out #191), the history rewritten on 2026-12-23; **current:
   the three review-fix single plans**, one after another (approved by the owner 2026-12-23: "Okay"): review-fixes-lighting-looks
-  (`docs/plans/m4-single-review-fixes-lighting-looks.md`: F2–F5, F7, F8 and F6's rules), then story-maker-part
-  (`docs/plans/m4-single-story-maker-part.md`: F1) and editor-scene-looks (`docs/plans/m4-single-editor-scene-looks.md`:
+  (`docs/plans/m4-single-review-fixes-lighting-looks.md`: F2–F5, F7, F8 and F6's rules) merged as PR #192, then
+  story-maker-part (`docs/plans/m4-single-story-maker-part.md`: F1; built, its PR open) and editor-scene-looks (`docs/plans/m4-single-editor-scene-looks.md`:
   F6); then the M5 batch "Easy AI access & content safety" (approved
   by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
   `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
@@ -301,7 +301,9 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
   too (`script`, the bottom part: the script model and its validation, domain only; `ai_wishes`, a bottom part beside it:
   what the writer's AI asked for, ADR-0029; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;
-  `writing` → `script`, `library`, `stage_sets`, `ai_wishes`; `one_tap` → `writing`, `library`, `stage_sets`, `script`: the "Create a
+  `writing` → `script`, `library`, `stage_sets`, `ai_wishes`: the writer and the translator, no screens; `maker` →
+  `writing`, `library`, `stage_sets`, `script`: "Make a story" and the review, the doors, the library trip, "Translate
+  this story"'s screen, review "Lighting & looks" F1; `one_tap` → `maker`, `writing`, `library`, `stage_sets`, `script`: the "Create a
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
   `theater` has enforced parts too (`effects`; `looks` → `effects`; `stage` → `effects`, `looks`; `performance` →
