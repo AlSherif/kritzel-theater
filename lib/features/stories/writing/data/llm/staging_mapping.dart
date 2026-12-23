@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 
 import '../../../ai_wishes/ai_wishes_model.dart' show AiWishKind;
 import '../../../script/script.dart';
-import '../../../stage_sets/stage_sets.dart' show LightWords;
 import '../../domain/story_modifiers.dart' show moodLooks;
 import '../../domain/story_request.dart';
 import 'staging_format.dart';
@@ -505,8 +506,7 @@ final class StagingScene {
 
   /// The light sources' kinds of the scene's place.
   late final Set<String> lightKinds = {
-    for (final l in place?.lights ?? const <LightWords>[])
-      lightKindWord(l.kind),
+    for (final l in place?.lights ?? const <LightTags>[]) lightKindWord(l.kind),
   };
 }
 

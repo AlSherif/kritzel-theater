@@ -11,6 +11,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
@@ -41,8 +43,8 @@ StoryRequest stagedRequest({StoryBrief? brief}) =>
         looks: shippedLookChoices,
         lights: {
           screenRefOf(const StageSetId('set1'), const ScreenId('b')): [
-            (kind: 'window', glow: const ['optional']),
-            (kind: 'window', glow: const <String>[]),
+            LightTags('window', glow: const ['optional']),
+            LightTags('window'),
           ],
         })) {
       StoryRequestReady(:final request) => request,
@@ -512,9 +514,9 @@ void main() {
       expect(lightKindWord('other_light'), 'otherLight');
       expect(lightKindWord('window'), 'window');
       expect(
-          describeLights(const [
-            (kind: 'lantern', glow: <String>[]),
-            (kind: 'other_light', glow: <String>[]),
+          describeLights([
+            LightTags('lantern'),
+            LightTags('other_light'),
           ]),
           'otherLight 1; otherLight 2');
     });

@@ -25,3 +25,10 @@ final lookVocabularyProvider =
 /// (`stageOverrides()` in `appOverrides()`); tests that write stories apply them or a fake.
 List<Override> lookVocabularyOverrides(LookVocabulary vocabulary) =>
     [lookVocabularyProvider.overrideWithValue(vocabulary)];
+
+/// The overrides that wire the vocabulary [build] makes from the container (review "Lighting &
+/// looks", F5: the theater's vocabulary on its look catalog provider, so a test's override of
+/// that provider reaches the writer too). The composition root applies them.
+List<Override> lookVocabularyOverridesFrom(
+        LookVocabulary Function(Ref ref) build) =>
+    [lookVocabularyProvider.overrideWith(build)];

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show TagCategory, TagSet;
+    show LightTags, TagSet;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../stage/stage.dart';
@@ -84,7 +84,7 @@ final class StageTheaterImages implements TheaterImages {
       for (final light in await _library.lights(DrawingId(drawing.id)))
         PlateLight(
             SpriteBox(light.box.x0, light.box.y0, light.box.x1, light.box.y1),
-            LightWords(light.kind, glow: light.glow)),
+            light.light),
     ];
   }
 }
@@ -92,21 +92,15 @@ final class StageTheaterImages implements TheaterImages {
 /// A stage set screen's light source as the stage's.
 StageLightSource stageLightOf(ScreenLight light) => switch (light) {
       PlacedScreenLight(:final figure, :final x, :final y, :final scale) =>
-        LayerLight(figure, LightWords(light.kind, glow: light.glow),
+        LayerLight(figure, light.light,
             x: x, y: y, scale: scale, facing: light.facing),
       PlateScreenLight(:final left, :final top, :final right, :final bottom) =>
-        PlateLight(SpriteBox(left, top, right, bottom),
-            LightWords(light.kind, glow: light.glow)),
+        PlateLight(SpriteBox(left, top, right, bottom), light.light),
     };
 
-/// A figure's light words from its description's [tags] (plan glow-tags): its first light word
-/// and its glow words; null without a light word.
-LightWords? lightWordsOf(TagSet? tags) {
-  final light = tags?.words[TagCategory.light];
-  if (light == null || light.isEmpty) return null;
-  return LightWords(light.first,
-      glow: tags!.words[TagCategory.glow] ?? const []);
-}
+/// A figure's light words from its description's [tags] (plan glow-tags; `resources`' one
+/// reading, [LightTags.of]): its first light word and its glow words; null without a light word.
+LightWords? lightWordsOf(TagSet? tags) => LightTags.of(tags);
 
 /// The stage's images from the family's library ([StageTheaterImages] on `drawings`' figure
 /// catalog and `stories`' stage set catalog): what the story editor's [SceneStartView] shows

@@ -82,9 +82,11 @@ or a per-install Kritzel AI key.
   `TASKS.md`); the single plans ai-wishes-and-test-stories (PR #182) and tablet-effects and the batch's architecture
   review (PR #186) are done; the single plan replace-real-drawings (`docs/plans/m5-single-replace-real-drawings.md`,
   revision 2, approved by the owner 2026-12-23; made-up drawings in the repository, the real ones in the local
-  `samples/`; 0.0709 of 0.10 USD) is built, its PR open; **next: its history rewrite (the owner's go), then the three
-  review-fix single plans** in `TASKS.md` (review-fixes-lighting-looks, story-maker-part, editor-scene-looks);
-  then the M5 batch "Easy AI access & content safety" (approved
+  `samples/`; 0.0709 of 0.10 USD) merged as PR #190 (close-out #191), the history rewritten on 2026-12-23; **current:
+  the three review-fix single plans**, one after another (approved by the owner 2026-12-23: "Okay"): review-fixes-lighting-looks
+  (`docs/plans/m4-single-review-fixes-lighting-looks.md`: F2–F5, F7, F8 and F6's rules), then story-maker-part
+  (`docs/plans/m4-single-story-maker-part.md`: F1) and editor-scene-looks (`docs/plans/m4-single-editor-scene-looks.md`:
+  F6); then the M5 batch "Easy AI access & content safety" (approved
   by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
   `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
   build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
@@ -302,7 +304,8 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   `writing` → `script`, `library`, `stage_sets`, `ai_wishes`; `one_tap` → `writing`, `library`, `stage_sets`, `script`: the "Create a
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
-  `theater` has enforced parts too (`effects`; `stage` → `effects`; `performance` → `stage`, `effects`) along `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
+  `theater` has enforced parts too (`effects`; `looks` → `effects`; `stage` → `effects`, `looks`; `performance` →
+  `stage`, `effects`, `looks`) along `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,

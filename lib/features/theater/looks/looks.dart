@@ -5,8 +5,8 @@
 /// ([LookDefinition]), the [LookCatalog] with its fallbacks, the [LookSource] port and
 /// [resolveSceneLook] (a scene's look, the story's mood and the family's setting → the effects'
 /// `StageLook`); `data/` the bundled files' source ([BundledLookSource]) and their codec with
-/// `schema/looks.v1.schema.json`; `presentation/` [bundledLookCatalog], [lookCatalogProvider] and
-/// [TheaterLookVocabulary] (the writer's `LookVocabulary`). Uses the part `effects` (the
+/// `schema/looks.v1.schema.json`; `presentation/` [lookCatalogProvider] (the one way to the
+/// definitions) and [TheaterLookVocabulary] (the writer's `LookVocabulary`). Uses the part `effects` (the
 /// renderers' parameter types stay there).
 ///
 /// The entry the other parts of `theater` use (the module's own public entry is `theater.dart`;
@@ -18,7 +18,6 @@ export 'domain/look_definition.dart' show DefinitionAxis, LookDefinition;
 export 'domain/look_source.dart' show LookFile, LookSource;
 export 'domain/resolve_scene_look.dart'
     show lookAfter, resolveSceneLook, stepVariant;
-export 'presentation/look_providers.dart'
-    show bundledLookCatalog, lookCatalogProvider;
+export 'presentation/look_providers.dart' show lookCatalogProvider;
 export 'presentation/theater_look_vocabulary.dart'
     show TheaterLookVocabulary, lookEntries;

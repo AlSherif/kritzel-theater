@@ -5,6 +5,7 @@
 // built-in show when the family deleted it.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -14,7 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
+    show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,16 +75,27 @@ final class _Catalog implements FigureCatalog {
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
+  late StoriesDatabase db;
   late DriftStoryLibrary library;
+  late DriftStageSetLibrary stageSets;
   late _Stage stage;
   late _Catalog catalog;
 
   setUp(() {
-    library = DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+    db = StoriesDatabase(NativeDatabase.memory());
+    library = DriftStoryLibrary(db, closeDatabase: false);
+    // The sample stories' port (the home's cast check) is built on the stage set library too.
+    stageSets = DriftStageSetLibrary(
+        db, () async => Directory.systemTemp.createTemp('sample_home_test'),
+        closeDatabase: false);
     stage = _Stage();
     catalog = _Catalog({testFox});
   });
-  tearDown(() => library.close());
+  tearDown(() async {
+    await library.close();
+    await stageSets.close();
+    await db.close();
+  });
 
   Future<void> pumpHome(WidgetTester tester, Size size,
       {Locale? locale}) async {
@@ -99,6 +114,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         storyLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
         storyStageProvider.overrideWithValue(stage),
         figureCatalogProvider.overrideWithValue(catalog),
       ],

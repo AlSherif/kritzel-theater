@@ -9,22 +9,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../features/drawings/drawings.dart'
-    show
-        FigureCatalog,
-        FigureId,
-        SampleDrawings,
-        figureCatalogProvider,
-        sampleDrawingsProvider;
+    show SampleDrawings, sampleDrawingsProvider;
 import '../../features/resources/resources.dart' show SampleFiles, SystemMark;
 import '../../features/stories/stories.dart'
     show
         SampleStories,
-        ScriptedStory,
-        StageSetLibrary,
         StoryId,
         StoryLibrary,
         sampleStoriesProvider,
-        stageSetLibraryProvider,
         storyLibraryProvider;
 import '../sample_install.dart';
 
@@ -34,6 +26,10 @@ const developerMarker = 'kritzel-developer-tools';
 /// The mark of a test story (plan ai-wishes-and-test-stories): an open mark (ADR-0026) the app
 /// keeps and ignores; "Load test stories" replaces the stories that carry it.
 const testMark = SystemMark('test');
+
+/// The id prefix of a test pack's stage sets and stories; "Load test stories" replaces the
+/// stage sets that carry it.
+const testIdPrefix = 'test-';
 
 /// The folder name of a pushed test pack (`scripts/push_test_pack.py`).
 const testPackFolder = 'test_pack';
@@ -130,9 +126,6 @@ Future<TestPackResult> loadTestPack(ProviderContainer container,
         (await assets.load('$samplePackRoot/$path')).buffer.asUint8List(),
     drawings: container.read(sampleDrawingsProvider),
     stories: container.read(sampleStoriesProvider),
-    library: container.read(storyLibraryProvider),
-    stageSets: container.read(stageSetLibraryProvider),
-    catalog: container.read(figureCatalogProvider),
   );
 }
 
@@ -141,20 +134,19 @@ Future<TestPackResult> loadTestPack(ProviderContainer container,
 /// 2. checks every listed file's size and SHA-256 and that its path stays inside the folder,
 ///    and that the pack holds no drawing and only `test-` ids, before anything changes (else
 ///    [TestPackFailed]);
-/// 3. deletes every stored story with the [testMark] and every stored stage set with a `test-` id;
+/// 3. deletes every stored story with the [testMark] and every stored stage set with a
+///    [testIdPrefix] id ([SampleStories.removeMarked]);
 /// 4. installs the app's own sample pack ([ownManifest] with [ownFiles]) again, with a memory
 ///    that remembers nothing, so deleted sample drawings and stage sets come back;
 /// 5. installs the test pack's stage sets and stories the same way;
-/// 6. counts the loaded stories whose cast figures are not all in [catalog] ([TestPackLoaded.cannotPlay]).
+/// 6. counts the loaded stories whose cast figures are not all on the device
+///    ([SampleStories.castOnDevice], [TestPackLoaded.cannotPlay]).
 Future<TestPackResult> installTestPack({
   required List<Directory> folders,
   required SampleManifest? ownManifest,
   required SampleFiles ownFiles,
   required SampleDrawings drawings,
   required SampleStories stories,
-  required StoryLibrary library,
-  required StageSetLibrary stageSets,
-  required FigureCatalog catalog,
 }) async {
   Directory? folder;
   for (final f in folders) {
@@ -176,7 +168,7 @@ Future<TestPackResult> installTestPack({
     if (manifest.drawings.isNotEmpty) {
       return const TestPackFailed('the pack holds drawings');
     }
-    final notTest = manifest.ids.where((id) => !id.startsWith('test-'));
+    final notTest = manifest.ids.where((id) => !id.startsWith(testIdPrefix));
     if (notTest.isNotEmpty) {
       return TestPackFailed('not a test id: ${notTest.first}');
     }
@@ -188,18 +180,10 @@ Future<TestPackResult> installTestPack({
   }
 
   try {
-    var removed = 0;
-    for (final summary in await library.stories()) {
-      if (summary.marks.contains(testMark)) {
-        await library.delete(summary.id);
-        removed++;
-      }
-    }
     // The test stage sets too: a sample install never overwrites a stored one, so a changed
     // stage set of a new pack would otherwise stay the old one.
-    for (final set in await stageSets.stageSets()) {
-      if (set.id.value.startsWith('test-')) await stageSets.delete(set.id);
-    }
+    final removed =
+        await stories.removeMarked(testMark, stageSetIdPrefix: testIdPrefix);
     const memory = _ForgetfulMemory();
     if (ownManifest != null) {
       await installSamples(ownManifest,
@@ -221,10 +205,12 @@ Future<TestPackResult> installTestPack({
     ];
     var cannotPlay = 0;
     for (final id in loaded) {
-      if (!await _canPlay(library, catalog, StoryId(id))) cannotPlay++;
+      if (!await stories.castOnDevice(StoryId(id))) cannotPlay++;
     }
     return TestPackLoaded(
-        stories: loaded.length, removed: removed, cannotPlay: cannotPlay);
+        stories: loaded.length,
+        removed: removed.stories,
+        cannotPlay: cannotPlay);
   } on Object catch (error) {
     return TestPackFailed('loading failed (${error.runtimeType})');
   }
@@ -238,7 +224,6 @@ Future<TestPackResult> loadDemoPack(ProviderContainer container,
       drawings: container.read(sampleDrawingsProvider),
       stories: container.read(sampleStoriesProvider),
       library: container.read(storyLibraryProvider),
-      catalog: container.read(figureCatalogProvider),
     );
 
 /// Installs the demo pack of the first of [folders] with a `manifest.json` (Decision 18 of plan
@@ -250,13 +235,13 @@ Future<TestPackResult> loadDemoPack(ProviderContainer container,
 ///    changes (else [TestPackFailed]);
 /// 3. installs it with [installSamples] and a memory that remembers nothing, so what is missing
 ///    comes in and what is there stays; the shipped pack's memory is left alone;
-/// 4. counts its stories whose cast figures are not all in [catalog].
+/// 4. counts its stories whose cast figures are not all on the device
+///    ([SampleStories.castOnDevice]).
 Future<TestPackResult> installDemoPack({
   required List<Directory> folders,
   required SampleDrawings drawings,
   required SampleStories stories,
   required StoryLibrary library,
-  required FigureCatalog catalog,
 }) async {
   Directory? folder;
   for (final f in folders) {
@@ -274,7 +259,7 @@ Future<TestPackResult> installDemoPack({
     final json =
         jsonDecode(await File('${folder.path}/manifest.json').readAsString());
     manifest = SampleManifest.fromJson(json);
-    final test = manifest.ids.where((id) => id.startsWith('test-'));
+    final test = manifest.ids.where((id) => id.startsWith(testIdPrefix));
     if (test.isNotEmpty) {
       return TestPackFailed('a test pack (${test.first})');
     }
@@ -298,7 +283,7 @@ Future<TestPackResult> installDemoPack({
     }
     var cannotPlay = 0;
     for (final id in there) {
-      if (!await _canPlay(library, catalog, StoryId(id))) cannotPlay++;
+      if (!await stories.castOnDevice(StoryId(id))) cannotPlay++;
     }
     return DemoPackLoaded(
         drawings: manifest.drawings.length,
@@ -343,26 +328,6 @@ Future<Map<String, Uint8List>> _verifiedFiles(
     }
   }
   return out;
-}
-
-/// Whether every figure the cast of the story [id] plays is on this device (the check of
-/// [homeSampleStory]).
-Future<bool> _canPlay(
-    StoryLibrary library, FigureCatalog catalog, StoryId id) async {
-  try {
-    final story = await library.story(id);
-    if (story?.content case ScriptedStory(:final script)) {
-      for (final member in script.cast) {
-        if (await catalog.figure(FigureId(member.figure.id)) == null) {
-          return false;
-        }
-      }
-      return true;
-    }
-    return false;
-  } on Object {
-    return false;
-  }
 }
 
 final class _Refused implements Exception {

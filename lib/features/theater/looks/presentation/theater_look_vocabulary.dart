@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
     show LookAxis, LookEntry, LookId, LookVocabulary;
 
@@ -9,19 +10,22 @@ import 'look_providers.dart';
 
 /// The looks the writer may name (plan scene-looks, Decision 8): the theater's definitions
 /// behind `stories`' [LookVocabulary] port, so the writer reads them without importing the
-/// theater (ADR-0023's pattern). The app shell wires it (`lib/app/stage_wiring.dart`).
+/// theater (ADR-0023's pattern). The app shell wires it (`lib/app/stage_wiring.dart`) with
+/// [of], so the writer reads the same definitions as the stage (review "Lighting & looks", F5).
 ///
-/// [catalog] gives the definitions (default: the bundled files, read once and kept).
+/// [catalog] gives the definitions.
 final class TheaterLookVocabulary implements LookVocabulary {
-  const TheaterLookVocabulary([this._catalog]);
+  const TheaterLookVocabulary(this._catalog);
 
-  final Future<LookCatalog> Function()? _catalog;
+  /// The vocabulary on [lookCatalogProvider], the theater's one way to its definitions.
+  static LookVocabulary of(Ref ref) =>
+      TheaterLookVocabulary(() => ref.read(lookCatalogProvider.future));
+
+  final Future<LookCatalog> Function() _catalog;
 
   @override
-  Future<List<LookEntry>> entries(LookAxis axis) async {
-    final catalog = await (_catalog?.call() ?? bundledLookCatalog());
-    return lookEntries(catalog, axis);
-  }
+  Future<List<LookEntry>> entries(LookAxis axis) async =>
+      lookEntries(await _catalog(), axis);
 }
 
 /// The entries of [axis] in [catalog], in the definitions' order: the toolkit's presets split

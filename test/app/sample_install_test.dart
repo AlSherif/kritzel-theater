@@ -82,7 +82,8 @@ void main() {
             pack[path] ?? (throw PathNotFoundException(path, const OSError())),
         drawings: PackSampleDrawings(
             drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
-        stories: PackSampleStories(PackSampleStageSets(stageSets), stories),
+        stories: PackSampleStories(PackSampleStageSets(stageSets), stories,
+            stageSetLibrary: stageSets, figures: drawings),
         memory: memory,
       );
 

@@ -126,8 +126,9 @@ void main() {
             files: (path) async => File('${out.path}/$path').readAsBytes(),
             drawings: PackSampleDrawings(drawingLibrary,
                 BackgroundPlates(drawingLibrary, const OpenCvActorRemover())),
-            stories:
-                PackSampleStories(PackSampleStageSets(stageSets), storyLibrary),
+            stories: PackSampleStories(
+                PackSampleStageSets(stageSets), storyLibrary,
+                stageSetLibrary: stageSets, figures: drawingLibrary),
             memory: _Memory());
         expect(done, manifest.ids);
         expect(

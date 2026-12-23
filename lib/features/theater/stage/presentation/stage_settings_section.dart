@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/widgets/tile_label.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../looks/looks.dart' show lookCatalogProvider;
 import '../domain/stage_style.dart';
 import 'stage_preview.dart';
 
 /// The stage settings' body: the cue, caption, effects look and weather looks choices and the
-/// live preview.
-class StageSettingsSection extends StatelessWidget {
+/// live preview (on the theater's look definitions, [lookCatalogProvider]).
+class StageSettingsSection extends ConsumerWidget {
   const StageSettingsSection({
     super.key,
     required this.cueStyle,
@@ -40,7 +42,7 @@ class StageSettingsSection extends StatelessWidget {
   final ValueChanged<WeatherLooks>? onWeatherLooks;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final choices = Column(
@@ -157,6 +159,7 @@ class StageSettingsSection extends StatelessWidget {
           cueStyle: cueStyle,
           captionStyle: captionStyle,
           weatherLooks: weatherLooks,
+          looks: () => ref.read(lookCatalogProvider.future),
           animate: livePreview,
         ),
       ],

@@ -25,10 +25,14 @@ final storyLibraryProvider = Provider<StoryLibrary>((ref) {
 });
 
 /// Installs `stories`' part of the app's sample pack (plan sample-stories): the stage sets
-/// through the stage set part, then the stories into the [storyLibraryProvider].
+/// through the stage set part, then the stories into the [storyLibraryProvider]; removes test
+/// material and checks a story's cast on `drawings`' figure catalog (review "Lighting & looks",
+/// F4).
 final sampleStoriesProvider = Provider<SampleStories>((ref) =>
     PackSampleStories(
-        ref.watch(sampleStageSetsProvider), ref.watch(storyLibraryProvider)));
+        ref.watch(sampleStageSetsProvider), ref.watch(storyLibraryProvider),
+        stageSetLibrary: ref.watch(stageSetLibraryProvider),
+        figures: ref.watch(figureCatalogProvider)));
 
 /// The stored stories made ready to play, with their screens resolved over the stage sets as
 /// they are now: what the theater reads of a story (ADR-0023).

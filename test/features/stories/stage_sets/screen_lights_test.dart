@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_catalog.dart';
@@ -20,11 +22,11 @@ import 'stage_set_flats_test.dart' show FakePainter, fig, screenOf, setOf;
 
 /// Light words by figure id, changed by a test (the family removes a light word).
 class FakeLookup implements LightLookup {
-  final words = <String, LightWords>{};
+  final words = <String, LightTags>{};
   final plates = <String, List<PlateScreenLight>>{};
 
   @override
-  Future<LightWords?> figureLight(FigureRef figure) async => words[figure.id];
+  Future<LightTags?> figureLight(FigureRef figure) async => words[figure.id];
 
   @override
   Future<List<PlateScreenLight>> plateLights(FigureRef plate) async =>
@@ -45,16 +47,15 @@ void main() {
     test('lightFigures and screenLights read the fixed silent light figures',
         () async {
       final lookup = FakeLookup()
-        ..words['lib-sun'] = (kind: 'sun', glow: const [])
-        ..words['lib-dragon'] = (kind: 'fire', glow: const [])
+        ..words['lib-sun'] = LightTags('sun')
+        ..words['lib-dragon'] = LightTags('fire')
         ..plates['plate'] = [
           PlateScreenLight(
               left: 0.1,
               top: 0.1,
               right: 0.2,
               bottom: 0.2,
-              kind: 'lamp',
-              glow: const ['optional'])
+              light: LightTags('lamp', glow: const ['optional']))
         ];
       final screen = screenOf([
         fig('tree', StageRole.fixed),
@@ -66,10 +67,10 @@ void main() {
       final lights = await screenLights(screen, lookup);
       expect(lights, hasLength(2));
       final plate = lights.first as PlateScreenLight;
-      expect((plate.kind, plate.left), ('lamp', 0.1));
-      expect(plate.glow, ['optional']);
+      expect((plate.light.kind, plate.left), ('lamp', 0.1));
+      expect(plate.light.glow, ['optional']);
       final sun = lights.last as PlacedScreenLight;
-      expect((sun.figure, sun.kind, sun.x, sun.y, sun.scale, sun.facing),
+      expect((sun.figure, sun.light.kind, sun.x, sun.y, sun.scale, sun.facing),
           (const FigureRef('lib-sun'), 'sun', 0.8, 0.8, 0.6, Facing.right));
     });
   });
@@ -95,8 +96,7 @@ void main() {
         'the flat leaves a light figure out; once its light word is removed it '
         'is painted in again', () async {
       final painter = FakePainter();
-      final lookup = FakeLookup()
-        ..words['lib-sun'] = (kind: 'sun', glow: const []);
+      final lookup = FakeLookup()..words['lib-sun'] = LightTags('sun');
       final flats = StageSetFlats(library, painter, lights: lookup);
       final screen =
           screenOf([fig('tree', StageRole.fixed), fig('sun', StageRole.fixed)]);
@@ -117,8 +117,8 @@ void main() {
 
     test('the catalog reads a stored flat image\'s lights by its id', () async {
       final lookup = FakeLookup()
-        ..words['lib-sun'] = (kind: 'sun', glow: const [])
-        ..words['lib-moon'] = (kind: 'moon', glow: const ['silver']);
+        ..words['lib-sun'] = LightTags('sun')
+        ..words['lib-moon'] = LightTags('moon', glow: const ['silver']);
       final flats = StageSetFlats(library, FakePainter(), lights: lookup);
       final catalog = LibraryStageSetCatalog(library, flats);
       // A one-tap stage set: the drawn sun and moon placed back as fixed figures (One-tap
@@ -131,9 +131,9 @@ void main() {
       final set = await library.save(setOf(screen));
       final flat = await flats.flatOf(set.id, screen);
       final lights = await catalog.flatLights(DrawingRef(flat!.value));
-      expect([for (final l in lights.cast<PlacedScreenLight>()) l.kind],
+      expect([for (final l in lights.cast<PlacedScreenLight>()) l.light.kind],
           ['sun', 'moon']);
-      expect(lights.last.glow, ['silver']);
+      expect(lights.last.light.glow, ['silver']);
       expect(await catalog.flatLights(const DrawingRef('unknown')), isEmpty);
       final owner = await library.flatOwner(flat);
       expect((owner!.set, owner.screen, owner.slot),
@@ -141,8 +141,7 @@ void main() {
     });
 
     test('a play-through carries the lights of each screen\'s image', () async {
-      final lookup = FakeLookup()
-        ..words['lib-sun'] = (kind: 'sun', glow: const []);
+      final lookup = FakeLookup()..words['lib-sun'] = LightTags('sun');
       final flats = StageSetFlats(library, FakePainter(), lights: lookup);
       final screen = screenOf(
           [fig('sun', StageRole.fixed), fig('dragon', StageRole.actor)]);
@@ -152,15 +151,14 @@ void main() {
             flats, set, stageSetCasting(set),
             stored: stored);
         final flat = images.flats[screen.id]!;
-        expect(images.lights[flat]!.single.kind, 'sun');
+        expect(images.lights[flat]!.single.light.kind, 'sun');
         if (!stored) expect(images.previews.keys, [flat.id]);
       }
     });
 
     test('a preview flat leaves the light figures out too', () async {
       final painter = FakePainter();
-      final lookup = FakeLookup()
-        ..words['lib-sun'] = (kind: 'sun', glow: const []);
+      final lookup = FakeLookup()..words['lib-sun'] = LightTags('sun');
       final flats = StageSetFlats(library, painter, lights: lookup);
       final screen = screenOf([
         fig('tree', StageRole.fixed),

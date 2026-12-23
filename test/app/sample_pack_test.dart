@@ -128,7 +128,8 @@ void main() {
           files: read,
           drawings: PackSampleDrawings(
               drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
-          stories: PackSampleStories(PackSampleStageSets(stageSets), stories),
+          stories: PackSampleStories(PackSampleStageSets(stageSets), stories,
+              stageSetLibrary: stageSets, figures: drawings),
           memory: _Memory());
       expect(done, manifest.ids);
 

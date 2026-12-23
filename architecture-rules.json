@@ -56,5 +56,6 @@
   },
   "shared": [{ "path": "lib/core" }],
   "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],
+  "harness": ["tool"],
   "diagram": "docs/architecture/architecture.md"
 }

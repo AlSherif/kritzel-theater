@@ -2,6 +2,8 @@
 
 import 'dart:typed_data';
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 import 'package:kritzel_theater/features/stories/stories.dart'
     show DrawingRef, Facing, FigureRef;
 
@@ -83,36 +85,13 @@ final class SpriteBox {
   String toString() => 'SpriteBox($left, $top, $right, $bottom)';
 }
 
-/// What kind of light something is (plan lights-and-toolkit, Decision 3): its light word
-/// [kind] (`sun`, `moon`, `star`, `lamp`, `candle`, `fire`, `window`, `rainbow`, `magic`,
-/// `other_light`, or a word outside the list) and its [glow] words (`optional`: it glows only
-/// when the story says so; a colour hint: `warm`, `golden`, …, `changing`). The theater's own
-/// copy of the light and glow words the drawings library keeps (plan glow-tags).
-final class LightWords {
-  LightWords(this.kind, {List<String> glow = const []})
-      : glow = List.unmodifiable(glow);
-
-  final String kind;
-  final List<String> glow;
-
-  /// Whether it glows only when the story says so.
-  bool get optional => glow.contains('optional');
-
-  /// Its colour hint (the first glow word that isn't `optional`); null for none.
-  String? get colour => glow.where((w) => w != 'optional').firstOrNull;
-
-  @override
-  bool operator ==(Object other) =>
-      other is LightWords &&
-      other.kind == kind &&
-      other.glow.join('\n') == glow.join('\n');
-
-  @override
-  int get hashCode => Object.hash(kind, Object.hashAll(glow));
-
-  @override
-  String toString() => 'LightWords($kind $glow)';
-}
+/// What kind of light something is (plan lights-and-toolkit, Decision 3): `resources`' one
+/// reading of the light and glow words ([LightTags], review "Lighting & looks" F2), named for
+/// the stage: its light word `kind` (`sun`, `moon`, `star`, `lamp`, `candle`, `fire`, `window`,
+/// `rainbow`, `magic`, `other_light`, or a word outside the list) and its `glow` words
+/// (`optional`: it glows only when the story says so; a colour hint: `warm`, `golden`, …,
+/// `changing`). How a kind glows stays the theater's rule (`lightKindOf`).
+typedef LightWords = LightTags;
 
 /// A light source of a drawing the stage stands on (plan lights-and-toolkit, Decision 3).
 sealed class StageLightSource {

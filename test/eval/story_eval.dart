@@ -15,10 +15,10 @@ import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show DefaultRole;
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show TagCategory;
+    show LightTags, TagCategory;
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
-    show LightWords, placedStartScale, screenRefOf;
+    show placedStartScale, screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart'
     as llm show readStory;
@@ -313,7 +313,7 @@ _DrawingText _drawingOf(InputPhoto? photo) {
 /// `lights.json` of the photo set (the lighting truth) as the scan's `light`
 /// words, its windows and screens among the optional finds as `optional` lights (they glow only
 /// with a glow step). The eval's inputs carry no light tags of their own.
-final Map<String, List<LightWords>> photoLights = () {
+final Map<String, List<LightTags>> photoLights = () {
   final file = File('$photosDir/lights.json');
   final photos = (jsonDecode(file.readAsStringSync())
       as Map<String, Object?>)['photos']! as Map<String, Object?>;
@@ -321,20 +321,18 @@ final Map<String, List<LightWords>> photoLights = () {
     for (final MapEntry(:key, :value) in photos.entries)
       key: [
         for (final l in (value! as Map)['lights']! as List)
-          (kind: (l as Map)['kind']! as String, glow: const <String>[]),
+          LightTags((l as Map)['kind']! as String),
         for (final o in (value as Map)['optional']! as List)
           if (((o as Map)['name']! as String).toLowerCase() case final n
               when n.startsWith('window') || n.contains('screen'))
-            (
-              kind: n.startsWith('window') ? 'window' : 'other_light',
-              glow: const ['optional'],
-            ),
+            LightTags(n.startsWith('window') ? 'window' : 'other_light',
+                glow: const ['optional']),
       ],
   };
 }();
 
 /// [sets]' screens' light words, by the photo each place shows.
-Map<ScreenRef, List<LightWords>> lightsOf(
+Map<ScreenRef, List<LightTags>> lightsOf(
         List<StageSet> sets, List<InputPlace> places) =>
     {
       for (final set in sets)
@@ -419,7 +417,7 @@ StoryRequestBuild libraryRequestOf(
       if (i.kind == InputKind.stageSet) i
   ];
   final facts = <FigureRef, FigureFacts>{};
-  final lights = <ScreenRef, List<LightWords>>{};
+  final lights = <ScreenRef, List<LightTags>>{};
   final sets = <StageSet>[];
   final setCandidates = <StageSetCandidate>[];
   final figureCandidates = <FigureCandidate>[];
@@ -553,7 +551,7 @@ Map<String, Object?> stagingCounts(StoryScript script, StoryRequest request,
     }
     final lights = switch (scene.backdrop) {
       ScreenBackdrop(:final screen) => places[screen]?.lights ?? const [],
-      _ => const <LightWords>[],
+      _ => const <LightTags>[],
     };
     for (final step in _flat([...?scene.travel?.during, ...scene.timeline])) {
       switch (step) {

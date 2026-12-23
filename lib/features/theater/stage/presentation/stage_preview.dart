@@ -8,7 +8,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../looks/looks.dart' show LookCatalog, bundledLookCatalog;
+import '../../looks/looks.dart' show LookCatalog;
 import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
@@ -25,7 +25,7 @@ class StagePreview extends StatefulWidget {
     required this.cueStyle,
     required this.captionStyle,
     this.weatherLooks = WeatherLooks.automatic,
-    this.looks = bundledLookCatalog,
+    required this.looks,
     this.animate = true,
   });
 
@@ -35,7 +35,7 @@ class StagePreview extends StatefulWidget {
   /// Whether the scene looks colour the stage (plan scene-looks, Decision 6).
   final WeatherLooks weatherLooks;
 
-  /// The look definitions (default: the bundled files).
+  /// The look definitions (the caller's `lookCatalogProvider`; review "Lighting & looks", F5).
   final Future<LookCatalog> Function() looks;
 
   /// Whether the stage runs; false keeps it still (widget tests that settle).

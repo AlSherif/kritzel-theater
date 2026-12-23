@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show screenRefOf;
@@ -219,9 +221,9 @@ void _looksTests() {
             facts: facts,
             lights: {
               screenRefOf(const StageSetId('set1'), const ScreenId('a')): [
-                (kind: 'window', glow: const ['optional']),
-                (kind: 'other_light', glow: const <String>[]),
-                (kind: 'window', glow: const <String>[]),
+                LightTags('window', glow: const ['optional']),
+                LightTags('other_light'),
+                LightTags('window'),
               ],
             }) as StoryRequestReady)
         .request;

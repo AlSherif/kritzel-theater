@@ -90,3 +90,10 @@ second load installs nothing twice. Unlike the test pack it carries drawings, be
 material stays outside the repository and outside every build. The guard layers of point 6 cover it: the action sits
 in `lib/app/developer/`, and `check_release_bundle.py` counts `demo_pack` among the test-material words. The test pack
 keeps its refusal of drawings.
+
+## Note: the narrow port for test material (2026-12-23, review "Lighting & looks" F4, plan [review-fixes-lighting-looks](../../plans/m4-single-review-fixes-lighting-looks.md))
+"Load test stories" no longer uses the stage set write port: `stories` withdrew `StageSetLibrary` and
+`stageSetLibraryProvider` from its barrel, and the installer removes test material through
+`SampleStories.removeMarked(testMark, stageSetIdPrefix: 'test-')` and counts stories that can't play with
+`SampleStories.castOnDevice`. The mark and the prefix stay in `lib/app/developer/`; `removeMarked` refuses the reserved
+marks and an empty prefix, and `test/architecture/test_material_guard_test.dart` keeps its callers there.

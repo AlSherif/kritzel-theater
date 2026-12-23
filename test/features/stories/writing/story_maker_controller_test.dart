@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/stories/library/domain/story.dart'
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart'
+    show StageSetLibrary;
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/story_session.dart';
 import 'package:kritzel_theater/features/stories/writing/presentation/story_maker_controller.dart';

@@ -89,3 +89,9 @@ rule is the shared vocabulary, even while only stories store marks.
 `TagCategory` gains `light` and `glow` with fixed words (ADR-0017, amendment "lights and glows"); both are figure
 categories. They stay in `resources`: the categories and words are the shared tag vocabulary of every description that
 carries figure tags. `TagSet.withCategoriesFrom` and `sameIn` are the rule for one row's undo over some categories.
+
+## Note: `LightTags`, the one reading of the light and glow words (2026-12-23, review "Lighting & looks" F2, plan [review-fixes-lighting-looks](../../plans/m4-single-review-fixes-lighting-looks.md))
+`LightTags` (`kind` = the first light word, `glow` = the glow words, `optional`, `colour`) joins the vocabulary. It is
+admitted because the same words describe two kinds of resources, a figure (its tags) and a drawing (the light findings
+its plate keeps, read with `LightTags.fromWords`), and `drawings`, `stories` and `theater` read them the same way; it
+carries no kind-specific field. What a light kind does on stage (`sun` → a sun's glow) stays the theater's rule.

@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import 'stage_set.dart';
 
-/// A light source a stage set screen shows (plan lights-and-toolkit, Decisions 1 and 2): what
-/// [kind] of light it is (its first light word as stored: `sun`, `moon`, `lamp`, … or a word
-/// outside the list) and its [glow] words (`optional`, a colour hint). Play-time only, never
-/// stored: read from the figures' descriptions (plan glow-tags) each time a show needs it.
+/// A light source a stage set screen shows (plan lights-and-toolkit, Decisions 1 and 2): its
+/// [light] words (`resources`' one reading, [LightTags]: what kind of light it is and how it
+/// glows). Play-time only, never stored: read from the figures' descriptions (plan glow-tags)
+/// each time a show needs it.
 sealed class ScreenLight {
-  ScreenLight({required this.kind, List<String> glow = const []})
-      : glow = List.unmodifiable(glow);
+  ScreenLight({required this.light});
 
-  final String kind;
-  final List<String> glow;
+  final LightTags light;
 }
 
 /// A fixed silent figure with a light word placed on the screen: left out of the screen's flat
@@ -27,8 +27,7 @@ final class PlacedScreenLight extends ScreenLight {
     required this.y,
     required this.scale,
     required this.facing,
-    required super.kind,
-    super.glow,
+    required super.light,
   });
 
   final FigureRef figure;
@@ -45,21 +44,17 @@ final class PlateScreenLight extends ScreenLight {
     required this.top,
     required this.right,
     required this.bottom,
-    required super.kind,
-    super.glow,
+    required super.light,
   });
 
   final double left, top, right, bottom;
 }
 
-/// A figure's light words: its first light word and its glow words.
-typedef LightWords = ({String kind, List<String> glow});
-
 /// Where the stage set part reads the light words of figures and the light sources of a plate
 /// (port; implemented in `data/` over `drawings`' figure catalog).
 abstract interface class LightLookup {
   /// [figure]'s light words; null when it is no light (or unknown).
-  Future<LightWords?> figureLight(FigureRef figure);
+  Future<LightTags?> figureLight(FigureRef figure);
 
   /// The light sources the background plate [plate] still shows, as 0..1 of a screen it is the
   /// base of; none for an unknown plate or a drawing without a scan record.
@@ -88,16 +83,15 @@ Future<List<ScreenLight>> screenLights(
   ];
   for (final f in screen.figures) {
     if (f.isLive) continue;
-    final words = await lookup.figureLight(f.figure);
-    if (words == null) continue;
+    final light = await lookup.figureLight(f.figure);
+    if (light == null) continue;
     lights.add(PlacedScreenLight(
       figure: f.figure,
       x: f.x,
       y: f.y,
       scale: f.scale,
       facing: f.facing,
-      kind: words.kind,
-      glow: words.glow,
+      light: light,
     ));
   }
   return lights;

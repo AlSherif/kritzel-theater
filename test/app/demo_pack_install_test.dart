@@ -90,9 +90,9 @@ void main() {
         folders: folders,
         drawings: PackSampleDrawings(
             drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
-        stories: PackSampleStories(PackSampleStageSets(stageSets), stories),
+        stories: PackSampleStories(PackSampleStageSets(stageSets), stories,
+            stageSetLibrary: stageSets, figures: drawings),
         library: stories,
-        catalog: drawings,
       );
 
   Directory folder(String name) => Directory('${temp.path}/$name/demo_pack');

@@ -7,19 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/drawings/drawings.dart'
-    show
-        FigureId,
-        SampleDrawings,
-        figureCatalogProvider,
-        sampleDrawingsProvider;
+    show SampleDrawings, sampleDrawingsProvider;
 import '../features/resources/resources.dart' show SampleFiles;
 import '../features/stories/stories.dart'
-    show
-        SampleStories,
-        ScriptedStory,
-        StoryId,
-        sampleStoriesProvider,
-        storyLibraryProvider;
+    show SampleStories, StoryId, sampleStoriesProvider, storyLibraryProvider;
 
 /// The asset folder of the app's sample pack (plan sample-stories): `manifest.json`, the
 /// drawings' part in `drawings/`, the stories' part in `stories/`.
@@ -207,16 +198,10 @@ Future<StoryId?> homeSampleStory(WidgetRef ref, String language,
     final id =
         (await loadSampleManifest(bundle ?? rootBundle))?.homeStory(language);
     if (id == null) return null;
-    final story = await ref.read(storyLibraryProvider).story(id);
-    if (story?.content case ScriptedStory(:final script)) {
-      final catalog = ref.read(figureCatalogProvider);
-      for (final member in script.cast) {
-        final figure = await catalog.figure(FigureId(member.figure.id));
-        if (figure == null) return null;
-      }
-      return id;
-    }
-    return null;
+    // A story the family deleted needs no cast check (nor the stage set and figure stores
+    // behind it).
+    if (await ref.read(storyLibraryProvider).story(id) == null) return null;
+    return await ref.read(sampleStoriesProvider).castOnDevice(id) ? id : null;
   } on Object {
     return null;
   }
