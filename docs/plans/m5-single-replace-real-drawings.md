@@ -710,3 +710,8 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
 - Pushed `2203155` (the CI fix plus the notes commit `bcaf3cd`) and updated the PR body's links to `2203155`. New
   runs: CI 51344197126, Platform 51344197281; CLA 51344193030 completed. This note is committed locally only, not
   pushed. Not merged.
+- Runs on `2203155` green (CI 51344197126 `checks` pass; Platform 51344197281: Android phone and tablet, all shards
+  pass); merged by the orchestrating session as PR #190 (merge commit `2b8c107`), branch deleted. Pending: the
+  owner's history rewrite (handover above; lists in the local `samples/history-rewrite/`), the owner's pack-2 check on
+  a phone and a tablet, and the next nightly iOS run.
+- Done: plan replace-real-drawings delivered and merged as PR #190 (0.0709 USD of 0.10). Not to be resumed.
