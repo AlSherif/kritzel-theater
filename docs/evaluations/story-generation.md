@@ -7,6 +7,12 @@ generated: { by: test/eval/story_eval_test.dart, at: 2026-12-17T17:30:00Z }
 ---
 
 # Story generation: flows, models and the format M4 needs
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: measured 2026-12-17 with plan [story-generation-spike](../plans/m4-story-spike-3-story-generation-spike.md)
 (batch "Story spike", 3/4), on the rest of the owner's test key. **Decided by the owner on 2026-12-18**: all ten
 recommendations accepted, with a clarification on scenes and backgrounds (see [Owner decisions](#owner-decisions));

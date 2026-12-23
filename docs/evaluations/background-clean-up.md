@@ -7,6 +7,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T09:00:00Z }
 ---
 
 # Background clean-up: AI image models against the app's fill
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: measured 2026-12-20 with plan [background-clean-up-spike](../plans/m4-story-writing-10-background-clean-up-spike.md)
 (alongside the batch "Story writing"). No app code changed; the decisions below are the owner's.
 
@@ -86,12 +92,12 @@ labelled with the guard's verdict (ok, removed, left); the synthetic sheets show
 
 | | |
 | --- | --- |
-| ![family](background-clean-up/family-on-meadow-sideways.jpg) | ![family sun](background-clean-up/family-on-meadow-sideways--sun.jpg) |
-| ![cat](background-clean-up/cat-by-tree-sideways.jpg) | ![girl](background-clean-up/girl-in-her-room.jpg) |
-| ![owl](background-clean-up/painted-owl-on-branch.jpg) | ![owl star](background-clean-up/painted-owl-on-branch--star.jpg) |
-| ![princesses](background-clean-up/pencil-princesses-sideways.jpg) | ![animals](background-clean-up/animals-in-enclosures.jpg) |
-| ![animals sun](background-clean-up/animals-in-enclosures--sun.jpg) | ![hatching](background-clean-up/synthetic-hatching.jpg) |
-| ![colour boundary](background-clean-up/synthetic-colour-boundary.jpg) | ![plain paper](background-clean-up/synthetic-plain-paper.jpg) |
+| *(picture removed: family)* | *(picture removed: family sun)* |
+| *(picture removed: cat)* | *(picture removed: girl)* |
+| *(picture removed: owl)* | *(picture removed: owl star)* |
+| *(picture removed: princesses)* | *(picture removed: animals)* |
+| *(picture removed: animals sun)* | *(picture removed: hatching)* |
+| *(picture removed: colour boundary)* | *(picture removed: plain paper)* |
 
 The full sheets (every method, the fades, Telea, NS, FSR, shift-map, raw and pasted AI answers) are local:
 `build/eval/background/sheets/`.
