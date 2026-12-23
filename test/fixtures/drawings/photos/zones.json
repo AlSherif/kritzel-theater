@@ -1,0 +1,2473 @@
+{
+ "version": 1,
+ "description": "Figure size classes and stage zones for the made-up sample photos (drafted 2026-12-22 for the size-and-zones spike). Per photo: 'figures' (index = mask number and position in expected.json, actors first, then items; 'what' a plain noun; 'typical_height_m' a sensible real-world height in metres, null for sky bodies, which carry 'sky_body': true, and for ground strokes; 'moves' one of walks, flies, swims, floats (on a water surface), drives (on a road), fixed), 'horizon_y' (0..1 from the top of the straightened, upright sheet, null without a horizon) and 'zones' (kind sky, ground, water, road or surface; a label; a polygon of [x, y] points normalized to the straightened, upright sheet like the boxes in expected.json): the areas where figures may fly, walk, swim, float or drive.",
+ "photos": {
+  "knights-and-dragon-sideways": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "tall knight",
+     "kind": "actor",
+     "what": "knight",
+     "typical_height_m": 1.8,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "knight with the yellow shield",
+     "kind": "actor",
+     "what": "knight",
+     "typical_height_m": 1.8,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "small knight",
+     "kind": "actor",
+     "what": "knight",
+     "typical_height_m": 1.8,
+     "moves": "walks"
+    },
+    {
+     "index": 3,
+     "name": "dragon",
+     "kind": "actor",
+     "what": "dragon",
+     "typical_height_m": 4.0,
+     "moves": "walks"
+    },
+    {
+     "index": 4,
+     "name": "tower with a flag",
+     "kind": "scenery",
+     "what": "castle tower",
+     "typical_height_m": 15.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 5,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.792,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky above the hill",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.739
+      ],
+      [
+       0.0,
+       0.771
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "green hill",
+     "polygon": [
+      [
+       0.0,
+       0.833
+      ],
+      [
+       0.247,
+       0.79
+      ],
+      [
+       0.507,
+       0.768
+      ],
+      [
+       0.769,
+       0.773
+      ],
+      [
+       1.0,
+       0.798
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "dog-on-a-rug-sideways": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "dog",
+     "kind": "actor",
+     "what": "dog",
+     "typical_height_m": 0.6,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "ball",
+     "kind": "prop",
+     "what": "ball",
+     "typical_height_m": 0.2,
+     "moves": "fixed"
+    },
+    {
+     "index": 2,
+     "name": "bone",
+     "kind": "prop",
+     "what": "bone",
+     "typical_height_m": 0.1,
+     "moves": "fixed"
+    },
+    {
+     "index": 3,
+     "name": "bowl",
+     "kind": "prop",
+     "what": "food bowl",
+     "typical_height_m": 0.1,
+     "moves": "fixed"
+    }
+   ],
+   "horizon_y": null,
+   "zones": [
+    {
+     "kind": "surface",
+     "label": "rug",
+     "polygon": [
+      [
+       0.171,
+       0.63
+      ],
+      [
+       0.769,
+       0.655
+      ],
+      [
+       0.766,
+       0.765
+      ],
+      [
+       0.168,
+       0.74
+      ]
+     ]
+    }
+   ]
+  },
+  "painted-elephant-with-balloons": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "elephant",
+     "kind": "actor",
+     "what": "elephant",
+     "typical_height_m": 3.0,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "red balloon",
+     "kind": "prop",
+     "what": "balloon",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 2,
+     "name": "yellow balloon",
+     "kind": "prop",
+     "what": "balloon",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 3,
+     "name": "blue balloon",
+     "kind": "prop",
+     "what": "balloon",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 4,
+     "name": "brown ground",
+     "kind": "scenery",
+     "what": "ground",
+     "typical_height_m": null,
+     "moves": "fixed"
+    },
+    {
+     "index": 5,
+     "name": "green bush",
+     "kind": "scenery",
+     "what": "bush",
+     "typical_height_m": 1.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 6,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 7,
+     "name": "bird",
+     "kind": "prop",
+     "what": "bird",
+     "typical_height_m": 0.2,
+     "moves": "flies"
+    }
+   ],
+   "horizon_y": 0.817,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "air above the ground",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.781
+      ],
+      [
+       0.0,
+       0.808
+      ],
+      [
+       0.0,
+       0.232
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "brown ground strokes",
+     "polygon": [
+      [
+       0.059,
+       0.81
+      ],
+      [
+       0.939,
+       0.786
+      ],
+      [
+       0.939,
+       0.837
+      ],
+      [
+       0.059,
+       0.859
+      ]
+     ]
+    }
+   ]
+  },
+  "pencil-robots-sideways": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "big robot",
+     "kind": "actor",
+     "what": "robot",
+     "typical_height_m": 2.0,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "round robot",
+     "kind": "actor",
+     "what": "robot",
+     "typical_height_m": 1.6,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "alien",
+     "kind": "actor",
+     "what": "alien",
+     "typical_height_m": 1.4,
+     "moves": "walks"
+    },
+    {
+     "index": 3,
+     "name": "robot dog",
+     "kind": "actor",
+     "what": "robot dog",
+     "typical_height_m": 0.5,
+     "moves": "walks"
+    },
+    {
+     "index": 4,
+     "name": "rocket",
+     "kind": "scenery",
+     "what": "rocket",
+     "typical_height_m": 12.0,
+     "moves": "flies"
+    },
+    {
+     "index": 5,
+     "name": "planet with a ring",
+     "kind": "scenery",
+     "what": "planet",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 6,
+     "name": "star left",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 7,
+     "name": "star middle",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 8,
+     "name": "star right",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 9,
+     "name": "flag",
+     "kind": "prop",
+     "what": "flag",
+     "typical_height_m": 1.0,
+     "moves": "fixed"
+    }
+   ],
+   "horizon_y": 0.798,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "space above the ground line",
+     "polygon": [
+      [
+       0.0,
+       0.002
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.788
+      ],
+      [
+       0.0,
+       0.788
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "moon ground below the line",
+     "polygon": [
+      [
+       0.0,
+       0.799
+      ],
+      [
+       1.0,
+       0.798
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "sea-animals-in-tanks": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "octopus",
+     "kind": "actor",
+     "what": "octopus",
+     "typical_height_m": 0.6,
+     "moves": "swims"
+    },
+    {
+     "index": 1,
+     "name": "striped fish",
+     "kind": "actor",
+     "what": "fish",
+     "typical_height_m": 0.15,
+     "moves": "swims"
+    },
+    {
+     "index": 2,
+     "name": "starfish",
+     "kind": "actor",
+     "what": "starfish",
+     "typical_height_m": 0.15,
+     "moves": "walks"
+    },
+    {
+     "index": 3,
+     "name": "crab",
+     "kind": "actor",
+     "what": "crab",
+     "typical_height_m": 0.1,
+     "moves": "walks"
+    },
+    {
+     "index": 4,
+     "name": "blue fish",
+     "kind": "actor",
+     "what": "fish",
+     "typical_height_m": 0.1,
+     "moves": "swims"
+    },
+    {
+     "index": 5,
+     "name": "green fish",
+     "kind": "actor",
+     "what": "fish",
+     "typical_height_m": 0.1,
+     "moves": "swims"
+    },
+    {
+     "index": 6,
+     "name": "big tank",
+     "kind": "scenery",
+     "what": "aquarium",
+     "typical_height_m": 0.8,
+     "moves": "fixed"
+    },
+    {
+     "index": 7,
+     "name": "small tank",
+     "kind": "scenery",
+     "what": "aquarium",
+     "typical_height_m": 0.5,
+     "moves": "fixed"
+    },
+    {
+     "index": 8,
+     "name": "lamp over the tank",
+     "kind": "scenery",
+     "what": "lamp",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 9,
+     "name": "sea plant",
+     "kind": "scenery",
+     "what": "water plant",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 10,
+     "name": "rock",
+     "kind": "prop",
+     "what": "rock",
+     "typical_height_m": 0.2,
+     "moves": "fixed"
+    },
+    {
+     "index": 11,
+     "name": "castle",
+     "kind": "prop",
+     "what": "toy castle",
+     "typical_height_m": 0.15,
+     "moves": "fixed"
+    }
+   ],
+   "horizon_y": null,
+   "zones": [
+    {
+     "kind": "water",
+     "label": "water in the big tank",
+     "polygon": [
+      [
+       0.022,
+       0.344
+      ],
+      [
+       0.64,
+       0.348
+      ],
+      [
+       0.638,
+       0.916
+      ],
+      [
+       0.026,
+       0.906
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "sand in the big tank",
+     "polygon": [
+      [
+       0.025,
+       0.901
+      ],
+      [
+       0.638,
+       0.911
+      ],
+      [
+       0.638,
+       0.957
+      ],
+      [
+       0.026,
+       0.946
+      ]
+     ]
+    },
+    {
+     "kind": "water",
+     "label": "water in the small tank",
+     "polygon": [
+      [
+       0.702,
+       0.498
+      ],
+      [
+       0.98,
+       0.501
+      ],
+      [
+       0.976,
+       0.902
+      ],
+      [
+       0.7,
+       0.897
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "sand in the small tank",
+     "polygon": [
+      [
+       0.7,
+       0.893
+      ],
+      [
+       0.976,
+       0.898
+      ],
+      [
+       0.976,
+       0.935
+      ],
+      [
+       0.7,
+       0.93
+      ]
+     ]
+    }
+   ]
+  },
+  "boy-in-the-kitchen": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "boy",
+     "kind": "actor",
+     "what": "boy",
+     "typical_height_m": 1.3,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "cat",
+     "kind": "actor",
+     "what": "cat",
+     "typical_height_m": 0.3,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "ceiling lamp",
+     "kind": "scenery",
+     "what": "ceiling lamp",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 3,
+     "name": "window",
+     "kind": "scenery",
+     "what": "window",
+     "typical_height_m": 1.2,
+     "moves": "fixed"
+    },
+    {
+     "index": 4,
+     "name": "clock",
+     "kind": "scenery",
+     "what": "wall clock",
+     "typical_height_m": 0.3,
+     "moves": "fixed"
+    },
+    {
+     "index": 5,
+     "name": "shelf with cups",
+     "kind": "scenery",
+     "what": "shelf",
+     "typical_height_m": 0.8,
+     "moves": "fixed"
+    },
+    {
+     "index": 6,
+     "name": "fridge",
+     "kind": "scenery",
+     "what": "fridge",
+     "typical_height_m": 1.8,
+     "moves": "fixed"
+    },
+    {
+     "index": 7,
+     "name": "table",
+     "kind": "scenery",
+     "what": "table",
+     "typical_height_m": 0.75,
+     "moves": "fixed"
+    },
+    {
+     "index": 8,
+     "name": "cake with a candle",
+     "kind": "prop",
+     "what": "cake",
+     "typical_height_m": 0.2,
+     "moves": "fixed"
+    },
+    {
+     "index": 9,
+     "name": "chair",
+     "kind": "scenery",
+     "what": "chair",
+     "typical_height_m": 0.9,
+     "moves": "fixed"
+    },
+    {
+     "index": 10,
+     "name": "stove with a pot",
+     "kind": "scenery",
+     "what": "stove",
+     "typical_height_m": 1.1,
+     "moves": "fixed"
+    },
+    {
+     "index": 11,
+     "name": "cat bowl",
+     "kind": "prop",
+     "what": "bowl",
+     "typical_height_m": 0.08,
+     "moves": "fixed"
+    }
+   ],
+   "horizon_y": null,
+   "zones": [
+    {
+     "kind": "ground",
+     "label": "kitchen floor",
+     "polygon": [
+      [
+       0.0,
+       0.874
+      ],
+      [
+       1.0,
+       0.858
+      ],
+      [
+       1.0,
+       0.953
+      ],
+      [
+       0.0,
+       0.968
+      ],
+      [
+       0.0,
+       0.902
+      ]
+     ]
+    },
+    {
+     "kind": "surface",
+     "label": "table top",
+     "polygon": [
+      [
+       0.226,
+       0.693
+      ],
+      [
+       0.455,
+       0.69
+      ],
+      [
+       0.455,
+       0.709
+      ],
+      [
+       0.226,
+       0.713
+      ]
+     ]
+    }
+   ]
+  },
+  "night-camp-with-moon": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "girl with a lantern",
+     "kind": "actor",
+     "what": "girl",
+     "typical_height_m": 1.2,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "boy with a stick",
+     "kind": "actor",
+     "what": "boy",
+     "typical_height_m": 1.2,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "fox",
+     "kind": "actor",
+     "what": "fox",
+     "typical_height_m": 0.4,
+     "moves": "walks"
+    },
+    {
+     "index": 3,
+     "name": "campfire",
+     "kind": "scenery",
+     "what": "campfire",
+     "typical_height_m": 0.6,
+     "moves": "fixed"
+    },
+    {
+     "index": 4,
+     "name": "tent",
+     "kind": "scenery",
+     "what": "tent",
+     "typical_height_m": 1.5,
+     "moves": "fixed"
+    },
+    {
+     "index": 5,
+     "name": "moon",
+     "kind": "scenery",
+     "what": "moon",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 6,
+     "name": "star 1",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 7,
+     "name": "star 2",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 8,
+     "name": "star 3",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 9,
+     "name": "star 4",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 10,
+     "name": "star 5",
+     "kind": "prop",
+     "what": "star",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.8,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "night sky",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.79
+      ],
+      [
+       0.0,
+       0.79
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "grass",
+     "polygon": [
+      [
+       0.007,
+       0.8
+      ],
+      [
+       0.99,
+       0.8
+      ],
+      [
+       0.99,
+       0.989
+      ],
+      [
+       0.007,
+       0.989
+      ]
+     ]
+    }
+   ]
+  },
+  "tadpole-family": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "big blue one",
+     "kind": "actor",
+     "what": "person",
+     "typical_height_m": 1.7,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "red one",
+     "kind": "actor",
+     "what": "person",
+     "typical_height_m": 1.7,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "small green one",
+     "kind": "actor",
+     "what": "child",
+     "typical_height_m": 1.1,
+     "moves": "walks"
+    },
+    {
+     "index": 3,
+     "name": "purple one",
+     "kind": "actor",
+     "what": "child",
+     "typical_height_m": 1.1,
+     "moves": "walks"
+    },
+    {
+     "index": 4,
+     "name": "many-legged animal",
+     "kind": "actor",
+     "what": "dog",
+     "typical_height_m": 0.5,
+     "moves": "walks"
+    },
+    {
+     "index": 5,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 6,
+     "name": "scribble knot",
+     "kind": "prop",
+     "what": "scribble",
+     "typical_height_m": 0.3,
+     "moves": "fixed"
+    }
+   ],
+   "horizon_y": 0.983,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "air above the ground line",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.682
+      ],
+      [
+       0.986,
+       0.98
+      ],
+      [
+       0.0,
+       0.963
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "below the green ground line",
+     "polygon": [
+      [
+       0.0,
+       0.974
+      ],
+      [
+       0.985,
+       0.992
+      ],
+      [
+       0.985,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "birthday-table": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "girl with plaits",
+     "kind": "actor",
+     "what": "girl",
+     "typical_height_m": 1.3,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "boy singing",
+     "kind": "actor",
+     "what": "boy",
+     "typical_height_m": 1.3,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "child with the tongue out",
+     "kind": "actor",
+     "what": "child",
+     "typical_height_m": 1.3,
+     "moves": "walks"
+    },
+    {
+     "index": 3,
+     "name": "boy with teeth",
+     "kind": "actor",
+     "what": "boy",
+     "typical_height_m": 1.3,
+     "moves": "walks"
+    },
+    {
+     "index": 4,
+     "name": "dog under the table",
+     "kind": "actor",
+     "what": "dog",
+     "typical_height_m": 0.5,
+     "moves": "walks"
+    },
+    {
+     "index": 5,
+     "name": "table",
+     "kind": "scenery",
+     "what": "table",
+     "typical_height_m": 0.75,
+     "moves": "fixed"
+    },
+    {
+     "index": 6,
+     "name": "cake with five candles",
+     "kind": "prop",
+     "what": "cake",
+     "typical_height_m": 0.25,
+     "moves": "fixed"
+    },
+    {
+     "index": 7,
+     "name": "present",
+     "kind": "prop",
+     "what": "present",
+     "typical_height_m": 0.2,
+     "moves": "fixed"
+    },
+    {
+     "index": 8,
+     "name": "two cups",
+     "kind": "prop",
+     "what": "cups",
+     "typical_height_m": 0.1,
+     "moves": "fixed"
+    },
+    {
+     "index": 9,
+     "name": "garland",
+     "kind": "scenery",
+     "what": "garland",
+     "typical_height_m": 0.3,
+     "moves": "fixed"
+    },
+    {
+     "index": 10,
+     "name": "red balloon",
+     "kind": "prop",
+     "what": "balloon",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 11,
+     "name": "yellow balloon",
+     "kind": "prop",
+     "what": "balloon",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 12,
+     "name": "blue balloon",
+     "kind": "prop",
+     "what": "balloon",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    }
+   ],
+   "horizon_y": null,
+   "zones": [
+    {
+     "kind": "ground",
+     "label": "floor line",
+     "polygon": [
+      [
+       0.0,
+       0.977
+      ],
+      [
+       1.0,
+       0.922
+      ],
+      [
+       1.0,
+       0.999
+      ],
+      [
+       0.976,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    },
+    {
+     "kind": "surface",
+     "label": "table top",
+     "polygon": [
+      [
+       0.156,
+       0.632
+      ],
+      [
+       0.857,
+       0.606
+      ],
+      [
+       0.858,
+       0.635
+      ],
+      [
+       0.156,
+       0.662
+      ]
+     ]
+    }
+   ]
+  },
+  "snail-garden-watercolour": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "snail",
+     "kind": "actor",
+     "what": "snail",
+     "typical_height_m": 0.04,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "butterfly",
+     "kind": "actor",
+     "what": "butterfly",
+     "typical_height_m": 0.04,
+     "moves": "flies"
+    },
+    {
+     "index": 2,
+     "name": "ladybird",
+     "kind": "actor",
+     "what": "ladybird",
+     "typical_height_m": 0.01,
+     "moves": "walks"
+    },
+    {
+     "index": 3,
+     "name": "red flower",
+     "kind": "scenery",
+     "what": "flower",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 4,
+     "name": "yellow flower",
+     "kind": "scenery",
+     "what": "flower",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 5,
+     "name": "blue flower",
+     "kind": "scenery",
+     "what": "flower",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 6,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 7,
+     "name": "cloud",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.759,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.745
+      ],
+      [
+       0.0,
+       0.743
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "grass",
+     "polygon": [
+      [
+       0.0,
+       0.753
+      ],
+      [
+       1.0,
+       0.755
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "finger-paint-caterpillar-sideways": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "caterpillar",
+     "kind": "actor",
+     "what": "caterpillar",
+     "typical_height_m": 0.03,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "ladybird",
+     "kind": "actor",
+     "what": "ladybird",
+     "typical_height_m": 0.01,
+     "moves": "flies"
+    },
+    {
+     "index": 2,
+     "name": "pink flower",
+     "kind": "scenery",
+     "what": "flower",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 3,
+     "name": "blue flower",
+     "kind": "scenery",
+     "what": "flower",
+     "typical_height_m": 0.4,
+     "moves": "fixed"
+    },
+    {
+     "index": 4,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 5,
+     "name": "cloud",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.793,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.727
+      ],
+      [
+       0.0,
+       0.734
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "grass strokes",
+     "polygon": [
+      [
+       0.0,
+       0.734
+      ],
+      [
+       1.0,
+       0.727
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "pony-under-a-rainbow": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "pony",
+     "kind": "actor",
+     "what": "pony",
+     "typical_height_m": 1.3,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "child with an apple",
+     "kind": "actor",
+     "what": "girl",
+     "typical_height_m": 1.2,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "bird on the rainbow",
+     "kind": "actor",
+     "what": "bird",
+     "typical_height_m": 0.2,
+     "moves": "flies"
+    },
+    {
+     "index": 3,
+     "name": "rainbow",
+     "kind": "scenery",
+     "what": "rainbow",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 4,
+     "name": "cloud left",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 5,
+     "name": "cloud right",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 6,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 7,
+     "name": "flower left",
+     "kind": "prop",
+     "what": "flower",
+     "typical_height_m": 0.2,
+     "moves": "fixed"
+    },
+    {
+     "index": 8,
+     "name": "flower right",
+     "kind": "prop",
+     "what": "flower",
+     "typical_height_m": 0.2,
+     "moves": "fixed"
+    }
+   ],
+   "horizon_y": 0.798,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky",
+     "polygon": [
+      [
+       0.999,
+       0.0
+      ],
+      [
+       0.999,
+       0.791
+      ],
+      [
+       0.0,
+       0.791
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "grass",
+     "polygon": [
+      [
+       0.0,
+       0.798
+      ],
+      [
+       0.999,
+       0.798
+      ],
+      [
+       0.999,
+       0.919
+      ],
+      [
+       0.0,
+       0.919
+      ]
+     ]
+    }
+   ]
+  },
+  "boats-on-the-lake": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "sailing boat",
+     "kind": "actor",
+     "what": "sailing boat",
+     "typical_height_m": 6.0,
+     "moves": "floats"
+    },
+    {
+     "index": 1,
+     "name": "rowing boat with a rower",
+     "kind": "actor",
+     "what": "rowing boat",
+     "typical_height_m": 1.2,
+     "moves": "floats"
+    },
+    {
+     "index": 2,
+     "name": "steamship",
+     "kind": "actor",
+     "what": "ship",
+     "typical_height_m": 15.0,
+     "moves": "floats"
+    },
+    {
+     "index": 3,
+     "name": "duck",
+     "kind": "actor",
+     "what": "duck",
+     "typical_height_m": 0.3,
+     "moves": "swims"
+    },
+    {
+     "index": 4,
+     "name": "jumping fish",
+     "kind": "actor",
+     "what": "fish",
+     "typical_height_m": 0.3,
+     "moves": "swims"
+    },
+    {
+     "index": 5,
+     "name": "gull",
+     "kind": "actor",
+     "what": "gull",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 6,
+     "name": "lighthouse",
+     "kind": "scenery",
+     "what": "lighthouse",
+     "typical_height_m": 25.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 7,
+     "name": "buoy",
+     "kind": "prop",
+     "what": "buoy",
+     "typical_height_m": 1.0,
+     "moves": "floats"
+    },
+    {
+     "index": 8,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 9,
+     "name": "cloud",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.339,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky",
+     "polygon": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.996,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.27
+      ],
+      [
+       0.0,
+       0.27
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "far shore",
+     "polygon": [
+      [
+       0.0,
+       0.297
+      ],
+      [
+       0.227,
+       0.268
+      ],
+      [
+       0.482,
+       0.301
+      ],
+      [
+       0.736,
+       0.262
+      ],
+      [
+       1.0,
+       0.298
+      ],
+      [
+       1.0,
+       0.339
+      ],
+      [
+       0.0,
+       0.339
+      ]
+     ]
+    },
+    {
+     "kind": "water",
+     "label": "lake",
+     "polygon": [
+      [
+       0.0,
+       0.343
+      ],
+      [
+       1.0,
+       0.343
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "street-with-cars-sideways": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "red car",
+     "kind": "actor",
+     "what": "car",
+     "typical_height_m": 1.5,
+     "moves": "drives"
+    },
+    {
+     "index": 1,
+     "name": "yellow bus",
+     "kind": "actor",
+     "what": "bus",
+     "typical_height_m": 3.0,
+     "moves": "drives"
+    },
+    {
+     "index": 2,
+     "name": "child on a bike",
+     "kind": "actor",
+     "what": "child on a bike",
+     "typical_height_m": 1.4,
+     "moves": "drives"
+    },
+    {
+     "index": 3,
+     "name": "woman with a dog",
+     "kind": "actor",
+     "what": "woman",
+     "typical_height_m": 1.7,
+     "moves": "walks"
+    },
+    {
+     "index": 4,
+     "name": "house with a red roof",
+     "kind": "scenery",
+     "what": "house",
+     "typical_height_m": 8.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 5,
+     "name": "block of flats",
+     "kind": "scenery",
+     "what": "block of flats",
+     "typical_height_m": 14.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 6,
+     "name": "tree",
+     "kind": "scenery",
+     "what": "tree",
+     "typical_height_m": 7.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 7,
+     "name": "street lamp",
+     "kind": "scenery",
+     "what": "street lamp",
+     "typical_height_m": 5.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 8,
+     "name": "traffic light",
+     "kind": "scenery",
+     "what": "traffic light",
+     "typical_height_m": 3.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 9,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 10,
+     "name": "cloud",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 11,
+     "name": "bird",
+     "kind": "prop",
+     "what": "bird",
+     "typical_height_m": 0.2,
+     "moves": "flies"
+    }
+   ],
+   "horizon_y": 0.588,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky above the houses",
+     "polygon": [
+      [
+       0.931,
+       0.0
+      ],
+      [
+       1.0,
+       0.002
+      ],
+      [
+       1.0,
+       0.308
+      ],
+      [
+       0.0,
+       0.27
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "far side in front of the houses",
+     "polygon": [
+      [
+       0.0,
+       0.532
+      ],
+      [
+       1.0,
+       0.573
+      ],
+      [
+       1.0,
+       0.611
+      ],
+      [
+       0.0,
+       0.571
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "label": "street",
+     "polygon": [
+      [
+       0.0,
+       0.575
+      ],
+      [
+       1.0,
+       0.608
+      ],
+      [
+       1.0,
+       0.87
+      ],
+      [
+       0.0,
+       0.835
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "pavement in front",
+     "polygon": [
+      [
+       0.0,
+       0.841
+      ],
+      [
+       1.0,
+       0.884
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.53,
+       1.0
+      ],
+      [
+       0.0,
+       0.977
+      ]
+     ]
+    }
+   ]
+  },
+  "kite-over-the-meadow": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "child with the kite string",
+     "kind": "actor",
+     "what": "child",
+     "typical_height_m": 1.2,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "kite",
+     "kind": "actor",
+     "what": "kite",
+     "typical_height_m": 1.0,
+     "moves": "flies"
+    },
+    {
+     "index": 2,
+     "name": "plane",
+     "kind": "actor",
+     "what": "plane",
+     "typical_height_m": 4.0,
+     "moves": "flies"
+    },
+    {
+     "index": 3,
+     "name": "bird",
+     "kind": "actor",
+     "what": "bird",
+     "typical_height_m": 0.2,
+     "moves": "flies"
+    },
+    {
+     "index": 4,
+     "name": "yellow butterfly",
+     "kind": "actor",
+     "what": "butterfly",
+     "typical_height_m": 0.05,
+     "moves": "flies"
+    },
+    {
+     "index": 5,
+     "name": "pink butterfly",
+     "kind": "actor",
+     "what": "butterfly",
+     "typical_height_m": 0.05,
+     "moves": "flies"
+    },
+    {
+     "index": 6,
+     "name": "hot-air balloon",
+     "kind": "actor",
+     "what": "hot-air balloon",
+     "typical_height_m": 20.0,
+     "moves": "flies"
+    },
+    {
+     "index": 7,
+     "name": "rabbit",
+     "kind": "actor",
+     "what": "rabbit",
+     "typical_height_m": 0.3,
+     "moves": "walks"
+    },
+    {
+     "index": 8,
+     "name": "small bird left",
+     "kind": "prop",
+     "what": "bird",
+     "typical_height_m": 0.2,
+     "moves": "flies"
+    },
+    {
+     "index": 9,
+     "name": "small bird right",
+     "kind": "prop",
+     "what": "bird",
+     "typical_height_m": 0.2,
+     "moves": "flies"
+    },
+    {
+     "index": 10,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 11,
+     "name": "cloud top",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 12,
+     "name": "cloud left",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.861,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.84
+      ],
+      [
+       0.0,
+       0.83
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "meadow",
+     "polygon": [
+      [
+       0.0,
+       0.856
+      ],
+      [
+       1.0,
+       0.867
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "beach-day": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "child with a bucket",
+     "kind": "actor",
+     "what": "child",
+     "typical_height_m": 1.2,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "crab",
+     "kind": "actor",
+     "what": "crab",
+     "typical_height_m": 0.1,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "dolphin",
+     "kind": "actor",
+     "what": "dolphin",
+     "typical_height_m": 2.5,
+     "moves": "swims"
+    },
+    {
+     "index": 3,
+     "name": "child with a swim ring",
+     "kind": "actor",
+     "what": "child",
+     "typical_height_m": 1.2,
+     "moves": "swims"
+    },
+    {
+     "index": 4,
+     "name": "sailing boat",
+     "kind": "actor",
+     "what": "sailing boat",
+     "typical_height_m": 6.0,
+     "moves": "floats"
+    },
+    {
+     "index": 5,
+     "name": "gull left",
+     "kind": "actor",
+     "what": "gull",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 6,
+     "name": "gull right",
+     "kind": "actor",
+     "what": "gull",
+     "typical_height_m": 0.3,
+     "moves": "flies"
+    },
+    {
+     "index": 7,
+     "name": "sandcastle",
+     "kind": "scenery",
+     "what": "sandcastle",
+     "typical_height_m": 0.5,
+     "moves": "fixed"
+    },
+    {
+     "index": 8,
+     "name": "parasol",
+     "kind": "scenery",
+     "what": "parasol",
+     "typical_height_m": 2.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 9,
+     "name": "ball",
+     "kind": "prop",
+     "what": "beach ball",
+     "typical_height_m": 0.3,
+     "moves": "fixed"
+    },
+    {
+     "index": 10,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 11,
+     "name": "cloud",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.325,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky",
+     "polygon": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.315
+      ],
+      [
+       0.0,
+       0.315
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "water",
+     "label": "sea",
+     "polygon": [
+      [
+       0.0,
+       0.33
+      ],
+      [
+       1.0,
+       0.33
+      ],
+      [
+       1.0,
+       0.61
+      ],
+      [
+       0.0,
+       0.61
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "sand",
+     "polygon": [
+      [
+       0.0,
+       0.625
+      ],
+      [
+       1.0,
+       0.625
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  "road-by-the-river-sideways": {
+   "figures": [
+    {
+     "index": 0,
+     "name": "cow",
+     "kind": "actor",
+     "what": "cow",
+     "typical_height_m": 1.4,
+     "moves": "walks"
+    },
+    {
+     "index": 1,
+     "name": "sheep",
+     "kind": "actor",
+     "what": "sheep",
+     "typical_height_m": 0.8,
+     "moves": "walks"
+    },
+    {
+     "index": 2,
+     "name": "tractor",
+     "kind": "actor",
+     "what": "tractor",
+     "typical_height_m": 2.8,
+     "moves": "drives"
+    },
+    {
+     "index": 3,
+     "name": "lorry",
+     "kind": "actor",
+     "what": "lorry",
+     "typical_height_m": 3.5,
+     "moves": "drives"
+    },
+    {
+     "index": 4,
+     "name": "angler",
+     "kind": "actor",
+     "what": "man",
+     "typical_height_m": 1.8,
+     "moves": "walks"
+    },
+    {
+     "index": 5,
+     "name": "canoe with two paddlers",
+     "kind": "actor",
+     "what": "canoe",
+     "typical_height_m": 1.0,
+     "moves": "floats"
+    },
+    {
+     "index": 6,
+     "name": "duck family",
+     "kind": "actor",
+     "what": "duck",
+     "typical_height_m": 0.3,
+     "moves": "swims"
+    },
+    {
+     "index": 7,
+     "name": "fish",
+     "kind": "actor",
+     "what": "fish",
+     "typical_height_m": 0.3,
+     "moves": "swims"
+    },
+    {
+     "index": 8,
+     "name": "heron",
+     "kind": "actor",
+     "what": "heron",
+     "typical_height_m": 1.0,
+     "moves": "flies"
+    },
+    {
+     "index": 9,
+     "name": "tree",
+     "kind": "scenery",
+     "what": "tree",
+     "typical_height_m": 8.0,
+     "moves": "fixed"
+    },
+    {
+     "index": 10,
+     "name": "sun",
+     "kind": "scenery",
+     "what": "sun",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    },
+    {
+     "index": 11,
+     "name": "cloud",
+     "kind": "scenery",
+     "what": "cloud",
+     "typical_height_m": null,
+     "moves": "fixed",
+     "sky_body": true
+    }
+   ],
+   "horizon_y": 0.27,
+   "zones": [
+    {
+     "kind": "sky",
+     "label": "sky",
+     "polygon": [
+      [
+       0.753,
+       0.0
+      ],
+      [
+       1.0,
+       0.0
+      ],
+      [
+       1.0,
+       0.236
+      ],
+      [
+       0.0,
+       0.249
+      ],
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "meadow",
+     "polygon": [
+      [
+       0.0,
+       0.284
+      ],
+      [
+       1.0,
+       0.27
+      ],
+      [
+       1.0,
+       0.506
+      ],
+      [
+       0.0,
+       0.532
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "label": "road",
+     "polygon": [
+      [
+       0.0,
+       0.541
+      ],
+      [
+       1.0,
+       0.514
+      ],
+      [
+       1.0,
+       0.672
+      ],
+      [
+       0.0,
+       0.707
+      ]
+     ]
+    },
+    {
+     "kind": "ground",
+     "label": "river bank",
+     "polygon": [
+      [
+       0.0,
+       0.713
+      ],
+      [
+       1.0,
+       0.678
+      ],
+      [
+       1.0,
+       0.756
+      ],
+      [
+       0.0,
+       0.795
+      ]
+     ]
+    },
+    {
+     "kind": "water",
+     "label": "river",
+     "polygon": [
+      [
+       0.0,
+       0.804
+      ],
+      [
+       1.0,
+       0.764
+      ],
+      [
+       1.0,
+       1.0
+      ],
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

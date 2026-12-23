@@ -1,0 +1,3997 @@
+{
+ "version": 2,
+ "description": "Ground truth for the made-up sample photos, see README.md. Same shape as the real set's expected.json (version 2, kept locally in samples/real-set): corners in normalized photo coordinates (top left, top right, bottom right, bottom left of the photo as stored); boxes [x0, y0, x1, y1], seeds and region points [x, y] normalized to the straightened sheet after quarterTurns counter-clockwise turns. Exact by construction: every figure was drawn by the generator, its mask is known.",
+ "photos": {
+  "knights-and-dragon-sideways": {
+   "quarterTurns": 1,
+   "fullFrame": true,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "tall knight",
+     "box": [
+      0.081,
+      0.284,
+      0.323,
+      0.822
+     ],
+     "seed": [
+      0.208,
+      0.584
+     ],
+     "regions": {
+      "head": [
+       0.209,
+       0.355
+      ],
+      "middle": [
+       0.164,
+       0.567
+      ],
+      "lower": [
+       0.189,
+       0.798
+      ]
+     }
+    },
+    {
+     "name": "knight with the yellow shield",
+     "box": [
+      0.295,
+      0.324,
+      0.504,
+      0.795
+     ],
+     "seed": [
+      0.399,
+      0.591
+     ],
+     "regions": {
+      "head": [
+       0.406,
+       0.388
+      ],
+      "middle": [
+       0.359,
+       0.569
+      ],
+      "lower": [
+       0.386,
+       0.769
+      ]
+     }
+    },
+    {
+     "name": "small knight",
+     "box": [
+      0.486,
+      0.43,
+      0.654,
+      0.791
+     ],
+     "seed": [
+      0.569,
+      0.638
+     ],
+     "regions": {
+      "head": [
+       0.576,
+       0.479
+      ],
+      "middle": [
+       0.542,
+       0.618
+      ],
+      "lower": [
+       0.585,
+       0.771
+      ]
+     }
+    },
+    {
+     "name": "dragon",
+     "box": [
+      0.596,
+      0.392,
+      1.0,
+      0.823
+     ],
+     "seed": [
+      0.839,
+      0.675
+     ],
+     "regions": {
+      "head": [
+       0.725,
+       0.427
+      ],
+      "middle": [
+       0.842,
+       0.603
+      ],
+      "lower": [
+       0.783,
+       0.801
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "sky scribble between the knights",
+     "seed": [
+      0.299,
+      0.24
+     ]
+    },
+    {
+     "name": "sky scribble top",
+     "seed": [
+      0.497,
+      0.065
+     ]
+    },
+    {
+     "name": "hill line",
+     "seed": [
+      0.314,
+      0.773
+     ]
+    },
+    {
+     "name": "hill line under the dragon",
+     "seed": [
+      0.726,
+      0.758
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "tower with a flag",
+     "kind": "scenery",
+     "box": [
+      0.0,
+      0.351,
+      0.116,
+      0.863
+     ],
+     "seed": [
+      0.05,
+      0.607
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.828,
+      0.0,
+      1.0,
+      0.243
+     ],
+     "seed": [
+      0.941,
+      0.065
+     ]
+    }
+   ]
+  },
+  "dog-on-a-rug-sideways": {
+   "quarterTurns": 3,
+   "fullFrame": true,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "dog",
+     "box": [
+      0.23,
+      0.252,
+      0.745,
+      0.701
+     ],
+     "seed": [
+      0.494,
+      0.496
+     ],
+     "regions": {
+      "head": [
+       0.336,
+       0.296
+      ],
+      "middle": [
+       0.509,
+       0.488
+      ],
+      "lower": [
+       0.44,
+       0.674
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "rug scribble",
+     "seed": [
+      0.267,
+      0.697
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "ball",
+     "kind": "prop",
+     "box": [
+      0.858,
+      0.596,
+      0.964,
+      0.719
+     ],
+     "seed": [
+      0.911,
+      0.659
+     ]
+    },
+    {
+     "name": "bone",
+     "kind": "prop",
+     "box": [
+      0.039,
+      0.263,
+      0.217,
+      0.35
+     ],
+     "seed": [
+      0.186,
+      0.306
+     ]
+    },
+    {
+     "name": "bowl",
+     "kind": "prop",
+     "box": [
+      0.751,
+      0.809,
+      0.899,
+      0.924
+     ],
+     "seed": [
+      0.831,
+      0.876
+     ]
+    }
+   ]
+  },
+  "painted-elephant-with-balloons": {
+   "quarterTurns": 0,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.11,
+     0.0
+    ],
+    [
+     0.912,
+     0.0
+    ],
+    [
+     0.959,
+     0.977
+    ],
+    [
+     0.138,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "elephant",
+     "box": [
+      0.138,
+      0.22,
+      0.934,
+      0.842
+     ],
+     "seed": [
+      0.465,
+      0.566
+     ],
+     "regions": {
+      "head": [
+       0.724,
+       0.383
+      ],
+      "middle": [
+       0.478,
+       0.524
+      ],
+      "lower": [
+       0.37,
+       0.806
+      ]
+     }
+    }
+   ],
+   "background": [],
+   "items": [
+    {
+     "name": "red balloon",
+     "kind": "prop",
+     "box": [
+      0.749,
+      0.042,
+      0.947,
+      0.261
+     ],
+     "seed": [
+      0.848,
+      0.151
+     ]
+    },
+    {
+     "name": "yellow balloon",
+     "kind": "prop",
+     "box": [
+      0.1,
+      0.107,
+      0.269,
+      0.482
+     ],
+     "seed": [
+      0.183,
+      0.194
+     ]
+    },
+    {
+     "name": "blue balloon",
+     "kind": "prop",
+     "box": [
+      0.335,
+      0.02,
+      0.492,
+      0.288
+     ],
+     "seed": [
+      0.412,
+      0.097
+     ]
+    },
+    {
+     "name": "brown ground",
+     "kind": "scenery",
+     "box": [
+      0.044,
+      0.778,
+      0.96,
+      0.867
+     ],
+     "seed": [
+      0.506,
+      0.823
+     ]
+    },
+    {
+     "name": "green bush",
+     "kind": "scenery",
+     "box": [
+      0.076,
+      0.642,
+      0.23,
+      0.847
+     ],
+     "seed": [
+      0.196,
+      0.733
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.554,
+      0.0,
+      0.845,
+      0.13
+     ],
+     "seed": [
+      0.695,
+      0.022
+     ]
+    },
+    {
+     "name": "bird",
+     "kind": "prop",
+     "box": [
+      0.069,
+      0.02,
+      0.228,
+      0.079
+     ],
+     "seed": [
+      0.144,
+      0.057
+     ]
+    }
+   ]
+  },
+  "pencil-robots-sideways": {
+   "quarterTurns": 1,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.138,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     0.932,
+     1.0
+    ],
+    [
+     0.088,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "big robot",
+     "box": [
+      0.0,
+      0.115,
+      0.318,
+      0.812
+     ],
+     "seed": [
+      0.124,
+      0.483
+     ],
+     "regions": {
+      "head": [
+       0.126,
+       0.211
+      ],
+      "middle": [
+       0.168,
+       0.518
+      ],
+      "lower": [
+       0.07,
+       0.798
+      ]
+     }
+    },
+    {
+     "name": "round robot",
+     "box": [
+      0.238,
+      0.242,
+      0.503,
+      0.813
+     ],
+     "seed": [
+      0.359,
+      0.575
+     ],
+     "regions": {
+      "head": [
+       0.364,
+       0.31
+      ],
+      "middle": [
+       0.373,
+       0.537
+      ],
+      "lower": [
+       0.341,
+       0.784
+      ]
+     }
+    },
+    {
+     "name": "alien",
+     "box": [
+      0.46,
+      0.228,
+      0.684,
+      0.809
+     ],
+     "seed": [
+      0.577,
+      0.424
+     ],
+     "regions": {
+      "head": [
+       0.574,
+       0.334
+      ],
+      "middle": [
+       0.598,
+       0.622
+      ],
+      "lower": [
+       0.558,
+       0.776
+      ]
+     }
+    },
+    {
+     "name": "robot dog",
+     "box": [
+      0.631,
+      0.544,
+      0.843,
+      0.804
+     ],
+     "seed": [
+      0.736,
+      0.69
+     ],
+     "regions": {
+      "head": [
+       0.803,
+       0.587
+      ],
+      "middle": [
+       0.736,
+       0.654
+      ],
+      "lower": [
+       0.747,
+       0.784
+      ]
+     }
+    }
+   ],
+   "background": [],
+   "items": [
+    {
+     "name": "rocket",
+     "kind": "scenery",
+     "box": [
+      0.822,
+      0.192,
+      1.0,
+      0.732
+     ],
+     "seed": [
+      0.916,
+      0.58
+     ]
+    },
+    {
+     "name": "planet with a ring",
+     "kind": "scenery",
+     "box": [
+      0.322,
+      0.061,
+      0.497,
+      0.202
+     ],
+     "seed": [
+      0.418,
+      0.129
+     ]
+    },
+    {
+     "name": "star left",
+     "kind": "prop",
+     "box": [
+      0.0,
+      0.047,
+      0.072,
+      0.171
+     ],
+     "seed": [
+      0.027,
+      0.111
+     ]
+    },
+    {
+     "name": "star middle",
+     "kind": "prop",
+     "box": [
+      0.638,
+      0.102,
+      0.714,
+      0.195
+     ],
+     "seed": [
+      0.674,
+      0.149
+     ]
+    },
+    {
+     "name": "star right",
+     "kind": "prop",
+     "box": [
+      0.762,
+      0.253,
+      0.825,
+      0.339
+     ],
+     "seed": [
+      0.795,
+      0.297
+     ]
+    },
+    {
+     "name": "flag",
+     "kind": "prop",
+     "box": [
+      0.241,
+      0.675,
+      0.298,
+      0.811
+     ],
+     "seed": [
+      0.263,
+      0.703
+     ]
+    }
+   ]
+  },
+  "sea-animals-in-tanks": {
+   "quarterTurns": 0,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.0,
+     0.028
+    ],
+    [
+     1.0,
+     0.059
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "octopus",
+     "box": [
+      0.027,
+      0.463,
+      0.258,
+      0.902
+     ],
+     "seed": [
+      0.146,
+      0.574
+     ],
+     "regions": {
+      "head": [
+       0.139,
+       0.489
+      ],
+      "middle": [
+       0.188,
+       0.642
+      ],
+      "lower": [
+       0.049,
+       0.862
+      ]
+     }
+    },
+    {
+     "name": "striped fish",
+     "box": [
+      0.295,
+      0.402,
+      0.529,
+      0.599
+     ],
+     "seed": [
+      0.382,
+      0.514
+     ],
+     "regions": {
+      "head": [
+       0.337,
+       0.471
+      ],
+      "middle": [
+       0.416,
+       0.503
+      ],
+      "lower": [
+       0.382,
+       0.581
+      ]
+     }
+    },
+    {
+     "name": "starfish",
+     "box": [
+      0.243,
+      0.704,
+      0.413,
+      0.809
+     ],
+     "seed": [
+      0.317,
+      0.77
+     ],
+     "regions": {
+      "head": [
+       0.34,
+       0.74
+      ],
+      "middle": [
+       0.329,
+       0.756
+      ],
+      "lower": [
+       0.26,
+       0.793
+      ]
+     }
+    },
+    {
+     "name": "crab",
+     "box": [
+      0.416,
+      0.689,
+      0.669,
+      0.948
+     ],
+     "seed": [
+      0.53,
+      0.823
+     ],
+     "regions": {
+      "head": [
+       0.513,
+       0.704
+      ],
+      "middle": [
+       0.582,
+       0.855
+      ],
+      "lower": [
+       0.465,
+       0.923
+      ]
+     }
+    },
+    {
+     "name": "blue fish",
+     "box": [
+      0.707,
+      0.574,
+      0.835,
+      0.672
+     ],
+     "seed": [
+      0.761,
+      0.622
+     ],
+     "regions": {
+      "head": [
+       0.769,
+       0.592
+      ],
+      "middle": [
+       0.782,
+       0.638
+      ],
+      "lower": [
+       0.771,
+       0.656
+      ]
+     }
+    },
+    {
+     "name": "green fish",
+     "box": [
+      0.846,
+      0.722,
+      0.974,
+      0.814
+     ],
+     "seed": [
+      0.918,
+      0.767
+     ],
+     "regions": {
+      "head": [
+       0.905,
+       0.74
+      ],
+      "middle": [
+       0.9,
+       0.786
+      ],
+      "lower": [
+       0.917,
+       0.801
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "water scribble in the big tank",
+     "seed": [
+      0.447,
+      0.414
+     ]
+    },
+    {
+     "name": "sand scribble",
+     "seed": [
+      0.418,
+      0.928
+     ]
+    },
+    {
+     "name": "big tank wall by the octopus",
+     "seed": [
+      0.021,
+      0.654
+     ]
+    },
+    {
+     "name": "big tank wall by the crab",
+     "seed": [
+      0.641,
+      0.723
+     ]
+    },
+    {
+     "name": "water scribble in the small tank",
+     "seed": [
+      0.841,
+      0.582
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "big tank",
+     "kind": "scenery",
+     "box": [
+      0.007,
+      0.305,
+      0.661,
+      0.978
+     ],
+     "seed": [
+      0.334,
+      0.321
+     ]
+    },
+    {
+     "name": "small tank",
+     "kind": "scenery",
+     "box": [
+      0.677,
+      0.474,
+      0.993,
+      0.952
+     ],
+     "seed": [
+      0.975,
+      0.696
+     ]
+    },
+    {
+     "name": "lamp over the tank",
+     "kind": "scenery",
+     "box": [
+      0.26,
+      0.009,
+      0.391,
+      0.325
+     ],
+     "seed": [
+      0.326,
+      0.16
+     ]
+    },
+    {
+     "name": "sea plant",
+     "kind": "scenery",
+     "box": [
+      0.428,
+      0.554,
+      0.52,
+      0.962
+     ],
+     "seed": [
+      0.478,
+      0.749
+     ]
+    },
+    {
+     "name": "rock",
+     "kind": "prop",
+     "box": [
+      0.241,
+      0.778,
+      0.425,
+      0.973
+     ],
+     "seed": [
+      0.333,
+      0.875
+     ]
+    },
+    {
+     "name": "castle",
+     "kind": "prop",
+     "box": [
+      0.786,
+      0.786,
+      0.894,
+      0.944
+     ],
+     "seed": [
+      0.839,
+      0.874
+     ]
+    }
+   ]
+  },
+  "boy-in-the-kitchen": {
+   "quarterTurns": 0,
+   "fullFrame": true,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "boy",
+     "box": [
+      0.381,
+      0.439,
+      0.75,
+      0.888
+     ],
+     "seed": [
+      0.56,
+      0.636
+     ],
+     "regions": {
+      "head": [
+       0.607,
+       0.494
+      ],
+      "middle": [
+       0.541,
+       0.691
+      ],
+      "lower": [
+       0.613,
+       0.868
+      ]
+     }
+    },
+    {
+     "name": "cat",
+     "box": [
+      0.723,
+      0.717,
+      0.929,
+      0.875
+     ],
+     "seed": [
+      0.82,
+      0.811
+     ],
+     "regions": {
+      "head": [
+       0.765,
+       0.748
+      ],
+      "middle": [
+       0.819,
+       0.841
+      ],
+      "lower": [
+       0.838,
+       0.86
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "floor scribble",
+     "seed": [
+      0.399,
+      0.893
+     ]
+    },
+    {
+     "name": "table",
+     "seed": [
+      0.341,
+      0.722
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "ceiling lamp",
+     "kind": "scenery",
+     "box": [
+      0.394,
+      0.0,
+      0.551,
+      0.174
+     ],
+     "seed": [
+      0.469,
+      0.058
+     ]
+    },
+    {
+     "name": "window",
+     "kind": "scenery",
+     "box": [
+      0.072,
+      0.133,
+      0.331,
+      0.319
+     ],
+     "seed": [
+      0.202,
+      0.226
+     ]
+    },
+    {
+     "name": "clock",
+     "kind": "scenery",
+     "box": [
+      0.478,
+      0.141,
+      0.631,
+      0.268
+     ],
+     "seed": [
+      0.558,
+      0.204
+     ]
+    },
+    {
+     "name": "shelf with cups",
+     "kind": "scenery",
+     "box": [
+      0.685,
+      0.118,
+      0.98,
+      0.296
+     ],
+     "seed": [
+      0.833,
+      0.205
+     ]
+    },
+    {
+     "name": "fridge",
+     "kind": "scenery",
+     "box": [
+      0.011,
+      0.404,
+      0.214,
+      0.891
+     ],
+     "seed": [
+      0.112,
+      0.67
+     ]
+    },
+    {
+     "name": "table",
+     "kind": "scenery",
+     "box": [
+      0.21,
+      0.695,
+      0.474,
+      0.885
+     ],
+     "seed": [
+      0.437,
+      0.721
+     ]
+    },
+    {
+     "name": "cake with a candle",
+     "kind": "prop",
+     "box": [
+      0.268,
+      0.564,
+      0.414,
+      0.726
+     ],
+     "seed": [
+      0.341,
+      0.687
+     ]
+    },
+    {
+     "name": "chair",
+     "kind": "scenery",
+     "box": [
+      0.679,
+      0.649,
+      0.826,
+      0.877
+     ],
+     "seed": [
+      0.706,
+      0.772
+     ]
+    },
+    {
+     "name": "stove with a pot",
+     "kind": "scenery",
+     "box": [
+      0.864,
+      0.52,
+      1.0,
+      0.876
+     ],
+     "seed": [
+      0.999,
+      0.743
+     ]
+    },
+    {
+     "name": "cat bowl",
+     "kind": "prop",
+     "box": [
+      0.739,
+      0.879,
+      0.856,
+      0.938
+     ],
+     "seed": [
+      0.81,
+      0.908
+     ]
+    }
+   ]
+  },
+  "night-camp-with-moon": {
+   "quarterTurns": 0,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.05,
+     0.089
+    ],
+    [
+     0.956,
+     0.024
+    ],
+    [
+     0.981,
+     0.91
+    ],
+    [
+     0.062,
+     0.999
+    ]
+   ],
+   "actors": [
+    {
+     "name": "girl with a lantern",
+     "box": [
+      0.123,
+      0.39,
+      0.355,
+      0.813
+     ],
+     "seed": [
+      0.213,
+      0.67
+     ],
+     "regions": {
+      "head": [
+       0.228,
+       0.428
+      ],
+      "middle": [
+       0.265,
+       0.591
+      ],
+      "lower": [
+       0.188,
+       0.796
+      ]
+     }
+    },
+    {
+     "name": "boy with a stick",
+     "box": [
+      0.513,
+      0.428,
+      0.803,
+      0.813
+     ],
+     "seed": [
+      0.712,
+      0.615
+     ],
+     "regions": {
+      "head": [
+       0.716,
+       0.468
+      ],
+      "middle": [
+       0.68,
+       0.628
+      ],
+      "lower": [
+       0.735,
+       0.796
+      ]
+     }
+    },
+    {
+     "name": "fox",
+     "box": [
+      0.83,
+      0.586,
+      0.983,
+      0.818
+     ],
+     "seed": [
+      0.882,
+      0.752
+     ],
+     "regions": {
+      "head": [
+       0.852,
+       0.605
+      ],
+      "middle": [
+       0.905,
+       0.706
+      ],
+      "lower": [
+       0.845,
+       0.796
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "night sky scribble between tent and boy",
+     "seed": [
+      0.608,
+      0.33
+     ]
+    },
+    {
+     "name": "night sky scribble by the girl",
+     "seed": [
+      0.106,
+      0.42
+     ]
+    },
+    {
+     "name": "grass scribble",
+     "seed": [
+      0.354,
+      0.86
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "campfire",
+     "kind": "scenery",
+     "box": [
+      0.414,
+      0.595,
+      0.565,
+      0.811
+     ],
+     "seed": [
+      0.491,
+      0.715
+     ]
+    },
+    {
+     "name": "tent",
+     "kind": "scenery",
+     "box": [
+      0.311,
+      0.247,
+      0.55,
+      0.54
+     ],
+     "seed": [
+      0.432,
+      0.437
+     ]
+    },
+    {
+     "name": "moon",
+     "kind": "scenery",
+     "box": [
+      0.066,
+      0.054,
+      0.16,
+      0.235
+     ],
+     "seed": [
+      0.094,
+      0.16
+     ]
+    },
+    {
+     "name": "star 1",
+     "kind": "prop",
+     "box": [
+      0.265,
+      0.062,
+      0.333,
+      0.15
+     ],
+     "seed": [
+      0.297,
+      0.109
+     ]
+    },
+    {
+     "name": "star 2",
+     "kind": "prop",
+     "box": [
+      0.571,
+      0.036,
+      0.649,
+      0.131
+     ],
+     "seed": [
+      0.607,
+      0.087
+     ]
+    },
+    {
+     "name": "star 3",
+     "kind": "prop",
+     "box": [
+      0.762,
+      0.146,
+      0.824,
+      0.231
+     ],
+     "seed": [
+      0.79,
+      0.187
+     ]
+    },
+    {
+     "name": "star 4",
+     "kind": "prop",
+     "box": [
+      0.883,
+      0.034,
+      0.956,
+      0.125
+     ],
+     "seed": [
+      0.92,
+      0.083
+     ]
+    },
+    {
+     "name": "star 5",
+     "kind": "prop",
+     "box": [
+      0.465,
+      0.112,
+      0.522,
+      0.187
+     ],
+     "seed": [
+      0.492,
+      0.151
+     ]
+    }
+   ]
+  },
+  "tadpole-family": {
+   "quarterTurns": 0,
+   "fullFrame": true,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "big blue one",
+     "box": [
+      0.0,
+      0.167,
+      0.617,
+      0.651
+     ],
+     "seed": [
+      0.298,
+      0.306
+     ],
+     "regions": {
+      "head": [
+       0.279,
+       0.224
+      ],
+      "middle": [
+       0.276,
+       0.415
+      ],
+      "lower": [
+       0.224,
+       0.629
+      ]
+     }
+    },
+    {
+     "name": "red one",
+     "box": [
+      0.438,
+      0.147,
+      0.974,
+      0.541
+     ],
+     "seed": [
+      0.695,
+      0.299
+     ],
+     "regions": {
+      "head": [
+       0.721,
+       0.203
+      ],
+      "middle": [
+       0.704,
+       0.365
+      ],
+      "lower": [
+       0.664,
+       0.521
+      ]
+     }
+    },
+    {
+     "name": "small green one",
+     "box": [
+      0.333,
+      0.567,
+      0.753,
+      0.846
+     ],
+     "seed": [
+      0.539,
+      0.635
+     ],
+     "regions": {
+      "head": [
+       0.524,
+       0.592
+      ],
+      "middle": [
+       0.542,
+       0.705
+      ],
+      "lower": [
+       0.499,
+       0.826
+      ]
+     }
+    },
+    {
+     "name": "purple one",
+     "box": [
+      0.648,
+      0.553,
+      1.0,
+      0.803
+     ],
+     "seed": [
+      0.836,
+      0.646
+     ],
+     "regions": {
+      "head": [
+       0.82,
+       0.59
+      ],
+      "middle": [
+       0.823,
+       0.687
+      ],
+      "lower": [
+       0.849,
+       0.785
+      ]
+     }
+    },
+    {
+     "name": "many-legged animal",
+     "box": [
+      0.007,
+      0.726,
+      0.402,
+      0.957
+     ],
+     "seed": [
+      0.213,
+      0.818
+     ],
+     "regions": {
+      "head": [
+       0.074,
+       0.753
+      ],
+      "middle": [
+       0.217,
+       0.769
+      ],
+      "lower": [
+       0.19,
+       0.929
+      ]
+     }
+    }
+   ],
+   "background": [],
+   "items": [
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.748,
+      0.0,
+      1.0,
+      0.204
+     ],
+     "seed": [
+      0.915,
+      0.032
+     ]
+    },
+    {
+     "name": "scribble knot",
+     "kind": "prop",
+     "box": [
+      0.571,
+      0.828,
+      0.787,
+      0.956
+     ],
+     "seed": [
+      0.658,
+      0.875
+     ]
+    }
+   ]
+  },
+  "birthday-table": {
+   "quarterTurns": 0,
+   "fullFrame": true,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "girl with plaits",
+     "box": [
+      0.0,
+      0.502,
+      0.192,
+      1.0
+     ],
+     "seed": [
+      0.059,
+      0.683
+     ],
+     "regions": {
+      "head": [
+       0.065,
+       0.557
+      ],
+      "middle": [
+       0.068,
+       0.751
+      ],
+      "lower": [
+       0.059,
+       0.978
+      ]
+     }
+    },
+    {
+     "name": "boy singing",
+     "box": [
+      0.219,
+      0.27,
+      0.429,
+      0.662
+     ],
+     "seed": [
+      0.336,
+      0.445
+     ],
+     "regions": {
+      "head": [
+       0.335,
+       0.314
+      ],
+      "middle": [
+       0.323,
+       0.474
+      ],
+      "lower": [
+       0.339,
+       0.645
+      ]
+     }
+    },
+    {
+     "name": "child with the tongue out",
+     "box": [
+      0.593,
+      0.263,
+      0.793,
+      0.65
+     ],
+     "seed": [
+      0.68,
+      0.431
+     ],
+     "regions": {
+      "head": [
+       0.685,
+       0.307
+      ],
+      "middle": [
+       0.697,
+       0.462
+      ],
+      "lower": [
+       0.686,
+       0.632
+      ]
+     }
+    },
+    {
+     "name": "boy with teeth",
+     "box": [
+      0.844,
+      0.474,
+      1.0,
+      0.955
+     ],
+     "seed": [
+      0.952,
+      0.653
+     ],
+     "regions": {
+      "head": [
+       0.95,
+       0.528
+      ],
+      "middle": [
+       0.946,
+       0.71
+      ],
+      "lower": [
+       0.95,
+       0.927
+      ]
+     }
+    },
+    {
+     "name": "dog under the table",
+     "box": [
+      0.386,
+      0.749,
+      0.62,
+      0.973
+     ],
+     "seed": [
+      0.51,
+      0.869
+     ],
+     "regions": {
+      "head": [
+       0.438,
+       0.789
+      ],
+      "middle": [
+       0.531,
+       0.914
+      ],
+      "lower": [
+       0.54,
+       0.953
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "table",
+     "seed": [
+      0.663,
+      0.668
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "table",
+     "kind": "scenery",
+     "box": [
+      0.143,
+      0.615,
+      0.875,
+      0.988
+     ],
+     "seed": [
+      0.509,
+      0.675
+     ]
+    },
+    {
+     "name": "cake with five candles",
+     "kind": "prop",
+     "box": [
+      0.425,
+      0.445,
+      0.6,
+      0.668
+     ],
+     "seed": [
+      0.512,
+      0.588
+     ]
+    },
+    {
+     "name": "present",
+     "kind": "prop",
+     "box": [
+      0.731,
+      0.514,
+      0.829,
+      0.651
+     ],
+     "seed": [
+      0.782,
+      0.594
+     ]
+    },
+    {
+     "name": "two cups",
+     "kind": "prop",
+     "box": [
+      0.192,
+      0.592,
+      0.294,
+      0.674
+     ],
+     "seed": [
+      0.268,
+      0.625
+     ]
+    },
+    {
+     "name": "garland",
+     "kind": "scenery",
+     "box": [
+      0.0,
+      0.022,
+      1.0,
+      0.249
+     ],
+     "seed": [
+      0.411,
+      0.183
+     ]
+    },
+    {
+     "name": "red balloon",
+     "kind": "prop",
+     "box": [
+      0.104,
+      0.243,
+      0.213,
+      0.547
+     ],
+     "seed": [
+      0.158,
+      0.339
+     ]
+    },
+    {
+     "name": "yellow balloon",
+     "kind": "prop",
+     "box": [
+      0.457,
+      0.237,
+      0.576,
+      0.498
+     ],
+     "seed": [
+      0.517,
+      0.318
+     ]
+    },
+    {
+     "name": "blue balloon",
+     "kind": "prop",
+     "box": [
+      0.774,
+      0.222,
+      0.888,
+      0.517
+     ],
+     "seed": [
+      0.831,
+      0.303
+     ]
+    }
+   ]
+  },
+  "snail-garden-watercolour": {
+   "quarterTurns": 0,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.01,
+     0.0
+    ],
+    [
+     1.0,
+     0.026
+    ],
+    [
+     0.99,
+     0.985
+    ],
+    [
+     0.0,
+     0.973
+    ]
+   ],
+   "actors": [
+    {
+     "name": "snail",
+     "box": [
+      0.185,
+      0.441,
+      0.612,
+      0.774
+     ],
+     "seed": [
+      0.408,
+      0.598
+     ],
+     "regions": {
+      "head": [
+       0.207,
+       0.565
+      ],
+      "middle": [
+       0.406,
+       0.646
+      ],
+      "lower": [
+       0.393,
+       0.757
+      ]
+     }
+    },
+    {
+     "name": "butterfly",
+     "box": [
+      0.645,
+      0.174,
+      0.853,
+      0.4
+     ],
+     "seed": [
+      0.703,
+      0.258
+     ],
+     "regions": {
+      "head": [
+       0.727,
+       0.188
+      ],
+      "middle": [
+       0.741,
+       0.295
+      ],
+      "lower": [
+       0.782,
+       0.384
+      ]
+     }
+    },
+    {
+     "name": "ladybird",
+     "box": [
+      0.799,
+      0.588,
+      0.909,
+      0.714
+     ],
+     "seed": [
+      0.867,
+      0.639
+     ],
+     "regions": {
+      "head": [
+       0.82,
+       0.623
+      ],
+      "middle": [
+       0.862,
+       0.639
+      ],
+      "lower": [
+       0.858,
+       0.7
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "grass wash under the snail",
+     "seed": [
+      0.435,
+      0.799
+     ]
+    },
+    {
+     "name": "grass wash under the ladybird",
+     "seed": [
+      0.86,
+      0.79
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "red flower",
+     "kind": "scenery",
+     "box": [
+      0.055,
+      0.37,
+      0.193,
+      0.774
+     ],
+     "seed": [
+      0.103,
+      0.469
+     ]
+    },
+    {
+     "name": "yellow flower",
+     "kind": "scenery",
+     "box": [
+      0.549,
+      0.422,
+      0.687,
+      0.775
+     ],
+     "seed": [
+      0.604,
+      0.516
+     ]
+    },
+    {
+     "name": "blue flower",
+     "kind": "scenery",
+     "box": [
+      0.874,
+      0.348,
+      1.0,
+      0.775
+     ],
+     "seed": [
+      0.956,
+      0.438
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.0,
+      0.0,
+      0.236,
+      0.316
+     ],
+     "seed": [
+      0.105,
+      0.133
+     ]
+    },
+    {
+     "name": "cloud",
+     "kind": "scenery",
+     "box": [
+      0.363,
+      0.083,
+      0.614,
+      0.236
+     ],
+     "seed": [
+      0.448,
+      0.16
+     ]
+    }
+   ]
+  },
+  "finger-paint-caterpillar-sideways": {
+   "quarterTurns": 3,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.0,
+     0.002
+    ],
+    [
+     0.951,
+     0.0
+    ],
+    [
+     0.983,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "caterpillar",
+     "box": [
+      0.031,
+      0.409,
+      0.726,
+      0.788
+     ],
+     "seed": [
+      0.427,
+      0.628
+     ],
+     "regions": {
+      "head": [
+       0.062,
+       0.441
+      ],
+      "middle": [
+       0.411,
+       0.679
+      ],
+      "lower": [
+       0.367,
+       0.673
+      ]
+     }
+    },
+    {
+     "name": "ladybird",
+     "box": [
+      0.761,
+      0.23,
+      0.884,
+      0.366
+     ],
+     "seed": [
+      0.833,
+      0.299
+     ],
+     "regions": {
+      "head": [
+       0.786,
+       0.303
+      ],
+      "middle": [
+       0.834,
+       0.297
+      ],
+      "lower": [
+       0.835,
+       0.351
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "green finger strokes under the caterpillar",
+     "seed": [
+      0.399,
+      0.845
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "pink flower",
+     "kind": "scenery",
+     "box": [
+      0.731,
+      0.56,
+      0.864,
+      0.914
+     ],
+     "seed": [
+      0.799,
+      0.7
+     ]
+    },
+    {
+     "name": "blue flower",
+     "kind": "scenery",
+     "box": [
+      0.867,
+      0.601,
+      1.0,
+      0.921
+     ],
+     "seed": [
+      0.898,
+      0.703
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.0,
+      0.0,
+      0.209,
+      0.331
+     ],
+     "seed": [
+      0.066,
+      0.138
+     ]
+    },
+    {
+     "name": "cloud",
+     "kind": "scenery",
+     "box": [
+      0.381,
+      0.045,
+      0.614,
+      0.24
+     ],
+     "seed": [
+      0.472,
+      0.151
+     ]
+    }
+   ]
+  },
+  "pony-under-a-rainbow": {
+   "quarterTurns": 0,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.985,
+     0.0
+    ],
+    [
+     0.956,
+     0.976
+    ],
+    [
+     0.0,
+     0.974
+    ]
+   ],
+   "actors": [
+    {
+     "name": "pony",
+     "box": [
+      0.299,
+      0.563,
+      0.645,
+      0.813
+     ],
+     "seed": [
+      0.496,
+      0.708
+     ],
+     "regions": {
+      "head": [
+       0.357,
+       0.596
+      ],
+      "middle": [
+       0.495,
+       0.733
+      ],
+      "lower": [
+       0.463,
+       0.798
+      ]
+     }
+    },
+    {
+     "name": "child with an apple",
+     "box": [
+      0.801,
+      0.571,
+      0.999,
+      0.816
+     ],
+     "seed": [
+      0.924,
+      0.724
+     ],
+     "regions": {
+      "head": [
+       0.923,
+       0.601
+      ],
+      "middle": [
+       0.958,
+       0.693
+      ],
+      "lower": [
+       0.957,
+       0.799
+      ]
+     }
+    },
+    {
+     "name": "bird on the rainbow",
+     "box": [
+      0.378,
+      0.427,
+      0.558,
+      0.512
+     ],
+     "seed": [
+      0.482,
+      0.469
+     ],
+     "regions": {
+      "head": [
+       0.43,
+       0.438
+      ],
+      "middle": [
+       0.512,
+       0.479
+      ],
+      "lower": [
+       0.484,
+       0.499
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "grass scribble under the pony",
+     "seed": [
+      0.496,
+      0.826
+     ]
+    },
+    {
+     "name": "rainbow",
+     "seed": [
+      0.405,
+      0.524
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "rainbow",
+     "kind": "scenery",
+     "box": [
+      0.013,
+      0.489,
+      0.88,
+      0.818
+     ],
+     "seed": [
+      0.308,
+      0.566
+     ]
+    },
+    {
+     "name": "cloud left",
+     "kind": "scenery",
+     "box": [
+      0.092,
+      0.172,
+      0.397,
+      0.284
+     ],
+     "seed": [
+      0.229,
+      0.228
+     ]
+    },
+    {
+     "name": "cloud right",
+     "kind": "scenery",
+     "box": [
+      0.514,
+      0.091,
+      0.762,
+      0.199
+     ],
+     "seed": [
+      0.642,
+      0.145
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.677,
+      0.0,
+      1.0,
+      0.225
+     ],
+     "seed": [
+      0.859,
+      0.116
+     ]
+    },
+    {
+     "name": "flower left",
+     "kind": "prop",
+     "box": [
+      0.293,
+      0.828,
+      0.361,
+      0.915
+     ],
+     "seed": [
+      0.324,
+      0.857
+     ]
+    },
+    {
+     "name": "flower right",
+     "kind": "prop",
+     "box": [
+      0.655,
+      0.835,
+      0.725,
+      0.915
+     ],
+     "seed": [
+      0.688,
+      0.861
+     ]
+    }
+   ]
+  },
+  "boats-on-the-lake": {
+   "quarterTurns": 0,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.0,
+     0.015
+    ],
+    [
+     0.983,
+     0.0
+    ],
+    [
+     1.0,
+     0.965
+    ],
+    [
+     0.0,
+     0.992
+    ]
+   ],
+   "actors": [
+    {
+     "name": "sailing boat",
+     "box": [
+      0.117,
+      0.334,
+      0.335,
+      0.643
+     ],
+     "seed": [
+      0.256,
+      0.493
+     ],
+     "regions": {
+      "head": [
+       0.219,
+       0.351
+      ],
+      "middle": [
+       0.229,
+       0.5
+      ],
+      "lower": [
+       0.215,
+       0.626
+      ]
+     }
+    },
+    {
+     "name": "rowing boat with a rower",
+     "box": [
+      0.395,
+      0.622,
+      0.671,
+      0.894
+     ],
+     "seed": [
+      0.535,
+      0.782
+     ],
+     "regions": {
+      "head": [
+       0.53,
+       0.641
+      ],
+      "middle": [
+       0.532,
+       0.762
+      ],
+      "lower": [
+       0.528,
+       0.825
+      ]
+     }
+    },
+    {
+     "name": "steamship",
+     "box": [
+      0.636,
+      0.194,
+      0.932,
+      0.558
+     ],
+     "seed": [
+      0.798,
+      0.47
+     ],
+     "regions": {
+      "head": [
+       0.744,
+       0.339
+      ],
+      "middle": [
+       0.773,
+       0.469
+      ],
+      "lower": [
+       0.773,
+       0.542
+      ]
+     }
+    },
+    {
+     "name": "duck",
+     "box": [
+      0.222,
+      0.778,
+      0.389,
+      0.907
+     ],
+     "seed": [
+      0.312,
+      0.863
+     ],
+     "regions": {
+      "head": [
+       0.272,
+       0.794
+      ],
+      "middle": [
+       0.325,
+       0.875
+      ],
+      "lower": [
+       0.303,
+       0.892
+      ]
+     }
+    },
+    {
+     "name": "jumping fish",
+     "box": [
+      0.728,
+      0.745,
+      0.876,
+      0.882
+     ],
+     "seed": [
+      0.802,
+      0.785
+     ],
+     "regions": {
+      "head": [
+       0.786,
+       0.762
+      ],
+      "middle": [
+       0.804,
+       0.812
+      ],
+      "lower": [
+       0.819,
+       0.851
+      ]
+     }
+    },
+    {
+     "name": "gull",
+     "box": [
+      0.36,
+      0.064,
+      0.534,
+      0.179
+     ],
+     "seed": [
+      0.436,
+      0.148
+     ],
+     "regions": {
+      "head": [
+       0.408,
+       0.081
+      ],
+      "middle": [
+       0.445,
+       0.164
+      ],
+      "lower": [
+       0.46,
+       0.165
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "water scribble by the sailing boat",
+     "seed": [
+      0.069,
+      0.601
+     ]
+    },
+    {
+     "name": "water scribble under the rowing boat",
+     "seed": [
+      0.528,
+      0.9
+     ]
+    },
+    {
+     "name": "far shore line",
+     "seed": [
+      0.482,
+      0.301
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "lighthouse",
+     "kind": "scenery",
+     "box": [
+      0.0,
+      0.038,
+      0.166,
+      0.315
+     ],
+     "seed": [
+      0.074,
+      0.258
+     ]
+    },
+    {
+     "name": "buoy",
+     "kind": "prop",
+     "box": [
+      0.346,
+      0.632,
+      0.422,
+      0.756
+     ],
+     "seed": [
+      0.384,
+      0.72
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.823,
+      0.0,
+      1.0,
+      0.256
+     ],
+     "seed": [
+      0.906,
+      0.108
+     ]
+    },
+    {
+     "name": "cloud",
+     "kind": "scenery",
+     "box": [
+      0.105,
+      0.057,
+      0.323,
+      0.204
+     ],
+     "seed": [
+      0.214,
+      0.13
+     ]
+    }
+   ]
+  },
+  "street-with-cars-sideways": {
+   "quarterTurns": 1,
+   "fullFrame": true,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "red car",
+     "box": [
+      0.087,
+      0.61,
+      0.32,
+      0.787
+     ],
+     "seed": [
+      0.195,
+      0.68
+     ],
+     "regions": {
+      "head": [
+       0.214,
+       0.62
+      ],
+      "middle": [
+       0.202,
+       0.736
+      ],
+      "lower": [
+       0.147,
+       0.768
+      ]
+     }
+    },
+    {
+     "name": "yellow bus",
+     "box": [
+      0.423,
+      0.593,
+      0.743,
+      0.822
+     ],
+     "seed": [
+      0.659,
+      0.699
+     ],
+     "regions": {
+      "head": [
+       0.577,
+       0.614
+      ],
+      "middle": [
+       0.575,
+       0.742
+      ],
+      "lower": [
+       0.497,
+       0.798
+      ]
+     }
+    },
+    {
+     "name": "child on a bike",
+     "box": [
+      0.773,
+      0.592,
+      0.956,
+      0.875
+     ],
+     "seed": [
+      0.855,
+      0.701
+     ],
+     "regions": {
+      "head": [
+       0.857,
+       0.607
+      ],
+      "middle": [
+       0.856,
+       0.75
+      ],
+      "lower": [
+       0.82,
+       0.85
+      ]
+     }
+    },
+    {
+     "name": "woman with a dog",
+     "box": [
+      0.335,
+      0.77,
+      0.575,
+      1.0
+     ],
+     "seed": [
+      0.378,
+      0.897
+     ],
+     "regions": {
+      "head": [
+       0.375,
+       0.808
+      ],
+      "middle": [
+       0.409,
+       0.885
+      ],
+      "lower": [
+       0.384,
+       0.975
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "road scribble under the car",
+     "seed": [
+      0.202,
+      0.793
+     ]
+    },
+    {
+     "name": "road scribble under the bus",
+     "seed": [
+      0.593,
+      0.815
+     ]
+    },
+    {
+     "name": "road edge",
+     "seed": [
+      0.349,
+      0.587
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "house with a red roof",
+     "kind": "scenery",
+     "box": [
+      0.011,
+      0.215,
+      0.255,
+      0.594
+     ],
+     "seed": [
+      0.13,
+      0.404
+     ]
+    },
+    {
+     "name": "block of flats",
+     "kind": "scenery",
+     "box": [
+      0.28,
+      0.158,
+      0.479,
+      0.605
+     ],
+     "seed": [
+      0.381,
+      0.38
+     ]
+    },
+    {
+     "name": "tree",
+     "kind": "scenery",
+     "box": [
+      0.467,
+      0.203,
+      0.657,
+      0.608
+     ],
+     "seed": [
+      0.562,
+      0.349
+     ]
+    },
+    {
+     "name": "street lamp",
+     "kind": "scenery",
+     "box": [
+      0.654,
+      0.277,
+      0.752,
+      0.609
+     ],
+     "seed": [
+      0.722,
+      0.31
+     ]
+    },
+    {
+     "name": "traffic light",
+     "kind": "scenery",
+     "box": [
+      0.932,
+      0.322,
+      1.0,
+      0.623
+     ],
+     "seed": [
+      0.968,
+      0.451
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.757,
+      0.0,
+      0.972,
+      0.25
+     ],
+     "seed": [
+      0.853,
+      0.11
+     ]
+    },
+    {
+     "name": "cloud",
+     "kind": "scenery",
+     "box": [
+      0.044,
+      0.012,
+      0.281,
+      0.172
+     ],
+     "seed": [
+      0.162,
+      0.092
+     ]
+    },
+    {
+     "name": "bird",
+     "kind": "prop",
+     "box": [
+      0.479,
+      0.059,
+      0.588,
+      0.12
+     ],
+     "seed": [
+      0.54,
+      0.093
+     ]
+    }
+   ]
+  },
+  "kite-over-the-meadow": {
+   "quarterTurns": 0,
+   "fullFrame": true,
+   "corners": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "child with the kite string",
+     "box": [
+      0.22,
+      0.671,
+      0.369,
+      0.897
+     ],
+     "seed": [
+      0.284,
+      0.712
+     ],
+     "regions": {
+      "head": [
+       0.281,
+       0.696
+      ],
+      "middle": [
+       0.257,
+       0.784
+      ],
+      "lower": [
+       0.29,
+       0.878
+      ]
+     }
+    },
+    {
+     "name": "kite",
+     "box": [
+      0.343,
+      0.172,
+      0.788,
+      0.742
+     ],
+     "seed": [
+      0.719,
+      0.297
+     ],
+     "regions": {
+      "head": [
+       0.685,
+       0.186
+      ],
+      "middle": [
+       0.756,
+       0.298
+      ],
+      "lower": [
+       0.679,
+       0.59
+      ]
+     }
+    },
+    {
+     "name": "plane",
+     "box": [
+      0.0,
+      0.065,
+      0.433,
+      0.23
+     ],
+     "seed": [
+      0.261,
+      0.14
+     ],
+     "regions": {
+      "head": [
+       0.224,
+       0.078
+      ],
+      "middle": [
+       0.266,
+       0.161
+      ],
+      "lower": [
+       0.216,
+       0.216
+      ]
+     }
+    },
+    {
+     "name": "bird",
+     "box": [
+      0.728,
+      0.452,
+      0.934,
+      0.553
+     ],
+     "seed": [
+      0.845,
+      0.519
+     ],
+     "regions": {
+      "head": [
+       0.858,
+       0.465
+      ],
+      "middle": [
+       0.88,
+       0.518
+      ],
+      "lower": [
+       0.831,
+       0.54
+      ]
+     }
+    },
+    {
+     "name": "yellow butterfly",
+     "box": [
+      0.527,
+      0.719,
+      0.643,
+      0.797
+     ],
+     "seed": [
+      0.584,
+      0.763
+     ],
+     "regions": {
+      "head": [
+       0.573,
+       0.729
+      ],
+      "middle": [
+       0.585,
+       0.762
+      ],
+      "lower": [
+       0.604,
+       0.784
+      ]
+     }
+    },
+    {
+     "name": "pink butterfly",
+     "box": [
+      0.824,
+      0.672,
+      0.939,
+      0.751
+     ],
+     "seed": [
+      0.888,
+      0.714
+     ],
+     "regions": {
+      "head": [
+       0.867,
+       0.684
+      ],
+      "middle": [
+       0.881,
+       0.716
+      ],
+      "lower": [
+       0.898,
+       0.737
+      ]
+     }
+    },
+    {
+     "name": "hot-air balloon",
+     "box": [
+      0.018,
+      0.501,
+      0.242,
+      0.756
+     ],
+     "seed": [
+      0.129,
+      0.591
+     ],
+     "regions": {
+      "head": [
+       0.129,
+       0.518
+      ],
+      "middle": [
+       0.226,
+       0.598
+      ],
+      "lower": [
+       0.133,
+       0.744
+      ]
+     }
+    },
+    {
+     "name": "rabbit",
+     "box": [
+      0.673,
+      0.751,
+      0.847,
+      0.899
+     ],
+     "seed": [
+      0.758,
+      0.85
+     ],
+     "regions": {
+      "head": [
+       0.699,
+       0.762
+      ],
+      "middle": [
+       0.766,
+       0.877
+      ],
+      "lower": [
+       0.793,
+       0.885
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "meadow scribble under the child",
+     "seed": [
+      0.288,
+      0.903
+     ]
+    },
+    {
+     "name": "meadow scribble under the rabbit",
+     "seed": [
+      0.765,
+      0.901
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "small bird left",
+     "kind": "prop",
+     "box": [
+      0.04,
+      0.403,
+      0.133,
+      0.444
+     ],
+     "seed": [
+      0.09,
+      0.43
+     ]
+    },
+    {
+     "name": "small bird right",
+     "kind": "prop",
+     "box": [
+      0.147,
+      0.352,
+      0.243,
+      0.393
+     ],
+     "seed": [
+      0.199,
+      0.376
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.748,
+      0.0,
+      1.0,
+      0.176
+     ],
+     "seed": [
+      0.886,
+      0.058
+     ]
+    },
+    {
+     "name": "cloud top",
+     "kind": "scenery",
+     "box": [
+      0.452,
+      0.018,
+      0.71,
+      0.126
+     ],
+     "seed": [
+      0.576,
+      0.071
+     ]
+    },
+    {
+     "name": "cloud left",
+     "kind": "scenery",
+     "box": [
+      0.0,
+      0.226,
+      0.263,
+      0.332
+     ],
+     "seed": [
+      0.126,
+      0.279
+     ]
+    }
+   ]
+  },
+  "beach-day": {
+   "quarterTurns": 0,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.042,
+     0.019
+    ],
+    [
+     0.992,
+     0.072
+    ],
+    [
+     0.962,
+     0.976
+    ],
+    [
+     0.0,
+     0.949
+    ]
+   ],
+   "actors": [
+    {
+     "name": "child with a bucket",
+     "box": [
+      0.141,
+      0.632,
+      0.308,
+      0.965
+     ],
+     "seed": [
+      0.211,
+      0.81
+     ],
+     "regions": {
+      "head": [
+       0.204,
+       0.651
+      ],
+      "middle": [
+       0.211,
+       0.81
+      ],
+      "lower": [
+       0.195,
+       0.948
+      ]
+     }
+    },
+    {
+     "name": "crab",
+     "box": [
+      0.417,
+      0.785,
+      0.573,
+      0.943
+     ],
+     "seed": [
+      0.494,
+      0.88
+     ],
+     "regions": {
+      "head": [
+       0.436,
+       0.811
+      ],
+      "middle": [
+       0.494,
+       0.904
+      ],
+      "lower": [
+       0.55,
+       0.922
+      ]
+     }
+    },
+    {
+     "name": "dolphin",
+     "box": [
+      0.447,
+      0.301,
+      0.67,
+      0.537
+     ],
+     "seed": [
+      0.565,
+      0.384
+     ],
+     "regions": {
+      "head": [
+       0.564,
+       0.321
+      ],
+      "middle": [
+       0.559,
+       0.372
+      ],
+      "lower": [
+       0.479,
+       0.514
+      ]
+     }
+    },
+    {
+     "name": "child with a swim ring",
+     "box": [
+      0.724,
+      0.465,
+      0.876,
+      0.611
+     ],
+     "seed": [
+      0.799,
+      0.525
+     ],
+     "regions": {
+      "head": [
+       0.799,
+       0.486
+      ],
+      "middle": [
+       0.797,
+       0.544
+      ],
+      "lower": [
+       0.799,
+       0.588
+      ]
+     }
+    },
+    {
+     "name": "sailing boat",
+     "box": [
+      0.168,
+      0.234,
+      0.347,
+      0.539
+     ],
+     "seed": [
+      0.247,
+      0.495
+     ],
+     "regions": {
+      "head": [
+       0.249,
+       0.253
+      ],
+      "middle": [
+       0.248,
+       0.424
+      ],
+      "lower": [
+       0.246,
+       0.472
+      ]
+     }
+    },
+    {
+     "name": "gull left",
+     "box": [
+      0.336,
+      0.106,
+      0.452,
+      0.17
+     ],
+     "seed": [
+      0.394,
+      0.15
+     ],
+     "regions": {
+      "head": [
+       0.376,
+       0.124
+      ],
+      "middle": [
+       0.396,
+       0.152
+      ],
+      "lower": [
+       0.438,
+       0.153
+      ]
+     }
+    },
+    {
+     "name": "gull right",
+     "box": [
+      0.649,
+      0.162,
+      0.765,
+      0.221
+     ],
+     "seed": [
+      0.709,
+      0.205
+     ],
+     "regions": {
+      "head": [
+       0.686,
+       0.176
+      ],
+      "middle": [
+       0.707,
+       0.202
+      ],
+      "lower": [
+       0.75,
+       0.204
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "sea under the sailing boat",
+     "seed": [
+      0.141,
+      0.56
+     ]
+    },
+    {
+     "name": "sea by the dolphin",
+     "seed": [
+      0.452,
+      0.52
+     ]
+    },
+    {
+     "name": "sand under the child",
+     "seed": [
+      0.211,
+      0.975
+     ]
+    },
+    {
+     "name": "sky",
+     "seed": [
+      0.537,
+      0.12
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "sandcastle",
+     "kind": "scenery",
+     "box": [
+      0.66,
+      0.632,
+      0.84,
+      0.917
+     ],
+     "seed": [
+      0.751,
+      0.829
+     ]
+    },
+    {
+     "name": "parasol",
+     "kind": "scenery",
+     "box": [
+      0.82,
+      0.592,
+      1.0,
+      0.944
+     ],
+     "seed": [
+      0.912,
+      0.647
+     ]
+    },
+    {
+     "name": "ball",
+     "kind": "prop",
+     "box": [
+      0.316,
+      0.86,
+      0.391,
+      0.963
+     ],
+     "seed": [
+      0.353,
+      0.911
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.787,
+      0.0,
+      1.0,
+      0.27
+     ],
+     "seed": [
+      0.901,
+      0.12
+     ]
+    },
+    {
+     "name": "cloud",
+     "kind": "scenery",
+     "box": [
+      0.065,
+      0.069,
+      0.291,
+      0.21
+     ],
+     "seed": [
+      0.229,
+      0.135
+     ]
+    }
+   ]
+  },
+  "road-by-the-river-sideways": {
+   "quarterTurns": 3,
+   "fullFrame": false,
+   "corners": [
+    [
+     0.004,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.05,
+     1.0
+    ]
+   ],
+   "actors": [
+    {
+     "name": "cow",
+     "box": [
+      0.074,
+      0.305,
+      0.358,
+      0.534
+     ],
+     "seed": [
+      0.239,
+      0.415
+     ],
+     "regions": {
+      "head": [
+       0.091,
+       0.316
+      ],
+      "middle": [
+       0.228,
+       0.459
+      ],
+      "lower": [
+       0.181,
+       0.519
+      ]
+     }
+    },
+    {
+     "name": "sheep",
+     "box": [
+      0.401,
+      0.385,
+      0.556,
+      0.533
+     ],
+     "seed": [
+      0.492,
+      0.447
+     ],
+     "regions": {
+      "head": [
+       0.434,
+       0.415
+      ],
+      "middle": [
+       0.49,
+       0.495
+      ],
+      "lower": [
+       0.504,
+       0.516
+      ]
+     }
+    },
+    {
+     "name": "tractor",
+     "box": [
+      0.231,
+      0.486,
+      0.428,
+      0.715
+     ],
+     "seed": [
+      0.371,
+      0.611
+     ],
+     "regions": {
+      "head": [
+       0.375,
+       0.5
+      ],
+      "middle": [
+       0.3,
+       0.646
+      ],
+      "lower": [
+       0.379,
+       0.695
+      ]
+     }
+    },
+    {
+     "name": "lorry",
+     "box": [
+      0.646,
+      0.476,
+      0.896,
+      0.692
+     ],
+     "seed": [
+      0.757,
+      0.572
+     ],
+     "regions": {
+      "head": [
+       0.73,
+       0.492
+      ],
+      "middle": [
+       0.735,
+       0.636
+      ],
+      "lower": [
+       0.759,
+       0.674
+      ]
+     }
+    },
+    {
+     "name": "angler",
+     "box": [
+      0.795,
+      0.57,
+      0.975,
+      0.886
+     ],
+     "seed": [
+      0.933,
+      0.607
+     ],
+     "regions": {
+      "head": [
+       0.932,
+       0.609
+      ],
+      "middle": [
+       0.925,
+       0.73
+      ],
+      "lower": [
+       0.943,
+       0.758
+      ]
+     }
+    },
+    {
+     "name": "canoe with two paddlers",
+     "box": [
+      0.206,
+      0.782,
+      0.541,
+      1.0
+     ],
+     "seed": [
+      0.422,
+      0.916
+     ],
+     "regions": {
+      "head": [
+       0.311,
+       0.797
+      ],
+      "middle": [
+       0.367,
+       0.907
+      ],
+      "lower": [
+       0.368,
+       0.949
+      ]
+     }
+    },
+    {
+     "name": "duck family",
+     "box": [
+      0.595,
+      0.837,
+      0.863,
+      0.96
+     ],
+     "seed": [
+      0.684,
+      0.916
+     ],
+     "regions": {
+      "head": [
+       0.641,
+       0.849
+      ],
+      "middle": [
+       0.689,
+       0.888
+      ],
+      "lower": [
+       0.672,
+       0.941
+      ]
+     }
+    },
+    {
+     "name": "fish",
+     "box": [
+      0.914,
+      0.921,
+      1.0,
+      1.0
+     ],
+     "seed": [
+      0.962,
+      0.961
+     ],
+     "regions": {
+      "head": [
+       0.96,
+       0.932
+      ],
+      "middle": [
+       0.994,
+       0.959
+      ],
+      "lower": [
+       0.962,
+       0.988
+      ]
+     }
+    },
+    {
+     "name": "heron",
+     "box": [
+      0.233,
+      0.029,
+      0.502,
+      0.169
+     ],
+     "seed": [
+      0.395,
+      0.084
+     ],
+     "regions": {
+      "head": [
+       0.359,
+       0.043
+      ],
+      "middle": [
+       0.392,
+       0.143
+      ],
+      "lower": [
+       0.488,
+       0.154
+      ]
+     }
+    }
+   ],
+   "background": [
+    {
+     "name": "river scribble under the canoe",
+     "seed": [
+      0.235,
+      0.997
+     ]
+    },
+    {
+     "name": "road scribble under the lorry",
+     "seed": [
+      0.766,
+      0.661
+     ]
+    },
+    {
+     "name": "meadow scribble under the cow",
+     "seed": [
+      0.228,
+      0.507
+     ]
+    },
+    {
+     "name": "river bank line",
+     "seed": [
+      0.542,
+      0.778
+     ]
+    }
+   ],
+   "items": [
+    {
+     "name": "tree",
+     "kind": "scenery",
+     "box": [
+      0.588,
+      0.12,
+      0.798,
+      0.515
+     ],
+     "seed": [
+      0.692,
+      0.254
+     ]
+    },
+    {
+     "name": "sun",
+     "kind": "scenery",
+     "box": [
+      0.852,
+      0.0,
+      1.0,
+      0.232
+     ],
+     "seed": [
+      0.952,
+      0.104
+     ]
+    },
+    {
+     "name": "cloud",
+     "kind": "scenery",
+     "box": [
+      0.016,
+      0.047,
+      0.241,
+      0.188
+     ],
+     "seed": [
+      0.127,
+      0.116
+     ]
+    }
+   ]
+  }
+ }
+}

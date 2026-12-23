@@ -533,3 +533,18 @@ Q1–Q4 and their defaults.
 Revision 2 (2026-12-23): approved by the owner with the condition quoted at the top (real drawings locally for demos,
 spikes, evaluations and fine-tuning; made-up ones in the committed tests); Decisions 7, 17, 18, T1, T6b and the
 authority changed accordingly; Q1–Q4 at their defaults ("i approve").
+
+## Execution notes (nonbinding)
+- Start 2026-12-23: worktree `../kritzel-theater-next`, branch `feat/replace-real-drawings` from the plan branch
+  (`bfa824d`, plan PR #187 = `main` `aa0574f` + the plan). Clean tree before the first edit (no pre-existing changes).
+  Baseline `3b0842b` → `aa0574f`: only docs moved (the architecture review of "Lighting & looks"); no planned path
+  differs (`git diff --stat 3b0842b aa0574f` on the fixtures, assets, tools: empty). The owner's `samples/` holds 14
+  PNGs now (not six); none touched.
+- T1 done: the set in `test/fixtures/drawings/photos/` (17 photos, 200 masks/truth files/contact sheet, combined
+  files, licence, sources, README draft); generator in `tool/made_up_drawings/` (SPDX, `--out`, page part and
+  `../design4` references dropped; the JSON descriptions name the repository's paths, not `drawings/real`). Rebuild in
+  `build/made_up_drawings_venv` (numpy 2.5.5, opencv 5.1.0): **identical** (200 of 200 photos, masks, truth files and
+  contact sheet by SHA-256; the combined files differ only in their descriptions). `check_spdx` 0. `.gitignore`
+  `/samples/`. Local copies in the main checkout's `samples/`: `real-set/` (+ `scan-answers/`), `demo_pack/`,
+  `test_pack/{kept,answers,pack}` and `README.md`; 224 of 224 files equal to their tracked blob by SHA-256; the old test
+  pack built there (30 stories, 0 USD).

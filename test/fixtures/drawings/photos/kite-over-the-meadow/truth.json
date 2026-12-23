@@ -1,0 +1,620 @@
+{
+ "photo": {
+  "file": "kite-over-the-meadow.jpg",
+  "width": 1240,
+  "height": 1700
+ },
+ "sheet": {
+  "width": 747,
+  "height": 1024
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "child with the kite string",
+   "kind": "actor",
+   "what": "child",
+   "typical_height_m": 1.2,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "kite",
+   "kind": "actor",
+   "what": "kite",
+   "typical_height_m": 1.0,
+   "moves": "flies"
+  },
+  {
+   "index": 2,
+   "name": "plane",
+   "kind": "actor",
+   "what": "plane",
+   "typical_height_m": 4.0,
+   "moves": "flies"
+  },
+  {
+   "index": 3,
+   "name": "bird",
+   "kind": "actor",
+   "what": "bird",
+   "typical_height_m": 0.2,
+   "moves": "flies"
+  },
+  {
+   "index": 4,
+   "name": "yellow butterfly",
+   "kind": "actor",
+   "what": "butterfly",
+   "typical_height_m": 0.05,
+   "moves": "flies"
+  },
+  {
+   "index": 5,
+   "name": "pink butterfly",
+   "kind": "actor",
+   "what": "butterfly",
+   "typical_height_m": 0.05,
+   "moves": "flies"
+  },
+  {
+   "index": 6,
+   "name": "hot-air balloon",
+   "kind": "actor",
+   "what": "hot-air balloon",
+   "typical_height_m": 20.0,
+   "moves": "flies"
+  },
+  {
+   "index": 7,
+   "name": "rabbit",
+   "kind": "actor",
+   "what": "rabbit",
+   "typical_height_m": 0.3,
+   "moves": "walks"
+  },
+  {
+   "index": 8,
+   "name": "small bird left",
+   "kind": "prop",
+   "what": "bird",
+   "typical_height_m": 0.2,
+   "moves": "flies"
+  },
+  {
+   "index": 9,
+   "name": "small bird right",
+   "kind": "prop",
+   "what": "bird",
+   "typical_height_m": 0.2,
+   "moves": "flies"
+  },
+  {
+   "index": 10,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 11,
+   "name": "cloud top",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 12,
+   "name": "cloud left",
+   "kind": "scenery",
+   "what": "cloud",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  }
+ ],
+ "horizon_y": 0.861,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "sky",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.84
+    ],
+    [
+     0.0,
+     0.83
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "meadow",
+   "polygon": [
+    [
+     0.0,
+     0.856
+    ],
+    [
+     1.0,
+     0.867
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "child with the kite string",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "kite",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "plane",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "bird",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "yellow butterfly",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "pink butterfly",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "hot-air balloon",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "rabbit",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "small bird left",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "small bird right",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/11.png",
+   "name": "cloud top",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/12.png",
+   "name": "cloud left",
+   "kind": "scenery"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": true,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "child with the kite string",
+    "box": [
+     0.22,
+     0.671,
+     0.369,
+     0.897
+    ],
+    "seed": [
+     0.284,
+     0.712
+    ],
+    "regions": {
+     "head": [
+      0.281,
+      0.696
+     ],
+     "middle": [
+      0.257,
+      0.784
+     ],
+     "lower": [
+      0.29,
+      0.878
+     ]
+    }
+   },
+   {
+    "name": "kite",
+    "box": [
+     0.343,
+     0.172,
+     0.788,
+     0.742
+    ],
+    "seed": [
+     0.719,
+     0.297
+    ],
+    "regions": {
+     "head": [
+      0.685,
+      0.186
+     ],
+     "middle": [
+      0.756,
+      0.298
+     ],
+     "lower": [
+      0.679,
+      0.59
+     ]
+    }
+   },
+   {
+    "name": "plane",
+    "box": [
+     0.0,
+     0.065,
+     0.433,
+     0.23
+    ],
+    "seed": [
+     0.261,
+     0.14
+    ],
+    "regions": {
+     "head": [
+      0.224,
+      0.078
+     ],
+     "middle": [
+      0.266,
+      0.161
+     ],
+     "lower": [
+      0.216,
+      0.216
+     ]
+    }
+   },
+   {
+    "name": "bird",
+    "box": [
+     0.728,
+     0.452,
+     0.934,
+     0.553
+    ],
+    "seed": [
+     0.845,
+     0.519
+    ],
+    "regions": {
+     "head": [
+      0.858,
+      0.465
+     ],
+     "middle": [
+      0.88,
+      0.518
+     ],
+     "lower": [
+      0.831,
+      0.54
+     ]
+    }
+   },
+   {
+    "name": "yellow butterfly",
+    "box": [
+     0.527,
+     0.719,
+     0.643,
+     0.797
+    ],
+    "seed": [
+     0.584,
+     0.763
+    ],
+    "regions": {
+     "head": [
+      0.573,
+      0.729
+     ],
+     "middle": [
+      0.585,
+      0.762
+     ],
+     "lower": [
+      0.604,
+      0.784
+     ]
+    }
+   },
+   {
+    "name": "pink butterfly",
+    "box": [
+     0.824,
+     0.672,
+     0.939,
+     0.751
+    ],
+    "seed": [
+     0.888,
+     0.714
+    ],
+    "regions": {
+     "head": [
+      0.867,
+      0.684
+     ],
+     "middle": [
+      0.881,
+      0.716
+     ],
+     "lower": [
+      0.898,
+      0.737
+     ]
+    }
+   },
+   {
+    "name": "hot-air balloon",
+    "box": [
+     0.018,
+     0.501,
+     0.242,
+     0.756
+    ],
+    "seed": [
+     0.129,
+     0.591
+    ],
+    "regions": {
+     "head": [
+      0.129,
+      0.518
+     ],
+     "middle": [
+      0.226,
+      0.598
+     ],
+     "lower": [
+      0.133,
+      0.744
+     ]
+    }
+   },
+   {
+    "name": "rabbit",
+    "box": [
+     0.673,
+     0.751,
+     0.847,
+     0.899
+    ],
+    "seed": [
+     0.758,
+     0.85
+    ],
+    "regions": {
+     "head": [
+      0.699,
+      0.762
+     ],
+     "middle": [
+      0.766,
+      0.877
+     ],
+     "lower": [
+      0.793,
+      0.885
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "meadow scribble under the child",
+    "seed": [
+     0.288,
+     0.903
+    ]
+   },
+   {
+    "name": "meadow scribble under the rabbit",
+    "seed": [
+     0.765,
+     0.901
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "small bird left",
+    "kind": "prop",
+    "box": [
+     0.04,
+     0.403,
+     0.133,
+     0.444
+    ],
+    "seed": [
+     0.09,
+     0.43
+    ]
+   },
+   {
+    "name": "small bird right",
+    "kind": "prop",
+    "box": [
+     0.147,
+     0.352,
+     0.243,
+     0.393
+    ],
+    "seed": [
+     0.199,
+     0.376
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.748,
+     0.0,
+     1.0,
+     0.176
+    ],
+    "seed": [
+     0.886,
+     0.058
+    ]
+   },
+   {
+    "name": "cloud top",
+    "kind": "scenery",
+    "box": [
+     0.452,
+     0.018,
+     0.71,
+     0.126
+    ],
+    "seed": [
+     0.576,
+     0.071
+    ]
+   },
+   {
+    "name": "cloud left",
+    "kind": "scenery",
+    "box": [
+     0.0,
+     0.226,
+     0.263,
+     0.332
+    ],
+    "seed": [
+     0.126,
+     0.279
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "sun with rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.748,
+     0.0,
+     1.0,
+     0.176
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a smile"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a smiling face drawn on the kite"
+  },
+  {
+   "actor": 3,
+   "mouth": true,
+   "note": "a small beak"
+  },
+  {
+   "actor": 4,
+   "mouth": false,
+   "note": "feelers and a body, no face"
+  },
+  {
+   "actor": 5,
+   "mouth": false,
+   "note": "feelers and a body, no face"
+  },
+  {
+   "actor": 7,
+   "mouth": true,
+   "note": "a small mouth under the nose"
+  }
+ ],
+ "profile": [
+  "movement: flies (kite, plane, birds, butterflies, balloon), walks on a meadow",
+  "scenery: wide sky with clouds, meadow",
+  "a thin string joins two figures",
+  "small and large flying figures",
+  "light source: sun"
+ ],
+ "media": "coloured pencil",
+ "age": "about 8",
+ "seed": 156
+}
