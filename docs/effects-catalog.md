@@ -120,7 +120,9 @@ source of the drawing by word and index ("lamp", "window 2"), a scenery figure, 
 ### Scene looks (each scene's `look`)
 `SceneLook` (`scene_look.dart`), played by `SceneLookLayer` from the definitions in `assets/theater/looks/`
 ([ADR-0028](architecture/adr/0028-looks-are-data.md)). Writer form: words, e.g. "clear moonlitNight soft lightOn:mimi".
-Unknown ids play the axis's neutral look.
+Unknown ids play the axis's neutral look. Every stage plays them, the story editor's stage view too (each scene's
+start, still; plan [editor-scene-looks](plans/m4-single-editor-scene-looks.md)); without readable definitions every
+axis plays its neutral look.
 
 | Axis | Ids (writer words) | What each does |
 | --- | --- | --- |
