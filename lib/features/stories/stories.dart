@@ -123,7 +123,11 @@ export 'writing/presentation/library_trip.dart'
         visitLibraryOverrides,
         visitLibraryProvider;
 export 'writing/presentation/look_vocabulary_provider.dart'
-    show UnwiredLookVocabulary, lookVocabularyOverrides, lookVocabularyProvider;
+    show
+        UnwiredLookVocabulary,
+        lookVocabularyOverrides,
+        lookVocabularyOverridesFrom,
+        lookVocabularyProvider;
 export 'writing/presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'writing/presentation/story_maker_screen.dart' show StoryMakerScreen;

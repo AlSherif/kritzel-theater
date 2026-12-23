@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart';
@@ -8,6 +9,8 @@ import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:flame/game.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show EffectKind;
+import 'package:kritzel_theater/features/theater/looks/looks.dart'
+    show lookCatalogProvider;
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_preview.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -32,11 +35,14 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const StageSettingsScreen(livePreview: false),
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lookCatalogProvider.overrideWith((ref) async => catalog)],
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const StageSettingsScreen(livePreview: false),
+      ),
     ));
     await tester.pumpAndSettle();
   }
@@ -207,12 +213,13 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const Center(
+      home: Center(
         child: SizedBox(
           width: 480,
           child: StagePreview(
               cueStyle: SpeakerCueStyle.glow,
-              captionStyle: CaptionStyle.bubble),
+              captionStyle: CaptionStyle.bubble,
+              looks: () async => catalog),
         ),
       ),
     ));

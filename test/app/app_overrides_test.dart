@@ -11,6 +11,10 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/show_stage.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart'
+    show lookCatalogOf;
+import 'package:kritzel_theater/features/theater/looks/looks.dart'
+    show lookCatalogProvider, lookEntries;
 import 'package:kritzel_theater/features/theater/theater.dart';
 
 // One wiring entry for the app (review D6): every port provider the composition root wires
@@ -73,6 +77,38 @@ void main() {
     expect(container.read(resourceUsageProvider), same(answer));
     expect(container.read(stageSetUsageProvider), same(answer));
     expect(container.read(recordingUsageProvider), same(answer));
+  });
+
+  test('the wired writer reads the bundled looks', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final container = ProviderContainer(overrides: appOverrides());
+    addTearDown(container.dispose);
+    final weather =
+        await container.read(lookVocabularyProvider).entries(LookAxis.weather);
+    expect(weather.map((e) => '${e.id}'), contains('stormy'));
+  });
+
+  test(
+      'an override of the look catalog reaches the stage and the writer alike '
+      '(review "Lighting & looks", F5)', () async {
+    final mine = lookCatalogOf(const {});
+    final container = ProviderContainer(overrides: [
+      ...appOverrides(),
+      lookCatalogProvider.overrideWith((ref) async => mine),
+    ]);
+    addTearDown(container.dispose);
+    // The stage reads the provider before a show (TheaterScreen).
+    expect(await container.read(lookCatalogProvider.future), same(mine));
+    final vocabulary = container.read(lookVocabularyProvider);
+    for (final axis in LookAxis.values) {
+      expect([
+        for (final e in await vocabulary.entries(axis)) '${e.id}'
+      ], [
+        for (final e in lookEntries(mine, axis)) '${e.id}'
+      ], reason: '$axis');
+    }
+    expect((await vocabulary.entries(LookAxis.weather)).map((e) => '${e.id}'),
+        isNot(contains('stormy')));
   });
 
   test('appOverrides takes another stage for every stories screen', () {

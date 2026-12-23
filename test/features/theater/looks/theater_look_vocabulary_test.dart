@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
@@ -54,10 +55,15 @@ void main() {
     expect(await vocabulary.entries(LookAxis.particles), isNotEmpty);
   });
 
-  test('the bundled vocabulary reads the shipped files', () async {
+  test('the vocabulary on the look catalog provider reads the shipped files',
+      () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final entries =
-        await const TheaterLookVocabulary().entries(LookAxis.weather);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final entries = await TheaterLookVocabulary(
+        () => container.read(lookCatalogProvider.future)).entries(
+      LookAxis.weather,
+    );
     expect(entries.map((e) => '${e.id}'), contains('stormy'));
   });
 }
