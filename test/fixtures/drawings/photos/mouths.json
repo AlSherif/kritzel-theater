@@ -1,6 +1,6 @@
 {
  "version": 1,
- "description": "Per made-up sample photo, per expected actor (its index in expected.json): whether the figure shows a drawn mouth (a mouth, a beak, a snout's mouth); null = too small or faint to tell (not counted). Like the real set's file, only actors whose cut-out is at least 200 px on its long side (DrawingAnalysis.minPartsLongSide) and that the model path cuts are listed; the filter is applied by plan replace-real-drawings, not by this script, which lists every actor.",
+ "description": "Per made-up photo, per expected actor (its index in expected.json) that the app asks parts for (its cut-out at least DrawingAnalysis.minPartsLongSide, 200 px, on its long side in the straightened drawing, cut as the app cuts it: askedCutouts in test/eval/mouths_eval.dart), whether the figure shows a drawn mouth (a mouth, a beak, a snout's mouth); null = too small or faint to tell (not counted). Written by the generator for every actor and filtered by plan replace-real-drawings (2026-12-23): actors under 200 px and the three without a cut (pencil-robots-sideways #0, #1, #2: open outlines) are not listed.",
  "photos": {
   "knights-and-dragon-sideways": [
    {
@@ -40,21 +40,6 @@
   ],
   "pencil-robots-sideways": [
    {
-    "actor": 0,
-    "mouth": true,
-    "note": "a grid mouth with teeth"
-   },
-   {
-    "actor": 1,
-    "mouth": true,
-    "note": "a straight line mouth"
-   },
-   {
-    "actor": 2,
-    "mouth": true,
-    "note": "a wide smile"
-   },
-   {
     "actor": 3,
     "mouth": false,
     "note": "two eyes and an ear, no mouth drawn"
@@ -72,24 +57,9 @@
     "note": "a small open mouth at the front"
    },
    {
-    "actor": 2,
-    "mouth": true,
-    "note": "a smile"
-   },
-   {
     "actor": 3,
     "mouth": true,
     "note": "a wide smile"
-   },
-   {
-    "actor": 4,
-    "mouth": false,
-    "note": "an eye only, no mouth drawn"
-   },
-   {
-    "actor": 5,
-    "mouth": true,
-    "note": "a short smile line"
    }
   ],
   "boy-in-the-kitchen": [
@@ -114,11 +84,6 @@
     "actor": 1,
     "mouth": true,
     "note": "an open round mouth"
-   },
-   {
-    "actor": 2,
-    "mouth": false,
-    "note": "a nose dot and eyes, no mouth drawn"
    }
   ],
   "tadpole-family": [
@@ -185,11 +150,6 @@
     "actor": 1,
     "mouth": false,
     "note": "feelers and a body, no face drawn"
-   },
-   {
-    "actor": 2,
-    "mouth": null,
-    "note": "the face is too small to tell"
    }
   ],
   "finger-paint-caterpillar-sideways": [
@@ -197,11 +157,6 @@
     "actor": 0,
     "mouth": true,
     "note": "a black smile drawn with a fingertip"
-   },
-   {
-    "actor": 1,
-    "mouth": false,
-    "note": "two eye dots, no mouth"
    }
   ],
   "pony-under-a-rainbow": [
@@ -226,21 +181,6 @@
     "actor": 1,
     "mouth": true,
     "note": "a smile"
-   },
-   {
-    "actor": 3,
-    "mouth": true,
-    "note": "an orange beak"
-   },
-   {
-    "actor": 4,
-    "mouth": false,
-    "note": "an eye, no mouth drawn"
-   },
-   {
-    "actor": 5,
-    "mouth": true,
-    "note": "a small beak"
    }
   ],
   "street-with-cars-sideways": [
@@ -253,11 +193,6 @@
     "actor": 2,
     "mouth": true,
     "note": "a smile"
-   },
-   {
-    "actor": 3,
-    "mouth": true,
-    "note": "a smile"
    }
   ],
   "kite-over-the-meadow": [
@@ -267,24 +202,9 @@
     "note": "a smile"
    },
    {
-    "actor": 1,
-    "mouth": true,
-    "note": "a smiling face drawn on the kite"
-   },
-   {
     "actor": 3,
     "mouth": true,
     "note": "a small beak"
-   },
-   {
-    "actor": 4,
-    "mouth": false,
-    "note": "feelers and a body, no face"
-   },
-   {
-    "actor": 5,
-    "mouth": false,
-    "note": "feelers and a body, no face"
    },
    {
     "actor": 7,
@@ -292,53 +212,12 @@
     "note": "a small mouth under the nose"
    }
   ],
-  "beach-day": [
-   {
-    "actor": 0,
-    "mouth": true,
-    "note": "a black painted smile"
-   },
-   {
-    "actor": 1,
-    "mouth": true,
-    "note": "a black smile"
-   },
-   {
-    "actor": 2,
-    "mouth": true,
-    "note": "a black mouth line"
-   },
-   {
-    "actor": 3,
-    "mouth": true,
-    "note": "a black smile"
-   },
-   {
-    "actor": 5,
-    "mouth": false,
-    "note": "two wing strokes, no face"
-   },
-   {
-    "actor": 6,
-    "mouth": false,
-    "note": "two wing strokes, no face"
-   }
-  ],
+  "beach-day": [],
   "road-by-the-river-sideways": [
    {
     "actor": 0,
     "mouth": true,
     "note": "a mouth line on the muzzle"
-   },
-   {
-    "actor": 1,
-    "mouth": false,
-    "note": "two eyes, no mouth drawn"
-   },
-   {
-    "actor": 4,
-    "mouth": true,
-    "note": "a smile"
    },
    {
     "actor": 5,
@@ -349,11 +228,6 @@
     "actor": 6,
     "mouth": true,
     "note": "orange beaks"
-   },
-   {
-    "actor": 7,
-    "mouth": false,
-    "note": "an eye, no mouth drawn"
    },
    {
     "actor": 8,
