@@ -1,0 +1,716 @@
+{
+ "format": 1,
+ "id": "sample-boats",
+ "analysis": {
+  "analysedAt": "2026-12-23T00:00:00.000Z",
+  "result": {
+   "version": 3,
+   "formatVersion": 3,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Boote auf dem Meer",
+    "summary": "Auf dem blauen Meer fahren ein Segelboot, ein großes Schiff und ein Ruderboot mit einem Kind. Eine Ente, ein Fisch und eine Boje schwimmen im Wasser, während eine Möwe am Himmel fliegt. Am Ufer steht ein Leuchtturm, und die Sonne scheint.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "cute",
+      "bright",
+      "calm"
+     ],
+     "setting": [
+      "sea",
+      "beach",
+      "harbour"
+     ],
+     "style": [
+      "cute",
+      "colourful",
+      "simple",
+      "scribbly",
+      "playful"
+     ],
+     "technique": [
+      "coloured_pencil",
+      "felt_pen"
+     ],
+     "theme": [
+      "sea",
+      "boats",
+      "animals",
+      "holiday"
+     ]
+    },
+    "stageSetTitle": "Ein Tag auf dem Meer",
+    "setting": "am Meer mit Booten, Ente und Fisch",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.11,
+      0.335,
+      0.325,
+      0.635
+     ],
+     "name": "das Segelboot",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 0
+     },
+     "sizeClass": "large",
+     "what": "Segelboot mit gelbem Segel",
+     "summary": "Ein Segelboot mit rotem Rumpf und gelbem Segel und kleiner Flagge am Mast.",
+     "tags": {
+      "form": [
+       "triangular"
+      ],
+      "kind": [
+       "vehicle",
+       "sailing boat"
+      ],
+      "mood": [
+       "cheerful",
+       "calm"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "red",
+      "yellow",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.645,
+      0.315,
+      0.93,
+      0.545
+     ],
+     "name": "das große Schiff",
+     "role": "movable",
+     "makesSounds": true,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 0
+     },
+     "sizeClass": "large",
+     "what": "großes Dampfschiff",
+     "summary": "Ein großes Schiff mit blauem Rumpf, weißen Fenstern und zwei rot gestreiften Schornsteinen mit Rauchkringeln.",
+     "tags": {
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "vehicle",
+       "ship"
+      ],
+      "mood": [
+       "cheerful",
+       "proud"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "blue",
+      "red",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.395,
+      0.735,
+      0.67,
+      0.895
+     ],
+     "name": "das Ruderboot",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 180
+     },
+     "sizeClass": "medium",
+     "what": "braunes Ruderboot mit Rudern",
+     "summary": "Ein braunes Ruderboot mit zwei Rudern an den Seiten.",
+     "tags": {
+      "form": [
+       "wide"
+      ],
+      "kind": [
+       "vehicle",
+       "rowing boat"
+      ],
+      "mood": [
+       "cheerful",
+       "calm"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "brown",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.5,
+      0.62,
+      0.565,
+      0.76
+     ],
+     "name": "der Ruderer",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "lächelndes Kind im Boot",
+     "summary": "Ein lächelndes Strichmännchen mit grünem Hemd sitzt im Ruderboot und hält die Ruder.",
+     "tags": {
+      "character": [
+       "cheerful",
+       "friendly"
+      ],
+      "form": [
+       "round"
+      ],
+      "kind": [
+       "person",
+       "child"
+      ],
+      "mood": [
+       "cheerful",
+       "cute"
+      ],
+      "pose": [
+       "sitting"
+      ]
+     },
+     "colours": [
+      "green",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.215,
+      0.79,
+      0.375,
+      0.905
+     ],
+     "name": "die Ente",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 180
+     },
+     "sizeClass": "small",
+     "what": "gelbe Ente",
+     "summary": "Eine gelbe Ente mit orangefarbenem Schnabel schwimmt auf dem Wasser.",
+     "tags": {
+      "character": [
+       "cheerful",
+       "gentle"
+      ],
+      "form": [
+       "oval"
+      ],
+      "kind": [
+       "animal",
+       "duck",
+       "bird"
+      ],
+      "mood": [
+       "cute",
+       "cheerful",
+       "calm"
+      ],
+      "pose": [
+       "swimming"
+      ]
+     },
+     "colours": [
+      "yellow",
+      "orange"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.765,
+      0.745,
+      0.86,
+      0.815
+     ],
+     "name": "der Fisch",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 180
+     },
+     "sizeClass": "small",
+     "what": "orange gestreifter Fisch",
+     "summary": "Ein orange gestreifter Fisch mit Schwanzflosse schwimmt nach links.",
+     "tags": {
+      "character": [
+       "curious",
+       "gentle"
+      ],
+      "form": [
+       "oval"
+      ],
+      "kind": [
+       "animal",
+       "fish"
+      ],
+      "mood": [
+       "cute",
+       "cheerful"
+      ],
+      "pose": [
+       "swimming"
+      ]
+     },
+     "colours": [
+      "orange",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.01,
+      0.035,
+      0.105,
+      0.305
+     ],
+     "name": "der Leuchtturm",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Leuchtturm mit Licht",
+     "summary": "Ein hoher Leuchtturm mit roten Streifen leuchtet mit gelben Strahlen nach beiden Seiten.",
+     "tags": {
+      "form": [
+       "long",
+       "thin"
+      ],
+      "glow": [
+       "warm",
+       "golden"
+      ],
+      "kind": [
+       "building",
+       "lighthouse"
+      ],
+      "light": [
+       "lamp"
+      ],
+      "mood": [
+       "bright",
+       "calm"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "red",
+      "white",
+      "yellow"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.835,
+      0.0,
+      0.995,
+      0.21
+     ],
+     "name": "die Sonne",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "huge",
+     "what": "gelbe Sonne mit Strahlen",
+     "summary": "Eine gelbe Sonne mit Strahlen rundherum oben rechts am Himmel.",
+     "tags": {
+      "form": [
+       "round"
+      ],
+      "glow": [
+       "warm",
+       "golden"
+      ],
+      "kind": [
+       "nature",
+       "sun"
+      ],
+      "light": [
+       "sun"
+      ],
+      "mood": [
+       "cheerful",
+       "bright"
+      ]
+     },
+     "colours": [
+      "yellow",
+      "orange"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.095,
+      0.05,
+      0.28,
+      0.18
+     ],
+     "name": "die Wolke",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "blaue Wolke",
+     "summary": "Eine blaue Wolke mit geschwungener Form am Himmel links.",
+     "tags": {
+      "form": [
+       "curved",
+       "wide"
+      ],
+      "kind": [
+       "nature",
+       "cloud"
+      ],
+      "mood": [
+       "calm",
+       "dreamy"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "blue",
+      "white"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.355,
+      0.05,
+      0.535,
+      0.155
+     ],
+     "name": "die Möwe",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "fliegender Vogel",
+     "summary": "Ein Vogel mit ausgebreiteten Flügeln und kleinem orangefarbenem Schnabel fliegt in der Luft.",
+     "tags": {
+      "character": [
+       "cheerful",
+       "lively"
+      ],
+      "form": [
+       "curved"
+      ],
+      "kind": [
+       "animal",
+       "bird",
+       "seagull"
+      ],
+      "mood": [
+       "cheerful",
+       "curious"
+      ],
+      "pose": [
+       "flying",
+       "wings_spread"
+      ]
+     },
+     "colours": [
+      "black",
+      "orange"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.345,
+      0.635,
+      0.415,
+      0.745
+     ],
+     "name": "die Boje",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "kleine Boje im Wasser",
+     "summary": "Eine kleine Boje mit roter Unterseite und einem Stiel mit Kugel oben schwimmt im Wasser.",
+     "tags": {
+      "form": [
+       "triangular"
+      ],
+      "kind": [
+       "object",
+       "buoy"
+      ],
+      "mood": [
+       "calm",
+       "cute"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "red",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-boats-0",
+   "box": [
+    136,
+    292,
+    237,
+    259
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-boats-1",
+   "box": [
+    769,
+    275,
+    334,
+    191
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-boats-2",
+   "box": [
+    475,
+    633,
+    322,
+    141
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-boats-3",
+   "box": [
+    600,
+    546,
+    67,
+    116
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-boats-4",
+   "box": [
+    248,
+    685,
+    196,
+    105
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-boats-5",
+   "box": [
+    911,
+    650,
+    117,
+    61
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  },
+  {
+   "id": "sample-boats-7",
+   "box": [
+    990,
+    0,
+    200,
+    194
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 7
+  },
+  {
+   "id": "sample-boats-8",
+   "box": [
+    114,
+    46,
+    242,
+    110
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 8
+  },
+  {
+   "id": "sample-boats-9",
+   "box": [
+    427,
+    48,
+    189,
+    84
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 9
+  },
+  {
+   "id": "sample-boats-10",
+   "box": [
+    416,
+    556,
+    67,
+    94
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 10
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-boats-plate-0-1-2-3-4-5-9",
+   "removed": [
+    "sample-boats-0",
+    "sample-boats-1",
+    "sample-boats-2",
+    "sample-boats-3",
+    "sample-boats-4",
+    "sample-boats-5",
+    "sample-boats-9"
+   ]
+  }
+ ]
+}

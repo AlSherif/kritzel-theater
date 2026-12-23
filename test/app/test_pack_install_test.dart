@@ -232,7 +232,7 @@ void main() {
 
     test('an id that is not a test id', () async {
       await _writePack(folder('a'), [_testStory('test-one')],
-          ids: ['test-one', 'sample-story-meadow-de']);
+          ids: ['test-one', 'sample-story-knights-de']);
       await expectRefused('not a test id');
     });
   });

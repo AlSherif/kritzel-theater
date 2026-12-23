@@ -1,0 +1,405 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-our-lines-de",
+  "title": "Die langweilige Steinsuche",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-tanks"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [
+    "Krake: Ich habe meinen Stein verloren.",
+    "Krebs: Ich helfe dir suchen.",
+    "Krake: Da ist er ja, neben der Burg!"
+   ],
+   "tone": "unbearablyBoring",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-tanks"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "krake",
+      "name": "Krake",
+      "figure": "sample-tanks-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "krebs",
+      "name": "Krebs",
+      "figure": "sample-tanks-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "krake",
+        "at": {
+         "x": 0.22,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "krebs",
+        "at": {
+         "x": 0.53,
+         "y": 0.96
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es ist ein ganz gewöhnlicher Tag im Aquarium. Graue Wolken hängen da, aber wir sind unter Wasser. Trotzdem schauen wir lange hin.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Ich zähle jetzt die Sandkörner. Eins. Zwei. Eins. Zwei. Das ist sehr wichtig, auch wenn nichts passiert.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krake"
+        },
+        "text": "Ich habe meinen Stein verloren.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krebs"
+        },
+        "text": "Ich helfe dir suchen.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "krake",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "boring",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "krake",
+        "at": {
+         "x": 0.3,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "krebs",
+        "at": {
+         "x": 0.5,
+         "y": 0.96
+        },
+        "facing": "right",
+        "scale": 0.4779220779220779,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Wir suchen jetzt. Zuerst machen wir einen Schritt. Dann noch einen. Eins. Zwei. Eins. Zwei. Sehr spannend, oder?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "krake",
+        "to": {
+         "x": 0.42,
+         "y": 0.92
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "krebs",
+        "to": {
+         "x": 0.62,
+         "y": 0.96
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krake"
+        },
+        "text": "Ich suche schon lange. Es passiert so wenig.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krebs"
+        },
+        "text": "Ich auch. Eins. Zwei. Eins. Zwei.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 4000
+       },
+       {
+        "type": "wiggle",
+        "role": "krebs",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "boring",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "krake",
+        "at": {
+         "x": 0.55,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "krebs",
+        "at": {
+         "x": 0.75,
+         "y": 0.96
+        },
+        "facing": "right",
+        "scale": 0.4779220779220779,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und wir zählen weiter. Eins. Zwei. Eins. Zwei. Gleich schlafen wir fast ein. Aber jetzt kommt etwas Aufregendes!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "move",
+        "role": "krake",
+        "to": {
+         "x": 0.78,
+         "y": 0.92
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krake"
+        },
+        "text": "Da ist er ja, neben der Burg!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "krebs"
+        },
+        "text": "Eins. Zwei. Oh, gefunden!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Stein ist da. Das große Funkeln habt ihr leider verpasst, weil ihr gezählt habt. Aber gefunden ist gefunden. Ende.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "krake",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       }
+      ],
+      "stageWish": "Ein kleiner grauer Stein liegt neben der Sandburg.",
+      "look": {
+       "weather": "cloudy",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "boring",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "boring",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "format": 1,
+ "id": "sample-set-dog",
+ "title": "Ein Hund und sein Knochen",
+ "setting": "draußen auf einer Wiese",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-dog-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-dog-plate"
+   },
+   "figures": [
+    {
+     "id": "sample-set-dog-0-0",
+     "figure": "sample-dog-0",
+     "x": 0.4992986284289277,
+     "y": 0.7190357439733999,
+     "scale": 1.3395083719273246,
+     "facing": "left",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "der Hund",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-dog-0-1",
+     "figure": "sample-dog-3",
+     "x": 0.7545978802992519,
+     "y": 0.9384871155444722,
+     "scale": 0.2826267664172901,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "der Napf",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-dog-0-2",
+     "figure": "sample-dog-1",
+     "x": 0.20776184538653367,
+     "y": 0.3258520365752286,
+     "scale": 0.18762617266357914,
+     "facing": "left",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "der Knochen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-dog-0-3",
+     "figure": "sample-dog-2",
+     "x": 0.8221633416458853,
+     "y": 0.7215295095594347,
+     "scale": 0.30637691485571783,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "der Ball",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

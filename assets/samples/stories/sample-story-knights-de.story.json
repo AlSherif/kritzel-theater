@@ -1,0 +1,668 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-knights-de",
+  "title": "Die Ritter und der Drache",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-knights"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Die Ritter und der Drache spielen bis zum Abend. Die Sonne geht unter, es wird Nacht und Sterne funkeln. Alle wünschen sich etwas. Am Morgen geht die Sonne wieder auf und es wird ein heller Tag.",
+   "ownLines": [],
+   "tone": "dreamy",
+   "genre": "fairyTale",
+   "seed": null,
+   "stageSets": [
+    "sample-set-knights"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "drache",
+      "name": "grüner Drache",
+      "figure": "sample-knights-3",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rot",
+      "name": "Ritter Rot",
+      "figure": "sample-knights-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gelb",
+      "name": "Ritter Gelb",
+      "figure": "sample-knights-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "klein",
+      "name": "kleiner Ritter",
+      "figure": "sample-knights-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es war einmal ein freundlicher Drache und drei Ritter vor einer Burg auf einer grünen Wiese.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "Kommt, wir spielen zusammen, bis der Abend kommt!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Ja, heute ist ein schöner Tag zum Spielen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Und wenn die Sonne untergeht, wünschen wir uns etwas!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "dreamy",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am Abend ging die Sonne langsam unter, und der Himmel wurde orange und rosa.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Sternenwünsche leuchten nur, solange ihr zusammensteht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gelb"
+        },
+        "text": "Ich wünsche mir, dass es friedlich bleibt.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Ich wünsche mir ganz viele Sterne am Himmel!",
+        "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "klein"
+        },
+        "strength": "normal",
+        "colour": "golden"
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "dreamy",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In der Nacht funkelten die Sterne über der Burg und der Wiese.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "rot"
+        },
+        "text": "Ich wünsche mir Mut für jeden neuen Tag.",
+        "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "rot"
+        },
+        "strength": "normal",
+        "colour": "pink"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "Ich wünsche mir Freunde, die immer nahe bei mir sind.",
+        "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "drache"
+        },
+        "strength": "normal",
+        "colour": "green"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Und ich wünsche mir ... oh, wie schön sie funkeln ...",
+        "recording": null
+       },
+       {
+        "type": "lightingEnd",
+        "kind": "glow",
+        "target": {
+         "type": "role",
+         "role": "klein"
+        }
+       },
+       {
+        "type": "move",
+        "role": "rot",
+        "to": {
+         "x": 0.34,
+         "y": 0.83
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "gelb",
+        "to": {
+         "x": 0.48,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "klein",
+        "to": {
+         "x": 0.6,
+         "y": 0.79
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "drache",
+        "to": {
+         "x": 0.71,
+         "y": 0.82
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "gelb"
+        },
+        "text": "Seht, nun leuchten unsere Wünsche wieder zusammen!",
+        "recording": null
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "klein"
+        },
+        "strength": "normal",
+        "colour": "golden"
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": "drache",
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "stars": "stars.twinkling"
+       },
+       "mood": "dreamy",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_4",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-knights/sample-set-knights-0"
+      },
+      "onStage": [
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.71,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       },
+       {
+        "role": "rot",
+        "at": {
+         "x": 0.34,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "gelb",
+        "at": {
+         "x": 0.48,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "klein",
+        "at": {
+         "x": 0.6,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am Morgen ging die Sonne wieder auf, und es wurde ein heller, freundlicher Tag.",
+        "recording": null
+       },
+       {
+        "type": "look",
+        "weather": null,
+        "time": "day",
+        "nightStrength": "normal",
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "klein"
+        },
+        "text": "Mein Wunsch hat noch ein kleines Funkeln behalten!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "klein",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "bounce",
+        "role": "klein",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und sie spielten glücklich zusammen, für immer und ewig.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "sunrise",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "dreamy",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "dreamy",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "dreamy",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

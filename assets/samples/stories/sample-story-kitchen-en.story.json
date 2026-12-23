@@ -1,0 +1,541 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-kitchen-en",
+  "title": "A Rainy Birthday Song",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-kitchen"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The child is sad because it is raining outside and nobody comes to eat cake. It sings a song with the cat, the lamp turns on, and in the end the moon shines through the window.",
+   "ownLines": [],
+   "tone": "sadHopeful",
+   "genre": "musical",
+   "seed": null,
+   "stageSets": [
+    "sample-set-kitchen"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "child",
+      "name": "the Happy Child",
+      "figure": "sample-kitchen-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "cat",
+      "name": "the Orange Cat",
+      "figure": "sample-kitchen-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "cake",
+      "name": "the Birthday Cake",
+      "figure": "sample-kitchen-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "clock",
+      "name": "the Clock",
+      "figure": "sample-kitchen-9",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "child",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "cake",
+        "at": {
+         "x": 0.38,
+         "y": 0.78
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "clock",
+        "at": {
+         "x": 0.52,
+         "y": 0.3
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Rain taps on the window, and the birthday cake is still waiting.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "child"
+        },
+        "text": "It is my birthday, but nobody came to eat cake with me.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "clock"
+        },
+        "text": "Tick, tock. I am still here, and I can hear that you are sad.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "cat",
+        "to": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "from": "left",
+        "scale": 0.1680841499595433,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "I am here. May I stay very close to you?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "child"
+        },
+        "text": "Yes, please. I do not want to be sad all alone.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "rainy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "child",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "cake",
+        "at": {
+         "x": 0.38,
+         "y": 0.78
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "clock",
+        "at": {
+         "x": 0.52,
+         "y": 0.3
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.66,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The child and the cat begin to sing a little birthday song.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "child"
+        },
+        "text": "Raindrops tap, tap, tap on the glass,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "but a friend is here, close and warm at last.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "child"
+        },
+        "text": "We sing for cake, for light, for you and me,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "and being together is enough, you see.",
+        "recording": null
+       },
+       {
+        "type": "light",
+        "from": {
+         "type": "role",
+         "role": "cake"
+        },
+        "to": {
+         "type": "role",
+         "role": "child"
+        },
+        "colour": "warm",
+        "strength": "normal"
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "cake"
+        },
+        "strength": "normal",
+        "colour": "warm"
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "child",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "cat",
+          "durationMs": 1000
+         }
+        ]
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "rainy",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "child",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "cake",
+        "at": {
+         "x": 0.38,
+         "y": 0.78
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "clock",
+        "at": {
+         "x": 0.52,
+         "y": 0.3
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "cat",
+        "at": {
+         "x": 0.66,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "light",
+        "from": {
+         "type": "lightSource",
+         "kind": "moon",
+         "index": 0
+        },
+        "to": {
+         "type": "role",
+         "role": "child"
+        },
+        "colour": "silver",
+        "strength": "soft"
+       },
+       {
+        "type": "focus",
+        "target": {
+         "type": "role",
+         "role": "child"
+        },
+        "hint": "spotlight",
+        "strength": "normal"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Look, the moon is shining through the window now.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "child"
+        },
+        "text": "I still miss everyone, but I feel warmer and braver.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "cat"
+        },
+        "text": "Then we will sing again tomorrow, together.",
+        "recording": null
+       },
+       {
+        "type": "particles",
+        "kind": "custom",
+        "from": {
+         "type": "role",
+         "role": "cat"
+        },
+        "to": null,
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": {
+         "preset": "particles.hearts",
+         "shape": "star",
+         "sprite": null,
+         "colours": [],
+         "source": "target",
+         "speed": 160.0,
+         "directionDeg": null,
+         "rate": 20.0,
+         "reach": 400.0,
+         "lifetime": null,
+         "spread": 30.0,
+         "gravity": 0.0,
+         "size": 36.0,
+         "spin": 1.0,
+         "burst": false,
+         "durationMs": null
+        }
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "child"
+        },
+        "text": "Happy birthday to us, in our cozy kitchen tonight.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": "child",
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "none",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "normal",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -30,12 +30,12 @@ import 'ai_scan_eval.dart' show RecordingClient;
 
 /// The sample stories translated.
 const translationSamples = [
-  'sample-story-owl-de',
-  'sample-story-cat-de',
-  'sample-story-magic-de',
-  'sample-story-owl-en',
-  'sample-story-meadow-en',
-  'sample-story-room-en',
+  'sample-story-elephant-de',
+  'sample-story-dog-de',
+  'sample-story-spell-de',
+  'sample-story-elephant-en',
+  'sample-story-knights-en',
+  'sample-story-kitchen-en',
 ];
 
 /// The German figure names of the two English stories (Decision 8), with the English words

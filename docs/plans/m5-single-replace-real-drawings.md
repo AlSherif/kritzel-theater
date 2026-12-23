@@ -586,3 +586,12 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   animations off; suite APK built once, each file by `flutter drive --use-application-binary`): scan, segmentation,
   cut_out_model, review, plates, one_tap_story, stage_preview, stage_sets_from_image, wide_stage_sets: 9 passed
   (20–124 s each). CI runs phone and tablet.
+- T5 done: sample pack 2 in `assets/samples/` (pack-1 files removed by the tool's clean write): 8 drawings (69
+  cut-outs; the boats keep 10 of 11 findings), 9 stage sets, 22 stories, home story `sample-story-knights-{de,en}`;
+  16 MB (pack 1: 11 MB; the eight photos are larger and hold more figures). Writer Muse Ember 1.1 at low: run 1 27
+  requests, 0.0358 USD, voyage-de `AuthorInvalid` once; its retry (`KRITZEL_SAMPLES_ONLY`) 1 request, 0.0013 USD,
+  valid. Privacy count 0 in both. **Spent so far 0.0495 USD.** Answers and raw responses in
+  `../kritzel-theater-evaldata/samples-2/`. Privacy check: the eight contact sheets read (only made-up pictures) and
+  `texts.txt` (no pack-1 or real names, nothing from the old stories). Polish: English role names for five English
+  stories whose writer kept the German scan names (knights, dog, robots, kitchen, spell); no line changed; the unused
+  `_line` helper removed. `sample_pack_build_test` and `test/app/` pass.
