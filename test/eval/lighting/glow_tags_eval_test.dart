@@ -18,7 +18,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/imaging/opencv_ai
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 import '../ai_scan_eval.dart' show CallRecord, RecordingClient;
 import 'glow_tags.dart';
 import 'light_tags.dart' show lightRawDir;

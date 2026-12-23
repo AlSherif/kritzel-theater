@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'free_models_eval.dart';
 import 'story_eval.dart';

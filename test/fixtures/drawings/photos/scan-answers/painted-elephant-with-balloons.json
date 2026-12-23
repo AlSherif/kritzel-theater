@@ -1,0 +1,498 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "painted-elephant-with-balloons",
+  "latencyMs": 2460,
+  "costUsd": 0.00051409,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4010,
+  "outputTokens": 1137,
+  "reasoningTokens": 238,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "im Freien unter der Sonne",
+      "stageSetTitle": "Elefant mit Luftballons",
+      "summary": "Ein blauer Elefant steht auf einer braunen Linie und hält mit seinem Rüssel einen roten Luftballon. Daneben schweben ein gelber und ein blauer Luftballon, oben strahlt die gelbe Sonne und links unten wächst grünes Gras.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "bright"
+        ],
+        "setting": [
+          "outdoors"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "playful"
+        ],
+        "technique": [
+          "crayon",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "animals",
+          "friendship",
+          "celebration"
+        ]
+      },
+      "title": "Elefant mit Luftballons"
+    },
+    "figures": [
+      {
+        "box": [
+          0.155,
+          0.22,
+          0.93,
+          0.87
+        ],
+        "colours": [
+          "blue",
+          "grey",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "der blaue Elefant",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "Ein großer blauer Elefant mit rundem Körper, vier Beinen und einem nach oben gebogenen Rüssel. Er lächelt, hat ein schwarzes Auge und hält einen roten Luftballon fest.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful",
+            "gentle",
+            "playful"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "elephant"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_right",
+        "what": "blauer Elefant"
+      },
+      {
+        "box": [
+          0.77,
+          0.03,
+          0.94,
+          0.24
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "roter Ballon",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Ein großer roter Luftballon oben rechts, den der Elefant mit dem Rüssel hält.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "roter Luftballon"
+      },
+      {
+        "box": [
+          0.115,
+          0.105,
+          0.27,
+          0.485
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "gelber Ballon",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Ein gelber Luftballon mit einer langen schwarzen Schnur, der links oben in der Luft schwebt.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "gelber Luftballon"
+      },
+      {
+        "box": [
+          0.36,
+          0.01,
+          0.5,
+          0.275
+        ],
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "blauer Ballon",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "Ein blauer Luftballon mit einer schwarzen Schnur, der oben in der Mitte schwebt.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "blauer Luftballon"
+      },
+      {
+        "box": [
+          0.565,
+          0.0,
+          0.87,
+          0.105
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine gelbe Sonne oben rechts mit kurzen Strahlen rund um die runde Scheibe.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden",
+            "warm"
+          ],
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "gelbe Sonne"
+      },
+      {
+        "box": [
+          0.085,
+          0.685,
+          0.235,
+          0.885
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Gras",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Ein paar grüne Grashalme links unten, die auf der braunen Bodenlinie stehen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "grass"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "none",
+        "what": "grüne Grashalme"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00051409,
+    "language": "de",
+    "drawing": {
+      "title": "Elefant mit Luftballons",
+      "summary": "Ein blauer Elefant steht auf einer braunen Linie und hält mit seinem Rüssel einen roten Luftballon. Daneben schweben ein gelber und ein blauer Luftballon, oben strahlt die gelbe Sonne und links unten wächst grünes Gras.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:cute",
+        "mood:bright",
+        "theme:animals",
+        "theme:friendship",
+        "theme:celebration",
+        "setting:outdoors",
+        "technique:crayon",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Elefant mit Luftballons",
+      "setting": "im Freien unter der Sonne"
+    },
+    "figures": [
+      {
+        "box": [
+          0.155,
+          0.22,
+          0.93,
+          0.87
+        ],
+        "what": "blauer Elefant",
+        "name": "der blaue Elefant",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "grey",
+          "red"
+        ],
+        "summary": "Ein großer blauer Elefant mit rundem Körper, vier Beinen und einem nach oben gebogenen Rüssel. Er lächelt, hat ein schwarzes Auge und hält einen roten Luftballon fest.",
+        "tags": [
+          "kind:animal",
+          "kind:elephant",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:friendly",
+          "character:friendly",
+          "character:cheerful",
+          "character:gentle",
+          "character:playful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.77,
+          0.03,
+          0.94,
+          0.24
+        ],
+        "what": "roter Luftballon",
+        "name": "roter Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein großer roter Luftballon oben rechts, den der Elefant mit dem Rüssel hält.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.115,
+          0.105,
+          0.27,
+          0.485
+        ],
+        "what": "gelber Luftballon",
+        "name": "gelber Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "Ein gelber Luftballon mit einer langen schwarzen Schnur, der links oben in der Luft schwebt.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.36,
+          0.01,
+          0.5,
+          0.275
+        ],
+        "what": "blauer Luftballon",
+        "name": "blauer Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "Ein blauer Luftballon mit einer schwarzen Schnur, der oben in der Mitte schwebt.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.565,
+          0.0,
+          0.87,
+          0.105
+        ],
+        "what": "gelbe Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Eine gelbe Sonne oben rechts mit kurzen Strahlen rund um die runde Scheibe.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "pose:floating",
+          "light:sun",
+          "glow:golden",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.085,
+          0.685,
+          0.235,
+          0.885
+        ],
+        "what": "grüne Grashalme",
+        "name": "das Gras",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "Ein paar grüne Grashalme links unten, die auf der braunen Bodenlinie stehen.",
+        "tags": [
+          "kind:plant",
+          "kind:grass",
+          "form:long",
+          "form:thin",
+          "mood:calm",
+          "mood:cheerful",
+          "pose:growing"
+        ]
+      }
+    ]
+  }
+}

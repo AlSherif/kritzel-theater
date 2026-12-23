@@ -3,7 +3,7 @@
 // The cut assist (plan ai-cut-assist) measured offline on the six real photos: the local presort
 // alone against the presort with the AI scan's recorded answers (`docs/evaluations/ai-scan/`, no
 // network). Actors and items at ideal (box IoU ≥ 0.7) and acceptable (≥ 0.6), each without
-// holding another actor's or item's seed (`test/support/real_photos.dart`). The table goes to
+// holding another actor's or item's seed (`test/support/test_photos.dart`). The table goes to
 // `build/eval/cut-assist.md` and, by hand, into `docs/evaluations/ai-scan.md` ("Cut assist").
 
 import 'dart:convert';
@@ -21,7 +21,7 @@ import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 import '../../../support/sync_cutter.dart';
 
 /// The recorded answers measured: the confirmed default first (asserted), then the other

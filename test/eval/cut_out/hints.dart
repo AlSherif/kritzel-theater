@@ -17,7 +17,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
     show NormRect;
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 
-import '../../support/real_photos.dart';
+import '../../support/test_photos.dart';
 
 /// Where the hint answers are recorded, per model.
 const hintsRawDir = 'docs/evaluations/cut-out-quality/raw';

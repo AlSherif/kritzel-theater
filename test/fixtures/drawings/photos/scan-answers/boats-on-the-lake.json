@@ -1,0 +1,877 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "boats-on-the-lake",
+  "latencyMs": 3905,
+  "costUsd": 0.00076448,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3772,
+  "outputTokens": 1900,
+  "reasoningTokens": 365,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "am Meer mit Booten, Ente und Fisch",
+      "stageSetTitle": "Ein Tag auf dem Meer",
+      "summary": "Auf dem blauen Meer fahren ein Segelboot, ein großes Schiff und ein Ruderboot mit einem Kind. Eine Ente, ein Fisch und eine Boje schwimmen im Wasser, während eine Möwe am Himmel fliegt. Am Ufer steht ein Leuchtturm, und die Sonne scheint.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "bright",
+          "calm"
+        ],
+        "setting": [
+          "sea",
+          "beach",
+          "harbour"
+        ],
+        "style": [
+          "cute",
+          "colourful",
+          "simple",
+          "scribbly",
+          "playful"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ],
+        "theme": [
+          "sea",
+          "boats",
+          "animals",
+          "holiday"
+        ]
+      },
+      "title": "Boote auf dem Meer"
+    },
+    "figures": [
+      {
+        "box": [
+          0.11,
+          0.335,
+          0.325,
+          0.635
+        ],
+        "colours": [
+          "red",
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Segelboot",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "Ein Segelboot mit rotem Rumpf und gelbem Segel und kleiner Flagge am Mast.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "sailing boat"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "side_right",
+        "what": "Segelboot mit gelbem Segel"
+      },
+      {
+        "box": [
+          0.645,
+          0.315,
+          0.93,
+          0.545
+        ],
+        "colours": [
+          "blue",
+          "red",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "das große Schiff",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "Ein großes Schiff mit blauem Rumpf, weißen Fenstern und zwei rot gestreiften Schornsteinen mit Rauchkringeln.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "ship"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "proud"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "side_right",
+        "what": "großes Dampfschiff"
+      },
+      {
+        "box": [
+          0.395,
+          0.735,
+          0.67,
+          0.895
+        ],
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "das Ruderboot",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "Ein braunes Ruderboot mit zwei Rudern an den Seiten.",
+        "tags": {
+          "character": [],
+          "form": [
+            "wide"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "rowing boat"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "side_left",
+        "what": "braunes Ruderboot mit Rudern"
+      },
+      {
+        "box": [
+          0.5,
+          0.62,
+          0.565,
+          0.76
+        ],
+        "colours": [
+          "green",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Ruderer",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein lächelndes Strichmännchen mit grünem Hemd sitzt im Ruderboot und hält die Ruder.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "lächelndes Kind im Boot"
+      },
+      {
+        "box": [
+          0.215,
+          0.79,
+          0.375,
+          0.905
+        ],
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die Ente",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Eine gelbe Ente mit orangefarbenem Schnabel schwimmt auf dem Wasser.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "gentle"
+          ],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "duck",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "cheerful",
+            "calm"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_left",
+        "what": "gelbe Ente"
+      },
+      {
+        "box": [
+          0.765,
+          0.745,
+          0.86,
+          0.815
+        ],
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Fisch",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein orange gestreifter Fisch mit Schwanzflosse schwimmt nach links.",
+        "tags": {
+          "character": [
+            "curious",
+            "gentle"
+          ],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "cheerful"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_left",
+        "what": "orange gestreifter Fisch"
+      },
+      {
+        "box": [
+          0.01,
+          0.035,
+          0.105,
+          0.305
+        ],
+        "colours": [
+          "red",
+          "white",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "der Leuchtturm",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Ein hoher Leuchtturm mit roten Streifen leuchtet mit gelben Strahlen nach beiden Seiten.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ],
+          "kind": [
+            "building",
+            "lighthouse"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "bright",
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "Leuchtturm mit Licht"
+      },
+      {
+        "box": [
+          0.835,
+          0.0,
+          0.995,
+          0.21
+        ],
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine gelbe Sonne mit Strahlen rundherum oben rechts am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ],
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "gelbe Sonne mit Strahlen"
+      },
+      {
+        "box": [
+          0.095,
+          0.05,
+          0.28,
+          0.18
+        ],
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Wolke",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Eine blaue Wolke mit geschwungener Form am Himmel links.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved",
+            "wide"
+          ],
+          "glow": [],
+          "kind": [
+            "nature",
+            "cloud"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "blaue Wolke"
+      },
+      {
+        "box": [
+          0.355,
+          0.05,
+          0.535,
+          0.155
+        ],
+        "colours": [
+          "black",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "die Möwe",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein Vogel mit ausgebreiteten Flügeln und kleinem orangefarbenem Schnabel fliegt in der Luft.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively"
+          ],
+          "form": [
+            "curved"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird",
+            "seagull"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ]
+        },
+        "view": "front",
+        "what": "fliegender Vogel"
+      },
+      {
+        "box": [
+          0.345,
+          0.635,
+          0.415,
+          0.745
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die Boje",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Eine kleine Boje mit roter Unterseite und einem Stiel mit Kugel oben schwimmt im Wasser.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "object",
+            "buoy"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "front",
+        "what": "kleine Boje im Wasser"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00076448,
+    "language": "de",
+    "drawing": {
+      "title": "Boote auf dem Meer",
+      "summary": "Auf dem blauen Meer fahren ein Segelboot, ein großes Schiff und ein Ruderboot mit einem Kind. Eine Ente, ein Fisch und eine Boje schwimmen im Wasser, während eine Möwe am Himmel fliegt. Am Ufer steht ein Leuchtturm, und die Sonne scheint.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "style:simple",
+        "style:scribbly",
+        "style:playful",
+        "mood:cheerful",
+        "mood:cute",
+        "mood:bright",
+        "mood:calm",
+        "theme:sea",
+        "theme:boats",
+        "theme:animals",
+        "theme:holiday",
+        "setting:sea",
+        "setting:beach",
+        "setting:harbour",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Ein Tag auf dem Meer",
+      "setting": "am Meer mit Booten, Ente und Fisch"
+    },
+    "figures": [
+      {
+        "box": [
+          0.11,
+          0.335,
+          0.325,
+          0.635
+        ],
+        "what": "Segelboot mit gelbem Segel",
+        "name": "das Segelboot",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "black"
+        ],
+        "summary": "Ein Segelboot mit rotem Rumpf und gelbem Segel und kleiner Flagge am Mast.",
+        "tags": [
+          "kind:vehicle",
+          "kind:sailing boat",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:calm",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.645,
+          0.315,
+          0.93,
+          0.545
+        ],
+        "what": "großes Dampfschiff",
+        "name": "das große Schiff",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "red",
+          "white"
+        ],
+        "summary": "Ein großes Schiff mit blauem Rumpf, weißen Fenstern und zwei rot gestreiften Schornsteinen mit Rauchkringeln.",
+        "tags": [
+          "kind:vehicle",
+          "kind:ship",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:proud",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.395,
+          0.735,
+          0.67,
+          0.895
+        ],
+        "what": "braunes Ruderboot mit Rudern",
+        "name": "das Ruderboot",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "Ein braunes Ruderboot mit zwei Rudern an den Seiten.",
+        "tags": [
+          "kind:vehicle",
+          "kind:rowing boat",
+          "form:wide",
+          "mood:cheerful",
+          "mood:calm",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.5,
+          0.62,
+          0.565,
+          0.76
+        ],
+        "what": "lächelndes Kind im Boot",
+        "name": "der Ruderer",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "Ein lächelndes Strichmännchen mit grünem Hemd sitzt im Ruderboot und hält die Ruder.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.215,
+          0.79,
+          0.375,
+          0.905
+        ],
+        "what": "gelbe Ente",
+        "name": "die Ente",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine gelbe Ente mit orangefarbenem Schnabel schwimmt auf dem Wasser.",
+        "tags": [
+          "kind:animal",
+          "kind:duck",
+          "kind:bird",
+          "form:oval",
+          "mood:cute",
+          "mood:cheerful",
+          "mood:calm",
+          "character:cheerful",
+          "character:gentle",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.765,
+          0.745,
+          0.86,
+          0.815
+        ],
+        "what": "orange gestreifter Fisch",
+        "name": "der Fisch",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "Ein orange gestreifter Fisch mit Schwanzflosse schwimmt nach links.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "mood:cute",
+          "mood:cheerful",
+          "character:curious",
+          "character:gentle",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.01,
+          0.035,
+          0.105,
+          0.305
+        ],
+        "what": "Leuchtturm mit Licht",
+        "name": "der Leuchtturm",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "white",
+          "yellow"
+        ],
+        "summary": "Ein hoher Leuchtturm mit roten Streifen leuchtet mit gelben Strahlen nach beiden Seiten.",
+        "tags": [
+          "kind:building",
+          "kind:lighthouse",
+          "form:long",
+          "form:thin",
+          "mood:bright",
+          "mood:calm",
+          "pose:standing",
+          "light:lamp",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.835,
+          0.0,
+          0.995,
+          0.21
+        ],
+        "what": "gelbe Sonne mit Strahlen",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine gelbe Sonne mit Strahlen rundherum oben rechts am Himmel.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "light:sun",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.095,
+          0.05,
+          0.28,
+          0.18
+        ],
+        "what": "blaue Wolke",
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine blaue Wolke mit geschwungener Form am Himmel links.",
+        "tags": [
+          "kind:nature",
+          "kind:cloud",
+          "form:curved",
+          "form:wide",
+          "mood:calm",
+          "mood:dreamy",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.355,
+          0.05,
+          0.535,
+          0.155
+        ],
+        "what": "fliegender Vogel",
+        "name": "die Möwe",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "orange"
+        ],
+        "summary": "Ein Vogel mit ausgebreiteten Flügeln und kleinem orangefarbenem Schnabel fliegt in der Luft.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "kind:seagull",
+          "form:curved",
+          "mood:cheerful",
+          "mood:curious",
+          "character:cheerful",
+          "character:lively",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.345,
+          0.635,
+          0.415,
+          0.745
+        ],
+        "what": "kleine Boje im Wasser",
+        "name": "die Boje",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Eine kleine Boje mit roter Unterseite und einem Stiel mit Kugel oben schwimmt im Wasser.",
+        "tags": [
+          "kind:object",
+          "kind:buoy",
+          "form:triangular",
+          "mood:calm",
+          "mood:cute",
+          "pose:floating"
+        ]
+      }
+    ]
+  }
+}

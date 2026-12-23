@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The cut-out quality spike (plan cut-out-quality-spike): the whole-figure check
-// (`test/support/real_photos.dart`, README "Whole-figure check") on the 18 actors of the six real
+// (`test/support/test_photos.dart`, README "Whole-figure check") on the 18 actors of the six real
 // photos, for today's paths (Decision 4) and the measured improvements (Decisions 5, 6). Offline:
 // recorded scan answers, recorded hint answers and masks a promptable model wrote beforehand
 // (`build/eval/cut-out/sam/`, skipped when missing). The table goes to
@@ -34,7 +34,7 @@ import '../../../eval/cut_out/overlays.dart';
 import '../../../eval/cut_out/recorded_model.dart';
 import '../../../eval/cut_out/repair.dart';
 import '../../../eval/cut_out/sam_masks.dart';
-import '../../../support/real_photos.dart';
+import '../../../support/test_photos.dart';
 
 final _details = Platform.environment['KRITZEL_EVAL_DETAILS'] == '1';
 
@@ -442,7 +442,7 @@ void main() {
         reason: 'the model path\'s sprites: every actor whole');
   },
       skip: defaultMissing && _answers == null
-          ? 'the default model\'s recorded answers are missing ($recordedDir)'
+          ? 'the default model\'s recorded answers are missing ($scanAnswersDir)'
           : false,
       timeout: const Timeout(Duration(minutes: 5)));
 }

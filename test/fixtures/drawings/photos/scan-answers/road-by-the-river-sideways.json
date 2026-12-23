@@ -1,0 +1,1076 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "road-by-the-river-sideways",
+  "latencyMs": 7113,
+  "costUsd": 0.00108144,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3975,
+  "outputTokens": 2765,
+  "reasoningTokens": 357,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Sonne",
+        "box": [
+          0.88,
+          0.005,
+          1.0,
+          0.21
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Die Sonne ist oben rechts gelb ausgemalt und hat kurze Strahlen.",
+        "tags": {
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "golden"
+          ]
+        }
+      },
+      {
+        "what": "Wolke",
+        "box": [
+          0.005,
+          0.05,
+          0.215,
+          0.18
+        ],
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Oben links ist eine große weiße Wolke nur mit schwarzer Linie gezeichnet.",
+        "tags": {
+          "kind": [
+            "nature",
+            "cloud"
+          ],
+          "form": [
+            "oval",
+            "wide"
+          ],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Vogel mit langem Schnabel",
+        "box": [
+          0.23,
+          0.03,
+          0.485,
+          0.15
+        ],
+        "name": "Herr Storch",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein Vogel fliegt mit ausgebreitetem Flügel nach links und hat einen orangefarbenen Schnabel.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "gentle"
+          ],
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Kuh",
+        "box": [
+          0.065,
+          0.32,
+          0.335,
+          0.535
+        ],
+        "name": "die Kuh",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "black",
+          "pink"
+        ],
+        "summary": "Links steht eine große Kuh von der Seite mit Beinen, Kopf und ein paar schwarzen Flecken.",
+        "tags": {
+          "kind": [
+            "animal",
+            "cow"
+          ],
+          "form": [
+            "oval",
+            "wide"
+          ],
+          "mood": [
+            "calm",
+            "friendly"
+          ],
+          "character": [
+            "calm",
+            "gentle"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Schaf",
+        "box": [
+          0.4,
+          0.395,
+          0.54,
+          0.53
+        ],
+        "name": "das Schaf",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "In der Mitte steht ein kleines weißes Schaf mit rundem Kopf und Beinen.",
+        "tags": {
+          "kind": [
+            "animal",
+            "sheep"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "character": [
+            "gentle",
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Baum",
+        "box": [
+          0.595,
+          0.115,
+          0.795,
+          0.49
+        ],
+        "name": "der Baum",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "Rechts steht ein Baum mit grüner runder Krone und braunem Stamm.",
+        "tags": {
+          "kind": [
+            "plant",
+            "tree"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "standing",
+            "growing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "grüner Traktor",
+        "box": [
+          0.225,
+          0.505,
+          0.41,
+          0.71
+        ],
+        "name": "der Traktor",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "Auf der Straße steht ein grüner Traktor mit einem kleinen und einem großen Rad.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "tractor"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "roter und blauer Wagen",
+        "box": [
+          0.655,
+          0.49,
+          0.905,
+          0.695
+        ],
+        "name": "der rote Wagen",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "blue",
+          "white"
+        ],
+        "summary": "Rechts auf der Straße ist ein Wagen mit rotem und blauem Teil und drei runden Rädern.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "car"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Kind am Straßenrand",
+        "box": [
+          0.928,
+          0.585,
+          0.975,
+          0.78
+        ],
+        "name": "das Kind",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "blue"
+        ],
+        "summary": "Ganz rechts steht ein kleines Kind von vorne mit lächelndem Gesicht.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Boot mit zwei Kindern",
+        "box": [
+          0.2,
+          0.808,
+          0.545,
+          0.99
+        ],
+        "name": "das Boot",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "orange",
+          "brown"
+        ],
+        "summary": "Unten fährt ein orangefarbenes langes Boot auf dem Wasser.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "boat"
+          ],
+          "form": [
+            "long",
+            "curved"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Kind im Boot links",
+        "box": [
+          0.275,
+          0.808,
+          0.33,
+          0.935
+        ],
+        "name": "ein Kind",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "Links im Boot sitzt ein lächelndes Kind in einem grünen Oberteil.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "sitting",
+            "held"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Kind im Boot rechts",
+        "box": [
+          0.388,
+          0.808,
+          0.438,
+          0.93
+        ],
+        "name": "ein zweites Kind",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "summary": "Rechts im Boot sitzt ein lächelndes Kind in einem lila gestreiften Oberteil.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "sitting",
+            "held"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Ente",
+        "box": [
+          0.605,
+          0.868,
+          0.745,
+          0.972
+        ],
+        "name": "die Ente",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "orange"
+        ],
+        "summary": "Im Wasser schwimmt eine braune Ente mit orangefarbenem Schnabel nach links.",
+        "tags": {
+          "kind": [
+            "animal",
+            "duck"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "zwei Entenküken",
+        "box": [
+          0.73,
+          0.915,
+          0.865,
+          0.978
+        ],
+        "name": "die Küken",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "white"
+        ],
+        "summary": "Hinter der Ente schwimmen zwei kleine gelbe Entenküken im Wasser.",
+        "tags": {
+          "kind": [
+            "animal",
+            "duckling"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "cute",
+            "cheerful"
+          ],
+          "character": [
+            "curious",
+            "playful"
+          ],
+          "pose": [
+            "swimming"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Auf dem Land und am Wasser",
+      "summary": "Die Zeichnung zeigt eine Landschaft mit Sonne, Wolke, einem fliegenden Vogel, Kuh, Schaf und Baum. Darunter fahren Fahrzeuge auf einer Straße, und unten sind Kinder in einem Boot und Enten auf dem Wasser.",
+      "tags": {
+        "theme": [
+          "nature",
+          "animals",
+          "family"
+        ],
+        "setting": [
+          "meadow",
+          "river",
+          "road"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "playful"
+        ],
+        "mood": [
+          "cheerful",
+          "calm",
+          "bright"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "pencil"
+        ]
+      },
+      "stageSetTitle": "Ein Tag auf dem Land",
+      "setting": "eine Wiese mit Straße und Fluss an einem sonnigen Tag"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00108144,
+    "language": "de",
+    "drawing": {
+      "title": "Auf dem Land und am Wasser",
+      "summary": "Die Zeichnung zeigt eine Landschaft mit Sonne, Wolke, einem fliegenden Vogel, Kuh, Schaf und Baum. Darunter fahren Fahrzeuge auf einer Straße, und unten sind Kinder in einem Boot und Enten auf dem Wasser.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:calm",
+        "mood:bright",
+        "theme:nature",
+        "theme:animals",
+        "theme:family",
+        "setting:meadow",
+        "setting:river",
+        "setting:road",
+        "technique:coloured_pencil",
+        "technique:pencil"
+      ],
+      "stageSetTitle": "Ein Tag auf dem Land",
+      "setting": "eine Wiese mit Straße und Fluss an einem sonnigen Tag"
+    },
+    "figures": [
+      {
+        "box": [
+          0.88,
+          0.005,
+          1.0,
+          0.21
+        ],
+        "what": "Sonne",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Die Sonne ist oben rechts gelb ausgemalt und hat kurze Strahlen.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "light:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.005,
+          0.05,
+          0.215,
+          0.18
+        ],
+        "what": "Wolke",
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "Oben links ist eine große weiße Wolke nur mit schwarzer Linie gezeichnet.",
+        "tags": [
+          "kind:nature",
+          "kind:cloud",
+          "form:oval",
+          "form:wide",
+          "mood:calm",
+          "mood:gentle",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.23,
+          0.03,
+          0.485,
+          0.15
+        ],
+        "what": "Vogel mit langem Schnabel",
+        "name": "Herr Storch",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "white",
+          "orange",
+          "black"
+        ],
+        "summary": "Ein Vogel fliegt mit ausgebreitetem Flügel nach links und hat einen orangefarbenen Schnabel.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:oval",
+          "mood:cheerful",
+          "mood:gentle",
+          "character:friendly",
+          "character:curious",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.065,
+          0.32,
+          0.335,
+          0.535
+        ],
+        "what": "Kuh",
+        "name": "die Kuh",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "black",
+          "pink"
+        ],
+        "summary": "Links steht eine große Kuh von der Seite mit Beinen, Kopf und ein paar schwarzen Flecken.",
+        "tags": [
+          "kind:animal",
+          "kind:cow",
+          "form:oval",
+          "form:wide",
+          "mood:calm",
+          "mood:friendly",
+          "character:calm",
+          "character:gentle",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.395,
+          0.54,
+          0.53
+        ],
+        "what": "Schaf",
+        "name": "das Schaf",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "In der Mitte steht ein kleines weißes Schaf mit rundem Kopf und Beinen.",
+        "tags": [
+          "kind:animal",
+          "kind:sheep",
+          "form:round",
+          "form:oval",
+          "mood:calm",
+          "mood:cute",
+          "character:gentle",
+          "character:calm",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.595,
+          0.115,
+          0.795,
+          0.49
+        ],
+        "what": "Baum",
+        "name": "der Baum",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "Rechts steht ein Baum mit grüner runder Krone und braunem Stamm.",
+        "tags": [
+          "kind:plant",
+          "kind:tree",
+          "form:round",
+          "mood:calm",
+          "mood:cheerful",
+          "pose:standing",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.225,
+          0.505,
+          0.41,
+          0.71
+        ],
+        "what": "grüner Traktor",
+        "name": "der Traktor",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "Auf der Straße steht ein grüner Traktor mit einem kleinen und einem großen Rad.",
+        "tags": [
+          "kind:vehicle",
+          "kind:tractor",
+          "form:rectangular",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.655,
+          0.49,
+          0.905,
+          0.695
+        ],
+        "what": "roter und blauer Wagen",
+        "name": "der rote Wagen",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "blue",
+          "white"
+        ],
+        "summary": "Rechts auf der Straße ist ein Wagen mit rotem und blauem Teil und drei runden Rädern.",
+        "tags": [
+          "kind:vehicle",
+          "kind:car",
+          "form:rectangular",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.928,
+          0.585,
+          0.975,
+          0.78
+        ],
+        "what": "Kind am Straßenrand",
+        "name": "das Kind",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "blue"
+        ],
+        "summary": "Ganz rechts steht ein kleines Kind von vorne mit lächelndem Gesicht.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.808,
+          0.545,
+          0.99
+        ],
+        "what": "Boot mit zwei Kindern",
+        "name": "das Boot",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "orange",
+          "brown"
+        ],
+        "summary": "Unten fährt ein orangefarbenes langes Boot auf dem Wasser.",
+        "tags": [
+          "kind:vehicle",
+          "kind:boat",
+          "form:long",
+          "form:curved",
+          "mood:cheerful",
+          "mood:calm",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.275,
+          0.808,
+          0.33,
+          0.935
+        ],
+        "what": "Kind im Boot links",
+        "name": "ein Kind",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "Links im Boot sitzt ein lächelndes Kind in einem grünen Oberteil.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "mood:calm",
+          "character:cheerful",
+          "character:friendly",
+          "pose:sitting",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.388,
+          0.808,
+          0.438,
+          0.93
+        ],
+        "what": "Kind im Boot rechts",
+        "name": "ein zweites Kind",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "summary": "Rechts im Boot sitzt ein lächelndes Kind in einem lila gestreiften Oberteil.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "mood:calm",
+          "character:cheerful",
+          "character:friendly",
+          "pose:sitting",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.605,
+          0.868,
+          0.745,
+          0.972
+        ],
+        "what": "Ente",
+        "name": "die Ente",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "orange"
+        ],
+        "summary": "Im Wasser schwimmt eine braune Ente mit orangefarbenem Schnabel nach links.",
+        "tags": [
+          "kind:animal",
+          "kind:duck",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "character:curious",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.73,
+          0.915,
+          0.865,
+          0.978
+        ],
+        "what": "zwei Entenküken",
+        "name": "die Küken",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "white"
+        ],
+        "summary": "Hinter der Ente schwimmen zwei kleine gelbe Entenküken im Wasser.",
+        "tags": [
+          "kind:animal",
+          "kind:duckling",
+          "form:round",
+          "form:oval",
+          "mood:cute",
+          "mood:cheerful",
+          "character:curious",
+          "character:playful",
+          "pose:swimming"
+        ]
+      }
+    ]
+  }
+}

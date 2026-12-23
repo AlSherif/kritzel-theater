@@ -1,0 +1,935 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "birthday-table",
+  "latencyMs": 6504,
+  "costUsd": 0.00086954,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3792,
+  "outputTokens": 1726,
+  "reasoningTokens": 51,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Kind mit rotem Partyhut",
+        "box": [
+          0.21,
+          0.26,
+          0.41,
+          0.66
+        ],
+        "name": "Kind in Grün",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "red",
+          "white"
+        ],
+        "summary": "Ein Kind mit rundem Kopf, rotem Partyhut und grün gestreiftem Körper steht hinter dem Tisch und winkt mit einem Arm.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "surprised"
+          ],
+          "character": [
+            "cheerful",
+            "lively"
+          ],
+          "pose": [
+            "waving",
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Kind mit gelbem Partyhut",
+        "box": [
+          0.61,
+          0.26,
+          0.8,
+          0.65
+        ],
+        "name": "Kind in Lila",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "yellow",
+          "white"
+        ],
+        "summary": "Ein Kind mit gelbem Partyhut und lila gestreiftem Körper steht hinter dem Tisch, streckt die Zunge heraus und hebt einen Arm.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "funny"
+          ],
+          "character": [
+            "cheeky",
+            "cheerful"
+          ],
+          "pose": [
+            "waving",
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Mädchen mit blauem Partyhut",
+        "box": [
+          0.0,
+          0.51,
+          0.16,
+          1.0
+        ],
+        "name": "Kind in Rosa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "blue",
+          "yellow"
+        ],
+        "summary": "Links ist ein Kind mit blauem Partyhut, gelben Haaren und rosa gestreiftem Kleid zu sehen.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "pose": [
+            "standing",
+            "arms_out"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Kind mit grünem Partyhut",
+        "box": [
+          0.88,
+          0.49,
+          1.0,
+          0.97
+        ],
+        "name": "Kind in Orange",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "green",
+          "white"
+        ],
+        "summary": "Rechts steht ein Kind mit grünem Partyhut und orangefarbenem Körper, es lächelt mit sichtbaren Zähnen.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Hund unter dem Tisch",
+        "box": [
+          0.39,
+          0.78,
+          0.62,
+          0.99
+        ],
+        "name": "der Hund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white",
+          "pink"
+        ],
+        "summary": "Ein brauner Hund mit Ohren und heraushängender Zunge steht unter dem Tisch und schaut nach vorne.",
+        "tags": {
+          "kind": [
+            "animal",
+            "dog"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "cheerful",
+            "curious"
+          ],
+          "character": [
+            "friendly",
+            "curious",
+            "cuddly"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Geburtstagskuchen mit Kerzen",
+        "box": [
+          0.43,
+          0.46,
+          0.6,
+          0.66
+        ],
+        "name": "die Geburtstagstorte",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "yellow",
+          "blue"
+        ],
+        "summary": "Ein rosa Kuchen mit Wellenlinie und fünf brennenden Kerzen mit gelben Flammen steht auf dem Tisch.",
+        "tags": {
+          "kind": [
+            "food",
+            "cake"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "candle"
+          ],
+          "glow": [
+            "warm"
+          ]
+        }
+      },
+      {
+        "what": "roter Luftballon",
+        "box": [
+          0.09,
+          0.24,
+          0.19,
+          0.54
+        ],
+        "name": "roter Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein roter Luftballon mit Schnur schwebt links über dem Kind.",
+        "tags": {
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "gelber Luftballon",
+        "box": [
+          0.46,
+          0.23,
+          0.57,
+          0.49
+        ],
+        "name": "gelber Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelber Luftballon mit Schnur schwebt über der Geburtstagstorte.",
+        "tags": {
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "form": [
+            "round",
+            "irregular"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "blauer Luftballon",
+        "box": [
+          0.8,
+          0.21,
+          0.9,
+          0.51
+        ],
+        "name": "blauer Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein blauer Luftballon mit Schnur schwebt rechts über dem Tisch.",
+        "tags": {
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Tisch",
+        "box": [
+          0.12,
+          0.63,
+          0.9,
+          1.0
+        ],
+        "name": "der Tisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein langer brauner Tisch mit zwei Beinen steht in der Mitte, darauf stehen Kuchen, Geschenk und Becher.",
+        "tags": {
+          "kind": [
+            "furniture",
+            "table"
+          ],
+          "form": [
+            "rectangular",
+            "long",
+            "wide"
+          ],
+          "mood": [
+            "cosy"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Geschenk mit Schleife",
+        "box": [
+          0.75,
+          0.52,
+          0.84,
+          0.64
+        ],
+        "name": "das Geschenk",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "yellow"
+        ],
+        "summary": "Ein blaues Geschenk mit gelber Schleife steht rechts auf dem Tisch.",
+        "tags": {
+          "kind": [
+            "toy",
+            "gift"
+          ],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Wimpelkette oben",
+        "box": [
+          0.0,
+          0.02,
+          1.0,
+          0.22
+        ],
+        "name": "die Wimpelkette",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "blue",
+          "green"
+        ],
+        "summary": "Oben hängt eine Girlande mit vielen kleinen dreieckigen Wimpeln in Gelb, Blau, Grün, Lila und Orange.",
+        "tags": {
+          "kind": [
+            "decoration",
+            "bunting"
+          ],
+          "form": [
+            "triangular",
+            "long"
+          ],
+          "mood": [
+            "cheerful",
+            "bright",
+            "cute"
+          ],
+          "character": [],
+          "pose": [
+            "hanging"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Geburtstagsfeier mit Torte",
+      "summary": "Vier Kinder mit Partyhüten feiern um einen Tisch mit Geburtstagskuchen, Geschenk und Luftballons. Über dem Tisch hängt eine bunte Wimpelkette und unter dem Tisch steht ein Hund.",
+      "tags": {
+        "theme": [
+          "birthday",
+          "party",
+          "friendship",
+          "family"
+        ],
+        "setting": [
+          "party"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful"
+        ],
+        "mood": [
+          "cheerful",
+          "cute",
+          "bright",
+          "cosy"
+        ],
+        "technique": [
+          "felt_pen"
+        ]
+      },
+      "stageSetTitle": "Die Geburtstagsfeier",
+      "setting": "eine fröhliche Geburtstagsfeier mit Tisch, Torte und Luftballons"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00086954,
+    "language": "de",
+    "drawing": {
+      "title": "Geburtstagsfeier mit Torte",
+      "summary": "Vier Kinder mit Partyhüten feiern um einen Tisch mit Geburtstagskuchen, Geschenk und Luftballons. Über dem Tisch hängt eine bunte Wimpelkette und unter dem Tisch steht ein Hund.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:colourful",
+        "mood:cheerful",
+        "mood:cute",
+        "mood:bright",
+        "mood:cosy",
+        "theme:birthday",
+        "theme:party",
+        "theme:friendship",
+        "theme:family",
+        "setting:party",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Die Geburtstagsfeier",
+      "setting": "eine fröhliche Geburtstagsfeier mit Tisch, Torte und Luftballons"
+    },
+    "figures": [
+      {
+        "box": [
+          0.21,
+          0.26,
+          0.41,
+          0.66
+        ],
+        "what": "Kind mit rotem Partyhut",
+        "name": "Kind in Grün",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "red",
+          "white"
+        ],
+        "summary": "Ein Kind mit rundem Kopf, rotem Partyhut und grün gestreiftem Körper steht hinter dem Tisch und winkt mit einem Arm.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "mood:surprised",
+          "character:cheerful",
+          "character:lively",
+          "pose:waving",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.61,
+          0.26,
+          0.8,
+          0.65
+        ],
+        "what": "Kind mit gelbem Partyhut",
+        "name": "Kind in Lila",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "yellow",
+          "white"
+        ],
+        "summary": "Ein Kind mit gelbem Partyhut und lila gestreiftem Körper steht hinter dem Tisch, streckt die Zunge heraus und hebt einen Arm.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "mood:funny",
+          "character:cheeky",
+          "character:cheerful",
+          "pose:waving",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.51,
+          0.16,
+          1.0
+        ],
+        "what": "Mädchen mit blauem Partyhut",
+        "name": "Kind in Rosa",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "blue",
+          "yellow"
+        ],
+        "summary": "Links ist ein Kind mit blauem Partyhut, gelben Haaren und rosa gestreiftem Kleid zu sehen.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing",
+          "pose:arms_out"
+        ]
+      },
+      {
+        "box": [
+          0.88,
+          0.49,
+          1.0,
+          0.97
+        ],
+        "what": "Kind mit grünem Partyhut",
+        "name": "Kind in Orange",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "green",
+          "white"
+        ],
+        "summary": "Rechts steht ein Kind mit grünem Partyhut und orangefarbenem Körper, es lächelt mit sichtbaren Zähnen.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.78,
+          0.62,
+          0.99
+        ],
+        "what": "Hund unter dem Tisch",
+        "name": "der Hund",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "white",
+          "pink"
+        ],
+        "summary": "Ein brauner Hund mit Ohren und heraushängender Zunge steht unter dem Tisch und schaut nach vorne.",
+        "tags": [
+          "kind:animal",
+          "kind:dog",
+          "form:oval",
+          "form:round",
+          "mood:cute",
+          "mood:cheerful",
+          "mood:curious",
+          "character:friendly",
+          "character:curious",
+          "character:cuddly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.43,
+          0.46,
+          0.6,
+          0.66
+        ],
+        "what": "Geburtstagskuchen mit Kerzen",
+        "name": "die Geburtstagstorte",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "yellow",
+          "blue"
+        ],
+        "summary": "Ein rosa Kuchen mit Wellenlinie und fünf brennenden Kerzen mit gelben Flammen steht auf dem Tisch.",
+        "tags": [
+          "kind:food",
+          "kind:cake",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:bright",
+          "light:candle",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.09,
+          0.24,
+          0.19,
+          0.54
+        ],
+        "what": "roter Luftballon",
+        "name": "roter Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red"
+        ],
+        "summary": "Ein roter Luftballon mit Schnur schwebt links über dem Kind.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.46,
+          0.23,
+          0.57,
+          0.49
+        ],
+        "what": "gelber Luftballon",
+        "name": "gelber Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "Ein gelber Luftballon mit Schnur schwebt über der Geburtstagstorte.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:round",
+          "form:irregular",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.8,
+          0.21,
+          0.9,
+          0.51
+        ],
+        "what": "blauer Luftballon",
+        "name": "blauer Ballon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Ein blauer Luftballon mit Schnur schwebt rechts über dem Tisch.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.12,
+          0.63,
+          0.9,
+          1.0
+        ],
+        "what": "Tisch",
+        "name": "der Tisch",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "brown"
+        ],
+        "summary": "Ein langer brauner Tisch mit zwei Beinen steht in der Mitte, darauf stehen Kuchen, Geschenk und Becher.",
+        "tags": [
+          "kind:furniture",
+          "kind:table",
+          "form:rectangular",
+          "form:long",
+          "form:wide",
+          "mood:cosy"
+        ]
+      },
+      {
+        "box": [
+          0.75,
+          0.52,
+          0.84,
+          0.64
+        ],
+        "what": "Geschenk mit Schleife",
+        "name": "das Geschenk",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "yellow"
+        ],
+        "summary": "Ein blaues Geschenk mit gelber Schleife steht rechts auf dem Tisch.",
+        "tags": [
+          "kind:toy",
+          "kind:gift",
+          "form:rectangular",
+          "form:square",
+          "mood:cheerful",
+          "mood:bright"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.02,
+          1.0,
+          0.22
+        ],
+        "what": "Wimpelkette oben",
+        "name": "die Wimpelkette",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "blue",
+          "green"
+        ],
+        "summary": "Oben hängt eine Girlande mit vielen kleinen dreieckigen Wimpeln in Gelb, Blau, Grün, Lila und Orange.",
+        "tags": [
+          "kind:decoration",
+          "kind:bunting",
+          "form:triangular",
+          "form:long",
+          "mood:cheerful",
+          "mood:bright",
+          "mood:cute",
+          "pose:hanging"
+        ]
+      }
+    ]
+  }
+}

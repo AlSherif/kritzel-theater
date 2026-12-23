@@ -1,0 +1,677 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "snail-garden-watercolour",
+  "latencyMs": 5434,
+  "costUsd": 0.00068545,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3608,
+  "outputTokens": 1707,
+  "reasoningTokens": 147,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "Schnecke mit braunem Haus",
+        "box": [
+          0.16,
+          0.54,
+          0.575,
+          0.955
+        ],
+        "name": "die Schnecke",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "yellow"
+        ],
+        "summary": "Große Schnecke von der Seite mit rundem braunem Schneckenhaus mit Spirale und zwei dünnen Fühlern mit kleinen Augen.",
+        "tags": {
+          "kind": [
+            "animal",
+            "snail"
+          ],
+          "form": [
+            "round",
+            "curved"
+          ],
+          "mood": [
+            "calm",
+            "cute",
+            "gentle"
+          ],
+          "character": [
+            "calm",
+            "gentle",
+            "shy"
+          ],
+          "pose": [
+            "walking"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Schmetterling lila und rosa",
+        "box": [
+          0.615,
+          0.235,
+          0.83,
+          0.495
+        ],
+        "name": "der Schmetterling",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "purple",
+          "pink"
+        ],
+        "summary": "Schmetterling mit großen lilafarbenen oberen und rosa unteren Flügeln, von vorne gezeichnet.",
+        "tags": {
+          "kind": [
+            "animal",
+            "butterfly"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "cute",
+            "bright"
+          ],
+          "character": [
+            "cheerful",
+            "lively",
+            "gentle"
+          ],
+          "pose": [
+            "flying"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Sonne gelb mit Strahlen",
+        "box": [
+          0.0,
+          0.0,
+          0.205,
+          0.345
+        ],
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Gelbe runde Sonne in der Ecke oben links mit kurzen gelben Strahlen ringsum.",
+        "tags": {
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "bright",
+            "cheerful",
+            "calm"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "golden",
+            "optional"
+          ]
+        }
+      },
+      {
+        "what": "blaue Wolke",
+        "box": [
+          0.325,
+          0.09,
+          0.565,
+          0.27
+        ],
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Einfache hellblaue Wolke mit weicher, länglicher Form oben in der Mitte.",
+        "tags": {
+          "kind": [
+            "nature",
+            "cloud"
+          ],
+          "form": [
+            "oval",
+            "wide",
+            "curved"
+          ],
+          "mood": [
+            "calm",
+            "dreamy",
+            "gentle"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "rote Blume mit gelber Mitte",
+        "box": [
+          0.04,
+          0.425,
+          0.155,
+          0.9
+        ],
+        "name": "die rote Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "green",
+          "yellow"
+        ],
+        "summary": "Rote Blume mit gelber Mitte, langem grünen Stängel und einem Blatt, links im Gras.",
+        "tags": {
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "form": [
+            "round",
+            "long"
+          ],
+          "mood": [
+            "cheerful",
+            "cute",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "growing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "gelbe Blume mit brauner Mitte",
+        "box": [
+          0.53,
+          0.53,
+          0.655,
+          0.965
+        ],
+        "name": "die gelbe Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "summary": "Gelbe Blume mit brauner Mitte, langem grünen Stängel und einem Blatt, rechts von der Schnecke.",
+        "tags": {
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "form": [
+            "round",
+            "long"
+          ],
+          "mood": [
+            "cheerful",
+            "cute",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "growing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "blaue Blume mit gelber Mitte",
+        "box": [
+          0.885,
+          0.46,
+          1.0,
+          0.995
+        ],
+        "name": "die blaue Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "green",
+          "yellow"
+        ],
+        "summary": "Blaue Blume mit gelber Mitte, langem grünen Stängel und einem Blatt, ganz rechts im Bild.",
+        "tags": {
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "form": [
+            "round",
+            "long"
+          ],
+          "mood": [
+            "cheerful",
+            "cute",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "growing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "Marienkäfer rot mit Punkten",
+        "box": [
+          0.805,
+          0.775,
+          0.9,
+          0.9
+        ],
+        "name": "der Marienkäfer",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 90,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Kleiner roter Marienkäfer mit vier schwarzen Punkten, von oben gesehen, im Gras rechts.",
+        "tags": {
+          "kind": [
+            "animal",
+            "ladybird"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "cheerful",
+            "curious"
+          ],
+          "character": [
+            "curious",
+            "gentle",
+            "cheerful"
+          ],
+          "pose": [
+            "walking"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Schnecke auf der Wiese",
+      "summary": "Eine große Schnecke kriecht über grünes Gras zwischen bunten Blumen. Darüber fliegen ein Schmetterling und eine blaue Wolke, und die gelbe Sonne scheint.",
+      "tags": {
+        "theme": [
+          "nature",
+          "animals",
+          "meadow"
+        ],
+        "setting": [
+          "meadow",
+          "garden"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful",
+          "painterly"
+        ],
+        "mood": [
+          "cheerful",
+          "calm",
+          "cute",
+          "bright"
+        ],
+        "technique": [
+          "watercolour"
+        ]
+      },
+      "stageSetTitle": "Die Schnecke im Sonnenschein",
+      "setting": "eine bunte Wiese mit Blumen unter Sonne und Wolke"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00068545,
+    "language": "de",
+    "drawing": {
+      "title": "Schnecke auf der Wiese",
+      "summary": "Eine große Schnecke kriecht über grünes Gras zwischen bunten Blumen. Darüber fliegen ein Schmetterling und eine blaue Wolke, und die gelbe Sonne scheint.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:colourful",
+        "style:painterly",
+        "mood:cheerful",
+        "mood:calm",
+        "mood:cute",
+        "mood:bright",
+        "theme:nature",
+        "theme:animals",
+        "theme:meadow",
+        "setting:meadow",
+        "setting:garden",
+        "technique:watercolour"
+      ],
+      "stageSetTitle": "Die Schnecke im Sonnenschein",
+      "setting": "eine bunte Wiese mit Blumen unter Sonne und Wolke"
+    },
+    "figures": [
+      {
+        "box": [
+          0.16,
+          0.54,
+          0.575,
+          0.955
+        ],
+        "what": "Schnecke mit braunem Haus",
+        "name": "die Schnecke",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "yellow"
+        ],
+        "summary": "Große Schnecke von der Seite mit rundem braunem Schneckenhaus mit Spirale und zwei dünnen Fühlern mit kleinen Augen.",
+        "tags": [
+          "kind:animal",
+          "kind:snail",
+          "form:round",
+          "form:curved",
+          "mood:calm",
+          "mood:cute",
+          "mood:gentle",
+          "character:calm",
+          "character:gentle",
+          "character:shy",
+          "pose:walking"
+        ]
+      },
+      {
+        "box": [
+          0.615,
+          0.235,
+          0.83,
+          0.495
+        ],
+        "what": "Schmetterling lila und rosa",
+        "name": "der Schmetterling",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "purple",
+          "pink"
+        ],
+        "summary": "Schmetterling mit großen lilafarbenen oberen und rosa unteren Flügeln, von vorne gezeichnet.",
+        "tags": [
+          "kind:animal",
+          "kind:butterfly",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:bright",
+          "character:cheerful",
+          "character:lively",
+          "character:gentle",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.0,
+          0.205,
+          0.345
+        ],
+        "what": "Sonne gelb mit Strahlen",
+        "name": "die Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Gelbe runde Sonne in der Ecke oben links mit kurzen gelben Strahlen ringsum.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "mood:calm",
+          "light:sun",
+          "glow:golden",
+          "glow:optional"
+        ]
+      },
+      {
+        "box": [
+          0.325,
+          0.09,
+          0.565,
+          0.27
+        ],
+        "what": "blaue Wolke",
+        "name": "die Wolke",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue"
+        ],
+        "summary": "Einfache hellblaue Wolke mit weicher, länglicher Form oben in der Mitte.",
+        "tags": [
+          "kind:nature",
+          "kind:cloud",
+          "form:oval",
+          "form:wide",
+          "form:curved",
+          "mood:calm",
+          "mood:dreamy",
+          "mood:gentle",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.04,
+          0.425,
+          0.155,
+          0.9
+        ],
+        "what": "rote Blume mit gelber Mitte",
+        "name": "die rote Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "green",
+          "yellow"
+        ],
+        "summary": "Rote Blume mit gelber Mitte, langem grünen Stängel und einem Blatt, links im Gras.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:long",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:bright",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.53,
+          0.53,
+          0.655,
+          0.965
+        ],
+        "what": "gelbe Blume mit brauner Mitte",
+        "name": "die gelbe Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "summary": "Gelbe Blume mit brauner Mitte, langem grünen Stängel und einem Blatt, rechts von der Schnecke.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:long",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:bright",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.885,
+          0.46,
+          1.0,
+          0.995
+        ],
+        "what": "blaue Blume mit gelber Mitte",
+        "name": "die blaue Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "green",
+          "yellow"
+        ],
+        "summary": "Blaue Blume mit gelber Mitte, langem grünen Stängel und einem Blatt, ganz rechts im Bild.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:long",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:bright",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.805,
+          0.775,
+          0.9,
+          0.9
+        ],
+        "what": "Marienkäfer rot mit Punkten",
+        "name": "der Marienkäfer",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 90,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "Kleiner roter Marienkäfer mit vier schwarzen Punkten, von oben gesehen, im Gras rechts.",
+        "tags": [
+          "kind:animal",
+          "kind:ladybird",
+          "form:round",
+          "mood:cute",
+          "mood:cheerful",
+          "mood:curious",
+          "character:curious",
+          "character:gentle",
+          "character:cheerful",
+          "pose:walking"
+        ]
+      }
+    ]
+  }
+}

@@ -548,3 +548,13 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   `/samples/`. Local copies in the main checkout's `samples/`: `real-set/` (+ `scan-answers/`), `demo_pack/`,
   `test_pack/{kept,answers,pack}` and `README.md`; 224 of 224 files equal to their tracked blob by SHA-256; the old test
   pack built there (30 stories, 0 USD).
+- T2 done: `test/support/test_photos.dart` (renamed; `photosDir` from `KRITZEL_PHOTOS_DIR` or `committedPhotosDir`,
+  `onCommittedPhotos`, `scanAnswersDir`); every `realDir`, `recordedDir`, `storyScanAnswers`, `cutoutScanDir` and
+  literal answer path switched; `recordedModels` = the default only (`recordedScan` reads `scanAnswersDir`);
+  `roleJudgementCalls` rewritten from the new README's "or" calls; the dry run on the dog and the elephant; the scan
+  harness prints and asserts its privacy count and writes to `build/eval/photos-dir` when `KRITZEL_PHOTOS_DIR` is
+  set (adjustment: keeps a real-set run out of `docs/`). Test photo checks: 17 photos, 73 actors, 92 items, quarter
+  turns 0/1/3 stand upright (the real-set count check skips without the setting). Paid scans (Muse Ember 1.1
+  minimal, German, no parts): probe 0.0005 USD (dog) + run **0.0119 USD**, 17/17 valid, privacy count 0; actors
+  @0.5 54/73, @0.3 61/73, items @0.5 66/92, roles 123/138. **Spent so far 0.0124 USD.** Answers in
+  `test/fixtures/drawings/photos/scan-answers/`.
