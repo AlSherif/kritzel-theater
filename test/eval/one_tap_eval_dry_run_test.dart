@@ -11,7 +11,7 @@ import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'one_tap_eval.dart';
 
-/// The one-tap live check's dry run (plan one-tap-story, T6): the whole harness on two real
+/// The one-tap live check's dry run (plan one-tap-story, T6): the whole harness on two test
 /// photos against a fake OpenRouter (the recorded scan answer; a story that names the
 /// prompt's figure; then the budget skips the second photo), checking the hint, the privacy field, the
 /// whole-figure check and the report. Runs in every `flutter test`; nothing leaves the machine.
@@ -83,7 +83,7 @@ void main() {
   test('the one-tap chain\'s harness against a fake OpenRouter', () async {
     final truth = loadTruth();
     final photos = [
-      for (final name in ['cat-by-tree-sideways', 'painted-owl-on-branch'])
+      for (final name in ['dog-on-a-rug-sideways', 'painted-elephant-with-balloons'])
         truth.firstWhere((p) => p.name == name),
     ];
     final scanTexts = <String>[];
@@ -98,11 +98,11 @@ void main() {
       if (schema == 'drawing_analysis') {
         scanTexts.add(request.body);
         content = _recordedScan(scanTexts.length == 1
-            ? 'cat-by-tree-sideways'
-            : 'painted-owl-on-branch');
+            ? 'dog-on-a-rug-sideways'
+            : 'painted-elephant-with-balloons');
       } else {
         stories++;
-        content = jsonEncode(_story(stories == 1 ? 'Mimi' : 'Olli'));
+        content = jsonEncode(_story(stories == 1 ? 'Bello' : 'Emil'));
       }
       return _json({
         'model': body['model'],
@@ -134,23 +134,23 @@ void main() {
 
     expect(runs, hasLength(2));
     // The prompt went to the scan as the family's words.
-    expect(scanTexts.first, contains('Die Katze hei'));
-    final cat = runs.first;
-    expect(cat.scan, isNotNull);
-    expect(cat.actors.keys, ['cat']);
-    expect(cat.story?.title, 'Mimi im Garten');
-    expect(cat.storyNamed, isTrue);
-    expect(cat.costUsd, closeTo(0.006, 1e-9));
-    final owl = runs.last;
-    expect(owl.scanFailure, 'skipped: budget');
-    expect(owl.storyFailure, 'skipped: budget');
+    expect(scanTexts.first, contains('Der Hund hei'));
+    final dog = runs.first;
+    expect(dog.scan, isNotNull);
+    expect(dog.actors.keys, ['dog']);
+    expect(dog.story?.title, 'Bello im Garten');
+    expect(dog.storyNamed, isTrue);
+    expect(dog.costUsd, closeTo(0.006, 1e-9));
+    final elephant = runs.last;
+    expect(elephant.scanFailure, 'skipped: budget');
+    expect(elephant.storyFailure, 'skipped: budget');
     expect(scanTexts, hasLength(1));
     final report = File(config.reportPath).readAsStringSync();
     expect(
-        report, contains('| cat-by-tree-sideways | Die Katze heißt Mimi. |'));
+        report, contains('| dog-on-a-rug-sideways | Der Hund heißt Bello. |'));
     expect(report, contains('Stories: 1 of 2'));
     expect(report, isNot(contains(_fakeKey)));
-    expect(File('${out.path}/raw/cat-by-tree-sideways.story.json').existsSync(),
+    expect(File('${out.path}/raw/dog-on-a-rug-sideways.story.json').existsSync(),
         isTrue);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

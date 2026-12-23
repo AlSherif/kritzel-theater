@@ -76,10 +76,10 @@ Map<String, Object?> _writerStep(String action,
       'parts': const [],
     };
 
-const _girl = 'girl-in-her-room/0';
-const _box = 'girl-in-her-room/8';
+const _girl = 'boy-in-the-kitchen/0';
+const _box = 'boy-in-the-kitchen/2';
 
-/// A story of the writer's format over the room: the girl (alias [girl]) and the box ([box])
+/// A story of the writer's format over the kitchen: the child (alias [girl]) and the cake ([box])
 /// on the place [place]; [broken]: the box moves before it entered.
 Map<String, Object?> _story(
     {required String girl,
@@ -209,17 +209,17 @@ void main() {
           throw StateError('${prompt.id}: $characters characters'),
       };
 
-  test('the nine inputs: one stage set per photo, a path, the library, photos',
+  test('the eleven inputs: one stage set per photo, a path, the library, photos',
       () {
-    expect(inputs, hasLength(9));
-    expect(inputs.where((i) => i.kind == InputKind.stageSet), hasLength(6));
-    final path = inputsById(inputs)['path-three-screens']!;
+    expect(inputs, hasLength(11));
+    expect(inputs.where((i) => i.kind == InputKind.stageSet), hasLength(8));
+    final path = inputsById(inputs)['way-three-screens']!;
     expect(path.places.map((p) => p.way), [null, 'right', 'right']);
-    final room = inputsById(inputs)['girl-in-her-room']!;
-    expect(room.figure(_girl)!.name, 'das Mädchen');
+    final room = inputsById(inputs)['boy-in-the-kitchen']!;
+    expect(room.figure(_girl)!.name, 'das fröhliche Kind');
     expect(room.figure(_box)!.takenOut, isTrue);
     // A painted figure can be cast (a role change, question 8).
-    expect(room.figure('girl-in-her-room/6')!.takenOut, isFalse);
+    expect(room.figure('boy-in-the-kitchen/6')!.takenOut, isFalse);
     for (final input in inputs) {
       for (final f in input.figures) {
         expect(f.x, inInclusiveRange(0, 1));
@@ -298,7 +298,7 @@ void main() {
     final out = Directory.systemTemp.createTempSync('writer-eval-dry');
     addTearDown(() => out.deleteSync(recursive: true));
     final prompt =
-        WriterPrompt.of(storyPrompts.firstWhere((p) => p.id == 'room-box'));
+        WriterPrompt.of(storyPrompts.firstWhere((p) => p.id == 'kitchen-cake'));
     final request = ready(prompt);
     final girl = request.aliasOf(const FigureRef(_girl))!;
     final box = request.aliasOf(const FigureRef(_box))!;
@@ -478,8 +478,8 @@ void main() {
         {ModifierRun.revised});
     expect(
         modifierPrompts({ModifierRun.tones},
-            toneIds: {'calm'}, inputIds: {'girl-in-her-room'}).map((p) => p.id),
-        ['girl-in-her-room__tone-calm']);
+            toneIds: {'calm'}, inputIds: {'boy-in-the-kitchen'}).map((p) => p.id),
+        ['boy-in-the-kitchen__tone-calm']);
     final languages = [
       for (final p in modifierPrompts({ModifierRun.base})) p.language
     ];
@@ -583,7 +583,7 @@ void main() {
     // The runner sends the candidate's line in place of the app's.
     final prompt =
         round2Prompts({Round2Run.newSeeds}, seedIds: {newSeeds.first.id})
-            .firstWhere((p) => p.input == 'girl-in-her-room');
+            .firstWhere((p) => p.input == 'boy-in-the-kitchen');
     final request = ready(prompt);
     final out = Directory.systemTemp.createTempSync('writer-eval-round2');
     addTearDown(() => out.deleteSync(recursive: true));

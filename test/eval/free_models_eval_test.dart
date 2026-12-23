@@ -215,18 +215,18 @@ void main() {
         expect(summary.costUsd, 0);
       case 'story':
         final transports = <FreeTransport>[];
-        final cat = storyPrompts.firstWhere((p) => p.id == 'cat-hearts');
+        final cat = storyPrompts.firstWhere((p) => p.id == 'dog-ball');
         final jobs = await runStoryEvaluation(
           StoryEvalConfig(
             apiKey: key!,
             models: list(env['KRITZEL_EVAL_MODELS']),
             prompts: [
               WriterPrompt.of(
-                  storyPrompts.firstWhere((p) => p.id == 'room-box')),
+                  storyPrompts.firstWhere((p) => p.id == 'kitchen-cake')),
               WriterPrompt.of(
-                  storyPrompts.firstWhere((p) => p.id == 'animals-lines')),
+                  storyPrompts.firstWhere((p) => p.id == 'tanks-lines')),
               WriterPrompt.of(cat)
-                  .copyWith(id: 'cat-hearts__own-lines', ownLines: const [
+                  .copyWith(id: 'dog-ball__own-lines', ownLines: const [
                 'Erzähler: Es war einmal eine kleine Katze unter einem Baum.',
                 'Katze: Wo sind nur meine Herzen geblieben?',
               ]),

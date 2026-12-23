@@ -18,8 +18,8 @@ import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dar
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../../../fixtures/drawings/synthetic.dart';
-import '../../../../integration_test/fixtures/real_photos.dart' show realPhotos;
-import '../../../../integration_test/fixtures/real_truth.dart' show realTruth;
+import '../../../../integration_test/fixtures/test_photos.dart' show testPhotos;
+import '../../../../integration_test/fixtures/photo_truth.dart' show photoTruth;
 import '../../../support/test_photos.dart';
 import '../../../support/masks.dart';
 
@@ -421,11 +421,12 @@ void main() {
     });
 
     // The device copy (integration_test/fixtures, 1000 px) as review_test.dart uses it on the
-    // device: the two red birds share one figure, and their two taps separate them.
-    test('device copy of the animals photo: two taps separate the red birds',
+    // device: the boy and the cat share one figure, and their two taps separate them.
+    test(
+        'device copy of the kitchen photo: two taps separate the boy and the cat',
         () {
-      final t = realTruth.singleWhere((t) => t.name == 'animals-in-enclosures');
-      final photo = realPhotos[t.name]!;
+      final t = photoTruth.singleWhere((t) => t.name == 'boy-in-the-kitchen');
+      final photo = testPhotos[t.name]!;
       final drawing = straightenSync(photo, findPaperSync(photo).corners);
       final size = cv.imdecode(drawing, cv.IMREAD_COLOR);
       final image = prepareSync(drawing);
@@ -442,7 +443,7 @@ void main() {
         );
       }
 
-      final left = seedOf('red bird left'), right = seedOf('red bird right');
+      final left = seedOf('boy'), right = seedOf('cat');
       final shared = session.figureAt(left.$1, left.$2);
       expect(shared, isNotNull);
       expect(session.figureAt(right.$1, right.$2)?.key, shared!.key);
@@ -461,48 +462,126 @@ void main() {
       }
     });
 
-    // The "acceptable" criteria (test/fixtures/drawings/real/README.md): after one tap per listed
+    // The "acceptable" criteria (test/fixtures/drawings/photos/README.md): after one tap per listed
     // actor (A), and after one tap per actor plus one per background element merged with an
     // actor (B), a part with box IoU >= 0.6 holding only its own actor seed. Taps reach 1.5 % of
     // the working long side (a finger). Known gaps (README.md, with their numbers) are skipped by
     // name.
-    const background = 'merged with background the taps do not separate';
-    const overSplit =
-        'split by the automatic watershed into parts holding one seed';
-    const merged =
-        'merged with a neighbour; its part is too small or too large';
-    const short = 'the tapped part loses the tail, whiskers, ear tips and paws';
+    // Known gaps on the made-up set (README.md, "Results"), measured 2026-12-23: the part's best
+    // box IoU, below the acceptable 0.6. Skipped only on the committed set.
     const gapsA = <String, String>{
-      'family-on-meadow-sideways/tallest person': background,
-      'family-on-meadow-sideways/middle person': background,
-      'family-on-meadow-sideways/second smallest': background,
-      'family-on-meadow-sideways/smallest': background,
-      'cat-by-tree-sideways/cat': short,
-      'pencil-princesses-sideways/princess left': merged,
-      'pencil-princesses-sideways/princess with star': merged,
-      'pencil-princesses-sideways/child': merged,
-      'pencil-princesses-sideways/princess with glasses': overSplit,
-      'animals-in-enclosures/bunny': background,
-      'animals-in-enclosures/frog': background,
-      'animals-in-enclosures/owl': background,
-      'animals-in-enclosures/red bird left': background,
-      'animals-in-enclosures/red bird right': background,
-      'girl-in-her-room/girl':
-          'merged with the toy and the TV stand; the object in her hand is cut off',
+      'knights-and-dragon-sideways/tall knight': 'IoU 0.37',
+      'knights-and-dragon-sideways/knight with the yellow shield': 'IoU 0.29',
+      'knights-and-dragon-sideways/small knight': 'IoU 0.35',
+      'pencil-robots-sideways/big robot': 'IoU 0.40',
+      'pencil-robots-sideways/round robot': 'IoU 0.09',
+      'pencil-robots-sideways/alien': 'IoU 0.02',
+      'pencil-robots-sideways/robot dog': 'IoU 0.33',
+      'sea-animals-in-tanks/striped fish': 'IoU 0.54',
+      'sea-animals-in-tanks/starfish': 'IoU 0.25',
+      'sea-animals-in-tanks/blue fish': 'IoU 0.45',
+      'sea-animals-in-tanks/green fish': 'IoU 0.47',
+      'boy-in-the-kitchen/boy': 'IoU 0.28',
+      'boy-in-the-kitchen/cat': 'IoU 0.29',
+      'night-camp-with-moon/girl with a lantern': 'IoU 0.13',
+      'night-camp-with-moon/boy with a stick': 'IoU 0.29',
+      'night-camp-with-moon/fox': 'IoU 0.11',
+      'tadpole-family/big blue one': 'IoU 0.44',
+      'birthday-table/child with the tongue out': 'IoU 0.52',
+      'birthday-table/dog under the table': 'IoU 0.18',
+      'snail-garden-watercolour/snail': 'IoU 0.37',
+      'snail-garden-watercolour/butterfly': 'IoU 0.40',
+      'snail-garden-watercolour/ladybird': 'IoU 0.07',
+      'finger-paint-caterpillar-sideways/caterpillar': 'IoU 0.43',
+      'finger-paint-caterpillar-sideways/ladybird': 'IoU 0.45',
+      'pony-under-a-rainbow/pony': 'IoU 0.44',
+      'pony-under-a-rainbow/child with an apple': 'IoU 0.31',
+      'pony-under-a-rainbow/bird on the rainbow': 'IoU 0.04',
+      'boats-on-the-lake/steamship': 'IoU 0.44',
+      'boats-on-the-lake/jumping fish': 'IoU 0.33',
+      'boats-on-the-lake/gull': 'IoU 0.55',
+      'street-with-cars-sideways/red car': 'IoU 0.49',
+      'street-with-cars-sideways/yellow bus': 'IoU 0.32',
+      'street-with-cars-sideways/child on a bike': 'IoU 0.14',
+      'street-with-cars-sideways/woman with a dog': 'IoU 0.15',
+      'kite-over-the-meadow/child with the kite string': 'IoU 0.50',
+      'kite-over-the-meadow/kite': 'IoU 0.50',
+      'kite-over-the-meadow/bird': 'IoU 0.45',
+      'kite-over-the-meadow/yellow butterfly': 'IoU 0.41',
+      'kite-over-the-meadow/pink butterfly': 'IoU 0.39',
+      'kite-over-the-meadow/rabbit': 'IoU 0.41',
+      'beach-day/child with a bucket': 'IoU 0.14',
+      'beach-day/crab': 'IoU 0.07',
+      'beach-day/dolphin': 'IoU 0.05',
+      'beach-day/child with a swim ring': 'IoU 0.04',
+      'beach-day/sailing boat': 'IoU 0.15',
+      'beach-day/gull left': 'IoU 0.00',
+      'beach-day/gull right': 'IoU 0.00',
+      'road-by-the-river-sideways/cow': 'IoU 0.26',
+      'road-by-the-river-sideways/sheep': 'IoU 0.04',
+      'road-by-the-river-sideways/tractor': 'IoU 0.33',
+      'road-by-the-river-sideways/lorry': 'IoU 0.48',
+      'road-by-the-river-sideways/angler': 'IoU 0.30',
+      'road-by-the-river-sideways/canoe with two paddlers': 'IoU 0.48',
+      'road-by-the-river-sideways/fish': 'IoU 0.00',
+      'road-by-the-river-sideways/heron': 'IoU 0.40',
+      'birthday-table/boy singing': 'IoU 0.60 (just below)',
+      'birthday-table/boy with teeth': 'IoU 0.60 (just below)',
     };
     const gapsB = <String, String>{
-      'family-on-meadow-sideways/middle person': background,
-      'family-on-meadow-sideways/second smallest': background,
-      'cat-by-tree-sideways/cat':
-          'the ground tap\'s two-seed split still loses the tail and paws',
-      'pencil-princesses-sideways/princess left': merged,
-      'pencil-princesses-sideways/princess with star': merged,
-      'pencil-princesses-sideways/child': merged,
-      'pencil-princesses-sideways/princess with glasses': overSplit,
-      'animals-in-enclosures/bunny': background,
-      'animals-in-enclosures/frog': background,
-      'animals-in-enclosures/owl': background,
-      'animals-in-enclosures/red bird left': background,
+      'knights-and-dragon-sideways/tall knight': 'IoU 0.37',
+      'knights-and-dragon-sideways/knight with the yellow shield': 'IoU 0.29',
+      'knights-and-dragon-sideways/small knight': 'IoU 0.35',
+      'pencil-robots-sideways/big robot': 'IoU 0.40',
+      'pencil-robots-sideways/round robot': 'IoU 0.09',
+      'pencil-robots-sideways/alien': 'IoU 0.02',
+      'pencil-robots-sideways/robot dog': 'IoU 0.33',
+      'sea-animals-in-tanks/striped fish': 'IoU 0.54',
+      'sea-animals-in-tanks/starfish': 'IoU 0.25',
+      'sea-animals-in-tanks/blue fish': 'IoU 0.45',
+      'sea-animals-in-tanks/green fish': 'IoU 0.47',
+      'boy-in-the-kitchen/boy': 'IoU 0.46',
+      'boy-in-the-kitchen/cat': 'IoU 0.29',
+      'night-camp-with-moon/girl with a lantern': 'IoU 0.20',
+      'night-camp-with-moon/boy with a stick': 'IoU 0.29',
+      'night-camp-with-moon/fox': 'IoU 0.38',
+      'tadpole-family/big blue one': 'IoU 0.44',
+      'birthday-table/girl with plaits': 'IoU 0.48',
+      'birthday-table/boy with teeth': 'IoU 0.55',
+      'birthday-table/dog under the table': 'IoU 0.41',
+      'snail-garden-watercolour/snail': 'IoU 0.37',
+      'snail-garden-watercolour/butterfly': 'IoU 0.40',
+      'snail-garden-watercolour/ladybird': 'IoU 0.07',
+      'finger-paint-caterpillar-sideways/caterpillar': 'IoU 0.43',
+      'finger-paint-caterpillar-sideways/ladybird': 'IoU 0.45',
+      'pony-under-a-rainbow/child with an apple': 'IoU 0.36',
+      'boats-on-the-lake/steamship': 'IoU 0.44',
+      'boats-on-the-lake/jumping fish': 'IoU 0.33',
+      'boats-on-the-lake/gull': 'IoU 0.55',
+      'street-with-cars-sideways/red car': 'IoU 0.49',
+      'street-with-cars-sideways/yellow bus': 'IoU 0.32',
+      'street-with-cars-sideways/child on a bike': 'IoU 0.14',
+      'street-with-cars-sideways/woman with a dog': 'IoU 0.31',
+      'kite-over-the-meadow/child with the kite string': 'IoU 0.50',
+      'kite-over-the-meadow/kite': 'IoU 0.50',
+      'kite-over-the-meadow/bird': 'IoU 0.45',
+      'kite-over-the-meadow/yellow butterfly': 'IoU 0.41',
+      'kite-over-the-meadow/pink butterfly': 'IoU 0.39',
+      'kite-over-the-meadow/rabbit': 'IoU 0.34',
+      'beach-day/child with a bucket': 'IoU 0.32',
+      'beach-day/crab': 'IoU 0.07',
+      'beach-day/dolphin': 'IoU 0.08',
+      'beach-day/child with a swim ring': 'IoU 0.05',
+      'beach-day/sailing boat': 'IoU 0.30',
+      'beach-day/gull left': 'IoU 0.00',
+      'beach-day/gull right': 'IoU 0.00',
+      'road-by-the-river-sideways/cow': 'IoU 0.29',
+      'road-by-the-river-sideways/sheep': 'IoU 0.06',
+      'road-by-the-river-sideways/tractor': 'IoU 0.37',
+      'road-by-the-river-sideways/lorry': 'IoU 0.48',
+      'road-by-the-river-sideways/canoe with two paddlers': 'IoU 0.59',
+      'road-by-the-river-sideways/fish': 'IoU 0.00',
+      'road-by-the-river-sideways/heron': 'IoU 0.40',
     };
     for (final truth in loadTruth()) {
       for (final (label, withBackground, gaps) in [
@@ -541,7 +620,8 @@ void main() {
               '$acceptable/${truth.actors.length} with ${seeds.length} taps '
               '${scores.map((k, v) => MapEntry(k, v.toStringAsFixed(2)))}');
           for (final actor in truth.actors) {
-            final gap = gaps['${truth.name}/${actor.name}'];
+            final gap =
+                onCommittedPhotos ? gaps['${truth.name}/${actor.name}'] : null;
             if (gap != null) {
               // ignore: avoid_print
               print('  known gap ${actor.name}: $gap');

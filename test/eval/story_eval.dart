@@ -377,10 +377,10 @@ enum LibraryWay { b, c }
 
 /// The library's prompts (Decision 7): German, English, style-led and none, each as type b on
 /// the input [ownInput] and as type c.
-List<WriterPrompt> libraryPrompts({String ownInput = 'cat-by-tree-sideways'}) {
+List<WriterPrompt> libraryPrompts({String ownInput = 'dog-on-a-rug-sideways'}) {
   const texts = [
     ('de', 'de', 'Ein Ritter sucht seinen Hund im Wald'),
-    ('en', 'en', 'The owl and the cat have a picnic'),
+    ('en', 'en', 'The elephant and the dog have a picnic'),
     ('style', 'de', 'Bleistift-Ritter und eine dunkle Burg'),
     ('none', 'de', ''),
   ];

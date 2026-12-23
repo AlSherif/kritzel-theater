@@ -13,11 +13,23 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import '../support/test_photos.dart';
 
 // The story spike's inputs (plan story-generation-spike, Decision 1): stage sets built offline
-// from the six real photos with the default scan model's recorded answers
-// (`scanAnswersDir`), described as text the way a story
+// from the test photos (the eight drawings of the sample pack, [storyPhotoNames]) with the
+// default scan model's recorded answers (`scanAnswersDir`), described as text the way a story
 // request would carry them. No network, no image is sent: the photos only give the sheets'
 // sizes (for the places on the stage) and, in the developer player's bundle, the cut-outs.
 
+/// The photos the inputs are built from: the eight drawings of sample pack 2 (plan
+/// replace-real-drawings), in this order.
+const storyPhotoNames = [
+  'knights-and-dragon-sideways',
+  'dog-on-a-rug-sideways',
+  'painted-elephant-with-balloons',
+  'pencil-robots-sideways',
+  'sea-animals-in-tanks',
+  'boy-in-the-kitchen',
+  'boats-on-the-lake',
+  'street-with-cars-sideways',
+];
 
 /// A figure of the inputs: one finding of a photo's recorded scan answer, with the metadata the
 /// app keeps for it and where it stands on a stage that shows its photo contained and centred.
@@ -41,7 +53,7 @@ final class InputFigure {
   /// original place, as `originalPlace` of drawings computes it.
   final double x, y, scale;
 
-  /// The id the story request uses for it, e.g. `animals-in-enclosures/2`.
+  /// The id the story request uses for it, e.g. `sea-animals-in-tanks/2`.
   String get id => '$photo/$finding';
 
   String get name => data.name ?? '';
@@ -98,9 +110,11 @@ final class InputPhoto {
   String? get setting => analysis.drawing.setting;
 }
 
-/// Loads the six photos' recorded answers and the straightened sheets' sizes.
+/// Loads the photos' recorded answers ([storyPhotoNames]; on another `KRITZEL_PHOTOS_DIR` every
+/// photo there) and the straightened sheets' sizes.
 List<InputPhoto> loadInputPhotos() => [
-      for (final truth in loadTruth())
+      for (final truth in loadTruth().where(
+          (t) => !onCommittedPhotos || storyPhotoNames.contains(t.name)))
         () {
           final file = File('$scanAnswersDir/${truth.name}.json');
           final json =
@@ -196,7 +210,7 @@ final class StoryInput {
   InputPlace? place(String id) => places.where((p) => p.id == id).firstOrNull;
 }
 
-/// The nine inputs (Decision 1): one stage set per photo, a stage set of three screens, the
+/// The inputs (Decision 1): one stage set per photo, a stage set of three screens, the
 /// whole library ("prompt only") and two photos without a stage set, with a character link.
 List<StoryInput> buildInputs(List<InputPhoto> photos) {
   InputPhoto photo(String name) => photos.firstWhere((p) => p.name == name);
@@ -219,12 +233,12 @@ List<StoryInput> buildInputs(List<InputPhoto> photos) {
       ),
   ];
   final pathPhotos = [
-    photo('animals-in-enclosures'),
-    photo('cat-by-tree-sideways'),
-    photo('painted-owl-on-branch'),
+    photo('sea-animals-in-tanks'),
+    photo('dog-on-a-rug-sideways'),
+    photo('painted-elephant-with-balloons'),
   ];
   final path = StoryInput(
-    id: 'path-three-screens',
+    id: 'way-three-screens',
     kind: InputKind.path,
     // A draft from several images takes the first hinted title and setting.
     title: pathPhotos.first.title,
@@ -251,8 +265,8 @@ List<StoryInput> buildInputs(List<InputPhoto> photos) {
     ],
   );
   final scanPhotos = [
-    photo('family-on-meadow-sideways'),
-    photo('girl-in-her-room'),
+    photo('knights-and-dragon-sideways'),
+    photo('boy-in-the-kitchen'),
   ];
   final scan = StoryInput(
     id: 'photos-without-stage-set',
@@ -264,8 +278,8 @@ List<StoryInput> buildInputs(List<InputPhoto> photos) {
     figures: [for (final p in scanPhotos) ...p.figures],
     sameBeing: [
       [
-        named('family-on-meadow-sideways', 'die große Schwester'),
-        named('girl-in-her-room', 'das Mädchen'),
+        named('knights-and-dragon-sideways', 'kleiner Ritter'),
+        named('boy-in-the-kitchen', 'das fröhliche Kind'),
       ],
     ],
   );
@@ -335,8 +349,8 @@ final class StoryPrompt {
 /// The prompts, two or three per input, in German and English. Synthetic, written for the
 /// spike; no child wrote them.
 const storyPrompts = [
-  StoryPrompt('room-box', 'girl-in-her-room', 'de',
-      'Das Mädchen findet in der kleinen Kiste etwas Überraschendes. Lustig, mit einem kleinen Lied am Ende.',
+  StoryPrompt('kitchen-cake', 'boy-in-the-kitchen', 'de',
+      'Das Kind findet im Kühlschrank etwas Überraschendes. Lustig, mit einem kleinen Lied am Ende.',
       tests: [
         'plot',
         'mood'
@@ -345,99 +359,102 @@ const storyPrompts = [
         (at: 'first', request: 'Mach den Anfang spannender.'),
         (
           at: 'last',
-          request: 'Das Lied soll kürzer sein, und das Mädchen tanzt dazu.'
+          request: 'Das Lied soll kürzer sein, und die Katze tanzt dazu.'
         ),
       ]),
-  StoryPrompt('room-screen', 'girl-in-her-room', 'de',
-      'Der Bildschirm wacht auf und erzählt dem Mädchen einen Witz.',
+  StoryPrompt('kitchen-clock', 'boy-in-the-kitchen', 'de',
+      'Die Uhr an der Wand wacht auf und erzählt dem Kind einen Witz.',
       tests: ['role change: a fixed figure speaks']),
-  StoryPrompt('room-goodnight', 'girl-in-her-room', 'en',
-      'A calm bedtime story: the girl says goodnight to every thing in her room.',
+  StoryPrompt('kitchen-goodnight', 'boy-in-the-kitchen', 'en',
+      'A calm bedtime story: the child says goodnight to every thing in the kitchen.',
       tests: [
         'English story from German metadata',
         'mood'
       ],
       changes: [
-        (at: 'first', request: 'The girl should yawn and stretch first.'),
+        (at: 'first', request: 'The child should yawn and stretch first.'),
         (at: 'last', request: 'End with the lamp going dark.'),
       ]),
-  StoryPrompt('animals-party', 'animals-in-enclosures', 'de',
-      'Die Tiere feiern ein Fest, aber Quaki kommt zu spät. Alle Tiere sollen etwas sagen.',
+  StoryPrompt('tanks-party', 'sea-animals-in-tanks', 'de',
+      'Die Meerestiere feiern ein Fest, aber Flitzi kommt zu spät. Alle Tiere sollen etwas sagen.',
       tests: [
         'five actors (cast cap)',
         'plot'
       ],
       changes: [
-        (at: 'first', request: 'Hoppel soll das Fest ankündigen.'),
-        (at: 'last', request: 'Am Ende hüpfen alle vor Freude.'),
+        (at: 'first', request: 'Der Oktopus soll das Fest ankündigen.'),
+        (at: 'last', request: 'Am Ende schwimmen alle vor Freude im Kreis.'),
       ]),
-  StoryPrompt('animals-lines', 'animals-in-enclosures', 'en',
-      'Hoppel says: "Who wants to play hide and seek?" Then Quaki says: "Me! I will count to three!" The others hide.',
-      tests: ['exact lines', 'German names in an English story']),
-  StoryPrompt('cat-hearts', 'cat-by-tree-sideways', 'de',
-      'Die kleine Katze verliert ihre Herzen und sucht sie überall.',
+  StoryPrompt('tanks-lines', 'sea-animals-in-tanks', 'en',
+      'The octopus says: "Who wants to play hide and seek?" Then Flitzi says: "Me! I will count to three!" The others hide.',
+      tests: ['exact lines', 'a German name in an English story']),
+  StoryPrompt('dog-ball', 'dog-on-a-rug-sideways', 'de',
+      'Der kleine Hund verliert seinen Ball und sucht ihn überall.',
       tests: [
         'plot',
         'movable props'
       ],
       changes: [
-        (
-          at: 'first',
-          request: 'Ein Herz soll wegfliegen statt herunterfallen.'
-        ),
-        (at: 'last', request: 'Die Katze bedankt sich bei den Herzen.'),
+        (at: 'first', request: 'Der Ball soll wegrollen statt herunterfallen.'),
+        (at: 'last', request: 'Der Hund bedankt sich beim Knochen.'),
       ]),
-  StoryPrompt('cat-float', 'cat-by-tree-sideways', 'en',
-      'The cat is sleepy; the hearts float up into the sky one by one.',
+  StoryPrompt('dog-float', 'dog-on-a-rug-sideways', 'en',
+      'The dog is sleepy; the ball and the bone float up into the sky one by one.',
       tests: ['vertical motion', 'mood']),
-  StoryPrompt('meadow-storm', 'family-on-meadow-sideways', 'de',
-      'Ein Picknick auf der Wiese, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.',
+  StoryPrompt('knights-storm', 'knights-and-dragon-sideways', 'de',
+      'Ein Picknick der Ritter auf dem Hügel, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.',
       tests: [
         'weather and background change',
         'unnamed figures',
-        'five actors'
+        'four actors'
       ],
       changes: [
-        (at: 'first', request: 'Die Figuren sollen sich zuerst Namen geben.'),
-        (at: 'last', request: 'Der Regenbogen soll am Ende etwas sagen.'),
+        (at: 'first', request: 'Die Ritter sollen sich zuerst vorstellen.'),
+        (at: 'last', request: 'Die Burg soll am Ende etwas sagen.'),
       ]),
-  StoryPrompt('meadow-dance', 'family-on-meadow-sideways', 'en',
-      'The big sister teaches the little ones a dance.',
+  StoryPrompt('knights-dance', 'knights-and-dragon-sideways', 'en',
+      'The dragon teaches the knights a dance.',
       tests: ['unnamed figures', 'movement']),
-  StoryPrompt('owl-night', 'painted-owl-on-branch', 'de',
-      'Die Eule schläft, der Wind weht die Blätter weg, die Eule wacht auf. Dann wird es Nacht.',
+  StoryPrompt('elephant-night', 'painted-elephant-with-balloons', 'de',
+      'Der Elefant schläft, der Wind weht die Luftballons weg, der Elefant wacht auf. Dann wird es Nacht.',
       tests: [
         'day to night',
         'wind effect'
       ],
       changes: [
-        (at: 'first', request: 'Die Eule soll im Schlaf schnarchen.'),
+        (at: 'first', request: 'Der Elefant soll im Schlaf schnarchen.'),
         (
           at: 'last',
-          request: 'Die Blätter kommen zurück und sagen gute Nacht.'
+          request: 'Die Luftballons kommen zurück und sagen gute Nacht.'
         ),
       ]),
-  StoryPrompt('owl-branch', 'painted-owl-on-branch', 'en',
-      'The branch is grumpy and talks to the owl.',
+  StoryPrompt('elephant-grass', 'painted-elephant-with-balloons', 'en',
+      'The grass is grumpy and talks to the elephant.',
       tests: ['role change: a fixed figure speaks']),
-  StoryPrompt('princess-heart', 'pencil-princesses-sideways', 'de',
-      'Die Prinzessinnen suchen das große Herz. Das gerahmte Gesicht an der Wand gibt ihnen Tipps.',
+  StoryPrompt('robots-star', 'pencil-robots-sideways', 'de',
+      'Die Roboter suchen einen verlorenen Stern. Der Planet mit dem Ring gibt ihnen Tipps.',
       tests: [
         'role change: a fixed figure speaks',
-        'five actors'
+        'four actors'
       ],
       changes: [
         (
           at: 'first',
-          request: 'Die ganz kleine Figur soll das Herz zuerst vermissen.'
+          request: 'Der kleine Roboter-Hund soll den Stern zuerst vermissen.'
         ),
         (at: 'last', request: 'Alle verbeugen sich am Ende.'),
       ]),
-  StoryPrompt('princess-tea', 'pencil-princesses-sideways', 'en',
-      'A royal tea party where the tiny one wants to be heard.',
-      tests: ['five actors', 'mood']),
-  StoryPrompt('path-invite', 'path-three-screens', 'de',
-      'Hoppel wandert von seinem Gehege zur Katze und dann zur Eule, um alle zu seinem Fest einzuladen.',
+  StoryPrompt('robots-party', 'pencil-robots-sideways', 'en',
+      'A space party where the little robot dog wants to be heard.',
+      tests: ['four actors', 'mood']),
+  StoryPrompt('boats-race', 'boats-on-the-lake', 'de',
+      'Das Segelboot und das Ruderboot machen ein Wettrennen bis zum Leuchtturm. Die Ente feuert sie an.',
+      tests: ['movement on water', 'plot']),
+  StoryPrompt('street-ride', 'street-with-cars-sideways', 'en',
+      'The red car and the yellow bus drive through the town, and the child on the bike wants to race them.',
+      tests: ['movement on a road', 'unnamed figures']),
+  StoryPrompt('way-invite', 'way-three-screens', 'de',
+      'Der Oktopus reist von seinem Aquarium zum Hund und dann zum Elefanten, um alle zu seinem Fest einzuladen.',
       tests: [
         'several screens',
         'journey (scrolling)'
@@ -445,28 +462,31 @@ const storyPrompts = [
       changes: [
         (
           at: 'first',
-          request: 'Hoppel soll sich vorher von Quaki verabschieden.'
+          request: 'Der Oktopus soll sich vorher von Flitzi verabschieden.'
         ),
-        (at: 'last', request: 'Die Eule soll zuerst nicht aufwachen wollen.'),
+        (
+          at: 'last',
+          request: 'Der Elefant soll zuerst nicht aufwachen wollen.'
+        ),
       ]),
-  StoryPrompt('path-lost', 'path-three-screens', 'en',
-      'Quaki gets lost and asks the cat and the owl for the way home.',
+  StoryPrompt('way-lost', 'way-three-screens', 'en',
+      'Flitzi gets lost and asks the dog and the elephant for the way home.',
       tests: ['several screens', 'a role across screens']),
-  StoryPrompt('library-frog', 'library-prompt-only', 'de',
-      'Eine Geschichte über den Frosch Quaki, der von der Prinzessin mit Tasche geküsst wird und sich in die große Figur mit Krone verwandelt.',
+  StoryPrompt('library-fish', 'library-prompt-only', 'de',
+      'Eine Geschichte über den Fisch Flitzi, der von einem Ritter einen Zauberstern bekommt und sich in den grünen Drachen verwandelt.',
       tests: [
         'prompt only',
         'transformation (a role changes its figure)'
       ],
       changes: [
-        (at: 'first', request: 'Quaki soll traurig sein, weil er allein ist.'),
+        (at: 'first', request: 'Flitzi soll traurig sein, weil er allein ist.'),
         (at: 'last', request: 'Die Verwandlung soll mit Glitzern passieren.'),
       ]),
   StoryPrompt('library-winter', 'library-prompt-only', 'en',
       'Make a story about friendship in winter.',
       tests: ['prompt only', 'a setting no background has (winter)']),
   StoryPrompt('scan-home', 'photos-without-stage-set', 'de',
-      'Die große Schwester kommt von der Wiese nach Hause in ihr Zimmer und erzählt, was sie erlebt hat.',
+      'Der kleine Ritter kommt vom Hügel nach Hause in die Küche und erzählt, was er erlebt hat.',
       tests: [
         'photos without a stage set',
         'same being across photos'
@@ -474,11 +494,11 @@ const storyPrompts = [
       changes: [
         (
           at: 'first',
-          request: 'Auf der Wiese soll sie sich von den anderen verabschieden.'
+          request: 'Auf dem Hügel soll er sich von den anderen verabschieden.'
         ),
-        (at: 'last', request: 'Im Zimmer soll sie die Kiste öffnen.'),
+        (at: 'last', request: 'In der Küche soll er den Kuchen finden.'),
       ]),
   StoryPrompt('scan-dream', 'photos-without-stage-set', 'en',
-      'The girl dreams she is outside on the meadow with her family.',
+      'The child dreams of being a knight on the hill with the dragon.',
       tests: ['photos without a stage set', 'same being across photos']),
 ];

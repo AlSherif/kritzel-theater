@@ -31,7 +31,8 @@ void main() {
       DrawingFiles(() async => root),
       inspect: inspectDrawing,
     );
-    owl = await File('test/fixtures/drawings/real/painted-owl-on-branch.jpg')
+    owl = await File(
+            'test/fixtures/drawings/photos/painted-elephant-with-balloons.jpg')
         .readAsBytes();
   });
 

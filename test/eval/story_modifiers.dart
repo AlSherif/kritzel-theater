@@ -196,32 +196,32 @@ StoryModifier modifier(ModifierKind kind, String id) => switch (kind) {
 /// The base prompt per input (one per input, chosen without a tone or genre of its own, so a
 /// modifier isn't fighting the prompt): five German, four English.
 const basePromptIds = [
-  'room-screen',
-  'animals-party',
-  'cat-hearts',
-  'meadow-dance',
-  'owl-branch',
-  'princess-heart',
-  'path-lost',
+  'kitchen-clock',
+  'tanks-party',
+  'dog-ball',
+  'knights-dance',
+  'elephant-grass',
+  'robots-star',
+  'way-lost',
   'library-winter',
   'scan-home',
 ];
 
 /// The inputs the seeds run on (no prompt; the base prompt's language): six of the nine.
 const seedInputs = [
-  'girl-in-her-room',
-  'cat-by-tree-sideways',
-  'family-on-meadow-sideways',
-  'painted-owl-on-branch',
-  'path-three-screens',
+  'boy-in-the-kitchen',
+  'dog-on-a-rug-sideways',
+  'knights-and-dragon-sideways',
+  'painted-elephant-with-balloons',
+  'way-three-screens',
   'library-prompt-only',
 ];
 
 /// The combinations tried: a tone with a genre on the base prompt, a seed with a tone.
 const comboInputs = [
-  'girl-in-her-room',
-  'animals-in-enclosures',
-  'painted-owl-on-branch'
+  'boy-in-the-kitchen',
+  'sea-animals-in-tanks',
+  'painted-elephant-with-balloons'
 ];
 const toneGenreCombos = [
   ('calm', 'fairyTale'),
@@ -265,7 +265,7 @@ enum ModifierRun {
 }
 
 /// The id of a derived prompt: `<input>__<run>[-<modifier ids>]`, e.g.
-/// `girl-in-her-room__tone-funny`.
+/// `boy-in-the-kitchen__tone-funny`.
 String derivedId(String input, String what) => '${input}__$what';
 
 /// The prompts [runs] derive from the base prompts of [prompts] (the story spike's list),
@@ -927,15 +927,15 @@ const newSeedCarrier = 'wish';
 
 /// The base prompts the tones run on (Decision 2: two of round 1's nine, German and English;
 /// the path has three screens, so a story may move on).
-const round2ToneBases = ['cat-hearts', 'path-lost'];
+const round2ToneBases = ['dog-ball', 'way-lost'];
 
 /// The base prompts whose inputs and languages the story ideas run on, without a prompt (each
 /// idea on one of them, in turn).
-const round2SeedBases = ['room-screen', 'path-lost'];
+const round2SeedBases = ['kitchen-clock', 'way-lost'];
 
 /// The combination check (Decision 1): a round's tone with a genre, on [round2ComboBase].
 const round2Combos = [('exciting', 'rhyme'), ('calm', 'fairyTale')];
-const round2ComboBase = 'cat-hearts';
+const round2ComboBase = 'dog-ball';
 
 /// What a round-2 run sends (`KRITZEL_STORY_ROUND2`).
 enum Round2Run {

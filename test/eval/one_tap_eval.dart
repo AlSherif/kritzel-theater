@@ -24,27 +24,51 @@ import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
 import 'ai_wishes_report.dart' show askedJson, wishesTable;
 import 'cut_out/cut_out_paths.dart';
 
-// The one-tap chain's live check (plan one-tap-story, T6): per real photo the scan with a
+// The one-tap chain's live check (plan one-tap-story, T6): per test photo the scan with a
 // prompt that names one figure as its hint, the cut assist with the AI's boxes (the fallback
 // path: the cut-out model doesn't run on the host; the model path is measured in the cut-out
 // fix), the whole-figure check of every expected actor, then a story written from those
 // figures with the same prompt. The requests go through the app's own gateway and client
 // (`data_collection: deny`); the key comes from the environment only and is never written.
 
-/// The prompt per photo: one figure named, as a family would.
+/// The prompt per test photo: one figure named, as a family would. A photo of another
+/// `KRITZEL_PHOTOS_DIR` without an entry runs without a prompt.
 const oneTapPrompts = <String, ({String prompt, String name})>{
-  'family-on-meadow-sideways': (
-    prompt: 'Die größte Person ist die Mama und heißt Rosa.',
-    name: 'Rosa'
+  'knights-and-dragon-sideways': (
+    prompt: 'Der größte Ritter ist der Papa und heißt Konrad.',
+    name: 'Konrad'
   ),
-  'cat-by-tree-sideways': (prompt: 'Die Katze heißt Mimi.', name: 'Mimi'),
-  'painted-owl-on-branch': (prompt: 'Die Eule heißt Olli.', name: 'Olli'),
-  'pencil-princesses-sideways': (
-    prompt: 'Die Prinzessin mit dem Stern heißt Stella.',
-    name: 'Stella'
+  'dog-on-a-rug-sideways': (prompt: 'Der Hund heißt Bello.', name: 'Bello'),
+  'painted-elephant-with-balloons': (
+    prompt: 'Der Elefant heißt Emil.',
+    name: 'Emil'
   ),
-  'animals-in-enclosures': (prompt: 'Der Frosch heißt Quaki.', name: 'Quaki'),
-  'girl-in-her-room': (prompt: 'Das Mädchen heißt Lena.', name: 'Lena'),
+  'pencil-robots-sideways': (
+    prompt: 'Der runde Roboter heißt Bolt.',
+    name: 'Bolt'
+  ),
+  'sea-animals-in-tanks': (prompt: 'Der Oktopus heißt Otto.', name: 'Otto'),
+  'boy-in-the-kitchen': (prompt: 'Der Junge heißt Ben.', name: 'Ben'),
+  'night-camp-with-moon': (prompt: 'Der Fuchs heißt Rufus.', name: 'Rufus'),
+  'tadpole-family': (prompt: 'Der große Blaue heißt Blubb.', name: 'Blubb'),
+  'birthday-table': (prompt: 'Der Hund heißt Struppi.', name: 'Struppi'),
+  'snail-garden-watercolour': (
+    prompt: 'Die Schnecke heißt Schnecki.',
+    name: 'Schnecki'
+  ),
+  'finger-paint-caterpillar-sideways': (
+    prompt: 'Die Raupe heißt Rosalie.',
+    name: 'Rosalie'
+  ),
+  'pony-under-a-rainbow': (prompt: 'Das Pony heißt Pünktchen.', name: 'Pünktchen'),
+  'boats-on-the-lake': (prompt: 'Die Ente heißt Watschel.', name: 'Watschel'),
+  'street-with-cars-sideways': (
+    prompt: 'Das rote Auto heißt Flitzer.',
+    name: 'Flitzer'
+  ),
+  'kite-over-the-meadow': (prompt: 'Der Hase heißt Hoppel.', name: 'Hoppel'),
+  'beach-day': (prompt: 'Der Delfin heißt Fini.', name: 'Fini'),
+  'road-by-the-river-sideways': (prompt: 'Die Kuh heißt Berta.', name: 'Berta'),
 };
 
 final class OneTapEvalConfig {
@@ -241,7 +265,7 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
   final runs = <OneTapPhotoRun>[];
   try {
     for (final truth in config.photos) {
-      final asked = oneTapPrompts[truth.name]!;
+      final asked = oneTapPrompts[truth.name] ?? (prompt: '', name: '');
       final prompt = config.withPrompt ? asked.prompt : '';
       final run = OneTapPhotoRun(truth.name, prompt, asked.name);
       runs.add(run);
