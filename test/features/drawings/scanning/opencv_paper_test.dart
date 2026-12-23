@@ -164,25 +164,32 @@ void main() {
 
     // Measured criterion (README.md, expected.json): every corner within 3 % of the photo's long
     // side of the ground truth; full-frame sheets within 4 % with the inset fallback. Known gaps
-    // (README.md, "Results", with their numbers) are measured and printed, not asserted.
-    const cornerGaps = <String, String>{
+    // (README.md, "Results", with their numbers) are held to their measured error plus one point
+    // of the long side, so a gap can't quietly get worse.
+    const cornerGaps = <String, (double, String)>{
       // The paper finder's quad misses the made-up sheet; causes not analysed (plan
       // replace-real-drawings: measured, recorded as gaps, no app change).
-      'painted-elephant-with-balloons':
-          '6.8 %, curled corner, sheet leaves the frame',
-      'snail-garden-watercolour': '17.5 %, a quad off the sheet',
-      'pony-under-a-rainbow': '6.4 %, sheet on a carpet',
-      'street-with-cars-sideways':
-          '13.0 %, a full-frame sheet where a quad is found',
-      'kite-over-the-meadow':
-          '3.4 %, a full-frame sheet where a quad is found, not the inset',
-      'beach-day': '38.5 %, a quad off the sheet',
+      'painted-elephant-with-balloons': (
+        0.068,
+        '6.8 %, curled corner, sheet leaves the frame'
+      ),
+      'snail-garden-watercolour': (0.175, '17.5 %, a quad off the sheet'),
+      'pony-under-a-rainbow': (0.064, '6.4 %, sheet on a carpet'),
+      'street-with-cars-sideways': (
+        0.13,
+        '13.0 %, a full-frame sheet where a quad is found'
+      ),
+      'kite-over-the-meadow': (
+        0.034,
+        '3.4 %, a full-frame sheet where a quad is found, not the inset'
+      ),
+      'beach-day': (0.385, '38.5 %, a quad off the sheet'),
     };
     for (final truth in loadTruth()) {
       final gap = onCommittedPhotos ? cornerGaps[truth.name] : null;
       test(
           '${truth.name}: corners within ${truth.fullFrame ? 4 : 3} % of the '
-          'ground truth${gap == null ? '' : ' (known gap, measured only)'}',
+          'ground truth${gap == null ? '' : ' (known gap, held to its measure)'}',
           () {
         final detection = findPaperSync(truth.photo);
         final expected = PaperCorners.fromList([
@@ -196,10 +203,14 @@ void main() {
         print('${truth.name}: corner error '
             '${(error * 100).toStringAsFixed(1)} %'
             '${detection.found ? '' : ' (inset)'}'
-            '${gap == null ? '' : '; known gap: $gap'}');
+            '${gap == null ? '' : '; known gap: ${gap.$2}'}');
         expect(detection.corners.isInside(detection.width, detection.height),
             isTrue);
-        if (gap != null) return;
+        if (gap != null) {
+          expect(error, lessThanOrEqualTo(gap.$1 + 0.01),
+              reason: 'known gap ${gap.$2}: no worse than measured');
+          return;
+        }
         expect(error, lessThan(truth.fullFrame ? 0.04 : 0.03));
         if (truth.fullFrame) {
           expect(detection.found, isFalse);

@@ -196,6 +196,10 @@ MockClient _fakeOpenRouter(
 }
 
 void main() {
+  if (storyInputsSkip case final reason?) {
+    test('the story evals\' dry runs', () {}, skip: reason);
+    return;
+  }
   late List<StoryInput> inputs;
 
   setUpAll(() {

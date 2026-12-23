@@ -212,6 +212,12 @@ final class StoryInput {
 
 /// The inputs (Decision 1): one stage set per photo, a stage set of three screens, the
 /// whole library ("prompt only") and two photos without a stage set, with a character link.
+/// Why the story evals skip on another photo folder (`KRITZEL_PHOTOS_DIR`): their inputs and
+/// prompts name the committed made-up photos; a run on another set writes its own inputs.
+final String? storyInputsSkip = onCommittedPhotos
+    ? null
+    : 'The story inputs and prompts name the committed made-up photos, not $photosDir';
+
 List<StoryInput> buildInputs(List<InputPhoto> photos) {
   InputPhoto photo(String name) => photos.firstWhere((p) => p.name == name);
   InputFigure named(String photoName, String name) =>

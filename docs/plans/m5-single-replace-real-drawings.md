@@ -671,3 +671,15 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   `--strip-blobs-with-ids`, the blobs by path) and the scripts that made them are in the main checkout's
   `samples/history-rewrite/` (local only); run `purge.py` and `purge_lists.py` there again after the merge, since
   `main` may have moved. The owner's steps stay as in "After the merge: history rewrite".
+- T9 code review (`/code-review` at medium on `origin/main...feat/replace-real-drawings`), 5 findings, 4 fixed:
+  (1) five `tool/made_up_drawings/__pycache__/*.pyc` files had been committed in T1, and they carry absolute local
+  paths. Removed, `__pycache__/` and `*.pyc` added to `.gitignore`, and the files added to the purge list.
+  (2) The guard missed pack 1's `sample-set-<drawing>` and `sample-story-<drawing>` ids. They are added, with a
+  self-test case. The wider guard then found `translation_eval_dry_run_test.dart` still on pack-1 stories
+  (owl, cat), which is now switched to elephant and dog.
+  (3) The six paper-corner gaps are now held to their measured error plus one point, instead of only being printed.
+  (5) The story evals named the made-up photos and threw on `KRITZEL_PHOTOS_DIR`. They now skip with a reason, via
+  `storyInputsSkip`. The free-models eval's own lines still spoke of the real set's cat and hearts; they are rewritten
+  for the dog.
+  Not changed: (4) the device floor of 11 of 18 in `cut_out_model_test` is the count measured on the emulator in T4
+  (`build/screenshots/results.txt`), as Decision 5 asks. Comment and docs now say so.

@@ -35,9 +35,10 @@ import 'fixtures/photo_truth.dart';
 /// the model cut every actor's finding (and every other finding with a box, except a
 /// background finding a background element already covers, as the cut assist leaves those out),
 /// at least 11 of the 18 actors pass the whole-figure
-/// check (`test/support/test_photos.dart`; measured on the made-up set, plan
-/// replace-real-drawings; the smaller copies differ from the full-size photos the eval measures,
-/// so the device's exact count is reported), and the painted elephant's figure holds none of the
+/// check (`test/support/test_photos.dart`; 11 measured on an Android emulator on the made-up set,
+/// plan replace-real-drawings: the floor is the measured count, as in the host evals; the
+/// smaller copies differ from the full-size photos the eval measures, so the device's count is
+/// reported), and the painted elephant's figure holds none of the
 /// balloons. Times per photo and the peak memory go into the job summary.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();

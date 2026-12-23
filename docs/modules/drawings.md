@@ -554,7 +554,7 @@ six real photos with the default model's answers ([evaluation](../evaluations/cu
 path 18 of 18 actors whole, the fallback 17 of 18 (`checkWholeFigure`, sprite included,
 `test/features/drawings/review/cut_out_quality_eval_test.dart` with the recorded model masks, now on the made-up set
 in `test/fixtures/drawings/photos/model-masks/`: the model path 30 of 73, the fallback 21 of 73, the misses listed in its
-README; the real model on the device in `integration_test/cut_out_model_test.dart`, at least 11 of 18 on the six made-up device copies).
+README; the real model on the device in `integration_test/cut_out_model_test.dart`, 11 of 18 on the six made-up device copies on an Android emulator, the test's floor).
 
 **Checking the results** (plan [ai-results-review](../plans/m3-ai-scan-5-ai-results-review.md), ADR-0017's third
 amendment): `AiResultsPager` (`ai_scan/presentation/ai_results_pager.dart`) pages through each picture and its cut-outs (left
