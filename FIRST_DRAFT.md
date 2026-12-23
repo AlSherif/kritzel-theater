@@ -1824,6 +1824,19 @@ Plan [ai-wishes-and-test-stories](docs/plans/m4-single-ai-wishes-and-test-storie
   a bundle check on the built app make sure of it. Store builds come only from `flutter build` without the define
   (a beta preparation task).
 
+### The scene's look in the story editor (owner, 2026-12-23): **DECIDED, planned**
+The architecture review of "Lighting & looks" (F6) asked: "should a scene's start in the editor show its look?" The
+owner: "F6: sure why not. plan in all of the fixes as recommended".
+- The story editor's stage view shows each scene's start with its look, as the show's first frame after a cut. That
+  means the colours of its time of day, season, weather and the story's mood, the drawn lights' glows, sun, moon and
+  stars by the time, and the corner sky. Rain, snow and fog show as a still frame.
+- The family's stage setting "Weather looks" counts there as in the show.
+- Not shown: the look changes later in the scene, the speaker's light, thunder, and the opening's cover. The look is
+  not edited there.
+- With it the stage always plays looks; there is no stage without them any more.
+- Plan: [editor-scene-looks](docs/plans/m4-single-editor-scene-looks.md), after the review fixes and the part `maker`,
+  before the M5 batch.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
